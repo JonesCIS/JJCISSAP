@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ReferenceGroup xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" ID="8a607f02-142d-45c4-a882-88bfd7772519" xmlns="urn:schemas-microsoft-com:xml-wcfservicemap">
+  <ClientOptions>
+    <GenerateAsynchronousMethods>false</GenerateAsynchronousMethods>
+    <EnableDataBinding>true</EnableDataBinding>
+    <ExcludedTypes />
+    <ImportXmlTypes>false</ImportXmlTypes>
+    <GenerateInternalTypes>false</GenerateInternalTypes>
+    <GenerateMessageContracts>false</GenerateMessageContracts>
+    <NamespaceMappings />
+    <CollectionMappings />
+    <GenerateSerializableTypes>true</GenerateSerializableTypes>
+    <Serializer>Auto</Serializer>
+    <UseSerializerForFaults>true</UseSerializerForFaults>
+    <ReferenceAllAssemblies>true</ReferenceAllAssemblies>
+    <ReferencedAssemblies />
+    <ReferencedDataContractTypes />
+    <ServiceContractMappings />
+  </ClientOptions>
+  <MetadataSources>
+    <MetadataSource Address="net.pipe://mel-pc-2011/WCF_CISAPI_Addresses/WCFWinService/WCFService/mex" Protocol="mex" SourceId="1" />
+  </MetadataSources>
+  <Metadata>
+    <MetadataFile FileName="service.wsdl" MetadataType="Wsdl" ID="e1f7a5e3-94c1-456b-8063-245138ce4e65" SourceId="1" SourceUrl="net.pipe://mel-pc-2011/WCF_CISAPI_Addresses/WCFWinService/WCFService/mex" />
+    <MetadataFile FileName="service.xsd" MetadataType="Schema" ID="aa08571a-b894-4688-9e11-57e35feadc17" SourceId="1" SourceUrl="net.pipe://mel-pc-2011/WCF_CISAPI_Addresses/WCFWinService/WCFService/mex" />
+    <MetadataFile FileName="service1.xsd" MetadataType="Schema" ID="4fcf7e30-58ae-4801-b1a9-af6f31ae9d24" SourceId="1" SourceUrl="net.pipe://mel-pc-2011/WCF_CISAPI_Addresses/WCFWinService/WCFService/mex" />
+  </Metadata>
+  <Extensions>
+    <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />
+    <ExtensionFile FileName="configuration.svcinfo" Name="configuration.svcinfo" />
+  </Extensions>
+</ReferenceGroup>

@@ -1,0 +1,16 @@
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\Bolla_Install\bin\BollaInstaller.exe
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\Bolla_Install\bin\BollaInstaller.pdb
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\Bolla_Install\bin\BollaInstaller.xml
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\Bolla_Install\obj\Debug\ResolveAssemblyReference.cache
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\Bolla_Install\obj\Debug\BollaInstaller.Interop.SAPbobsCOM.dll
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\Bolla_Install\obj\Debug\BollaInstaller.Interop.SAPbouiCOM.dll
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\Bolla_Install\obj\Debug\BollaInstaller.SOPS.xml
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\Bolla_Install\obj\Debug\BollaInstaller.exe
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\Bolla_Install\obj\Debug\BollaInstaller.xml
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\Bolla_Install\obj\Debug\BollaInstaller.pdb
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\Bolla_Install\obj\Debug\BollaInstaller.BollaAddon.exe
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\Bolla_Install\obj\Debug\BollaInstaller.ImportFiles.xml
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\Bolla_Install\obj\Debug\BollaInstaller.Menus.xml
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWS_Install\obj\Debug\BollaInstaller.exe
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWS_Install\obj\Debug\BollaInstaller.xml
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWS_Install\obj\Debug\BollaInstaller.pdb

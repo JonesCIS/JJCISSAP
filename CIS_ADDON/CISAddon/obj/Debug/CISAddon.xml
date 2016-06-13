@@ -1,0 +1,182 @@
+﻿<?xml version="1.0"?>
+<doc>
+<assembly>
+<name>
+CISAddon
+</name>
+</assembly>
+<members>
+<member name="P:CISAddon.My.Resources.Resources.ResourceManager">
+	<summary>
+  Returns the cached ResourceManager instance used by this class.
+</summary>
+</member><member name="P:CISAddon.My.Resources.Resources.Culture">
+	<summary>
+  Overrides the current thread's CurrentUICulture property for all
+  resource lookups using this strongly typed resource class.
+</summary>
+</member><member name="T:CISAddon.My.Resources.Resources">
+	<summary>
+  A strongly-typed resource class, for looking up localized strings, etc.
+</summary>
+</member><member name="M:CISAddon.B1ToCIS_WS.#ctor(System.String)">
+	<remarks/>
+</member><member name="E:CISAddon.B1ToCIS_WS.PerformCompleted">
+	<remarks/>
+</member><member name="M:CISAddon.B1ToCIS_WS.Perform(System.String,System.String,System.String,System.String)">
+	<remarks/>
+</member><member name="M:CISAddon.B1ToCIS_WS.BeginPerform(System.String,System.String,System.String,System.String,System.AsyncCallback,System.Object)">
+	<remarks/>
+</member><member name="M:CISAddon.B1ToCIS_WS.EndPerform(System.IAsyncResult)">
+	<remarks/>
+</member><member name="M:CISAddon.B1ToCIS_WS.PerformAsync(System.String,System.String,System.String,System.String)">
+	<remarks/>
+</member><member name="M:CISAddon.B1ToCIS_WS.PerformAsync(System.String,System.String,System.String,System.String,System.Object)">
+	<remarks/>
+</member><member name="M:CISAddon.B1ToCIS_WS.CancelAsync(System.Object)">
+	<remarks/>
+</member><member name="T:CISAddon.B1ToCIS_WS">
+	<remarks/>
+</member><member name="T:CISAddon.PerformCompletedEventHandler">
+	<remarks/>
+</member><member name="P:CISAddon.PerformCompletedEventArgs.Result">
+	<remarks/>
+</member><member name="T:CISAddon.PerformCompletedEventArgs">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.#ctor">
+	<remarks/>
+</member><member name="E:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.getVersionCompleted">
+	<remarks/>
+</member><member name="E:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.connectToDBCompleted">
+	<remarks/>
+</member><member name="E:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.getDataSetCompleted">
+	<remarks/>
+</member><member name="E:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.getDataTableCompleted">
+	<remarks/>
+</member><member name="E:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.getSingleValueCompleted">
+	<remarks/>
+</member><member name="E:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.executeNonQueryCompleted">
+	<remarks/>
+</member><member name="E:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.executeGetIdentityCompleted">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.getVersion">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.getVersionAsync">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.getVersionAsync(System.Object)">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.connectToDB(System.String,System.String)">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.connectToDBAsync(System.String,System.String)">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.connectToDBAsync(System.String,System.String,System.Object)">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.getDataSet(System.String,System.String,System.String)">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.getDataSetAsync(System.String,System.String,System.String)">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.getDataSetAsync(System.String,System.String,System.String,System.Object)">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.getDataTable(System.String,System.String,System.String)">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.getDataTableAsync(System.String,System.String,System.String)">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.getDataTableAsync(System.String,System.String,System.String,System.Object)">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.getSingleValue(System.String,System.String,System.String)">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.getSingleValueAsync(System.String,System.String,System.String)">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.getSingleValueAsync(System.String,System.String,System.String,System.Object)">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.executeNonQuery(System.String,System.String,System.String)">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.executeNonQueryAsync(System.String,System.String,System.String)">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.executeNonQueryAsync(System.String,System.String,System.String,System.Object)">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.executeGetIdentity(System.String,System.String,System.String)">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.executeGetIdentityAsync(System.String,System.String,System.String)">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.executeGetIdentityAsync(System.String,System.String,System.String,System.Object)">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.CancelAsync(System.Object)">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv">
+	<remarks/>
+</member><member name="P:CISAddon.com.decisiondesign.cisb1uat_dbserv.clsVersionResponse.result">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.clsVersionResponse">
+	<remarks/>
+</member><member name="P:CISAddon.com.decisiondesign.cisb1uat_dbserv.clsResponseBase.success">
+	<remarks/>
+</member><member name="P:CISAddon.com.decisiondesign.cisb1uat_dbserv.clsResponseBase.message">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.clsResponseBase">
+	<remarks/>
+</member><member name="P:CISAddon.com.decisiondesign.cisb1uat_dbserv.clsGetIdentityResponse.result">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.clsGetIdentityResponse">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.clsNonQueryResponse">
+	<remarks/>
+</member><member name="P:CISAddon.com.decisiondesign.cisb1uat_dbserv.clsSingleValueResponse.result">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.clsSingleValueResponse">
+	<remarks/>
+</member><member name="P:CISAddon.com.decisiondesign.cisb1uat_dbserv.clsDataTableResponse.result">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.clsDataTableResponse">
+	<remarks/>
+</member><member name="P:CISAddon.com.decisiondesign.cisb1uat_dbserv.clsDataSetResponse.result">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.clsDataSetResponse">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.clsConnectResponse">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.getVersionCompletedEventHandler">
+	<remarks/>
+</member><member name="P:CISAddon.com.decisiondesign.cisb1uat_dbserv.getVersionCompletedEventArgs.Result">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.getVersionCompletedEventArgs">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.connectToDBCompletedEventHandler">
+	<remarks/>
+</member><member name="P:CISAddon.com.decisiondesign.cisb1uat_dbserv.connectToDBCompletedEventArgs.Result">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.connectToDBCompletedEventArgs">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.getDataSetCompletedEventHandler">
+	<remarks/>
+</member><member name="P:CISAddon.com.decisiondesign.cisb1uat_dbserv.getDataSetCompletedEventArgs.Result">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.getDataSetCompletedEventArgs">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.getDataTableCompletedEventHandler">
+	<remarks/>
+</member><member name="P:CISAddon.com.decisiondesign.cisb1uat_dbserv.getDataTableCompletedEventArgs.Result">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.getDataTableCompletedEventArgs">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.getSingleValueCompletedEventHandler">
+	<remarks/>
+</member><member name="P:CISAddon.com.decisiondesign.cisb1uat_dbserv.getSingleValueCompletedEventArgs.Result">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.getSingleValueCompletedEventArgs">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.executeNonQueryCompletedEventHandler">
+	<remarks/>
+</member><member name="P:CISAddon.com.decisiondesign.cisb1uat_dbserv.executeNonQueryCompletedEventArgs.Result">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.executeNonQueryCompletedEventArgs">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.executeGetIdentityCompletedEventHandler">
+	<remarks/>
+</member><member name="P:CISAddon.com.decisiondesign.cisb1uat_dbserv.executeGetIdentityCompletedEventArgs.Result">
+	<remarks/>
+</member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.executeGetIdentityCompletedEventArgs">
+	<remarks/>
+</member>
+</members>
+</doc>

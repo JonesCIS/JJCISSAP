@@ -1,0 +1,5 @@
+RecordKey	DocEntry	CardCode	DocDate	DocTotal	DocType	NumAtCard	U_CustPONbr	series	comments
+RecordKey	DocEntry	CardCode	DocDate	DocTotal	DocType	NumAtCard	U_CustPONbr	series	comments
+53		GULF1	20090815	16080.22	dDocument_Service	0589725		6	9269254
+54		AMOCO	20090815	28729.68	dDocument_Service	0188984		6	3029490651
+55		AMOCO	20090815	22234.06	dDocument_Service	0188927		6	3029490652

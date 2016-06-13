@@ -1,0 +1,10 @@
+bin\SCRAInstaller.exe
+bin\SCRAInstaller.pdb
+bin\SCRAInstaller.xml
+obj\Debug\ResolveAssemblyReference.cache
+obj\Debug\SCRAInstaller.Interop.SAPbobsCOM.dll
+obj\Debug\SCRAInstaller.Interop.SAPbouiCOM.dll
+obj\Debug\SCRAInstaller.SCRAPOGen.exe
+obj\Debug\SCRAInstaller.exe
+obj\Debug\SCRAInstaller.xml
+obj\Debug\SCRAInstaller.pdb

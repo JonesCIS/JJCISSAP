@@ -1,0 +1,111 @@
+D:\Projects\CIS_SVN\B1TOCIS\B1ToCIS_WS\bin\B1ToCIS_WS.dll
+D:\Projects\CIS_SVN\B1TOCIS\B1ToCIS_WS\bin\B1ToCIS_WS.pdb
+D:\Projects\CIS_SVN\B1TOCIS\B1ToCIS_WS\bin\B1ToCIS_WS.xml
+D:\Projects\CIS_SVN\B1TOCIS\B1ToCIS_WS\obj\Debug\ResolveAssemblyReference.cache
+D:\Projects\CIS_SVN\B1TOCIS\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.Resources.resources
+D:\Projects\CIS_SVN\B1TOCIS\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.GenerateResource.Cache
+D:\Projects\CIS_SVN\B1TOCIS\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.dll
+D:\Projects\CIS_SVN\B1TOCIS\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.xml
+D:\Projects\CIS_SVN\B1TOCIS\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.pdb
+C:\Users\Mel\Documents\2012\CIS\Visual Studio\B1ToCIS_WS\obj\Debug\ResolveAssemblyReference.cache
+C:\Users\Mel\Documents\2012\CIS\Visual Studio\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.Resources.resources
+C:\Users\Mel\Documents\2012\CIS\Visual Studio\B1ToCIS_WS\obj\Debug\GenerateResource.read.1.tlog
+C:\Users\Mel\Documents\2012\CIS\Visual Studio\B1ToCIS_WS\obj\Debug\GenerateResource.write.1.tlog
+C:\Users\Mel\Documents\2012\CIS\Visual Studio\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.dll
+C:\Users\Mel\Documents\2012\CIS\Visual Studio\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.xml
+C:\Users\Mel\Documents\2012\CIS\Visual Studio\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.pdb
+C:\Users\Mel\Documents\2012\CIS\Visual Studio\B1ToCIS_WS\bin\B1ToCIS_WS.dll
+C:\Users\Mel\Documents\2012\CIS\Visual Studio\B1ToCIS_WS\bin\B1ToCIS_WS.pdb
+C:\Users\Mel\Documents\2012\CIS\Visual Studio\B1ToCIS_WS\bin\B1ToCIS_WS.xml
+C:\Users\Mel\Documents\2012\CIS\CIS_VB\B1ToCIS_WS\bin\B1ToCIS_WS.dll
+C:\Users\Mel\Documents\2012\CIS\CIS_VB\B1ToCIS_WS\bin\B1ToCIS_WS.pdb
+C:\Users\Mel\Documents\2012\CIS\CIS_VB\B1ToCIS_WS\bin\B1ToCIS_WS.xml
+C:\Users\Mel\Documents\2012\CIS\CIS_VB\B1ToCIS_WS\obj\Debug\ResolveAssemblyReference.cache
+C:\Users\Mel\Documents\2012\CIS\CIS_VB\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.Resources.resources
+C:\Users\Mel\Documents\2012\CIS\CIS_VB\B1ToCIS_WS\obj\Debug\ResGen.read.1.tlog
+C:\Users\Mel\Documents\2012\CIS\CIS_VB\B1ToCIS_WS\obj\Debug\ResGen.write.1.tlog
+C:\Users\Mel\Documents\2012\CIS\CIS_VB\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.dll
+C:\Users\Mel\Documents\2012\CIS\CIS_VB\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.xml
+C:\Users\Mel\Documents\2012\CIS\CIS_VB\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.pdb
+C:\Users\Mel\Documents\2012\CIS\CIS_VB\B1ToCIS_WS\B1ToCIS_WS\bin\B1ToCIS_WS.dll
+C:\Users\Mel\Documents\2012\CIS\CIS_VB\B1ToCIS_WS\B1ToCIS_WS\bin\B1ToCIS_WS.pdb
+C:\Users\Mel\Documents\2012\CIS\CIS_VB\B1ToCIS_WS\B1ToCIS_WS\bin\B1ToCIS_WS.xml
+C:\Users\Mel\Documents\2012\CIS\CIS_VB\B1ToCIS_WS\B1ToCIS_WS\obj\Debug\ResolveAssemblyReference.cache
+C:\Users\Mel\Documents\2012\CIS\CIS_VB\B1ToCIS_WS\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.Resources.resources
+C:\Users\Mel\Documents\2012\CIS\CIS_VB\B1ToCIS_WS\B1ToCIS_WS\obj\Debug\ResGen.read.1.tlog
+C:\Users\Mel\Documents\2012\CIS\CIS_VB\B1ToCIS_WS\B1ToCIS_WS\obj\Debug\ResGen.write.1.tlog
+C:\Users\Mel\Documents\2012\CIS\CIS_VB\B1ToCIS_WS\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.dll
+C:\Users\Mel\Documents\2012\CIS\CIS_VB\B1ToCIS_WS\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.xml
+C:\Users\Mel\Documents\2012\CIS\CIS_VB\B1ToCIS_WS\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\B1ToCIS_WS\bin\B1ToCIS_WS.dll
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\B1ToCIS_WS\bin\B1ToCIS_WS.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\B1ToCIS_WS\bin\B1ToCIS_WS.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.Resources.resources
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.dll
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\B1ToCIS_WS\obj\Debug\ResolveAssemblyReference.cache
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\B1ToCIS_WS\obj\Debug\ResGen.read.1.tlog
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\B1ToCIS_WS\obj\Debug\ResGen.write.1.tlog
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WS\bin\B1ToCIS_WS.dll
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WS\bin\B1ToCIS_WS.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WS\bin\B1ToCIS_WS.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.Resources.resources
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.dll
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.GenerateResource.Cache
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbprojResolveAssemblyReference.cache
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WS\bin\B1ToCIS_WS.dll
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WS\bin\B1ToCIS_WS.pdb
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WS\bin\B1ToCIS_WS.xml
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WS\obj\Debug\ResolveAssemblyReference.cache
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.Resources.resources
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WS\obj\Debug\ResGen.read.1.tlog
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WS\obj\Debug\ResGen.write.1.tlog
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.dll
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.xml
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source_20150304\B1ToCIS_WS\bin\B1ToCIS_WS.dll
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source_20150304\B1ToCIS_WS\bin\B1ToCIS_WS.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source_20150304\B1ToCIS_WS\bin\B1ToCIS_WS.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source_20150304\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbprojResolveAssemblyReference.cache
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source_20150304\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.Resources.resources
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source_20150304\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.GenerateResource.Cache
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source_20150304\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.dll
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source_20150304\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source_20150304\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.pdb
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WS\bin\B1ToCIS_WS.dll
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WS\bin\B1ToCIS_WS.pdb
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WS\bin\B1ToCIS_WS.xml
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WS\obj\Debug\ResolveAssemblyReference.cache
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.Resources.resources
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WS\obj\Debug\ResGen.read.1.tlog
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WS\obj\Debug\ResGen.write.1.tlog
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.dll
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.xml
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WS\bin\B1ToCIS_WS.dll
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WS\bin\B1ToCIS_WS.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WS\bin\B1ToCIS_WS.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.Resources.resources
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.GenerateResource.Cache
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.dll
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.pdb
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WS\bin\B1ToCIS_WS.dll
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WS\bin\B1ToCIS_WS.pdb
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WS\bin\B1ToCIS_WS.xml
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.Resources.resources
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.GenerateResource.Cache
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.dll
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.xml
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.pdb
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WS\bin\B1ToCIS_WS.dll
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WS\bin\B1ToCIS_WS.pdb
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WS\bin\B1ToCIS_WS.xml
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.Resources.resources
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.GenerateResource.Cache
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.dll
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.xml
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.pdb

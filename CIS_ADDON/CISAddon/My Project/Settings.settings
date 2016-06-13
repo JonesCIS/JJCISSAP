@@ -1,0 +1,9 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)" GeneratedClassNamespace="My" GeneratedClassName="MySettings" UseMySettingsClassName="true">
+  <Profiles />
+  <Settings>
+    <Setting Name="CISAddon_com_decisiondesign_cisb1uat_dbserv_Db_Webserv" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">http://cisb1uat-dbserv.decisiondesign.com/db_webserv.asmx</Value>
+    </Setting>
+  </Settings>
+</SettingsFile>

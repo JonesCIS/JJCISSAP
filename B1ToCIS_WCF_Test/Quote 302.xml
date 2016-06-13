@@ -1,0 +1,10053 @@
+
+
+
+
+
+<?xml version="1.0" encoding="utf-8" ?>
+
+
+
+-<clsGetProductListResponse>
+
+
+
+  <success>true</success>
+
+
+  <message/>
+
+
+  -<productList>
+
+
+
+    <QuoteId>100308</QuoteId>
+
+
+    -<Contents>
+
+
+
+      -<clsProductListItem xsi:type="clsProductListConfig">
+
+
+
+        <Type>CONFIG_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2696</QuoteProductId>
+
+
+        <ConfigId>100308-20150224-133054-713</ConfigId>
+
+
+        <ModelId>6c4e076a-5d64-4c2d-b100-5aeb74fa6c0d</ModelId>
+
+
+        <ModelName>Custom Order 2 (INS)</ModelName>
+
+
+        <ModelDescription>V3.2 (without Extra Hair/Lace Front; Oversize working)</ModelDescription>
+
+
+        <ModelRevision>59</ModelRevision>
+
+
+        <Quantity>1.0000</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemAdjustmentPercent>100</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemComment/>
+
+
+        <Contents/>
+
+
+        <SmartPart/>
+
+
+        <ProductType>0</ProductType>
+
+
+        <PriceStatus>0</PriceStatus>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <Taxable>false</Taxable>
+
+
+        <RollupValues>false</RollupValues>
+
+
+        <ExternalParameters>{"quoteid":100308,"customerid":270,"date":"2015-02-24","preferred shipping method":"","customdata":"ONRITE_TEST_09,1","ordertype":"","currencycode":"USD"}</ExternalParameters>
+
+
+        <AutoExpandItems>true</AutoExpandItems>
+
+
+        <IsExpandedConfig>true</IsExpandedConfig>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2697</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Order Type: New Order</Text>
+
+
+        <Label>Order Type</Label>
+
+
+        <QuoteLabel>Order Type</QuoteLabel>
+
+
+        <QuestionIDTag>ORD-TYPE</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>New Order</Description>
+
+
+            <QuoteParaphrase>New Order</QuoteParaphrase>
+
+
+            <AnswerIDTag>NEWORDER</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2698</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Gender: Male</Text>
+
+
+        <Label>Gender</Label>
+
+
+        <QuoteLabel>Gender</QuoteLabel>
+
+
+        <QuestionIDTag>GENDER</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Male</Description>
+
+
+            <QuoteParaphrase>Male</QuoteParaphrase>
+
+
+            <AnswerIDTag>MALE</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2699</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Model Type: Stock Wig</Text>
+
+
+        <Label>Model Type</Label>
+
+
+        <QuoteLabel>Model Type</QuoteLabel>
+
+
+        <QuestionIDTag>MODEL-TYPE</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Stock Wig</Description>
+
+
+            <QuoteParaphrase>Stock Wig</QuoteParaphrase>
+
+
+            <AnswerIDTag>STOCK-WIG</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2700</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Size Instructions: Enclosed to calculate size/price</Text>
+
+
+        <Label>Size Instructions</Label>
+
+
+        <QuoteLabel>Size Instructions</QuoteLabel>
+
+
+        <QuestionIDTag>SIZE-INSTR</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Enclosed to calculate size/price</Description>
+
+
+            <QuoteParaphrase>Enclosed to calculate size/price</QuoteParaphrase>
+
+
+            <AnswerIDTag>CALC-SIZE</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2701</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Type of Enclosure: Plastic Mold</Text>
+
+
+        <Label>Type of Enclosure</Label>
+
+
+        <QuoteLabel>Type of Enclosure</QuoteLabel>
+
+
+        <QuestionIDTag>ENCL-TYPE</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Plastic Mold</Description>
+
+
+            <QuoteParaphrase>Plastic Mold</QuoteParaphrase>
+
+
+            <AnswerIDTag>PLASTICMLD</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2702</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Number of units being sent to the factory with this order: 1 unit(s)</Text>
+
+
+        <Label>Number of units being sent to the factory with this order</Label>
+
+
+        <QuoteLabel>Number of units being sent to the factory with this order</QuoteLabel>
+
+
+        <QuestionIDTag>#UNITSSENT</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>1 unit(s)</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2703</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Wig Model: BLAZINGSTAR</Text>
+
+
+        <Label>Wig Model</Label>
+
+
+        <QuoteLabel>Wig Model</QuoteLabel>
+
+
+        <QuestionIDTag>WIG</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>BLAZINGSTAR</Description>
+
+
+            <QuoteParaphrase>BLAZINGSTAR</QuoteParaphrase>
+
+
+            <AnswerIDTag>BLAZINGSTA</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2704</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Factory: China1</Text>
+
+
+        <Label>Factory</Label>
+
+
+        <QuoteLabel>Factory</QuoteLabel>
+
+
+        <QuestionIDTag>SGLFACT-C</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>China1</Description>
+
+
+            <QuoteParaphrase>China1</QuoteParaphrase>
+
+
+            <AnswerIDTag>CHINA1</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartAggregate">
+
+
+
+        <Type>AGGREGATE_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2705</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>true</Taxable>
+
+
+        <Quantity>1</Quantity>
+
+
+        <ItemAdjustmentMode>FIXED</ItemAdjustmentMode>
+
+
+        <ItemComment/>
+
+
+        <ItemAdjustmentPercent>0</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.0000</ItemAdjustmentAmount>
+
+
+        <ItemName>3000</ItemName>
+
+
+        <ItemId>8675</ItemId>
+
+
+        <ItemDescription>China1 custom</ItemDescription>
+
+
+        <BaseCost>0.0000</BaseCost>
+
+
+        <ProductType>ITEM</ProductType>
+
+
+        <Category>generic-custom</Category>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <AggregateType>Item</AggregateType>
+
+
+        <Features/>
+
+
+        <IsExpandedSubItem>true</IsExpandedSubItem>
+
+
+        <ExpandedSubItemQuestionId>2696.419</ExpandedSubItemQuestionId>
+
+
+        <ExpandedSubItemQuestionIdTag>2696.SGLFACT-C</ExpandedSubItemQuestionIdTag>
+
+
+        -<ExtraFieldData>
+
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Item Cost</Name>
+
+
+            <Value>0.00</Value>
+
+          </T_FIELDDATA>
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Price Block Label</Name>
+
+
+            <Value/>
+
+          </T_FIELDDATA>
+
+        </ExtraFieldData>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartAggregate">
+
+
+
+        <Type>AGGREGATE_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2706</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>true</Taxable>
+
+
+        <Quantity>1</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment/>
+
+
+        <ItemAdjustmentPercent>100.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName>BLAZINGSTAR C</ItemName>
+
+
+        <ItemId>9461</ItemId>
+
+
+        <ItemDescription>21.5 CIR/SYN/MED/17IN</ItemDescription>
+
+
+        <BaseCost>291.5000</BaseCost>
+
+
+        <ProductType>ITEM</ProductType>
+
+
+        <Category>Model</Category>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <AggregateType>Item</AggregateType>
+
+
+        <Features/>
+
+
+        <IsExpandedSubItem>true</IsExpandedSubItem>
+
+
+        <ExpandedSubItemQuestionId>2696.419</ExpandedSubItemQuestionId>
+
+
+        <ExpandedSubItemQuestionIdTag>2696.SGLFACT-C</ExpandedSubItemQuestionIdTag>
+
+
+        -<ExtraFieldData>
+
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Item Cost</Name>
+
+
+            <Value>0.00</Value>
+
+          </T_FIELDDATA>
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Price Block Label</Name>
+
+
+            <Value>Model</Value>
+
+          </T_FIELDDATA>
+
+        </ExtraFieldData>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2707</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Cap Type: None</Text>
+
+
+        <Label>Cap Type</Label>
+
+
+        <QuoteLabel>Cap Type</QuoteLabel>
+
+
+        <QuestionIDTag>CAP-TYPE</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>None</Description>
+
+
+            <QuoteParaphrase>None</QuoteParaphrase>
+
+
+            <AnswerIDTag>CAP-NONE</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2708</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>The following specifications will be made the same as the stock model selected.: Base Materials, Curl/Wave, Hair Direction, Crown Position, Crown Type, Tape Tab Material, Perimeter Finish, Scallop Front</Text>
+
+
+        <Label>The following specifications will be made the same as the stock model selected.</Label>
+
+
+        <QuoteLabel>The following specifications will be made the same as the stock model selected.</QuoteLabel>
+
+
+        <QuestionIDTag>ASTOCKMOD</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Base Materials</Description>
+
+
+            <QuoteParaphrase>Base Materials</QuoteParaphrase>
+
+
+            <AnswerIDTag>AS-BASEMAT</AnswerIDTag>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Curl/Wave</Description>
+
+
+            <QuoteParaphrase>Curl/Wave</QuoteParaphrase>
+
+
+            <AnswerIDTag>AS-CURL</AnswerIDTag>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Hair Direction</Description>
+
+
+            <QuoteParaphrase>Hair Direction</QuoteParaphrase>
+
+
+            <AnswerIDTag>AS-HAIRDIR</AnswerIDTag>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Crown Position</Description>
+
+
+            <QuoteParaphrase>Crown Position</QuoteParaphrase>
+
+
+            <AnswerIDTag>AS-CRNPOS</AnswerIDTag>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Crown Type</Description>
+
+
+            <QuoteParaphrase>Crown Type</QuoteParaphrase>
+
+
+            <AnswerIDTag>AS-CRNTYPE</AnswerIDTag>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Tape Tab Material</Description>
+
+
+            <QuoteParaphrase>Tape Tab Material</QuoteParaphrase>
+
+
+            <AnswerIDTag>AS-TAPEMAT</AnswerIDTag>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Perimeter Finish</Description>
+
+
+            <QuoteParaphrase>Perimeter Finish</QuoteParaphrase>
+
+
+            <AnswerIDTag>AS-PERIM</AnswerIDTag>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Scallop Front</Description>
+
+
+            <QuoteParaphrase>Scallop Front</QuoteParaphrase>
+
+
+            <AnswerIDTag>AS-SCLPFRT</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2709</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Hair Type 1: Endura Fiber</Text>
+
+
+        <Label>Hair Type 1</Label>
+
+
+        <QuoteLabel>Hair Type 1</QuoteLabel>
+
+
+        <QuestionIDTag>HAIRTYPE-1</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Endura Fiber</Description>
+
+
+            <QuoteParaphrase>Endura Fiber</QuoteParaphrase>
+
+
+            <AnswerIDTag>ENDURA-FIB</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartAggregate">
+
+
+
+        <Type>AGGREGATE_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2710</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>true</Taxable>
+
+
+        <Quantity>1</Quantity>
+
+
+        <ItemAdjustmentMode>FIXED</ItemAdjustmentMode>
+
+
+        <ItemComment/>
+
+
+        <ItemAdjustmentPercent>0</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.0000</ItemAdjustmentAmount>
+
+
+        <ItemName>ENDURA-WIG C</ItemName>
+
+
+        <ItemId>10775</ItemId>
+
+
+        <ItemDescription>ENDURA FOR WIG limit 14 inch</ItemDescription>
+
+
+        <BaseCost>87.7500</BaseCost>
+
+
+        <ProductType>ITEM</ProductType>
+
+
+        <Category>HairType</Category>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <AggregateType>Item</AggregateType>
+
+
+        <Features/>
+
+
+        <IsExpandedSubItem>true</IsExpandedSubItem>
+
+
+        <ExpandedSubItemQuestionId>2696.12</ExpandedSubItemQuestionId>
+
+
+        <ExpandedSubItemQuestionIdTag>2696.HAIRTYPE-1</ExpandedSubItemQuestionIdTag>
+
+
+        -<ExtraFieldData>
+
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Item Cost</Name>
+
+
+            <Value>0.00</Value>
+
+          </T_FIELDDATA>
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Price Block Label</Name>
+
+
+            <Value>Hair Type</Value>
+
+          </T_FIELDDATA>
+
+        </ExtraFieldData>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2711</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Hair Type 2: None</Text>
+
+
+        <Label>Hair Type 2</Label>
+
+
+        <QuoteLabel>Hair Type 2</QuoteLabel>
+
+
+        <QuestionIDTag>HAIRTYPE-2</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>None</Description>
+
+
+            <QuoteParaphrase>None</QuoteParaphrase>
+
+
+            <AnswerIDTag>NONE</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2712</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Hair Type 3: None</Text>
+
+
+        <Label>Hair Type 3</Label>
+
+
+        <QuoteLabel>Hair Type 3</QuoteLabel>
+
+
+        <QuestionIDTag>HAIRTYPE-3</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>None</Description>
+
+
+            <QuoteParaphrase>None</QuoteParaphrase>
+
+
+            <AnswerIDTag>NONE</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2713</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Hair Type 4: None</Text>
+
+
+        <Label>Hair Type 4</Label>
+
+
+        <QuoteLabel>Hair Type 4</QuoteLabel>
+
+
+        <QuestionIDTag>HAIRTYPE-4</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>None</Description>
+
+
+            <QuoteParaphrase>None</QuoteParaphrase>
+
+
+            <AnswerIDTag>NONE</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2714</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Hair Type 1 Percent: 100 %</Text>
+
+
+        <Label>Hair Type 1 Percent</Label>
+
+
+        <QuoteLabel>Hair Type 1 Percent</QuoteLabel>
+
+
+        <QuestionIDTag>HAIRTYPE1%</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>100 %</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2715</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Grey Hair Type 1: None</Text>
+
+
+        <Label>Grey Hair Type 1</Label>
+
+
+        <QuoteLabel>Grey Hair Type 1</QuoteLabel>
+
+
+        <QuestionIDTag>GREYTYPE-1</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>None</Description>
+
+
+            <QuoteParaphrase>None</QuoteParaphrase>
+
+
+            <AnswerIDTag>NONE</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2716</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Grey Hair Type 2: None</Text>
+
+
+        <Label>Grey Hair Type 2</Label>
+
+
+        <QuoteLabel>Grey Hair Type 2</QuoteLabel>
+
+
+        <QuestionIDTag>GREYTYPE-2</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>None</Description>
+
+
+            <QuoteParaphrase>None</QuoteParaphrase>
+
+
+            <AnswerIDTag>NONE</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2717</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Grey Hair Type 3: None</Text>
+
+
+        <Label>Grey Hair Type 3</Label>
+
+
+        <QuoteLabel>Grey Hair Type 3</QuoteLabel>
+
+
+        <QuestionIDTag>GREYTYPE-3</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>None</Description>
+
+
+            <QuoteParaphrase>None</QuoteParaphrase>
+
+
+            <AnswerIDTag>NONE</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2718</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Grey Hair Type 4: None</Text>
+
+
+        <Label>Grey Hair Type 4</Label>
+
+
+        <QuoteLabel>Grey Hair Type 4</QuoteLabel>
+
+
+        <QuestionIDTag>GREYTYPE-4</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>None</Description>
+
+
+            <QuoteParaphrase>None</QuoteParaphrase>
+
+
+            <AnswerIDTag>NONE</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2719</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>HiLites Hair Type 1: European Human Hair</Text>
+
+
+        <Label>HiLites Hair Type 1</Label>
+
+
+        <QuoteLabel>HiLites Hair Type 1</QuoteLabel>
+
+
+        <QuestionIDTag>HHLTYPE-1</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>European Human Hair</Description>
+
+
+            <QuoteParaphrase>European Human Hair</QuoteParaphrase>
+
+
+            <AnswerIDTag>EUROHH</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartAggregate">
+
+
+
+        <Type>AGGREGATE_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2720</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>true</Taxable>
+
+
+        <Quantity>1</Quantity>
+
+
+        <ItemAdjustmentMode>FIXED</ItemAdjustmentMode>
+
+
+        <ItemComment/>
+
+
+        <ItemAdjustmentPercent>0</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.0000</ItemAdjustmentAmount>
+
+
+        <ItemName>EURO-HH-WIG C</ItemName>
+
+
+        <ItemId>10790</ItemId>
+
+
+        <ItemDescription>EUROPEAN HH WIG limit 14 inch</ItemDescription>
+
+
+        <BaseCost>231.2500</BaseCost>
+
+
+        <ProductType>ITEM</ProductType>
+
+
+        <Category>HairType</Category>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <AggregateType>Item</AggregateType>
+
+
+        <Features/>
+
+
+        <IsExpandedSubItem>true</IsExpandedSubItem>
+
+
+        <ExpandedSubItemQuestionId>2696.146</ExpandedSubItemQuestionId>
+
+
+        <ExpandedSubItemQuestionIdTag>2696.HHLTYPE-1</ExpandedSubItemQuestionIdTag>
+
+
+        -<ExtraFieldData>
+
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Item Cost</Name>
+
+
+            <Value>0.00</Value>
+
+          </T_FIELDDATA>
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Price Block Label</Name>
+
+
+            <Value>Hair Type</Value>
+
+          </T_FIELDDATA>
+
+        </ExtraFieldData>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2721</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>HiLites Hair Type 2: Remi Human Hair</Text>
+
+
+        <Label>HiLites Hair Type 2</Label>
+
+
+        <QuoteLabel>HiLites</QuoteLabel>
+
+
+        <QuestionIDTag>HHLTYPE-2</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Remi Human Hair</Description>
+
+
+            <QuoteParaphrase>Remi Human Hair</QuoteParaphrase>
+
+
+            <AnswerIDTag>REMIHH</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartAggregate">
+
+
+
+        <Type>AGGREGATE_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2722</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>true</Taxable>
+
+
+        <Quantity>1</Quantity>
+
+
+        <ItemAdjustmentMode>FIXED</ItemAdjustmentMode>
+
+
+        <ItemComment/>
+
+
+        <ItemAdjustmentPercent>0</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.0000</ItemAdjustmentAmount>
+
+
+        <ItemName>REMI-HH-WIG C</ItemName>
+
+
+        <ItemId>13604</ItemId>
+
+
+        <ItemDescription>REMI HAIR ADD CHRGS WIG</ItemDescription>
+
+
+        <BaseCost>168.2500</BaseCost>
+
+
+        <ProductType>ITEM</ProductType>
+
+
+        <Category>HairType</Category>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <AggregateType>Item</AggregateType>
+
+
+        <Features/>
+
+
+        <IsExpandedSubItem>true</IsExpandedSubItem>
+
+
+        <ExpandedSubItemQuestionId>2696.334</ExpandedSubItemQuestionId>
+
+
+        <ExpandedSubItemQuestionIdTag>2696.HHLTYPE-2</ExpandedSubItemQuestionIdTag>
+
+
+        -<ExtraFieldData>
+
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Item Cost</Name>
+
+
+            <Value>0.00</Value>
+
+          </T_FIELDDATA>
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Price Block Label</Name>
+
+
+            <Value>Hair Type</Value>
+
+          </T_FIELDDATA>
+
+        </ExtraFieldData>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2723</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>HiLites Hair Type 3: None</Text>
+
+
+        <Label>HiLites Hair Type 3</Label>
+
+
+        <QuoteLabel>HiLites Hair Type 3</QuoteLabel>
+
+
+        <QuestionIDTag>HHLTYPE-3</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>None</Description>
+
+
+            <QuoteParaphrase>None</QuoteParaphrase>
+
+
+            <AnswerIDTag>NONE</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2724</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>HiLites Hair Type 4: None</Text>
+
+
+        <Label>HiLites Hair Type 4</Label>
+
+
+        <QuoteLabel>HiLites Hair Type 4</QuoteLabel>
+
+
+        <QuestionIDTag>HHLTYPE-4</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>None</Description>
+
+
+            <QuoteParaphrase>None</QuoteParaphrase>
+
+
+            <AnswerIDTag>NONE</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2725</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>HiLites Hair Type 1 Percent: 75 %</Text>
+
+
+        <Label>HiLites Hair Type 1 Percent</Label>
+
+
+        <QuoteLabel>HiLites Hair Type 1 Percent</QuoteLabel>
+
+
+        <QuestionIDTag>HHLTYPE1%</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>75 %</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2726</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>HiLites Hair Type 2 Percent: 25 %</Text>
+
+
+        <Label>HiLites Hair Type 2 Percent</Label>
+
+
+        <QuoteLabel>HiLites Hair Type 2 Percent</QuoteLabel>
+
+
+        <QuestionIDTag>HHLTYPE2%</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>25 %</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2727</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>HiLite Use: HiLite % (as indicated in next question)</Text>
+
+
+        <Label>HiLite Use</Label>
+
+
+        <QuoteLabel>HiLite Use</QuoteLabel>
+
+
+        <QuestionIDTag>HHL-USE</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>HiLite % (as indicated in next question)</Description>
+
+
+            <QuoteParaphrase>HiLite % (as indicated in next question)</QuoteParaphrase>
+
+
+            <AnswerIDTag>HHLPERCNT</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2728</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>HiLite Percent: 1. Front = 50 percent, 2. Temple = 0 percent, 3. Top = 50 percent, 4. Side = 0 percent, 5. Crown = 25 percent, 6. Back = 0 percent</Text>
+
+
+        <Label>HiLite Percent</Label>
+
+
+        <QuoteLabel>HiLite Percent</QuoteLabel>
+
+
+        <QuestionIDTag>HHL-%</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label>1. Front</Label>
+
+
+            <Description>50 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>2. Temple</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>3. Top</Label>
+
+
+            <Description>50 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>4. Side</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>5. Crown</Label>
+
+
+            <Description>25 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>6. Back</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2729</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Hair Length: 14.0"</Text>
+
+
+        <Label>Hair Length</Label>
+
+
+        <QuoteLabel>Hair Length</QuoteLabel>
+
+
+        <QuestionIDTag>HAIRLEN</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>14.0"</Description>
+
+
+            <QuoteParaphrase>14.0"</QuoteParaphrase>
+
+
+            <AnswerIDTag>14 IN</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartAggregate">
+
+
+
+        <Type>AGGREGATE_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2730</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>true</Taxable>
+
+
+        <Quantity>1</Quantity>
+
+
+        <ItemAdjustmentMode>FIXED</ItemAdjustmentMode>
+
+
+        <ItemComment/>
+
+
+        <ItemAdjustmentPercent>0</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.0000</ItemAdjustmentAmount>
+
+
+        <ItemName>W-END-12-14 C</ItemName>
+
+
+        <ItemId>17346</ItemId>
+
+
+        <ItemDescription>WIG ENDURA 12-14 INCH</ItemDescription>
+
+
+        <BaseCost>161.2500</BaseCost>
+
+
+        <ProductType>ITEM</ProductType>
+
+
+        <Category>HairLength</Category>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <AggregateType>Item</AggregateType>
+
+
+        <Features/>
+
+
+        <IsExpandedSubItem>true</IsExpandedSubItem>
+
+
+        <ExpandedSubItemQuestionId>2696.428</ExpandedSubItemQuestionId>
+
+
+        <ExpandedSubItemQuestionIdTag>2696.MAXLENSAME</ExpandedSubItemQuestionIdTag>
+
+
+        -<ExtraFieldData>
+
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Item Cost</Name>
+
+
+            <Value>0.00</Value>
+
+          </T_FIELDDATA>
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Price Block Label</Name>
+
+
+            <Value>Hair Length</Value>
+
+          </T_FIELDDATA>
+
+        </ExtraFieldData>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2731</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Density: Extra Heavy</Text>
+
+
+        <Label>Density</Label>
+
+
+        <QuoteLabel>Density</QuoteLabel>
+
+
+        <QuestionIDTag>DENSITY</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Extra Heavy</Description>
+
+
+            <QuoteParaphrase>Extra Heavy</QuoteParaphrase>
+
+
+            <AnswerIDTag>EXTRAHEAVY</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2732</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Density Percent: 0%</Text>
+
+
+        <Label>Density Percent</Label>
+
+
+        <QuoteLabel>Density Percent</QuoteLabel>
+
+
+        <QuestionIDTag>DENSITY%</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>0%</Description>
+
+
+            <QuoteParaphrase>0%</QuoteParaphrase>
+
+
+            <AnswerIDTag>0%</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartAggregate">
+
+
+
+        <Type>AGGREGATE_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2733</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>true</Taxable>
+
+
+        <Quantity>1</Quantity>
+
+
+        <ItemAdjustmentMode>FIXED</ItemAdjustmentMode>
+
+
+        <ItemComment/>
+
+
+        <ItemAdjustmentPercent>0</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.0000</ItemAdjustmentAmount>
+
+
+        <ItemName>DENS-XH C</ItemName>
+
+
+        <ItemId>9866</ItemId>
+
+
+        <ItemDescription>XTRA-HEAVY - CUSTOM CHARGES %</ItemDescription>
+
+
+        <BaseCost>470.0000</BaseCost>
+
+
+        <ProductType>ITEM</ProductType>
+
+
+        <Category>AddOnCharge</Category>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <AggregateType>Item</AggregateType>
+
+
+        <Features/>
+
+
+        <IsExpandedSubItem>true</IsExpandedSubItem>
+
+
+        <ExpandedSubItemQuestionId>2696.520</ExpandedSubItemQuestionId>
+
+
+        <ExpandedSubItemQuestionIdTag>2696.MAXDENSAME</ExpandedSubItemQuestionIdTag>
+
+
+        -<ExtraFieldData>
+
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Item Cost</Name>
+
+
+            <Value>0.00</Value>
+
+          </T_FIELDDATA>
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Price Block Label</Name>
+
+
+            <Value>Density Extra Charge</Value>
+
+          </T_FIELDDATA>
+
+        </ExtraFieldData>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2734</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Hair Color: More than one hair color</Text>
+
+
+        <Label>Hair Color</Label>
+
+
+        <QuoteLabel>Hair Color</QuoteLabel>
+
+
+        <QuestionIDTag>HAIRCOLOR</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>More than one hair color</Description>
+
+
+            <QuoteParaphrase>More than one hair color</QuoteParaphrase>
+
+
+            <AnswerIDTag>MORECOLORS</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2735</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Number of Colors: 2</Text>
+
+
+        <Label>Number of Colors</Label>
+
+
+        <QuoteLabel>Number of Colors</QuoteLabel>
+
+
+        <QuestionIDTag>COLOR-NUM</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>2</Description>
+
+
+            <QuoteParaphrase>2</QuoteParaphrase>
+
+
+            <AnswerIDTag>2-COLORS</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2736</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>1st Color Ring Selected: Endura Synthetic #1102</Text>
+
+
+        <Label>1st Color Ring Selected</Label>
+
+
+        <QuoteLabel>1st Color Ring Selected</QuoteLabel>
+
+
+        <QuestionIDTag>COLOR1RING</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Endura Synthetic #1102</Description>
+
+
+            <QuoteParaphrase>Endura Synthetic #1102</QuoteParaphrase>
+
+
+            <AnswerIDTag>RING#1102</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2737</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>1st Color Code Selected: e123</Text>
+
+
+        <Label>1st Color Code Selected</Label>
+
+
+        <QuoteLabel>1st Color Code Selected</QuoteLabel>
+
+
+        <QuestionIDTag>COLOR1CODE</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>e123</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2738</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>TOT?: TOT</Text>
+
+
+        <Label>TOT?</Label>
+
+
+        <QuoteLabel>TOT?</QuoteLabel>
+
+
+        <QuestionIDTag>TOT1</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>TOT</Description>
+
+
+            <QuoteParaphrase>TOT</QuoteParaphrase>
+
+
+            <AnswerIDTag>TOT-ANSWER</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2739</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>1st Color Percent: 1. Front = 25 percent, 2. Temple = 0 percent, 3. Top = 25 percent, 4. Side = 0 percent, 5. Crown = 0 percent, 6. Back = 25 percent</Text>
+
+
+        <Label>1st Color Percent</Label>
+
+
+        <QuoteLabel>1st Color Percent</QuoteLabel>
+
+
+        <QuestionIDTag>COLOR1%</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label>1. Front</Label>
+
+
+            <Description>25 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>2. Temple</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>3. Top</Label>
+
+
+            <Description>25 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>4. Side</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>5. Crown</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>6. Back</Label>
+
+
+            <Description>25 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2740</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>2nd Color Ring Selected: China Syn #1100</Text>
+
+
+        <Label>2nd Color Ring Selected</Label>
+
+
+        <QuoteLabel>2nd Color Ring Selected</QuoteLabel>
+
+
+        <QuestionIDTag>COLOR2RING</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>China Syn #1100</Description>
+
+
+            <QuoteParaphrase>China Syn #1100</QuoteParaphrase>
+
+
+            <AnswerIDTag>RING#1100</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2741</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>2nd Color Code Selected: c123</Text>
+
+
+        <Label>2nd Color Code Selected</Label>
+
+
+        <QuoteLabel>2nd Color Code Selected</QuoteLabel>
+
+
+        <QuestionIDTag>COLOR2CODE</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>c123</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2742</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>TOT?: TOT</Text>
+
+
+        <Label>TOT?</Label>
+
+
+        <QuoteLabel>TOT?</QuoteLabel>
+
+
+        <QuestionIDTag>TOT2</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>TOT</Description>
+
+
+            <QuoteParaphrase>TOT</QuoteParaphrase>
+
+
+            <AnswerIDTag>TOT-ANSWER</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2743</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>2nd Color Percent: 1. Front = 0 percent, 2. Temple = 25 percent, 3. Top = 0 percent, 4. Side = 0 percent, 5. Crown = 25 percent, 6. Back = 0 percent</Text>
+
+
+        <Label>2nd Color Percent</Label>
+
+
+        <QuoteLabel>2nd Color Percent</QuoteLabel>
+
+
+        <QuestionIDTag>COLOR2%</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label>1. Front</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>2. Temple</Label>
+
+
+            <Description>25 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>3. Top</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>4. Side</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>5. Crown</Label>
+
+
+            <Description>25 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>6. Back</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2744</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>HiLite Color: More than one HiLite hair color</Text>
+
+
+        <Label>HiLite Color</Label>
+
+
+        <QuoteLabel>HiLite Color</QuoteLabel>
+
+
+        <QuestionIDTag>HHL-COLOR</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>More than one HiLite hair color</Description>
+
+
+            <QuoteParaphrase>More than one HiLite hair color</QuoteParaphrase>
+
+
+            <AnswerIDTag>MORECOLORS</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2745</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Number of HiLite Colors: undefined</Text>
+
+
+        <Label>Number of HiLite Colors</Label>
+
+
+        <QuoteLabel>Number of HiLite Colors</QuoteLabel>
+
+
+        <QuestionIDTag>HHLC-NUM</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>undefined</Description>
+
+
+            <QuoteParaphrase>undefined</QuoteParaphrase>
+
+
+            <AnswerIDTag>3-COLORS</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2746</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>1st HiLite Color Ring Selected: HILITE</Text>
+
+
+        <Label>1st HiLite Color Ring Selected</Label>
+
+
+        <QuoteLabel>1st HiLite Color Ring Selected</QuoteLabel>
+
+
+        <QuestionIDTag>HHLC1-RING</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>HILITE</Description>
+
+
+            <QuoteParaphrase>HILITE</QuoteParaphrase>
+
+
+            <AnswerIDTag>RINGHILITE</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2747</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>1st HiLite Color Code Selected: h1</Text>
+
+
+        <Label>1st HiLite Color Code Selected</Label>
+
+
+        <QuoteLabel>1st HiLite Color Code Selected</QuoteLabel>
+
+
+        <QuestionIDTag>HHLC1-CODE</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>h1</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2748</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>TOT?: TOT</Text>
+
+
+        <Label>TOT?</Label>
+
+
+        <QuoteLabel>TOT?</QuoteLabel>
+
+
+        <QuestionIDTag>HHLC1-TOT</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>TOT</Description>
+
+
+            <QuoteParaphrase>TOT</QuoteParaphrase>
+
+
+            <AnswerIDTag>TOT-ANSWER</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2749</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>1st HiLite Color Percent: 1. Front = 50 percent, 2. Temple = 0 percent, 3. Top = 0 percent, 4. Side = 0 percent, 5. Crown = 0 percent, 6. Back = 0 percent</Text>
+
+
+        <Label>1st HiLite Color Percent</Label>
+
+
+        <QuoteLabel>1st HiLite Color Percent</QuoteLabel>
+
+
+        <QuestionIDTag>HHLC1%</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label>1. Front</Label>
+
+
+            <Description>50 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>2. Temple</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>3. Top</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>4. Side</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>5. Crown</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>6. Back</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2750</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>2nd HiLite Color Ring Selected: Ult-23 color #77</Text>
+
+
+        <Label>2nd HiLite Color Ring Selected</Label>
+
+
+        <QuoteLabel>2nd HiLite Color Ring Selected</QuoteLabel>
+
+
+        <QuestionIDTag>HHLC2-RING</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Ult-23 color #77</Description>
+
+
+            <QuoteParaphrase>Ult-23 color #77</QuoteParaphrase>
+
+
+            <AnswerIDTag>RING#77</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2751</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>2nd HiLite Color Code Selected: h2</Text>
+
+
+        <Label>2nd HiLite Color Code Selected</Label>
+
+
+        <QuoteLabel>2nd HiLite Color Code Selected</QuoteLabel>
+
+
+        <QuestionIDTag>HHLC2-CODE</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>h2</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2752</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>TOT?: TOT</Text>
+
+
+        <Label>TOT?</Label>
+
+
+        <QuoteLabel>TOT?</QuoteLabel>
+
+
+        <QuestionIDTag>HHLC2-TOT</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>TOT</Description>
+
+
+            <QuoteParaphrase>TOT</QuoteParaphrase>
+
+
+            <AnswerIDTag>TOT-ANSWER</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2753</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>2nd HiLite Color Percent: 1. Front = 0 percent, 2. Temple = 0 percent, 3. Top = 50 percent, 4. Side = 0 percent, 5. Crown = 0 percent, 6. Back = 0 percent</Text>
+
+
+        <Label>2nd HiLite Color Percent</Label>
+
+
+        <QuoteLabel>2nd HiLite Color Percent</QuoteLabel>
+
+
+        <QuestionIDTag>HHLC2%</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label>1. Front</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>2. Temple</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>3. Top</Label>
+
+
+            <Description>50 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>4. Side</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>5. Crown</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>6. Back</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2754</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>3rd HiLite Color Ring Selected: Sample Unit</Text>
+
+
+        <Label>3rd HiLite Color Ring Selected</Label>
+
+
+        <QuoteLabel>3rd HiLite Color Ring Selected</QuoteLabel>
+
+
+        <QuestionIDTag>HHLC3-RING</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Sample Unit</Description>
+
+
+            <QuoteParaphrase>Sample Unit</QuoteParaphrase>
+
+
+            <AnswerIDTag>RINGSAMPLE</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2755</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>3rd HiLite Color Code Selected: see sample</Text>
+
+
+        <Label>3rd HiLite Color Code Selected</Label>
+
+
+        <QuoteLabel>3rd HiLite Color Code Selected</QuoteLabel>
+
+
+        <QuestionIDTag>HHLC3-CODE</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>see sample</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2756</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>TOT?: TOT</Text>
+
+
+        <Label>TOT?</Label>
+
+
+        <QuoteLabel>TOT?</QuoteLabel>
+
+
+        <QuestionIDTag>HHLC3-TOT</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>TOT</Description>
+
+
+            <QuoteParaphrase>TOT</QuoteParaphrase>
+
+
+            <AnswerIDTag>TOT-ANSWER</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2757</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>3rd HiLite Color Percent: 1. Front = 0 percent, 2. Temple = 0 percent, 3. Top = 0 percent, 4. Side = 0 percent, 5. Crown = 50 percent, 6. Back = 0 percent</Text>
+
+
+        <Label>3rd HiLite Color Percent</Label>
+
+
+        <QuoteLabel>3rd HiLite Color Percent</QuoteLabel>
+
+
+        <QuestionIDTag>HHLC3%</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label>1. Front</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>2. Temple</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>3. Top</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>4. Side</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>5. Crown</Label>
+
+
+            <Description>50 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label>6. Back</Label>
+
+
+            <Description>0 percent</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2758</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Number of Color Samples Attached: Color Samples = 1</Text>
+
+
+        <Label>Number of Color Samples Attached</Label>
+
+
+        <QuoteLabel>Number of Color Samples Attached</QuoteLabel>
+
+
+        <QuestionIDTag>SAMPLE-NUM</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label>Color Samples</Label>
+
+
+            <Description>1</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2759</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Options: Clips, Knots</Text>
+
+
+        <Label>Options</Label>
+
+
+        <QuoteLabel>Options</QuoteLabel>
+
+
+        <QuestionIDTag>OPTIONS</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Clips</Description>
+
+
+            <QuoteParaphrase>Clips</QuoteParaphrase>
+
+
+            <AnswerIDTag>OPT-CLIPS</AnswerIDTag>
+
+          </CAnswerText>
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Knots</Description>
+
+
+            <QuoteParaphrase>Knots</QuoteParaphrase>
+
+
+            <AnswerIDTag>OPT-KNOTS</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2760</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Number of Clips: 3</Text>
+
+
+        <Label>Number of Clips</Label>
+
+
+        <QuoteLabel>Number of Clips</QuoteLabel>
+
+
+        <QuestionIDTag>CLIPS-NUM</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>3</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2761</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Clip Size: Large Comb Clips</Text>
+
+
+        <Label>Clip Size</Label>
+
+
+        <QuoteLabel>Clip Size</QuoteLabel>
+
+
+        <QuestionIDTag>CLIPSIZE</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Large Comb Clips</Description>
+
+
+            <QuoteParaphrase>Large Comb Clips</QuoteParaphrase>
+
+
+            <AnswerIDTag>LARGECLIP</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartAggregate">
+
+
+
+        <Type>AGGREGATE_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2762</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>true</Taxable>
+
+
+        <Quantity>3</Quantity>
+
+
+        <ItemAdjustmentMode>FIXED</ItemAdjustmentMode>
+
+
+        <ItemComment/>
+
+
+        <ItemAdjustmentPercent>0</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.0000</ItemAdjustmentAmount>
+
+
+        <ItemName>CLIPS C</ItemName>
+
+
+        <ItemId>9644</ItemId>
+
+
+        <ItemDescription>CUSTOM-CLIPS ATTACHED (EACH)</ItemDescription>
+
+
+        <BaseCost>1.7500</BaseCost>
+
+
+        <ProductType>ITEM</ProductType>
+
+
+        <Category>AddOnCharge</Category>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <AggregateType>Item</AggregateType>
+
+
+        <Features/>
+
+
+        <IsExpandedSubItem>true</IsExpandedSubItem>
+
+
+        <ExpandedSubItemQuestionId>2696.138</ExpandedSubItemQuestionId>
+
+
+        <ExpandedSubItemQuestionIdTag>2696.CLIPSIZE</ExpandedSubItemQuestionIdTag>
+
+
+        -<ExtraFieldData>
+
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Item Cost</Name>
+
+
+            <Value>0.00</Value>
+
+          </T_FIELDDATA>
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Price Block Label</Name>
+
+
+            <Value>Clips</Value>
+
+          </T_FIELDDATA>
+
+        </ExtraFieldData>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2763</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Clip Color: Silver</Text>
+
+
+        <Label>Clip Color</Label>
+
+
+        <QuoteLabel>Clip Color</QuoteLabel>
+
+
+        <QuestionIDTag>CLIPCOLOR</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Silver</Description>
+
+
+            <QuoteParaphrase>Silver</QuoteParaphrase>
+
+
+            <AnswerIDTag>CLIP-SILVR</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2764</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Clip Placement: perimeter</Text>
+
+
+        <Label>Clip Placement</Label>
+
+
+        <QuoteLabel>Clip Placement</QuoteLabel>
+
+
+        <QuestionIDTag>CLIP-PLACE</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>perimeter</Description>
+
+
+            <QuoteParaphrase/>
+
+
+            <AnswerIDTag/>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2765</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Knots: Invisible Knots</Text>
+
+
+        <Label>Knots</Label>
+
+
+        <QuoteLabel>Knots</QuoteLabel>
+
+
+        <QuestionIDTag>KNOTS</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>Invisible Knots</Description>
+
+
+            <QuoteParaphrase>Invisible Knots</QuoteParaphrase>
+
+
+            <AnswerIDTag>INVISIBLE</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartAggregate">
+
+
+
+        <Type>AGGREGATE_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2766</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>true</Taxable>
+
+
+        <Quantity>1</Quantity>
+
+
+        <ItemAdjustmentMode>FIXED</ItemAdjustmentMode>
+
+
+        <ItemComment/>
+
+
+        <ItemAdjustmentPercent>0</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.0000</ItemAdjustmentAmount>
+
+
+        <ItemName>INVISBLE KNT C</ItemName>
+
+
+        <ItemId>11578</ItemId>
+
+
+        <ItemDescription>INVISIBLE KNOT ON LACE CUSTOM</ItemDescription>
+
+
+        <BaseCost>3.2500</BaseCost>
+
+
+        <ProductType>ITEM</ProductType>
+
+
+        <Category>AddOnCharge</Category>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <AggregateType>Item</AggregateType>
+
+
+        <Features/>
+
+
+        <IsExpandedSubItem>true</IsExpandedSubItem>
+
+
+        <ExpandedSubItemQuestionId>2696.149</ExpandedSubItemQuestionId>
+
+
+        <ExpandedSubItemQuestionIdTag>2696.KNOTS</ExpandedSubItemQuestionIdTag>
+
+
+        -<ExtraFieldData>
+
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Item Cost</Name>
+
+
+            <Value>0.00</Value>
+
+          </T_FIELDDATA>
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Price Block Label</Name>
+
+
+            <Value>Invisible Knots</Value>
+
+          </T_FIELDDATA>
+
+        </ExtraFieldData>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartAggregate">
+
+
+
+        <Type>AGGREGATE_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2767</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>true</Taxable>
+
+
+        <Quantity>1</Quantity>
+
+
+        <ItemAdjustmentMode>FIXED</ItemAdjustmentMode>
+
+
+        <ItemComment/>
+
+
+        <ItemAdjustmentPercent>0</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.0000</ItemAdjustmentAmount>
+
+
+        <ItemName>C</ItemName>
+
+
+        <ItemId>9463</ItemId>
+
+
+        <ItemDescription>China1 Regular</ItemDescription>
+
+
+        <BaseCost>0.0000</BaseCost>
+
+
+        <ProductType>ITEM</ProductType>
+
+
+        <Category>OrderType</Category>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <AggregateType>Item</AggregateType>
+
+
+        <Features/>
+
+
+        <IsExpandedSubItem>true</IsExpandedSubItem>
+
+
+        <ExpandedSubItemQuestionId>2696.452</ExpandedSubItemQuestionId>
+
+
+        <ExpandedSubItemQuestionIdTag>2696.ORDERTYPE</ExpandedSubItemQuestionIdTag>
+
+
+        -<ExtraFieldData>
+
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Item Cost</Name>
+
+
+            <Value>0.00</Value>
+
+          </T_FIELDDATA>
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Price Block Label</Name>
+
+
+            <Value/>
+
+          </T_FIELDDATA>
+
+        </ExtraFieldData>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListConfig">
+
+
+
+        <Type>CONFIG_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2768</QuoteProductId>
+
+
+        <ConfigId>100308-20150224-134048-013</ConfigId>
+
+
+        <ModelId>4fd3d73a-c0a4-465e-b914-9e2015da6a89</ModelId>
+
+
+        <ModelName>Extra Options</ModelName>
+
+
+        <ModelDescription>V1 for Extra Hair/Lace Front</ModelDescription>
+
+
+        <ModelRevision>22</ModelRevision>
+
+
+        <Quantity>1.0000</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemAdjustmentPercent>100</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemComment/>
+
+
+        <Contents/>
+
+
+        <SmartPart/>
+
+
+        <ProductType>0</ProductType>
+
+
+        <PriceStatus>0</PriceStatus>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <Taxable>false</Taxable>
+
+
+        <RollupValues>false</RollupValues>
+
+
+        <ExternalParameters>{"quoteid":100308,"customerid":270,"date":"2015-02-24","preferred shipping method":"","customdata":"ONRITE_TEST_09,1","ordertype":"C","currencycode":"USD"}</ExternalParameters>
+
+
+        <AutoExpandItems>true</AutoExpandItems>
+
+
+        <IsExpandedConfig>true</IsExpandedConfig>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2769</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Factory: China1</Text>
+
+
+        <Label>Factory</Label>
+
+
+        <QuoteLabel>Factory</QuoteLabel>
+
+
+        <QuestionIDTag>FACTORY</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>China1</Description>
+
+
+            <QuoteParaphrase>China1</QuoteParaphrase>
+
+
+            <AnswerIDTag>CHINA1</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartAggregate">
+
+
+
+        <Type>AGGREGATE_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2770</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>true</Taxable>
+
+
+        <Quantity>1</Quantity>
+
+
+        <ItemAdjustmentMode>FIXED</ItemAdjustmentMode>
+
+
+        <ItemComment/>
+
+
+        <ItemAdjustmentPercent>0</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.0000</ItemAdjustmentAmount>
+
+
+        <ItemName>3000</ItemName>
+
+
+        <ItemId>8675</ItemId>
+
+
+        <ItemDescription>China1 custom</ItemDescription>
+
+
+        <BaseCost>0.0000</BaseCost>
+
+
+        <ProductType>ITEM</ProductType>
+
+
+        <Category>generic-custom</Category>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <AggregateType>Item</AggregateType>
+
+
+        <Features/>
+
+
+        <IsExpandedSubItem>true</IsExpandedSubItem>
+
+
+        <ExpandedSubItemQuestionId>2768.2</ExpandedSubItemQuestionId>
+
+
+        <ExpandedSubItemQuestionIdTag>2768.FACTORY</ExpandedSubItemQuestionIdTag>
+
+
+        -<ExtraFieldData>
+
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Item Cost</Name>
+
+
+            <Value>0.00</Value>
+
+          </T_FIELDDATA>
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Price Block Label</Name>
+
+
+            <Value/>
+
+          </T_FIELDDATA>
+
+        </ExtraFieldData>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2771</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Hair Type: European Human Hair</Text>
+
+
+        <Label>Hair Type</Label>
+
+
+        <QuoteLabel>Hair Type</QuoteLabel>
+
+
+        <QuestionIDTag>HAIRTYPE</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>European Human Hair</Description>
+
+
+            <QuoteParaphrase>European Human Hair</QuoteParaphrase>
+
+
+            <AnswerIDTag>EUROHH</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2772</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Extra Hair: 3 ounces</Text>
+
+
+        <Label>Extra Hair</Label>
+
+
+        <QuoteLabel>Extra Hair</QuoteLabel>
+
+
+        <QuestionIDTag>EXTRAHAIR</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>3 ounces</Description>
+
+
+            <QuoteParaphrase>3 ounces</QuoteParaphrase>
+
+
+            <AnswerIDTag>3-OUNCES</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartAggregate">
+
+
+
+        <Type>AGGREGATE_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2773</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>true</Taxable>
+
+
+        <Quantity>3</Quantity>
+
+
+        <ItemAdjustmentMode>FIXED</ItemAdjustmentMode>
+
+
+        <ItemComment/>
+
+
+        <ItemAdjustmentPercent>0</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.0000</ItemAdjustmentAmount>
+
+
+        <ItemName>OUNCE-EUROHH C</ItemName>
+
+
+        <ItemId>12804</ItemId>
+
+
+        <ItemDescription>CUSTOM ORDER ADD ON ONLY</ItemDescription>
+
+
+        <BaseCost>30.0000</BaseCost>
+
+
+        <ProductType>ITEM</ProductType>
+
+
+        <Category>AddOnCharge</Category>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <AggregateType>Item</AggregateType>
+
+
+        <Features/>
+
+
+        <IsExpandedSubItem>true</IsExpandedSubItem>
+
+
+        <ExpandedSubItemQuestionId>2768.3</ExpandedSubItemQuestionId>
+
+
+        <ExpandedSubItemQuestionIdTag>2768.EXTRAHAIR</ExpandedSubItemQuestionIdTag>
+
+
+        -<ExtraFieldData>
+
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Item Cost</Name>
+
+
+            <Value>0.00</Value>
+
+          </T_FIELDDATA>
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Price Block Label</Name>
+
+
+            <Value>1 oz Extra Hair</Value>
+
+          </T_FIELDDATA>
+
+        </ExtraFieldData>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartQuestion">
+
+
+
+        <Type>QUESTIONPART_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2774</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>false</Taxable>
+
+
+        <Quantity>0</Quantity>
+
+
+        <ItemAdjustmentMode>PERCENT</ItemAdjustmentMode>
+
+
+        <ItemComment>**[Expanded Question]**</ItemComment>
+
+
+        <ItemAdjustmentPercent>0.0000</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.00</ItemAdjustmentAmount>
+
+
+        <ItemName/>
+
+
+        <ItemId/>
+
+
+        <ItemDescription/>
+
+
+        <BaseCost>0</BaseCost>
+
+
+        <ProductType>EXPITEM</ProductType>
+
+
+        <PartSource>Question</PartSource>
+
+
+        <Category/>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <Text>Extra Lace Front Quantity: 6</Text>
+
+
+        <Label>Extra Lace Front Quantity</Label>
+
+
+        <QuoteLabel>Extra Lace Front Quantity</QuoteLabel>
+
+
+        <QuestionIDTag>EXTRALACE</QuestionIDTag>
+
+
+        <ReportHideType>10</ReportHideType>
+
+
+        -<Answers>
+
+
+
+          -<CAnswerText>
+
+
+
+            <Label/>
+
+
+            <Description>6</Description>
+
+
+            <QuoteParaphrase>6</QuoteParaphrase>
+
+
+            <AnswerIDTag>XTRALACE-6</AnswerIDTag>
+
+          </CAnswerText>
+
+        </Answers>
+
+      </clsProductListItem>
+
+
+      -<clsProductListItem xsi:type="clsProductListPartAggregate">
+
+
+
+        <Type>AGGREGATE_TYPE</Type>
+
+
+        <ProductStatus>COMPLETE</ProductStatus>
+
+
+        <QuoteProductId>2775</QuoteProductId>
+
+
+        <Quoted>true</Quoted>
+
+
+        <Taxable>true</Taxable>
+
+
+        <Quantity>6</Quantity>
+
+
+        <ItemAdjustmentMode>FIXED</ItemAdjustmentMode>
+
+
+        <ItemComment/>
+
+
+        <ItemAdjustmentPercent>0</ItemAdjustmentPercent>
+
+
+        <ItemAdjustmentAmount>0.0000</ItemAdjustmentAmount>
+
+
+        <ItemName>X-LACEFRONT C</ItemName>
+
+
+        <ItemId>17467</ItemId>
+
+
+        <ItemDescription>ADDITIONAL LACE FRONT PIECE</ItemDescription>
+
+
+        <BaseCost>102.0000</BaseCost>
+
+
+        <ProductType>ITEM</ProductType>
+
+
+        <Category>AddOnCharge</Category>
+
+
+        <HideType>HideNever</HideType>
+
+
+        <DisplayType>Normal</DisplayType>
+
+
+        <PriceStatus>1</PriceStatus>
+
+
+        <PartModelField/>
+
+
+        <VolumeDiscountPercent>0</VolumeDiscountPercent>
+
+
+        <IsVolumeDiscountApplied>false</IsVolumeDiscountApplied>
+
+
+        <VolumeDiscountAmount>0</VolumeDiscountAmount>
+
+
+        <AggregateType>Item</AggregateType>
+
+
+        <Features/>
+
+
+        <IsExpandedSubItem>true</IsExpandedSubItem>
+
+
+        <ExpandedSubItemQuestionId>2768.5</ExpandedSubItemQuestionId>
+
+
+        <ExpandedSubItemQuestionIdTag>2768.EXTRALACE</ExpandedSubItemQuestionIdTag>
+
+
+        -<ExtraFieldData>
+
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Item Cost</Name>
+
+
+            <Value>0.00</Value>
+
+          </T_FIELDDATA>
+
+
+          -<T_FIELDDATA>
+
+
+
+            <Name>Price Block Label</Name>
+
+
+            <Value>Extra Lace Front</Value>
+
+          </T_FIELDDATA>
+
+        </ExtraFieldData>
+
+      </clsProductListItem>
+
+    </Contents>
+
+  </productList>
+
+</clsGetProductListResponse>
+
+

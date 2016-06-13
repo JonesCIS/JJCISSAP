@@ -1,0 +1,49 @@
+_Version	CIS Connector Addon Version	Y	11.40
+B1Sych	Synch Data to B1	N	
+BomDescr	Rebuild Bom Descriptor Index	N	
+BomTaxbl	Create BOM as taxable	N	
+BOMType	Production,Assembly,Sales,None	N	None
+BomUpdCs	Update BOM Cost List	N	
+BomUpdPr	Update BOM Price List	N	
+BOMWhse	Default BOM Warehouse	N	
+Browser	Browser	N	IExplore.exe
+BtnConfg	Configuration Button L,T,W,H	N	
+BtnGetCn	GetConfig Button L,T,W,H	N	
+CCustPth	Customer Confirmation PDF	Y	
+CISAPIKey	CIS API Key	N	CIS_ONRITE_API_WEBSERVICE
+CISAPIPwd	CIS API Password	N	mel
+CISAPITO	CIS API Time Out	N	3000
+CISAPIUrl	CIS API Url	N	http://onriteqb.cisuat.com/webservices/cis_api2.asmx
+CISAPIUser	CIS API User	N	mel
+CISKey	CIS Key	N	
+CISPwd	CIS Password	N	
+CISSynBP	Synch BPs To CIS	Y	2016-03-24
+CISSynBz	Synch BPs To CIS from Form	Y	
+CISSynch	Synch Items to CIS	Y	2015-04-08
+CISSyncz	Synch Items To CIS from Form	Y	
+CISSynST	Synch ShipTo's To CIS	Y	
+CISUrl	CIS Web Service Url	N	
+CISUser	CIS user	N	
+ConfgStr	Configurator String	N	CISConfigurator
+CostList	Standard Cost Price List	N	
+CostType	AvgPrice, LastEval, Price List	N	LastEval
+CostWH	Cost Warehouse	N	
+Custom	Company Customizations	N	ONRITE
+CVendPth	Vendor Confirmation PDF	Y	
+DfltPrtr	Default Printer	N	Brother MFC-8710DW Printer
+ExtHsk	External Web Handshake	N	CIS@B1~DDC
+ExtKey	ExternalWebServiceKey	N	CIS_EXTERNAL_WEBSERVICE
+ExtUrl	External Web Service url	N	http://73.54.186.137:100/B1ToCIS_WS.asmx
+GnItmGrp	Generic Item Group	Y	Generic Customs
+InclQues	Include Question with Answers	Y	
+Invoice	Enable AR Invoice	N	
+ItmGrp	BOM Item Group	N	
+LinkBP	Link BP by ID, Nbr, CardCode	Y	CardCode
+LstPrtJb	LastPrintJob	N	1005
+MngSerBt	Manage Serial,Batch,None	Y	None
+PriceLst	Price List	N	
+PriceWH	PriceWH	N	
+ProdIntg	Production Integration	N	
+Quote	Enable Quote	Y	
+SalesOrd	Enable Sales Order	Y	
+TaxExCde	Tax Exempt Code	Y	EX

@@ -1,0 +1,10 @@
+
+C:\Windows\Microsoft.NET\Framework\v4.0.30319\InstallUtil C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe 
+
+C:\Windows\Microsoft.NET\Framework\v4.0.30319\InstallUtil /u C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe 
+
+sc config B1ToCIS_DEV depend= B1LicenseService
+
+
+
+

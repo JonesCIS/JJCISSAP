@@ -1,0 +1,11 @@
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\TestConnect\TestConnect\TestConnect\bin\Debug\TestConnect.exe
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\TestConnect\TestConnect\TestConnect\bin\Debug\TestConnect.pdb
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\TestConnect\TestConnect\TestConnect\bin\Debug\TestConnect.xml
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\TestConnect\TestConnect\TestConnect\obj\x86\Debug\Interop.SAPbobsCOM.dll
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\TestConnect\TestConnect\TestConnect\obj\x86\Debug\TestConnect.vbproj.ResolveComReference.cache
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\TestConnect\TestConnect\TestConnect\obj\x86\Debug\TestConnect.Form1.resources
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\TestConnect\TestConnect\TestConnect\obj\x86\Debug\TestConnect.Resources.resources
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\TestConnect\TestConnect\TestConnect\obj\x86\Debug\TestConnect.vbproj.GenerateResource.Cache
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\TestConnect\TestConnect\TestConnect\obj\x86\Debug\TestConnect.exe
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\TestConnect\TestConnect\TestConnect\obj\x86\Debug\TestConnect.xml
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\TestConnect\TestConnect\TestConnect\obj\x86\Debug\TestConnect.pdb

@@ -1,0 +1,7 @@
+Recordkey	linenum	AccountCode	ItemDescription	LineTotal	Price	taxcode	series	costingcode
+Recordkey	linenum	AccountCode	ItemDescription	LineTotal	Price	taxcode	series	costingcode
+53	0	_SYS00000000134	50665	16080.22	16080.22	0	34	605
+54	0	_SYS00000000134	50669	9576.56	9576.56	0	34	BPKCC
+54	0	_SYS00000000134	50669	9576.56	9576.56	0	34	BPKCC
+54	0	_SYS00000000134	50669	9576.56	9576.56	0	34	BPKCC
+55	0	_SYS00000000134	50671	22234.06	22234.06	0	34	BPKCC

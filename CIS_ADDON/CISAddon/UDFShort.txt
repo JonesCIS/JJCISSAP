@@ -1,0 +1,20 @@
+CISAPIKey	CAPIKey
+CISAPIUser	CAPIUser
+CISAPIPwd	CAPIPwd
+CISAPIUrl	CAPIUrl
+CISAPITO	CAPITO
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

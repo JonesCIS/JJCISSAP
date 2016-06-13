@@ -1,0 +1,400 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<NewDataSet>
+  <Table>
+    <QuoteId>82213</QuoteId>
+    <CustomerId>67224</CustomerId>
+    <ShortDescription>NO MATCHING RECORDS ERROR</ShortDescription>
+    <IsDeleted>0</IsDeleted>
+    <Status>600</Status>
+    <Notes>
+      [Friday, February 21, 2014 1:09:34 PM (MST): Kacia Koblinski]
+      NEEDED TO MOVE TO MON 10-12. LEFT MESSAGE FOR CUSTOMER WITH NAME AND NEW APPT.
+
+      [Thursday, February 20, 2014 12:27:06 PM (MST): Jennifer Marek]
+      Scheduled 2/24 8-10
+    </Notes>
+    <ChangedBy>248</ChangedBy>
+    <ChangedDate>2014-02-27T08:08:24-07:00</ChangedDate>
+    <CreatedBy>263</CreatedBy>
+    <CreatedDate>2014-02-20T11:25:18.177-07:00</CreatedDate>
+    <ShipToId>67453</ShipToId>
+    <DeliveryDue>2014-02-24T00:00:00-07:00</DeliveryDue>
+    <OrderNumber>53243</OrderNumber>
+    <OrderDate>2014-02-20T11:26:45-07:00</OrderDate>
+    <MarkupPct>100.000</MarkupPct>
+    <Notes1>
+      Added angle stop and flange replacement. Customer approved new total. -Jen 2/24 11:30
+      1-3226950782
+    </Notes1>
+    <QuoteNum>82213</QuoteNum>
+    <RevNum>0</RevNum>
+    <ValidUntil>2014-03-07T00:00:00-07:00</ValidUntil>
+    <Freight>0.0000</Freight>
+    <FreightInc>0</FreightInc>
+    <TaxPct>6.0500</TaxPct>
+    <Licensing>0.0000</Licensing>
+    <CachedCostSummary>124.0000</CachedCostSummary>
+    <CacheDate>2014-02-27T08:08:24-07:00</CacheDate>
+    <CachedCostSummaryNonTaxable>120.0000</CachedCostSummaryNonTaxable>
+    <PreTaxFee1>0.0000</PreTaxFee1>
+    <PreTaxFee1Inc>0</PreTaxFee1Inc>
+    <PreTaxFee2>0.0000</PreTaxFee2>
+    <PreTaxFee2Inc>0</PreTaxFee2Inc>
+    <PreTaxFee3>0.0000</PreTaxFee3>
+    <PreTaxFee3Inc>0</PreTaxFee3Inc>
+    <PostTaxFee1>0.0000</PostTaxFee1>
+    <PostTaxFee1Inc>0</PostTaxFee1Inc>
+    <PostTaxFee2>0.0000</PostTaxFee2>
+    <PostTaxFee2Inc>0</PostTaxFee2Inc>
+    <PostTaxFee3>0.0000</PostTaxFee3>
+    <PostTaxFee3Inc>0</PostTaxFee3Inc>
+    <MarkupPctPreTax>100.000</MarkupPctPreTax>
+    <SalesRepUserId>0</SalesRepUserId>
+    <CSRUserId>0</CSRUserId>
+  </Table>
+  <Table1>
+    <Description>Job Class</Description>
+    <SqlName>Jobclass</SqlName>
+    <QuoteExtendedId>860507</QuoteExtendedId>
+    <QuoteId>82213</QuoteId>
+    <ReferenceId>1</ReferenceId>
+    <FieldValue>CP</FieldValue>
+    <LastModified>2014-02-27T08:08:24-07:00</LastModified>
+  </Table1>
+  <Table1>
+    <Description>Store</Description>
+    <SqlName>Store</SqlName>
+    <QuoteExtendedId>860512</QuoteExtendedId>
+    <QuoteId>82213</QuoteId>
+    <ReferenceId>2</ReferenceId>
+    <FieldValue>AZ-C-00036</FieldValue>
+    <LastModified>2014-02-27T08:08:24-07:00</LastModified>
+  </Table1>
+  <Table1>
+    <Description>Market</Description>
+    <SqlName>Market</SqlName>
+    <QuoteExtendedId>860513</QuoteExtendedId>
+    <QuoteId>82213</QuoteId>
+    <ReferenceId>3</ReferenceId>
+    <FieldValue>6</FieldValue>
+    <LastModified>2014-02-27T08:08:24-07:00</LastModified>
+  </Table1>
+  <Table1>
+    <Description>Service Call Number</Description>
+    <SqlName>ServiceCall</SqlName>
+    <QuoteExtendedId>860514</QuoteExtendedId>
+    <QuoteId>82213</QuoteId>
+    <ReferenceId>4</ReferenceId>
+    <FieldValue>53307</FieldValue>
+    <LastModified>2014-02-27T08:08:24-07:00</LastModified>
+  </Table1>
+  <Table1>
+    <Description>Equipment Card</Description>
+    <SqlName>EquipmentCard</SqlName>
+    <QuoteExtendedId>860515</QuoteExtendedId>
+    <QuoteId>82213</QuoteId>
+    <ReferenceId>5</ReferenceId>
+    <FieldValue>CP-HD-PCT-S-0017:82213</FieldValue>
+    <LastModified>2014-02-27T08:08:24-07:00</LastModified>
+  </Table1>
+  <Table1>
+    <Description>PO Number</Description>
+    <SqlName>POReference</SqlName>
+    <QuoteExtendedId>860510</QuoteExtendedId>
+    <QuoteId>82213</QuoteId>
+    <ReferenceId>6</ReferenceId>
+    <FieldValue>76492204</FieldValue>
+    <LastModified>2014-02-27T08:08:24-07:00</LastModified>
+  </Table1>
+  <Table1>
+    <Description>Job SubClass</Description>
+    <SqlName>JobSubclass</SqlName>
+    <QuoteExtendedId>860508</QuoteExtendedId>
+    <QuoteId>82213</QuoteId>
+    <ReferenceId>7</ReferenceId>
+    <FieldValue>CP-HD</FieldValue>
+    <LastModified>2014-02-27T08:08:24-07:00</LastModified>
+  </Table1>
+  <Table1>
+    <Description>Job Type</Description>
+    <SqlName>JobType</SqlName>
+    <QuoteExtendedId>860509</QuoteExtendedId>
+    <QuoteId>82213</QuoteId>
+    <ReferenceId>8</ReferenceId>
+    <FieldValue>CP-HD-PC</FieldValue>
+    <LastModified>2014-02-27T08:08:24-07:00</LastModified>
+  </Table1>
+  <Table1>
+    <Description>Job Originator</Description>
+    <SqlName>JobOriginator</SqlName>
+    <QuoteExtendedId>860504</QuoteExtendedId>
+    <QuoteId>82213</QuoteId>
+    <ReferenceId>9</ReferenceId>
+    <FieldValue>HD</FieldValue>
+    <LastModified>2014-02-27T08:08:24-07:00</LastModified>
+  </Table1>
+  <Table1>
+    <Description>Price Level</Description>
+    <SqlName>PriceLevel</SqlName>
+    <QuoteExtendedId>860505</QuoteExtendedId>
+    <QuoteId>82213</QuoteId>
+    <ReferenceId>10</ReferenceId>
+    <FieldValue>AZ-C-00036</FieldValue>
+    <LastModified>2014-02-27T08:08:24-07:00</LastModified>
+  </Table1>
+  <Table1>
+    <Description>Installer</Description>
+    <SqlName>Installer</SqlName>
+    <QuoteExtendedId>860511</QuoteExtendedId>
+    <QuoteId>82213</QuoteId>
+    <ReferenceId>13</ReferenceId>
+    <FieldValue>Marat Shaminov</FieldValue>
+    <LastModified>2014-02-27T08:08:24-07:00</LastModified>
+  </Table1>
+  <Table1>
+    <Description>Store Name</Description>
+    <SqlName>StoreName</SqlName>
+    <QuoteExtendedId>860506</QuoteExtendedId>
+    <QuoteId>82213</QuoteId>
+    <ReferenceId>14</ReferenceId>
+    <FieldValue>Home Depot 476</FieldValue>
+    <LastModified>2014-02-27T08:08:24-07:00</LastModified>
+  </Table1>
+  <Table2>
+    <Name>CP-HD-PCT-S-0017</Name>
+    <QuotedPrice>99.0000</QuotedPrice>
+    <QuotedTaxCode>1</QuotedTaxCode>
+    <QuoteProductId>327081</QuoteProductId>
+    <QuoteId>82213</QuoteId>
+    <IsDeleted>0</IsDeleted>
+    <ChangedBy>263</ChangedBy>
+    <ChangedDate>2014-02-20T11:26:45-07:00</ChangedDate>
+    <ItemId>199</ItemId>
+    <QuotedPrice1>99.0000</QuotedPrice1>
+    <Quantity>1.0000</Quantity>
+    <ItemMarkup>100.0000</ItemMarkup>
+    <FileVersion>0</FileVersion>
+    <QuotedTaxCode1>1</QuotedTaxCode1>
+  </Table2>
+  <Table2>
+    <Name>CP-HD-PCT-S-0034</Name>
+    <QuotedPrice>120.0000</QuotedPrice>
+    <QuotedTaxCode>0</QuotedTaxCode>
+    <dlt_JobType>CP-HD-PC</dlt_JobType>
+    <QuoteProductId>332263</QuoteProductId>
+    <QuoteId>82213</QuoteId>
+    <IsDeleted>0</IsDeleted>
+    <ChangedBy>263</ChangedBy>
+    <ChangedDate>2014-02-24T10:28:28-07:00</ChangedDate>
+    <ItemId>5331</ItemId>
+    <QuotedPrice1>120.0000</QuotedPrice1>
+    <Quantity>1.0000</Quantity>
+    <ItemMarkup>100.0000</ItemMarkup>
+    <FileVersion>0</FileVersion>
+    <QuotedTaxCode1>0</QuotedTaxCode1>
+    <dlt_JobType1>CP-HD-PC</dlt_JobType1>
+  </Table2>
+  <Table2>
+    <Name>CP-HD-PCT-S-0023</Name>
+    <QuotedPrice>25.0000</QuotedPrice>
+    <QuotedTaxCode>1</QuotedTaxCode>
+    <dlt_JobType>CP-HD-PC</dlt_JobType>
+    <QuoteProductId>332264</QuoteProductId>
+    <QuoteId>82213</QuoteId>
+    <IsDeleted>0</IsDeleted>
+    <ChangedBy>263</ChangedBy>
+    <ChangedDate>2014-02-24T10:28:49-07:00</ChangedDate>
+    <ItemId>205</ItemId>
+    <QuotedPrice1>25.0000</QuotedPrice1>
+    <Quantity>1.0000</Quantity>
+    <ItemMarkup>100.0000</ItemMarkup>
+    <FileVersion>0</FileVersion>
+    <QuotedTaxCode1>1</QuotedTaxCode1>
+    <dlt_JobType1>CP-HD-PC</dlt_JobType1>
+  </Table2>
+  <Table3>
+    <FieldName>Commission</FieldName>
+    <QuoteProductExtendedId>910412</QuoteProductExtendedId>
+    <QuoteProductId>332263</QuoteProductId>
+    <ReferenceId>1</ReferenceId>
+    <FieldValue>0</FieldValue>
+    <LastModified>2014-02-24T10:28:28-07:00</LastModified>
+  </Table3>
+  <Table3>
+    <FieldName>Delta Cut</FieldName>
+    <QuoteProductExtendedId>910413</QuoteProductExtendedId>
+    <QuoteProductId>332263</QuoteProductId>
+    <ReferenceId>2</ReferenceId>
+    <FieldValue>100.8</FieldValue>
+    <LastModified>2014-02-24T10:28:37-07:00</LastModified>
+  </Table3>
+  <Table3>
+    <FieldName>Delta Pct</FieldName>
+    <QuoteProductExtendedId>910414</QuoteProductExtendedId>
+    <QuoteProductId>332263</QuoteProductId>
+    <ReferenceId>3</ReferenceId>
+    <FieldValue>84</FieldValue>
+    <LastModified>2014-02-24T10:28:28-07:00</LastModified>
+  </Table3>
+  <Table3>
+    <FieldName>Commission</FieldName>
+    <QuoteProductExtendedId>910415</QuoteProductExtendedId>
+    <QuoteProductId>332264</QuoteProductId>
+    <ReferenceId>1</ReferenceId>
+    <FieldValue>10</FieldValue>
+    <LastModified>2014-02-24T10:28:49-07:00</LastModified>
+  </Table3>
+  <Table3>
+    <FieldName>Delta Cut</FieldName>
+    <QuoteProductExtendedId>910416</QuoteProductExtendedId>
+    <QuoteProductId>332264</QuoteProductId>
+    <ReferenceId>2</ReferenceId>
+    <FieldValue>21</FieldValue>
+    <LastModified>2014-02-24T10:28:49-07:00</LastModified>
+  </Table3>
+  <Table3>
+    <FieldName>Delta Pct</FieldName>
+    <QuoteProductExtendedId>910417</QuoteProductExtendedId>
+    <QuoteProductId>332264</QuoteProductId>
+    <ReferenceId>3</ReferenceId>
+    <FieldValue>84</FieldValue>
+    <LastModified>2014-02-24T10:28:49-07:00</LastModified>
+  </Table3>
+  <Table3>
+    <FieldName>Delta Pct</FieldName>
+    <QuoteProductExtendedId>896224</QuoteProductExtendedId>
+    <QuoteProductId>327081</QuoteProductId>
+    <ReferenceId>3</ReferenceId>
+    <FieldValue>84</FieldValue>
+    <LastModified>2014-02-20T11:26:45-07:00</LastModified>
+  </Table3>
+  <Table3>
+    <FieldName>Delta Cut</FieldName>
+    <QuoteProductExtendedId>896223</QuoteProductExtendedId>
+    <QuoteProductId>327081</QuoteProductId>
+    <ReferenceId>2</ReferenceId>
+    <FieldValue>83.16</FieldValue>
+    <LastModified>2014-02-20T11:26:45-07:00</LastModified>
+  </Table3>
+  <Table3>
+    <FieldName>Commission</FieldName>
+    <QuoteProductExtendedId>896222</QuoteProductExtendedId>
+    <QuoteProductId>327081</QuoteProductId>
+    <ReferenceId>1</ReferenceId>
+    <FieldValue>45</FieldValue>
+    <LastModified>2014-02-20T11:26:45-07:00</LastModified>
+  </Table3>
+  <Table4>
+    <CustomerId>67224</CustomerId>
+    <IsActive>1</IsActive>
+    <Name>Dianne Bartlett</Name>
+    <Address1>16801 S 34th St</Address1>
+    <City>Phoenix</City>
+    <State>AZ</State>
+    <Zip>85048</Zip>
+    <Country>US</Country>
+    <Phone>480 759 0735</Phone>
+    <EMail>scb66@cox.net</EMail>
+    <LastModified>2014-02-20T11:26:33-07:00</LastModified>
+    <DiscountPct>100.0000</DiscountPct>
+    <CustNumber>67059</CustNumber>
+    <DealerId>1</DealerId>
+    <TiedShipTo>67453</TiedShipTo>
+  </Table4>
+  <Table5>
+    <ShipToId>67453</ShipToId>
+    <EntityId>67224</EntityId>
+    <ShipName>Default</ShipName>
+    <ShipCompany>Dianne Bartlett</ShipCompany>
+    <ShipAddress1>16801 S 34th St</ShipAddress1>
+    <ShipCity>Phoenix</ShipCity>
+    <ShipState>AZ</ShipState>
+    <ShipZip>85048</ShipZip>
+    <ShipPhone>480 759 0735</ShipPhone>
+    <ShipEmail>scb66@cox.net</ShipEmail>
+    <IsActive>1</IsActive>
+    <LastModified>2014-02-20T11:25:08-07:00</LastModified>
+    <IsDefault>1</IsDefault>
+    <IsDealer>0</IsDealer>
+    <Jurisdiction>AZAFUL-00000757</Jurisdiction>
+    <Serviced>1</Serviced>
+  </Table5>
+  <Table6>
+    <PaymentId>23867</PaymentId>
+    <CustomerId>67224</CustomerId>
+    <Name>Stewart Bartlett</Name>
+    <Month>5</Month>
+    <Year>2016</Year>
+    <Inactive>0</Inactive>
+    <CreatedDate>2014-02-20T11:26:33-07:00</CreatedDate>
+    <CreatedBy>263</CreatedBy>
+    <PaymentType>4</PaymentType>
+    <CipherNumber>AQAAAGJ8DCJb5Evjo2fyjf3crRQQVtJhjMw3Upct1JYBdqsIWzmdut5BX4U=</CipherNumber>
+    <CipherCVV>AQAAAL2TE0EDcAbtAkWZloPsYn/U2QmhN5RF1g==</CipherCVV>
+    <QuoteId>82213</QuoteId>
+    <CustomerId1>67224</CustomerId1>
+    <ShortDescription>NO MATCHING RECORDS ERROR</ShortDescription>
+    <IsDeleted>0</IsDeleted>
+    <Status>600</Status>
+    <Notes>
+      [Friday, February 21, 2014 1:09:34 PM (MST): Kacia Koblinski]
+      NEEDED TO MOVE TO MON 10-12. LEFT MESSAGE FOR CUSTOMER WITH NAME AND NEW APPT.
+
+      [Thursday, February 20, 2014 12:27:06 PM (MST): Jennifer Marek]
+      Scheduled 2/24 8-10
+    </Notes>
+    <ChangedBy>248</ChangedBy>
+    <ChangedDate>2014-02-27T08:08:24-07:00</ChangedDate>
+    <CreatedBy1>263</CreatedBy1>
+    <CreatedDate1>2014-02-20T11:25:18.177-07:00</CreatedDate1>
+    <ShipToId>67453</ShipToId>
+    <DeliveryDue>2014-02-24T00:00:00-07:00</DeliveryDue>
+    <OrderNumber>53243</OrderNumber>
+    <OrderDate>2014-02-20T11:26:45-07:00</OrderDate>
+    <MarkupPct>100.000</MarkupPct>
+    <Notes1>
+      Added angle stop and flange replacement. Customer approved new total. -Jen 2/24 11:30
+      1-3226950782
+    </Notes1>
+    <QuoteNum>82213</QuoteNum>
+    <RevNum>0</RevNum>
+    <ValidUntil>2014-03-07T00:00:00-07:00</ValidUntil>
+    <Freight>0.0000</Freight>
+    <FreightInc>0</FreightInc>
+    <TaxPct>6.0500</TaxPct>
+    <Licensing>0.0000</Licensing>
+    <CachedCostSummary>124.0000</CachedCostSummary>
+    <CacheDate>2014-02-27T08:08:24-07:00</CacheDate>
+    <CachedCostSummaryNonTaxable>120.0000</CachedCostSummaryNonTaxable>
+    <PreTaxFee1>0.0000</PreTaxFee1>
+    <PreTaxFee1Inc>0</PreTaxFee1Inc>
+    <PreTaxFee2>0.0000</PreTaxFee2>
+    <PreTaxFee2Inc>0</PreTaxFee2Inc>
+    <PreTaxFee3>0.0000</PreTaxFee3>
+    <PreTaxFee3Inc>0</PreTaxFee3Inc>
+    <PostTaxFee1>0.0000</PostTaxFee1>
+    <PostTaxFee1Inc>0</PostTaxFee1Inc>
+    <PostTaxFee2>0.0000</PostTaxFee2>
+    <PostTaxFee2Inc>0</PostTaxFee2Inc>
+    <PostTaxFee3>0.0000</PostTaxFee3>
+    <PostTaxFee3Inc>0</PostTaxFee3Inc>
+    <MarkupPctPreTax>100.000</MarkupPctPreTax>
+    <SalesRepUserId>0</SalesRepUserId>
+    <CSRUserId>0</CSRUserId>
+    <PaymentTypeId>4</PaymentTypeId>
+    <PaymentType1>Am Ex</PaymentType1>
+    <Sequence>300</Sequence>
+    <RequireName>1</RequireName>
+    <RequireNumber>1</RequireNumber>
+    <RequireCVV>1</RequireCVV>
+    <RequireExpiration>1</RequireExpiration>
+    <RequireAddress>1</RequireAddress>
+    <Inactive1>0</Inactive1>
+    <CreatedBy2>0</CreatedBy2>
+    <CreatedDate2>2013-05-10T00:00:00-07:00</CreatedDate2>
+  </Table6>
+  <Table7>
+    <UserName>cis</UserName>
+  </Table7>
+</NewDataSet>
+

@@ -1,0 +1,22 @@
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_ADDON\CISAddonInstall64\bin\CISAddonInstall.exe.config
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_ADDON\CISAddonInstall64\bin\CISAddonInstall.exe
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_ADDON\CISAddonInstall64\bin\CISAddonInstall.pdb
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_ADDON\CISAddonInstall64\bin\CISAddonInstall.xml
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_ADDON\CISAddonInstall64\obj\Debug\ResolveAssemblyReference.cache
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_ADDON\CISAddonInstall64\obj\Debug\CISAddonInstall.exe
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_ADDON\CISAddonInstall64\obj\Debug\CISAddonInstall.xml
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_ADDON\CISAddonInstall64\obj\Debug\CISAddonInstall.pdb
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\CIS_ADDON\CISAddonInstall64\bin\CISAddonInstall.exe.config
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\CIS_ADDON\CISAddonInstall64\bin\CISAddonInstall.exe
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\CIS_ADDON\CISAddonInstall64\bin\CISAddonInstall.pdb
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\CIS_ADDON\CISAddonInstall64\bin\CISAddonInstall.xml
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\CIS_ADDON\CISAddonInstall64\obj\Debug\CISAddonInstall.exe
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\CIS_ADDON\CISAddonInstall64\obj\Debug\CISAddonInstall.xml
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\CIS_ADDON\CISAddonInstall64\obj\Debug\CISAddonInstall.pdb
+C:\Users\Administrator\Documents\CIS_Source\CIS_ADDON\CISAddonInstall64\bin\CISAddonInstall.exe.config
+C:\Users\Administrator\Documents\CIS_Source\CIS_ADDON\CISAddonInstall64\bin\CISAddonInstall.exe
+C:\Users\Administrator\Documents\CIS_Source\CIS_ADDON\CISAddonInstall64\bin\CISAddonInstall.pdb
+C:\Users\Administrator\Documents\CIS_Source\CIS_ADDON\CISAddonInstall64\bin\CISAddonInstall.xml
+C:\Users\Administrator\Documents\CIS_Source\CIS_ADDON\CISAddonInstall64\obj\Debug\CISAddonInstall.exe
+C:\Users\Administrator\Documents\CIS_Source\CIS_ADDON\CISAddonInstall64\obj\Debug\CISAddonInstall.xml
+C:\Users\Administrator\Documents\CIS_Source\CIS_ADDON\CISAddonInstall64\obj\Debug\CISAddonInstall.pdb

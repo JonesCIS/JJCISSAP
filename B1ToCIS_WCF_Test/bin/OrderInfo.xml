@@ -1,0 +1,159 @@
+<NewDataSet>
+  <Table>
+    <QuoteId>10113</QuoteId>
+    <CustomerId>61</CustomerId>
+    <IsDeleted>0</IsDeleted>
+    <Status>0</Status>
+    <ChangedBy>4</ChangedBy>
+    <ChangedDate>2013-05-02T13:48:00-04:00</ChangedDate>
+    <CreatedBy>4</CreatedBy>
+    <CreatedDate>2013-05-02T13:48:00-04:00</CreatedDate>
+    <ShipToId>59</ShipToId>
+    <Probability>0</Probability>
+    <MarkupPct>100.000</MarkupPct>
+    <QuoteNum>10113</QuoteNum>
+    <RevNum>0</RevNum>
+    <ValidUntil>2013-05-17T01:00:00-04:00</ValidUntil>
+    <Freight>0.0000</Freight>
+    <FreightInc>0</FreightInc>
+    <TaxPct>8.1000</TaxPct>
+    <Licensing>0.0000</Licensing>
+    <CachedCostSummary>0.0000</CachedCostSummary>
+    <CacheDate>2013-06-09T21:12:48.93-04:00</CacheDate>
+    <CachedCostSummaryNonTaxable>0.0000</CachedCostSummaryNonTaxable>
+    <PreTaxFee1>0.0000</PreTaxFee1>
+    <PreTaxFee1Inc>0</PreTaxFee1Inc>
+    <PreTaxFee2>0.0000</PreTaxFee2>
+    <PreTaxFee2Inc>0</PreTaxFee2Inc>
+    <PreTaxFee3>0.0000</PreTaxFee3>
+    <PreTaxFee3Inc>0</PreTaxFee3Inc>
+    <PostTaxFee1>0.0000</PostTaxFee1>
+    <PostTaxFee1Inc>0</PostTaxFee1Inc>
+    <PostTaxFee2>0.0000</PostTaxFee2>
+    <PostTaxFee2Inc>0</PostTaxFee2Inc>
+    <PostTaxFee3>0.0000</PostTaxFee3>
+    <PostTaxFee3Inc>0</PostTaxFee3Inc>
+    <MarkupPctPreTax>100.000</MarkupPctPreTax>
+  </Table>
+  <Table1>
+    <Description>Job Originator</Description>
+    <SqlName>JobOriginator</SqlName>
+    <QuoteExtendedId>1109</QuoteExtendedId>
+    <QuoteId>10113</QuoteId>
+    <ReferenceId>10</ReferenceId>
+    <FieldValue>COST</FieldValue>
+    <LastModified>2013-05-02T13:48:00.497-04:00</LastModified>
+  </Table1>
+  <Table1>
+    <Description>Price Level</Description>
+    <SqlName>PriceLevel</SqlName>
+    <QuoteExtendedId>1110</QuoteExtendedId>
+    <QuoteId>10113</QuoteId>
+    <ReferenceId>11</ReferenceId>
+    <FieldValue>NV-C-00433</FieldValue>
+    <LastModified>2013-05-02T13:48:00.497-04:00</LastModified>
+  </Table1>
+  <Table1>
+    <Description>Job Class</Description>
+    <SqlName>Jobclass</SqlName>
+    <QuoteExtendedId>1111</QuoteExtendedId>
+    <QuoteId>10113</QuoteId>
+    <ReferenceId>1</ReferenceId>
+    <FieldValue>WH</FieldValue>
+    <LastModified>2013-05-02T13:48:00.5-04:00</LastModified>
+  </Table1>
+  <Table1>
+    <Description>Job SubClass</Description>
+    <SqlName>JobSubclass</SqlName>
+    <QuoteExtendedId>1112</QuoteExtendedId>
+    <QuoteId>10113</QuoteId>
+    <ReferenceId>8</ReferenceId>
+    <FieldValue>WH-COST</FieldValue>
+    <LastModified>2013-05-02T13:48:00.5-04:00</LastModified>
+  </Table1>
+  <Table1>
+    <Description>Job Type</Description>
+    <SqlName>JobType</SqlName>
+    <QuoteExtendedId>1113</QuoteExtendedId>
+    <QuoteId>10113</QuoteId>
+    <ReferenceId>9</ReferenceId>
+    <FieldValue>WH-CO-TK</FieldValue>
+    <LastModified>2013-05-02T13:48:00.5-04:00</LastModified>
+  </Table1>
+  <Table1>
+    <Description>PO Number</Description>
+    <SqlName>POReference</SqlName>
+    <QuoteExtendedId>1114</QuoteExtendedId>
+    <QuoteId>10113</QuoteId>
+    <ReferenceId>7</ReferenceId>
+    <FieldValue />
+    <LastModified>2013-05-02T13:48:00.5-04:00</LastModified>
+  </Table1>
+  <Table1>
+    <Description>Store</Description>
+    <SqlName>Store</SqlName>
+    <QuoteExtendedId>1115</QuoteExtendedId>
+    <QuoteId>10113</QuoteId>
+    <ReferenceId>2</ReferenceId>
+    <FieldValue>NV-C-00433</FieldValue>
+    <LastModified>2013-05-02T13:48:00.503-04:00</LastModified>
+  </Table1>
+  <Table1>
+    <Description>Market</Description>
+    <SqlName>Market</SqlName>
+    <QuoteExtendedId>1116</QuoteExtendedId>
+    <QuoteId>10113</QuoteId>
+    <ReferenceId>3</ReferenceId>
+    <FieldValue>36</FieldValue>
+    <LastModified>2013-05-02T13:48:00.503-04:00</LastModified>
+  </Table1>
+  <Table1>
+    <Description>Service Call Number</Description>
+    <SqlName>ServiceCall</SqlName>
+    <QuoteExtendedId>1117</QuoteExtendedId>
+    <QuoteId>10113</QuoteId>
+    <ReferenceId>5</ReferenceId>
+    <FieldValue />
+    <LastModified>2013-05-02T13:48:00.507-04:00</LastModified>
+  </Table1>
+  <Table1>
+    <Description>Equipment Card</Description>
+    <SqlName>EquipmentCard</SqlName>
+    <QuoteExtendedId>1118</QuoteExtendedId>
+    <QuoteId>10113</QuoteId>
+    <ReferenceId>6</ReferenceId>
+    <FieldValue>new</FieldValue>
+    <LastModified>2013-05-02T13:48:00.507-04:00</LastModified>
+  </Table1>
+  <Table4>
+    <CustomerId>61</CustomerId>
+    <IsActive>1</IsActive>
+    <Name>Newbie</Name>
+    <Address1 />
+    <LastModified>2013-03-26T14:45:39.91-04:00</LastModified>
+    <DiscountPct>100.0000</DiscountPct>
+    <CustNumber>58</CustNumber>
+    <DealerId>1</DealerId>
+    <TiedShipTo>59</TiedShipTo>
+  </Table4>
+  <Table5>
+    <ShipToId>59</ShipToId>
+    <EntityId>61</EntityId>
+    <ShipName>Default</ShipName>
+    <ShipCompany>Newbie</ShipCompany>
+    <ShipAddress1>3799 South Las Vegas Blvd</ShipAddress1>
+    <ShipCity>Las Vegas</ShipCity>
+    <ShipState>NV</ShipState>
+    <ShipZip>89109</ShipZip>
+    <ShipPhone>523-646-8977</ShipPhone>
+    <IsActive>1</IsActive>
+    <LastModified>2013-06-04T14:32:35.803-04:00</LastModified>
+    <IsDefault>1</IsDefault>
+    <IsDealer>0</IsDealer>
+    <Jurisdiction>NVBFAI00-00000127</Jurisdiction>
+    <Serviced>1</Serviced>
+  </Table5>
+  <Table7>
+    <UserName>Mel</UserName>
+  </Table7>
+</NewDataSet>

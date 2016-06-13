@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<Application>
+ <Menus>
+      <action type="Remove">
+      <Menu UniqueID="FA" />
+	<Menu 	UniqueID="FA_Menu01" />
+	<Menu   UniqueID="FA_Menu02" />
+	<Menu   UniqueID="FA_Menu03" />
+	<Menu   UniqueID="FA_Menu04" />
+	<Menu  	UniqueID="FA_Menu05" />
+	<Menu  	UniqueID="FA_Menu06" />
+	<Menu 	UniqueID="FA_Menu07" />
+	<Menu  	UniqueID="FA_Menu08" />
+	
+	<Menu   UniqueID="FA_Menu10" />
+	<Menu  UniqueID="FA_Menu11" />
+	<Menu  UniqueID="FA2_Menu1" />
+
+      </action>
+ </Menus>
+</Application>

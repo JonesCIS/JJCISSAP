@@ -1,0 +1,98 @@
+﻿<config>
+  <fileversion>5</fileversion>
+  <configinfo>
+    <configid>JC1-2013-09-20-11-31-01-1740-1</configid>
+    <source />
+    <quoteid />
+    <quoteproductid />
+    <modelid>66bb4f8f-dc61-4878-8c91-d49a02095837</modelid>
+    <modelname>Concealable Carrier Only</modelname>
+    <modeldescription />
+    <modelrevision>12</modelrevision>
+    <createddate>9/20/2013 10:31:02 AM</createddate>
+    <updateddate>9/20/2013 10:31:12 AM</updateddate>
+    <currentmodelindex>0</currentmodelindex>
+    <currentquestionid>2</currentquestionid>
+    <configcomplete>1</configcomplete>
+  </configinfo>
+  <fieldindexes />
+  <models>
+    <model guid="66bb4f8f-dc61-4878-8c91-d49a02095837" index="0" revision="12">
+      <path>
+        <pathnode>
+          <questionid>1</questionid>
+          <questiontype>SingleSelect</questiontype>
+          <simpletext />
+          <showinquotereport>0</showinquotereport>
+          <answered>True</answered>
+          <questiontext>Concealable Carrier Style</questiontext>
+          <questionlabel />
+          <questionparaphrase />
+          <answers>
+            <answer>
+              <answerid>1</answerid>
+              <answertext>ACS</answertext>
+              <answerlabel />
+            </answer>
+          </answers>
+          <numerics />
+        </pathnode>
+        <pathnode>
+          <questionid>2</questionid>
+          <questiontype>SingleSelect</questiontype>
+          <simpletext />
+          <showinquotereport>0</showinquotereport>
+          <answered>True</answered>
+          <questiontext>COLOR</questiontext>
+          <questionlabel />
+          <questionparaphrase />
+          <answers>
+            <answer>
+              <answerid>4</answerid>
+              <answertext>BLACK</answertext>
+              <answerlabel />
+            </answer>
+          </answers>
+          <numerics />
+        </pathnode>
+      </path>
+    </model>
+  </models>
+  <saved>
+    <product>
+      <modelid>66bb4f8f-dc61-4878-8c91-d49a02095837</modelid>
+      <modelname>Concealable Carrier Only</modelname>
+      <modeldescription />
+      <modelrevision>12</modelrevision>
+      <rollupquestions>0</rollupquestions>
+      <saveddate>9/20/2013 10:31:12 AM</saveddate>
+      <smartpart />
+      <totalcost>0.00</totalcost>
+    </product>
+    <items>
+      <item>
+        <partsource>Fixed</partsource>
+        <partnumber>F-500300-ACS-01</partnumber>
+        <description />
+        <text />
+        <quantity>1</quantity>
+        <aggtype>0</aggtype>
+        <questionid>2</questionid>
+        <aggcategory />
+        <sequence>1</sequence>
+        <fields>
+          <field>
+            <name>Price</name>
+            <value>0</value>
+          </field>
+        </fields>
+        <qbhidden>0</qbhidden>
+        <qbdisplaytype>0</qbdisplaytype>
+        <confighidden>0</confighidden>
+        <configdisplaytype>0</configdisplaytype>
+        <taxable>1</taxable>
+        <features />
+      </item>
+    </items>
+  </saved>
+</config>

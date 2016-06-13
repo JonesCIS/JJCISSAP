@@ -1,0 +1,13 @@
+Starting to Connect to B1 20150224-03:59:20
+Connecting B1
+B1 Connected
+PLACEORDER|{"quoteid":"100287","prodmode":True}
+PLACEORDER
+Transaction Started
+1). [SAP AG][LIBODBCHDB32 DLL][HDBODBC32] General error;260 invalid column name: cardcode: line 1 col 36 (at pos 35)
+
+Connecting B1
+B1 Connected
+PLACEORDER|{"quoteid":"100287","prodmode":True}
+PLACEORDER
+Transaction Started

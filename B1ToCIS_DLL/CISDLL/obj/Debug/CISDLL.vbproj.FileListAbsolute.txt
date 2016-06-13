@@ -1,0 +1,68 @@
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.dll.config
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.dll
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.pdb
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.xml
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\ResolveAssemblyReference.cache
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\Interop.SAPbobsCOM.dll
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.vbproj.ResolveComReference.cache
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.Resources.resources
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\GenerateResource.read.1.tlog
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\GenerateResource.write.1.tlog
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.dll
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.xml
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.dll.config
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.dll
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\Interop.SAPbobsCOM.dll
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.vbproj.ResolveComReference.cache
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.Resources.resources
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.vbproj.GenerateResource.Cache
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.dll
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.pdb
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.dll.config
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.dll
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.pdb
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.xml
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\Interop.SAPbobsCOM.dll
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.vbproj.ResolveComReference.cache
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.Resources.resources
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.vbproj.GenerateResource.Cache
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.dll
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.xml
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.pdb
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.dll.config
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.dll
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.pdb
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.xml
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\Interop.SAPbobsCOM.dll
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.vbproj.ResolveComReference.cache
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.Resources.resources
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.vbproj.GenerateResource.Cache
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.dll
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.xml
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.pdb
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.dll.config
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.dll
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.pdb
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.xml
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\Interop.SAPbobsCOM.dll
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.vbproj.ResolveComReference.cache
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.Resources.resources
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.vbproj.GenerateResource.Cache
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.dll
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.xml
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.pdb
+C:\Download\CIS\cis_source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.dll.config
+C:\Download\CIS\cis_source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.dll
+C:\Download\CIS\cis_source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.pdb
+C:\Download\CIS\cis_source\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.xml
+C:\Download\CIS\cis_source\B1ToCIS_DLL\CISDLL\obj\Debug\Interop.SAPbobsCOM.dll
+C:\Download\CIS\cis_source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.vbproj.ResolveComReference.cache
+C:\Download\CIS\cis_source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.Resources.resources
+C:\Download\CIS\cis_source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.vbproj.GenerateResource.Cache
+C:\Download\CIS\cis_source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.dll
+C:\Download\CIS\cis_source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.xml
+C:\Download\CIS\cis_source\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.pdb

@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<Application>
+ <Menus>
+      <action type="add">
+      
+       <Menu Checked="0" Enabled="1" FatherUID="43525" Position="2" String="Fixed Assets" Type="2" UniqueID="FA1" />
+	<Menu Checked="0" Enabled="1" FatherUID="FA1" Position="0" String="Group" Type="1" UniqueID="FA1_Menu01" />
+	<Menu Checked="0" Enabled="1" FatherUID="FA1" Position="1" String="Book" Type="1" UniqueID="FA1_Menu02" />
+	<Menu Checked="0" Enabled="1" FatherUID="FA1" Position="2" String="Book-Group Defaults" Type="1" UniqueID="FA1_Menu03" />
+	<Menu Checked="0" Enabled="1" FatherUID="FA1" Position="3" String="Calendar" Type="1" UniqueID="FA1_Menu04" />
+	<Menu Checked="0" Enabled="1" FatherUID="FA1" Position="4" String="Calendar Period" Type="1" UniqueID="FA1_Menu05" />
+	<Menu Checked="0" Enabled="1" FatherUID="FA1" Position="5" String="Luxury Auto Limits" Type="1" UniqueID="FA1_Menu06" />
+	<Menu Checked="0" Enabled="1" FatherUID="FA1" Position="6" String="Organizational Units" Type="1" UniqueID="FA1_Menu07" />
+	<Menu Checked="0" Enabled="1" FatherUID="FA1" Position="7" String="Physical Location" Type="1" UniqueID="FA1_Menu08" />
+	<Menu Checked="0" Enabled="1" FatherUID="FA1" Position="8" String="Tax Location" Type="1" UniqueID="FA1_Menu09" />
+	<Menu Checked="0" Enabled="1" FatherUID="FA1" Position="9" String="Asset Properties" Type="1" UniqueID="FA1_Menu10" />
+	<Menu Checked="0" Enabled="1" FatherUID="FA1" Position="10" String="Asset Clearing Accounts" Type="1" UniqueID="FA1_Menu11" />
+	<Menu Checked="0" Enabled="1" FatherUID="FA1" Position="11" String="Cost Adjustment Reason Code" Type="1" UniqueID="FA1_Menu12" />
+	<Menu Checked="0" Enabled="1" FatherUID="FA1" Position="12" String="Retirement Type" Type="1" UniqueID="FA1_Menu13" />
+      
+    <Menu Checked="0" Enabled="1" FatherUID="43520" Position="2" String="Fixed Assets" Type="2"    				UniqueID="FA" />
+	<Menu Checked="0" Enabled="1" FatherUID="FA" Position="0" String="Asset Master Data" Type="1"    				UniqueID="FA_Menu01" />
+	<Menu Checked="0" Enabled="1" FatherUID="FA" Position="1" String="Asset/Book Maintenance" Type="1"    				UniqueID="FA_Menu04" />
+	<Menu Checked="0" Enabled="1" FatherUID="FA" Position="2" String="Contract Master Data" Type="1"    				UniqueID="FA_Menu02" />
+	<Menu Checked="0" Enabled="1" FatherUID="FA" Position="3" String="Maintenance Request Master Data" Type="1"    				UniqueID="FA_Menu03" />
+		  <!--<Menu Checked="0" Enabled="1" FatherUID="FA" Position="1" String="Leased Asset Maintenance" Type="1"    			UniqueID="FA_Menu02" />-->
+	<!--<Menu Checked="0" Enabled="1" FatherUID="FA" Position="3" String="UOP Detail Maintenance" Type="1"    				UniqueID="FA_Menu04" />-->
+	<Menu Checked="0" Enabled="1" FatherUID="FA" Position="4" String="Asset Depreciation" Type="1"    				UniqueID="FA_Menu05" />
+	<Menu Checked="0" Enabled="1" FatherUID="FA" Position="5" String="Asset Transfer" Type="1"    				UniqueID="FA_Menu06" />
+	<Menu Checked="0" Enabled="1" FatherUID="FA" Position="6" String="Asset Retirement" Type="1"    				UniqueID="FA_Menu07" />
+	<!--<Menu Checked="0" Enabled="1" FatherUID="FA" Position="7" String="Asset Selection List Maintenance" Type="1"    				UniqueID="FA_Menu08" />-->
+	<Menu Checked="0" Enabled="1" FatherUID="FA" Position="9" String="Financial Ledger Selection" Type="1"    			UniqueID="FA_Menu10" />
+	<Menu Checked="0" Enabled="1" FatherUID="FA" Position="10" String="General Ledger Selection" Type="1"    			UniqueID="FA_Menu11" />
+	<Menu Checked="0" Enabled="1" FatherUID="FA" Position="11" String="Fixed Assets Imports" Type="2" UniqueID="FA2"/>
+	<Menu Checked="0" Enabled="1" FatherUID="FA2" Position="1" String="Import" Type="1" UniqueID="FA2_Menu2" />
+     </action>
+ </Menus>
+</Application>

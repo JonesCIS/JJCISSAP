@@ -1,0 +1,11 @@
+Starting to Connect to B1 20150224-12:19:46
+Connecting B1
+B1 Connected
+PLACEORDER|{"quoteid":"100287","prodmode":True}
+PLACEORDER
+1). [SAP AG][LIBODBCHDB32 DLL][HDBODBC32] General error;260 invalid column name: docentry: line 1 col 8 (at pos 7)
+
+Connecting B1
+B1 Connected
+PLACEORDER|{"quoteid":"100287","prodmode":True}
+PLACEORDER

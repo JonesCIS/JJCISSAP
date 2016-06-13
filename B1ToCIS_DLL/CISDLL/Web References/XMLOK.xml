@@ -1,0 +1,99 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<usgeocoder>
+  <request_status>
+    <request_address>11170 Crofton Overlook Ct, 30097</request_address>
+    <request_status_code>Success</request_status_code>
+    <request_status_code_description>Both street address and zip code were found</request_status_code_description>
+    <request_status_version>04.1212</request_status_version>
+  </request_status>
+  <geo_info>
+    <geo_status>Match Found</geo_status>
+    <latitude>34.0518613102704</latitude>
+    <longitude>-84.1428563638315</longitude>
+  </geo_info>
+  <address_info>
+    <address_status>Match Found</address_status>
+    <street>11170 CROFTON OVERLOOK CT</street>
+    <city>Duluth</city>
+    <state>GA</state>
+    <zip5>30097</zip5>
+  </address_info>
+  <jurisdictions_info>
+    <county>
+      <county_status>Match Found</county_status>
+      <county_name>Fulton</county_name>
+    </county>
+    <tribal_land>
+      <tribal_land_status>No Match</tribal_land_status>
+    </tribal_land>
+    <municipal>
+      <municipal_status>Match Found</municipal_status>
+      <municipal_name>Johns Creek</municipal_name>
+    </municipal>
+  </jurisdictions_info>
+</usgeocoder>
+
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<usgeocoder>
+  <request_status>
+    <request_address>sANDSTONE DR, 30228</request_address>
+    <request_status_code>ZipMatch</request_status_code>
+    <request_status_code_description>Zip code was found but street address was not found</request_status_code_description>
+    <request_status_version>04.1212</request_status_version>
+  </request_status>
+  <geo_info>
+    <geo_status>Match Found</geo_status>
+    <latitude>33.404491049129</latitude>
+    <longitude>-84.3054272562246</longitude>
+  </geo_info>
+  <address_info>
+    <address_status>No Match</address_status>
+  </address_info>
+  <jurisdictions_info>
+    <county>
+      <county_status>Match Found</county_status>
+      <county_name>Henry</county_name>
+    </county>
+    <tribal_land>
+      <tribal_land_status>No Match</tribal_land_status>
+    </tribal_land>
+    <municipal>
+      <municipal_status>Un-incorporated</municipal_status>
+    </municipal>
+  </jurisdictions_info>
+</usgeocoder>
+
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<usgeocoder>
+  <request_status>
+    <request_address>10 Lake Dow Rd, 30252</request_address>
+    <request_status_code>Success</request_status_code>
+    <request_status_code_description>Both street address and zip code were found</request_status_code_description>
+    <request_status_version>04.1212</request_status_version>
+  </request_status>
+  <geo_info>
+    <geo_status>Match Found</geo_status>
+    <latitude>33.4398972920157</latitude>
+    <longitude>-84.1224605251128</longitude>
+  </geo_info>
+  <address_info>
+    <address_status>Match Found</address_status>
+    <street>10 LAKE DOW RD</street>
+    <city>Mcdonough</city>
+    <state>GA</state>
+    <zip5>30252</zip5>
+  </address_info>
+  <jurisdictions_info>
+    <county>
+      <county_status>Match Found</county_status>
+      <county_name>Henry</county_name>
+    </county>
+    <tribal_land>
+      <tribal_land_status>No Match</tribal_land_status>
+    </tribal_land>
+    <municipal>
+      <municipal_status>Match Found</municipal_status>
+      <municipal_name>McDonough</municipal_name>
+    </municipal>
+  </jurisdictions_info>
+</usgeocoder>

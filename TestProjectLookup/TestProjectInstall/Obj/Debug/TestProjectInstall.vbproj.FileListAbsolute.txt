@@ -1,0 +1,6 @@
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\TestProjectLookup\TestProjectInstall\bin\TestProjectInstall.exe
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\TestProjectLookup\TestProjectInstall\bin\TestProjectInstall.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\TestProjectLookup\TestProjectInstall\bin\TestProjectInstall.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\TestProjectLookup\TestProjectInstall\obj\Debug\TestProjectInstall.exe
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\TestProjectLookup\TestProjectInstall\obj\Debug\TestProjectInstall.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\TestProjectLookup\TestProjectInstall\obj\Debug\TestProjectInstall.pdb

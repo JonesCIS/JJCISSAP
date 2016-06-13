@@ -1,0 +1,39 @@
+C:\Users\Mel\documents\visual studio 2010\Projects\TestProjectLookup\TestProjectLookup\obj\Debug\Interop.SAPbobsCOM.dll
+C:\Users\Mel\documents\visual studio 2010\Projects\TestProjectLookup\TestProjectLookup\obj\Debug\Interop.SAPbouiCOM.dll
+C:\Users\Mel\documents\visual studio 2010\Projects\TestProjectLookup\TestProjectLookup\obj\Debug\TestProjectLookup.vbproj.ResolveComReference.cache
+C:\Users\Mel\documents\visual studio 2010\Projects\TestProjectLookup\TestProjectLookup\bin\Debug\TestProjectLookup.exe
+C:\Users\Mel\documents\visual studio 2010\Projects\TestProjectLookup\TestProjectLookup\bin\Debug\TestProjectLookup.pdb
+C:\Users\Mel\documents\visual studio 2010\Projects\TestProjectLookup\TestProjectLookup\bin\Debug\TestProjectLookup.xml
+C:\Users\Mel\documents\visual studio 2010\Projects\TestProjectLookup\TestProjectLookup\obj\Debug\ClassLibrary1.Resources.resources
+C:\Users\Mel\documents\visual studio 2010\Projects\TestProjectLookup\TestProjectLookup\obj\Debug\TestProjectLookup.vbproj.GenerateResource.Cache
+C:\Users\Mel\documents\visual studio 2010\Projects\TestProjectLookup\TestProjectLookup\obj\Debug\TestProjectLookup.exe
+C:\Users\Mel\documents\visual studio 2010\Projects\TestProjectLookup\TestProjectLookup\obj\Debug\TestProjectLookup.xml
+C:\Users\Mel\documents\visual studio 2010\Projects\TestProjectLookup\TestProjectLookup\obj\Debug\TestProjectLookup.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\CIS_ADDON\TestProjectLookup\TestProjectLookup\obj\Debug\Interop.SAPbobsCOM.dll
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\CIS_ADDON\TestProjectLookup\TestProjectLookup\obj\Debug\Interop.SAPbouiCOM.dll
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\CIS_ADDON\TestProjectLookup\TestProjectLookup\obj\Debug\TestProjectLookup.vbproj.ResolveComReference.cache
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\CIS_ADDON\TestProjectLookup\TestProjectLookup\obj\Debug\TestProjectLookup.exe
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\CIS_ADDON\TestProjectLookup\TestProjectLookup\obj\Debug\TestProjectLookup.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\CIS_ADDON\TestProjectLookup\TestProjectLookup\obj\Debug\TestProjectLookup.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\TestProjectLookup\TestProjectLookup\obj\Debug\Interop.SAPbobsCOM.dll
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\TestProjectLookup\TestProjectLookup\obj\Debug\Interop.SAPbouiCOM.dll
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\TestProjectLookup\TestProjectLookup\obj\Debug\TestProjectLookup.vbproj.ResolveComReference.cache
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\TestProjectLookup\TestProjectLookup\obj\Debug\TestProjectLookup.exe
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\TestProjectLookup\TestProjectLookup\obj\Debug\TestProjectLookup.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\TestProjectLookup\TestProjectLookup\obj\Debug\TestProjectLookup.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\TestProjectLookup\TestProjectLookup\bin\Debug\TestProjectLookup.exe
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\TestProjectLookup\TestProjectLookup\bin\Debug\TestProjectLookup.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\TestProjectLookup\TestProjectLookup\bin\Debug\TestProjectLookup.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\TestProjectLookup\TestProjectLookup\obj\Debug\ClassLibrary1.Resources.resources
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\TestProjectLookup\TestProjectLookup\obj\Debug\TestProjectLookup.vbproj.GenerateResource.Cache
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\TestProjectLookup\TestProjectLookup\obj\Debug\Interop.SAPbobsCOM.dll
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\TestProjectLookup\TestProjectLookup\obj\Debug\Interop.SAPbouiCOM.dll
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\TestProjectLookup\TestProjectLookup\obj\Debug\TestProjectLookup.vbproj.ResolveComReference.cache
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\TestProjectLookup\TestProjectLookup\obj\Debug\TestProjectLookup.exe
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\TestProjectLookup\TestProjectLookup\obj\Debug\TestProjectLookup.xml
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\TestProjectLookup\TestProjectLookup\obj\Debug\TestProjectLookup.pdb
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\TestProjectLookup\TestProjectLookup\bin\Debug\TestProjectLookup.exe
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\TestProjectLookup\TestProjectLookup\bin\Debug\TestProjectLookup.pdb
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\TestProjectLookup\TestProjectLookup\bin\Debug\TestProjectLookup.xml
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\TestProjectLookup\TestProjectLookup\obj\Debug\ClassLibrary1.Resources.resources
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\TestProjectLookup\TestProjectLookup\obj\Debug\TestProjectLookup.vbproj.GenerateResource.Cache

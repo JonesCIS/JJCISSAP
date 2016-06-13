@@ -1,0 +1,3 @@
+RecordKey	DocEntry	CardCode	DocDate	DocTotal	DocType	NumAtCard	U_CustPONbr	series	comments
+RecordKey	DocEntry	CardCode	DocDate	DocTotal	DocType	NumAtCard	U_CustPONbr	series	comments
+1		EXXON	20090812	24057.14	dDocument_Service	247174		28	436102212

@@ -1,0 +1,7 @@
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_VB\CISAddonInstall\obj\x86\Debug\ResolveAssemblyReference.cache
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_VB\CISAddonInstall\bin\CISAddonInstall.exe
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_VB\CISAddonInstall\bin\CISAddonInstall.pdb
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_VB\CISAddonInstall\bin\CISAddonInstall.xml
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_VB\CISAddonInstall\obj\x86\Debug\CISAddonInstall.exe
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_VB\CISAddonInstall\obj\x86\Debug\CISAddonInstall.xml
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_VB\CISAddonInstall\obj\x86\Debug\CISAddonInstall.pdb

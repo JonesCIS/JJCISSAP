@@ -1,0 +1,3 @@
+Recordkey	linenum	AccountCode	ItemDescription	LineTotal	Price	taxcode	series	costingcode
+Recordkey	linenum	AccountCode	ItemDescription	LineTotal	Price	taxcode	series	costingcode
+1	0	_SYS00000000042	50678	24057.14	24057.14	exempt	28	EMD

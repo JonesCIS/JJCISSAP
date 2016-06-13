@@ -1,0 +1,175 @@
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\Interop.SAPbobsCOM.dll
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.ResolveComReference.cache
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Form1.resources
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Resources.resources
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe.config
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.exe
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.pdb
+C:\Users\Mel\Documents\2013\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe.config
+C:\Users\Mel\Documents\2013\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\Interop.SAPbobsCOM.dll
+C:\Users\Mel\Documents\2013\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.ResolveComReference.cache
+C:\Users\Mel\Documents\2013\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.exe
+C:\Users\Mel\Documents\2013\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.xml
+C:\Users\Mel\Documents\2013\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.pdb
+C:\Users\Mel\Documents\2013\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe
+C:\Users\Mel\Documents\2013\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.pdb
+C:\Users\Mel\Documents\2013\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.xml
+C:\Users\Mel\Documents\2013\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbprojResolveAssemblyReference.cache
+C:\Users\Mel\Documents\2013\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Form1.resources
+C:\Users\Mel\Documents\2013\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Resources.resources
+C:\Users\Mel\Documents\2013\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.GenerateResource.Cache
+C:\Users\Public\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe.config
+C:\Users\Public\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\Interop.SAPbobsCOM.dll
+C:\Users\Public\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.ResolveComReference.cache
+C:\Users\Public\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.exe
+C:\Users\Public\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.xml
+C:\Users\Public\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.pdb
+C:\Users\Public\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe
+C:\Users\Public\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.pdb
+C:\Users\Public\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.xml
+C:\Users\Public\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\ResolveAssemblyReference.cache
+C:\Users\Public\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Form1.resources
+C:\Users\Public\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Resources.resources
+C:\Users\Public\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\GenerateResource.read.1.tlog
+C:\Users\Public\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\GenerateResource.write.1.tlog
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\ResolveAssemblyReference.cache
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\GenerateResource.read.1.tlog
+C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF_Test\obj\x86\Debug\GenerateResource.write.1.tlog
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe.config
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF_Test\obj\x86\Debug\Interop.SAPbobsCOM.dll
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.ResolveComReference.cache
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.exe
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF_Test\obj\x86\Debug\ResolveAssemblyReference.cache
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Form1.resources
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Resources.resources
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF_Test\obj\x86\Debug\GenerateResource.read.1.tlog
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF_Test\obj\x86\Debug\GenerateResource.write.1.tlog
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe.config
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF_Test\obj\x86\Debug\Interop.SAPbobsCOM.dll
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.ResolveComReference.cache
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Form1.resources
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Resources.resources
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.exe
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.GenerateResource.Cache
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbprojResolveAssemblyReference.cache
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WCF\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe.config
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WCF\B1ToCIS_WCF_Test\obj\x86\Debug\Interop.SAPbobsCOM.dll
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WCF\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.ResolveComReference.cache
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WCF\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.exe
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WCF\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.xml
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WCF\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.pdb
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WCF\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WCF\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.pdb
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WCF\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.xml
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WCF\B1ToCIS_WCF_Test\obj\x86\Debug\ResolveAssemblyReference.cache
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WCF\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Form1.resources
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WCF\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Resources.resources
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WCF\B1ToCIS_WCF_Test\obj\x86\Debug\GenerateResource.read.1.tlog
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\B1ToCIS_WCF\B1ToCIS_WCF_Test\obj\x86\Debug\GenerateResource.write.1.tlog
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe.config
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\Interop.SAPbobsCOM.dll
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.ResolveComReference.cache
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.exe
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbprojResolveAssemblyReference.cache
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Form1.resources
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Resources.resources
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.GenerateResource.Cache
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source_20150304\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe.config
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source_20150304\B1ToCIS_WCF_Test\obj\x86\Debug\Interop.SAPbobsCOM.dll
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source_20150304\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.ResolveComReference.cache
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source_20150304\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.exe
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source_20150304\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source_20150304\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WCF_Test\bin\CISDLL.dll
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WCF_Test\bin\CISDLL.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_Source\B1ToCIS_WCF_Test\bin\CISDLL.xml
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe.config
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\Interop.SAPbobsCOM.dll
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.ResolveComReference.cache
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.exe
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.xml
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.pdb
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.pdb
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.xml
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\bin\CISDLL.dll
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\bin\CISDLL.pdb
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\bin\CISDLL.xml
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\ResolveAssemblyReference.cache
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Form1.resources
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Resources.resources
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\GenerateResource.read.1.tlog
+C:\Users\mdodd.CSP65HAN04\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\GenerateResource.write.1.tlog
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe.config
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\Interop.SAPbobsCOM.dll
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.ResolveComReference.cache
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.exe
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.xml
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.pdb
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.pdb
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.xml
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\bin\CISDLL.dll
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\bin\CISDLL.pdb
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\bin\CISDLL.xml
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbprojResolveAssemblyReference.cache
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Form1.resources
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Resources.resources
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.GenerateResource.Cache
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe.config
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.pdb
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.xml
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WCF_Test\bin\CISDLL.dll
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WCF_Test\bin\CISDLL.pdb
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WCF_Test\bin\CISDLL.xml
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbprojResolveAssemblyReference.cache
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\Interop.SAPbobsCOM.dll
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.ResolveComReference.cache
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Form1.resources
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Resources.resources
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.GenerateResource.Cache
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.exe
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.xml
+C:\Users\Mel\Documents\2015\CIS\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.pdb
+C:\Users\Administrator\Google Drive\CIS_Source\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe.config
+C:\Users\Administrator\Google Drive\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\Interop.SAPbobsCOM.dll
+C:\Users\Administrator\Google Drive\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.ResolveComReference.cache
+C:\Users\Administrator\Google Drive\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.exe
+C:\Users\Administrator\Google Drive\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.xml
+C:\Users\Administrator\Google Drive\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.pdb
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe.config
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\Interop.SAPbobsCOM.dll
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.ResolveComReference.cache
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.exe
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.xml
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.pdb
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbprojResolveAssemblyReference.cache
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Form1.resources
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Resources.resources
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.GenerateResource.Cache
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.pdb
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.xml
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WCF_Test\bin\CISDLL.dll
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WCF_Test\bin\CISDLL.pdb
+C:\Users\Administrator\Documents\CIS_Source\B1ToCIS_WCF_Test\bin\CISDLL.xml

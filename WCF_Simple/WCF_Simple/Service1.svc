@@ -1,0 +1,1 @@
+﻿<%@ ServiceHost Language="VB" Debug="true" Service="WCF_Simple.Service1" CodeBehind="Service1.svc.vb" %>

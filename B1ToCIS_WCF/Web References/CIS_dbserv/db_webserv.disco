@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<discovery xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.xmlsoap.org/disco/">
+  <contractRef ref="http://cisb1uat-dbserv.decisiondesign.com/db_webserv.asmx?wsdl" docRef="http://cisb1uat-dbserv.decisiondesign.com/db_webserv.asmx" xmlns="http://schemas.xmlsoap.org/disco/scl/" />
+  <soap address="http://cisb1uat-dbserv.decisiondesign.com/db_webserv.asmx" xmlns:q1="http://decisiondesign.com/DbService/Service1" binding="q1:Db_WebservSoap" xmlns="http://schemas.xmlsoap.org/disco/soap/" />
+  <soap address="http://cisb1uat-dbserv.decisiondesign.com/db_webserv.asmx" xmlns:q2="http://decisiondesign.com/DbService/Service1" binding="q2:Db_WebservSoap12" xmlns="http://schemas.xmlsoap.org/disco/soap/" />
+</discovery>

@@ -1,0 +1,314 @@
+﻿Installing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1CISWinService\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1CISWinService\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1CISWinService\B1ToCIS_WCF\bin\WCFWinService.exe
+Installing service B1ToCIS_WCF...
+Service B1ToCIS_WCF has been successfully installed.
+Creating EventLog source B1ToCIS_WCF in log Application...
+Committing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1CISWinService\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1CISWinService\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1CISWinService\B1ToCIS_WCF\bin\WCFWinService.exe
+Uninstalling assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe
+Removing EventLog source B1ToCIS_WCF.
+Service B1ToCIS_WCF is being removed from the system...
+Service B1ToCIS_WCF was successfully removed from the system.
+Installing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe
+Installing service B1ToCIS_WCF...
+Service B1ToCIS_WCF has been successfully installed.
+Creating EventLog source B1ToCIS_WCF in log Application...
+Committing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe
+Uninstalling assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe
+Removing EventLog source B1ToCIS_WCF.
+Service B1ToCIS_WCF is being removed from the system...
+Service B1ToCIS_WCF was successfully removed from the system.
+Attempt to stop service B1ToCIS_WCF.
+Installing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe
+Installing service B1ToCIS_WCF...
+Creating EventLog source B1ToCIS_WCF in log Application...
+Rolling back assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe
+Restoring event log to previous state for source B1ToCIS_WCF.
+Installing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe
+Installing service B1ToCIS_WCF...
+Creating EventLog source B1ToCIS_WCF in log Application...
+Rolling back assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe
+Restoring event log to previous state for source B1ToCIS_WCF.
+Uninstalling assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe
+Removing EventLog source B1ToCIS_WCF.
+Warning: The source B1ToCIS_WCF is not registered on the local machine.
+Service B1ToCIS_WCF is being removed from the system...
+Service B1ToCIS_WCF was successfully removed from the system.
+Attempt to stop service B1ToCIS_WCF.
+Installing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe
+Installing service B1ToCIS_WCF...
+Service B1ToCIS_WCF has been successfully installed.
+Creating EventLog source B1ToCIS_WCF in log Application...
+Committing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe
+Uninstalling assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe
+Removing EventLog source B1ToCIS_WCF.
+Service B1ToCIS_WCF is being removed from the system...
+Service B1ToCIS_WCF was successfully removed from the system.
+Installing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe
+Installing service B1ToCIS_WCF...
+Service B1ToCIS_WCF has been successfully installed.
+Creating EventLog source B1ToCIS_WCF in log Application...
+Committing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe
+Installing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe
+Installing service B1ToCIS_WCF...
+Service B1ToCIS_WCF has been successfully installed.
+Creating EventLog source B1ToCIS_WCF in log Application...
+Committing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe
+Uninstalling assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe
+Removing EventLog source B1ToCIS_WCF.
+Service B1ToCIS_WCF is being removed from the system...
+Service B1ToCIS_WCF was successfully removed from the system.
+Installing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe
+Installing service B1ToCIS_WCF...
+Service B1ToCIS_WCF has been successfully installed.
+Creating EventLog source B1ToCIS_WCF in log Application...
+Committing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe
+Installing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe
+Installing service B1ToCIS_WCF2...
+Service B1ToCIS_WCF2 has been successfully installed.
+Creating EventLog source B1ToCIS_WCF2 in log Application...
+Committing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe
+Uninstalling assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WCF\bin\WCFWinService.exe
+Removing EventLog source B1ToCIS_WCF2.
+Service B1ToCIS_WCF2 is being removed from the system...
+Service B1ToCIS_WCF2 was successfully removed from the system.
+Uninstalling assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF\bin\WCFWinService.exe
+Removing EventLog source B1ToCIS_WCF.
+Service B1ToCIS_WCF is being removed from the system...
+Service B1ToCIS_WCF was successfully removed from the system.
+Installing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF\bin\WCFWinService.exe
+Installing service B1ToCIS_WCF...
+Service B1ToCIS_WCF has been successfully installed.
+Creating EventLog source B1ToCIS_WCF in log Application...
+Committing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB_Delta\B1ToCIS_WCF\bin\WCFWinService.exe
+Uninstalling assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe
+Removing EventLog source B1ToCISAPI_WCF.
+Warning: The source B1ToCISAPI_WCF is not registered on the local machine.
+Service B1ToCISAPI_WCF is being removed from the system...
+An exception occurred during the uninstallation of the System.ServiceProcess.ServiceInstaller installer.
+System.ComponentModel.Win32Exception: The specified service does not exist as an installed service
+An exception occurred while uninstalling. This exception will be ignored and the uninstall will continue. However, the application might not be fully uninstalled after the uninstall is complete.
+Installing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe
+Installing service B1ToCISAPI_WCF...
+Service B1ToCISAPI_WCF has been successfully installed.
+Creating EventLog source B1ToCISAPI_WCF in log Application...
+Committing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe
+Installing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe
+Installing service B1ToCISAPI_DEV...
+Service B1ToCISAPI_DEV has been successfully installed.
+Creating EventLog source B1ToCISAPI_DEV in log Application...
+Committing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe
+Uninstalling assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe
+Removing EventLog source B1ToCISAPI_DEV.
+Service B1ToCISAPI_DEV is being removed from the system...
+Service B1ToCISAPI_DEV was successfully removed from the system.
+Uninstalling assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe
+Removing EventLog source B1ToCIS_DEV.
+Warning: The source B1ToCIS_DEV is not registered on the local machine.
+Service B1ToCIS_DEV is being removed from the system...
+An exception occurred during the uninstallation of the System.ServiceProcess.ServiceInstaller installer.
+System.ComponentModel.Win32Exception: The specified service does not exist as an installed service
+An exception occurred while uninstalling. This exception will be ignored and the uninstall will continue. However, the application might not be fully uninstalled after the uninstall is complete.
+Uninstalling assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe
+Removing EventLog source B1ToCIS_DEV.
+Warning: The source B1ToCIS_DEV is not registered on the local machine.
+Service B1ToCIS_DEV is being removed from the system...
+An exception occurred during the uninstallation of the System.ServiceProcess.ServiceInstaller installer.
+System.ComponentModel.Win32Exception: The specified service does not exist as an installed service
+An exception occurred while uninstalling. This exception will be ignored and the uninstall will continue. However, the application might not be fully uninstalled after the uninstall is complete.
+Uninstalling assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe
+Removing EventLog source B1ToCIS_DEV.
+Warning: The source B1ToCIS_DEV is not registered on the local machine.
+Service B1ToCIS_DEV is being removed from the system...
+An exception occurred during the uninstallation of the System.ServiceProcess.ServiceInstaller installer.
+System.ComponentModel.Win32Exception: The specified service does not exist as an installed service
+An exception occurred while uninstalling. This exception will be ignored and the uninstall will continue. However, the application might not be fully uninstalled after the uninstall is complete.
+Installing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe
+Installing service B1ToCIS_DEV...
+Service B1ToCIS_DEV has been successfully installed.
+Creating EventLog source B1ToCIS_DEV in log Application...
+Committing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe
+Uninstalling assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe
+Removing EventLog source B1ToCIS_DEV.
+Service B1ToCIS_DEV is being removed from the system...
+Service B1ToCIS_DEV was successfully removed from the system.
+Installing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe
+Installing service B1ToCIS_DEV...
+Service B1ToCIS_DEV has been successfully installed.
+Creating EventLog source B1ToCIS_DEV in log Application...
+Committing assembly 'C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   logfile = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+   assemblypath = C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\B1ToCIS_WCF\bin\WCFWinService.exe
+Installing assembly 'C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   assemblypath = C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF\bin\WCFWinService.exe
+   logfile = C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF\bin\WCFWinService.InstallLog
+Installing service B1ToCIS_DEV...
+Service B1ToCIS_DEV has been successfully installed.
+Creating EventLog source B1ToCIS_DEV in log Application...
+Committing assembly 'C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF\bin\WCFWinService.exe'.
+Affected parameters are:
+   logtoconsole = 
+   assemblypath = C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF\bin\WCFWinService.exe
+   logfile = C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_Source\B1ToCIS_WCF\bin\WCFWinService.InstallLog

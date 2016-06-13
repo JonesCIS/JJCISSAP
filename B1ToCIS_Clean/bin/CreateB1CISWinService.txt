@@ -1,0 +1,28 @@
+**********32bit***********
+cd C:\Program Files (x86)\JCS\CIS_API
+C:\Windows\Microsoft.NET\Framework\v4.0.30319\InstallUtil WCFWinService.exe 
+
+
+**********64bit************************************************************
+cd C:\Program Files\JCS\CIS_API
+C:\Windows\Microsoft.NET\Framework64\v4.0.30319\InstallUtil WCFWinService.exe 
+
+
+cd C:\Program Files (x86)\JCS\CIS_API\JC1\B1ToCIS_WCF
+C:\Windows\Microsoft.NET\Framework\v4.0.30319\InstallUtil /u WCFWinService.exe 
+'or
+sc delete B1ToCIS_WCF
+
+
+sc config B1ToCIS_WCF depend= MSSQLSERVER/B1LIcenseService/SLD
+
+
+
+
+
+
+
+
+
+
+

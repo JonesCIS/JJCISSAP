@@ -1,0 +1,95 @@
+
+<Application>
+	<forms>
+		<action type="add">
+			<form appformnumber="Organization" FormType="Organization" type="0" BorderStyle="0" uid="OrganizationalSetup"
+				title="Organizational Unit - Setup" visible="1" default_button="1" pane="0" color="0"
+				left="383" top="130" width="580" height="334" client_width="572" client_height="307"
+				AutoManaged="0" SupportedModes="15" ObjectType="B1FAM_FA_UDO_07">
+				<datasources>
+					<dbdatasources>
+						<action type="add">
+							<datasource tablename="@B1FAM_FA_ORGUT" />
+						</action>
+					</dbdatasources>
+					<userdatasources>
+						<action type="add" />
+					</userdatasources>
+				</datasources>
+				<Menus>
+					<action type="enable" />
+					<action type="disable">
+						<Menu uid="5890" />
+					</action>
+				</Menus>
+				<items>
+					<action type="add">
+						<item uid="3" type="127" left="5" tab_order="0" width="559" top="10" height="248" visible="1"
+							enabled="1" from_pane="0" to_pane="0" disp_desc="0" right_just="0" description=""
+							linkto="" forecolor="-1" backcolor="-1" text_style="0" font_size="-1" supp_zeros="0"
+							AffectsFormMode="1">
+							<AutoManagedAttribute />
+							<specific SelectionMode="0" layout="0" titleHeight="20" cellHeight="16">
+								<columns>
+									<action type="add">
+										<column uid="V_-1" type="16" title="#" description="" visible="1" AffectsFormMode="1" width="20"
+											disp_desc="0" editable="0" right_just="0" val_on="Y" val_off="N" backcolor="-1" forecolor="-1"
+											text_style="0" font_size="-1">
+											<databind databound="1" table="@B1FAM_FA_ORGUT" alias="DocEntry" />
+											<ExtendedObject />
+										</column>
+										<column uid="V_0" type="16" title="Org Unit Code" description="" visible="1" AffectsFormMode="1"
+											width="102" disp_desc="0" editable="1" right_just="0" val_on="Y" val_off="N" backcolor="-1"
+											forecolor="-1" text_style="0" font_size="-1">
+											<databind databound="1" table="@B1FAM_FA_ORGUT" alias="U_OrUnCode" />
+											<ExtendedObject />
+										</column>
+										<column uid="V_4" type="16" title="Org Unit Description" description="" visible="1" AffectsFormMode="1"
+											width="296" disp_desc="0" editable="1" right_just="0" val_on="Y" val_off="N" backcolor="-1"
+											forecolor="-1" text_style="0" font_size="-1">
+											<databind databound="1" table="@B1FAM_FA_ORGUT" alias="U_OrUnDes" />
+											<ExtendedObject />
+										</column>
+										<column uid="V_2" type="116" title="GL Expense Account" description="" visible="0" AffectsFormMode="1"
+											width="123" disp_desc="0" editable="1" right_just="0" val_on="Y" val_off="N" backcolor="-1"
+											forecolor="-1" text_style="0" font_size="-1">
+											<databind databound="1" table="@B1FAM_FA_ORGUT" alias="U_GLExpAcc" />
+											<ExtendedObject />
+										</column>
+										<column uid="V_5" type="16" title="Code" description="" visible="0" AffectsFormMode="1"
+											width="80" disp_desc="0" editable="1" right_just="0" val_on="Y" val_off="N" backcolor="-1"
+											forecolor="-1" text_style="0" font_size="-1">
+											<databind databound="1" table="@B1FAM_FA_ORGUT" alias="Code" />
+											<ExtendedObject />
+										</column>
+									</action>
+								</columns>
+							</specific>
+						</item>
+						<item uid="1" type="4" left="5" tab_order="0" width="65" top="277" height="19" visible="1"
+							enabled="1" from_pane="0" to_pane="0" disp_desc="0" right_just="0" description=""
+							linkto="" forecolor="-1" backcolor="-1" text_style="0" font_size="-1" supp_zeros="0"
+							AffectsFormMode="1">
+							<AutoManagedAttribute />
+							<specific caption="OK" />
+						</item>
+						<item uid="2" type="4" left="79" tab_order="0" width="65" top="277" height="19" visible="1"
+							enabled="1" from_pane="0" to_pane="0" disp_desc="0" right_just="0" description=""
+							linkto="" forecolor="-1" backcolor="-1" text_style="0" font_size="-1" supp_zeros="0"
+							AffectsFormMode="1">
+							<AutoManagedAttribute />
+							<specific caption="Cancel" />
+						</item>
+					</action>
+				</items>
+				<ChooseFromListCollection>
+					<action type="add">
+						<ChooseFromList UniqueID="-1" ObjectType="-1" MultiSelection="0" IsSystem="1" />
+					</action>
+				</ChooseFromListCollection>
+				<DataBrowser />
+				<Settings Enabled="1" MatrixUID="3" EnableRowFormat="1" />
+			</form>
+		</action>
+	</forms>
+</Application>

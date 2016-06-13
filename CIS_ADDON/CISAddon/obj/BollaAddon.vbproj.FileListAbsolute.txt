@@ -1,0 +1,14 @@
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\BollaAddon\obj\Debug\ResolveAssemblyReference.cache
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\BollaAddon\obj\Debug\BollaAddon.Resources.resources
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\BollaAddon\obj\Debug\BollaAddon.vbproj.GenerateResource.Cache
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\BollaAddon\obj\Debug\BollaAddon.exe
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\BollaAddon\obj\Debug\BollaAddon.xml
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\BollaAddon\obj\Debug\BollaAddon.pdb
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\BollaAddon\obj\Debug\Interop.SAPbobsCOM.dll
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\BollaAddon\obj\Debug\Interop.SAPbouiCOM.dll
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\BollaAddon\obj\Debug\BollaAddon.vbproj.ResolveComReference.cache
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\BollaAddon\bin\BollaAddon.exe
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\BollaAddon\bin\BollaAddon.pdb
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\BollaAddon\bin\BollaAddon.xml
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\BollaAddon\bin\Interop.SAPbobsCOM.dll
+C:\Documents and Settings\Mel Dodd\My Documents\2009\Bolla\VB\BollaAddon\BollaAddon\bin\Interop.SAPbouiCOM.dll

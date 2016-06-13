@@ -1,0 +1,399 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/" xmlns:tns="http://decisiondesign.com/DbService/Service1" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tm="http://microsoft.com/wsdl/mime/textMatching/" xmlns:s="http://www.w3.org/2001/XMLSchema" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" targetNamespace="http://decisiondesign.com/DbService/Service1" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <s:schema elementFormDefault="qualified" targetNamespace="http://decisiondesign.com/DbService/Service1">
+      <s:element name="getVersion">
+        <s:complexType />
+      </s:element>
+      <s:element name="getVersionResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="getVersionResult" type="tns:clsVersionResponse" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="clsVersionResponse">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:clsResponseBase">
+            <s:sequence>
+              <s:element minOccurs="1" maxOccurs="1" name="result" type="s:int" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:complexType name="clsResponseBase">
+        <s:sequence>
+          <s:element minOccurs="1" maxOccurs="1" name="success" type="s:boolean" />
+          <s:element minOccurs="0" maxOccurs="1" name="message" type="s:string" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="connectToDB">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="sUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="sPassword" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="connectToDBResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="connectToDBResult" type="tns:clsConnectResponse" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="clsConnectResponse">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:clsResponseBase" />
+        </s:complexContent>
+      </s:complexType>
+      <s:element name="getDataSet">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="sUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="sPassword" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="sSql" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="getDataSetResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="getDataSetResult" type="tns:clsDataSetResponse" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="clsDataSetResponse">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:clsResponseBase">
+            <s:sequence>
+              <s:element minOccurs="0" maxOccurs="1" name="result">
+                <s:complexType>
+                  <s:sequence>
+                    <s:element ref="s:schema" />
+                    <s:any />
+                  </s:sequence>
+                </s:complexType>
+              </s:element>
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:element name="getDataTable">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="sUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="sPassword" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="sSql" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="getDataTableResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="getDataTableResult" type="tns:clsDataTableResponse" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="clsDataTableResponse">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:clsResponseBase">
+            <s:sequence>
+              <s:element minOccurs="0" maxOccurs="1" name="result">
+                <s:complexType>
+                  <s:sequence>
+                    <s:any minOccurs="0" maxOccurs="unbounded" namespace="http://www.w3.org/2001/XMLSchema" processContents="lax" />
+                    <s:any minOccurs="1" namespace="urn:schemas-microsoft-com:xml-diffgram-v1" processContents="lax" />
+                  </s:sequence>
+                </s:complexType>
+              </s:element>
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:element name="getSingleValue">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="sUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="sPassword" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="sSql" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="getSingleValueResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="getSingleValueResult" type="tns:clsSingleValueResponse" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="clsSingleValueResponse">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:clsResponseBase">
+            <s:sequence>
+              <s:element minOccurs="0" maxOccurs="1" name="result" type="s:string" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:element name="executeNonQuery">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="sUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="sPassword" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="sSql" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="executeNonQueryResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="executeNonQueryResult" type="tns:clsNonQueryResponse" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="clsNonQueryResponse">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:clsResponseBase" />
+        </s:complexContent>
+      </s:complexType>
+      <s:element name="executeGetIdentity">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="sUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="sPassword" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="sSql" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="executeGetIdentityResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="executeGetIdentityResult" type="tns:clsGetIdentityResponse" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="clsGetIdentityResponse">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:clsResponseBase">
+            <s:sequence>
+              <s:element minOccurs="1" maxOccurs="1" name="result" type="s:int" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+    </s:schema>
+  </wsdl:types>
+  <wsdl:message name="getVersionSoapIn">
+    <wsdl:part name="parameters" element="tns:getVersion" />
+  </wsdl:message>
+  <wsdl:message name="getVersionSoapOut">
+    <wsdl:part name="parameters" element="tns:getVersionResponse" />
+  </wsdl:message>
+  <wsdl:message name="connectToDBSoapIn">
+    <wsdl:part name="parameters" element="tns:connectToDB" />
+  </wsdl:message>
+  <wsdl:message name="connectToDBSoapOut">
+    <wsdl:part name="parameters" element="tns:connectToDBResponse" />
+  </wsdl:message>
+  <wsdl:message name="getDataSetSoapIn">
+    <wsdl:part name="parameters" element="tns:getDataSet" />
+  </wsdl:message>
+  <wsdl:message name="getDataSetSoapOut">
+    <wsdl:part name="parameters" element="tns:getDataSetResponse" />
+  </wsdl:message>
+  <wsdl:message name="getDataTableSoapIn">
+    <wsdl:part name="parameters" element="tns:getDataTable" />
+  </wsdl:message>
+  <wsdl:message name="getDataTableSoapOut">
+    <wsdl:part name="parameters" element="tns:getDataTableResponse" />
+  </wsdl:message>
+  <wsdl:message name="getSingleValueSoapIn">
+    <wsdl:part name="parameters" element="tns:getSingleValue" />
+  </wsdl:message>
+  <wsdl:message name="getSingleValueSoapOut">
+    <wsdl:part name="parameters" element="tns:getSingleValueResponse" />
+  </wsdl:message>
+  <wsdl:message name="executeNonQuerySoapIn">
+    <wsdl:part name="parameters" element="tns:executeNonQuery" />
+  </wsdl:message>
+  <wsdl:message name="executeNonQuerySoapOut">
+    <wsdl:part name="parameters" element="tns:executeNonQueryResponse" />
+  </wsdl:message>
+  <wsdl:message name="executeGetIdentitySoapIn">
+    <wsdl:part name="parameters" element="tns:executeGetIdentity" />
+  </wsdl:message>
+  <wsdl:message name="executeGetIdentitySoapOut">
+    <wsdl:part name="parameters" element="tns:executeGetIdentityResponse" />
+  </wsdl:message>
+  <wsdl:portType name="Db_WebservSoap">
+    <wsdl:operation name="getVersion">
+      <wsdl:input message="tns:getVersionSoapIn" />
+      <wsdl:output message="tns:getVersionSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="connectToDB">
+      <wsdl:input message="tns:connectToDBSoapIn" />
+      <wsdl:output message="tns:connectToDBSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="getDataSet">
+      <wsdl:input message="tns:getDataSetSoapIn" />
+      <wsdl:output message="tns:getDataSetSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="getDataTable">
+      <wsdl:input message="tns:getDataTableSoapIn" />
+      <wsdl:output message="tns:getDataTableSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="getSingleValue">
+      <wsdl:input message="tns:getSingleValueSoapIn" />
+      <wsdl:output message="tns:getSingleValueSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="executeNonQuery">
+      <wsdl:input message="tns:executeNonQuerySoapIn" />
+      <wsdl:output message="tns:executeNonQuerySoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="executeGetIdentity">
+      <wsdl:input message="tns:executeGetIdentitySoapIn" />
+      <wsdl:output message="tns:executeGetIdentitySoapOut" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="Db_WebservSoap" type="tns:Db_WebservSoap">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="getVersion">
+      <soap:operation soapAction="http://decisiondesign.com/DbService/Service1/getVersion" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="connectToDB">
+      <soap:operation soapAction="http://decisiondesign.com/DbService/Service1/connectToDB" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getDataSet">
+      <soap:operation soapAction="http://decisiondesign.com/DbService/Service1/getDataSet" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getDataTable">
+      <soap:operation soapAction="http://decisiondesign.com/DbService/Service1/getDataTable" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getSingleValue">
+      <soap:operation soapAction="http://decisiondesign.com/DbService/Service1/getSingleValue" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="executeNonQuery">
+      <soap:operation soapAction="http://decisiondesign.com/DbService/Service1/executeNonQuery" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="executeGetIdentity">
+      <soap:operation soapAction="http://decisiondesign.com/DbService/Service1/executeGetIdentity" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="Db_WebservSoap12" type="tns:Db_WebservSoap">
+    <soap12:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="getVersion">
+      <soap12:operation soapAction="http://decisiondesign.com/DbService/Service1/getVersion" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="connectToDB">
+      <soap12:operation soapAction="http://decisiondesign.com/DbService/Service1/connectToDB" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getDataSet">
+      <soap12:operation soapAction="http://decisiondesign.com/DbService/Service1/getDataSet" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getDataTable">
+      <soap12:operation soapAction="http://decisiondesign.com/DbService/Service1/getDataTable" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getSingleValue">
+      <soap12:operation soapAction="http://decisiondesign.com/DbService/Service1/getSingleValue" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="executeNonQuery">
+      <soap12:operation soapAction="http://decisiondesign.com/DbService/Service1/executeNonQuery" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="executeGetIdentity">
+      <soap12:operation soapAction="http://decisiondesign.com/DbService/Service1/executeGetIdentity" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="Db_Webserv">
+    <wsdl:port name="Db_WebservSoap" binding="tns:Db_WebservSoap">
+      <soap:address location="http://cisb1uat-dbserv.decisiondesign.com/db_webserv.asmx" />
+    </wsdl:port>
+    <wsdl:port name="Db_WebservSoap12" binding="tns:Db_WebservSoap12">
+      <soap12:address location="http://cisb1uat-dbserv.decisiondesign.com/db_webserv.asmx" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

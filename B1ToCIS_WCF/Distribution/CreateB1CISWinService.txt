@@ -1,0 +1,28 @@
+**********32bit***********
+In a Command window to create the service
+
+C:\Windows\Microsoft.NET\Framework\v4.0.30319\InstallUtil <full path>WCFWinService.exe 
+
+To delete:
+sc delete B1ToCIS_WCF
+
+In MS-SQL Environmnents if the license server is on the same machine:
+
+sc config B1ToCIS_WCF depend= MSSQLSERVER/B1LIcenseService/SLD
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

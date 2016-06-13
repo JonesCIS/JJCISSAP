@@ -1,0 +1,14 @@
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWSAddon\bin\CWSAddon.exe
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWSAddon\bin\CWSAddon.pdb
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWSAddon\bin\CWSAddon.xml
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWSAddon\bin\Interop.SAPbobsCOM.dll
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWSAddon\bin\Interop.SAPbouiCOM.dll
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWSAddon\obj\Debug\ResolveAssemblyReference.cache
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWSAddon\obj\Debug\Interop.SAPbobsCOM.dll
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWSAddon\obj\Debug\Interop.SAPbouiCOM.dll
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWSAddon\obj\Debug\CWSAddon.vbproj.ResolveComReference.cache
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWSAddon\obj\Debug\CWSAddon.Resources.resources
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWSAddon\obj\Debug\CWSAddon.vbproj.GenerateResource.Cache
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWSAddon\obj\Debug\CWSAddon.exe
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWSAddon\obj\Debug\CWSAddon.xml
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWSAddon\obj\Debug\CWSAddon.pdb

@@ -1,0 +1,13 @@
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWS_Install\obj\Debug\ResolveAssemblyReference.cache
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWS_Install\bin\CWSInstaller.exe
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWS_Install\bin\CWSInstaller.pdb
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWS_Install\bin\CWSInstaller.xml
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWS_Install\obj\Debug\CWSInstaller.Interop.SAPbobsCOM.dll
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWS_Install\obj\Debug\CWSInstaller.Interop.SAPbouiCOM.dll
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWS_Install\obj\Debug\CWSInstaller.SOPS.xml
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWS_Install\obj\Debug\CWSInstaller.ImportFiles.xml
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWS_Install\obj\Debug\CWSInstaller.Menus.xml
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWS_Install\obj\Debug\CWSInstaller.CWSAddon.exe
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWS_Install\obj\Debug\CWSInstaller.exe
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWS_Install\obj\Debug\CWSInstaller.xml
+C:\Documents and Settings\Mel Dodd\My Documents\2009\CarWash\VB\CWS Addon\CWS_Install\obj\Debug\CWSInstaller.pdb

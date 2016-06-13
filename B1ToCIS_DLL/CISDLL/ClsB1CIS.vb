@@ -1,0 +1,1423 @@
+Imports System.Text
+Imports System.IO
+Imports System.Security.Cryptography
+Imports SAPbobsCOM
+
+Public Class ClsB1CIS
+
+    Public Shared sAttachmentPath As String
+    Public Shared sCustomerConfirmation As String
+    Public Shared sVendorConfirmation As String
+    Public Shared oCIS_API As CIS_API.CIS_API2
+    Public Shared sCompanyCustomized As String
+    Public Shared sLinkBP As String
+
+    Public Shared Function GetCIS_Configuration(oCompany As SAPbobsCOM.Company, sCID As String, ByRef oConfigResponse As CIS_API.clsGetProductListResponse) As CIS_API.CIS_API2
+        Dim sStr As String
+        Dim Msg As String = ""
+        'Dim oCIS_API As CIS_API.CIS_API2
+
+        Try
+
+            oCIS_API = Init_CIS_API(oCompany)
+
+
+            oConfigResponse = oCIS_API.GetConfigProductList(sCID)
+
+            If oConfigResponse.success = True Then
+                Return oCIS_API
+            Else
+                sStr = oConfigResponse.message
+                Dim ex1 As New Exception(sStr)
+                Throw ex1
+            End If
+
+
+        Catch ex As Exception
+            sStr = ex.Message
+            Dim ex1 As New Exception("GetCIS_Configuration Error! " & sStr)
+            Throw ex1
+        End Try
+
+
+    End Function
+    Public Enum PPSTranType
+        Material
+        Operation
+        Header
+        Skip
+    End Enum
+    Public Shared Function GetItemDesc(oCompany As SAPbobsCOM.Company, sItemCode As String, ByRef sCardCode As String, ByRef sSalesItem As String) As String
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String
+
+        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+        sSQL = "select ""ItemName"", ""CardCode"", ""SellItem""  from OITM where ""ItemCode"" = '" & sItemCode & "'"
+        rs.DoQuery(sSQL)
+        If rs.RecordCount > 0 Then
+            sCardCode = rs.Fields.Item(1).Value
+            sSalesItem = rs.Fields.Item(2).Value
+            Return rs.Fields.Item(0).Value
+
+        Else
+            sSalesItem = ""
+            sCardCode = ""
+            Return ""
+        End If
+    End Function
+    Public Shared Function WriteByteArrayToFile(arBytes() As Byte, sFullPath As String) As Boolean
+
+        ' Create a file and write the byte data to a file.
+        Dim oFileStream As System.IO.FileStream
+        oFileStream = New System.IO.FileStream(sFullPath, System.IO.FileMode.Create)
+        oFileStream.Write(arBytes, 0, arBytes.Length)
+        oFileStream.Close()
+
+
+    End Function
+    Public Shared Function GetQuoteReport(iQuote As Integer, sReportType As String, ByRef arBytes() As Byte) As Boolean
+        Dim oReportList As CIS_API.clsReportNameList
+        Dim oQuoteReportResponse As CIS_API.clsGetQuoteReportResponse
+        Dim s, s2 As String, bFound As Boolean
+
+        'Initial Version Report List
+        'CUSTOMERQUOTE
+        'CUSTOMERCONFIRMATION
+        'FACTORYCONFIRMATION
+
+        bFound = False
+        oReportList = oCIS_API.GetReportNames()
+        Try
+
+            For Each s In oReportList.ReportNames
+
+                If s.ToString.Trim = sReportType.Trim Then
+                    bFound = True
+                    Exit For
+                End If
+            Next
+
+        Catch
+            Return False
+        End Try
+
+        If bFound = False Then
+            Dim ex As New Exception("GetQuoteReport. Report Type not found in CIS_API: " & sReportType)
+            Throw ex
+        End If
+
+        oQuoteReportResponse = oCIS_API.GetQuoteReport(iQuote, sReportType)
+        If oQuoteReportResponse.success = True Then
+            arBytes = Convert.FromBase64String(oQuoteReportResponse.Report)
+            Return True
+        Else
+            Dim Ex As New Exception("GetQuoteReport. Error retrieving Report. " & oQuoteReportResponse.message & " " & sReportType & " For Quote: " & iQuote.ToString)
+            Throw Ex
+        End If
+
+        Return bFound
+
+    End Function
+    Public Shared Function GetShipCode(oCompany As SAPbobsCOM.Company, sShipName As String) As String
+
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String
+
+        rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+
+        sSQL = "select ""TrnspCode"" from oshp where ""TrnspName"" = '" & sShipName & "'"
+
+        rs.DoQuery(sSQL)
+
+        If rs.RecordCount > 0 Then
+
+            Return rs.Fields.Item(0).Value
+
+        Else
+            Return "0"
+
+        End If
+
+    End Function
+    Public Shared Function FindClientFieldValue(oQuoteHeader As CIS_API.clsQuote, sEntryKey As String) As String
+        Dim oEntry As CIS_API.DictionaryEntry, sValue As String = ""
+
+        For Each oEntry In oQuoteHeader.ClientFieldValues
+            If oEntry.Key.ToString.Trim = sEntryKey.Trim Then
+                sValue = oEntry.Value.ToString.Trim
+                Return sValue
+            End If
+        Next
+
+
+        Return sValue
+
+    End Function
+    Public Shared Sub UpdateCISFields(sCartonID As String, sConfirmationNumber As String, sQuoteID As String, sEmailFlag As String, oCIS_API As CIS_API.CIS_API2)
+        Dim QuoteUpdateDataInputs As CIS_API.clsQuoteUpdateDataInputs
+        Dim oClientFieldData(2) As CIS_API.DictionaryEntry
+        Dim oEntry As CIS_API.DictionaryEntry, oResponse As CIS_API.clsUpdateQuoteDataResponse
+
+        QuoteUpdateDataInputs = New CIS_API.clsQuoteUpdateDataInputs
+
+        oEntry = New CIS_API.DictionaryEntry
+        oEntry.Key = "cartonid"
+        oEntry.Value = sCartonID
+        oClientFieldData(0) = oEntry
+
+        oEntry = New CIS_API.DictionaryEntry
+        oEntry.Key = "confirmationnumber"
+        oEntry.Value = sConfirmationNumber
+        oClientFieldData(1) = oEntry
+
+        oEntry = New CIS_API.DictionaryEntry
+        oEntry.Key = "email"
+        oEntry.Value = sEmailFlag
+        oClientFieldData(2) = oEntry
+
+
+        QuoteUpdateDataInputs.clientFieldData = oClientFieldData
+
+        oResponse = oCIS_API.UpdateQuoteData(sQuoteID, QuoteUpdateDataInputs)
+
+        If oResponse.success <> True Then
+            Dim ex As New Exception("UpdateCartonID Error: " & oResponse.message)
+            Throw ex
+        End If
+
+    End Sub
+    Public Shared Function GetShipName(oCompany As SAPbobsCOM.Company, sShipCode As String) As String
+
+        Dim oShip As SAPbobsCOM.ShippingTypes, bFound As Boolean
+
+        oShip = oCompany.GetBusinessObject(BoObjectTypes.oShippingTypes)
+
+        bFound = oShip.GetByKey(sShipCode)
+
+        If bFound = True Then
+
+            Return oShip.Name
+
+        Else
+
+            Return ""
+
+        End If
+
+    End Function
+    Public Shared Function GetCIS_Quote(oCompany As SAPbobsCOM.Company, iQuote As Integer, ByRef oQuoteResponse As CIS_API.clsGetQuoteResponse, ByRef oQuotePackage As CIS_API.clsQuotePackage, ByRef oQuoteHeader As CIS_API.clsQuote, ByRef oQuoteProductList As CIS_API.clsProductList) As CIS_API.CIS_API2
+        Dim sStr As String
+        Dim Msg As String = ""
+        Dim oCIS_API As CIS_API.CIS_API2
+
+        'Call the Web Service Here
+        Try
+
+            oCIS_API = Init_CIS_API(oCompany)
+
+            Try
+                oQuoteResponse = oCIS_API.GetQuote(iQuote)
+                If oQuoteResponse.success = True Then
+                    oQuotePackage = oQuoteResponse.quotePackage
+                    oQuoteHeader = oQuotePackage.quote
+                    oQuoteProductList = oQuotePackage.productList
+                    Return oCIS_API
+                Else
+                    sStr = oQuoteResponse.message
+                    Dim ex1 As New Exception(sStr)
+                    Throw ex1
+                End If
+
+
+
+            Catch ex As Exception
+                sStr = ex.Message
+                Dim ex1 As New Exception(sStr)
+                Throw ex1
+            End Try
+
+
+            Return oCIS_API
+
+        Catch ex As Exception
+            sStr = ex.Message
+            Dim ex1 As New Exception("GetCIS_Quote Error! " & sStr)
+            Throw ex1
+        End Try
+
+
+
+    End Function
+    Public Shared Function Init_CIS_API(oCompany As SAPbobsCOM.Company) As CIS_API.CIS_API2
+        Dim sYN As String
+        Dim Msg As String = ""
+        Dim CISKey, CISUser, CISPwd, CIS_APIUrl As String
+        Dim creds As New CIS_API.UserCredentials
+        Dim CISUserEncrypted As String, CISPwdEncrypted As String
+        Dim oCompanyService As SAPbobsCOM.CompanyService
+        Dim oPathAdmin As SAPbobsCOM.PathAdmin, sValue As String
+
+        Try
+
+            oCompanyService = oCompany.GetCompanyService
+            oPathAdmin = oCompanyService.GetPathAdmin()
+            sAttachmentPath = oPathAdmin.AttachmentsFolderPath
+
+            'JC1_CCustPth, JC1_CVendPth
+            GetOneConfigRec("CCustPth", sCustomerConfirmation, sValue, oCompany)
+            GetOneConfigRec("CVendPth", sVendorConfirmation, sValue, oCompany)
+            GetOneConfigRec("Custom", sYN, sCompanyCustomized, oCompany)
+            GetOneConfigRec("LinkBP", sYN, sLinkBP, oCompany)
+
+            'CISKey, CISUser, CISPwd, CISUrl
+            GetOneConfigRec("CISAPIKey", sYN, CISKey, oCompany)
+            GetOneConfigRec("CISAPIUser", sYN, CISUser, oCompany)
+            GetOneConfigRec("CISAPIPwd", sYN, CISPwd, oCompany)
+            GetOneConfigRec("CISAPIUrl", sYN, CIS_APIUrl, oCompany)
+            CISUserEncrypted = Encrypt(CISKey, CISUser)
+            CISPwdEncrypted = Encrypt(CISKey, CISPwd)
+            creds.userName = CISUserEncrypted
+            creds.password = CISPwdEncrypted
+
+            oCIS_API = New CIS_API.CIS_API2
+            oCIS_API.Url = CIS_APIUrl
+            oCIS_API.UserCredentialsValue = creds
+
+
+            Return oCIS_API
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("Error in Init_CIS_API: " & ex.Message & " " & CIS_APIUrl)
+            Throw ex1
+        End Try
+
+    End Function
+    Public Shared Sub GetOneConfigRec(ByVal sCode As String, ByRef sYN As String, ByRef sValue As String, oCompany As SAPbobsCOM.Company)
+        Dim sSQL As String, rs As SAPbobsCOM.Recordset
+
+        Try
+
+            sYN = ""
+            sValue = ""
+
+            rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+            sSQL = "select ""U_OnOff"", ""U_Value"" from ""@JC1_CONFIG"" where ""Code"" = '" + sCode + "'"
+            rs.DoQuery(sSQL)
+            If rs.RecordCount <= 0 Then
+                Dim ex As New Exception("Missing @JC1_CONFIG record")
+                Throw ex
+            End If
+
+            sYN = rs.Fields.Item(0).Value
+            sValue = rs.Fields.Item(1).Value.ToString.Trim
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("GetOneConfigRec " & ex.Message)
+            Throw ex1
+
+        Finally
+
+            System.Runtime.InteropServices.Marshal.ReleaseComObject(rs)
+            rs = Nothing
+            GC.Collect()
+
+        End Try
+
+    End Sub
+
+    Public Shared Function Encrypt(ByVal sKey As String, ByVal pstrText As String) As String
+        Dim pstrEncrKey As String = Left(sKey & "********", 8)
+        Dim byKey() As Byte = {}
+        Dim IV() As Byte = {18, 52, 86, 120, 144, 171, 205, 239}
+        byKey = System.Text.Encoding.UTF8.GetBytes(pstrEncrKey.Substring(0, 8))
+        Dim des As New DESCryptoServiceProvider()
+        Dim inputByteArray() As Byte = Encoding.UTF8.GetBytes(pstrText)
+        Dim ms As New MemoryStream()
+        Dim cs As New CryptoStream(ms, des.CreateEncryptor(byKey, IV), CryptoStreamMode.Write)
+        cs.Write(inputByteArray, 0, inputByteArray.Length)
+        cs.FlushFinalBlock()
+        Return Convert.ToBase64String(ms.ToArray())
+    End Function
+
+    Public Shared Function Decrypt(ByVal sKey As String, ByVal pstrText As String) As String
+
+        pstrText = pstrText.Replace(" ", "+")
+        Dim pstrDecrKey As String = Left(sKey & "********", 8)
+        Dim byKey() As Byte = {}
+        Dim IV() As Byte = {18, 52, 86, 120, 144, 171, 205, 239}
+        Dim inputByteArray(pstrText.Length) As Byte
+        byKey = System.Text.Encoding.UTF8.GetBytes(pstrDecrKey.Substring(0, 8))
+        Dim des As New DESCryptoServiceProvider()
+        inputByteArray = Convert.FromBase64String(pstrText)
+        Dim ms As New MemoryStream()
+        Dim cs As New CryptoStream(ms, des.CreateDecryptor(byKey, IV), CryptoStreamMode.Write)
+        cs.Write(inputByteArray, 0, inputByteArray.Length)
+        cs.FlushFinalBlock()
+        Dim encoding As New System.Text.UTF8Encoding
+        Return encoding.GetString(ms.ToArray())
+    End Function
+
+    'Public Shared Function ConnectToB1(ByRef oCompanyOut As SAPbobsCOM.Company) As Boolean
+
+    '    Dim SAPUser, ServerName, LicenseServer, SQLVersion, DBUser, DBPassword, SAPDBName, SAPPassword As String
+    '    Dim sbConnection As New System.Text.StringBuilder, oCompany As SAPbobsCOM.Company
+
+    '    Try
+    '        oCompany = oCompanyOut
+
+    '        ServerName = System.Configuration.ConfigurationManager.AppSettings("ServerName")
+    '        LicenseServer = System.Configuration.ConfigurationManager.AppSettings("LicenseServer")
+    '        SQLVersion = System.Configuration.ConfigurationManager.AppSettings("SQLVersion")
+    '        DBPassword = System.Configuration.ConfigurationManager.AppSettings("DBPassword")
+    '        DBUser = System.Configuration.ConfigurationManager.AppSettings("DBUser")
+    '        SAPDBName = System.Configuration.ConfigurationManager.AppSettings("SAPDBName")
+    '        SAPUser = System.Configuration.ConfigurationManager.AppSettings("SAPUser")
+    '        SAPPassword = System.Configuration.ConfigurationManager.AppSettings("SAPPassword")
+    '        Trace.WriteLine("Connecting B1")
+
+    '        If Not ConnectCompany(ServerName, LicenseServer, SQLVersion, SAPDBName, DBUser, DBPassword, SAPUser, SAPPassword, oCompany) Then
+    '            Return False
+    '        End If
+
+    '        'CreateSCRLog()
+
+
+
+    '        Trace.WriteLine("B1 Connected")
+
+    '        oCompanyOut = oCompany
+
+    '        Return True
+
+    '    Catch ex As Exception
+    '        Trace.WriteLine(ex.Message)
+    '        Trace.WriteLine("Connection to  B1 failed")
+
+    '        Throw ex
+
+    '    End Try
+
+
+    'End Function
+
+    Private Shared Function ConnectCompany(ByVal sServer As String, ByVal LicenseServer As String, ByVal SQLVersion As String, ByVal sDB As String, ByVal sDBUser As String, ByVal sDBPassword As String, ByVal sUser As String, ByVal sPassword As String, ByRef oCompany As SAPbobsCOM.Company) As Boolean
+        Dim lRetCode As Long, lErrCode As Long, sErrMsg As String, bReturn As Boolean
+
+        Try
+
+            oCompany.Server = Trim$(sServer)
+            If LicenseServer.Trim <> "" Then
+                oCompany.LicenseServer = Trim$(LicenseServer)
+            End If
+
+            Select Case SQLVersion
+                Case "2005"
+                    oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2005
+                Case "2008"
+                    oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2008
+                Case "2012"
+                    oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2012
+                Case "HANADB"
+                    oCompany.DbServerType = BoDataServerTypes.dst_HANADB
+            End Select
+            oCompany.CompanyDB = Trim$(sDB)
+            oCompany.DbUserName = sDBUser
+            oCompany.DbPassword = sDBPassword
+            oCompany.UserName = Trim$(sUser)
+            oCompany.Password = Trim$(sPassword)
+            oCompany.language = SAPbobsCOM.BoSuppLangs.ln_English
+            oCompany.UseTrusted = False
+
+            lRetCode = oCompany.Connect
+
+
+            If lRetCode <> 0 Then
+                oCompany.GetLastError(lErrCode, sErrMsg)
+                Trace.WriteLine(sErrMsg)
+                'MsgBox(sErrMsg)
+                'WriteLogError(sErrMsg)
+
+                Dim ex As New Exception(sErrMsg)
+                Throw ex
+
+                Return False
+
+            Else
+                Return True
+            End If
+
+        Catch ex As Exception
+            Trace.WriteLine(ex.Message)
+            Throw ex
+            Return False ' something went wrong with connecting to sap
+        End Try
+
+
+
+    End Function
+    Public Shared Sub UpdateItemPrice(sItemCode As String, sPriceList As String, dPrice As Double, oCompany As SAPbobsCOM.Company)
+        Dim oOITM As SAPbobsCOM.Items, bFound As Boolean, i, ierr, iret As Integer, serr As String
+
+
+        If sPriceList.Trim = "" Then
+            Exit Sub
+        End If
+
+        oOITM = oCompany.GetBusinessObject(BoObjectTypes.oItems)
+
+        bFound = oOITM.GetByKey(sItemCode)
+
+        If bFound = False Then
+            Dim ex1 As New Exception("UpdateItemPrice Item not found: " & sItemCode)
+            Throw ex1
+        End If
+
+        For i = 0 To oOITM.PriceList.Count - 1
+            oOITM.PriceList.SetCurrentLine(i)
+            If oOITM.PriceList.PriceList = sPriceList Then
+
+                oOITM.PriceList.Price = dPrice
+
+                iret = oOITM.Update()
+                If iret <> 0 Then
+                    oCompany.GetLastError(ierr, serr)
+                    Dim ex1 As New Exception("UpdateItemPrice Error: " & serr)
+                    Throw ex1
+                End If
+
+                Exit Sub
+
+            End If
+        Next
+
+        Dim ex As New Exception("UpdateItemPrice Price list not found. Item: " & sItemCode & " List: " & sPriceList)
+        Throw ex
+
+    End Sub
+    Public Shared Sub HandleOneBP(sCardCode As String, sUpdateShipTo As String, oCompany As SAPbobsCOM.Company)
+        Dim qryInput As New CISDLL.CIS_API.clsLocationQueryInput
+        Dim FilterList(0) As CISDLL.CIS_API.clsLocationFilter
+        Dim oqryResponse As CISDLL.CIS_API.clsCustomerQueryResponse
+        Dim oCreateCustomerResponse As CISDLL.CIS_API.clsCreateCustomerResponse
+        Dim oUpdateCustomerResponse As CISDLL.CIS_API.clsUpdateCustomerResponse
+        Dim oResponse As CISDLL.CIS_API.clsGetCustomerResponse
+        Dim oCustomer As CISDLL.CIS_API.clsCustomer, iErr, iRet As Integer, sCISCustId, sCISEntityID, sErr As String
+        Dim bfound As Boolean, oBP As SAPbobsCOM.BusinessPartners, bOK As Boolean
+        Dim IDList() As Integer
+        Dim sYN, CISKey, CISPwd, CIS_APIUrl, CISUser, sMSG As String
+
+        Try
+
+            'If sCardType.Trim <> "C" Then
+            ' Exit Sub
+            ' End If
+
+            If sCardCode = "1057367" Then
+                ' bfound = bfound
+            End If
+
+            oBP = oCompany.GetBusinessObject(BoObjectTypes.oBusinessPartners)
+            bOK = oBP.GetByKey(sCardCode)
+
+            If bOK = False Then
+                Dim ex As New Exception("HandleOneBP. BP not found: " & sCardCode)
+                Throw ex
+            End If
+
+            If oBP.CardType <> SAPbobsCOM.BoCardTypes.cCustomer Then
+                Exit Sub 'Sync customers only
+            End If
+
+            'sCISCustId = oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value.ToString.Trim 'oBP.CardCode.Trim
+            'If sCISCustId = "" Then
+            '    sCISCustId = "-99" 'To force insertion of new customer record in CIS
+            'End If
+
+            'oResponse = oCIS_API.GetCustomer(sCISCustId)
+
+
+            bfound = CISCustomerQuery(ClsB1CIS.oCIS_API, oBP.CardCode, oCustomer, IDList)
+
+            If bfound = True Then
+                'Update Existing
+                sCISCustId = oCustomer.CustomerId
+                '
+                CISCustomerFields(oCustomer, oBP, oCompany)
+                oUpdateCustomerResponse = oCIS_API.UpdateCustomer(oCustomer)
+                If oUpdateCustomerResponse.success = True Then
+                    'OK - Do Nothing
+                Else
+                    Dim ex As New Exception("Failed to update Customer " & oBP.CardCode & " " & oUpdateCustomerResponse.message)
+                    Throw ex
+                End If
+
+                If oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value.ToString.Trim = sCISCustId.ToString.Trim _
+                    And oBP.UserFields.Fields.Item("U_JC1_CIS_Num").Value.ToString.Trim = oCustomer.CustomerNumber.Trim Then
+                    'Do nothing
+                Else
+                    'This causes a multi user conflict if called by the form - modified by another user - not needed most of the time, however.
+                    If UCase(sLinkBP).Trim <> "CARDCODE" Then
+                        oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sCISCustId.ToString.Trim
+                        oBP.UserFields.Fields.Item("U_JC1_CIS_Num").Value = oCustomer.CustomerNumber.Trim
+                        iRet = oBP.Update
+                        If iRet <> 0 Then
+                            oCompany.GetLastError(iErr, sErr)
+                            Dim ex As New Exception(" Error updating BP " & oBP.CardCode & " " & sErr)
+                            'Throw ex
+                        End If
+                    End If
+                End If
+
+            Else
+
+                'Create New
+                oCustomer = New CISDLL.CIS_API.clsCustomer
+                CISCustomerFields(oCustomer, oBP, oCompany)
+                oCustomer.CustomerNumber = oBP.CardCode
+                '
+                oCreateCustomerResponse = oCIS_API.CreateCustomer(oCustomer)
+                If oCreateCustomerResponse.success = True Then
+                    sCISCustId = oCreateCustomerResponse.CustomerId.ToString
+                    oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sCISCustId
+                    oResponse = oCIS_API.GetCustomer(sCISCustId)
+                    If UCase(sLinkBP).Trim <> "CARDCODE" Then
+                        oCustomer = oResponse.Customer
+                        oBP.UserFields.Fields.Item("U_JC1_CIS_Num").Value = oCustomer.CustomerNumber.Trim
+                        iRet = oBP.Update
+                        If iRet <> 0 Then
+                            oCompany.GetLastError(iErr, sErr)
+                            Dim ex As New Exception(sErr)
+                            Throw ex
+                        End If
+                    End If
+                Else
+                    Dim ex As New Exception("Failed to create Customer" & oBP.CardCode & " " & oCreateCustomerResponse.message)
+                    Throw ex
+                End If
+
+            End If
+
+
+
+            If sUpdateShipTo = "Y" Then
+
+                HandleShipTo(oBP, sCISCustId)
+
+
+            End If
+
+        Catch ex As Exception
+
+            ClsB1CIS.GetOneConfigRec("CISAPIKey", sYN, CISKey, oCompany)
+            ClsB1CIS.GetOneConfigRec("CISAPIUser", sYN, CISUser, oCompany)
+            ClsB1CIS.GetOneConfigRec("CISAPIPwd", sYN, CISPwd, oCompany)
+            ClsB1CIS.GetOneConfigRec("CISAPIUrl", sYN, CIS_APIUrl, oCompany)
+
+            sMSG = "CIS API Parameters: " & CISKey & " " & CISUser & " " & CISPwd & " " & CIS_APIUrl
+            Trace.WriteLine(sMSG)
+
+            Dim ex1 As New Exception("Error in HandleOneBP. " & ex.Message) '& " " & oCIS_API
+            Throw ex1
+
+        End Try
+
+    End Sub
+    Private Shared Sub HandleShipTo(oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String)
+        Dim i As Integer, oShipTo As CISDLL.CIS_API.clsShipTo
+        Dim oCreateShipToResponse As CISDLL.CIS_API.clsCreateShipToResponse
+        Dim oGetShipToResponse As CISDLL.CIS_API.clsGetShipToResponse
+        Dim sShipToID As String, oUpdateShipToResponse As CISDLL.CIS_API.clsUpdateShipToResponse
+        Dim iErr, iRet As Integer, sErr, s As String
+
+        Try
+
+            'sCISCustId = oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value.ToString.Trim
+
+            For i = 0 To oBP.Addresses.Count - 1
+                oBP.Addresses.SetCurrentLine(i)
+                If oBP.Addresses.AddressType = SAPbobsCOM.BoAddressType.bo_ShipTo Then
+
+                    s = oBP.Addresses.AddressName
+                    If s.Trim = "" Then
+                        GoTo Next_For
+                    End If
+
+                    sShipToID = CISShipToQuery(oCIS_API, sCISCustId, oBP.Addresses.AddressName)
+
+                    If sShipToID.Trim <> "" Then
+
+                        'Update Existing
+                        oGetShipToResponse = oCIS_API.GetShipTo(sShipToID)
+                        oShipTo = oGetShipToResponse.ShipTo
+                        CISShipToFields(oShipTo, oBP, sCISCustId)
+                        oUpdateShipToResponse = oCIS_API.UpdateShipTo(oShipTo)
+                        If oUpdateShipToResponse.success = True Then
+                            'OK - Do Nothing
+                        Else
+                            Dim ex As New Exception("Failed to update ShipTo for Customer" & oBP.CardCode & " " & oUpdateShipToResponse.message & " ShipToName: " & oBP.Addresses.AddressName)
+                            Throw ex
+                        End If
+
+                    Else
+                        'AddNew
+                        oShipTo = New CISDLL.CIS_API.clsShipTo
+                        CISShipToFields(oShipTo, oBP, sCISCustId)
+                        oCreateShipToResponse = oCIS_API.CreateShipTo(oShipTo)
+                        If oCreateShipToResponse.success = True Then
+                            sShipToID = oCreateShipToResponse.ShipToId
+                            'oBP.Addresses.UserFields.Fields.Item("U_JC1_CIS_ID").Value = sShipToID
+                            'iRet = oBP.Update()
+                            'If iRet <> 0 Then
+                            '    oCompany.GetLastError(iErr, sErr)
+                            '    Dim ex As New Exception(sErr)
+                            '    Throw ex
+                            'End If
+
+                        Else
+
+                            Dim ex As New Exception("Failed to add ShipTo for Customer" & oBP.CardCode & " " & oCreateShipToResponse.message & " ShipToName: " & oBP.Addresses.AddressName)
+                            Throw ex
+                        End If
+
+                    End If
+
+                End If
+Next_For:
+
+            Next
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("Error in HandleShipto. " & ex.Message)
+            Throw ex1
+        End Try
+
+    End Sub
+    Private Shared Function CISShipToQuery(oCIS_API As CISDLL.CIS_API.CIS_API2, sCISCustId As String, sShipTo As String) As String
+        Dim qryInput As New CISDLL.CIS_API.clsLocationQueryInput
+        Dim FilterList(1) As CISDLL.CIS_API.clsLocationFilter
+        Dim s As String
+        Dim oqryResponse As CISDLL.CIS_API.clsShipToQueryResponse, oShipTo As CISDLL.CIS_API.clsShipTo
+
+        FilterList(0) = New CISDLL.CIS_API.clsLocationFilter
+
+        FilterList(0).Field = CIS_API.LocationField.ENTITYID
+        FilterList(0).PredValue = sCISCustId
+        FilterList(0).Relation = CIS_API.QueryRelation.EQ
+
+        FilterList(1) = New CISDLL.CIS_API.clsLocationFilter
+        FilterList(1).Field = CIS_API.LocationField.NAME
+        FilterList(1).PredValue = sShipTo
+        FilterList(1).Relation = CIS_API.QueryRelation.EQ
+
+        qryInput.FilterList = FilterList
+        oqryResponse = oCIS_API.QueryShipTos(qryInput)
+        If oqryResponse.success = True Then
+            If oqryResponse.NumberFound > 0 Then
+                oShipTo = oqryResponse.ShipTos(0)
+                s = oShipTo.ShipToId
+            Else
+                s = ""
+            End If
+        Else
+            s = ""
+        End If
+
+        Return s
+    End Function
+
+    Private Shared Sub CISShipToFields(oShipTo As CISDLL.CIS_API.clsShipTo, oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String)
+
+        oShipTo.EntityId = sCISCustId
+        oShipTo.IsActive = True
+        'oShipTo.IsDealer = False 
+        If oBP.Addresses.AddressName = oBP.ShipToDefault Then
+            oShipTo.IsDefault = True
+        Else
+            oShipTo.IsDefault = False
+        End If
+        oShipTo.ShipAddress1 = oBP.Addresses.Street
+        oShipTo.ShipAddress2 = oBP.Addresses.Block
+        'oShipTo.ShipAddress3 
+        oShipTo.ShipCity = oBP.Addresses.City
+        'oShipTo.ShipComment 
+        oShipTo.ShipCompany = oBP.CardName
+        oShipTo.ShipContact = oBP.ContactPerson
+        'oShipTo.ShipCountry = oBP.Addresses.Country
+        'oShipTo.ShipEmail
+        'oShipTo.ShipFax 
+        oShipTo.ShipName = oBP.Addresses.AddressName
+        'oShipTo.ShipPhone 
+        oShipTo.ShipState = oBP.Addresses.State
+        'oShipTo.ShipToId
+        oShipTo.ShipZip = oBP.Addresses.ZipCode
+        'oShipTo.TaxCode =oBP.Addresses.TaxCode()
+
+
+    End Sub
+    Public Shared Function CISCustomerQuery(oCIS_API As CISDLL.CIS_API.CIS_API2, sKey As String, ByRef oCustomer As CISDLL.CIS_API.clsCustomer, ByRef IDList() As Integer, Optional LocationField As CIS_API.LocationField = CIS_API.LocationField.CUSTNUMBER) As Boolean
+        Dim qryInput As New CISDLL.CIS_API.clsLocationQueryInput
+        Dim FilterList(0) As CISDLL.CIS_API.clsLocationFilter
+        Dim s As String
+        Dim oqryResponse As CISDLL.CIS_API.clsCustomerQueryResponse
+
+        Try
+
+            FilterList(0) = New CISDLL.CIS_API.clsLocationFilter
+            FilterList(0).Field = LocationField
+            FilterList(0).PredValue = sKey
+            FilterList(0).Relation = CIS_API.QueryRelation.EQ
+            qryInput.FilterList = FilterList
+            oqryResponse = oCIS_API.QueryCustomers(qryInput)
+            If oqryResponse.success = True Then
+                If oqryResponse.NumberFound > 0 Then
+                    Try
+                        oCustomer = oqryResponse.Customers(0)
+                    Catch
+                    End Try
+                    IDList = oqryResponse.CustomerIDs
+                Else
+                    Return False
+                End If
+                Return True
+            Else
+                Dim ex As New Exception(oqryResponse.message)
+                Throw ex
+            End If
+
+
+        Catch ex As Exception
+            s = "CISCustomerQuery " & ex.Message
+            Dim ex1 As New Exception(s)
+            Throw ex1
+
+        End Try
+
+    End Function
+    Private Shared Sub CISCustomerFields(ByRef oCustomer As CISDLL.CIS_API.clsCustomer, oBP As SAPbobsCOM.BusinessPartners, oCompany As SAPbobsCOM.Company)
+        Dim s As String
+        Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
+                                     ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, _
+                                     Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2, ExternalReference3 As String, sYN As String
+
+        If UCase(sCompanyCustomized) = "ONRITE" Then
+
+            ExternalReference2 = oBP.UserFields.Fields.Item("U_CON_SHPNOTE").Value
+            Try
+                sYN = oBP.UserFields.Fields.Item("U_JC1_HidePrice").Value
+            Catch ex As Exception
+                sYN = "N"
+            End Try
+
+            If sYN = "Y" Then
+                ExternalReference3 = "Y" 'Hide price in CIS
+            Else
+                ExternalReference3 = "N"
+            End If
+        Else
+
+            ExternalReference2 = ""
+            ExternalReference3 = ""
+        End If
+
+        CISCustomerFieldsUpdate(oCompany, oCustomer, oBP.Address, oBP.Block, oBP.City, oBP.BillToState, oBP.ZipCode, oBP.Country, oBP.FreeText, oBP.ContactPerson, oBP.DiscountPercent, oBP.EmailAddress, oBP.Fax, oBP.Frozen, oBP.CardName, oBP.Phone1, oBP.ReferenceDetails, oBP.SalesPersonCode, oBP.ShippingType, ExternalReference2, ExternalReference3)
+
+        'oCustomer.Address1 = oBP.Address
+        'oCustomer.Address2 = oBP.BillToBuildingFloorRoom
+        'oCustomer.City = oBP.City
+        'oCustomer.State = oBP.BillToState
+        'oCustomer.Zip = oBP.MailZipCode
+        'oCustomer.Country = oBP.Country
+
+        'oCustomer.Comment = oBP.FreeText
+
+        'oCustomer.Contact = oBP.ContactPerson
+        ''oCustomer.CSRId = oBP.OwnerIDNumber 
+        ''oCustomer.CustomerId 'Not Editable
+        ''oCustomer.CustomerNumber 'Not Editable
+        ''oCustomer.DealerId '?
+        ''oCustomer.DefaultLineItemAdjustment '?
+        'oCustomer.DiscountPct = oBP.DiscountPercent
+        'oCustomer.Email = oBP.EmailAddress
+        ''oCustomer.ExternalReference2 = '??
+        'oCustomer.Fax = oBP.Fax
+        'If oBP.Frozen = SAPbobsCOM.BoYesNoEnum.tYES Then
+        '    oCustomer.IsActive = False
+        'Else
+        '    oCustomer.IsActive = True
+        'End If
+        'oCustomer.Name = oBP.CardName
+        'oCustomer.Phone = oBP.Phone1
+        'oCustomer.Reference = oBP.ReferenceDetails '?
+        'oCustomer.SalesRepId = oBP.SalesPersonCode
+        'oCustomer.ExternalReference1 = ClsB1CIS.GetShipName(oCompany, oBP.ShippingType)
+
+
+
+
+
+
+    End Sub
+    Private Shared Sub CISCustomerFieldsUpdate(oCompany As SAPbobsCOM.Company, ByRef oCustomer As CISDLL.CIS_API.clsCustomer, Address As String, Block As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
+                                        ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2 As String, ExternalReference3 As String)
+        Dim s As String
+
+        oCustomer.Address1 = Address
+        oCustomer.Address2 = Block
+        oCustomer.City = City
+        oCustomer.State = BillToState
+        oCustomer.Zip = MailZipCode
+        oCustomer.Country = Country
+
+        'oCustomer.Comment = FreeText
+
+        oCustomer.Contact = ContactPerson
+        'oCustomer.CSRId = OwnerIDNumber 
+        'oCustomer.CustomerId 'Not Editable
+        'oCustomer.CustomerNumber 'Not Editable
+        'oCustomer.DealerId '?
+        'oCustomer.DefaultLineItemAdjustment '?
+        oCustomer.DiscountPct = DiscountPercent
+        oCustomer.Email = EmailAddress
+        'oCustomer.ExternalReference2 = '??
+        oCustomer.Fax = Fax
+        If Frozen = SAPbobsCOM.BoYesNoEnum.tYES Then
+            oCustomer.IsActive = False
+        Else
+            oCustomer.IsActive = True
+        End If
+        oCustomer.Name = CardName
+        oCustomer.Phone = Phone1
+        oCustomer.Reference = ReferenceDetails '?
+        oCustomer.SalesRepId = SalesPersonCode
+        oCustomer.ExternalReference1 = ClsB1CIS.GetShipName(oCompany, ShippingType)
+
+        If UCase(sCompanyCustomized) = "ONRITE" Then
+
+            oCustomer.ExternalReference2 = ExternalReference2
+            oCustomer.ExternalReference3 = ExternalReference3
+
+
+        End If
+
+    End Sub
+
+    Public Shared Sub GetHeaderValues(oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef sShortText As String)
+
+        Dim OneExtraField As CIS_API.T_FIELDDATA, sFieldName As String, sFieldValue As String
+
+        sShortText = ""
+
+        For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
+            sFieldName = OneExtraField.Name
+            sFieldValue = OneExtraField.Value
+            If sFieldName = "Short Text" Then
+                sShortText = sFieldValue.Trim
+            End If
+
+        Next
+
+    End Sub
+    Public Shared Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String) As String
+        Dim oProductListQuestion As CIS_API.clsProductListQuestion
+        Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
+        Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
+        Dim oProductListPartQuestion As CIS_API.clsProductListPartQuestion
+        Dim oCAnswerText As CIS_API.CAnswerText
+        Dim OneExtraField As CIS_API.T_FIELDDATA, sFieldName As String, sFieldValue As String
+        Dim iFieldValue As Integer, dFieldValue As Double
+        Dim ePPSTrantype As PPSTranType
+        Dim i, j, iSuffix As Integer, s, sMsg As String
+        Dim sJC1BOM As String, sSeg, sLineSeg As String, dPrice, dCost, dQty, dLineTot As Double
+        Dim sSQL, sBOM, sResult As String, rs As SAPbobsCOM.Recordset
+        Dim iErr, iRet As Integer, serr, description As String
+        Dim oItem As SAPbobsCOM.Items
+
+        Try
+
+            rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+            sJC1BOM = ""
+            sSeg = ""
+
+            i = 0
+            dTotPrice = 0.0
+
+
+            For Each oProductListItem In oProducListConfig.Contents
+
+                i = i + 1
+                j = 0
+
+                Select Case oProductListItem.Type
+
+                    Case CIS_API.ProductListItemType.QUESTION_TYPE
+
+                        oProductListQuestion = oProductListItem
+                        For Each oProductListItem2 In oProductListQuestion.Contents 'the item list for this question
+                            j = j + 1
+                            sLineSeg = ""
+
+                            Select Case oProductListItem2.Type
+
+                                Case CIS_API.ProductListItemType.AGGREGATE_TYPE
+                                    sFieldName = ""
+
+                                    oProductListPartAggregate = oProductListItem2
+
+                                    'Determine if this is a material or operation
+
+                                    ePPSTrantype = PPSTranType.Skip
+
+                                    If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Item Then
+                                        ePPSTrantype = PPSTranType.Material
+                                    Else
+                                        'segments not used in standard B1 yet
+                                        'If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Segment Then
+                                        '    ePPSTrantype = PPSTranType.Operation
+                                        'End If
+                                    End If
+
+                                    If ePPSTrantype = PPSTranType.Material Then 'material
+
+                                        sSeg = ";ItemId:" & oProductListPartAggregate.ItemName.Trim
+                                        sJC1BOM &= sSeg
+                                        sSeg = ";Quantity:" & oProductListPartAggregate.Quantity.ToString
+                                        sJC1BOM &= sSeg
+
+                                        dQty = oProductListPartAggregate.Quantity
+
+                                        If bQuoteBuilder Then 'Quotebuilder
+
+                                            dPrice = oProductListPartAggregate.BaseCost
+                                            dLineTot = dPrice * dQty
+                                            dTotPrice = dTotPrice + dLineTot
+
+                                        Else 'Configuirator
+                                            For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
+
+                                                sFieldName = OneExtraField.Name
+                                                sFieldValue = OneExtraField.Value
+
+                                                Select Case sFieldName
+
+                                                    Case "Price"
+                                                        Try
+                                                            dPrice = sFieldValue
+                                                        Catch
+                                                            dPrice = 0
+                                                        End Try
+
+                                                        Try
+                                                            dLineTot = dPrice * dQty
+                                                            dTotPrice = dTotPrice + dLineTot
+                                                        Catch ex As Exception
+                                                            dTotPrice = dTotPrice
+                                                        End Try
+
+                                                    Case "Item Cost"
+                                                        Try
+                                                            dCost = sFieldValue
+                                                        Catch
+                                                            dCost = 0
+                                                        End Try
+
+                                                        Try
+                                                            dLineTot = dCost * dQty
+                                                            dTotCost = dTotCost + dLineTot
+                                                        Catch ex As Exception
+                                                            dTotCost = dTotCost
+                                                        End Try
+
+
+                                                End Select
+                                            Next
+
+                                        End If
+
+                                    End If
+
+                                Case CIS_API.ProductListItemType.QUESTIONPART_TYPE
+
+                                    oProductListPartQuestion = oProductListItem2
+
+                                    If bIncludeQuestion = True Then
+                                        sAnswerText = sAnswerText & oProductListPartQuestion.Label
+                                    End If
+
+                                    For Each oCAnswerText In oProductListPartQuestion.Answers
+
+                                        sAnswerText = sAnswerText & oCAnswerText.Description & sAnswerSeparator
+
+                                    Next
+
+
+
+                            End Select
+
+                            sFieldName = ""
+
+next_item:
+                        Next
+
+                End Select
+
+            Next
+
+            sSQL = "Select ""ItemCode"", ""U_JC1BOM"" from OITM where cast(""U_JC1BOM"" as nvarchar(4000)) = cast('" & sJC1BOM & "' as nvarchar(4000))"
+            rs.DoQuery(sSQL)
+
+            If rs.RecordCount > 0 Then
+                sBOM = rs.Fields.Item(0).Value
+                'BOM could exist but if not then create it
+                'sSQL = "select * from oitt where  Code = '" & sBOM & "'"
+                sSQL = "select * from oitt where  ""Code"" = '" & sBOM & "'"
+                rs.DoQuery(sSQL)
+                If rs.RecordCount < 1 Then
+                    CreateBOM(oProducListConfig, sBOM, oCompany, bIntegration, sIntegration, sBomType)
+                End If
+            Else
+                'Create 20 Character or less BOM ID.
+                sSQL = "Select isnull(MAX(""ItemCode""),'CBM1000000') from OITM where len(""ItemCode"") = 10 and (""ItemCode"" > 'CBM1000000') and (""ItemCode"" < 'CBM9999999')"
+                sSQL = SQLHANA(sSQL, oCompany)
+                rs.DoQuery(sSQL)
+                sResult = rs.Fields.Item(0).Value
+                iSuffix = sResult.Substring(3)
+                iSuffix += 1
+                sBOM = "CBM" & iSuffix.ToString
+
+                'Create the BOM item
+                oItem = oCompany.GetBusinessObject(BoObjectTypes.oItems)
+                oItem.ItemCode = sBOM
+                If sItemGroup.Trim <> "" Then
+                    oItem.ItemsGroupCode = sItemGroup
+                End If
+                description = oProducListConfig.ModelName & " - " & sBOM
+                oItem.ItemName = description
+                oItem.ProcurementMethod = SAPbobsCOM.BoProcurementMethod.bom_Make
+                oItem.PlanningSystem = sPlanningSystem.Trim
+                oItem.ManageSerialNumbers = ManageSerial
+                oItem.ManageBatchNumbers = ManageBatch
+                oItem.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
+                oItem.UserFields.Fields.Item("U_JC1Synch").Value = "N"
+                oItem.UserFields.Fields.Item("U_JC1SMTPT").Value = oProducListConfig.SmartPart
+                oItem.InventoryUOM = "EA"
+                oItem.PurchaseUnit = "EA"
+                oItem.SalesUnit = "EA"
+                If sBomWhse.Trim <> "" Then
+                    oItem.DefaultWarehouse = sBomWhse
+                End If
+                oItem.SalesItem = BoYesNoEnum.tYES
+                Select Case sBomType
+                    Case "Sales", "Assembly", "Template"
+                        oItem.InventoryItem = BoYesNoEnum.tNO
+                        oItem.PurchaseItem = BoYesNoEnum.tNO
+                        oItem.ManageSerialNumbers = BoYesNoEnum.tNO
+                        oItem.ManageBatchNumbers = BoYesNoEnum.tNO
+                    Case Else 'Production
+                        oItem.InventoryItem = BoYesNoEnum.tYES
+
+                        oItem.PurchaseItem = BoYesNoEnum.tNO
+                End Select
+
+                If bIntegration And sIntegration = "PPSONE" Then
+                    oItem.PurchaseItem = BoYesNoEnum.tYES
+                End If
+
+                'JC1Synch
+                'oItem.PriceList.Price = dTotPrice.ToString
+                iRet = oItem.Add
+                If iRet <> 0 Then
+                    oCompany.GetLastError(iErr, serr)
+                    Dim ex As New Exception(serr)
+                    Throw ex
+                End If
+
+                'Create the BOM
+                CreateBOM(oProducListConfig, sBOM, oCompany, bIntegration, sIntegration, sBomType)
+            End If
+
+            Return sBOM
+
+
+        Catch ex As Exception
+            sMsg = ex.Message & " " & i.ToString & " " & j.ToString
+            Dim ex1 As New Exception("GetOrCreateBOM_API: " & sMsg & " " & sFieldName)
+
+            Throw ex1
+
+        End Try
+
+
+    End Function
+    Public Shared Function SQLHANA(sSQL As String, oCompany As SAPbobsCOM.Company) As String
+        Dim sSQLOut As String
+
+        If oCompany.DbServerType = BoDataServerTypes.dst_HANADB Then
+
+            sSQLOut = sSQL.Replace(" isnull(", " ifnull(")
+            sSQLOut = sSQLOut.Replace(" len(", " length(")
+            Return sSQLOut
+        Else
+            Return sSQL
+
+        End If
+
+    End Function
+    Public Shared Sub CreateBOM(oProducListConfig As CIS_API.clsProductListConfig, sBom As String, oCompany As SAPbobsCOM.Company, bIntegration As Boolean, sIntegration As String, sBomType As String)
+        Dim bOK As Boolean, iRet, iErr, i As Integer, sErr, spartnumber As String
+        Dim oBOM As SAPbobsCOM.ProductTrees, bFirst As Boolean, smsg As String
+        Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
+        Dim oProducListQuestion As CIS_API.clsProductListQuestion
+        Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
+        Dim sItemCode, sCategory, s As String, dQuantity As Double
+
+        Try
+
+            oBOM = oCompany.GetBusinessObject(BoObjectTypes.oProductTrees)
+            oBOM.Quantity = 1
+            oBOM.TreeCode = sBom
+            oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
+
+            Select Case sBomType
+                Case "Sales"
+                    oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iSalesTree
+                Case "Assembly"
+                    oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iAssemblyTree
+                Case "Template"
+                    oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iTemplateTree
+                Case Else 'Production
+                    oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
+            End Select
+
+            bFirst = True
+
+            For Each oProductListItem In oProducListConfig.Contents
+
+                Select Case oProductListItem.Type
+
+                    Case CIS_API.ProductListItemType.QUESTION_TYPE
+
+                        oProducListQuestion = oProductListItem
+                        For Each oProductListItem2 In oProducListQuestion.Contents 'the item list for this question
+
+
+                            Select Case oProductListItem2.Type
+
+                                Case CIS_API.ProductListItemType.AGGREGATE_TYPE
+
+                                    oProductListPartAggregate = oProductListItem2
+
+                                    If oProductListPartAggregate.AggregateType <> CIS_API.AggregateType.Item Then
+                                        GoTo Next_BOM_Item
+                                    End If
+
+                                    sItemCode = oProductListPartAggregate.ItemName
+                                    dQuantity = oProductListPartAggregate.Quantity
+                                    sCategory = oProductListPartAggregate.Category
+
+                                    If dQuantity = 0 Then
+                                        GoTo Next_BOM_Item
+                                    End If
+
+                                    'Add lines to the BOM Here
+
+                                    Try
+
+                                        If sItemCode.Trim <> "" Then
+                                            If bFirst = True Then
+                                                bFirst = False
+                                            Else
+                                                oBOM.Items.Add()
+                                            End If
+
+                                            If sCategory.Trim = "B1_Resources" Then
+                                                oBOM.Items.ItemType = 1 '1 is for Resource Type
+                                            End If
+
+                                            oBOM.Items.ItemCode = sItemCode.Trim
+                                            oBOM.Items.Quantity = dQuantity
+                                            If bIntegration = True Then
+                                                If sIntegration = "ProductionOne" Then
+                                                    oBOM.Items.UserFields.Fields.Item("U_NBS_MatlQty").Value = dQuantity
+                                                End If
+                                            End If
+
+                                            oBOM.Items.PriceList = -2
+
+                                        End If
+
+                                    Catch ex As Exception
+                                        s = ex.Message
+                                        Throw ex
+
+                                    End Try
+
+                            End Select
+Next_Bom_Item:
+
+                        Next
+
+
+                End Select
+
+            Next
+
+            iRet = oBOM.Add()
+            If iRet <> 0 Then
+                oCompany.GetLastError(iErr, sErr)
+                If iErr = -2028 Then
+                    smsg = CheckForInvalidPartNumber(oBOM, oCompany)
+                    Dim ex As New Exception(smsg)
+                    Throw ex
+                Else
+                    Dim ex As New Exception(sErr)
+                    Throw ex
+                End If
+            End If
+
+
+
+        Catch ex As Exception
+
+            Dim ex1 As New Exception("Error in CreateBOM: " & ex.Message)
+            Throw ex1
+
+        End Try
+
+
+    End Sub
+
+    Private Shared Function CheckForInvalidPartNumber(oBOM As SAPbobsCOM.ProductTrees, oCompany As SAPbobsCOM.Company) As String
+
+        Dim i As Integer, spartnumber As String, bOK As Boolean, sPartList As String
+
+        For i = 0 To oBOM.Items.Count - 1
+            oBOM.Items.SetCurrentLine(i)
+            spartnumber = oBOM.Items.ItemCode
+            bOK = ValidateItemCode(spartnumber, oCompany)
+            If bOK = False Then
+                sPartList &= spartnumber & ";"
+
+            End If
+
+        Next
+
+        Return "Missing Part Numbers for BOM: " & sPartList
+
+
+
+    End Function
+    Private Shared Function ValidateItemCode(ByVal sItemCode As String, oCompany As SAPbobsCOM.Company) As Boolean
+        Dim oRecset As SAPbobsCOM.Recordset, ssql As String, iCount As Integer
+        oRecset = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+        ssql = "select ""ItemCode"" from oitm where ""ItemCode"" =  '" & sItemCode & "'"
+        oRecset.DoQuery(ssql)
+        iCount = oRecset.RecordCount
+        System.Runtime.InteropServices.Marshal.ReleaseComObject(oRecset)
+        GC.Collect()
+        If iCount > 0 Then
+            Return True
+        Else
+            Return False
+        End If
+    End Function
+
+
+    Public Shared Sub CreateItem(oCompany As SAPbobsCOM.Company, sItemCode As String, sDescription As String, ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, _
+                          sJC1BOM As String, SmartPart As String, sBomWhse As String, HeaderFields As HeaderFields, ModelDescription As String, AnswerText As String, Optional PurchaseItem As SAPbobsCOM.BoYesNoEnum = BoYesNoEnum.tNO)
+        Dim oItem As SAPbobsCOM.Items
+        Dim iRet, ierr As Integer, serr As String
+
+
+        'Create the BOM item
+        oItem = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oItems)
+        oItem.ItemCode = sItemCode
+        If HeaderFields.HDItemGroup.Trim <> "" Then
+            oItem.ItemsGroupCode = GetItemGroup(HeaderFields.HDItemGroup.Trim, oCompany)
+        End If
+        oItem.ItemName = sDescription
+        oItem.ProcurementMethod = SAPbobsCOM.BoProcurementMethod.bom_Make
+        oItem.ManageSerialNumbers = ManageSerial
+        oItem.ManageBatchNumbers = ManageBatch
+        oItem.LeadTime = HeaderFields.HDLeadTime
+        oItem.PurchaseItem = PurchaseItem
+        If HeaderFields.HDUniqueCBM <> "1" Then
+            oItem.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
+        End If
+        oItem.UserFields.Fields.Item("U_JC1Synch").Value = "N"
+        oItem.UserFields.Fields.Item("U_JC1SMTPT").Value = SmartPart
+        oItem.UserFields.Fields.Item("U_JC1MDLDSC").Value = ModelDescription
+        oItem.UserFields.Fields.Item("U_JC1Answr").Value = AnswerText
+
+        'JC1MDLDSC
+        'JC1Answr
+        If HeaderFields.HDUoM.Trim = "" Then
+            oItem.InventoryUOM = "EA"
+            oItem.PurchaseUnit = "EA"
+            oItem.SalesUnit = "EA"
+        Else
+            oItem.InventoryUOM = HeaderFields.HDUoM.Trim
+            oItem.PurchaseUnit = HeaderFields.HDUoM.Trim
+            oItem.SalesUnit = HeaderFields.HDUoM.Trim
+        End If
+
+        If sBomWhse.Trim <> "" Then
+            oItem.DefaultWarehouse = sBomWhse
+        End If
+        oItem.PlanningSystem = SAPbobsCOM.BoPlanningSystem.bop_MRP
+        'JC1Synch
+        'oItem.PriceList.Price = dTotPrice.ToString
+        iRet = oItem.Add
+        If iRet <> 0 Then
+            oCompany.GetLastError(ierr, serr)
+            Dim ex As New Exception(serr)
+            Throw ex
+        End If
+
+
+    End Sub
+    Public Shared Function GetItemGroup(sItemGroup As String, oCompany As SAPbobsCOM.Company) As Integer
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String, ItmsGrpCod As Integer
+        rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+
+
+        sSQL = "Select ""ItmsGrpCod"" from OITB where ""ItmsGrpNam"" = '" & sItemGroup.Trim & "'"
+        rs.DoQuery(sSQL)
+        If rs.RecordCount > 0 Then
+
+            ItmsGrpCod = rs.Fields.Item(0).Value
+            Return ItmsGrpCod
+
+        Else
+
+            Dim ex As New Exception("GetItemGroup Error. Invalid Item Group: " & sItemGroup)
+            Throw ex
+
+        End If
+
+
+
+
+
+    End Function
+    Public Class HeaderFields
+
+        Public HDUniqueCBM As String
+        Public HDItemGroup As String
+        Public HDUoM As String
+        Public HDLeadTime As Integer
+
+        Public Sub New()
+
+            HDUniqueCBM = ""
+            HDItemGroup = ""
+            HDUoM = ""
+            HDLeadTime = 0
+
+        End Sub
+
+    End Class
+
+    Public Sub New()
+
+    End Sub
+End Class

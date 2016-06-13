@@ -1,0 +1,56 @@
+C:\Users\Mel\Documents\2012\PowerTech\VB\CIS_ADDON_882.1.12\CISAddonInstall\obj\Debug\ResolveAssemblyReference.cache
+C:\Users\Mel\Documents\2012\PowerTech\VB\CIS_ADDON_882.1.12\CISAddonInstall\bin\CISAddonInstall.exe
+C:\Users\Mel\Documents\2012\PowerTech\VB\CIS_ADDON_882.1.12\CISAddonInstall\bin\CISAddonInstall.pdb
+C:\Users\Mel\Documents\2012\PowerTech\VB\CIS_ADDON_882.1.12\CISAddonInstall\bin\CISAddonInstall.xml
+C:\Users\Mel\Documents\2012\PowerTech\VB\CIS_ADDON_882.1.12\CISAddonInstall\obj\Debug\CISAddonInstall.exe
+C:\Users\Mel\Documents\2012\PowerTech\VB\CIS_ADDON_882.1.12\CISAddonInstall\obj\Debug\CISAddonInstall.xml
+C:\Users\Mel\Documents\2012\PowerTech\VB\CIS_ADDON_882.1.12\CISAddonInstall\obj\Debug\CISAddonInstall.pdb
+C:\Users\Mel\Documents\2012\PowerTech\VB\CIS_ADDON_882.1.14\CISAddonInstall\bin\CISAddonInstall.exe
+C:\Users\Mel\Documents\2012\PowerTech\VB\CIS_ADDON_882.1.14\CISAddonInstall\bin\CISAddonInstall.pdb
+C:\Users\Mel\Documents\2012\PowerTech\VB\CIS_ADDON_882.1.14\CISAddonInstall\bin\CISAddonInstall.xml
+C:\Users\Mel\Documents\2012\PowerTech\VB\CIS_ADDON_882.1.14\CISAddonInstall\obj\Debug\ResolveAssemblyReference.cache
+C:\Users\Mel\Documents\2012\PowerTech\VB\CIS_ADDON_882.1.14\CISAddonInstall\obj\Debug\CISAddonInstall.exe
+C:\Users\Mel\Documents\2012\PowerTech\VB\CIS_ADDON_882.1.14\CISAddonInstall\obj\Debug\CISAddonInstall.xml
+C:\Users\Mel\Documents\2012\PowerTech\VB\CIS_ADDON_882.1.14\CISAddonInstall\obj\Debug\CISAddonInstall.pdb
+C:\Users\Mel\Documents\2012\PowerTech\VB\CIS_ADDON_882.1.15\CISAddonInstall\bin\CISAddonInstall.exe
+C:\Users\Mel\Documents\2012\PowerTech\VB\CIS_ADDON_882.1.15\CISAddonInstall\bin\CISAddonInstall.pdb
+C:\Users\Mel\Documents\2012\PowerTech\VB\CIS_ADDON_882.1.15\CISAddonInstall\bin\CISAddonInstall.xml
+C:\Users\Mel\Documents\2012\PowerTech\VB\CIS_ADDON_882.1.15\CISAddonInstall\obj\Debug\ResolveAssemblyReference.cache
+C:\Users\Mel\Documents\2012\PowerTech\VB\CIS_ADDON_882.1.15\CISAddonInstall\obj\Debug\CISAddonInstall.exe
+C:\Users\Mel\Documents\2012\PowerTech\VB\CIS_ADDON_882.1.15\CISAddonInstall\obj\Debug\CISAddonInstall.xml
+C:\Users\Mel\Documents\2012\PowerTech\VB\CIS_ADDON_882.1.15\CISAddonInstall\obj\Debug\CISAddonInstall.pdb
+C:\Users\Mel\Documents\2013\PowerTech\VB\CIS_ADDON_882.1.15\CISAddonInstall\bin\CISAddonInstall.exe
+C:\Users\Mel\Documents\2013\PowerTech\VB\CIS_ADDON_882.1.15\CISAddonInstall\bin\CISAddonInstall.pdb
+C:\Users\Mel\Documents\2013\PowerTech\VB\CIS_ADDON_882.1.15\CISAddonInstall\bin\CISAddonInstall.xml
+C:\Users\Mel\Documents\2013\PowerTech\VB\CIS_ADDON_882.1.15\CISAddonInstall\obj\Debug\ResolveAssemblyReference.cache
+C:\Users\Mel\Documents\2013\PowerTech\VB\CIS_ADDON_882.1.15\CISAddonInstall\obj\Debug\CISAddonInstall.exe
+C:\Users\Mel\Documents\2013\PowerTech\VB\CIS_ADDON_882.1.15\CISAddonInstall\obj\Debug\CISAddonInstall.xml
+C:\Users\Mel\Documents\2013\PowerTech\VB\CIS_ADDON_882.1.15\CISAddonInstall\obj\Debug\CISAddonInstall.pdb
+C:\Users\Mel\Documents\2013\PowerTech\VB\CIS_ADDON_882.1.19\CISAddonInstall\bin\CISAddonInstall.exe
+C:\Users\Mel\Documents\2013\PowerTech\VB\CIS_ADDON_882.1.19\CISAddonInstall\bin\CISAddonInstall.pdb
+C:\Users\Mel\Documents\2013\PowerTech\VB\CIS_ADDON_882.1.19\CISAddonInstall\bin\CISAddonInstall.xml
+C:\Users\Mel\Documents\2013\PowerTech\VB\CIS_ADDON_882.1.19\CISAddonInstall\obj\Debug\ResolveAssemblyReference.cache
+C:\Users\Mel\Documents\2013\PowerTech\VB\CIS_ADDON_882.1.19\CISAddonInstall\obj\Debug\CISAddonInstall.exe
+C:\Users\Mel\Documents\2013\PowerTech\VB\CIS_ADDON_882.1.19\CISAddonInstall\obj\Debug\CISAddonInstall.xml
+C:\Users\Mel\Documents\2013\PowerTech\VB\CIS_ADDON_882.1.19\CISAddonInstall\obj\Debug\CISAddonInstall.pdb
+C:\Users\Mel\Documents\2013\PowerTech\VB\CIS_ADDON_PowerTech\CISAddonInstall\bin\CISAddonInstall.exe
+C:\Users\Mel\Documents\2013\PowerTech\VB\CIS_ADDON_PowerTech\CISAddonInstall\bin\CISAddonInstall.pdb
+C:\Users\Mel\Documents\2013\PowerTech\VB\CIS_ADDON_PowerTech\CISAddonInstall\bin\CISAddonInstall.xml
+C:\Users\Mel\Documents\2013\PowerTech\VB\CIS_ADDON_PowerTech\CISAddonInstall\obj\Debug\ResolveAssemblyReference.cache
+C:\Users\Mel\Documents\2013\PowerTech\VB\CIS_ADDON_PowerTech\CISAddonInstall\obj\Debug\CISAddonInstall.exe
+C:\Users\Mel\Documents\2013\PowerTech\VB\CIS_ADDON_PowerTech\CISAddonInstall\obj\Debug\CISAddonInstall.xml
+C:\Users\Mel\Documents\2013\PowerTech\VB\CIS_ADDON_PowerTech\CISAddonInstall\obj\Debug\CISAddonInstall.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_ADDON\CISAddonInstall\bin\CISAddonInstall.exe
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_ADDON\CISAddonInstall\bin\CISAddonInstall.pdb
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_ADDON\CISAddonInstall\bin\CISAddonInstall.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_ADDON\CISAddonInstall\obj\Debug\ResolveAssemblyReference.cache
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_ADDON\CISAddonInstall\obj\Debug\CISAddonInstall.exe
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_ADDON\CISAddonInstall\obj\Debug\CISAddonInstall.xml
+C:\Users\Mel\Documents\2013\CIS\CIS_VB_API\CIS_ADDON\CISAddonInstall\obj\Debug\CISAddonInstall.pdb
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_ADDON\CISAddonInstall\bin\CISAddonInstall.exe
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_ADDON\CISAddonInstall\bin\CISAddonInstall.pdb
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_ADDON\CISAddonInstall\bin\CISAddonInstall.xml
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_ADDON\CISAddonInstall\obj\Debug\ResolveAssemblyReference.cache
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_ADDON\CISAddonInstall\obj\Debug\CISAddonInstall.exe
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_ADDON\CISAddonInstall\obj\Debug\CISAddonInstall.xml
+C:\Users\Mel\Documents\Visual Studio 2010\Projects\CIS_ADDON\CISAddonInstall\obj\Debug\CISAddonInstall.pdb
