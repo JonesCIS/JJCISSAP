@@ -6,7 +6,20 @@ CISDLL
 </name>
 </assembly>
 <members>
-<member name="M:CISDLL.CIS_API.CIS_API2.#ctor">
+<member name="P:CISDLL.My.Resources.Resources.ResourceManager">
+	<summary>
+  Returns the cached ResourceManager instance used by this class.
+</summary>
+</member><member name="P:CISDLL.My.Resources.Resources.Culture">
+	<summary>
+  Overrides the current thread's CurrentUICulture property for all
+  resource lookups using this strongly typed resource class.
+</summary>
+</member><member name="T:CISDLL.My.Resources.Resources">
+	<summary>
+  A strongly-typed resource class, for looking up localized strings, etc.
+</summary>
+</member><member name="M:CISDLL.CIS_API.CIS_API2.#ctor">
 	<remarks/>
 </member><member name="E:CISDLL.CIS_API.CIS_API2.GetVersionCompleted">
 	<remarks/>
@@ -1626,19 +1639,6 @@ CISDLL
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.GetQuoteReportsCompletedEventArgs">
 	<remarks/>
-</member><member name="P:CISDLL.My.Resources.Resources.ResourceManager">
-	<summary>
-  Returns the cached ResourceManager instance used by this class.
-</summary>
-</member><member name="P:CISDLL.My.Resources.Resources.Culture">
-	<summary>
-  Overrides the current thread's CurrentUICulture property for all
-  resource lookups using this strongly typed resource class.
-</summary>
-</member><member name="T:CISDLL.My.Resources.Resources">
-	<summary>
-  A strongly-typed resource class, for looking up localized strings, etc.
-</summary>
 </member>
 </members>
 </doc>

@@ -115,14 +115,14 @@ Public Class clsORD
             objCarton = New clsCarton(oCompany, oApplication)
             objPrintConf = New clsPrintConf(oCompany, oApplication)
 
-            If 1 = 2 Then
-                sPath = "CISConfigValues_" & Now.ToString("yyyyMMddmmss" & ".Txt")
-                ExportJc1Config(sPath)
-                CreateJC1_Config()
-                RegisterObject("JC1_CONFIG", "CIS Configuration", bott_MasterData, "", "U_OnOff, U_Value", SAPbobsCOM.BoYesNoEnum.tYES)
-                ImportJc1Config()
-                'UpdateItemMaster()
-            End If
+            'If 1 = 2 Then
+            '    sPath = "CISConfigValues_" & Now.ToString("yyyyMMddmmss" & ".Txt")
+            '    ExportJc1Config(sPath)
+            '    CreateJC1_Config()
+
+            '    ImportJc1Config(sPath)
+            '    'UpdateItemMaster()
+            'End If
 
             Msg$ = "Class_New.0.2 - Event Filters"
 
@@ -188,16 +188,9 @@ Public Class clsORD
                 sTname = "JC1_CONFIG"
                 CreateJC1_Config()
                 '
-                oUTMD = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oUserTables)
-                If oUTMD.GetByKey(sTname) = False Then
-                    Dim ex As New Exception(sTname & " Not Found!")
-                    Throw ex
-                End If
-                If oUTMD.TableType <> bott_MasterData Then
-
-                    ReTypeJC1Config()
-
-                End If
+                ReleaseMDObject(oUTMD)
+                oUTMD = Nothing
+                GC.Collect()
 
 
                 'Configuration Records
@@ -548,7 +541,6 @@ Public Class clsORD
 
 
     End Sub
-
     Private Sub ReTypeJC1Config()
         Dim Msg As String, oUT As SAPbobsCOM.UserTable, ierr, iret As Integer
         Dim serr As String, sCode, sName, sOnOff, sValue As String
@@ -677,14 +669,13 @@ Public Class clsORD
     Private Sub CreateJC1_Config()
 
         sTname = "JC1_CONFIG"
-        If 1 = 2 Then
-            CreateTable(sTname, "B1 Configurator Setup", SAPbobsCOM.BoUTBTableType.bott_NoObject)
-        Else
-            CreateTable(sTname, "B1 Configurator Setup", SAPbobsCOM.BoUTBTableType.bott_MasterData)
-        End If
+
+        CreateTable(sTname, "B1 Configurator Setup", SAPbobsCOM.BoUTBTableType.bott_NoObject)
+
 
         AddAlphaField("@" + sTname, "OnOff", "On/Off", 1, "Y,N", "Yes, No", "N")
         AddAlphaField("@" + sTname, "Value", "Value", 254)
+
 
     End Sub
     Private Sub SyncBP(sUpdateDate As String, sUpdateShipTo As String)
@@ -1344,45 +1335,45 @@ Next_For:
         End If
 
     End Sub
-    Public Function GETUDOData(sUDO As String, sKeyField As String, sKey As String, ByRef oGeneralData As SAPbobsCOM.GeneralData, ByRef oGeneralService As SAPbobsCOM.GeneralService) As Boolean
-        Dim oGeneralParams As SAPbobsCOM.GeneralDataParams
-        Dim s As String
-        Dim sCmp As SAPbobsCOM.CompanyService
+    'Public Function GETUDOData(sUDO As String, sKeyField As String, sKey As String, ByRef oGeneralData As SAPbobsCOM.GeneralData, ByRef oGeneralService As SAPbobsCOM.GeneralService) As Boolean
+    '    Dim oGeneralParams As SAPbobsCOM.GeneralDataParams
+    '    Dim s As String
+    '    Dim sCmp As SAPbobsCOM.CompanyService
 
 
-        Try
+    '    Try
 
-            sCmp = oCompany.GetCompanyService
+    '        sCmp = oCompany.GetCompanyService
 
-            'Get a handle to the UDO
-            oGeneralService = sCmp.GetGeneralService(sUDO)
+    '        'Get a handle to the UDO
+    '        oGeneralService = sCmp.GetGeneralService(sUDO)
 
-            'Get UDO record
-            oGeneralParams = oGeneralService.GetDataInterface(SAPbobsCOM.GeneralServiceDataInterfaces.gsGeneralDataParams)
-            oGeneralParams.SetProperty(sKeyField, sKey)
-            Try
+    '        'Get UDO record
+    '        oGeneralParams = oGeneralService.GetDataInterface(SAPbobsCOM.GeneralServiceDataInterfaces.gsGeneralDataParams)
+    '        oGeneralParams.SetProperty(sKeyField, sKey)
+    '        Try
 
-                 oGeneralData = oGeneralService.
+    '             oGeneralData = oGeneralService.
 
-                oGeneralData = oGeneralService.GetByParams(oGeneralParams)
-            Catch
-                oGeneralService = sCmp.GetGeneralService(sUDO)
-                oGeneralData = oGeneralService.GetDataInterface(SAPbobsCOM.GeneralServiceDataInterfaces.gsGeneralData)
-                Return False
-            End Try
-
-
+    '            oGeneralData = oGeneralService.GetByParams(oGeneralParams)
+    '        Catch
+    '            oGeneralService = sCmp.GetGeneralService(sUDO)
+    '            oGeneralData = oGeneralService.GetDataInterface(SAPbobsCOM.GeneralServiceDataInterfaces.gsGeneralData)
+    '            Return False
+    '        End Try
 
 
-            Return True
-
-        Catch ex As Exception
-            s = ex.Message
-            Throw ex
-        End Try
 
 
-    End Function
+    '        Return True
+
+    '    Catch ex As Exception
+    '        s = ex.Message
+    '        Throw ex
+    '    End Try
+
+
+    'End Function
 
     Private Sub AddUDOData(sMainUDO As String, oMainData As List(Of KeyValuePair(Of String, String)), sChild1 As String, arChildData1() As List(Of KeyValuePair(Of String, String)), sChild2 As String, arChildData2() As List(Of KeyValuePair(Of String, String)))
 
