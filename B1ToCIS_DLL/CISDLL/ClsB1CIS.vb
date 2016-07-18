@@ -304,7 +304,7 @@ Public Class ClsB1CIS
             sSQL = "select ""U_OnOff"", ""U_Value"" from ""@JC1_CONFIG"" where ""Code"" = '" + sCode + "'"
             rs.DoQuery(sSQL)
             If rs.RecordCount <= 0 Then
-                Dim ex As New Exception("Missing @JC1_CONFIG record")
+                Dim ex As New Exception("Missing @JC1_CONFIG record " & sCode)
                 Throw ex
             End If
 
@@ -1049,8 +1049,6 @@ Next_For:
 
                                     Next
 
-
-
                             End Select
 
                             sFieldName = ""
@@ -1099,6 +1097,9 @@ next_item:
                 oItem.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
                 oItem.UserFields.Fields.Item("U_JC1Synch").Value = "N"
                 oItem.UserFields.Fields.Item("U_JC1SMTPT").Value = oProducListConfig.SmartPart
+                If bIntegration = True And sIntegration = "BXP" Then
+                    oItem.UserFields.Fields.Item("U_BXPMTOPl").Value = "Y"
+                End If
                 oItem.InventoryUOM = "EA"
                 oItem.PurchaseUnit = "EA"
                 oItem.SalesUnit = "EA"

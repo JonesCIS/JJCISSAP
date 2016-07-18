@@ -96,7 +96,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "12.06"
+            sVersion = "12.07"
 
             'Msg$ = Now.ToString("yyy-MM-dd HH:mm:ss")
 
@@ -157,9 +157,18 @@ Public Class clsORD
                 Else
                     bIntegration = False
                 End If
-                If bIntegration = True And sIntegration = "PPSOne" Then
-                    oPPSOne = New clsPPSOne(Me.oCompany, sItemGroup, ManageSerial, ManageBatch, sBomWhse)
-                    oPPSOne.PPSOneSetup()
+                If bIntegration = True Then
+
+                    If sIntegration = "PPSOne" Then
+                        oPPSOne = New clsPPSOne(Me.oCompany, sItemGroup, ManageSerial, ManageBatch, sBomWhse)
+                        oPPSOne.PPSOneSetup()
+                    ElseIf sIntegration = "BXP" Then
+                        AddAlphaField("OITM", "BXPMTOPl", "BX MTO Item", 1, "Y,N", "Yes, No", "N")
+                    Else
+                        Dim Ex As New Exception("Invalid Product Integration - Check ProdIntg in Configuration Table")
+                        Throw Ex
+                    End If
+
                 End If
             End If
 
@@ -437,10 +446,6 @@ Public Class clsORD
                 addField(sTname, "Seq_Nbr", "Sequence Number", db_Alpha, 30, st_None, "", "", "")
 
 
-
-
-
-
             End If
 
             LoadMenu("Menus.xml")
@@ -498,7 +503,7 @@ Public Class clsORD
                 Else
                     sYN = ""
                 End If
-                UpdateOneConfigRec("CISSynBP", Now.ToString("yyyy-MM-dd"), sYN)
+                UpdateOneConfigRec("CISSynch", Now.ToString("yyyy-MM-dd"), sYN)
             End If
 
             Msg$ = "Class_New.0.10 - Configure Menu"
@@ -4578,24 +4583,19 @@ Next_Field:
 
                 'Handle BOM or Integrations here
 
-                If bIntegration = True Then
-
-                    Select Case sIntegration
-
-                        Case "PPSOne"
-                            oPPSOne = New clsPPSOne(oCompany, sItemGroup, ManageSerial, ManageBatch, sBomWhse)
-                            sBOM = oPPSOne.GetOrCreateArticle(oProducListConfig, dPrice, dCost)
-                            AnswerLineText = oPPSOne.AnswerText
+                If bIntegration = True And sIntegration.Trim = "PPSOne" Then
 
 
-                        Case Else
-
-                            Dim ex As New Exception("Errorin CIS Configuration Table. Item: 'ProdIntg' is invalid.")
-                            Throw ex
-
-                    End Select
+                    oPPSOne = New clsPPSOne(oCompany, sItemGroup, ManageSerial, ManageBatch, sBomWhse)
+                    sBOM = oPPSOne.GetOrCreateArticle(oProducListConfig, dPrice, dCost)
+                    AnswerLineText = oPPSOne.AnswerText
 
 
+
+                ElseIf bIntegration = True And sIntegration.Trim <> "BXP" Then
+
+                    Dim ex As New Exception("Errorin CIS Configuration Table. Item: 'ProdIntg' is invalid.")
+                    Throw ex
 
                 Else
 
@@ -4606,57 +4606,57 @@ Next_Field:
 
 
 
-                ClsB1CIS.UpdateItemPrice(sBOM, sBOMPriceList, dPrice, oCompany)
-                ClsB1CIS.UpdateItemPrice(sBOM, sBOMCostList, dCost, oCompany)
+            ClsB1CIS.UpdateItemPrice(sBOM, sBOMPriceList, dPrice, oCompany)
+            ClsB1CIS.UpdateItemPrice(sBOM, sBOMCostList, dCost, oCompany)
 
 
-                oCol = oMatrix.Columns.Item("1")
+            oCol = oMatrix.Columns.Item("1")
+            oEdit = oCol.Cells.Item(iRow).Specific
+            oEdit.Value = sBOM
+
+
+
+            If sBomType = "Sales" Then
+
+                oCol = oMatrix.Columns.Item("U_JC1CfgID")
                 oEdit = oCol.Cells.Item(iRow).Specific
-                oEdit.Value = sBOM
+                oEdit.Value = sCID
+
+                oCol = oMatrix.Columns.Item("U_JC1Answr")
+                oEdit = oCol.Cells.Item(iRow).Specific
+                oEdit.Value = AnswerLineText
+
+                iRow = oMatrix.RowCount - 1
+
+            ElseIf sBomType = "Template" Then
+
+                'do nothing just set row
+                iRow = oMatrix.RowCount - 1
 
 
+            Else 'Production or Assembly
 
-                If sBomType = "Sales" Then
+                If sBOMPriceList.Trim = "" Then
 
-                    oCol = oMatrix.Columns.Item("U_JC1CfgID")
+                    oCol = oMatrix.Columns.Item("14")
                     oEdit = oCol.Cells.Item(iRow).Specific
-                    oEdit.Value = sCID
+                    oEdit.Value = dPrice.ToString
 
-                    oCol = oMatrix.Columns.Item("U_JC1Answr")
-                    oEdit = oCol.Cells.Item(iRow).Specific
-                    oEdit.Value = AnswerLineText
-
-                    iRow = oMatrix.RowCount - 1
-
-                ElseIf sBomType = "Template" Then
-
-                    'do nothing just set row
-                    iRow = oMatrix.RowCount - 1
-
-
-                Else 'Production or Assembly
-
-                    If sBOMPriceList.Trim = "" Then
-
-                        oCol = oMatrix.Columns.Item("14")
-                        oEdit = oCol.Cells.Item(iRow).Specific
-                        oEdit.Value = dPrice.ToString
-
-                    End If
-
-
-                    oCol = oMatrix.Columns.Item("U_JC1CfgID")
-                    oEdit = oCol.Cells.Item(iRow).Specific
-                    oEdit.Value = sCID
-
-                    oCol = oMatrix.Columns.Item("U_JC1Answr")
-                    oEdit = oCol.Cells.Item(iRow).Specific
-                    oEdit.Value = AnswerLineText
-
-                    oCol = oMatrix.Columns.Item("U_JC1SMTPT")
-                    oEdit = oCol.Cells.Item(iRow).Specific
-                    oEdit.Value = oProducListConfig.SmartPart
                 End If
+
+
+                oCol = oMatrix.Columns.Item("U_JC1CfgID")
+                oEdit = oCol.Cells.Item(iRow).Specific
+                oEdit.Value = sCID
+
+                oCol = oMatrix.Columns.Item("U_JC1Answr")
+                oEdit = oCol.Cells.Item(iRow).Specific
+                oEdit.Value = AnswerLineText
+
+                oCol = oMatrix.Columns.Item("U_JC1SMTPT")
+                oEdit = oCol.Cells.Item(iRow).Specific
+                oEdit.Value = oProducListConfig.SmartPart
+            End If
 
             End If
 
