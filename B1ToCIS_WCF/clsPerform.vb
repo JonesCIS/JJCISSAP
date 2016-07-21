@@ -1320,6 +1320,13 @@ return_success:
                                         sAnswerText = oPPSOne.AnswerText
                                         AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dPrice, 0, "", "", 100, sAnswerText, bBomTaxable, 0)
 
+                                    Case "BXP"
+                                        sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem)
+
+                                        ValidateShipTo(oOrdr.CardCode, oOrdr.ShipToCode, sTaxCode)
+                                        AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart)
+
+
                                     Case Else
 
                                         Dim ex1 As New Exception("Invalid Integration - Check ProdIntg in Configuration Table")
