@@ -96,7 +96,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "12.07"
+            sVersion = "12.08"
 
             'Msg$ = Now.ToString("yyy-MM-dd HH:mm:ss")
 

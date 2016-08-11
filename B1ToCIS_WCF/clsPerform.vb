@@ -1312,7 +1312,7 @@ return_success:
                             If bIntegration = True Then
 
 
-                                Select Case sIntegration
+                                Select Case sIntegration.Trim
 
                                     Case "PPSOne"
 
@@ -1329,7 +1329,7 @@ return_success:
 
                                     Case Else
 
-                                        Dim ex1 As New Exception("Invalid Integration - Check ProdIntg in Configuration Table")
+                                        Dim ex1 As New Exception("Invalid Integration - Check ProdIntg in Configuration Table " & sIntegration)
                                         Throw ex1
 
                                 End Select

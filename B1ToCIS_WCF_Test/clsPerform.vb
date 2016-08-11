@@ -1312,7 +1312,7 @@ return_success:
                             If bIntegration = True Then
 
 
-                                Select Case sIntegration
+                                Select Case sIntegration.Trim
 
                                     Case "PPSOne"
 
@@ -1326,9 +1326,10 @@ return_success:
                                         ValidateShipTo(oOrdr.CardCode, oOrdr.ShipToCode, sTaxCode)
                                         AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart)
 
+
                                     Case Else
 
-                                        Dim ex1 As New Exception("Invalid Integration - Check ProdIntg in Configuration Table")
+                                        Dim ex1 As New Exception("Invalid Integration - Check ProdIntg in Configuration Table " & sIntegration)
                                         Throw ex1
 
                                 End Select
