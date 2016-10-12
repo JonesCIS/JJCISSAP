@@ -77,3 +77,14 @@ C:\Download\GitLocal\cis_source1\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL
 C:\Download\GitLocal\cis_source1\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.dll
 C:\Download\GitLocal\cis_source1\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.xml
 C:\Download\GitLocal\cis_source1\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.pdb
+E:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.dll.config
+E:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.dll
+E:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.pdb
+E:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.xml
+E:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\Interop.SAPbobsCOM.dll
+E:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.vbproj.ResolveComReference.cache
+E:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.Resources.resources
+E:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.vbproj.GenerateResource.Cache
+E:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.dll
+E:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.xml
+E:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.pdb

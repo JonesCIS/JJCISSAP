@@ -96,7 +96,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "12.09"
+            sVersion = "12.12"
 
             'Msg$ = Now.ToString("yyy-MM-dd HH:mm:ss")
 
@@ -1469,16 +1469,21 @@ Next_For:
                 Exit Sub
             End If
 
-            If sValue.Trim <> "" Then 'Must blank out date to get it to run again - prevents it from getting run inadvertently over and over
-                Exit Sub
-            ElseIf sValue.Trim = "Customers" Then 'To Force Customer synch then put "Customers" in value.
+            oApplication.SetStatusBarMessage("CIS Connector CIS Items to B1", SAPbouiCOM.BoMessageTime.bmt_Long, False)
+
+            'If sValue.Trim <> "" Then 'Must blank out date to get it to run again - prevents it from getting run inadvertently over and over
+            '    'Exit Sub
+            'Else
+            If sValue.Trim = "Customers" Then 'To Force Customer synch then put "Customers" in value.
+                oApplication.SetStatusBarMessage("CIS Connector CIS Customers to B1", SAPbouiCOM.BoMessageTime.bmt_Long, False)
                 CISSynchCustomers()
             Else
+                oApplication.SetStatusBarMessage("CIS Connector CIS Items to B1", SAPbouiCOM.BoMessageTime.bmt_Long, False)
                 SynchAllItems()
             End If
 
 
-            UpdateOneConfigRec("B1Sych", Now.ToString("yyyy-MM-dd"), "N")
+            'UpdateOneConfigRec("B1Sych", Now.ToString("yyyy-MM-dd"), "N")
 
             oApplication.SetStatusBarMessage("Synchronizing CIS Data B1 Complete", SAPbouiCOM.BoMessageTime.bmt_Short, False)
 
@@ -1723,6 +1728,7 @@ Next_i:
                             oItem.PurchaseItem = SAPbobsCOM.BoYesNoEnum.tYES
                             oItem.InventoryItem = SAPbobsCOM.BoYesNoEnum.tNO
                             oItem.CostAccountingMethod = SAPbobsCOM.BoInventorySystem.bis_Standard
+                            oItem.UserFields.Fields.Item("U_JC1Synch").Value = "N"
                             iRet = oItem.Add()
                             If iRet <> 0 Then
                                 oCompany.GetLastError(iErr, sErr)

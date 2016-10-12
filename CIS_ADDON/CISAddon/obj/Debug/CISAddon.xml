@@ -6,7 +6,44 @@ CISAddon
 </name>
 </assembly>
 <members>
-<member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.#ctor">
+<member name="P:CISAddon.My.Resources.Resources.ResourceManager">
+	<summary>
+  Returns the cached ResourceManager instance used by this class.
+</summary>
+</member><member name="P:CISAddon.My.Resources.Resources.Culture">
+	<summary>
+  Overrides the current thread's CurrentUICulture property for all
+  resource lookups using this strongly typed resource class.
+</summary>
+</member><member name="T:CISAddon.My.Resources.Resources">
+	<summary>
+  A strongly-typed resource class, for looking up localized strings, etc.
+</summary>
+</member><member name="M:CISAddon.B1ToCIS_WS.#ctor(System.String)">
+	<remarks/>
+</member><member name="E:CISAddon.B1ToCIS_WS.PerformCompleted">
+	<remarks/>
+</member><member name="M:CISAddon.B1ToCIS_WS.Perform(System.String,System.String,System.String,System.String)">
+	<remarks/>
+</member><member name="M:CISAddon.B1ToCIS_WS.BeginPerform(System.String,System.String,System.String,System.String,System.AsyncCallback,System.Object)">
+	<remarks/>
+</member><member name="M:CISAddon.B1ToCIS_WS.EndPerform(System.IAsyncResult)">
+	<remarks/>
+</member><member name="M:CISAddon.B1ToCIS_WS.PerformAsync(System.String,System.String,System.String,System.String)">
+	<remarks/>
+</member><member name="M:CISAddon.B1ToCIS_WS.PerformAsync(System.String,System.String,System.String,System.String,System.Object)">
+	<remarks/>
+</member><member name="M:CISAddon.B1ToCIS_WS.CancelAsync(System.Object)">
+	<remarks/>
+</member><member name="T:CISAddon.B1ToCIS_WS">
+	<remarks/>
+</member><member name="T:CISAddon.PerformCompletedEventHandler">
+	<remarks/>
+</member><member name="P:CISAddon.PerformCompletedEventArgs.Result">
+	<remarks/>
+</member><member name="T:CISAddon.PerformCompletedEventArgs">
+	<remarks/>
+</member><member name="M:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.#ctor">
 	<remarks/>
 </member><member name="E:CISAddon.com.decisiondesign.cisb1uat_dbserv.Db_Webserv.getVersionCompleted">
 	<remarks/>
@@ -139,43 +176,6 @@ CISAddon
 </member><member name="P:CISAddon.com.decisiondesign.cisb1uat_dbserv.executeGetIdentityCompletedEventArgs.Result">
 	<remarks/>
 </member><member name="T:CISAddon.com.decisiondesign.cisb1uat_dbserv.executeGetIdentityCompletedEventArgs">
-	<remarks/>
-</member><member name="P:CISAddon.My.Resources.Resources.ResourceManager">
-	<summary>
-  Returns the cached ResourceManager instance used by this class.
-</summary>
-</member><member name="P:CISAddon.My.Resources.Resources.Culture">
-	<summary>
-  Overrides the current thread's CurrentUICulture property for all
-  resource lookups using this strongly typed resource class.
-</summary>
-</member><member name="T:CISAddon.My.Resources.Resources">
-	<summary>
-  A strongly-typed resource class, for looking up localized strings, etc.
-</summary>
-</member><member name="M:CISAddon.B1ToCIS_WS.#ctor(System.String)">
-	<remarks/>
-</member><member name="E:CISAddon.B1ToCIS_WS.PerformCompleted">
-	<remarks/>
-</member><member name="M:CISAddon.B1ToCIS_WS.Perform(System.String,System.String,System.String,System.String)">
-	<remarks/>
-</member><member name="M:CISAddon.B1ToCIS_WS.BeginPerform(System.String,System.String,System.String,System.String,System.AsyncCallback,System.Object)">
-	<remarks/>
-</member><member name="M:CISAddon.B1ToCIS_WS.EndPerform(System.IAsyncResult)">
-	<remarks/>
-</member><member name="M:CISAddon.B1ToCIS_WS.PerformAsync(System.String,System.String,System.String,System.String)">
-	<remarks/>
-</member><member name="M:CISAddon.B1ToCIS_WS.PerformAsync(System.String,System.String,System.String,System.String,System.Object)">
-	<remarks/>
-</member><member name="M:CISAddon.B1ToCIS_WS.CancelAsync(System.Object)">
-	<remarks/>
-</member><member name="T:CISAddon.B1ToCIS_WS">
-	<remarks/>
-</member><member name="T:CISAddon.PerformCompletedEventHandler">
-	<remarks/>
-</member><member name="P:CISAddon.PerformCompletedEventArgs.Result">
-	<remarks/>
-</member><member name="T:CISAddon.PerformCompletedEventArgs">
 	<remarks/>
 </member>
 </members>
