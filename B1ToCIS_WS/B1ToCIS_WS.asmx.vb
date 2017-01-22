@@ -37,6 +37,8 @@ Public Class B1ToCIS_WS
     Private bHANA As Boolean
     Private sPriceList, sPriceWH, sCostWH, sCostType, sCostList As String
     Private bDetailLog As Boolean
+    Private bAHI_PRICING As Boolean
+    Private iAHI_PRICELIST As Integer
     Private bUSECOST As Boolean
     Private sExtKey As String
     'Private Shared logfile As New TextWriterTraceListener("C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\LogFile.txt")
@@ -46,11 +48,26 @@ Public Class B1ToCIS_WS
         Dim w As New JsonTextWriter, s, sh As String, bOK As Boolean, oB1ToCISAPI As B1ToCISAPI_WCF.WCFServiceClient
         Dim sLogFilePath, sHandshake As String, logfile As TextWriterTraceListener
         'Dim sw As System.IO.StreamWriter '"C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\LogFile.txt")
-        Dim obj As JsonObject = Nothing, sDetailLog As String, sMsg As String
+        Dim obj As JsonObject = Nothing, sConfig As String, sMsg As String
         Dim objParameters As JsonObject, companyparam, sqllogon, sqluser, sqlpassword, sqlarray(), sql As String
         Dim sb As StringBuilder, parameters, ar(), customdata As String
 
         Try
+
+            Try
+                sConfig = System.Configuration.ConfigurationManager.AppSettings("DetailForce")
+                If sConfig.Trim = "" Then
+                    'Do Nothing
+                Else
+                    'Force log entry
+                    ar = sConfig.Split(";")
+                    ConnectionString_B1 = BuildConnectionString(ar(0), ar(1), ar(2), ar(3), ar(4))
+                    InsertJC1Log(operation, data, "FORCE")
+                End If
+            Catch
+            End Try
+
+            
 
 
             If UCase(operation) = OP_B1Test Then
@@ -120,15 +137,25 @@ Public Class B1ToCIS_WS
 
             End If
 
-            sDetailLog = System.Configuration.ConfigurationManager.AppSettings("DetailLog")
-
-
-            If UCase(sDetailLog) = "TRUE" Then
+            sConfig = System.Configuration.ConfigurationManager.AppSettings("DetailLog")
+            If UCase(sConfig) = "TRUE" Then
                 bDetailLog = True
             Else
                 bDetailLog = False
             End If
 
+            sConfig = System.Configuration.ConfigurationManager.AppSettings("AHI_PRICING")
+            If UCase(sConfig) = "TRUE" Then
+                bAHI_PRICING = True
+                Try
+                    iAHI_PRICELIST = System.Configuration.ConfigurationManager.AppSettings("AHI_PRICELIST")
+                Catch ex As Exception
+                    Dim ex1 As New Exception("Invalid AHI_PRICELIST in web.config")
+                    Throw ex1
+                End Try
+            Else
+                bAHI_PRICING = False
+            End If
 
             '
             sHandshake = System.Configuration.ConfigurationManager.AppSettings("handshake")
@@ -182,6 +209,7 @@ Public Class B1ToCIS_WS
                 s = "{""addresstype"":""SHIPTO"",""address1"":""9237 lady palm ct"",""address2"":"""",""address3"":"""",""city"":""Las Vegas"",""state"":""NV"",""postalcode"":""89400"",""country"":""USA"",""jurisdiction"":"""", ""serviced"":""""}"
                 s = "{""addresstype"":""SHIPTO"",""address1"":""1303 PLUMBWOOD "",""address2"":"""",""address3"":"""",""city"":""Mentone"",""state"":""CA"",""postalcode"":""92359"",""country"":""USA"",""jurisdiction"":"""", ""serviced"":""""}"
                 s = "{""addresstype"":""SHIPTO"",""address1"":""2761 Hillgrove Dr. "",""address2"":"""",""address3"":"""",""city"":""Dacula"",""state"":""GA"",""postalcode"":""30019"",""country"":""USA"",""jurisdiction"":"""", ""serviced"":""""}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%22C000001%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22CISUAT%2c26%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""1000001"",""quantity"":1},{""clientid"":""2"",""itemid"":""1000002"",""quantity"":1}]}"
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
                 operation = OP_GETITEMINFO
@@ -211,6 +239,7 @@ Public Class B1ToCIS_WS
 
                 operation = OP_PLACEORDER
                 s = "{""parameters"":""%7b%22quoteid%22%3a100016%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22CIS_API%2c1%22%7d"",""quoteid"":""100016"",""prodmode"":true,""debug"":false}"
+                s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdvWdrm21Z+BW44EwCnzZIT/fUey6XJNVpkgt8i1KijvJua8duGo4LttUaTiXpGCBOnHkUnc97nt9UDOjotnHK4XJw9UdEjoLxl3h/RhoYZaKuuOOYBcGeFMk69AqqbFneQChAk80oQnSs+2KIoiXqHzF27u5Nw2HjVNFS8KO/QIpdPvlB+AU/XtXPXJS2mFJNEGnb3sUpTwZnq8ALCSBbDNRDDWMcSIK4Kqsy/51FjjVO2nIMCli9ar3zVlgpe9mVaIYVleO/mUUhk/6/+Ie1wtw="",""quoteid"":""10003"",""prodmode"":true,""debug"":false}"
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
 
@@ -224,6 +253,8 @@ Public Class B1ToCIS_WS
                 s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22ONRITE_TEST_09%2c26%22%7d"", ""customerid"":270,""customernumber"":""1130641"",""shiptoid"":100,""shiptoname"":""Dennis Hair Styling""}"
                 obj = CType(JsonConvert.Import(s), JsonObject)
                 data = s
+
+
 
             End If
 
@@ -243,6 +274,7 @@ Public Class B1ToCIS_WS
 
                 Catch ex1 As Exception
                     Dim ex2 As New Exception("Company must be set up in Data Field in CIS System Options for Third Party Integration.")
+                    Throw ex2
                 End Try
 
             End Try
@@ -440,30 +472,31 @@ Public Class B1ToCIS_WS
             Catch
                 HANA = ""
             End Try
-            If HANA.Trim <> "" Then
-                bHANA = True
-            Else
-                bHANA = False
-            End If
 
-            '"server=;initial catalog=;user id=;password=;Connect Timeout=3600; persist security info=True;packet size=4096;max pool size=1000;"
-            sb = New StringBuilder(sqlserver)
-            If bHANA Then
-                sb.Append(";")
-                sb.Append(HANA)
-            End If
-            sb.Append(";initial catalog=")
-            sb.Append(company)
-            sb.Append(";")
-            sb.Append(sqluser)
-            sb.Append(";")
-            sb.Append(sqlpassword)
-            If bHANA = False Then
-                sb.Append(";Connect Timeout=3600; persist security info=True;packet size=4096;max pool size=1000;")
-            End If
+            'If HANA.Trim <> "" Then
+            '    bHANA = True
+            'Else
+            '    bHANA = False
+            'End If
+
+            ''"server=;initial catalog=;user id=;password=;Connect Timeout=3600; persist security info=True;packet size=4096;max pool size=1000;"
+            'sb = New StringBuilder(sqlserver)
+            'If bHANA Then
+            '    sb.Append(";")
+            '    sb.Append(HANA)
+            'End If
+            'sb.Append(";initial catalog=")
+            'sb.Append(company)
+            'sb.Append(";")
+            'sb.Append(sqluser)
+            'sb.Append(";")
+            'sb.Append(sqlpassword)
+            'If bHANA = False Then
+            '    sb.Append(";Connect Timeout=3600; persist security info=True;packet size=4096;max pool size=1000;")
+            'End If
 
 
-            ConnectionString_B1 = sb.ToString
+            ConnectionString_B1 = BuildConnectionString(sqluser, sqlpassword, sqlserver, company, HANA)
 
             If sSQL.Trim <> "" Then
                 'Use the passed in SQL
@@ -511,6 +544,39 @@ Public Class B1ToCIS_WS
         End Try
 
     End Sub
+    Private Function BuildConnectionString(sqluser As String, sqlpassword As String, sqlserver As String, company As String, HANA As String) As String
+        Dim sb As New System.Text.StringBuilder
+
+        If HANA.Trim <> "" Then
+            bHANA = True
+        Else
+            bHANA = False
+        End If
+
+        '"server=;initial catalog=;user id=;password=;Connect Timeout=3600; persist security info=True;packet size=4096;max pool size=1000;"
+        sb = New StringBuilder(sqlserver)
+        If bHANA Then
+            sb.Append(";")
+            sb.Append(HANA)
+        End If
+        sb.Append(";initial catalog=")
+        sb.Append(company)
+        sb.Append(";")
+        sb.Append(sqluser)
+        sb.Append(";")
+        sb.Append(sqlpassword)
+        If bHANA = False Then
+            sb.Append(";Connect Timeout=3600; persist security info=True;packet size=4096;max pool size=1000;")
+        End If
+
+
+        Return sb.ToString
+
+    End Function
+
+
+
+
 
     Private Function GetElementStatus(ByVal source As String, ByRef w As JsonTextWriter, ByVal data As JsonObject) As String
         ' data sample
@@ -1300,7 +1366,14 @@ Public Class B1ToCIS_WS
 
 
             'Try to get the Price
-            If sPriceList.Trim = "AvgPrice" Then 'Get the last average price
+
+
+            If bAHI_PRICING = True Then
+
+                bOK = GetAHIPrice(sCardCode, sItemCode, price)
+                Return bOK
+
+            ElseIf sPriceList.Trim = "AvgPrice" Then 'Get the last average price
                 sSQL = "select ""AvgPrice"" from oitw where ""ItemCode"" = '" & sItemCode.Trim & "'"
                 sSQL &= " and WhsCode = '" & sPriceWH & "'"
             ElseIf sPriceList.Trim = "LastEval" Then 'Get the last evaluated price
@@ -1319,6 +1392,8 @@ Public Class B1ToCIS_WS
             Else
                 If PricelistToUse = "" Then
 
+
+
                     'Get Pricelist for Customer
                     sSQL = "Select ""ListNum"", ""CardCode"" from ocrd where ""CardCode"" = '" & sCardCode & "'"
                     bOK = ExecuteReader(sSQL, ar, 1)
@@ -1331,6 +1406,7 @@ Public Class B1ToCIS_WS
                     End If
 
                     'Check for Special Pricing
+                    'Note - May need to add handling for additional Currencies here
                     sSQL = " Select ""Price"" from OSPP where (""ListNum"" = 0 or ""ListNum"" = " & PricelistToUse.Trim
                     sSQL &= ") and (""ItemCode"" = '" & sItemCode.Trim & "'"
                     sSQL &= " and ""CardCode"" =  '" & sCardCode & "'"
@@ -1339,7 +1415,7 @@ Public Class B1ToCIS_WS
                     If bOK Then ' A Special override price has been found so use it
                         price = ar(0)
                         price = Math.Round(price, 2)
-                        Return True 'Done
+                        Return True 'Done   ****************************************************************************
                     Else
                         'Just Continue
 
@@ -1347,9 +1423,23 @@ Public Class B1ToCIS_WS
 
                 End If
 
+                'code to handle additional currencies if needed 
+                'sSQL = " Select T0.""ListNum"","
+                'sSQL &= "   Case when T0.""Currency"" = T1.""PrimCurr"" then T2.""Price"""
+                'sSQL &= "   When  T0.""Currency"" = T1.""AddCurr1"" then T2.""AddPrice1"""
+                'sSQL &= "   when  T0.""Currency"" = T1.""AddCurr2"" then T2.""AddPrice2"""
+                'sSQL &= "   else T2.""Price"" end ""Price"" "
+                'sSQL &= " from OCRD T0 "
+                'sSQL &= " inner join OPLN T1 on T0.""ListNum"" = T1.""ListNum"" "
+                'sSQL &= " inner join ITM1 T2 on T2.""PriceList"" = T1.""ListNum"" "
+                'sSQL &= " where T0.""CardCode"" = 'C000003'"
+                'sSQL &= " and T2.""ItemCode"" = '1000001'"
+
+
                 sSQL = "select ""Price"" from ""ITM1"" where ""PriceList"" = " & PricelistToUse.Trim & " and ""ItemCode"" = '" & sItemCode.Trim & "'"
 
             End If
+
 
             bOK = ExecuteReader(sSQL, ar, 1)
             If bOK Then
@@ -1366,6 +1456,8 @@ Public Class B1ToCIS_WS
             End If
 
 
+
+
         Catch ex As Exception
             sErrorMsg = "B1_GetItemInfo - Error GETITEMINFO " & ex.Message
             Dim ex1 As New Exception(sErrorMsg)
@@ -1376,7 +1468,59 @@ Public Class B1ToCIS_WS
 
 
     End Function
+    Private Function GetAHIPrice(sCardCode As String, sItemCode As String, ByRef price As Double) As Boolean
 
+        Dim dFactor As Double, sCurrency, sc1, sc2, sc3 As String, dPrice1, dPrice2, dPrice3 As Double
+        Dim sSQL As String, ar() As String, bOK As Boolean
+
+        Try
+
+
+            'Get the base price list factor and the currencies
+
+        sSQL = " Select T0.""ListNum"", T0.""Currency"",T1.""Factor"", T1.""PrimCurr"", T1.""AddCurr1"", T1.""AddCurr2"" "
+        sSQL &= " , Case when T0.""Currency"" = T1.""PrimCurr"" then 'Price'"
+        sSQL &= "   When  T0.""Currency"" = T1.""AddCurr1"" then 'AddPrice1'"
+        sSQL &= "   when  T0.""Currency"" = T1.""AddCurr2"" then 'AddPrice2'"
+        sSQL &= "   else 'Price' end"
+        sSQL &= " from OCRD T0 "
+        sSQL &= " inner join OPLN T1 on T0.""ListNum"" = T1.""ListNum"" "
+        sSQL &= " where T0.""CardCode"" = '" & sCardCode.Trim & "'"
+        bOK = ExecuteReader(sSQL, ar, 6)
+
+        sCurrency = ar(1)
+        dFactor = ar(2)
+        sc1 = ar(3)
+        sc2 = ar(4)
+        sc3 = ar(5)
+
+        sSQL = " Select ""Price"", ""AddPrice1"", ""AddPrice2""  from ITM1 where ""PriceList"" =  " & iAHI_PRICELIST.ToString
+        sSQL &= " and ""ItemCode"" = '" & sItemCode & "'"
+        bOK = ExecuteReader(sSQL, ar, 3)
+        dPrice1 = ar(0)
+        dPrice2 = ar(1)
+        dPrice3 = ar(2)
+
+        'Calculate the price using the factor here
+        If sCurrency.Trim = sc1.Trim Then
+            price = dPrice1 * dFactor
+        ElseIf sCurrency.Trim = sc2.Trim Then
+            price = dPrice2 * dFactor
+        ElseIf sCurrency.Trim = sc3.Trim Then
+            price = dPrice3 * dFactor
+        Else
+            price = dPrice1 * dFactor
+        End If
+
+        price = Math.Round(price, 2)
+            Return True
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("GetAHIPrice :" & ex.Message)
+
+        End Try
+
+    End Function
     Private Sub WriteOneItem(ByRef w As JsonTextWriter, ByVal clientid As String, ByVal itemid As String, ByVal replacement As Boolean, ByVal quantity As String, description As String, Price As Double, dCost As Double, sTaxable As String)
         Dim iTaxable As Integer
 
@@ -2028,7 +2172,7 @@ Public Class B1ToCIS_WS
 
         Try
 
-            If bDetailLog = False Then
+            If bDetailLog = False And message <> "FORCE" Then
                 Exit Function
             End If
 

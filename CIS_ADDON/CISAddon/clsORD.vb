@@ -64,6 +64,8 @@ Public Class clsORD
     Public bResources As Boolean
     Public bLinkBP As Boolean
     Public sLinkBP As String
+    Public bBOMSlsPr As Boolean
+    Public bTreePricOn As Boolean
     Private Const Category_Resource = "B1_Resources"
     Public bHANA As Boolean
     Public sVersion As String
@@ -96,7 +98,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "12.12"
+            sVersion = "12.16"
 
             'Msg$ = Now.ToString("yyy-MM-dd HH:mm:ss")
 
@@ -228,6 +230,7 @@ Public Class clsORD
                 AddOneConfigRecord("ItmGrp", "BOM Item Group", "N", sTname)
                 AddOneConfigRecord("BOMWhse", "Default BOM Warehouse", "N", sTname)
                 AddOneConfigRecord("BOMType", "Production,Assembly,Sales,None", "Y", sTname, "Production")
+                AddOneConfigRecord("BOMSlsPr", "Update Sales BOM Price", "Y", sTname)
                 AddOneConfigRecord("SalesOrd", "Enable Sales Order", "Y", sTname)
                 AddOneConfigRecord("Quote", "Enable Quote", "Y", sTname)
                 AddOneConfigRecord("Invoice", "Enable AR Invoice", "N", sTname)
@@ -270,11 +273,12 @@ Public Class clsORD
                 addField("OITM", "JC1SMTPT", "CIS Smart Part Number", db_Memo, 100000000, st_None, "", "", "")
                 addField("OITM", "JC1MDLDSC", "CIS Model Description", db_Memo, 100000000, st_None, "", "", "")
                 addField("OITM", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
+                AddAlphaField("OITM", "JC1_ItemType", "Item or Segment", 1, "1,2", "Item,Segment", "1")
                 addField("OCRD", "JC1_CIS_Id", "CIS Customer ID", db_Alpha, 30, st_None, "", "", "")
                 addField("OCRD", "JC1_CIS_Num", "CIS Customer Number", db_Alpha, 30, st_None, "", "", "")
                 AddAlphaField("OCRD", "JC1_EmailConf", "Email Confirmation", 1, "Y,N", "Yes, No", "N")
                 AddAlphaField("OCRD", "JC1_HidePrice", "Hide Prices", 1, "Y,N", "Yes, No", "N")
-
+                '
                 addField("CRD1", "JC1_CIS_ID", "CIS Shipto ID", db_Alpha, 30, st_None, "", "", "")
 
                 addField("ORDR", "JC1_CIS_Id", "CIS Quote ID", db_Alpha, 30, st_None, "", "", "")
@@ -292,6 +296,8 @@ Public Class clsORD
                 addField("ORDR", "JC1_RcvdDt", "Received Date", db_Date, 14, st_None, "", "", "")
                 addField("ORDR", "JC1_PrintJob", "Print Job Number", db_Numeric, 10, st_None, "", "", "")
                 addField("ORDR", "JC1_PrintJbF", "Factory Print Job Number", db_Numeric, 10, st_None, "", "", "")
+                addField("ORDR", "JC1_Comm", "Commission", db_Float, 15, st_Sum, "", "", "")
+                addField("ORDR", "JC1_StartUp", "Start Up", db_Float, 15, st_Sum, "", "", "")
                 addField("RDR1", "JC1SMTPT", "Smart Part Number", db_Memo, 100000000, st_None, "", "", "")
                 addField("RDR1", "JC1CfgID", "Configuration ID", db_Alpha, 254, st_None, "", "", "")
                 addField("RDR1", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
@@ -314,8 +320,9 @@ Public Class clsORD
                 End 'exit application
             End If
 
-
             Msg$ = "Class_New.0.6 - Get Configuration Values"
+
+            SetOADMFlags()
 
             'CISKey, CISUser, CISPwd, CISUrl
             GetOneConfigRec("CISKey", sYN, CISKey)
@@ -389,6 +396,14 @@ Public Class clsORD
                 bLinkBP = True
             Else
                 bLinkBP = False
+            End If
+
+            'BOMSlsPr
+            GetOneConfigRec("BOMSlsPr", sYN, sValue)
+            If sYN = "Y" Then
+                bBOMSlsPr = True
+            Else
+                bBOMSlsPr = False
             End If
 
             GetOneConfigRec("Custom", sYN, sCompanyCustomized)
@@ -2174,7 +2189,7 @@ Next_i:
         Dim sYN, sFieldName, sFieldNameB1, sValue As String
         Dim OneAggField As CISDLL.CIS_API.clsAggField
         Dim oFIELDDATA() As CIS_API.T_FIELDDATA
-        Dim OneExtraField As CISDLL.CIS_API.T_FIELDDATA
+        Dim OneExtraField As CISDLL.CIS_API.T_FIELDDATA, iItemType As Integer
 
         Try
 
@@ -2187,6 +2202,19 @@ Next_i:
 
             oAggregate.ID = oItemSAP.ItemCode
             oAggregate.Description = oItemSAP.ItemName
+
+            'Handle Item Type - Always 1 unless 2 (segment)
+            Try
+                iItemType = oItemSAP.UserFields.Fields.Item("U_JC1_ItemType").Value
+            Catch ex As Exception
+                iItemType = 1
+            End Try
+            Try
+                oAggregate.Type = iItemType
+            Catch ex As Exception
+                oAggregate.Type = CIS_API.AggregateType.Item
+            End Try
+
             oAggregate.Type = CIS_API.AggregateType.Item
             oAggregate.Hidden = CIS_API.HideType.HideNever
             'oAggregate.Active = 
@@ -4524,7 +4552,6 @@ Next_Field:
 
 
     End Function
-
     Private Sub GetCurrentConfiguration(ByVal oForm As SAPbouiCOM.Form, ByVal iRow As Integer)
         Dim sSQL, sXML, sCID, sBOM As String
         Dim Command1 As New System.Data.SqlClient.SqlCommand
@@ -4549,7 +4576,7 @@ Next_Field:
         Dim sItemCode As String, dQuantity As Double
         Dim oCell As SAPbouiCOM.Cell
         Dim s As String
-        Dim o, o2 As Object
+        Dim o, o2 As Object, lPrices As List(Of Double)
 
 
         Try
@@ -4606,63 +4633,87 @@ Next_Field:
                 Else
 
                     'Standard B1 Bom
-                    sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem)
+
+
+                    sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
 
                 End If
 
 
 
-            ClsB1CIS.UpdateItemPrice(sBOM, sBOMPriceList, dPrice, oCompany)
-            ClsB1CIS.UpdateItemPrice(sBOM, sBOMCostList, dCost, oCompany)
+                ClsB1CIS.UpdateItemPrice(sBOM, sBOMPriceList, dPrice, oCompany)
+                ClsB1CIS.UpdateItemPrice(sBOM, sBOMCostList, dCost, oCompany)
 
 
-            oCol = oMatrix.Columns.Item("1")
-            oEdit = oCol.Cells.Item(iRow).Specific
-            oEdit.Value = sBOM
-
-
-
-            If sBomType = "Sales" Then
-
-                oCol = oMatrix.Columns.Item("U_JC1CfgID")
+                oCol = oMatrix.Columns.Item("1")
                 oEdit = oCol.Cells.Item(iRow).Specific
-                oEdit.Value = sCID
+                oEdit.Value = sBOM
 
-                oCol = oMatrix.Columns.Item("U_JC1Answr")
-                oEdit = oCol.Cells.Item(iRow).Specific
-                oEdit.Value = AnswerLineText
-
-                iRow = oMatrix.RowCount - 1
-
-            ElseIf sBomType = "Template" Then
-
-                'do nothing just set row
-                iRow = oMatrix.RowCount - 1
+                Dim dLprice As Double
 
 
-            Else 'Production or Assembly
+                If sBomType = "Sales" Then
 
-                If sBOMPriceList.Trim = "" Then
-
-                    oCol = oMatrix.Columns.Item("14")
+                    oCol = oMatrix.Columns.Item("U_JC1CfgID")
                     oEdit = oCol.Cells.Item(iRow).Specific
-                    oEdit.Value = dPrice.ToString
+                    oEdit.Value = sCID
 
+                    oCol = oMatrix.Columns.Item("U_JC1Answr")
+                    oEdit = oCol.Cells.Item(iRow).Specific
+                    oEdit.Value = AnswerLineText
+
+                    If bBOMSlsPr = True Then
+                        'Update the sales Bom Price from Configuration
+
+                        If bTreePricOn = True Then
+                            oCol = oMatrix.Columns.Item("14")
+                            oEdit = oCol.Cells.Item(iRow).Specific
+                            oEdit.Value = dPrice.ToString
+
+                        Else
+                            iRow += 1
+                            For Each dLprice In lPrices
+                                oCol = oMatrix.Columns.Item("14")
+                                oEdit = oCol.Cells.Item(iRow).Specific
+                                oEdit.Value = dLprice
+                            Next
+
+                        End If
+
+
+                    End If
+
+                    iRow = oMatrix.RowCount - 1
+
+                ElseIf sBomType = "Template" Then
+
+                    'do nothing just set row
+                    iRow = oMatrix.RowCount - 1
+
+
+                Else 'Production or Assembly
+
+                    If sBOMPriceList.Trim = "" Then
+
+                        oCol = oMatrix.Columns.Item("14")
+                        oEdit = oCol.Cells.Item(iRow).Specific
+                        oEdit.Value = dPrice.ToString
+
+                    End If
+
+
+                    oCol = oMatrix.Columns.Item("U_JC1CfgID")
+                    oEdit = oCol.Cells.Item(iRow).Specific
+                    oEdit.Value = sCID
+
+                    oCol = oMatrix.Columns.Item("U_JC1Answr")
+                    oEdit = oCol.Cells.Item(iRow).Specific
+                    oEdit.Value = AnswerLineText
+
+                    oCol = oMatrix.Columns.Item("U_JC1SMTPT")
+                    oEdit = oCol.Cells.Item(iRow).Specific
+                    oEdit.Value = oProducListConfig.SmartPart
                 End If
-
-
-                oCol = oMatrix.Columns.Item("U_JC1CfgID")
-                oEdit = oCol.Cells.Item(iRow).Specific
-                oEdit.Value = sCID
-
-                oCol = oMatrix.Columns.Item("U_JC1Answr")
-                oEdit = oCol.Cells.Item(iRow).Specific
-                oEdit.Value = AnswerLineText
-
-                oCol = oMatrix.Columns.Item("U_JC1SMTPT")
-                oEdit = oCol.Cells.Item(iRow).Specific
-                oEdit.Value = oProducListConfig.SmartPart
-            End If
 
             End If
 
@@ -4842,6 +4893,21 @@ Next_Field:
 
 
         End Try
+
+
+    End Sub
+    Private Sub SetOADMFlags()
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String, bReturn As Boolean
+
+        rs = oCompany.GetBusinessObject(BoRecordset)
+        sSQL = "Select ""TreePricOn"" from OADM"
+        rs.DoQuery(sSQL)
+        If rs.Fields.Item(0).Value = "Y" Then
+            bTreePricOn = True
+        Else
+            bTreePricOn = False
+        End If
+
 
 
     End Sub

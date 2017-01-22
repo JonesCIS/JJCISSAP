@@ -208,6 +208,8 @@ Public Class ClsB1CIS
         Dim sStr As String
         Dim Msg As String = ""
         Dim oCIS_API As CIS_API.CIS_API2
+        'Dim oClientFieldValues() As CIS_API.DictionaryEntry
+
 
         'Call the Web Service Here
         Try
@@ -220,6 +222,7 @@ Public Class ClsB1CIS
                     oQuotePackage = oQuoteResponse.quotePackage
                     oQuoteHeader = oQuotePackage.quote
                     oQuoteProductList = oQuotePackage.productList
+                    'oClientFieldValues = oQuoteHeader.ClientFieldValues()
                     Return oCIS_API
                 Else
                     sStr = oQuoteResponse.message
@@ -917,7 +920,7 @@ Next_For:
         Next
 
     End Sub
-    Public Shared Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String) As String
+    Public Shared Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double)) As String
         Dim oProductListQuestion As CIS_API.clsProductListQuestion
         Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
@@ -941,11 +944,13 @@ Next_For:
             i = 0
             dTotPrice = 0.0
 
-
+            lPrices = New List(Of Double)
             For Each oProductListItem In oProducListConfig.Contents
 
                 i = i + 1
                 j = 0
+
+
 
                 Select Case oProductListItem.Type
 
@@ -991,7 +996,7 @@ Next_For:
                                             dLineTot = dPrice * dQty
                                             dTotPrice = dTotPrice + dLineTot
 
-                                        Else 'Configuirator
+                                        Else 'Configurator
                                             For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
 
                                                 sFieldName = OneExtraField.Name
@@ -1005,6 +1010,8 @@ Next_For:
                                                         Catch
                                                             dPrice = 0
                                                         End Try
+
+                                                        lPrices.Add(dPrice)
 
                                                         Try
                                                             dLineTot = dPrice * dQty
@@ -1100,6 +1107,14 @@ next_item:
                 If bIntegration = True And sIntegration = "BXP" Then
                     oItem.UserFields.Fields.Item("U_BXPMTOPl").Value = "Y"
                 End If
+                'For SED/Valogix integration
+                Try
+                    oItem.UserFields.Fields.Item("U_VLGX_VIV").Value = "N"
+                Catch
+                    'Just Skip
+                End Try
+
+                'oItem.
                 oItem.InventoryUOM = "EA"
                 oItem.PurchaseUnit = "EA"
                 oItem.SalesUnit = "EA"

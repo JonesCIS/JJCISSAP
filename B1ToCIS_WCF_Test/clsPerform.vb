@@ -1604,6 +1604,10 @@ Next_line:
         Dim oEntry As CIS_API.DictionaryEntry
         Dim sShipType, sTranspCode, sOrderType, sIntlDirect, sCartonID As String, iContactCode As Integer, dDiscountAmt, dOrderTotal As Double
         Dim arBytes As Byte(), sFileName As String, sFullPath, sReceivedDate As String, dtReceived As Date
+        Dim oClientFieldValues() As CIS_API.DictionaryEntry, oClientFieldValue As CIS_API.DictionaryEntry, sB1_UFieldName As String
+
+
+        oClientFieldValues = oQuoteHeader.ClientFieldValues
 
         Try
 
@@ -1620,6 +1624,15 @@ Next_line:
                 oOrdr.DocDate = Now.ToString("yyyy-MM-dd")
                 oOrdr.Comments = Left(oQuoteHeader.Notes, 254)
             End If
+
+            For Each oClientFieldValue In oClientFieldValues
+                sB1_UFieldName = "U_" & oClientFieldValue.Key.ToString.Trim
+                Try
+                    oOrdr.UserFields.Fields.Item(sB1_UFieldName).Value = oClientFieldValue.Value
+                Catch
+                End Try
+            Next
+
 
             oOrdr.UserFields.Fields.Item("U_JC1_QNOTES").Value = oQuoteHeader.Notes1 '
             oOrdr.UserFields.Fields.Item("U_JC1_ShortDesc").Value = Left(oQuoteHeader.ShortDescription, 254) '
@@ -2224,13 +2237,12 @@ Next_Expanded_Item:
         Try
 
 
-
             dDiscPct = GetLineDiscount(dAdjustment)
             oOrdr.Lines.DiscountPercent = dDiscPct + dHdrDiscpct
 
             oOrdr.Lines.ItemCode = sItemCode
             If sItemDescription.Trim <> "" Then
-                oOrdr.Lines.ItemDescription = sItemDescription
+                oOrdr.Lines.ItemDescription = Left(sItemDescription, 100)
             End If
             oOrdr.Lines.UnitPrice = dPrice
             If sTaxCode.Trim <> "" Then
@@ -2258,6 +2270,7 @@ Next_Expanded_Item:
 
 
             oOrdr.Lines.UserFields.Fields.Item("U_JC1_CIS_Id").Value = iQuoteProductID.ToString '
+
 
             Try
                 oOrdr.Lines.UserFields.Fields.Item("U_JC1SMTPT").Value = sSmartPart
@@ -4486,6 +4499,10 @@ Next_Expanded_Item:
         Try
 
             oCompany.Server = Trim$(sServer)
+            If LicenseServer Is Nothing Then
+                LicenseServer = ""
+            End If
+
             If LicenseServer.Trim <> "" Then
                 oCompany.LicenseServer = Trim$(LicenseServer)
             End If
@@ -4497,6 +4514,8 @@ Next_Expanded_Item:
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2008
                 Case "2012"
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2012
+                Case "2014"
+                    oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2014
                 Case "HANADB"
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_HANADB
             End Select

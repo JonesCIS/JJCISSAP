@@ -7,8 +7,6 @@ Public Class Form1
 
     Private operation As String
     Private Shared logfile As TextWriterTraceListener
-
-
     Private Sub Form1_Load(sender As System.Object, e As System.EventArgs) Handles MyBase.Load
         Dim slogfilepath As String
 
@@ -28,10 +26,10 @@ Public Class Form1
         ComboBox1.Items.Add("TEST")
         ComboBox1.Items.Add("TESTCISAPI")
 
-        sLogFilePath = System.Configuration.ConfigurationManager.AppSettings("logfilepath")
+        slogfilepath = System.Configuration.ConfigurationManager.AppSettings("logfilepath")
 
         Try
-            logfile = New TextWriterTraceListener(sLogFilePath)
+            logfile = New TextWriterTraceListener(slogfilepath)
         Catch ex As Exception
             logfile = New TextWriterTraceListener()
         End Try
@@ -47,7 +45,6 @@ Public Class Form1
     Private Sub ComboBox1_BackColorChanged(sender As Object, e As System.EventArgs) Handles ComboBox1.BackColorChanged
 
     End Sub
-
     Private Sub ComboBox1_SelectedIndexChanged(sender As System.Object, e As System.EventArgs) Handles ComboBox1.SelectedIndexChanged
         Dim selection As String
 
@@ -81,7 +78,7 @@ Public Class Form1
                 TextBox1.Text = "{""parameters"":{""quoteid"":10162,""date"":""2013-06-13"",""jobtype"":""WH-HD-T1"",""pricelevel"":""NV-C-00011"",""jurisdiction"":""NVBFAI00-00000127""},""elements"":[{""type"":""answer"",""identifier"":""WH-HD-TK-I-0056"",""clientid"":""9_24""},{""type"":""question"",""identifier"":""Drip_Pan"",""clientid"":""11""},{""type"":""question"",""identifier"":""Exp_Device"",""clientid"":""12""}]}"
             Case "PLACEORDER"
                 '{""parameters"":""%7b%22quoteid%22%3a100016%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22CIS_API%2c1%22%7d"",""quoteid"":""100016"",""prodmode"":true,""debug"":false}
-                TextBox1.Text = "{""quoteid"":""100415"",""prodmode"":True}"
+                TextBox1.Text = "{""quoteid"":""10003"",""prodmode"":True}"
             Case "PLACEORDERTEST"
                 TextBox1.Text = "{""quoteid"":""100004"",""prodmode"":False}"
                 'TextBox1.Text = "{""quoteid"":""10055"",""prodmode"":False}"
