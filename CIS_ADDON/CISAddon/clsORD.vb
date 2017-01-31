@@ -98,7 +98,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "12.16"
+            sVersion = "12.17"
 
             'Msg$ = Now.ToString("yyy-MM-dd HH:mm:ss")
 
@@ -2209,13 +2209,14 @@ Next_i:
             Catch ex As Exception
                 iItemType = 1
             End Try
-            Try
-                oAggregate.Type = iItemType
-            Catch ex As Exception
+            If iItemType = 2 Then
+                oAggregate.Type = CIS_API.AggregateType.Segment
+            Else
                 oAggregate.Type = CIS_API.AggregateType.Item
-            End Try
+            End If
 
-            oAggregate.Type = CIS_API.AggregateType.Item
+
+            'oAggregate.Type = CIS_API.AggregateType.Item
             oAggregate.Hidden = CIS_API.HideType.HideNever
             'oAggregate.Active = 
             sYN = oItemSAP.UserFields.Fields.Item("U_JC1_B1Price").Value
