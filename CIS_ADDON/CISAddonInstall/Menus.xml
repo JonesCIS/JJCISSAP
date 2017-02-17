@@ -2,7 +2,8 @@
 <Application>
  <Menus>
       <action type="add">
-          <Menu Checked="0" Enabled="1" FatherUID="43525" Position="99" String="CIS Connector License" Type="1" UniqueID="JC1_CIS_06" />   
+        <Menu Checked="0" Enabled="1" FatherUID="43525" Position="98" String="CIS Connector License" Type="1" UniqueID="JC1_CIS_06" />
+        <Menu Checked="0" Enabled="1" FatherUID="43525" Position="99" String="CIS Configuration" Type="1" UniqueID="JC1_CIS_07" />   
 	        <Menu Checked="0" Enabled="1" FatherUID="43525" Position="99" String="Carton ID" Type="1" UniqueID="JC1_CIS_02" />
           <Menu Checked="0" Enabled="1" FatherUID="43525" Position="99" String="Print Customer Confirmations" Type="1" UniqueID="JC1_CIS_03" />
           <Menu Checked="0" Enabled="1" FatherUID="43525" Position="99" String="Print Factory Confirmations" Type="1" UniqueID="JC1_CIS_04" />

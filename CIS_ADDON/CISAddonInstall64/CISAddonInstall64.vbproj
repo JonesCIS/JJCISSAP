@@ -148,6 +148,8 @@
   <ItemGroup>
     <Content Include="CISAddon.vshost.exe" />
     <Content Include="Config.srf" />
+    <Content Include="ImportFiles.xml" />
+    <Content Include="SCRConfig.xml" />
     <EmbeddedResource Include="LicenseText.txt" />
     <EmbeddedResource Include="License.xml" />
     <EmbeddedResource Include="CISDLL.dll" />

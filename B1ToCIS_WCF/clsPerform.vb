@@ -1212,7 +1212,7 @@ return_success:
         Dim sCartonID, sConfirmation, sConfirmationLine, sConfigParent, sComments As String, dConfigTotalPrice, dConfigLineTotal As Double
         Dim sAnswerText As String, oProducListConfig As CIS_API.clsProductListConfig, s, sFactory, sSalesItem, sBOM As String
         Dim dPrice, dCost, dTotPrice As Double, oProducListItem As CIS_API.clsProductListItem
-        Dim sOrdType, sQuoteNbr, sUniqueID As String, dQty, dLinePrice As Double, i As Integer
+        Dim sOrdType, sQuoteNbr, sUniqueID As String, dQty, dLinePrice As Double, i As Integer, lPrices As List(Of Double)
 
         Try
 
@@ -1321,7 +1321,7 @@ return_success:
                                         AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dPrice, 0, "", "", 100, sAnswerText, bBomTaxable, 0)
 
                                     Case "BXP"
-                                        sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem)
+                                        sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
 
                                         ValidateShipTo(oOrdr.CardCode, oOrdr.ShipToCode, sTaxCode)
                                         AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart)
@@ -1340,7 +1340,7 @@ return_success:
 
 
                                 'Standard Bom
-                                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem)
+                                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
 
                                 ValidateShipTo(oOrdr.CardCode, oOrdr.ShipToCode, sTaxCode)
                                 AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart)
@@ -4449,7 +4449,7 @@ Next_Expanded_Item:
 
     Public Shared Function ConnectToB1(ByRef oCompanyOut As SAPbobsCOM.Company) As Boolean
 
-        Dim SAPUser, ServerName, LicenseServer, SQLVersion, DBUser, DBPassword, SAPDBName, SAPPassword As String
+        Dim SAPUser, ServerName, LicenseServer, SQLVersion, DBUser, DBPassword, SAPDBName, SAPPassword, sUseTrusted As String, bUseTrusted As Boolean
         Dim sbConnection As New System.Text.StringBuilder, oCompany As SAPbobsCOM.Company
 
         Try
@@ -4463,9 +4463,21 @@ Next_Expanded_Item:
             SAPDBName = System.Configuration.ConfigurationManager.AppSettings("SAPDBName")
             SAPUser = System.Configuration.ConfigurationManager.AppSettings("SAPUser")
             SAPPassword = System.Configuration.ConfigurationManager.AppSettings("SAPPassword")
+            Try
+                sUseTrusted = System.Configuration.ConfigurationManager.AppSettings("UseTrusted")
+                If UCase(sUseTrusted.Trim) = "TRUE" Then
+                    bUseTrusted = True
+                Else
+                    bUseTrusted = False
+                End If
+            Catch ex As Exception
+                bUseTrusted = False
+            End Try
+
+
             Trace.WriteLine("Connecting B1")
 
-            If Not ConnectCompany(ServerName, LicenseServer, SQLVersion, SAPDBName, DBUser, DBPassword, SAPUser, SAPPassword, oCompany) Then
+            If Not ConnectCompany(ServerName, LicenseServer, SQLVersion, SAPDBName, DBUser, DBPassword, SAPUser, SAPPassword, oCompany, bUseTrusted) Then
                 Return False
             End If
 
@@ -4492,8 +4504,7 @@ Next_Expanded_Item:
 
 
     End Function
-
-    Private Shared Function ConnectCompany(ByVal sServer As String, ByVal LicenseServer As String, ByVal SQLVersion As String, ByVal sDB As String, ByVal sDBUser As String, ByVal sDBPassword As String, ByVal sUser As String, ByVal sPassword As String, ByRef oCompany As SAPbobsCOM.Company) As Boolean
+    Private Shared Function ConnectCompany(ByVal sServer As String, ByVal LicenseServer As String, ByVal SQLVersion As String, ByVal sDB As String, ByVal sDBUser As String, ByVal sDBPassword As String, ByVal sUser As String, ByVal sPassword As String, ByRef oCompany As SAPbobsCOM.Company, bUseTrusted As Boolean) As Boolean
         Dim lRetCode As Long, lErrCode As Long, sErrMsg As String, bReturn As Boolean
 
         Try
@@ -4525,7 +4536,7 @@ Next_Expanded_Item:
             oCompany.UserName = Trim$(sUser)
             oCompany.Password = Trim$(sPassword)
             oCompany.language = SAPbobsCOM.BoSuppLangs.ln_English
-            oCompany.UseTrusted = False
+            oCompany.UseTrusted = bUseTrusted
 
             lRetCode = oCompany.Connect
 
