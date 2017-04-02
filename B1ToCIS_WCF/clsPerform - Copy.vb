@@ -754,7 +754,7 @@ return_success:
 
                 '
 
-                ProcessOrderLines(oQuoteProductList, oOrdr, sConfigItemCode, dConfigTotalQty, "", "", 0, False, dDiscountPct)
+                ProcessOrderLines(oQuoteProductList, oOrdr, sConfigItemCode, dConfigTotalQty, "", "", 0, False, dDiscountPct, oQuoteHeader)
 
 
 
@@ -1095,7 +1095,7 @@ return_success:
 
             'Process the lines
 
-            ProcessOrderLines(oQuoteProductList, oOrdr, sConfigItemCode, dConfigTotalQty, "", "", 0, True, dDiscountPct)
+            ProcessOrderLines(oQuoteProductList, oOrdr, sConfigItemCode, dConfigTotalQty, "", "", 0, True, dDiscountPct, oQuoteHeader)
 
 
             If UCase(sCompanyCustomized) = "ONRITE" Then 'update the carton id
@@ -1207,12 +1207,12 @@ return_success:
 
         Next
     End Sub
-    Private Sub ProcessOrderLines(oQuoteProductList As CIS_API.clsProductList, oOrdr As SAPbobsCOM.Documents, ByRef sConfigItemCode As String, ByRef dConfigTotalQty As Double, sTaxCode As String, sWarehouse As String, dAdjustment As Double, bAdd As Boolean, dHdrDiscountPct As Double)
+    Private Sub ProcessOrderLines(oQuoteProductList As CIS_API.clsProductList, oOrdr As SAPbobsCOM.Documents, ByRef sConfigItemCode As String, ByRef dConfigTotalQty As Double, sTaxCode As String, sWarehouse As String, dAdjustment As Double, bAdd As Boolean, dHdrDiscountPct As Double, oQuoteHeader As CIS_API.clsQuote)
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate, bFirstLine As Boolean
         Dim sCartonID, sConfirmation, sConfirmationLine, sConfigParent, sComments As String, dConfigTotalPrice, dConfigLineTotal As Double
         Dim sAnswerText As String, oProducListConfig As CIS_API.clsProductListConfig, s, sFactory, sSalesItem, sBOM As String
         Dim dPrice, dCost, dTotPrice As Double, oProducListItem As CIS_API.clsProductListItem
-        Dim sOrdType, sQuoteNbr, sUniqueID As String, dQty, dLinePrice As Double, i As Integer
+        Dim sOrdType, sQuoteNbr, sUniqueID As String, dQty, dLinePrice As Double, i As Integer, lPrices As List(Of Double)
 
         Try
 
@@ -1321,7 +1321,7 @@ return_success:
                                         AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dPrice, 0, "", "", 100, sAnswerText, bBomTaxable, 0)
 
                                     Case "BXP"
-                                        sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem)
+                                        sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
 
                                         ValidateShipTo(oOrdr.CardCode, oOrdr.ShipToCode, sTaxCode)
                                         AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart)
@@ -1340,7 +1340,7 @@ return_success:
 
 
                                 'Standard Bom
-                                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem)
+                                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
 
                                 ValidateShipTo(oOrdr.CardCode, oOrdr.ShipToCode, sTaxCode)
                                 AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart)
@@ -1409,7 +1409,7 @@ Next_line:
 
 
     End Sub
-    Private Sub CloseOutOnriteConfig(oOrdr As SAPbobsCOM.Documents, dConfigTotalQty As Double, dConfigTotalPrice As Double, sConfigItemCode As String, sConfigParent As String, sAnswerText As String, sTaxCode As String, sWarehouse As String, ByRef bFirstLine As Boolean, dHdrDiscPct As Double, bAdd As Boolean)
+    Private Sub CloseOutOnriteConfig(oOrdr As SAPbobsCOM.Documents, dConfigTotalQty As Double, dConfigTotalPrice As Double, sConfigItemCode As String, sConfigParent As String, sAnswerText As String, sTaxCode As String, sWarehouse As String, ByRef bFirstLine As Boolean, dHdrDiscPct As Double, bAdd As Boolean, oQuoteHeader As CIS_API.clsQuote)
         Dim dLinePrice As Double, sOrdType, sQuoteNbr, sUniqueID, s As String, i, iCount, iCount2, iNew, iExtra, j As Integer
         Dim oLines As SAPbobsCOM.Document_Lines
 
@@ -1510,7 +1510,7 @@ Next_line:
 
     End Sub
 
-    Private Sub UpdateExistingLines(oOrdr As SAPbobsCOM.Documents, dQty As Double, dPrice As Double, sConfigItemCode As String, sConfigParent As String, sAnswerText As String, sTaxCode As String, sWarehouse As String, ByRef bFirstLine As Boolean, dHdrDiscPct As Double, bAdd As Boolean)
+    Private Sub UpdateExistingLines(oOrdr As SAPbobsCOM.Documents, dQty As Double, dPrice As Double, sConfigItemCode As String, sConfigParent As String, sAnswerText As String, sTaxCode As String, sWarehouse As String, ByRef bFirstLine As Boolean, dHdrDiscPct As Double, bAdd As Boolean, oQuoteHeader As CIS_API.clsQuote)
         Dim oLines As SAPbobsCOM.Document_Lines, i As Integer
 
 
@@ -1611,7 +1611,7 @@ Next_line:
 
         Try
 
-            oOrdr.DocDueDate = oQuoteHeader.DeliveryDueDate
+
             oOrdr.UserFields.Fields.Item("U_JC1_CIS_Num").Value = oQuoteHeader.QuoteNumberBase '
             oOrdr.UserFields.Fields.Item("U_JC1_CIS_Id").Value = oQuoteHeader.QuoteId.ToString '
             If UCase(sCompanyCustomized) = "ONRITE" Then
@@ -1620,9 +1620,11 @@ Next_line:
                     oOrdr.UserFields.Fields.Item("U_JC1_CConfPrt").Value = "N" '
                     oOrdr.UserFields.Fields.Item("U_JC1_FConfPrt").Value = "N" '
                 End If
+
             Else 'standard handling
                 oOrdr.DocDate = Now.ToString("yyyy-MM-dd")
                 oOrdr.Comments = Left(oQuoteHeader.Notes, 254)
+                oOrdr.DocDueDate = oQuoteHeader.DeliveryDueDate
             End If
 
             For Each oClientFieldValue In oClientFieldValues
@@ -1905,8 +1907,7 @@ Next_line:
         End Try
 
     End Function
-
-    Private Sub HandleOneLineConfig(oOrdr As SAPbobsCOM.Documents, oProducListConfig As CIS_API.clsProductListConfig, ByRef bFirstLine As Boolean, sItemName As String, sItemDescription As String, dBaseCost As Double, sTaxCode As String, sWarehouse As String, sAnswerText As String, dHdrDiscPct As Double)
+    Private Sub HandleOneLineConfig(oOrdr As SAPbobsCOM.Documents, oProducListConfig As CIS_API.clsProductListConfig, ByRef bFirstLine As Boolean, sItemName As String, sItemDescription As String, dBaseCost As Double, sTaxCode As String, sWarehouse As String, sAnswerText As String, dHdrDiscPct As Double, oQuoteHeader As CIS_API.clsQuote)
         Dim dAdjustment As Double, blinefound As Boolean
 
         dAdjustment = oProducListConfig.ItemAdjustmentPercent
@@ -2231,7 +2232,7 @@ Next_Expanded_Item:
 
 
     End Sub
-    Private Sub UpdateLineFields(oOrdr As SAPbobsCOM.Documents, sItemCode As String, sItemDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dHdrDiscpct As Double, Optional sUniqueID As String = "", Optional sCartonID As String = "", Optional sSmartPart As String = "", Optional dComm As Double = 0, Optional dStartUp As Double = 0)
+    Private Sub UpdateLineFields(oOrdr As SAPbobsCOM.Documents, sItemCode As String, sItemDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dHdrDiscpct As Double, Optional sUniqueID As String = "", Optional sCartonID As String = "", Optional sSmartPart As String = "", Optional oQuoteHeader As CIS_API.clsQuote = Nothing)
         Dim dDiscPct As Double, sEndCust, sPO As String
 
         Try
@@ -2242,7 +2243,7 @@ Next_Expanded_Item:
 
             oOrdr.Lines.ItemCode = sItemCode
             If sItemDescription.Trim <> "" Then
-                oOrdr.Lines.ItemDescription = sItemDescription
+                oOrdr.Lines.ItemDescription = Left(sItemDescription, 100)
             End If
             oOrdr.Lines.UnitPrice = dPrice
             If sTaxCode.Trim <> "" Then
@@ -2271,12 +2272,6 @@ Next_Expanded_Item:
 
             oOrdr.Lines.UserFields.Fields.Item("U_JC1_CIS_Id").Value = iQuoteProductID.ToString '
 
-            oOrdr.Lines.UserFields.Fields.Item("U_JC1_Comm").Value = dComm
-
-            oOrdr.Lines.UserFields.Fields.Item("U_JC1_StartUp").Value = dStartUp
-
-
-
 
             Try
                 oOrdr.Lines.UserFields.Fields.Item("U_JC1SMTPT").Value = sSmartPart
@@ -2304,6 +2299,11 @@ Next_Expanded_Item:
                     oOrdr.Lines.ItemDescription = sEndCust & " " & sPO
                 End If
 
+                Try
+                    oOrdr.Lines.ShipDate = oQuoteHeader.DeliveryDueDate
+                Catch
+
+                End Try
 
 
                 'oOrdr.Lines.UserFields.Fields.Item("U_JC1_Carton").Value = sCartonID
@@ -4455,7 +4455,7 @@ Next_Expanded_Item:
 
     Public Shared Function ConnectToB1(ByRef oCompanyOut As SAPbobsCOM.Company) As Boolean
 
-        Dim SAPUser, ServerName, LicenseServer, SQLVersion, DBUser, DBPassword, SAPDBName, SAPPassword As String
+        Dim SAPUser, ServerName, LicenseServer, SQLVersion, DBUser, DBPassword, SAPDBName, SAPPassword, sUseTrusted As String, bUseTrusted As Boolean
         Dim sbConnection As New System.Text.StringBuilder, oCompany As SAPbobsCOM.Company
 
         Try
@@ -4469,9 +4469,21 @@ Next_Expanded_Item:
             SAPDBName = System.Configuration.ConfigurationManager.AppSettings("SAPDBName")
             SAPUser = System.Configuration.ConfigurationManager.AppSettings("SAPUser")
             SAPPassword = System.Configuration.ConfigurationManager.AppSettings("SAPPassword")
+            Try
+                sUseTrusted = System.Configuration.ConfigurationManager.AppSettings("UseTrusted")
+                If UCase(sUseTrusted.Trim) = "TRUE" Then
+                    bUseTrusted = True
+                Else
+                    bUseTrusted = False
+                End If
+            Catch ex As Exception
+                bUseTrusted = False
+            End Try
+
+
             Trace.WriteLine("Connecting B1")
 
-            If Not ConnectCompany(ServerName, LicenseServer, SQLVersion, SAPDBName, DBUser, DBPassword, SAPUser, SAPPassword, oCompany) Then
+            If Not ConnectCompany(ServerName, LicenseServer, SQLVersion, SAPDBName, DBUser, DBPassword, SAPUser, SAPPassword, oCompany, bUseTrusted) Then
                 Return False
             End If
 
@@ -4498,13 +4510,16 @@ Next_Expanded_Item:
 
 
     End Function
-
-    Private Shared Function ConnectCompany(ByVal sServer As String, ByVal LicenseServer As String, ByVal SQLVersion As String, ByVal sDB As String, ByVal sDBUser As String, ByVal sDBPassword As String, ByVal sUser As String, ByVal sPassword As String, ByRef oCompany As SAPbobsCOM.Company) As Boolean
+    Private Shared Function ConnectCompany(ByVal sServer As String, ByVal LicenseServer As String, ByVal SQLVersion As String, ByVal sDB As String, ByVal sDBUser As String, ByVal sDBPassword As String, ByVal sUser As String, ByVal sPassword As String, ByRef oCompany As SAPbobsCOM.Company, bUseTrusted As Boolean) As Boolean
         Dim lRetCode As Long, lErrCode As Long, sErrMsg As String, bReturn As Boolean
 
         Try
 
             oCompany.Server = Trim$(sServer)
+            If LicenseServer Is Nothing Then
+                LicenseServer = ""
+            End If
+
             If LicenseServer.Trim <> "" Then
                 oCompany.LicenseServer = Trim$(LicenseServer)
             End If
@@ -4527,7 +4542,7 @@ Next_Expanded_Item:
             oCompany.UserName = Trim$(sUser)
             oCompany.Password = Trim$(sPassword)
             oCompany.language = SAPbobsCOM.BoSuppLangs.ln_English
-            oCompany.UseTrusted = False
+            oCompany.UseTrusted = bUseTrusted
 
             lRetCode = oCompany.Connect
 

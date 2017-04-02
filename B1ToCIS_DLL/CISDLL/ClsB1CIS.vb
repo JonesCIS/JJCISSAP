@@ -1336,8 +1336,6 @@ Next_Bom_Item:
             Return False
         End If
     End Function
-
-
     Public Shared Sub CreateItem(oCompany As SAPbobsCOM.Company, sItemCode As String, sDescription As String, ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, _
                           sJC1BOM As String, SmartPart As String, sBomWhse As String, HeaderFields As HeaderFields, ModelDescription As String, AnswerText As String, Optional PurchaseItem As SAPbobsCOM.BoYesNoEnum = BoYesNoEnum.tNO)
         Dim oItem As SAPbobsCOM.Items
