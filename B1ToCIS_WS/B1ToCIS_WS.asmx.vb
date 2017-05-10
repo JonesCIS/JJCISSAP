@@ -217,6 +217,8 @@ Public Class B1ToCIS_WS
                 s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdveoc8iPBVTbZNjKQJ78eerLLhpXK/ySHrsqkRpBxsUzyXqpVHYIEgsx52YuPimNDcVhDkN/hU2xALYytyc8VdETsfJqfET7gU1Hel9qjJOx4DoW1P/xMbXU4kjHEXy9Dl3OzreEmOi75M1Ay/lteCuBba8PLOQxNpOfUa4JhttDlJFuBnWWQm7+QNHfxQ+DaKQfrRQX7CAjUBA/j8hwBiDJrkpb/gEYpwTXGP9Sx0po7viwRpNDUTO3qsg97Zh/AQ6yfO709OJ1RBp3KAyS/nafy7XzzcBRPQXAwc07EIYTQz/1ZvqV1RldMxmLsjtnpMlOPDCUTpkwn32MCSeg2HXKi00AERDbe3h9dMaT2xXDY6ebynLHHJqjJS6pzuANah2SQuhevrRQTU9Etx5VtPpyKqaNgajsy6mq5BtzTnc7SuYNLLk7sMSxtmSb6uDyTdfXSnYHdtrKYIIEFVvKC6qjysR7VAbURlSm5BB4eFi0E"",""items"":[{""clientid"":""1"",""itemid"":""T-H-00-06 IS"",""quantity"":1}]}" '
                 s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22ONRITE_TEST_09%2c26%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""BLAZINGSTAR C"",""quantity"":1}]}"
                 s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22ONRITE_TEST_09%2c26%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""BLAZINGSTAR C"",""quantity"":1}]}"
+
+                s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22CISUAT%2c26%222%2c%22pricelist%22%3a%224%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""BLAZINGSTAR C"",""quantity"":1}]}"
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
                 operation = OP_GETCUSTOMERINFO
@@ -1184,7 +1186,7 @@ Public Class B1ToCIS_WS
         Dim dtDate As Date, sDate, customerid, CardCode, jurisdiction, jobtype, jobtype_det, itemid, taxable, description, PriceListToUse, customdata As String
         Dim quantity, price, commission, deltacut, deltapct, discount, dCost As Double, icustomerid As Integer
         Dim clientid, sErrorMsg, quoteid, sStr As String, bPermits, sTaxable As String
-        Dim objItem, objItems As JsonObject, ar() As String, sCustomerTaxable As String
+        Dim objItem, objItems As JsonObject, ar() As String, sCustomerTaxable, spricelist As String
         Dim iCount, i As Integer, EnUS As System.Globalization.CultureInfo
 
         EnUS = System.Globalization.CultureInfo.CreateSpecificCulture("en-US")
@@ -1212,6 +1214,12 @@ Public Class B1ToCIS_WS
 
         End Try
 
+        Try
+            spricelist = objParameters("pricelist").ToString
+        Catch ex As Exception
+            spricelist = ""
+        End Try
+
         icustomerid = 0
         If CardCode.Trim = "" Then
             'Try to look up by CIS ID
@@ -1232,23 +1240,10 @@ Public Class B1ToCIS_WS
             icustomerid = 0
         End Try
 
-        'If icustomerid <> 0 Then
-        '    CardCode = GetCardCodebyCISID(customerid, sCustomerTaxable, company, bHANA)
-        'Else
-        '    Try
-        '        CardCode = objParameters("customernumber").ToString
-        '    Catch
-        '        Try
-        '            CardCode = objParameters("customer").ToString
-        '        Catch
-        '            CardCode = ""
-        '        End Try
 
-        '    End Try
-        'End If
-
-
-        If CardCode.Trim = "" Then
+        If spricelist.Trim <> "" Then
+            PriceListToUse = spricelist.Trim
+        ElseIf CardCode.Trim = "" Then
 
             customdata = objParameters("customdata").ToString
             ar = customdata.Split(",")
@@ -1259,6 +1254,8 @@ Public Class B1ToCIS_WS
                 Throw ex1
             End Try
         End If
+
+
         w.WriteStartObject()
         w.WriteMember("success")
         w.WriteBoolean(True)

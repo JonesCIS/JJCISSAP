@@ -11,6 +11,8 @@ Public Class ClsB1CIS
     Public Shared oCIS_API As CIS_API.CIS_API2
     Public Shared sCompanyCustomized As String
     Public Shared sLinkBP As String
+    Public Shared sQASeparator As String
+
 
     Public Shared Function GetCIS_Configuration(oCompany As SAPbobsCOM.Company, sCID As String, ByRef oConfigResponse As CIS_API.clsGetProductListResponse) As CIS_API.CIS_API2
         Dim sStr As String
@@ -1047,12 +1049,12 @@ Next_For:
                                     oProductListPartQuestion = oProductListItem2
 
                                     If bIncludeQuestion = True Then
-                                        sAnswerText = sAnswerText & oProductListPartQuestion.Label
+                                        sAnswerText = " " & sAnswerText & oProductListPartQuestion.Label & sQASeparator & " "
                                     End If
 
                                     For Each oCAnswerText In oProductListPartQuestion.Answers
 
-                                        sAnswerText = sAnswerText & oCAnswerText.Description & sAnswerSeparator
+                                        sAnswerText = " " & sAnswerText & oCAnswerText.Description & sAnswerSeparator & " "
 
                                     Next
 
@@ -1301,7 +1303,23 @@ Next_Bom_Item:
 
 
     End Sub
+    Public Shared Sub SetQASeparator(ByRef sAnswerSeparator As String)
+        Dim ar() As String
 
+        Try
+            ar = sAnswerSeparator.Split("|")
+        Catch
+            Exit Sub
+        End Try
+        If ar.Length <= 1 Then
+            'Do nothing - sAnswerSeparator is OK and sQASeparator is blank
+        Else
+            sAnswerSeparator = ar(0)
+            ClsB1CIS.sQASeparator = ar(1)
+        End If
+
+
+    End Sub
     Private Shared Function CheckForInvalidPartNumber(oBOM As SAPbobsCOM.ProductTrees, oCompany As SAPbobsCOM.Company) As String
 
         Dim i As Integer, spartnumber As String, bOK As Boolean, sPartList As String
@@ -1420,6 +1438,7 @@ Next_Bom_Item:
         Public HDUoM As String
         Public HDLeadTime As Integer
 
+
         Public Sub New()
 
             HDUniqueCBM = ""
@@ -1432,6 +1451,7 @@ Next_Bom_Item:
     End Class
 
     Public Sub New()
+
 
     End Sub
 End Class

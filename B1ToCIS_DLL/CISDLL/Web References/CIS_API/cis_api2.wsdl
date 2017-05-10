@@ -429,6 +429,7 @@
           <s:element minOccurs="1" maxOccurs="1" name="UseExternalData" type="s:boolean" />
           <s:element minOccurs="1" maxOccurs="1" name="TaxCode" type="s:int" />
           <s:element minOccurs="0" maxOccurs="1" name="ConfigCrossRef" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="UpdatedDate" type="s:dateTime" />
           <s:element minOccurs="0" maxOccurs="1" name="Values" type="tns:ArrayOfT_FIELDDATA" />
           <s:element minOccurs="0" maxOccurs="1" name="FeatureList" type="tns:clsAggregateFeatureList" />
         </s:sequence>

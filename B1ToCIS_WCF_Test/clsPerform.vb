@@ -85,7 +85,7 @@ Public Class clsPerform
         Else
             bIncludeQuestion = False
         End If
-
+        ClsB1CIS.SetQASeparator(sAnswerSeparator)
         '
 
         ManageSerial = SAPbobsCOM.BoYesNoEnum.tNO
@@ -1610,7 +1610,6 @@ Next_line:
 
         Try
 
-            oOrdr.DocDueDate = oQuoteHeader.DeliveryDueDate 'But Not for Onrite - handled below
             oOrdr.UserFields.Fields.Item("U_JC1_CIS_Num").Value = oQuoteHeader.QuoteNumberBase '
             oOrdr.UserFields.Fields.Item("U_JC1_CIS_Id").Value = oQuoteHeader.QuoteId.ToString '
             If UCase(sCompanyCustomized) = "ONRITE" Then

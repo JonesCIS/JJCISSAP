@@ -43,6 +43,8 @@ Public Class clsORD
     Private sStdBOM As String
     Public sItemGroup As String
     Public sBomWhse, sValue As String
+    Public sPriceLst As String
+    Public bPriceLst As Boolean
     Private bSalesOrder, bQuote, bInvoice As Boolean
     Private bIntegration As Boolean
     Private sIntegration, sTname As String
@@ -93,12 +95,13 @@ Public Class clsORD
         Dim al As New ArrayList, sTemp As String, iResult As Microsoft.VisualBasic.MsgBoxResult
         Dim sTname As String, o As Object
         Dim ierr As Integer, serr As String, sPath As String
+        Dim ar() As String
 
         '*************************************************************
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "12.19"
+            sVersion = "12.22"
 
             'Msg$ = Now.ToString("yyy-MM-dd HH:mm:ss")
 
@@ -383,12 +386,21 @@ Public Class clsORD
                 bInvoice = False
             End If
 
+
+            GetOneConfigRec("PriceLst", sYN, sValue)
+            If sYN = "Y" Then
+                bPriceLst = True
+            Else
+                bPriceLst = False
+            End If
+
             GetOneConfigRec("InclQues", sYN, sAnswerSeparator)
             If sYN = "Y" Then
                 bIncludeQuestion = True
             Else
                 bIncludeQuestion = False
             End If
+            ClsB1CIS.SetQASeparator(sAnswerSeparator)
 
             GetOneConfigRec("LinkBP", sYN, sLinkBP)
             CISDLL.ClsB1CIS.sLinkBP = sLinkBP
@@ -3134,6 +3146,8 @@ Next_Field:
         End If
 
 
+
+
         Try
 
 
@@ -3851,11 +3865,12 @@ Next_Field:
     End Sub
     Private Sub EventHandlerMarketingDocs(ByVal oForm As SAPbouiCOM.Form, ByRef pVal As SAPbouiCOM.ItemEvent, ByRef BubbleEvent As Boolean)
         Dim sUserName As String, sCCOK As String, oItem As SAPbouiCOM.Item, sSuperUser As String, oFormUser As SAPbouiCOM.Form
-        Dim oBtn As SAPbouiCOM.Button, oItem1, oItem2 As SAPbouiCOM.Item, sOrder, sDate, sFileName As String
+        Dim oBtn As SAPbouiCOM.Button, oItem1, oItem2, oItem3 As SAPbouiCOM.Item, sOrder, sDate, sFileName As String
         Dim sMID, sCID As String, oEdit As SAPbouiCOM.EditText, sCaption As String
         Dim oMatrix As SAPbouiCOM.Matrix, iRow, iid As Integer, oCol As SAPbouiCOM.Column, ar() As String
         Dim bConfigButtons As Boolean, oDBDS As SAPbouiCOM.DBDataSource, sCustPath, sVendPath As String
-        Dim s As String
+        Dim s As String, oCombo As SAPbouiCOM.ComboBox, oStatic As SAPbouiCOM.StaticText
+        Dim sCardCode, sPriceLst As String
 
         Try
 
@@ -3918,7 +3933,6 @@ Next_Field:
 
                     'Add Buttons Here
                     If bConfigButtons = True Then
-
                         '
                         oItem = oForm.Items.Add("btnConfig", it_BUTTON)
                         oBtn = oItem.Specific
@@ -3950,6 +3964,25 @@ Next_Field:
                             oItem2.Height = ar(3)
                         End If
                         oItem.Visible = True
+                    End If
+
+                    If bPriceLst = True Then
+                        'Add label
+                        oItem3 = oForm.Items.Add("JC1LPrcLst", it_STATIC)
+                        oItem3.Top = oItem.Top + 22
+                        oItem3.Left = oItem.Left
+                        oItem3.Width = oItem.Width
+                        oItem3.Height = oItem.Height
+                        oStatic = oItem3.Specific
+                        oStatic.Caption = "Price List:"
+                        'Add Combo Box and populate
+                        oItem3 = oForm.Items.Add("JC1CPrcLst", it_COMBO_BOX)
+                        oItem3.Top = oItem2.Top + 22
+                        oItem3.Left = oItem2.Left
+                        oItem3.Width = oItem2.Width
+                        oItem3.Height = oItem2.Height
+                        oCombo = oItem3.Specific
+                        PopulateComboBox(oForm.UniqueID, "JC1CPrcLst", "Select ""ListNum"", ""ListName"" from OPLN")
                     End If
 
                     If ClsB1CIS.sCustomerConfirmation.Trim = "Y" Then
@@ -3989,6 +4022,14 @@ Next_Field:
                     End If
 
                 ElseIf pVal.EventType = et_FORM_CLOSE Then
+
+                ElseIf pVal.EventType = et_VALIDATE Then
+
+                    If pVal.ItemUID = "4" Then
+                        If pVal.InnerEvent = False Then
+                            SetDefaultPriceList(oForm)
+                        End If
+                    End If
 
                 ElseIf pVal.EventType = et_ITEM_PRESSED Then
                     If pVal.ItemUID = "btnConfig" Then
@@ -4036,6 +4077,63 @@ Next_Field:
 
 
     End Sub
+    Private Sub SetDefaultPriceList(oForm As SAPbouiCOM.Form)
+        Dim sCardCode As String, sSQL, sPriceLst As String, rs As SAPbobsCOM.Recordset
+        Dim oCombo As SAPbouiCOM.ComboBox, oEdit As SAPbouiCOM.EditText
+
+        rs = oCompany.GetBusinessObject(BoRecordset)
+        oCombo = oForm.Items.Item("JC1CPrcLst").Specific
+        sCardCode = oForm.Items.Item("4").Specific.Value
+        '
+        sSQL = "Select ""ListNum"" from OCRD Where ""CardCode"" = '" & sCardCode.Trim & "'"
+        rs.DoQuery(sSQL)
+        If rs.RecordCount > 0 Then
+            sPriceLst = rs.Fields.Item(0).Value
+            Try
+                oCombo.Select(sPriceLst, SAPbouiCOM.BoSearchKey.psk_ByValue)
+            Catch ex As Exception
+                sCardCode = sCardCode
+            End Try
+        End If
+
+    End Sub
+    Private Sub PopulateComboBox(ByVal sFormUID As String, ByVal sCombo As String, ByVal sSQL As String, Optional ByVal sMatrix As String = "")
+        Dim rs As SAPbobsCOM.Recordset, oCombo As SAPbouiCOM.ComboBox, oForm As SAPbouiCOM.Form
+        Dim oMatrix As SAPbouiCOM.Matrix, oVV As SAPbouiCOM.ValidValues, oCol As SAPbouiCOM.Column, v1 As String, v2 As String
+
+        oForm = oApplication.Forms.Item(sFormUID)
+
+
+        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+        sSQL = sSQL
+        rs.DoQuery(sSQL)
+
+        If sMatrix = "" Then
+            oCombo = oForm.Items.Item(sCombo).Specific
+            Do While Not rs.EoF
+                v1 = rs.Fields.Item(0).Value
+                v2 = rs.Fields.Item(1).Value
+                Try
+                    oCombo.ValidValues.Add(v1, v2)
+                Catch ex As Exception
+                End Try
+
+                rs.MoveNext()
+            Loop
+        Else
+            oMatrix = oForm.Items.Item(sMatrix).Specific
+            oCol = oMatrix.Columns.Item(sCombo)
+            oVV = oCol.ValidValues
+            Do While Not rs.EoF
+                oVV.Add(rs.Fields.Item(0).Value, rs.Fields.Item(1).Value)
+                rs.MoveNext()
+            Loop
+
+        End If
+
+
+    End Sub
+
     Private Sub GetCISDocument(oForm As SAPbouiCOM.Form, sType As String)
         Dim oDBDS As SAPbouiCOM.DBDataSource, iQuoteId As Integer
 
@@ -4117,8 +4215,9 @@ Next_Field:
 
         Dim sOrder, sNowDate, sDate, sURL As String
         Dim sCID As String, oEdit As SAPbouiCOM.EditText ', uds As SAPbouiCOM.UserDataSource
+        Dim oCombo As SAPbouiCOM.ComboBox
         Dim oItem As SAPbouiCOM.Item, oColID, oColXML, oCol As SAPbouiCOM.Column
-        Dim sCardCode, sUserSig, sFormUserType, sFormUser As String
+        Dim sCardCode, sUserSig, sFormUserType, sFormUser, spricelist As String
         Dim iRow, iid As Integer, oFormUser As SAPbouiCOM.Form
         Dim oMenuItem As SAPbouiCOM.MenuItem
 
@@ -4152,8 +4251,9 @@ Next_Field:
         End If
 
 
+
         'Open Browser Here
-        OpenBrowser(sCID, sDate, sCardCode)
+        OpenBrowser(sCID, sDate, sCardCode, spricelist)
 
 
     End Sub
@@ -4233,7 +4333,8 @@ Next_Field:
         Dim sCID As String, oEdit As SAPbouiCOM.EditText ', uds As SAPbouiCOM.UserDataSource
         Dim oItem As SAPbouiCOM.Item, oMatrix As SAPbouiCOM.Matrix, oColID, oColXML, oCol As SAPbouiCOM.Column
         Dim sCardCode, sUserSig, sData As String
-        Dim iRow As Integer
+        Dim iRow As Integer, oCombo As SAPbouiCOM.ComboBox
+        Dim spricelist As String
 
 
         oMatrix = oForm.Items.Item("38").Specific
@@ -4306,8 +4407,27 @@ Next_Field:
 
         iLastRow = iRow
 
+
+
+
+        spricelist = ""
+        If bPriceLst Then
+
+            oCombo = oForm.Items.Item("JC1CPrcLst").Specific
+            Try
+                spricelist = oCombo.Selected.Value
+            Catch ex As Exception
+                oApplication.MessageBox("Price list required for Configurator")
+                Exit Sub
+            End Try
+            If spricelist.Trim = "" Then
+                oApplication.MessageBox("Price list required for Configurator")
+                Exit Sub
+            End If
+        End If
+
         'Open Browser Here
-        OpenBrowser(sCID, sDate, sCardCode)
+        OpenBrowser(sCID, sDate, sCardCode, spricelist)
 
         'Do While Not oProcess.HasExited
         '    System.Threading.Thread.Sleep(100)
@@ -4376,7 +4496,7 @@ Next_Field:
         End Try
     End Function
 
-    Private Sub OpenBrowser(sCID As String, sDate As String, sCardCode As String)
+    Private Sub OpenBrowser(sCID As String, sDate As String, sCardCode As String, sPriceList As String)
         Dim sb, sbParam As System.Text.StringBuilder
         Dim sDblQuote, sCompanyDB, sEncryptedParam, sEncodedParam As String
         Dim sURL, sParam As String
@@ -4413,12 +4533,26 @@ Next_Field:
         sbParam.Append(sDblQuote)
         sbParam.Append(",")
         sbParam.Append(sDblQuote)
+
         sbParam.Append("company")
         sbParam.Append(sDblQuote)
         sbParam.Append(":")
         sbParam.Append(sDblQuote)
         sbParam.Append(sCompanyDB.Trim)
         sbParam.Append(sDblQuote)
+
+        If bPriceLst Then
+            sbParam.Append(",")
+            sbParam.Append(sDblQuote)
+            sbParam.Append("pricelist")
+            sbParam.Append(sDblQuote)
+            sbParam.Append(":")
+            sbParam.Append(sDblQuote)
+            sbParam.Append(sPriceList.Trim)
+            sbParam.Append(sDblQuote)
+
+        End If
+
         sbParam.Append("}")
 
 

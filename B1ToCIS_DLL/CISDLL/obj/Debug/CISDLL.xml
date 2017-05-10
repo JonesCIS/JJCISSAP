@@ -597,6 +597,8 @@ CISDLL
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsAggregate.ConfigCrossRef">
 	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsAggregate.UpdatedDate">
+	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsAggregate.Values">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsAggregate.FeatureList">

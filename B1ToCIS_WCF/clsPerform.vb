@@ -85,7 +85,7 @@ Public Class clsPerform
         Else
             bIncludeQuestion = False
         End If
-
+        ClsB1CIS.SetQASeparator(sAnswerSeparator)
         '
 
         ManageSerial = SAPbobsCOM.BoYesNoEnum.tNO
@@ -1094,7 +1094,6 @@ return_success:
             sConfigParent = ""
 
             'Process the lines
-
             ProcessOrderLines(oQuoteProductList, oOrdr, sConfigItemCode, dConfigTotalQty, "", "", 0, True, dDiscountPct, oQuoteHeader)
 
 
@@ -1610,7 +1609,7 @@ Next_line:
 
         Try
 
-            oOrdr.DocDueDate = oQuoteHeader.DeliveryDueDate 'But Not for Onrite - handled below
+
             oOrdr.UserFields.Fields.Item("U_JC1_CIS_Num").Value = oQuoteHeader.QuoteNumberBase '
             oOrdr.UserFields.Fields.Item("U_JC1_CIS_Id").Value = oQuoteHeader.QuoteId.ToString '
             If UCase(sCompanyCustomized) = "ONRITE" Then
@@ -1850,39 +1849,49 @@ Next_line:
         Dim oUserTable As SAPbobsCOM.UserTable, bFound As Boolean
         Dim i, iret, ierr As Integer, s, serr, sUniqueID As String
 
-        oUserTable = oCompany.UserTables.Item("CON_CIS_CONFIRM")
-        bFound = oUserTable.GetByKey(sOrderType)
-        If bFound = False Then
-            Dim ex As New Exception("No Confirmation Number Series found for Order Type: " & sOrderType)
+
+        Try
+
+
+
+            oUserTable = oCompany.UserTables.Item("CON_CIS_CONFIRM")
+            bFound = oUserTable.GetByKey(sOrderType)
+            If bFound = False Then
+                Dim ex As New Exception("No Confirmation Number Series found for Order Type: " & sOrderType)
+                Throw ex
+            End If
+
+            s = oUserTable.UserFields.Fields.Item("U_Seq_Nbr").Value
+
+            i = CInt(s)
+
+            i += 1
+
+            s = i.ToString
+
+            If s.Length <= 5 Then
+                s = Microsoft.VisualBasic.Format(i, "000000")
+            End If
+
+            oUserTable.UserFields.Fields.Item("U_Seq_Nbr").Value = s
+
+            iret = oUserTable.Update()
+            If iret <> 0 Then
+                oCompany.GetLastError(ierr, serr)
+                Dim ex As New Exception(serr)
+                Throw ex
+            End If
+
+            '
+
+            sUniqueID = sOrderType.trim & s.Trim
+
+            Return sUniqueID
+
+        Catch ex As Exception
             Throw ex
-        End If
 
-        s = oUserTable.UserFields.Fields.Item("U_Seq_Nbr").Value
-
-        i = CInt(s)
-
-        i += 1
-
-        s = i.ToString
-
-        If s.Length <= 5 Then
-            s = Microsoft.VisualBasic.Format(i, "000000")
-        End If
-
-        oUserTable.UserFields.Fields.Item("U_Seq_Nbr").Value = s
-
-        iret = oUserTable.Update()
-        If iret <> 0 Then
-            oCompany.GetLastError(ierr, serr)
-            Dim ex As New Exception(serr)
-            Throw ex
-        End If
-
-        '
-
-        sUniqueID = sOrderType.trim & s.Trim
-
-        Return sUniqueID
+        End Try
 
     End Function
     Private Function GetTransportationCode(sName As String) As String
