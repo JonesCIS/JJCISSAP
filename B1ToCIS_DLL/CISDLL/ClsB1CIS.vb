@@ -936,6 +936,9 @@ Next_For:
         Dim sSQL, sBOM, sResult As String, rs As SAPbobsCOM.Recordset
         Dim iErr, iRet As Integer, serr, description As String
         Dim oItem As SAPbobsCOM.Items
+        Dim CRLF As String
+
+        CRLF = Chr(13) & Chr(10)
 
         Try
 
@@ -1057,6 +1060,8 @@ Next_For:
                                         sAnswerText = " " & sAnswerText & oCAnswerText.Description & sAnswerSeparator & " "
 
                                     Next
+
+                                    sAnswerText = sAnswerText & CRLF
 
                             End Select
 
