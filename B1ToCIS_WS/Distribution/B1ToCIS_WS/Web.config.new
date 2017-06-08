@@ -1,6 +1,8 @@
 ﻿<?xml version="1.0"?>
 <configuration>
 <appSettings>
+    <!--Detailforce - Change blank to Y for HANA
+    <add key="Detailforce" value= "user id=sa;password=duffy;server=WIN7ULT1;OnriteTest;"/>-->
     <add key="DetailLog" value="FALSE" />
     <!--SQL Key Format -->
     <!--<add key="B1CompanyDBName" value="user id=SQL_User;password=SQLUser;server=SQLserver" />-->

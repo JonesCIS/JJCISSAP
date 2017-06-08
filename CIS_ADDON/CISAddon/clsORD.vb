@@ -57,7 +57,9 @@ Public Class clsORD
     Public sBtnConfig As String
     Public sBtnGetConfig As String
     Public bIncludeQuestion As Boolean
+    Public bInclAnQu As Boolean
     Public sAnswerSeparator As String
+    Public sQASeparator As String
     Public sCompanyCustomized As String
     Private oCIS_API As CISDLL.CIS_API.CIS_API2
     Private objCarton As clsCarton
@@ -101,7 +103,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "12.23"
+            sVersion = "12.26"
 
             'Msg$ = Now.ToString("yyy-MM-dd HH:mm:ss")
 
@@ -259,6 +261,7 @@ Public Class clsORD
                 AddOneConfigRecord("TaxExCde", "Tax Exempt Code", "Y", sTname, "EX")
                 AddOneConfigRecord("BomTaxbl", "Create BOM as taxable", "N", sTname, "")
                 AddOneConfigRecord("InclQues", "Include Question with Answers", "Y", sTname, "")
+                AddOneConfigRecord("InclAnQu", "Include All Expanded Questions", "Y", sTname, "N")
                 AddOneConfigRecord("CCustPth", "Customer Confirmation PDF", "N", sTname, "")
                 AddOneConfigRecord("CVendPth", "Vendor Confirmation PDF", "N", sTname, "")
                 AddOneConfigRecord("DfltPrtr", "Default Printer", "N", sTname, "")
@@ -401,6 +404,13 @@ Public Class clsORD
                 bIncludeQuestion = False
             End If
             ClsB1CIS.SetQASeparator(sAnswerSeparator)
+
+            GetOneConfigRec("InclAnQu", sYN, sValue)
+            If sYN = "Y" Then
+                bInclAnQu = True
+            Else
+                bInclAnQu = False
+            End If
 
             GetOneConfigRec("LinkBP", sYN, sLinkBP)
             CISDLL.ClsB1CIS.sLinkBP = sLinkBP
@@ -2213,7 +2223,12 @@ Next_i:
             End If
 
             oAggregate.ID = oItemSAP.ItemCode
-            oAggregate.Description = oItemSAP.ItemName
+            If oItemSAP.ItemName.Trim = "" Then
+                oAggregate.Description = oItemSAP.ItemCode
+            Else
+                oAggregate.Description = oItemSAP.ItemName
+            End If
+
 
             'Handle Item Type - Always 1 unless 2 (segment)
             Try
@@ -4081,20 +4096,25 @@ Next_Field:
         Dim sCardCode As String, sSQL, sPriceLst As String, rs As SAPbobsCOM.Recordset
         Dim oCombo As SAPbouiCOM.ComboBox, oEdit As SAPbouiCOM.EditText
 
-        rs = oCompany.GetBusinessObject(BoRecordset)
-        oCombo = oForm.Items.Item("JC1CPrcLst").Specific
-        sCardCode = oForm.Items.Item("4").Specific.Value
-        '
-        sSQL = "Select ""ListNum"" from OCRD Where ""CardCode"" = '" & sCardCode.Trim & "'"
-        rs.DoQuery(sSQL)
-        If rs.RecordCount > 0 Then
-            sPriceLst = rs.Fields.Item(0).Value
-            Try
-                oCombo.Select(sPriceLst, SAPbouiCOM.BoSearchKey.psk_ByValue)
-            Catch ex As Exception
-                sCardCode = sCardCode
-            End Try
+
+        If bPriceLst Then
+
+            rs = oCompany.GetBusinessObject(BoRecordset)
+            oCombo = oForm.Items.Item("JC1CPrcLst").Specific
+            sCardCode = oForm.Items.Item("4").Specific.Value
+            '
+            sSQL = "Select ""ListNum"" from OCRD Where ""CardCode"" = '" & sCardCode.Trim & "'"
+            rs.DoQuery(sSQL)
+            If rs.RecordCount > 0 Then
+                sPriceLst = rs.Fields.Item(0).Value
+                Try
+                    oCombo.Select(sPriceLst, SAPbouiCOM.BoSearchKey.psk_ByValue)
+                Catch ex As Exception
+                    sCardCode = sCardCode
+                End Try
+            End If
         End If
+
 
     End Sub
     Private Sub PopulateComboBox(ByVal sFormUID As String, ByVal sCombo As String, ByVal sSQL As String, Optional ByVal sMatrix As String = "")
@@ -4744,7 +4764,7 @@ Next_Field:
 
             If bAutoExpandItems = True Then
 
-                ExpandItems(oProducListConfig, oForm, bFirstAdd, iRow)
+                ExpandItems(oProducListConfig, oForm, bFirstAdd, iRow, AnswerLineText)
 
 
             Else
@@ -5046,7 +5066,7 @@ Next_Field:
 
 
     End Sub
-    Private Sub ExpandItems(oProducListConfig As CISDLL.CIS_API.clsProductListConfig, oForm As SAPbouiCOM.Form, ByRef bFirstAdd As Boolean, ByRef iCurrentRow As Integer)
+    Private Sub ExpandItems(oProducListConfig As CISDLL.CIS_API.clsProductListConfig, oForm As SAPbouiCOM.Form, ByRef bFirstAdd As Boolean, ByRef iCurrentRow As Integer, ByRef sAnswerText As String)
 
         Dim oCol As SAPbouiCOM.Column, oEdit As SAPbouiCOM.EditText
         Dim dMarkup, dUprice As Double, iid, sb As StringBuilder
@@ -5063,6 +5083,9 @@ Next_Field:
         Dim oProductListPartAggregate As CISDLL.CIS_API.clsProductListPartAggregate
         Dim sItemCode As String, dQuantity As Double
         Dim s As String, oMatrix As SAPbouiCOM.Matrix
+        Dim CRLF As String
+
+        CRLF = Chr(13) & Chr(10)
 
         Try
 
@@ -5123,11 +5146,34 @@ Next_Field:
                                         'oEdit = oCol.Cells.Item(iCurrentRow).Specific
                                         'oEdit.Value = oMaterial.Price
 
+
+
                                     Catch ex As Exception
                                         s = ex.Message & " " & sItemCode
                                         Throw ex
 
                                     End Try
+
+
+                                Case CIS_API.ProductListItemType.QUESTIONPART_TYPE
+
+                                    If bInclAnQu = True Then
+
+                                        oProductListPartQuestion = oProductListItem2
+
+                                        If bIncludeQuestion = True Then
+                                            sAnswerText = " " & sAnswerText & oProductListPartQuestion.Label & ClsB1CIS.sQASeparator & " "
+                                        End If
+
+                                        For Each oCAnswerText In oProductListPartQuestion.Answers
+
+                                            sAnswerText = " " & sAnswerText & oCAnswerText.Description & sAnswerSeparator & " "
+
+                                        Next
+
+                                        sAnswerText = sAnswerText & CRLF
+                                    End If
+
 
                             End Select
 Next_Expanded_Item:
