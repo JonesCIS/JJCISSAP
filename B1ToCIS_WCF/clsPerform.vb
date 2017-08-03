@@ -1094,6 +1094,7 @@ return_success:
             sConfigParent = ""
 
             'Process the lines
+
             ProcessOrderLines(oQuoteProductList, oOrdr, sConfigItemCode, dConfigTotalQty, "", "", 0, True, dDiscountPct, oQuoteHeader)
 
 
@@ -1608,7 +1609,6 @@ Next_line:
         oClientFieldValues = oQuoteHeader.ClientFieldValues
 
         Try
-
 
             oOrdr.UserFields.Fields.Item("U_JC1_CIS_Num").Value = oQuoteHeader.QuoteNumberBase '
             oOrdr.UserFields.Fields.Item("U_JC1_CIS_Id").Value = oQuoteHeader.QuoteId.ToString '

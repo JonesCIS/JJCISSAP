@@ -103,7 +103,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "12.26"
+            sVersion = "12.27"
 
             'Msg$ = Now.ToString("yyy-MM-dd HH:mm:ss")
 
@@ -4765,6 +4765,18 @@ Next_Field:
             If bAutoExpandItems = True Then
 
                 ExpandItems(oProducListConfig, oForm, bFirstAdd, iRow, AnswerLineText)
+
+                oCol = oMatrix.Columns.Item("U_JC1Answr")
+                oEdit = oCol.Cells.Item(iRow).Specific
+                oEdit.Value = AnswerLineText
+
+                oCol = oMatrix.Columns.Item("U_JC1SMTPT")
+                oEdit = oCol.Cells.Item(iRow).Specific
+                oEdit.Value = oProducListConfig.SmartPart
+
+                oCol = oMatrix.Columns.Item("U_JC1CfgID")
+                oEdit = oCol.Cells.Item(iRow).Specific
+                oEdit.Value = sCID
 
 
             Else
