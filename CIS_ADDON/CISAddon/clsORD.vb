@@ -103,7 +103,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "12.27"
+            sVersion = "12.29"
 
             'Msg$ = Now.ToString("yyy-MM-dd HH:mm:ss")
 
@@ -232,10 +232,18 @@ Public Class clsORD
                 AddOneConfigRecord("ExtKey", "ExternalWebServiceKey", "N", sTname)
                 AddOneConfigRecord("ExtHsk", "External Web Handshake", "N", sTname)
                 AddOneConfigRecord("B1Sych", "Synch Data to B1", "N", sTname)
-                AddOneConfigRecord("ItmGrp", "BOM Item Group", "N", sTname)
+                '
                 AddOneConfigRecord("BOMWhse", "Default BOM Warehouse", "N", sTname)
                 AddOneConfigRecord("BOMType", "Production,Assembly,Sales,None", "Y", sTname, "Production")
                 AddOneConfigRecord("BOMSlsPr", "Update Sales BOM Price", "Y", sTname)
+                AddOneConfigRecord("BomDescr", "Rebuild Bom Descriptor Index", "N", sTname, "")
+                AddOneConfigRecord("BomUpdPr", "Update BOM Price List", "N", sTname, "")
+                AddOneConfigRecord("BomUpdCs", "Update BOM Cost List", "N", sTname, "")
+                AddOneConfigRecord("BomTaxbl", "Create BOM as taxable", "N", sTname, "")
+                AddOneConfigRecord("BomPlan", "Planning System MRP=0 None=1", "Y", "JC1_CONFIG", "1")
+                AddOneConfigRecord("ItmGrp", "BOM Item Group", "N", sTname)
+                AddOneConfigRecord("BOMSmtPt", "BOM UseSmartPart", "N", sTname)
+                '
                 AddOneConfigRecord("SalesOrd", "Enable Sales Order", "Y", sTname)
                 AddOneConfigRecord("Quote", "Enable Quote", "Y", sTname)
                 AddOneConfigRecord("Invoice", "Enable AR Invoice", "N", sTname)
@@ -252,14 +260,10 @@ Public Class clsORD
                 AddOneConfigRecord("CostList", "Standard Cost Price List", "N", sTname)
                 AddOneConfigRecord("CostWH", "Cost Warehouse", "N", sTname)
                 AddOneConfigRecord("CostType", "AvgPrice, LastEval, Price List", "N", sTname, "LastEval")
-                AddOneConfigRecord("BomDescr", "Rebuild Bom Descriptor Index", "N", sTname, "")
-                AddOneConfigRecord("BomUpdPr", "Update BOM Price List", "N", sTname, "")
-                AddOneConfigRecord("BomUpdCs", "Update BOM Cost List", "N", sTname, "")
                 AddOneConfigRecord("BtnConfg", "Configuration Button L,T,W,H", "N", sTname, "")
                 AddOneConfigRecord("BtnGetCn", "GetConfig Button L,T,W,H", "N", sTname, "")
                 AddOneConfigRecord("LinkBP", "Link BP by ID, Nbr, CardCode", "Y", sTname, "CardCode")
                 AddOneConfigRecord("TaxExCde", "Tax Exempt Code", "Y", sTname, "EX")
-                AddOneConfigRecord("BomTaxbl", "Create BOM as taxable", "N", sTname, "")
                 AddOneConfigRecord("InclQues", "Include Question with Answers", "Y", sTname, "")
                 AddOneConfigRecord("InclAnQu", "Include All Expanded Questions", "Y", sTname, "N")
                 AddOneConfigRecord("CCustPth", "Customer Confirmation PDF", "N", sTname, "")
@@ -267,7 +271,7 @@ Public Class clsORD
                 AddOneConfigRecord("DfltPrtr", "Default Printer", "N", sTname, "")
                 AddOneConfigRecord("LstPrtJb", "Last Print Job", "N", sTname, "1000")
                 AddOneConfigRecord("GnItmGrp", "Generic Item Group", "Y", "JC1_CONFIG", "Generic Customs")
-                AddOneConfigRecord("BomPlan", "Planning System MRP=0 None=1", "Y", "JC1_CONFIG", "1")
+
 
 
                 Msg$ = "Class_New.0.5 User Field Data"
