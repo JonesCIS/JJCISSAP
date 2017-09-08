@@ -929,6 +929,148 @@ Next_For:
         Next
 
     End Sub
+    Public Shared Function GetVendorSmartPart(oCompany As SAPbobsCOM.Company, VendorID As String, ModelCode As String, SmartPart As String, ItemList As String, ByRef VendorSmartPart As String, ByRef dVendCost As Double, ByRef ErrMsg As String) As Boolean
+        Dim rs As SAPbobsCOM.Recordset, sSQL, sCode As String, bFound As Boolean
+        Dim oGeneralData, oMappingData As SAPbobsCOM.GeneralData, oGeneralService As SAPbobsCOM.GeneralService, oMapping As SAPbobsCOM.GeneralDataCollection
+        Dim sCategory, sCategoryVnd, sInternalTemplate, sExternalTemplate As String, i, iTableIndex, iInternalIndex, iExternalIndex As Integer
+        Dim ArExternalTemplate(), arInternal(), arNewVendSmartPart(), SourceSmartPart(), sInternalSegment, sTargetSegment As String
+        Dim sSString, sVSS, sType As String, sDash, sNewVendSmartPart, sItemCode As String, dCost, dTotCost As Double
+
+        'CGES-AC-CX-R-U-WH-CL-CW-US
+        'TLX-AC-R-U-W-DK-C1-C2-C3
+        sDash = "-"
+
+        Try
+
+            rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+            'Look up the Code for the Vendor Smart Part Record
+
+            sSQL = "  Select ""Code"" from ""@JC1_VENDOR_ID_MAST"""
+            sSQL &= " Where ""U_VCODE"" = '" & VendorID.Trim & "'"
+            sSQL &= " and ""U_MNO"" = '" & ModelCode.Trim & "'"
+            rs.DoQuery(sSQL)
+            If rs.RecordCount < 1 Then
+                ErrMsg = "No Vendor Smart Part Found for Vendor: " & VendorID & " & Model: " & ModelCode.Trim
+                Return False
+            End If
+
+            sCode = rs.Fields.Item(0).Value
+
+            '"JC1_VENDOR_ID_MAST"
+            bFound = GETUDOData("JC1_VENDOR_ID_MAST", "Code", sCode.Trim, oGeneralData, oGeneralService, oCompany)
+            If bFound = False Then
+                ErrMsg = "No Vendor Smart Part Found for Code: " & sCode.Trim
+                Return False
+            End If
+
+
+            'Map it here and return the value
+            sInternalTemplate = oGeneralData.GetProperty("U_SMT")
+            sExternalTemplate = oGeneralData.GetProperty("U_SPT")
+
+            ArExternalTemplate = sExternalTemplate.Split("{")
+            For i = 0 To ArExternalTemplate.Length - 1
+                ArExternalTemplate(i) = ArExternalTemplate(i).Replace("}", "")
+            Next
+            ReDim arNewVendSmartPart(ArExternalTemplate.Length)
+            For i = 0 To arNewVendSmartPart.Length - 1
+                arNewVendSmartPart(i) = "??"
+            Next
+
+            arInternal = sInternalTemplate.Split("{")
+            For i = 0 To arInternal.Length - 1
+                arInternal(i) = arInternal(i).Replace("}", "")
+            Next
+            SourceSmartPart = SmartPart.Split("-")
+
+            oMapping = oGeneralData.Child("JC1_VENDOR_ID_ROW")
+            For iExternalIndex = 1 To ArExternalTemplate.Length - 1
+                'Get the Internal Index
+                sCategory = ArExternalTemplate(i)
+                iInternalIndex = Array.IndexOf(arInternal, sCategory.Trim)
+                'Retrieve the Source value
+                sInternalSegment = SourceSmartPart(iInternalIndex - 1)
+                sTargetSegment = ""
+
+                'Convert using the Table
+                For iTableIndex = 0 To oMapping.Count - 1
+                    oMappingData = oMapping.Item(iTableIndex)
+                    sType = oMappingData.GetProperty("U_Type")
+                    If sType.Trim = "Segment" Then
+                        sCategoryVnd = oMappingData.GetProperty("U_Cat")
+                        sSString = oMappingData.GetProperty("U_SString") 'Internal
+                        sVSS = oMappingData.GetProperty("U_VSS") 'External
+                        If sCategoryVnd.Trim = sCategory.Trim Then
+                            If sInternalSegment.Trim = sSString.Trim Then
+                                'This is a match
+                                'Store the new Value
+                                arNewVendSmartPart(iExternalIndex + 1) = sVSS.Trim
+                            End If
+
+                        End If
+
+                    End If
+
+                Next 'Source Data
+
+            Next 'Vendor Data
+
+            sNewVendSmartPart = ""
+            For i = 1 To arNewVendSmartPart.Length - 1
+                If i > 1 Then
+                    sNewVendSmartPart = sNewVendSmartPart & sDash
+                End If
+                sNewVendSmartPart = sNewVendSmartPart & arNewVendSmartPart(i).Trim
+            Next
+            VendorSmartPart = sNewVendSmartPart
+
+
+            Return True
+
+        Catch ex As Exception
+            ErrMsg = ex.Message
+            Return False
+
+        End Try
+
+    End Function
+    Public Shared Function GETUDOData(sUDO As String, sKeyField As String, sKey As String, ByRef oGeneralData As SAPbobsCOM.GeneralData, ByRef oGeneralService As SAPbobsCOM.GeneralService, oCompany As SAPbobsCOM.Company) As Boolean
+
+        Dim oGeneralParams As SAPbobsCOM.GeneralDataParams
+        Dim s As String
+        Dim sCmp As SAPbobsCOM.CompanyService
+
+        Try
+
+            sCmp = oCompany.GetCompanyService
+
+            'Get a handle to the UDO
+            oGeneralService = sCmp.GetGeneralService(sUDO)
+
+            'Get UDO record
+            oGeneralParams = oGeneralService.GetDataInterface(SAPbobsCOM.GeneralServiceDataInterfaces.gsGeneralDataParams)
+            oGeneralParams.SetProperty(sKeyField, sKey)
+            Try
+
+                oGeneralData = oGeneralService.GetByParams(oGeneralParams)
+            Catch
+                oGeneralService = sCmp.GetGeneralService(sUDO)
+                oGeneralData = oGeneralService.GetDataInterface(SAPbobsCOM.GeneralServiceDataInterfaces.gsGeneralData)
+                Return False
+            End Try
+
+
+            Return True
+
+        Catch ex As Exception
+            s = ex.Message
+            Throw ex
+        End Try
+
+
+
+    End Function
+
     Public Shared Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double)) As String
         Dim oProductListQuestion As CIS_API.clsProductListQuestion
         Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
@@ -942,7 +1084,7 @@ Next_For:
         Dim sJC1BOM As String, sSeg, sLineSeg As String, dPrice, dCost, dQty, dLineTot As Double
         Dim sSQL, sBOM, sResult As String, rs As SAPbobsCOM.Recordset
         Dim iErr, iRet As Integer, serr, description As String
-        Dim oItem As SAPbobsCOM.Items
+        Dim oItem As SAPbobsCOM.Items, sDescription As String
         Dim CRLF As String, bCreate As Boolean
 
         CRLF = Chr(13) & Chr(10)
@@ -1104,9 +1246,9 @@ next_item:
             Else 'not found
                 If ClsB1CIS.bBOMSmtPt = True Then
                     Dim bFound
-                    '?What if the smart part already exists with a different BOM Configuration. Overwrite it?
+                    'if the smart part already exists with a different BOM Configuration. Overwrite it!
                     oItem = oCompany.GetBusinessObject(BoObjectTypes.oItems)
-                    bFound = oItem.GetByKey(sBOM)
+                    bFound = oItem.GetByKey(oProducListConfig.SmartPart.Trim)
                     If bFound Then
                         oItem.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
                         iRet = oItem.Update()
@@ -1163,62 +1305,9 @@ next_item:
 
 
                 'Create the BOM item
-                oItem = oCompany.GetBusinessObject(BoObjectTypes.oItems)
-                oItem.ItemCode = sBOM
-                If sItemGroup.Trim <> "" Then
-                    oItem.ItemsGroupCode = sItemGroup
-                End If
-                description = oProducListConfig.ModelName & " - " & sBOM
-                oItem.ItemName = description
-                oItem.ProcurementMethod = SAPbobsCOM.BoProcurementMethod.bom_Make
-                oItem.PlanningSystem = sPlanningSystem.Trim
-                oItem.ManageSerialNumbers = ManageSerial
-                oItem.ManageBatchNumbers = ManageBatch
-                oItem.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
-                oItem.UserFields.Fields.Item("U_JC1Synch").Value = "N"
-                oItem.UserFields.Fields.Item("U_JC1SMTPT").Value = oProducListConfig.SmartPart
-                If bIntegration = True And sIntegration = "BXP" Then
-                    oItem.UserFields.Fields.Item("U_BXPMTOPl").Value = "Y"
-                End If
-                'For SED/Valogix integration
-                Try
-                    oItem.UserFields.Fields.Item("U_VLGX_VIV").Value = "N"
-                Catch
-                    'Just Skip
-                End Try
 
-                'oItem.
-                oItem.InventoryUOM = "EA"
-                oItem.PurchaseUnit = "EA"
-                oItem.SalesUnit = "EA"
-                If sBomWhse.Trim <> "" Then
-                    oItem.DefaultWarehouse = sBomWhse
-                End If
-                oItem.SalesItem = BoYesNoEnum.tYES
-                Select Case sBomType
-                    Case "Sales", "Assembly", "Template"
-                        oItem.InventoryItem = BoYesNoEnum.tNO
-                        oItem.PurchaseItem = BoYesNoEnum.tNO
-                        oItem.ManageSerialNumbers = BoYesNoEnum.tNO
-                        oItem.ManageBatchNumbers = BoYesNoEnum.tNO
-                    Case Else 'Production
-                        oItem.InventoryItem = BoYesNoEnum.tYES
-
-                        oItem.PurchaseItem = BoYesNoEnum.tNO
-                End Select
-
-                If bIntegration And sIntegration = "PPSONE" Then
-                    oItem.PurchaseItem = BoYesNoEnum.tYES
-                End If
-
-                'JC1Synch
-                'oItem.PriceList.Price = dTotPrice.ToString
-                iRet = oItem.Add
-                If iRet <> 0 Then
-                    oCompany.GetLastError(iErr, serr)
-                    Dim ex As New Exception(serr)
-                    Throw ex
-                End If
+                sDescription = oProducListConfig.ModelName & " - " & sBOM
+                CreateBOMItem(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse)
 
                 'Create the BOM
                 CreateBOM(oProducListConfig, sBOM, oCompany, bIntegration, sIntegration, sBomType)
@@ -1237,6 +1326,75 @@ next_item:
 
 
     End Function
+    Public Shared Sub CreateBOMItem(oCompany As SAPbobsCOM.Company, sItemCode As String, sSmartPart As String, sDescription As String, sItemGroup As String, sPlanningSystem As String, _
+                             ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, sJC1BOM As String, bIntegration As Boolean, sIntegration As String, sBOMType As String, sBOMWhse As String)
+        Dim oItem As SAPbobsCOM.Items, iRet, iErr As Integer, sErr As String
+
+
+        'Create the BOM item
+        oItem = oCompany.GetBusinessObject(BoObjectTypes.oItems)
+        oItem.ItemCode = sItemCode
+        If sItemGroup.Trim <> "" Then
+            oItem.ItemsGroupCode = sItemGroup
+        End If
+        'description = oProducListConfig.ModelName & " - " & sItem as string
+        oItem.ItemName = sDescription
+        oItem.ProcurementMethod = SAPbobsCOM.BoProcurementMethod.bom_Make
+        oItem.PlanningSystem = sPlanningSystem.Trim
+        oItem.ManageSerialNumbers = ManageSerial
+        oItem.ManageBatchNumbers = ManageBatch
+        oItem.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
+        oItem.UserFields.Fields.Item("U_JC1Synch").Value = "N"
+        oItem.UserFields.Fields.Item("U_JC1SMTPT").Value = sSmartPart
+        If bIntegration = True And sIntegration = "BXP" Then
+            Try
+                oItem.UserFields.Fields.Item("U_BXPMTOPl").Value = "Y"
+            Catch ex As Exception
+            End Try
+        End If
+        'For SED/Valogix integration
+        Try
+            oItem.UserFields.Fields.Item("U_VLGX_VIV").Value = "N"
+        Catch
+            'Just Skip
+        End Try
+
+        'oItem.
+        oItem.InventoryUOM = "EA"
+        oItem.PurchaseUnit = "EA"
+        oItem.SalesUnit = "EA"
+        If sBOMWhse.Trim <> "" Then
+            oItem.DefaultWarehouse = sBOMWhse
+        End If
+        oItem.SalesItem = BoYesNoEnum.tYES
+        Select Case sBOMType
+            Case "Sales", "Assembly", "Template"
+                oItem.InventoryItem = BoYesNoEnum.tNO
+                oItem.PurchaseItem = BoYesNoEnum.tNO
+                oItem.ManageSerialNumbers = BoYesNoEnum.tNO
+                oItem.ManageBatchNumbers = BoYesNoEnum.tNO
+            Case Else 'Production
+                oItem.InventoryItem = BoYesNoEnum.tYES
+
+                oItem.PurchaseItem = BoYesNoEnum.tNO
+        End Select
+
+        If bIntegration And sIntegration = "PPSONE" Then
+            oItem.PurchaseItem = BoYesNoEnum.tYES
+        End If
+
+        'JC1Synch
+        'oItem.PriceList.Price = dTotPrice.ToString
+        iRet = oItem.Add
+        If iRet <> 0 Then
+            oCompany.GetLastError(iErr, sErr)
+            Dim ex As New Exception(sErr)
+            Throw ex
+        End If
+
+
+
+    End Sub
     Private Shared Sub CheckSmartPartProductList(sItemCode As String, sJC1BOM As String, oCompany As SAPbobsCOM.Company, oProducListConfig As CIS_API.clsProductListConfig, bIntegration As Boolean, sIntegration As String)
         Dim sSQL, sJC1BOMNew As String, rs As SAPbobsCOM.Recordset, oBOM As SAPbobsCOM.ProductTrees
         Dim iRet, ierr As Integer, sErr As String, bFound As Boolean, i As Integer

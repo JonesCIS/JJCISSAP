@@ -60,9 +60,12 @@ Public Class clsORD
     Public bInclAnQu As Boolean
     Public sAnswerSeparator As String
     Public sQASeparator As String
+    Public bVndSmtPt As Boolean
+    Public sVndSmtPt As String
     Public sCompanyCustomized As String
     Private oCIS_API As CISDLL.CIS_API.CIS_API2
     Private objCarton As clsCarton
+    Private objSmartPart As clsSmartPart
     Private objPrintConf As clsPrintConf
     Public Shared oOrd As clsORD
     Public bResources As Boolean
@@ -95,15 +98,18 @@ Public Class clsORD
         Dim arBytes As Byte(), sLastUpdate As String, i As Integer
         Dim oMenu, oMenuItem As SAPbouiCOM.MenuItem, oUTMD As SAPbobsCOM.UserTablesMD, oUT As SAPbobsCOM.UserTable
         Dim al As New ArrayList, sTemp As String, iResult As Microsoft.VisualBasic.MsgBoxResult
-        Dim sTname As String, o As Object
+        Dim sTname As String, o As Object, dVendCost As Double
         Dim ierr As Integer, serr As String, sPath As String
-        Dim ar() As String
+        Dim ar(), s As String
 
         '*************************************************************
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "12.29"
+            sVersion = "12.30"
+            If 1 = 2 Then
+                sVersion = "12.29"
+            End If
 
             'Msg$ = Now.ToString("yyy-MM-dd HH:mm:ss")
 
@@ -121,6 +127,7 @@ Public Class clsORD
 
             objCarton = New clsCarton(oCompany, oApplication)
             objPrintConf = New clsPrintConf(oCompany, oApplication)
+            objSmartPart = New clsSmartPart(oCompany, oApplication)
 
             'If 1 = 2 Then
             '    sPath = "CISConfigValues_" & Now.ToString("yyyyMMddmmss" & ".Txt")
@@ -147,6 +154,7 @@ Public Class clsORD
             al.Add("JC1_PrintCConf")
             al.Add("90000")
             al.Add("JC1_License")
+            al.Add("JC1_VENDOR_ID_MAST")
             SetEventFilters(al)
 
 
@@ -243,6 +251,7 @@ Public Class clsORD
                 AddOneConfigRecord("BomPlan", "Planning System MRP=0 None=1", "Y", "JC1_CONFIG", "1")
                 AddOneConfigRecord("ItmGrp", "BOM Item Group", "N", sTname)
                 AddOneConfigRecord("BOMSmtPt", "BOM UseSmartPart", "N", sTname)
+                AddOneConfigRecord("VndSmtPt", "Vendor SmartPart", "N", sTname)
                 '
                 AddOneConfigRecord("SalesOrd", "Enable Sales Order", "Y", sTname)
                 AddOneConfigRecord("Quote", "Enable Quote", "Y", sTname)
@@ -309,6 +318,9 @@ Public Class clsORD
                 addField("ORDR", "JC1_Comm", "Commission", db_Float, 15, st_Sum, "", "", "")
                 addField("ORDR", "JC1_StartUp", "Start Up", db_Float, 15, st_Sum, "", "", "")
                 addField("RDR1", "JC1SMTPT", "Smart Part Number", db_Memo, 100000000, st_None, "", "", "")
+                addField("RDR1", "JC1VNDSP", "Vendor Smart Part", db_Memo, 100000000, st_None, "", "", "")
+                addField("RDR1", "JC1VndId", "Vendor ID", db_Alpha, 15, st_None, "", "", "")
+                addField("RDR1", "JC1VndCst", "Vendor Cost", db_Float, 15, st_Sum, "", "", "")
                 addField("RDR1", "JC1CfgID", "Configuration ID", db_Alpha, 254, st_None, "", "", "")
                 addField("RDR1", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
                 addField("RDR1", "JC1_CIS_Id", "CIS Line ID", db_Alpha, 30, st_None, "", "", "")
@@ -320,6 +332,13 @@ Public Class clsORD
 
                 UpdateOneConfigRec("_Version", sVersion, "Y")
             End If
+
+            sTname = "JC1_LICENSE"
+            'oProgressBar.Text = sTname
+            CreateTable(sTname, "JC1 License", SAPbobsCOM.BoUTBTableType.bott_NoObject)
+            sTname = "@" + sTname
+            addField(sTname, "LicenKey", "LicenKey", db_Memo, 50000, st_None, "", "", "")
+
 
             objLicense = New clsLicense(oCompany, oApplication, Me)
             bOK = objLicense.LicenseCheck()
@@ -399,6 +418,18 @@ Public Class clsORD
                 bPriceLst = True
             Else
                 bPriceLst = False
+            End If
+
+            'VndSmtPt
+            GetOneConfigRec("VndSmtPt", sYN, sVndSmtPt)
+            If sYN = "Y" Then
+                bVndSmtPt = True
+            Else
+                bVndSmtPt = False
+            End If
+            'Add the Table here if true
+            If bVndSmtPt = True Then
+                CreateVendorSmartPartTable()
             End If
 
             GetOneConfigRec("InclQues", sYN, sAnswerSeparator)
@@ -523,6 +554,12 @@ Public Class clsORD
 
             clsORD.oOrd = Me
 
+
+            If 1 = 2 Then
+                CISDLL.ClsB1CIS.GetVendorSmartPart(oCompany, "V1000", "CGES", "CGES-AC-CX-R-U-WH-CL-CW-US", "1,2,3,4", dVendCost, s, serr)
+            End If
+
+
             Msg$ = "Class_New.0.8 - Testing CIS_API"
             oCIS_API = CISDLL.ClsB1CIS.Init_CIS_API(oCompany)
 
@@ -587,6 +624,7 @@ Public Class clsORD
 
 
     End Sub
+
     Private Sub ReTypeJC1Config()
         Dim Msg As String, oUT As SAPbobsCOM.UserTable, ierr, iret As Integer
         Dim serr As String, sCode, sName, sOnOff, sValue As String
@@ -624,8 +662,8 @@ Public Class clsORD
 
             'Add Table and Object
             CreateJC1_Config()
-            RegisterObject("JC1_CONFIG", "CIS Configuration", bott_MasterData, "", "U_OnOff, U_Value")
 
+            RegisterObject("UDO_JC1_CONFIG", "JC1_CONFIG", "CIS Configuration", bott_MasterData, "", "U_OnOff, U_Value", SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tYES, SAPbobsCOM.BoYesNoEnum.tNO, "", "", "", 0)
 
             ImportJc1Config()
 
@@ -3142,6 +3180,11 @@ Next_Field:
                 Case "JC1_CIS_07"
                     LoadConfig()
                     oForm = LoadForm("Config.srf", "JC1_Config")
+
+                Case "JC1_CIS_08"
+                    oForm = LoadForm("SmartPart.srf", "JC1_VENDOR_ID_MAST")
+                    objSmartPart.InitSmartPart(oForm, BubbleEvent)
+
             End Select
 
 
@@ -3199,6 +3242,9 @@ Next_Field:
                 Case "JC1_LICENSE"
 
                     objLicense.SBO_Appln_ItemEvent(oForm, pVal, BubbleEvent)
+
+                Case "JC1_VENDOR_ID_MAST"
+                    objSmartPart.SBO_Appln_ItemEvent(oForm, pVal, BubbleEvent)
 
 
                     'Case "134"
@@ -4628,7 +4674,7 @@ Next_Field:
 
     End Function
 
-    Private Sub SelectOneRow(ByVal sFormUID As String, ByVal sMatrixItem As String, ByVal iRow As Integer)
+    Public Sub SelectOneRow(ByVal sFormUID As String, ByVal sMatrixItem As String, ByVal iRow As Integer)
         Dim oMatrix As SAPbouiCOM.Matrix, i As Integer
         Dim oMatrixItem As SAPbouiCOM.Item, oForm As SAPbouiCOM.Form
         If iRow < 1 Then
@@ -4711,6 +4757,7 @@ Next_Field:
 
 
     End Function
+    
     Private Sub GetCurrentConfiguration(ByVal oForm As SAPbouiCOM.Form, ByVal iRow As Integer)
         Dim sSQL, sXML, sCID, sBOM As String
         Dim Command1 As New System.Data.SqlClient.SqlCommand
@@ -6171,14 +6218,40 @@ Next_item:
         'End If
 
     End Sub
-    Private Sub RegisterObject(ByVal sTName As String, sName As String, ByVal TableType As SAPbobsCOM.BoUTBTableType, ByVal sChildTables As String, sFindCols As String, Optional bDfltForm As SAPbobsCOM.BoYesNoEnum = SAPbobsCOM.BoYesNoEnum.tNO)
+    Private Sub CreateVendorSmartPartTable()
+        Dim sTname As String
+
+        sTname = "JC1_VENDOR_ID_MAST"
+        CreateTable(sTname, "Vendor Smart Part", bott_MasterData)
+        sTname = "@" & sTname
+        AddAlphaField(sTname, "VCODE", "Vendor Code", 50)
+        AddAlphaField(sTname, "VName", "Vendor Name", 100)
+        AddAlphaField(sTname, "SPT", "Vendor Smart Part Template", 200)
+        AddAlphaField(sTname, "SMT", "Smart Part Template", 200)
+        AddAlphaField(sTname, "MNO", "Model No", 50)
+
+        sTname = "JC1_VENDOR_ID_ROW"
+        CreateTable(sTname, "Vendor Smart Part Detail", bott_MasterDataLines)
+        sTname = "@" & sTname
+        AddAlphaField(sTname, "SString", "Internal Segment String", 10)
+        AddAlphaField(sTname, "VSS", "Vendor Segment String", 20)
+        AddAlphaField(sTname, "Cat", "Category", 20)
+        AddAlphaField(sTname, "Type", "Item or Segment", 10, "Item,Segment", "Item,Segment", "Item")
+        addField(sTname, "Cost", "Cost", db_Float, 15, st_Price, "", "", "")
+
+
+        ' RegisterObject("JC1_VENDOR_ID_MAST", "JC1_VENDOR_ID_MAST", "Vendor Smart Part", bott_MasterData, "JC1_VENDOR_ID_ROW", "U_VCODE,Vendor;U_VName,Name;U_SPT,Vendor Smart Part;U_MNO,Model", SAPbobsCOM.BoYesNoEnum.tYES, SAPbobsCOM.BoYesNoEnum.tYES, SAPbobsCOM.BoYesNoEnum.tYES, _
+        '                    SAPbobsCOM.BoYesNoEnum.tYES, "Vendor Smart Part", "2048", "Vendor Smart Part", 19)
+
+
+    End Sub
+    Private Sub RegisterObject(sCode As String, ByVal sTName As String, sName As String, ByVal TableType As SAPbobsCOM.BoUTBTableType, ByVal sChildTables As String, sFindCols As String, bDfltForm As SAPbobsCOM.BoYesNoEnum, _
+                                   EnableEnhanced As SAPbobsCOM.BoYesNoEnum, RebuildeEnhanced As SAPbobsCOM.BoYesNoEnum, MenuItem As SAPbobsCOM.BoYesNoEnum, MenuCaption As String, FatherMenuId As String, MenuUID As String, Position As Integer)
         Dim oNewUserObject As SAPbobsCOM.UserObjectsMD, iRetval As Integer, ierr As Integer, serr As String = ""
-        Dim sCode As String, bFound As Boolean, aChildren(), aCols(), aCol() As String, sOneChild As String, i, j As Integer
+        Dim bFound As Boolean, aChildren(), aCols(), aCol() As String, sOneChild As String, i, j As Integer
         Dim bFirstChild As Boolean
 
         Try
-
-            sCode = "UDO_" + sTName
 
             oNewUserObject = oCompany.GetBusinessObject(oUserObjectsMD)
 
@@ -6197,13 +6270,40 @@ Next_item:
             'oNewUserObject.CanLog = SAPbobsCOM.BoYesNoEnum.tYES
             'oNewUserObject.LogTableName = "A" + sTName
             oNewUserObject.ManageSeries = SAPbobsCOM.BoYesNoEnum.tYES
+
+            'UI Form
             oNewUserObject.CanCreateDefaultForm = bDfltForm
             If bDfltForm = SAPbobsCOM.BoYesNoEnum.tYES Then
-                oNewUserObject.EnableEnhancedForm = SAPbobsCOM.BoYesNoEnum.tYES
-                oNewUserObject.RebuildEnhancedForm = SAPbobsCOM.BoYesNoEnum.tYES
+                oNewUserObject.EnableEnhancedForm = EnableEnhanced
+                oNewUserObject.RebuildEnhancedForm = RebuildeEnhanced
+                'oNewUserObject.MenuItem = MenuItem
+                'oNewUserObject.MenuCaption = MenuCaption
+                'oNewUserObject.FatherMenuID = FatherMenuId
+                'oNewUserObject.MenuUID = MenuUID
+                'oNewUserObject.Position = Position
             End If
 
             '
+            If sTName = "JC1_VENDOR_ID_MAST" Then
+
+                oNewUserObject.FormColumns.FormColumnAlias = "Code"
+                oNewUserObject.FormColumns.FormColumnDescription = "Code"
+                oNewUserObject.FormColumns.Add()
+
+                oNewUserObject.FormColumns.FormColumnAlias = "U_VCODE"
+                oNewUserObject.FormColumns.FormColumnDescription = "Vendor Code"
+                oNewUserObject.FormColumns.Add()
+
+                oNewUserObject.FormColumns.FormColumnAlias = "U_MNO"
+                oNewUserObject.FormColumns.FormColumnDescription = "Model Number"
+                oNewUserObject.FormColumns.Add()
+
+                oNewUserObject.FormColumns.FormColumnAlias = "U_SPT"
+                oNewUserObject.FormColumns.FormColumnDescription = "Vendor Smart Part Template"
+                'oNewUserObject.FormColumns.Add()
+
+            End If
+
             aCols = sFindCols.Split(";")
             If bFound = True Then
                 If aCols(0).Trim <> "" Then
@@ -6230,9 +6330,9 @@ Next_item:
                 If TableType = bott_MasterData Then
                     oNewUserObject.FindColumns.ColumnAlias = "Code"
                     oNewUserObject.FindColumns.ColumnDescription = "Id"
-                    oNewUserObject.FindColumns.Add()
-                    oNewUserObject.FindColumns.ColumnAlias = "Name"
-                    oNewUserObject.FindColumns.ColumnDescription = "Description"
+                    'oNewUserObject.FindColumns.Add()
+                    'oNewUserObject.FindColumns.ColumnAlias = "Name"
+                    'oNewUserObject.FindColumns.ColumnDescription = "Description"
                 Else
                     oNewUserObject.FindColumns.ColumnAlias = "DocNum"
                     oNewUserObject.FindColumns.ColumnDescription = "ID"
@@ -6279,7 +6379,14 @@ Next_item:
                         End If
 
                         oNewUserObject.ChildTables.TableName = sOneChild
+                        'If sOneChild.Trim = "JC1_VENDOR_ID_ROW" Then
+
+                        '    oNewUserObject.ChildTables.
+
+
+                        'End If
                     Next
+
                 End If
             End If
 
@@ -6309,6 +6416,56 @@ Next_item:
             End Try
 
         End Try
+
+    End Sub
+    Public Sub AddOneRow(oForm As SAPbouiCOM.Form, sMatrix As String, oDBDS As SAPbouiCOM.DBDataSource)
+        Dim oMatrix As SAPbouiCOM.Matrix
+        Dim sCode As String, i, j As Integer
+
+
+        oMatrix = oForm.Items.Item(sMatrix).Specific
+        oMatrix.FlushToDataSource()
+
+        i = oMatrix.RowCount
+        j = oDBDS.Size
+
+        oDBDS.InsertRecord(j)
+
+        i = oMatrix.RowCount
+        j = oDBDS.Size
+
+        If i = 0 And j = 2 Then
+            oDBDS.RemoveRecord(0)
+        End If
+
+        oMatrix.LoadFromDataSource()
+
+
+        If oForm.Mode = SAPbouiCOM.BoFormMode.fm_OK_MODE Then
+            oForm.Mode = SAPbouiCOM.BoFormMode.fm_UPDATE_MODE
+        End If
+
+    End Sub
+
+    Public Sub DeleteRow(oForm As SAPbouiCOM.Form, sMatrix As String, oDBDS As SAPbouiCOM.DBDataSource)
+        Dim oMatrix As SAPbouiCOM.Matrix, iRow As Integer
+
+        oMatrix = oForm.Items.Item(sMatrix).Specific
+        iRow = oMatrix.GetNextSelectedRow
+        If iRow < 1 Then
+            Exit Sub
+        End If
+
+        oMatrix.FlushToDataSource()
+
+        oDBDS.RemoveRecord(iRow - 1)
+
+        oMatrix.LoadFromDataSource()
+
+        If oForm.Mode = SAPbouiCOM.BoFormMode.fm_OK_MODE Then
+            oForm.Mode = SAPbouiCOM.BoFormMode.fm_UPDATE_MODE
+        End If
+
 
     End Sub
     Public Sub ReleaseMDObject(ByRef myobject As Object)
