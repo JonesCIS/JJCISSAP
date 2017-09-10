@@ -318,6 +318,7 @@ Public Class clsORD
                 addField("ORDR", "JC1_Comm", "Commission", db_Float, 15, st_Sum, "", "", "")
                 addField("ORDR", "JC1_StartUp", "Start Up", db_Float, 15, st_Sum, "", "", "")
                 addField("RDR1", "JC1SMTPT", "Smart Part Number", db_Memo, 100000000, st_None, "", "", "")
+                addField("RDR1", "JC1Model", "CIS Model", db_Alpha, 256, st_None, "", "", "")
                 addField("RDR1", "JC1VNDSP", "Vendor Smart Part", db_Memo, 100000000, st_None, "", "", "")
                 addField("RDR1", "JC1VndId", "Vendor ID", db_Alpha, 15, st_None, "", "", "")
                 addField("RDR1", "JC1VndCst", "Vendor Cost", db_Float, 15, st_Sum, "", "", "")
@@ -536,8 +537,6 @@ Public Class clsORD
 
             End If
 
-
-
             '
             GetOneConfigRec("MngSerBt", sYN, sValue)
             ManageSerial = SAPbobsCOM.BoYesNoEnum.tNO
@@ -556,7 +555,7 @@ Public Class clsORD
 
 
             If 1 = 2 Then
-                CISDLL.ClsB1CIS.GetVendorSmartPart(oCompany, "V1000", "CGES", "CGES-AC-CX-R-U-WH-CL-CW-US", "1,2,3,4", dVendCost, s, serr)
+                CISDLL.ClsB1CIS.GetVendorSmartPart(oCompany, "V1000", "CGES", "CGES-AC-CX-R-U-WH-CL-CW-US", ";SIG110 X630,1;SIG201 X630,2;TL0725 X630,3", s, dVendCost, serr)
             End If
 
 
@@ -3939,8 +3938,6 @@ Next_Field:
 
         Try
 
-
-
             ' Suppress marketing documents that are not enabled
             bConfigButtons = True
 
@@ -3955,9 +3952,6 @@ Next_Field:
                     oDBDS = oForm.DataSources.DBDataSources.Item("OINV")
                     If bInvoice = False Then bConfigButtons = False
             End Select
-
-
-
 
             sCCOK = ""
             sSuperUser = ""
@@ -4096,41 +4090,48 @@ Next_Field:
                         End If
                     End If
 
-                ElseIf pVal.EventType = et_ITEM_PRESSED Then
-                    If pVal.ItemUID = "btnConfig" Then
-
-                        ConfiguratorButton(oForm)
-
-                    ElseIf pVal.ItemUID = "btnGetCfg" Then
-
-                        oMatrix = oForm.Items.Item("38").Specific
-                        iRow = oMatrix.GetNextSelectedRow(0)
-                        If iRow < 1 Then
-                            oApplication.SetStatusBarMessage("Highight row to Get Configuration", SAPbouiCOM.BoMessageTime.bmt_Short, True)
-                            Exit Sub
-                        End If
-                        GetCurrentConfiguration(oForm, iRow)
-
-                    ElseIf pVal.ItemUID = "btnCustCnf" Then
-
-                        GetCISDocument(oForm, "CUSTOMERCONFIRMATION")
-                        'sCustPath = oDBDS.GetValue("U_JC1_CCustPth", 0)
-                        'OpenFile(sCustPath, oApplication)
-
-                    ElseIf pVal.ItemUID = "btnVendCnf" Then
-
-                        GetCISDocument(oForm, "FACTORYCONFIRMATION")
-                        'sVendPath = oDBDS.GetValue("U_JC1_CVendPth", 0)
-                        'OpenFile(sVendPath, oApplication)
-
-                    ElseIf pVal.ItemUID = "1" Then
-                        If oForm.DataSources.UserDataSources.Item("LastMode").Value = SAPbouiCOM.BoFormMode.fm_FIND_MODE.ToString And pVal.Action_Success = True Then
-                            '
+                    If pVal.ItemUID = "38" Then
+                        If pVal.ColUID = "U_JC1VndId" Then
+                            GetVendorSmtPartForDoc(oForm, pVal.Row)
                         End If
 
                     End If
 
-                End If
+                    ElseIf pVal.EventType = et_ITEM_PRESSED Then
+                        If pVal.ItemUID = "btnConfig" Then
+
+                            ConfiguratorButton(oForm)
+
+                        ElseIf pVal.ItemUID = "btnGetCfg" Then
+
+                            oMatrix = oForm.Items.Item("38").Specific
+                            iRow = oMatrix.GetNextSelectedRow(0)
+                            If iRow < 1 Then
+                                oApplication.SetStatusBarMessage("Highight row to Get Configuration", SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                                Exit Sub
+                            End If
+                            GetCurrentConfiguration(oForm, iRow)
+
+                        ElseIf pVal.ItemUID = "btnCustCnf" Then
+
+                            GetCISDocument(oForm, "CUSTOMERCONFIRMATION")
+                            'sCustPath = oDBDS.GetValue("U_JC1_CCustPth", 0)
+                            'OpenFile(sCustPath, oApplication)
+
+                        ElseIf pVal.ItemUID = "btnVendCnf" Then
+
+                            GetCISDocument(oForm, "FACTORYCONFIRMATION")
+                            'sVendPath = oDBDS.GetValue("U_JC1_CVendPth", 0)
+                            'OpenFile(sVendPath, oApplication)
+
+                        ElseIf pVal.ItemUID = "1" Then
+                            If oForm.DataSources.UserDataSources.Item("LastMode").Value = SAPbouiCOM.BoFormMode.fm_FIND_MODE.ToString And pVal.Action_Success = True Then
+                                '
+                            End If
+
+                        End If
+
+                    End If
 
             End If 'pVal.Before_Action = False
 
@@ -4139,6 +4140,57 @@ Next_Field:
             s = ex.Message
             Throw ex
         End Try
+
+
+    End Sub
+    Private Sub GetVendorSmtPartForDoc(oForm As SAPbouiCOM.Form, iRow As Integer)
+        Dim sVendor, sSmtPart, sVndSmtPart, sErr, sItemList, sModel As String, dVendCost As Double
+        Dim oMatrix As SAPbouiCOM.Matrix, oCol As SAPbouiCOM.Column, bOK As Boolean
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String
+
+        rs = oCompany.GetBusinessObject(BoRecordset)
+
+        If bVndSmtPt = False Then
+            Exit Sub
+        End If
+
+        oMatrix = oForm.Items.Item("38").Specific
+        oCol = oMatrix.Columns.Item("U_JC1VndId")
+        sVendor = oCol.Cells.Item(iRow).Value
+        If sVendor.Trim = "" Then
+            Exit Sub
+        End If
+
+        oCol = oMatrix.Columns.Item("U_JC1VNDSP")
+        sSmtPart = oCol.Cells.Item(iRow).Value
+        If sSmtPart.Trim = "" Then
+            Exit Sub
+        End If
+
+        sSQL = " Select ""U_JC1BOM"" from OITM Where ""ItemCode"" = '" & sSmtPart.Trim & "'"
+        rs.DoQuery(sSQL)
+        If rs.RecordCount < 1 Then
+            oApplication.MessageBox("Missing Item: " & sSmtPart.Trim)
+            Exit Sub
+        End If
+        '";SIG110 X630,1;SIG201 X630,2;TL0725 X630,3"
+        sItemList = rs.Fields.Item(0).Value
+
+        sModel = ""
+
+
+        bOK = CISDLL.ClsB1CIS.GetVendorSmartPart(oCompany, sVendor, sModel, sSmtPart, sItemList.Trim, sVndSmtPart, dVendCost, sErr)
+
+        oCol = oMatrix.Columns.Item("U_JC1VndSP")
+        oCol.Cells.Item(iRow).Value = sVndSmtPart
+
+        oCol = oMatrix.Columns.Item("U_JC1VndCst")
+        oCol.Cells.Item(iRow).Value = dVendCost.ToString
+
+        If bOK = False Then
+            oApplication.MessageBox(sErr)
+
+        End If
 
 
     End Sub
@@ -4757,7 +4809,6 @@ Next_Field:
 
 
     End Function
-    
     Private Sub GetCurrentConfiguration(ByVal oForm As SAPbouiCOM.Form, ByVal iRow As Integer)
         Dim sSQL, sXML, sCID, sBOM As String
         Dim Command1 As New System.Data.SqlClient.SqlCommand
@@ -6233,7 +6284,7 @@ Next_item:
         sTname = "JC1_VENDOR_ID_ROW"
         CreateTable(sTname, "Vendor Smart Part Detail", bott_MasterDataLines)
         sTname = "@" & sTname
-        AddAlphaField(sTname, "SString", "Internal Segment String", 10)
+        AddAlphaField(sTname, "SString", "Internal Segment String", 50)
         AddAlphaField(sTname, "VSS", "Vendor Segment String", 20)
         AddAlphaField(sTname, "Cat", "Category", 20)
         AddAlphaField(sTname, "Type", "Item or Segment", 10, "Item,Segment", "Item,Segment", "Item")

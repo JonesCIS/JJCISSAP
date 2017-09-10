@@ -933,8 +933,9 @@ Next_For:
         Dim rs As SAPbobsCOM.Recordset, sSQL, sCode As String, bFound As Boolean
         Dim oGeneralData, oMappingData As SAPbobsCOM.GeneralData, oGeneralService As SAPbobsCOM.GeneralService, oMapping As SAPbobsCOM.GeneralDataCollection
         Dim sCategory, sCategoryVnd, sInternalTemplate, sExternalTemplate As String, i, iTableIndex, iInternalIndex, iExternalIndex As Integer
-        Dim ArExternalTemplate(), arInternal(), arNewVendSmartPart(), SourceSmartPart(), sInternalSegment, sTargetSegment As String
-        Dim sSString, sVSS, sType As String, sDash, sNewVendSmartPart, sItemCode As String, dCost, dTotCost As Double
+        Dim ArExternalTemplate(), arInternal(), arNewVendSmartPart(), SourceSmartPart(), sInternalSegment, sTargetSegment, ar1() As String
+        Dim sSString, sVSS, sType As String, sDash, sNewVendSmartPart, sItemCode, sItemCodeInTable As String, dUnitCost, dCost, dTotCost, dQty As Double
+        Dim arItem(), arOneItem(), sOneItem As String
 
         'CGES-AC-CX-R-U-WH-CL-CW-US
         'TLX-AC-R-U-W-DK-C1-C2-C3
@@ -950,7 +951,7 @@ Next_For:
             sSQL &= " and ""U_MNO"" = '" & ModelCode.Trim & "'"
             rs.DoQuery(sSQL)
             If rs.RecordCount < 1 Then
-                ErrMsg = "No Vendor Smart Part Found for Vendor: " & VendorID & " & Model: " & ModelCode.Trim
+                ErrMsg = "GetVendorSmartPart. No Vendor Smart Part Found for Vendor: " & VendorID & " & Model: " & ModelCode.Trim
                 Return False
             End If
 
@@ -959,7 +960,7 @@ Next_For:
             '"JC1_VENDOR_ID_MAST"
             bFound = GETUDOData("JC1_VENDOR_ID_MAST", "Code", sCode.Trim, oGeneralData, oGeneralService, oCompany)
             If bFound = False Then
-                ErrMsg = "No Vendor Smart Part Found for Code: " & sCode.Trim
+                ErrMsg = "GetVendorSmartPart. No Vendor Smart Part Found for Code: " & sCode.Trim
                 Return False
             End If
 
@@ -972,7 +973,7 @@ Next_For:
             For i = 0 To ArExternalTemplate.Length - 1
                 ArExternalTemplate(i) = ArExternalTemplate(i).Replace("}", "")
             Next
-            ReDim arNewVendSmartPart(ArExternalTemplate.Length)
+            ReDim arNewVendSmartPart(ArExternalTemplate.Length - 1)
             For i = 0 To arNewVendSmartPart.Length - 1
                 arNewVendSmartPart(i) = "??"
             Next
@@ -986,7 +987,7 @@ Next_For:
             oMapping = oGeneralData.Child("JC1_VENDOR_ID_ROW")
             For iExternalIndex = 1 To ArExternalTemplate.Length - 1
                 'Get the Internal Index
-                sCategory = ArExternalTemplate(i)
+                sCategory = ArExternalTemplate(iExternalIndex)
                 iInternalIndex = Array.IndexOf(arInternal, sCategory.Trim)
                 'Retrieve the Source value
                 sInternalSegment = SourceSmartPart(iInternalIndex - 1)
@@ -1004,7 +1005,7 @@ Next_For:
                             If sInternalSegment.Trim = sSString.Trim Then
                                 'This is a match
                                 'Store the new Value
-                                arNewVendSmartPart(iExternalIndex + 1) = sVSS.Trim
+                                arNewVendSmartPart(iExternalIndex) = sVSS.Trim
                             End If
 
                         End If
@@ -1012,6 +1013,8 @@ Next_For:
                     End If
 
                 Next 'Source Data
+
+                ar1 = arNewVendSmartPart
 
             Next 'Vendor Data
 
@@ -1025,10 +1028,52 @@ Next_For:
             VendorSmartPart = sNewVendSmartPart
 
 
+            'Tally Up the Cost
+            dTotCost = 0
+            arItem = ItemList.Split(";")
+            For i = 1 To arItem.Length - 1
+                sOneItem = arItem(i)
+                arOneItem = sOneItem.Split(",")
+                sItemCode = arOneItem(0)
+                dQty = CDbl(arOneItem(1))
+
+
+
+                sSQL = " Select ""U_Cost"" from ""@JC1_VENDOR_ID_ROW"" "
+                sSQL &= " Where ""Code"" = '" & sCode.Trim & "'"
+                sSQL &= " and ""U_Type"" = 'Item' and ""U_SString"" = '" & sItemCode.Trim & "'"
+                rs.DoQuery(sSQL)
+
+                If rs.RecordCount > 0 Then
+                    dUnitCost = rs.Fields.Item(0).Value
+                    dCost = dUnitCost * dQty
+                    dTotCost = dTotCost + dCost
+                Else
+                    ErrMsg = "GetVendorSmartPart. No Cost Record found for item: " & sItemCode.Trim
+                    Return False
+
+                End If
+
+                'This code sometimes trims off ending zero: e.g. 'SIG110 X630' returns as 'SIG110 X63' !!!!!
+                'For iTableIndex = 0 To oMapping.Count - 1
+                'oMappingData = oMapping.Item(iTableIndex)
+                'sType = oMappingData.GetProperty("U_Type")
+                'If sType.Trim = "Item" Then
+                '    sItemCodeInTable = oMappingData.GetProperty("U_SString")
+                '    If sItemCode.Trim = sItemCodeInTable.Trim Then
+                '        dUnitCost = oMappingData.GetProperty("U_Cost")
+                '    End If
+                'End If
+                'Next 'Source Data
+
+            Next
+
+            dVendCost = Math.Round(dTotCost, 2)
+
             Return True
 
         Catch ex As Exception
-            ErrMsg = ex.Message
+            ErrMsg = "GetVendorSmartPart" & ex.Message
             Return False
 
         End Try
