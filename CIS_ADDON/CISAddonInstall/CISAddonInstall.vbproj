@@ -156,6 +156,9 @@
     <EmbeddedResource Include="CartonID.srf" />
     <EmbeddedResource Include="PrintCustConf.srf" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="SmartPart.srf" />
+  </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.VisualBasic.targets" />
   <PropertyGroup>
     <PreBuildEvent>

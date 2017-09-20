@@ -56,7 +56,11 @@ Public Class clsORD
     Public sBOMCostList As String
     Public sBtnConfig As String
     Public sBtnGetConfig As String
+    Public sBtnConCp As String
+    Public sBtnGetCp As String
     Public bIncludeQuestion As Boolean
+    Public bAltPrLst As Boolean
+    Public sAltPrLst As String
     Public bInclAnQu As Boolean
     Public sAnswerSeparator As String
     Public sQASeparator As String
@@ -100,18 +104,13 @@ Public Class clsORD
         Dim al As New ArrayList, sTemp As String, iResult As Microsoft.VisualBasic.MsgBoxResult
         Dim sTname As String, o As Object, dVendCost As Double
         Dim ierr As Integer, serr As String, sPath As String
-        Dim ar(), s As String
+        Dim ar(), s As String, bUpdate As Boolean
 
         '*************************************************************
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
             sVersion = "12.30"
-            If 1 = 2 Then
-                sVersion = "12.29"
-            End If
-
-            'Msg$ = Now.ToString("yyy-MM-dd HH:mm:ss")
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
@@ -189,6 +188,7 @@ Public Class clsORD
 
 
             If sValue.Trim <> sVersion Then
+                bUpdate = True
                 'Do The upgrade
 
                 sTname = "JC1_LICENSE"
@@ -271,6 +271,9 @@ Public Class clsORD
                 AddOneConfigRecord("CostType", "AvgPrice, LastEval, Price List", "N", sTname, "LastEval")
                 AddOneConfigRecord("BtnConfg", "Configuration Button L,T,W,H", "N", sTname, "")
                 AddOneConfigRecord("BtnGetCn", "GetConfig Button L,T,W,H", "N", sTname, "")
+                AddOneConfigRecord("BtnConCp", "Configuration Button Caption", "N", sTname, "")
+                AddOneConfigRecord("BtnGetCp", "GetConfig Button Caption", "N", sTname, "")
+
                 AddOneConfigRecord("LinkBP", "Link BP by ID, Nbr, CardCode", "Y", sTname, "CardCode")
                 AddOneConfigRecord("TaxExCde", "Tax Exempt Code", "Y", sTname, "EX")
                 AddOneConfigRecord("InclQues", "Include Question with Answers", "Y", sTname, "")
@@ -279,9 +282,8 @@ Public Class clsORD
                 AddOneConfigRecord("CVendPth", "Vendor Confirmation PDF", "N", sTname, "")
                 AddOneConfigRecord("DfltPrtr", "Default Printer", "N", sTname, "")
                 AddOneConfigRecord("LstPrtJb", "Last Print Job", "N", sTname, "1000")
-                AddOneConfigRecord("GnItmGrp", "Generic Item Group", "Y", "JC1_CONFIG", "Generic Customs")
-
-
+                AddOneConfigRecord("GnItmGrp", "Generic Item Group", "Y", sTname, "Generic Customs")
+                AddOneConfigRecord("AltPrLst", "Alternate Price Lists", "N", sTname, "")
 
                 Msg$ = "Class_New.0.5 User Field Data"
                 'oApplication.StatusBar.SetText("SC1 Addon Initializing ", SAPbouiCOM.BoMessageTime.bmt_Long, SAPbouiCOM.BoStatusBarMessageType.smt_None)
@@ -318,7 +320,7 @@ Public Class clsORD
                 addField("ORDR", "JC1_Comm", "Commission", db_Float, 15, st_Sum, "", "", "")
                 addField("ORDR", "JC1_StartUp", "Start Up", db_Float, 15, st_Sum, "", "", "")
                 addField("RDR1", "JC1SMTPT", "Smart Part Number", db_Memo, 100000000, st_None, "", "", "")
-                addField("RDR1", "JC1Model", "CIS Model", db_Alpha, 256, st_None, "", "", "")
+                AddAlphaField("RDR1", "JC1Model", "CIS Model Name", 200)
                 addField("RDR1", "JC1VNDSP", "Vendor Smart Part", db_Memo, 100000000, st_None, "", "", "")
                 addField("RDR1", "JC1VndId", "Vendor ID", db_Alpha, 15, st_None, "", "", "")
                 addField("RDR1", "JC1VndCst", "Vendor Cost", db_Float, 15, st_Sum, "", "", "")
@@ -332,6 +334,8 @@ Public Class clsORD
                 addField("OWOR", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
 
                 UpdateOneConfigRec("_Version", sVersion, "Y")
+            Else
+                bUpdate = False
             End If
 
             sTname = "JC1_LICENSE"
@@ -341,8 +345,13 @@ Public Class clsORD
             addField(sTname, "LicenKey", "LicenKey", db_Memo, 50000, st_None, "", "", "")
 
 
-            objLicense = New clsLicense(oCompany, oApplication, Me)
-            bOK = objLicense.LicenseCheck()
+            If System.IO.File.Exists("TD16FOX.TXT") Then 'Developement file exists
+                bOK = True
+            Else
+                objLicense = New clsLicense(oCompany, oApplication, Me)
+                bOK = objLicense.LicenseCheck()
+            End If
+
             If bOK = False Then
                 Msg$ = "License Check Failed!"
                 oApplication.SetStatusBarMessage(Msg$, SAPbouiCOM.BoMessageTime.bmt_Short, True)
@@ -375,6 +384,8 @@ Public Class clsORD
             GetOneConfigRec("ConfgStr", sYN, sConfiguratorString)
             GetOneConfigRec("BtnConfg", sYN, sBtnConfig)
             GetOneConfigRec("BtnGetCn", sYN, sBtnGetConfig)
+            GetOneConfigRec("BtnConCp", sYN, sBtnConCp)
+            GetOneConfigRec("BtnGetCp", sYN, sBtnGetCp)
             GetOneConfigRec("BomPlan", sYN, sPlanningSystem)
             '
             GetOneConfigRec("BomUpdPr", sYN, sValue)
@@ -428,10 +439,28 @@ Public Class clsORD
             Else
                 bVndSmtPt = False
             End If
-            'Add the Table here if true
-            If bVndSmtPt = True Then
-                CreateVendorSmartPartTable()
+
+            'AltPrLst
+            GetOneConfigRec("AltPrLst", sYN, sAltPrLst)
+            If sYN = "Y" Then
+                bAltPrLst = True
+            Else
+                bAltPrLst = False
             End If
+
+
+            If bUpdate = True Then
+                If bVndSmtPt = True Then
+                    CreateVendorSmartPartTable()
+                End If
+                If bAltPrLst = True Then
+                    'add the user fields
+                    addField("RDR1", "JC1_Price5", "Price 5% Commission", db_Float, 14, st_Sum, "", "", "")
+                    addField("RDR1", "JC1_Price10", "Price 10% Commission", db_Float, 14, st_Sum, "", "", "")
+                    addField("RDR1", "JC1_Price15", "Price 15% Commission", db_Float, 14, st_Sum, "", "", "")
+                End If
+            End If
+
 
             GetOneConfigRec("InclQues", sYN, sAnswerSeparator)
             If sYN = "Y" Then
@@ -440,6 +469,7 @@ Public Class clsORD
                 bIncludeQuestion = False
             End If
             ClsB1CIS.SetQASeparator(sAnswerSeparator)
+
 
             GetOneConfigRec("InclAnQu", sYN, sValue)
             If sYN = "Y" Then
@@ -534,7 +564,12 @@ Public Class clsORD
                 oMenuItem = oMenu.SubMenus.Item("JC1_CIS_04")
                 oMenuItem.Enabled = False
 
+            End If
 
+            If bVndSmtPt = False Then
+                oMenu = oApplication.Menus.Item("2048")
+                oMenuItem = oMenu.SubMenus.Item("JC1_CIS_08")
+                oMenuItem.Enabled = False
             End If
 
             '
@@ -554,11 +589,6 @@ Public Class clsORD
             clsORD.oOrd = Me
 
 
-            If 1 = 2 Then
-                CISDLL.ClsB1CIS.GetVendorSmartPart(oCompany, "V1000", "CGES", "CGES-AC-CX-R-U-WH-CL-CW-US", ";SIG110 X630,1;SIG201 X630,2;TL0725 X630,3", s, dVendCost, serr)
-            End If
-
-
             Msg$ = "Class_New.0.8 - Testing CIS_API"
             oCIS_API = CISDLL.ClsB1CIS.Init_CIS_API(oCompany)
 
@@ -568,6 +598,7 @@ Public Class clsORD
                 Dim ex As New Exception("CIS_API Connection failure. " & oVersionResponse.message)
                 Throw ex
             End If
+
 
             Msg$ = "Class_New.0.9 - Sync Inventory"
             GetOneConfigRec("CISSynch", sYN, sLastUpdate)
@@ -623,6 +654,7 @@ Public Class clsORD
 
 
     End Sub
+
 
     Private Sub ReTypeJC1Config()
         Dim Msg As String, oUT As SAPbobsCOM.UserTable, ierr, iret As Integer
@@ -1851,11 +1883,6 @@ Next_i:
 
 
     End Sub
-
-
-
-
-
     Public Function Encrypt(ByVal sKey As String, ByVal pstrText As String) As String
         Dim pstrEncrKey As String = Left(sKey & "********", 8)
         Dim byKey() As Byte = {}
@@ -1869,9 +1896,7 @@ Next_i:
         cs.FlushFinalBlock()
         Return Convert.ToBase64String(ms.ToArray())
     End Function
-
     Public Function Decrypt(ByVal sKey As String, ByVal pstrText As String) As String
-
         pstrText = pstrText.Replace(" ", "+")
         Dim pstrDecrKey As String = Left(sKey & "********", 8)
         Dim byKey() As Byte = {}
@@ -3995,7 +4020,11 @@ Next_Field:
                         '
                         oItem = oForm.Items.Add("btnConfig", it_BUTTON)
                         oBtn = oItem.Specific
-                        oBtn.Caption = "Configure"
+                        If sBtnConCp.Trim <> "" Then
+                            oBtn.Caption = sBtnConCp.Trim
+                        Else
+                            oBtn.Caption = "Configure"
+                        End If
                         oItem.Top = oItem1.Top + 28
                         oItem.Left = oItem1.Left
                         'oItem1 = oForm.Items.Item("10000330")
@@ -4011,7 +4040,11 @@ Next_Field:
                         '
                         oItem2 = oForm.Items.Add("btnGetCfg", it_BUTTON)
                         oBtn = oItem2.Specific
-                        oBtn.Caption = "Get Configuration"
+                        If sBtnGetCp.Trim <> "" Then
+                            oBtn.Caption = sBtnGetCp.Trim
+                        Else
+                            oBtn.Caption = "Get Configuration"
+                        End If
                         oItem2.Top = oItem.Top
                         oItem2.Left = oItem.Left + oItem.Width + 6
                         oItem2.Width = oItem.Width
@@ -4038,9 +4071,10 @@ Next_Field:
                         oItem3 = oForm.Items.Add("JC1CPrcLst", it_COMBO_BOX)
                         oItem3.Top = oItem2.Top + 22
                         oItem3.Left = oItem2.Left
-                        oItem3.Width = oItem2.Width
+                        oItem3.Width = oForm.Items.Item("29").Width
                         oItem3.Height = oItem2.Height
                         oCombo = oItem3.Specific
+                        oItem3.DisplayDesc = True
                         PopulateComboBox(oForm.UniqueID, "JC1CPrcLst", "Select ""ListNum"", ""ListName"" from OPLN")
                     End If
 
@@ -4092,46 +4126,50 @@ Next_Field:
 
                     If pVal.ItemUID = "38" Then
                         If pVal.ColUID = "U_JC1VndId" Then
-                            GetVendorSmtPartForDoc(oForm, pVal.Row)
+                            If pVal.InnerEvent = False Then
+                                GetVendorSmtPartForDoc(oForm, pVal.Row)
+                            End If
                         End If
 
                     End If
 
-                    ElseIf pVal.EventType = et_ITEM_PRESSED Then
-                        If pVal.ItemUID = "btnConfig" Then
+                ElseIf pVal.EventType = et_ITEM_PRESSED Then
+                    If pVal.ItemUID = "btnConfig" Then
 
-                            ConfiguratorButton(oForm)
+                        ConfiguratorButton(oForm)
 
-                        ElseIf pVal.ItemUID = "btnGetCfg" Then
+                    ElseIf pVal.ItemUID = "btnGetCfg" Then
 
-                            oMatrix = oForm.Items.Item("38").Specific
-                            iRow = oMatrix.GetNextSelectedRow(0)
-                            If iRow < 1 Then
-                                oApplication.SetStatusBarMessage("Highight row to Get Configuration", SAPbouiCOM.BoMessageTime.bmt_Short, True)
-                                Exit Sub
-                            End If
-                            GetCurrentConfiguration(oForm, iRow)
+                        oMatrix = oForm.Items.Item("38").Specific
+                        iRow = oMatrix.GetNextSelectedRow(0)
+                        If iRow < 1 Then
+                            oApplication.SetStatusBarMessage("Highight row to Get Configuration", SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                            Exit Sub
+                        End If
 
-                        ElseIf pVal.ItemUID = "btnCustCnf" Then
+                        GetCurrentConfiguration(oForm, iRow)
+                        HandleAlternatePrices(oForm, iRow)
 
-                            GetCISDocument(oForm, "CUSTOMERCONFIRMATION")
-                            'sCustPath = oDBDS.GetValue("U_JC1_CCustPth", 0)
-                            'OpenFile(sCustPath, oApplication)
+                    ElseIf pVal.ItemUID = "btnCustCnf" Then
 
-                        ElseIf pVal.ItemUID = "btnVendCnf" Then
+                        GetCISDocument(oForm, "CUSTOMERCONFIRMATION")
+                        'sCustPath = oDBDS.GetValue("U_JC1_CCustPth", 0)
+                        'OpenFile(sCustPath, oApplication)
 
-                            GetCISDocument(oForm, "FACTORYCONFIRMATION")
-                            'sVendPath = oDBDS.GetValue("U_JC1_CVendPth", 0)
-                            'OpenFile(sVendPath, oApplication)
+                    ElseIf pVal.ItemUID = "btnVendCnf" Then
 
-                        ElseIf pVal.ItemUID = "1" Then
-                            If oForm.DataSources.UserDataSources.Item("LastMode").Value = SAPbouiCOM.BoFormMode.fm_FIND_MODE.ToString And pVal.Action_Success = True Then
-                                '
-                            End If
+                        GetCISDocument(oForm, "FACTORYCONFIRMATION")
+                        'sVendPath = oDBDS.GetValue("U_JC1_CVendPth", 0)
+                        'OpenFile(sVendPath, oApplication)
 
+                    ElseIf pVal.ItemUID = "1" Then
+                        If oForm.DataSources.UserDataSources.Item("LastMode").Value = SAPbouiCOM.BoFormMode.fm_FIND_MODE.ToString And pVal.Action_Success = True Then
+                            '
                         End If
 
                     End If
+
+                End If
 
             End If 'pVal.Before_Action = False
 
@@ -4141,6 +4179,65 @@ Next_Field:
             Throw ex
         End Try
 
+
+    End Sub
+    Private Sub HandleAlternatePrices(oForm As SAPbouiCOM.Form, iRow As Integer)
+        Dim sItemCode, sItemList, ErrMsg As String
+        Dim dTotal1 As Double, dTotal2 As Double, dTotal3 As Double
+        Dim oMatrix As SAPbouiCOM.Matrix, oCol As SAPbouiCOM.Column, bOK As Boolean
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String
+        rs = oCompany.GetBusinessObject(BoRecordset)
+
+        Try
+
+            If bAltPrLst = False Then
+                Exit Sub
+            End If
+
+            oMatrix = oForm.Items.Item("38").Specific
+            oCol = oMatrix.Columns.Item("1")
+            sItemCode = oCol.Cells.Item(iRow).Specific.Value
+            If sItemCode.Trim = "" Then
+                Exit Sub
+            End If
+
+            sSQL = " Select ""U_JC1BOM"" from OITM Where ""ItemCode"" = '" & sItemCode.Trim & "'"
+            rs.DoQuery(sSQL)
+            If rs.RecordCount < 1 Then
+                oApplication.MessageBox("Missing Item: " & sItemCode.Trim)
+                Exit Sub
+            End If
+
+            sItemList = rs.Fields.Item(0).Value
+
+            If 1 = 2 Then
+                sItemList = ";SIG110 X630,1;SIG201 X630,2;TL0725 X630,3"
+            End If
+
+            bOK = ClsB1CIS.GetAlternatePriceTotals(oCompany, sItemList, dTotal1, dTotal2, dTotal3, ErrMsg)
+            If bOK = False Then
+                Dim ex1 As New Exception("GetAlternatePriceTotals: " & ErrMsg)
+                Throw ex1
+            End If
+
+
+            oCol = oMatrix.Columns.Item("U_JC1_Price5")
+            oCol.Cells.Item(iRow).Specific.Value = dTotal1.ToString
+
+            oCol = oMatrix.Columns.Item("U_JC1_Price10")
+            oCol.Cells.Item(iRow).Specific.Value = dTotal2.ToString
+
+            oCol = oMatrix.Columns.Item("U_JC1_Price15")
+            oCol.Cells.Item(iRow).Specific.Value = dTotal3.ToString
+
+
+
+        Catch ex As Exception
+
+            Dim ex1 As New Exception("HandleAlternatePrices: " & ex.Message & " " & ex.StackTrace)
+            Throw ex1
+
+        End Try
 
     End Sub
     Private Sub GetVendorSmtPartForDoc(oForm As SAPbouiCOM.Form, iRow As Integer)
@@ -4156,14 +4253,21 @@ Next_Field:
 
         oMatrix = oForm.Items.Item("38").Specific
         oCol = oMatrix.Columns.Item("U_JC1VndId")
-        sVendor = oCol.Cells.Item(iRow).Value
+        sVendor = oCol.Cells.Item(iRow).Specific.Value
         If sVendor.Trim = "" Then
             Exit Sub
         End If
 
-        oCol = oMatrix.Columns.Item("U_JC1VNDSP")
-        sSmtPart = oCol.Cells.Item(iRow).Value
+        oCol = oMatrix.Columns.Item("U_JC1SMTPT")
+        sSmtPart = oCol.Cells.Item(iRow).Specific.Value
         If sSmtPart.Trim = "" Then
+            Exit Sub
+        End If
+
+        sModel = ""
+        oCol = oMatrix.Columns.Item("U_JC1Model")
+        sModel = oCol.Cells.Item(iRow).Specific.Value
+        If sModel.Trim = "" Then
             Exit Sub
         End If
 
@@ -4176,20 +4280,16 @@ Next_Field:
         '";SIG110 X630,1;SIG201 X630,2;TL0725 X630,3"
         sItemList = rs.Fields.Item(0).Value
 
-        sModel = ""
-
-
         bOK = CISDLL.ClsB1CIS.GetVendorSmartPart(oCompany, sVendor, sModel, sSmtPart, sItemList.Trim, sVndSmtPart, dVendCost, sErr)
 
-        oCol = oMatrix.Columns.Item("U_JC1VndSP")
-        oCol.Cells.Item(iRow).Value = sVndSmtPart
+        oCol = oMatrix.Columns.Item("U_JC1VNDSP")
+        oCol.Cells.Item(iRow).Specific.Value = sVndSmtPart
 
         oCol = oMatrix.Columns.Item("U_JC1VndCst")
-        oCol.Cells.Item(iRow).Value = dVendCost.ToString
+        oCol.Cells.Item(iRow).Specific.Value = dVendCost.ToString
 
         If bOK = False Then
             oApplication.MessageBox(sErr)
-
         End If
 
 
@@ -4834,6 +4934,7 @@ Next_Field:
         Dim oCell As SAPbouiCOM.Cell
         Dim s As String
         Dim o, o2 As Object, lPrices As List(Of Double)
+        Dim dLprice As Double
 
 
         Try
@@ -4899,6 +5000,11 @@ Next_Field:
                     Dim ex As New Exception("Errorin CIS Configuration Table. Item: 'ProdIntg' is invalid.")
                     Throw ex
 
+                ElseIf bVndSmtPt = True Then
+
+                    sBOM = oProducListConfig.SmartPart
+                    ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
+
                 Else
 
                     'Standard B1 Bom
@@ -4918,7 +5024,11 @@ Next_Field:
                 oEdit = oCol.Cells.Item(iRow).Specific
                 oEdit.Value = sBOM
 
-                Dim dLprice As Double
+
+
+                oCol = oMatrix.Columns.Item("U_JC1Model")
+                oEdit = oCol.Cells.Item(iRow).Specific
+                oEdit.Value = oProducListConfig.ModelName
 
 
                 If sBomType = "Sales" Then
@@ -4958,6 +5068,13 @@ Next_Field:
 
                     'do nothing just set row
                     iRow = oMatrix.RowCount - 1
+
+                ElseIf sBomType = "None" Then
+
+                    iRow = oMatrix.RowCount - 1
+                    oCol = oMatrix.Columns.Item("14")
+                    oEdit = oCol.Cells.Item(iRow).Specific
+                    oEdit.Value = dPrice.ToString
 
 
                 Else 'Production or Assembly
@@ -6279,7 +6396,7 @@ Next_item:
         AddAlphaField(sTname, "VName", "Vendor Name", 100)
         AddAlphaField(sTname, "SPT", "Vendor Smart Part Template", 200)
         AddAlphaField(sTname, "SMT", "Smart Part Template", 200)
-        AddAlphaField(sTname, "MNO", "Model No", 50)
+        AddAlphaField(sTname, "MName", "Model Name", 200)
 
         sTname = "JC1_VENDOR_ID_ROW"
         CreateTable(sTname, "Vendor Smart Part Detail", bott_MasterDataLines)
@@ -6291,8 +6408,8 @@ Next_item:
         addField(sTname, "Cost", "Cost", db_Float, 15, st_Price, "", "", "")
 
 
-        ' RegisterObject("JC1_VENDOR_ID_MAST", "JC1_VENDOR_ID_MAST", "Vendor Smart Part", bott_MasterData, "JC1_VENDOR_ID_ROW", "U_VCODE,Vendor;U_VName,Name;U_SPT,Vendor Smart Part;U_MNO,Model", SAPbobsCOM.BoYesNoEnum.tYES, SAPbobsCOM.BoYesNoEnum.tYES, SAPbobsCOM.BoYesNoEnum.tYES, _
-        '                    SAPbobsCOM.BoYesNoEnum.tYES, "Vendor Smart Part", "2048", "Vendor Smart Part", 19)
+        RegisterObject("JC1_VENDOR_ID_MAST", "JC1_VENDOR_ID_MAST", "Vendor Smart Part", bott_MasterData, "JC1_VENDOR_ID_ROW", "U_VCODE,Vendor;U_VName,Name;U_SPT,Vendor Smart Part;U_MName,Model", SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, _
+                           SAPbobsCOM.BoYesNoEnum.tYES, "Vendor Smart Part", "2048", "Vendor Smart Part", 19)
 
 
     End Sub
@@ -6323,58 +6440,58 @@ Next_item:
             oNewUserObject.ManageSeries = SAPbobsCOM.BoYesNoEnum.tYES
 
             'UI Form
-            oNewUserObject.CanCreateDefaultForm = bDfltForm
-            If bDfltForm = SAPbobsCOM.BoYesNoEnum.tYES Then
-                oNewUserObject.EnableEnhancedForm = EnableEnhanced
-                oNewUserObject.RebuildEnhancedForm = RebuildeEnhanced
-                'oNewUserObject.MenuItem = MenuItem
-                'oNewUserObject.MenuCaption = MenuCaption
-                'oNewUserObject.FatherMenuID = FatherMenuId
-                'oNewUserObject.MenuUID = MenuUID
-                'oNewUserObject.Position = Position
-            End If
+            'oNewUserObject.CanCreateDefaultForm = bDfltForm
+            'If bDfltForm = SAPbobsCOM.BoYesNoEnum.tYES Then
+            '    oNewUserObject.EnableEnhancedForm = EnableEnhanced
+            '    oNewUserObject.RebuildEnhancedForm = RebuildeEnhanced
+            '    'oNewUserObject.MenuItem = MenuItem
+            '    'oNewUserObject.MenuCaption = MenuCaption
+            '    'oNewUserObject.FatherMenuID = FatherMenuId
+            '    'oNewUserObject.MenuUID = MenuUID
+            '    'oNewUserObject.Position = Position
+            'End If
 
             '
             If sTName = "JC1_VENDOR_ID_MAST" Then
 
-                oNewUserObject.FormColumns.FormColumnAlias = "Code"
-                oNewUserObject.FormColumns.FormColumnDescription = "Code"
-                oNewUserObject.FormColumns.Add()
-
-                oNewUserObject.FormColumns.FormColumnAlias = "U_VCODE"
-                oNewUserObject.FormColumns.FormColumnDescription = "Vendor Code"
-                oNewUserObject.FormColumns.Add()
-
-                oNewUserObject.FormColumns.FormColumnAlias = "U_MNO"
-                oNewUserObject.FormColumns.FormColumnDescription = "Model Number"
-                oNewUserObject.FormColumns.Add()
-
-                oNewUserObject.FormColumns.FormColumnAlias = "U_SPT"
-                oNewUserObject.FormColumns.FormColumnDescription = "Vendor Smart Part Template"
+                'oNewUserObject.FormColumns.FormColumnAlias = "Code"
+                'oNewUserObject.FormColumns.FormColumnDescription = "Code"
                 'oNewUserObject.FormColumns.Add()
+
+                'oNewUserObject.FormColumns.FormColumnAlias = "U_VCODE"
+                'oNewUserObject.FormColumns.FormColumnDescription = "Vendor Code"
+                'oNewUserObject.FormColumns.Add()
+
+                'oNewUserObject.FormColumns.FormColumnAlias = "U_MNO"
+                'oNewUserObject.FormColumns.FormColumnDescription = "Model Number"
+                'oNewUserObject.FormColumns.Add()
+
+                'oNewUserObject.FormColumns.FormColumnAlias = "U_SPT"
+                'oNewUserObject.FormColumns.FormColumnDescription = "Vendor Smart Part Template"
+                ''oNewUserObject.FormColumns.Add()
 
             End If
 
             aCols = sFindCols.Split(";")
-            If bFound = True Then
-                If aCols(0).Trim <> "" Then
-                    If TableType = bott_MasterData Then
-                        j = 2
-                    Else
-                        j = 1
-                    End If
+            If bFound = True Then 'Skip for now
+                'If aCols(0).Trim <> "" Then
+                '    If TableType = bott_MasterData Then
+                '        j = 2
+                '    Else
+                '        j = 1
+                '    End If
 
-                    For i = 0 To aCols.Length - 1
-                        aCol = aCols(i).Split(",")
-                        If oNewUserObject.FindColumns.Count < j + 1 Then
-                            oNewUserObject.FindColumns.Add()
-                        End If
-                        oNewUserObject.FindColumns.SetCurrentLine(j)
-                        oNewUserObject.FindColumns.ColumnAlias = aCol(0)
-                        oNewUserObject.FindColumns.ColumnDescription = aCol(1)
-                        j = j + 1
-                    Next
-                End If
+                '    For i = 0 To aCols.Length - 1
+                '        aCol = aCols(i).Split(",")
+                '        If oNewUserObject.FindColumns.Count < j + 1 Then
+                '            oNewUserObject.FindColumns.Add()
+                '        End If
+                '        oNewUserObject.FindColumns.SetCurrentLine(j)
+                '        oNewUserObject.FindColumns.ColumnAlias = aCol(0)
+                '        oNewUserObject.FindColumns.ColumnDescription = aCol(1)
+                '        j = j + 1
+                '    Next
+                'End If
 
 
             Else

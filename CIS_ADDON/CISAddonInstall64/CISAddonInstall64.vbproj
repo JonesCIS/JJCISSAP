@@ -158,6 +158,7 @@
     <None Include="app.config" />
     <EmbeddedResource Include="CartonID.srf" />
     <EmbeddedResource Include="PrintCustConf.srf" />
+    <EmbeddedResource Include="SmartPart.srf" />
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.VisualBasic.targets" />
   <PropertyGroup>

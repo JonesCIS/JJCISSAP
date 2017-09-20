@@ -13,6 +13,9 @@ Public Class ClsB1CIS
     Public Shared sLinkBP As String
     Public Shared sQASeparator As String
     Public Shared bBOMSmtPt As Boolean
+    Public Shared bVndSmtPt As Boolean
+    Public Shared bAltPrLst As Boolean
+    Public Shared sAltPrLst As String
     Public Shared Function GetCIS_Configuration(oCompany As SAPbobsCOM.Company, sCID As String, ByRef oConfigResponse As CIS_API.clsGetProductListResponse) As CIS_API.CIS_API2
         Dim sStr As String
         Dim Msg As String = ""
@@ -273,12 +276,26 @@ Public Class ClsB1CIS
             GetOneConfigRec("CVendPth", sVendorConfirmation, sValue, oCompany)
             GetOneConfigRec("Custom", sYN, sCompanyCustomized, oCompany)
             GetOneConfigRec("LinkBP", sYN, sLinkBP, oCompany)
+            'Atlternate Price List
+            GetOneConfigRec("AltPrLst", sYN, sAltPrLst, oCompany)
+            If sYN = "Y" Then
+                bAltPrLst = True
+            Else
+                bAltPrLst = False
+            End If
             'Smart Part Flag
             GetOneConfigRec("BOMSmtPt", sYN, sValue, oCompany)
             If sYN = "Y" Then
                 bBOMSmtPt = True
             Else
                 bBOMSmtPt = False
+            End If
+            'Smart Part Flag
+            GetOneConfigRec("VndSmtPt", sYN, sValue, oCompany)
+            If sYN = "Y" Then
+                bVndSmtPt = True
+            Else
+                bVndSmtPt = False
             End If
             'CISKey, CISUser, CISPwd, CISUrl
             GetOneConfigRec("CISAPIKey", sYN, CISKey, oCompany)
@@ -935,20 +952,20 @@ Next_For:
         Dim sCategory, sCategoryVnd, sInternalTemplate, sExternalTemplate As String, i, iTableIndex, iInternalIndex, iExternalIndex As Integer
         Dim ArExternalTemplate(), arInternal(), arNewVendSmartPart(), SourceSmartPart(), sInternalSegment, sTargetSegment, ar1() As String
         Dim sSString, sVSS, sType As String, sDash, sNewVendSmartPart, sItemCode, sItemCodeInTable As String, dUnitCost, dCost, dTotCost, dQty As Double
-        Dim arItem(), arOneItem(), sOneItem As String
+        Dim arItem(), arOneItem(), sOneItem, sMissingItemList As String, bReturn As Boolean
 
         'CGES-AC-CX-R-U-WH-CL-CW-US
         'TLX-AC-R-U-W-DK-C1-C2-C3
         sDash = "-"
 
         Try
-
+            bReturn = True
             rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
             'Look up the Code for the Vendor Smart Part Record
 
             sSQL = "  Select ""Code"" from ""@JC1_VENDOR_ID_MAST"""
             sSQL &= " Where ""U_VCODE"" = '" & VendorID.Trim & "'"
-            sSQL &= " and ""U_MNO"" = '" & ModelCode.Trim & "'"
+            sSQL &= " and ""U_MName"" = '" & ModelCode.Trim & "'"
             rs.DoQuery(sSQL)
             If rs.RecordCount < 1 Then
                 ErrMsg = "GetVendorSmartPart. No Vendor Smart Part Found for Vendor: " & VendorID & " & Model: " & ModelCode.Trim
@@ -1029,6 +1046,7 @@ Next_For:
 
 
             'Tally Up the Cost
+            sMissingItemList = ""
             dTotCost = 0
             arItem = ItemList.Split(";")
             For i = 1 To arItem.Length - 1
@@ -1036,8 +1054,6 @@ Next_For:
                 arOneItem = sOneItem.Split(",")
                 sItemCode = arOneItem(0)
                 dQty = CDbl(arOneItem(1))
-
-
 
                 sSQL = " Select ""U_Cost"" from ""@JC1_VENDOR_ID_ROW"" "
                 sSQL &= " Where ""Code"" = '" & sCode.Trim & "'"
@@ -1049,12 +1065,11 @@ Next_For:
                     dCost = dUnitCost * dQty
                     dTotCost = dTotCost + dCost
                 Else
-                    ErrMsg = "GetVendorSmartPart. No Cost Record found for item: " & sItemCode.Trim
-                    Return False
-
+                    sMissingItemList = sMissingItemList & ";" & sItemCode
                 End If
 
                 'This code sometimes trims off ending zero: e.g. 'SIG110 X630' returns as 'SIG110 X63' !!!!!
+                ' Problem with the General Object?
                 'For iTableIndex = 0 To oMapping.Count - 1
                 'oMappingData = oMapping.Item(iTableIndex)
                 'sType = oMappingData.GetProperty("U_Type")
@@ -1070,7 +1085,17 @@ Next_For:
 
             dVendCost = Math.Round(dTotCost, 2)
 
-            Return True
+            If InStr(VendorSmartPart, "??") Then
+                ErrMsg = "Invalid segment in Vendor Smart Part! " & VendorSmartPart
+                bReturn = False
+            End If
+
+            If sMissingItemList.Trim <> "" Then
+                ErrMsg = ErrMsg & " Items missing in Vendor Cost list: " & sMissingItemList
+                bReturn = False
+            End If
+
+            Return bReturn
 
         Catch ex As Exception
             ErrMsg = "GetVendorSmartPart" & ex.Message
@@ -1115,7 +1140,6 @@ Next_For:
 
 
     End Function
-
     Public Shared Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double)) As String
         Dim oProductListQuestion As CIS_API.clsProductListQuestion
         Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
@@ -1130,7 +1154,7 @@ Next_For:
         Dim sSQL, sBOM, sResult As String, rs As SAPbobsCOM.Recordset
         Dim iErr, iRet As Integer, serr, description As String
         Dim oItem As SAPbobsCOM.Items, sDescription As String
-        Dim CRLF As String, bCreate As Boolean
+        Dim CRLF As String, bCreate, bFound As Boolean
 
         CRLF = Chr(13) & Chr(10)
 
@@ -1268,11 +1292,6 @@ next_item:
 
             Next
 
-            If 1 = 2 Then
-                oProducListConfig.SmartPart = "TEST12357"
-            End If
-
-
 
             If bBOMSmtPt = True Then
                 sSQL = "Select ""ItemCode"", ""U_JC1BOM"" from OITM where ""ItemCode"" = '" & oProducListConfig.SmartPart.Trim & "'"
@@ -1283,38 +1302,41 @@ next_item:
 
             If rs.RecordCount > 0 Then
                 sBOM = rs.Fields.Item(0).Value
+
                 If ClsB1CIS.bBOMSmtPt = True Then
+
                     'Check if the product list has changed
                     CheckSmartPartProductList(oProducListConfig.SmartPart.Trim, sJC1BOM, oCompany, oProducListConfig, bIntegration, sIntegration)
                 End If
                 bCreate = False
             Else 'not found
                 If ClsB1CIS.bBOMSmtPt = True Then
-                    Dim bFound
+                    Dim bOK As Boolean, ErrMsg As String
+
                     'if the smart part already exists with a different BOM Configuration. Overwrite it!
-                    oItem = oCompany.GetBusinessObject(BoObjectTypes.oItems)
-                    bFound = oItem.GetByKey(oProducListConfig.SmartPart.Trim)
-                    If bFound Then
-                        oItem.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
-                        iRet = oItem.Update()
-                        If iRet <> 0 Then
-                            oCompany.GetLastError(iErr, serr)
-                            Dim ex As New Exception(serr)
-                            Throw ex
-                        End If
-                        bCreate = False
-                    Else
-                        bCreate = True
+                    bOK = ClsB1CIS.UpdateSmartPart(oCompany, oProducListConfig.SmartPart.Trim, sJC1BOM, bCreate, ErrMsg)
+                    If bOK = False Then
+                        Dim ex1 As New Exception("UpdateSmartPart: " & ErrMsg)
+                        Throw ex1
                     End If
+
                 Else
                     bCreate = True
                 End If
             End If
             '
+            If bVndSmtPt Then
+                'Do nothing - not a B1 BOM
+                sBOM = oProducListConfig.SmartPart.Trim
+                sDescription = oProducListConfig.ModelName & " - " & sBOM
+                If bCreate = True Then
+                    CreateBOMItem(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse)
+                End If
 
-            If bCreate = False Then
+            ElseIf bCreate = False Then
                 'BOM could exist but if not then create it
                 'sSQL = "select * from oitt where  Code = '" & sBOM & "'"
+
                 sSQL = "select * from oitt where  ""Code"" = '" & sBOM & "'"
                 rs.DoQuery(sSQL)
 
@@ -1369,6 +1391,115 @@ next_item:
 
         End Try
 
+
+    End Function
+    Public Shared Function UpdateSmartPart(oCompany As SAPbobsCOM.Company, sSmartPart As String, sItemList As String, ByRef bCreate As Boolean, ByRef ErrMsg As String) As Boolean
+        Dim oItem As SAPbobsCOM.Items, bFound As Boolean
+        Dim iRet, iErr As Integer, sErr As String
+
+        Try
+
+            'if the smart part already exists with a different BOM Configuration. Overwrite it!
+            oItem = oCompany.GetBusinessObject(BoObjectTypes.oItems)
+            bFound = oItem.GetByKey(sSmartPart.Trim)
+            If bFound Then
+                oItem.UserFields.Fields.Item("U_JC1BOM").Value = sItemList
+                iRet = oItem.Update()
+                If iRet <> 0 Then
+                    oCompany.GetLastError(iErr, sErr)
+                    ErrMsg = sErr
+                    Return False
+                End If
+                bCreate = False
+            Else
+                bCreate = True
+            End If
+            Return True
+
+
+        Catch ex As Exception
+            ErrMsg = "GetOrCreateSmartPart: " & ex.Message
+            Return False
+        End Try
+
+    End Function
+    Public Shared Function GetAlternatePriceTotals(oCompany As SAPbobsCOM.Company, sItemList As String, ByRef dTotal1 As Double, ByRef dTotal2 As Double, ByRef dTotal3 As Double, ByRef ErrMsg As String) As Boolean
+        Dim arItems(), arLists(), arOneItem() As String, i, j As Integer
+        Dim sItemCode, sListName As String, dQty, dUnitPrice, dExtendedPrice, dTotPrice As Double
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String
+
+        Try
+            rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+
+            sListName = ""
+            sItemCode = ""
+
+            sSQL = "Select ""U_Value"" from ""@JC1_CONFIG"" Where ""Code"" = 'AltPrLst'"
+            rs.DoQuery(sSQL)
+            If rs.RecordCount < 1 Then
+                ErrMsg = "CIS Configuration missing: AltPrLst"
+                Return False
+            End If
+            sAltPrLst = rs.Fields.Item(0).Value.ToString.Trim
+            arLists = sAltPrLst.Split(";")
+            arItems = sItemList.Split(";")
+
+            For i = 0 To arLists.Length - 1
+                sListName = arLists(i).Trim
+                dTotPrice = 0
+
+                'Process the items
+                For j = 1 To arItems.Length - 1
+
+                    arOneItem = arItems(j).Split(",")
+                    sItemCode = arOneItem(0)
+                    dQty = arOneItem(1)
+                    dUnitPrice = GetPriceByListName(oCompany, sListName, sItemCode)
+                    dExtendedPrice = dQty * dUnitPrice
+                    dTotPrice = dTotPrice + dExtendedPrice
+
+                Next
+
+                dTotPrice = Math.Round(dTotPrice, 2)
+
+                Select Case i
+                    Case 0
+                        dTotal1 = dTotPrice
+                    Case 1
+                        dTotal2 = dTotPrice
+                    Case 2
+                        dTotal3 = dTotPrice
+                End Select
+
+            Next
+
+            Return True
+
+        Catch ex As Exception
+
+            ErrMsg = ex.Message
+            Return False
+
+        End Try
+
+    End Function
+    Public Shared Function GetPriceByListName(oCompany As SAPbobsCOM.Company, sPricelist As String, sItemCode As String) As Double
+        Dim sSQL As String, rs As SAPbobsCOM.Recordset, dPrice As Double
+
+        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+        sSQL = " select T1.""Price""  from OPLN T0"
+        sSQL &= " inner join ITM1 T1 on T1.""PriceList"" = t0.""ListNum"" "
+        sSQL &= " Where T1.""ItemCode"" = '" & sItemCode.Trim & "'"
+        sSQL &= " and T0.""ListName"" = '" & sPricelist.Trim & "'"
+        rs.DoQuery(sSQL)
+        If rs.RecordCount < 1 Then
+            Dim ex As New Exception("Price List/Item Not Found! " & sPricelist.Trim & " " & sItemCode.Trim)
+            Throw ex
+        Else
+            dPrice = rs.Fields.Item(0).Value
+            Return dPrice
+        End If
 
     End Function
     Public Shared Sub CreateBOMItem(oCompany As SAPbobsCOM.Company, sItemCode As String, sSmartPart As String, sDescription As String, sItemGroup As String, sPlanningSystem As String, _
@@ -1742,7 +1873,6 @@ Next_Bom_Item:
 
 
     End Sub
-    
     Public Shared Sub SetQASeparator(ByRef sAnswerSeparator As String)
         Dim ar() As String
 

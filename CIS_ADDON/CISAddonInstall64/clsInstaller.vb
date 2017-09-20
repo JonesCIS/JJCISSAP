@@ -205,6 +205,7 @@ Public Class clsInstaller
         WriteOutFile(path, "Menus.xml", "Menus.xml")
         WriteOutFile(path, "License.xml", "License.xml")
         WriteOutFile(path, "LicenseText.txt", "LicenseText.txt")
+        WriteOutFile(path, "SmartPart.srf", "SmartPart.srf")
 
         'WriteOutFile(path, "Menus.xml", "Menus.xml")
         'WriteOutFile(path, "CISAddon.exe.config", "CISAddon.exe.config")

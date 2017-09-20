@@ -12,6 +12,9 @@ Public Class clsSmartPart
     Dim objMatrix As SAPbouiCOM.Matrix
     Private sPOFormUID, sContractFormUID As String
 #End Region
+
+#Region "Main Code"
+
     Public Function InitSmartPart(oForm As SAPbouiCOM.Form, ByRef BubbleEvent As Boolean) As SAPbouiCOM.Form
 
         oForm.DataBrowser.BrowseBy = "5"
@@ -21,7 +24,16 @@ Public Class clsSmartPart
         Return oForm
 
     End Function
-    
+
+
+    Public Sub New(oCompany_In As SAPbobsCOM.Company, oApplication_In As SAPbouiCOM.Application)
+
+        oCompany = oCompany_In
+        oApplication = oApplication_In
+
+    End Sub
+
+#End Region
 
 #Region "Form Event Handling"
 
@@ -157,20 +169,10 @@ Public Class clsSmartPart
     End Sub
 
 
-#End Region
-
-#Region "User Defined Objects For Meter Type"
-
-
 
 
 
 #End Region
 
-    Public Sub New(oCompany_In As SAPbobsCOM.Company, oApplication_In As SAPbouiCOM.Application)
 
-        oCompany = oCompany_In
-        oApplication = oApplication_In
-
-    End Sub
 End Class
