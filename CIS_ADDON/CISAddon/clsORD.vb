@@ -104,13 +104,14 @@ Public Class clsORD
         Dim al As New ArrayList, sTemp As String, iResult As Microsoft.VisualBasic.MsgBoxResult
         Dim sTname As String, o As Object, dVendCost As Double
         Dim ierr As Integer, serr As String, sPath As String
-        Dim ar(), s As String, bUpdate As Boolean
+        Dim ar(), s As String, bUpdate As Boolean, j As Integer
+        Dim VendorSmartPart As String, ErrMsg, sItemCode As String, dQty As Double
 
         '*************************************************************
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "12.30"
+            sVersion = "12.33"
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
@@ -127,6 +128,23 @@ Public Class clsORD
             objCarton = New clsCarton(oCompany, oApplication)
             objPrintConf = New clsPrintConf(oCompany, oApplication)
             objSmartPart = New clsSmartPart(oCompany, oApplication)
+
+            If 1 = 2 Then
+
+                s = ";ItemId:SIG110 X630;Quantity:1;ItemId:SIG201 X630;Quantity:1;ItemId:TL0625 X630;Quantity:1"
+                s = ";ItemId:ITEM: RL_SERIES;Quantity:1;ItemId:ITEM: RL_OP_USA-US;Quantity:1"
+                ar = s.Split(";")
+
+                For j = 1 To ar.Length - 1 Step 2
+                    ClsB1CIS.ParseItemList(ar, j, sItemCode, dQty)
+
+                Next
+
+                ClsB1CIS.GetVendorSmartPart(oCompany, "V1000", "RL from rev4 xl doc (copy)", "RL-AC-$-R-U-WH-$-$-US", "", VendorSmartPart, dVendCost, ErrMsg)
+
+                Msg$ = ErrMsg
+                Msg = VendorSmartPart
+            End If
 
             'If 1 = 2 Then
             '    sPath = "CISConfigValues_" & Now.ToString("yyyyMMddmmss" & ".Txt")
@@ -322,7 +340,7 @@ Public Class clsORD
                 addField("RDR1", "JC1SMTPT", "Smart Part Number", db_Memo, 100000000, st_None, "", "", "")
                 AddAlphaField("RDR1", "JC1Model", "CIS Model Name", 200)
                 addField("RDR1", "JC1VNDSP", "Vendor Smart Part", db_Memo, 100000000, st_None, "", "", "")
-                addField("RDR1", "JC1VndId", "Vendor ID", db_Alpha, 15, st_None, "", "", "")
+                addField("RDR1", "JC1VndId", "Vendor ID", db_Alpha, 50, st_None, "", "", "")
                 addField("RDR1", "JC1VndCst", "Vendor Cost", db_Float, 15, st_Sum, "", "", "")
                 addField("RDR1", "JC1CfgID", "Configuration ID", db_Alpha, 254, st_None, "", "", "")
                 addField("RDR1", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
@@ -647,6 +665,7 @@ Public Class clsORD
             oApplication.SetStatusBarMessage("CIS Connector Initialized", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
         Catch ex As Exception
+            s = ex.StackTrace
             oApplication.SetStatusBarMessage("CIS Initialization Error. " & Msg$ & " " & ex.Message, SAPbouiCOM.BoMessageTime.bmt_Short, True)
             End
 
@@ -4211,7 +4230,7 @@ Next_Field:
             sItemList = rs.Fields.Item(0).Value
 
             If 1 = 2 Then
-                sItemList = ";SIG110 X630,1;SIG201 X630,2;TL0725 X630,3"
+                sItemList = ";ItemId:ITEM: RL_SERIES;Quantity:1;ItemId:ITEM: RL_OP_USA-US;Quantity:1"
             End If
 
             bOK = ClsB1CIS.GetAlternatePriceTotals(oCompany, sItemList, dTotal1, dTotal2, dTotal3, ErrMsg)
@@ -4241,7 +4260,7 @@ Next_Field:
 
     End Sub
     Private Sub GetVendorSmtPartForDoc(oForm As SAPbouiCOM.Form, iRow As Integer)
-        Dim sVendor, sSmtPart, sVndSmtPart, sErr, sItemList, sModel As String, dVendCost As Double
+        Dim sVendor, sItemCode, sSmtPart, sVndSmtPart, sErr, sItemList, sModel As String, dVendCost As Double
         Dim oMatrix As SAPbouiCOM.Matrix, oCol As SAPbouiCOM.Column, bOK As Boolean
         Dim rs As SAPbobsCOM.Recordset, sSQL As String
 
@@ -4258,6 +4277,12 @@ Next_Field:
             Exit Sub
         End If
 
+        oCol = oMatrix.Columns.Item("1")
+        sItemCode = oCol.Cells.Item(iRow).Specific.Value
+        If sItemCode.Trim = "" Then
+            Exit Sub
+        End If
+
         oCol = oMatrix.Columns.Item("U_JC1SMTPT")
         sSmtPart = oCol.Cells.Item(iRow).Specific.Value
         If sSmtPart.Trim = "" Then
@@ -4271,16 +4296,21 @@ Next_Field:
             Exit Sub
         End If
 
-        sSQL = " Select ""U_JC1BOM"" from OITM Where ""ItemCode"" = '" & sSmtPart.Trim & "'"
+        sSQL = " Select ""U_JC1BOM"" from OITM Where ""ItemCode"" = '" & sItemCode.Trim & "'"
         rs.DoQuery(sSQL)
         If rs.RecordCount < 1 Then
-            oApplication.MessageBox("Missing Item: " & sSmtPart.Trim)
+            oApplication.MessageBox("Missing Item: " & sItemCode.Trim)
             Exit Sub
         End If
-        '";SIG110 X630,1;SIG201 X630,2;TL0725 X630,3"
         sItemList = rs.Fields.Item(0).Value
+        '";SIG110 X630,1;SIG201 X630,2;TL0725 X630,3"
 
         bOK = CISDLL.ClsB1CIS.GetVendorSmartPart(oCompany, sVendor, sModel, sSmtPart, sItemList.Trim, sVndSmtPart, dVendCost, sErr)
+
+        If bOK = False Then
+            oApplication.MessageBox(sErr)
+        End If
+
 
         oCol = oMatrix.Columns.Item("U_JC1VNDSP")
         oCol.Cells.Item(iRow).Specific.Value = sVndSmtPart
@@ -4288,11 +4318,7 @@ Next_Field:
         oCol = oMatrix.Columns.Item("U_JC1VndCst")
         oCol.Cells.Item(iRow).Specific.Value = dVendCost.ToString
 
-        If bOK = False Then
-            oApplication.MessageBox(sErr)
-        End If
-
-
+      
     End Sub
     Private Sub SetDefaultPriceList(oForm As SAPbouiCOM.Form)
         Dim sCardCode As String, sSQL, sPriceLst As String, rs As SAPbobsCOM.Recordset
@@ -4943,7 +4969,6 @@ Next_Field:
 
             oApplication.SetStatusBarMessage("Getting Configuration", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
-            'JC1-2014-03-27-16-38-40-12001-1 for testing
 
             oMatrix = oForm.Items.Item("38").Specific
 
@@ -4952,6 +4977,11 @@ Next_Field:
             sCID = oEdit.Value
             bFirstAdd = True
             bAutoExpandItems = False
+
+            If 1 = 2 Then
+                sCID = "JC1-2017-10-11-17-00-44-5-1"
+
+            End If
 
 
             'Get the configuration from CIS_API
@@ -5002,8 +5032,8 @@ Next_Field:
 
                 ElseIf bVndSmtPt = True Then
 
-                    sBOM = oProducListConfig.SmartPart
-                    ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
+                    'sBOM = oProducListConfig.SmartPart
+                    sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
 
                 Else
 
@@ -5069,17 +5099,11 @@ Next_Field:
                     'do nothing just set row
                     iRow = oMatrix.RowCount - 1
 
-                ElseIf sBomType = "None" Then
-
-                    iRow = oMatrix.RowCount - 1
-                    oCol = oMatrix.Columns.Item("14")
-                    oEdit = oCol.Cells.Item(iRow).Specific
-                    oEdit.Value = dPrice.ToString
-
 
                 Else 'Production or Assembly
+                    iRow = oMatrix.RowCount - 1
 
-                    If sBOMPriceList.Trim = "" Then
+                    If sBOMPriceList.Trim = "" Or sBomType = "None" Then
 
                         oCol = oMatrix.Columns.Item("14")
                         oEdit = oCol.Cells.Item(iRow).Specific
@@ -6401,6 +6425,7 @@ Next_item:
         sTname = "JC1_VENDOR_ID_ROW"
         CreateTable(sTname, "Vendor Smart Part Detail", bott_MasterDataLines)
         sTname = "@" & sTname
+        AddAlphaField(sTname, "ItemCode", "ItemCode", 50)
         AddAlphaField(sTname, "SString", "Internal Segment String", 50)
         AddAlphaField(sTname, "VSS", "Vendor Segment String", 20)
         AddAlphaField(sTname, "Cat", "Category", 20)

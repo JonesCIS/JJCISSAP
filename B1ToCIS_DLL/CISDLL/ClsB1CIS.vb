@@ -949,10 +949,10 @@ Next_For:
     Public Shared Function GetVendorSmartPart(oCompany As SAPbobsCOM.Company, VendorID As String, ModelCode As String, SmartPart As String, ItemList As String, ByRef VendorSmartPart As String, ByRef dVendCost As Double, ByRef ErrMsg As String) As Boolean
         Dim rs As SAPbobsCOM.Recordset, sSQL, sCode As String, bFound As Boolean
         Dim oGeneralData, oMappingData As SAPbobsCOM.GeneralData, oGeneralService As SAPbobsCOM.GeneralService, oMapping As SAPbobsCOM.GeneralDataCollection
-        Dim sCategory, sCategoryVnd, sInternalTemplate, sExternalTemplate As String, i, iTableIndex, iInternalIndex, iExternalIndex As Integer
-        Dim ArExternalTemplate(), arInternal(), arNewVendSmartPart(), SourceSmartPart(), sInternalSegment, sTargetSegment, ar1() As String
+        Dim sCategory, sCategoryVnd, sSmartPartTemplate, sVendorTemplate As String, i, iTableIndex, iSourceIndex, iVendorSPIndex As Integer
+        Dim ArVendorTemplate(), ArSmartPart(), arNewVendSmartPart(), arSourceSmartPart(), sInternalSegment, sTargetSegment, ar1() As String
         Dim sSString, sVSS, sType As String, sDash, sNewVendSmartPart, sItemCode, sItemCodeInTable As String, dUnitCost, dCost, dTotCost, dQty As Double
-        Dim arItem(), arOneItem(), sOneItem, sMissingItemList As String, bReturn As Boolean
+        Dim arItem(), arOneItem(), sOneItem, sMissingItemList As String, bReturn As Boolean, sSeq As String
 
         'CGES-AC-CX-R-U-WH-CL-CW-US
         'TLX-AC-R-U-W-DK-C1-C2-C3
@@ -983,81 +983,81 @@ Next_For:
 
 
             'Map it here and return the value
-            sInternalTemplate = oGeneralData.GetProperty("U_SMT")
-            sExternalTemplate = oGeneralData.GetProperty("U_SPT")
+            sSmartPartTemplate = oGeneralData.GetProperty("U_SMT")
+            sVendorTemplate = oGeneralData.GetProperty("U_SPT")
+            ArSmartPart = sSmartPartTemplate.Split("{")
+            ArVendorTemplate = sVendorTemplate.Split("{")
+            If ArSmartPart.Length < ArVendorTemplate.Length Then
+                ErrMsg = "Vendor Template Has Too Many Segments " & sVendorTemplate & ".....>....... " & sSmartPartTemplate
+                Return False
+            End If
 
-            ArExternalTemplate = sExternalTemplate.Split("{")
-            For i = 0 To ArExternalTemplate.Length - 1
-                ArExternalTemplate(i) = ArExternalTemplate(i).Replace("}", "")
+            For i = 0 To ArVendorTemplate.Length - 1
+                ArVendorTemplate(i) = ArVendorTemplate(i).Replace("}", "")
             Next
-            ReDim arNewVendSmartPart(ArExternalTemplate.Length - 1)
+            ReDim arNewVendSmartPart(ArVendorTemplate.Length - 1)
             For i = 0 To arNewVendSmartPart.Length - 1
                 arNewVendSmartPart(i) = "??"
             Next
-
-            arInternal = sInternalTemplate.Split("{")
-            For i = 0 To arInternal.Length - 1
-                arInternal(i) = arInternal(i).Replace("}", "")
+            For i = 0 To ArSmartPart.Length - 1
+                ArSmartPart(i) = ArSmartPart(i).Replace("}", "")
             Next
-            SourceSmartPart = SmartPart.Split("-")
+            arSourceSmartPart = SmartPart.Split("-")
+            'If arSourceSmartPart.Length <> ArSmartPart.Length Then
+            '    ErrMsg = "Smart Part Segment Count Mismatch: " & SmartPart & " " & sSmartPartTemplate
+            '    Return False
+            'End If
 
             oMapping = oGeneralData.Child("JC1_VENDOR_ID_ROW")
-            For iExternalIndex = 1 To ArExternalTemplate.Length - 1
-                'Get the Internal Index
-                sCategory = ArExternalTemplate(iExternalIndex)
-                iInternalIndex = Array.IndexOf(arInternal, sCategory.Trim)
+
+
+            For iVendorSPIndex = 1 To ArVendorTemplate.Length - 1
+                'Get the category for this segment
+                sCategory = ArVendorTemplate(iVendorSPIndex)
+                'Get the Index for the source smart part
+                iSourceIndex = Array.IndexOf(ArSmartPart, sCategory.Trim)
                 'Retrieve the Source value
-                sInternalSegment = SourceSmartPart(iInternalIndex - 1)
+                sInternalSegment = arSourceSmartPart(iSourceIndex - 1)
                 sTargetSegment = ""
 
-                'Convert using the Table
-                For iTableIndex = 0 To oMapping.Count - 1
-                    oMappingData = oMapping.Item(iTableIndex)
-                    sType = oMappingData.GetProperty("U_Type")
-                    If sType.Trim = "Segment" Then
-                        sCategoryVnd = oMappingData.GetProperty("U_Cat")
-                        sSString = oMappingData.GetProperty("U_SString") 'Internal
-                        sVSS = oMappingData.GetProperty("U_VSS") 'External
-                        If sCategoryVnd.Trim = sCategory.Trim Then
-                            If sInternalSegment.Trim = sSString.Trim Then
-                                'This is a match
-                                'Store the new Value
-                                arNewVendSmartPart(iExternalIndex) = sVSS.Trim
-                            End If
+                sVSS = GetSmartPartValue(oMappingData, oMapping, sCategory, sInternalSegment, ErrMsg)
+                If ErrMsg.Trim <> "" Then
+                    Return False
+                End If
 
-                        End If
-
-                    End If
-
-                Next 'Source Data
-
+                arNewVendSmartPart(iVendorSPIndex) = sVSS.Trim
                 ar1 = arNewVendSmartPart
 
             Next 'Vendor Data
 
             sNewVendSmartPart = ""
             For i = 1 To arNewVendSmartPart.Length - 1
-                If i > 1 Then
-                    sNewVendSmartPart = sNewVendSmartPart & sDash
+                sSeq = arNewVendSmartPart(i).Trim
+                If sSeq <> "$" Then
+                    If sNewVendSmartPart <> "" Then
+                        sNewVendSmartPart = sNewVendSmartPart & sDash
+                    End If
+                    sNewVendSmartPart = sNewVendSmartPart & arNewVendSmartPart(i).Trim
                 End If
-                sNewVendSmartPart = sNewVendSmartPart & arNewVendSmartPart(i).Trim
+
             Next
+
+
             VendorSmartPart = sNewVendSmartPart
 
+            'Return True
 
             'Tally Up the Cost
             sMissingItemList = ""
             dTotCost = 0
             arItem = ItemList.Split(";")
-            For i = 1 To arItem.Length - 1
-                sOneItem = arItem(i)
-                arOneItem = sOneItem.Split(",")
-                sItemCode = arOneItem(0)
-                dQty = CDbl(arOneItem(1))
+            For i = 1 To arItem.Length - 1 Step 2
+
+                ClsB1CIS.ParseItemList(arItem, i, sItemCode, dQty)
 
                 sSQL = " Select ""U_Cost"" from ""@JC1_VENDOR_ID_ROW"" "
                 sSQL &= " Where ""Code"" = '" & sCode.Trim & "'"
-                sSQL &= " and ""U_Type"" = 'Item' and ""U_SString"" = '" & sItemCode.Trim & "'"
+                sSQL &= " and ""U_Type"" = 'Item' and ""U_ItemCode"" = '" & sItemCode.Trim & "'"
                 rs.DoQuery(sSQL)
 
                 If rs.RecordCount > 0 Then
@@ -1102,6 +1102,45 @@ Next_For:
             Return False
 
         End Try
+
+    End Function
+    Private Shared Function GetSmartPartValue(oMappingData As SAPbobsCOM.GeneralData, oMapping As SAPbobsCOM.GeneralDataCollection, sCategory As String, sValue As String, ByRef ErrMsg As String) As String
+        Dim sType, sCategoryVnd, sSString, sVSS As String
+
+        ErrMsg = ""
+
+        Try
+
+            If sValue = "$" Then
+                Return sValue
+            End If
+
+
+            'Convert using the Table
+            For iTableIndex = 0 To oMapping.Count - 1
+                oMappingData = oMapping.Item(iTableIndex)
+                sType = oMappingData.GetProperty("U_Type")
+                If sType.Trim = "Segment" Then
+                    sCategoryVnd = oMappingData.GetProperty("U_Cat")
+                    sSString = oMappingData.GetProperty("U_SString") 'Internal
+                    sVSS = oMappingData.GetProperty("U_VSS") 'External
+                    If sCategoryVnd.Trim = sCategory.Trim Then
+                        If sValue.Trim = sSString.Trim Then
+                            'Return the new Value
+                            Return sVSS.Trim
+                        End If
+                    End If
+                End If
+            Next 'Source Data
+
+            Return "??"
+
+        Catch ex As Exception
+            ErrMsg = "GetVendorSmartPart" & ex.Message
+            Return False
+
+        End Try
+
 
     End Function
     Public Shared Function GETUDOData(sUDO As String, sKeyField As String, sKey As String, ByRef oGeneralData As SAPbobsCOM.GeneralData, ByRef oGeneralService As SAPbobsCOM.GeneralService, oCompany As SAPbobsCOM.Company) As Boolean
@@ -1153,8 +1192,9 @@ Next_For:
         Dim sJC1BOM As String, sSeg, sLineSeg As String, dPrice, dCost, dQty, dLineTot As Double
         Dim sSQL, sBOM, sResult As String, rs As SAPbobsCOM.Recordset
         Dim iErr, iRet As Integer, serr, description As String
-        Dim oItem As SAPbobsCOM.Items, sDescription As String
+        Dim oItem As SAPbobsCOM.Items, sDescription, sSmartPartItemCode As String
         Dim CRLF As String, bCreate, bFound As Boolean
+        Dim ar() As String
 
         CRLF = Chr(13) & Chr(10)
 
@@ -1294,7 +1334,21 @@ next_item:
 
 
             If bBOMSmtPt = True Then
-                sSQL = "Select ""ItemCode"", ""U_JC1BOM"" from OITM where ""ItemCode"" = '" & oProducListConfig.SmartPart.Trim & "'"
+                If bVndSmtPt Then
+                    sSmartPartItemCode = ""
+                    ar = oProducListConfig.SmartPart.Trim.Split("-")
+                    For i = 0 To ar.Length - 1
+                        If ar(i) <> "$" Then
+                            If i > 0 Then
+                                sSmartPartItemCode = sSmartPartItemCode & "-"
+                            End If
+                            sSmartPartItemCode = sSmartPartItemCode & ar(i)
+                        End If
+                    Next
+                    sSQL = "Select ""ItemCode"", ""U_JC1BOM"" from OITM where ""ItemCode"" = '" & sSmartPartItemCode.Trim & "'"
+                Else
+                    sSQL = "Select ""ItemCode"", ""U_JC1BOM"" from OITM where ""ItemCode"" = '" & oProducListConfig.SmartPart.Trim & "'"
+                End If
             Else
                 sSQL = "Select ""ItemCode"", ""U_JC1BOM"" from OITM where cast(""U_JC1BOM"" as nvarchar(4000)) = cast('" & sJC1BOM & "' as nvarchar(4000)) "
             End If
@@ -1304,25 +1358,33 @@ next_item:
                 sBOM = rs.Fields.Item(0).Value
 
                 If ClsB1CIS.bBOMSmtPt = True Then
-
                     'Check if the product list has changed
-                    CheckSmartPartProductList(oProducListConfig.SmartPart.Trim, sJC1BOM, oCompany, oProducListConfig, bIntegration, sIntegration)
+                    If bVndSmtPt Then
+                        CheckSmartPartProductList(sSmartPartItemCode.Trim, sJC1BOM, oCompany, oProducListConfig, bIntegration, sIntegration)
+                    Else
+                        CheckSmartPartProductList(oProducListConfig.SmartPart.Trim, sJC1BOM, oCompany, oProducListConfig, bIntegration, sIntegration)
+                    End If
+
+
+
                 End If
                 bCreate = False
             Else 'not found
-                If ClsB1CIS.bBOMSmtPt = True Then
-                    Dim bOK As Boolean, ErrMsg As String
+                'If ClsB1CIS.bBOMSmtPt = True Then
+                '    Dim bOK As Boolean, ErrMsg As String
 
-                    'if the smart part already exists with a different BOM Configuration. Overwrite it!
-                    bOK = ClsB1CIS.UpdateSmartPart(oCompany, oProducListConfig.SmartPart.Trim, sJC1BOM, bCreate, ErrMsg)
-                    If bOK = False Then
-                        Dim ex1 As New Exception("UpdateSmartPart: " & ErrMsg)
-                        Throw ex1
-                    End If
+                '    'if the smart part already exists with a different BOM Configuration. Overwrite it!
+                '    bOK = ClsB1CIS.UpdateSmartPart(oCompany, oProducListConfig.SmartPart.Trim, sJC1BOM, bCreate, ErrMsg)
+                '    If bOK = False Then
+                '        Dim ex1 As New Exception("UpdateSmartPart: " & ErrMsg)
+                '        Throw ex1
+                '    End If
 
-                Else
-                    bCreate = True
-                End If
+                'Else
+                '    bCreate = True
+                'End If
+
+                bCreate = True
             End If
             '
             If bVndSmtPt Then
@@ -1330,7 +1392,7 @@ next_item:
                 sBOM = oProducListConfig.SmartPart.Trim
                 sDescription = oProducListConfig.ModelName & " - " & sBOM
                 If bCreate = True Then
-                    CreateBOMItem(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse)
+                    CreateBOMItem(oCompany, sSmartPartItemCode.Trim, sBOM, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse)
                 End If
 
             ElseIf bCreate = False Then
@@ -1380,7 +1442,12 @@ next_item:
                 CreateBOM(oProducListConfig, sBOM, oCompany, bIntegration, sIntegration, sBomType)
             End If
 
-            Return sBOM
+            If bVndSmtPt Then
+                Return sSmartPartItemCode
+            Else
+                Return sBOM
+            End If
+
 
 
         Catch ex As Exception
@@ -1426,7 +1493,7 @@ next_item:
     Public Shared Function GetAlternatePriceTotals(oCompany As SAPbobsCOM.Company, sItemList As String, ByRef dTotal1 As Double, ByRef dTotal2 As Double, ByRef dTotal3 As Double, ByRef ErrMsg As String) As Boolean
         Dim arItems(), arLists(), arOneItem() As String, i, j As Integer
         Dim sItemCode, sListName As String, dQty, dUnitPrice, dExtendedPrice, dTotPrice As Double
-        Dim rs As SAPbobsCOM.Recordset, sSQL As String
+        Dim rs As SAPbobsCOM.Recordset, sSQL, s As String
 
         Try
             rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
@@ -1443,21 +1510,24 @@ next_item:
             sAltPrLst = rs.Fields.Item(0).Value.ToString.Trim
             arLists = sAltPrLst.Split(";")
             arItems = sItemList.Split(";")
+            '
+            ';ItemId:SIG110 X630;Quantity:1;ItemId:SIG201 X630;Quantity:1;ItemId:TL0625 X630;Quantity:1
+
+            'For Isolite - ;ItemId:ITEM: RL_SERIES;Quantity:1;ItemId:ITEM: RL_OP_USA-US;Quantity:1
+
 
             For i = 0 To arLists.Length - 1
                 sListName = arLists(i).Trim
                 dTotPrice = 0
 
                 'Process the items
-                For j = 1 To arItems.Length - 1
+                For j = 1 To arItems.Length - 1 Step 2
 
-                    arOneItem = arItems(j).Split(",")
-                    sItemCode = arOneItem(0)
-                    dQty = arOneItem(1)
+                    ParseItemList(arItems, j, sItemCode, dQty)
+
                     dUnitPrice = GetPriceByListName(oCompany, sListName, sItemCode)
                     dExtendedPrice = dQty * dUnitPrice
                     dTotPrice = dTotPrice + dExtendedPrice
-
                 Next
 
                 dTotPrice = Math.Round(dTotPrice, 2)
@@ -1483,6 +1553,24 @@ next_item:
         End Try
 
     End Function
+    Public Shared Sub ParseItemList(arItems() As String, j As Integer, ByRef sItemCode As String, ByRef dQty As Double)
+        Dim s As String
+        Dim arOneItem()
+
+        s = arItems(j)
+        arOneItem = s.Split(":")
+        If arOneItem.Length = 2 Then
+            sItemCode = arOneItem(1)
+            s = arItems(j + 1)
+        Else '3
+            sItemCode = arOneItem(1) & ":" & arOneItem(2)
+            s = arItems(j + 1)
+        End If
+        arOneItem = s.Split(":")
+        dQty = arOneItem(1)
+
+
+    End Sub
     Public Shared Function GetPriceByListName(oCompany As SAPbobsCOM.Company, sPricelist As String, sItemCode As String) As Double
         Dim sSQL As String, rs As SAPbobsCOM.Recordset, dPrice As Double
 
@@ -1549,9 +1637,13 @@ next_item:
                 oItem.PurchaseItem = BoYesNoEnum.tNO
                 oItem.ManageSerialNumbers = BoYesNoEnum.tNO
                 oItem.ManageBatchNumbers = BoYesNoEnum.tNO
+            Case "None"
+                oItem.InventoryItem = BoYesNoEnum.tNO
+                oItem.PurchaseItem = BoYesNoEnum.tYES
+                oItem.ManageSerialNumbers = BoYesNoEnum.tNO
+                oItem.ManageBatchNumbers = BoYesNoEnum.tNO
             Case Else 'Production
                 oItem.InventoryItem = BoYesNoEnum.tYES
-
                 oItem.PurchaseItem = BoYesNoEnum.tNO
         End Select
 
