@@ -48,11 +48,15 @@ Public Class clsPerform
     Public sCompanyCustomized As String
     Public sGenericItemGroup As String
     Public sAttachmentPath As String
+    Public bBranchHandling As Boolean
+    Public sDfltBrch As String
     Public Sub InitConstants(oCompany_ As SAPbobsCOM.Company)
-        Dim sYN, sValue As String
+        Dim sYN, sValue, sSQL As String
         Dim oCompany_Service As SAPbobsCOM.CompanyService
+        Dim rs As SAPbobsCOM.Recordset
 
         oCompany = oCompany_
+        rs = oCompany_.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
         ClsB1CIS.GetOneConfigRec("ItmGrp", sYN, sItemGroup, oCompany)
         ClsB1CIS.GetOneConfigRec("BOMWhse", sYN, sBomWhse, oCompany)
@@ -71,6 +75,18 @@ Public Class clsPerform
                 'no problem if not ONRITE
             End If
         End Try
+
+        'Branch Handling
+        sSQL = "SELECT top 1 ""BPLId"" from OBPL"
+        rs.DoQuery(sSQL)
+        If rs.RecordCount > 0 Then
+            bBranchHandling = True
+            ClsB1CIS.GetOneConfigRec("DfltBrch", sYN, sDfltBrch, oCompany)
+        Else
+            sDfltBrch = ""
+            bBranchHandling = False
+        End If
+
 
         ClsB1CIS.GetOneConfigRec("BomTaxbl", sYN, sValue, oCompany)
         If sYN = "Y" Then
@@ -800,7 +816,7 @@ return_success:
                 'success:
 
                 If 1 = 1 Then
-                    oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_Commit)
+                    'oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_Commit)
                 Else
                     oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_RollBack)
                 End If
@@ -1020,7 +1036,7 @@ return_success:
         Dim bQuoteChanged As Boolean, sXML, sSalesItem As String
         Dim sCartonID, sConfirmation, sConfirmationLine, sConfigParent, sConfigItemCode, sComments As String, dConfigTotalPrice, dConfigLineTotal, dConfigTotalQty As Double
         Dim arBytes() As Byte, bFound As Boolean
-        Dim dDiscountPct As Double
+        Dim dDiscountPct As Double, iBPLId As Integer
 
         sCRNL = Chr(13) & Chr(10)
         sTAb = Chr(9)
@@ -1065,10 +1081,13 @@ return_success:
 
             End If
 
-            oCompany.StartTransaction()
-            oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
-            Trace.WriteLine("Transaction Started")
 
+            If UCase(sCompanyCustomized) = "ONRITE" Then
+                oCompany.StartTransaction()
+                Trace.WriteLine("Transaction Started")
+            End If
+           
+            oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
             'First Get the Quote data by calling CIS API Web service here. 
             oCIS_API = ClsB1CIS.GetCIS_Quote(oCompany, sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
 
@@ -1085,6 +1104,15 @@ return_success:
             'Place the Order
 
             oOrdr.CardCode = oOCRD.CardCode
+
+            If bBranchHandling Then
+                bOK = GetBPLId(sDfltBrch, iBPLId, oCompany)
+                If bOK Then
+                    oOrdr.BPL_IDAssignedToInvoice = iBPLId
+                End If
+            End If
+
+            '
 
             OrdrCommonFields(oQuoteHeader, oOrdr, oOCRD, bQuoteChanged, True, dDiscountPct)
 
@@ -1105,9 +1133,17 @@ return_success:
 
             End If
 
+            s = oOrdr.GetAsXML
             iret = oOrdr.Add
+
+            Trace.WriteLine(s)
             If iret <> 0 Then
                 oCompany.GetLastError(ierr, serr)
+                s = "Error Ordr.Add : " & serr
+                Try
+                    Trace.WriteLine(s)
+                Catch
+                End Try
                 Dim ex As New Exception("Error Ordr.Add : " & serr) ' & " Check Warehouse " & sWhsCode
                 Throw ex
             End If
@@ -1116,6 +1152,8 @@ return_success:
                 UpdateCarton(sCartonID)
 
                 UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD)
+
+
             End If
 
             sDocentry = oCompany.GetNewObjectKey
@@ -1126,11 +1164,15 @@ return_success:
             If 1 = 2 Then
                 oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_RollBack)
             Else
-                Try
-                    oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_Commit)
-                Catch ex As Exception
-                    Dim ex1 As New Exception("EndTransaction " & ex.Message)
-                End Try
+                If UCase(sCompanyCustomized) = "ONRITE" Then
+                    Try
+                        oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_Commit)
+                    Catch ex As Exception
+                        Dim ex1 As New Exception("EndTransaction Failed: " & ex.Message)
+                    End Try
+                    Trace.WriteLine("End Transaction")
+                End If
+
 
             End If
 
@@ -1157,9 +1199,13 @@ return_success:
                 oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_RollBack)
             Catch
             End Try
-            Dim ex1 As New Exception("PlaceOrder " & ex.Message)
+            s = "PlaceOrder Failed: " & ex.Message
+            Dim ex1 As New Exception(s)
+            Try
+                Trace.WriteLine(s)
+            Catch
+            End Try
             Throw ex1
-
         Finally
 
 
@@ -1187,11 +1233,30 @@ return_success:
         End Try
 
     End Sub
+    Private Function GetBPLId(sBranch As String, ByRef iBPLId As Integer, oCompany As SAPbobsCOM.Company) As Boolean
+        Dim sSQL As String, rs As SAPbobsCOM.Recordset
+
+        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+        sSQL = "Select ""BPLId"" from OBPL where ""BPLName"" = '" & sBranch.Trim & "'"
+        rs.DoQuery(sSQL)
+        If rs.RecordCount < 1 Then
+            iBPLId = 0
+            Return False
+        Else
+            Try
+                iBPLId = rs.Fields.Item(0).Value
+            Catch ex As Exception
+                iBPLId = 0
+                Return False
+            End Try
+            Return True
+        End If
+
+    End Function
+
     Private Sub UpdateOnriteLines(oOrdr As SAPbobsCOM.Documents)
         Dim sCartonID As String
         Dim sConfirmation, sConfirmationLine, sEndCust As String, i As Integer
-
-
 
         sCartonID = oOrdr.UserFields.Fields.Item("U_JC1_Carton").Value.ToString.Trim
         sConfirmation = oOrdr.UserFields.Fields.Item("U_JC1_UniqID").Value.ToString.Trim

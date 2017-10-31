@@ -111,7 +111,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "12.33"
+            sVersion = "12.35"
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
@@ -260,7 +260,7 @@ Public Class clsORD
                 AddOneConfigRecord("B1Sych", "Synch Data to B1", "N", sTname)
                 '
                 AddOneConfigRecord("BOMWhse", "Default BOM Warehouse", "N", sTname)
-                AddOneConfigRecord("BOMType", "Production,Assembly,Sales,None", "Y", sTname, "Production")
+                AddOneConfigRecord("BOMType", "Production,Assembly,Sales,None,SmartPart", "Y", sTname, "Production")
                 AddOneConfigRecord("BOMSlsPr", "Update Sales BOM Price", "Y", sTname)
                 AddOneConfigRecord("BomDescr", "Rebuild Bom Descriptor Index", "N", sTname, "")
                 AddOneConfigRecord("BomUpdPr", "Update BOM Price List", "N", sTname, "")
@@ -299,6 +299,7 @@ Public Class clsORD
                 AddOneConfigRecord("CCustPth", "Customer Confirmation PDF", "N", sTname, "")
                 AddOneConfigRecord("CVendPth", "Vendor Confirmation PDF", "N", sTname, "")
                 AddOneConfigRecord("DfltPrtr", "Default Printer", "N", sTname, "")
+                AddOneConfigRecord("DfltBrch", "Default Branch", "N", sTname, "")
                 AddOneConfigRecord("LstPrtJb", "Last Print Job", "N", sTname, "1000")
                 AddOneConfigRecord("GnItmGrp", "Generic Item Group", "Y", sTname, "Generic Customs")
                 AddOneConfigRecord("AltPrLst", "Alternate Price Lists", "N", sTname, "")
@@ -570,24 +571,34 @@ Public Class clsORD
             End If
 
             LoadMenu("Menus.xml")
+
+            Msg$ = "Class_New.0.6a"
             If UCase(sCompanyCustomized) = "ONRITE" Then
                 'Do nothing
             Else
                 'Turn off OnRite Menus
-                oMenu = oApplication.Menus.Item("43525")
-                oMenuItem = oMenu.SubMenus.Item("JC1_CIS_02")
-                oMenuItem.Enabled = False
-                oMenuItem = oMenu.SubMenus.Item("JC1_CIS_03")
-                oMenuItem.Enabled = False
-                oMenuItem = oMenu.SubMenus.Item("JC1_CIS_04")
-                oMenuItem.Enabled = False
+                Try
 
+                    oMenu = oApplication.Menus.Item("43525")
+                    oMenuItem = oMenu.SubMenus.Item("JC1_CIS_02")
+                    oMenuItem.Enabled = False
+                    oMenuItem = oMenu.SubMenus.Item("JC1_CIS_03")
+                    oMenuItem.Enabled = False
+                    oMenuItem = oMenu.SubMenus.Item("JC1_CIS_04")
+                    oMenuItem.Enabled = False
+                Catch ex As Exception
+
+                End Try
             End If
 
             If bVndSmtPt = False Then
-                oMenu = oApplication.Menus.Item("2048")
-                oMenuItem = oMenu.SubMenus.Item("JC1_CIS_08")
-                oMenuItem.Enabled = False
+                Try
+                    oMenu = oApplication.Menus.Item("2048")
+                    oMenuItem = oMenu.SubMenus.Item("JC1_CIS_08")
+                    oMenuItem.Enabled = False
+                Catch ex As Exception
+
+                End Try
             End If
 
             '
@@ -4318,7 +4329,7 @@ Next_Field:
         oCol = oMatrix.Columns.Item("U_JC1VndCst")
         oCol.Cells.Item(iRow).Specific.Value = dVendCost.ToString
 
-      
+
     End Sub
     Private Sub SetDefaultPriceList(oForm As SAPbouiCOM.Form)
         Dim sCardCode As String, sSQL, sPriceLst As String, rs As SAPbobsCOM.Recordset

@@ -1642,6 +1642,9 @@ next_item:
                 oItem.PurchaseItem = BoYesNoEnum.tYES
                 oItem.ManageSerialNumbers = BoYesNoEnum.tNO
                 oItem.ManageBatchNumbers = BoYesNoEnum.tNO
+            Case "SmartPart"
+                oItem.InventoryItem = BoYesNoEnum.tYES
+                oItem.PurchaseItem = BoYesNoEnum.tYES
             Case Else 'Production
                 oItem.InventoryItem = BoYesNoEnum.tYES
                 oItem.PurchaseItem = BoYesNoEnum.tNO
