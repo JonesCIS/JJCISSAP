@@ -148,6 +148,7 @@
     <Content Include="CISAddon.vshost.exe" />
     <Content Include="ImportFiles.xml" />
     <Content Include="SCRConfig.xml" />
+    <Content Include="SmartPart - Copy.xml" />
     <EmbeddedResource Include="LicenseText.txt" />
     <EmbeddedResource Include="License.xml" />
     <EmbeddedResource Include="CISDLL.dll" />
@@ -158,6 +159,9 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="SmartPart.srf" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Config.srf" />
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.VisualBasic.targets" />
   <PropertyGroup>

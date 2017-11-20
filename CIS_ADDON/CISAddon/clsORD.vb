@@ -111,7 +111,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "12.35"
+            sVersion = "12.36"
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
@@ -2061,7 +2061,7 @@ Next_i:
 
             sSQL = "  select * "
             sSQL &= " from OITM  "
-            sSQL &= " where (""U_JC1Synch"" = 'Y' or ""U_JC1Synch"" is null)"
+            sSQL &= " where (""U_JC1Synch"" = 'Y')" ' or ""U_JC1Synch"" is null)"
             sSQL &= " and (""UpdateDate"" >= '" & sUpdateDate & "' or (""UpdateDate"" is null and ""CreateDate"" >= '" & sUpdateDate & "'))"
 
             'sSQL = "select * "
