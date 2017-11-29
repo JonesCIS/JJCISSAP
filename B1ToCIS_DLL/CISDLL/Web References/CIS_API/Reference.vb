@@ -24,7 +24,7 @@ Imports System.Xml.Serialization
 Namespace CIS_API
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
      System.Web.Services.WebServiceBindingAttribute(Name:="CIS_API2", [Namespace]:="http://CISBuilder/CIS_API2"),  _
@@ -54,6 +54,8 @@ Namespace CIS_API
         Private GetQuotesExtendedOperationCompleted As System.Threading.SendOrPostCallback
         
         Private GetQuoteIdsOperationCompleted As System.Threading.SendOrPostCallback
+        
+        Private QueryQuoteIdsOperationCompleted As System.Threading.SendOrPostCallback
         
         Private UpdateQuoteStatusOperationCompleted As System.Threading.SendOrPostCallback
         
@@ -185,6 +187,9 @@ Namespace CIS_API
         
         '''<remarks/>
         Public Event GetQuoteIdsCompleted As GetQuoteIdsCompletedEventHandler
+        
+        '''<remarks/>
+        Public Event QueryQuoteIdsCompleted As QueryQuoteIdsCompletedEventHandler
         
         '''<remarks/>
         Public Event UpdateQuoteStatusCompleted As UpdateQuoteStatusCompletedEventHandler
@@ -544,6 +549,34 @@ Namespace CIS_API
             If (Not (Me.GetQuoteIdsCompletedEvent) Is Nothing) Then
                 Dim invokeArgs As System.Web.Services.Protocols.InvokeCompletedEventArgs = CType(arg,System.Web.Services.Protocols.InvokeCompletedEventArgs)
                 RaiseEvent GetQuoteIdsCompleted(Me, New GetQuoteIdsCompletedEventArgs(invokeArgs.Results, invokeArgs.Error, invokeArgs.Cancelled, invokeArgs.UserState))
+            End If
+        End Sub
+        
+        '''<remarks/>
+        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API2/QueryQuoteIds", RequestNamespace:="http://CISBuilder/CIS_API2", ResponseNamespace:="http://CISBuilder/CIS_API2", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        Public Function QueryQuoteIds(ByVal status() As QuoteStatus, ByVal dateType As DateType, ByVal dateFrom As Date, ByVal dateTo As Date, ByVal qryInput As clsLocationQueryInput) As clsQueryQuoteIdsResponse
+            Dim results() As Object = Me.Invoke("QueryQuoteIds", New Object() {status, dateType, dateFrom, dateTo, qryInput})
+            Return CType(results(0),clsQueryQuoteIdsResponse)
+        End Function
+        
+        '''<remarks/>
+        Public Overloads Sub QueryQuoteIdsAsync(ByVal status() As QuoteStatus, ByVal dateType As DateType, ByVal dateFrom As Date, ByVal dateTo As Date, ByVal qryInput As clsLocationQueryInput)
+            Me.QueryQuoteIdsAsync(status, dateType, dateFrom, dateTo, qryInput, Nothing)
+        End Sub
+        
+        '''<remarks/>
+        Public Overloads Sub QueryQuoteIdsAsync(ByVal status() As QuoteStatus, ByVal dateType As DateType, ByVal dateFrom As Date, ByVal dateTo As Date, ByVal qryInput As clsLocationQueryInput, ByVal userState As Object)
+            If (Me.QueryQuoteIdsOperationCompleted Is Nothing) Then
+                Me.QueryQuoteIdsOperationCompleted = AddressOf Me.OnQueryQuoteIdsOperationCompleted
+            End If
+            Me.InvokeAsync("QueryQuoteIds", New Object() {status, dateType, dateFrom, dateTo, qryInput}, Me.QueryQuoteIdsOperationCompleted, userState)
+        End Sub
+        
+        Private Sub OnQueryQuoteIdsOperationCompleted(ByVal arg As Object)
+            If (Not (Me.QueryQuoteIdsCompletedEvent) Is Nothing) Then
+                Dim invokeArgs As System.Web.Services.Protocols.InvokeCompletedEventArgs = CType(arg,System.Web.Services.Protocols.InvokeCompletedEventArgs)
+                RaiseEvent QueryQuoteIdsCompleted(Me, New QueryQuoteIdsCompletedEventArgs(invokeArgs.Results, invokeArgs.Error, invokeArgs.Cancelled, invokeArgs.UserState))
             End If
         End Sub
         
@@ -1323,7 +1356,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -1374,7 +1407,7 @@ Namespace CIS_API
     <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetQuoteReportsResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetQuoteReportResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsReportNameList)),  _
-     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -1407,7 +1440,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -1429,7 +1462,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -1498,7 +1531,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -1532,7 +1565,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -1554,7 +1587,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -1587,204 +1620,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
-     System.SerializableAttribute(),  _
-     System.Diagnostics.DebuggerStepThroughAttribute(),  _
-     System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
-    Partial Public Class clsLocationQueryInput
-        
-        Private filterListField() As clsLocationFilter
-        
-        '''<remarks/>
-        Public Property FilterList() As clsLocationFilter()
-            Get
-                Return Me.filterListField
-            End Get
-            Set
-                Me.filterListField = value
-            End Set
-        End Property
-    End Class
-    
-    '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
-     System.SerializableAttribute(),  _
-     System.Diagnostics.DebuggerStepThroughAttribute(),  _
-     System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
-    Partial Public Class clsLocationFilter
-        
-        Private relationField As QueryRelation
-        
-        Private fieldField As LocationField
-        
-        Private predValueField As String
-        
-        Private predArrayField() As String
-        
-        '''<remarks/>
-        Public Property Relation() As QueryRelation
-            Get
-                Return Me.relationField
-            End Get
-            Set
-                Me.relationField = value
-            End Set
-        End Property
-        
-        '''<remarks/>
-        Public Property Field() As LocationField
-            Get
-                Return Me.fieldField
-            End Get
-            Set
-                Me.fieldField = value
-            End Set
-        End Property
-        
-        '''<remarks/>
-        Public Property PredValue() As String
-            Get
-                Return Me.predValueField
-            End Get
-            Set
-                Me.predValueField = value
-            End Set
-        End Property
-        
-        '''<remarks/>
-        Public Property PredArray() As String()
-            Get
-                Return Me.predArrayField
-            End Get
-            Set
-                Me.predArrayField = value
-            End Set
-        End Property
-    End Class
-    
-    '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
-     System.SerializableAttribute(),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
-    Public Enum QueryRelation
-        
-        '''<remarks/>
-        EQ
-        
-        '''<remarks/>
-        LT
-        
-        '''<remarks/>
-        GT
-        
-        '''<remarks/>
-        LTE
-        
-        '''<remarks/>
-        GTE
-        
-        '''<remarks/>
-        LIST
-        
-        '''<remarks/>
-        SQLLIKE
-    End Enum
-    
-    '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
-     System.SerializableAttribute(),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
-    Public Enum LocationField
-        
-        '''<remarks/>
-        ID
-        
-        '''<remarks/>
-        NAME
-        
-        '''<remarks/>
-        ISACTIVE
-        
-        '''<remarks/>
-        CONTACT
-        
-        '''<remarks/>
-        ADDRESS1
-        
-        '''<remarks/>
-        CITY
-        
-        '''<remarks/>
-        STATE
-        
-        '''<remarks/>
-        ZIP
-        
-        '''<remarks/>
-        PHONE
-        
-        '''<remarks/>
-        FAX
-        
-        '''<remarks/>
-        EMAIL
-        
-        '''<remarks/>
-        COMMENT
-        
-        '''<remarks/>
-        MODIFIED
-        
-        '''<remarks/>
-        CUSTNUMBER
-        
-        '''<remarks/>
-        DEALERID
-        
-        '''<remarks/>
-        REFERENCE
-        
-        '''<remarks/>
-        DISCOUNTPCT
-        
-        '''<remarks/>
-        ISDEFAULT
-        
-        '''<remarks/>
-        ISDEALER
-        
-        '''<remarks/>
-        COMPANY
-        
-        '''<remarks/>
-        ENTITYID
-        
-        '''<remarks/>
-        ACCOUNTNUM
-        
-        '''<remarks/>
-        TIEDSHIPTO
-        
-        '''<remarks/>
-        ADDRESS2
-        
-        '''<remarks/>
-        ADDRESS3
-        
-        '''<remarks/>
-        EXTREFERENCE1
-        
-        '''<remarks/>
-        EXTREFERENCE2
-        
-        '''<remarks/>
-        EXTREFERENCE3
-    End Enum
-    
-    '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -1817,7 +1653,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -1886,7 +1722,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
     Public Enum AggQueryOp
@@ -1914,7 +1750,7 @@ Namespace CIS_API
     End Enum
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
     Public Enum AggFilterType
@@ -1943,7 +1779,7 @@ Namespace CIS_API
     
     '''<remarks/>
     <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsDeleteAggregateInput)),  _
-     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -1976,7 +1812,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -1986,7 +1822,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -2067,7 +1903,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
     Public Enum FieldFormat
@@ -2101,7 +1937,7 @@ Namespace CIS_API
     End Enum
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
     Public Enum HideType
@@ -2123,7 +1959,7 @@ Namespace CIS_API
     End Enum
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -2156,7 +1992,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -2393,7 +2229,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
     Public Enum AggregateType
@@ -2409,7 +2245,7 @@ Namespace CIS_API
     End Enum
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
     Public Enum DisplayType
@@ -2431,7 +2267,7 @@ Namespace CIS_API
     End Enum
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -2464,7 +2300,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -2485,7 +2321,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -2518,7 +2354,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -2588,7 +2424,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -2621,7 +2457,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -2654,7 +2490,291 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
+    Partial Public Class clsLocationQueryInput
+        
+        Private filterListField() As clsLocationFilter
+        
+        '''<remarks/>
+        Public Property FilterList() As clsLocationFilter()
+            Get
+                Return Me.filterListField
+            End Get
+            Set
+                Me.filterListField = value
+            End Set
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
+    Partial Public Class clsLocationFilter
+        
+        Private relationField As QueryRelation
+        
+        Private fieldField As LocationField
+        
+        Private predValueField As String
+        
+        Private predArrayField() As String
+        
+        '''<remarks/>
+        Public Property Relation() As QueryRelation
+            Get
+                Return Me.relationField
+            End Get
+            Set
+                Me.relationField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property Field() As LocationField
+            Get
+                Return Me.fieldField
+            End Get
+            Set
+                Me.fieldField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property PredValue() As String
+            Get
+                Return Me.predValueField
+            End Get
+            Set
+                Me.predValueField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property PredArray() As String()
+            Get
+                Return Me.predArrayField
+            End Get
+            Set
+                Me.predArrayField = value
+            End Set
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
+     System.SerializableAttribute(),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
+    Public Enum QueryRelation
+        
+        '''<remarks/>
+        EQ
+        
+        '''<remarks/>
+        LT
+        
+        '''<remarks/>
+        GT
+        
+        '''<remarks/>
+        LTE
+        
+        '''<remarks/>
+        GTE
+        
+        '''<remarks/>
+        LIST
+        
+        '''<remarks/>
+        SQLLIKE
+    End Enum
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
+     System.SerializableAttribute(),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
+    Public Enum LocationField
+        
+        '''<remarks/>
+        ID
+        
+        '''<remarks/>
+        NAME
+        
+        '''<remarks/>
+        ISACTIVE
+        
+        '''<remarks/>
+        CONTACT
+        
+        '''<remarks/>
+        ADDRESS1
+        
+        '''<remarks/>
+        CITY
+        
+        '''<remarks/>
+        STATE
+        
+        '''<remarks/>
+        ZIP
+        
+        '''<remarks/>
+        PHONE
+        
+        '''<remarks/>
+        FAX
+        
+        '''<remarks/>
+        EMAIL
+        
+        '''<remarks/>
+        COMMENT
+        
+        '''<remarks/>
+        MODIFIED
+        
+        '''<remarks/>
+        CUSTNUMBER
+        
+        '''<remarks/>
+        DEALERID
+        
+        '''<remarks/>
+        REFERENCE
+        
+        '''<remarks/>
+        DISCOUNTPCT
+        
+        '''<remarks/>
+        ISDEFAULT
+        
+        '''<remarks/>
+        ISDEALER
+        
+        '''<remarks/>
+        COMPANY
+        
+        '''<remarks/>
+        ENTITYID
+        
+        '''<remarks/>
+        ACCOUNTNUM
+        
+        '''<remarks/>
+        TIEDSHIPTO
+        
+        '''<remarks/>
+        ADDRESS2
+        
+        '''<remarks/>
+        ADDRESS3
+        
+        '''<remarks/>
+        EXTREFERENCE1
+        
+        '''<remarks/>
+        EXTREFERENCE2
+        
+        '''<remarks/>
+        EXTREFERENCE3
+        
+        '''<remarks/>
+        CUSTOMERID
+        
+        '''<remarks/>
+        SHIPTOID
+        
+        '''<remarks/>
+        QUOTENUMBERBASE
+        
+        '''<remarks/>
+        QUOTENUMBERREVISION
+        
+        '''<remarks/>
+        CLIENTFIELD
+        
+        '''<remarks/>
+        QUOTESHORTDESCRIPTION
+    End Enum
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
+    Partial Public Class clsCompositeImageList
+        
+        Private baseImagesField() As String
+        
+        Private overlayImagesField() As String
+        
+        Private configurationIdField As String
+        
+        Private quoteIdField As Integer
+        
+        Private quoteProductIdField As Integer
+        
+        '''<remarks/>
+        Public Property baseImages() As String()
+            Get
+                Return Me.baseImagesField
+            End Get
+            Set
+                Me.baseImagesField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property overlayImages() As String()
+            Get
+                Return Me.overlayImagesField
+            End Get
+            Set
+                Me.overlayImagesField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property ConfigurationId() As String
+            Get
+                Return Me.configurationIdField
+            End Get
+            Set
+                Me.configurationIdField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property QuoteId() As Integer
+            Get
+                Return Me.quoteIdField
+            End Get
+            Set
+                Me.quoteIdField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property QuoteProductId() As Integer
+            Get
+                Return Me.quoteProductIdField
+            End Get
+            Set
+                Me.quoteProductIdField = value
+            End Set
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -2712,12 +2832,12 @@ Namespace CIS_API
     
     '''<remarks/>
     <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListConfig)),  _
-     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListQuestion)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPart)),  _
-     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartQuestion)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartCustom)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartQuestion)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartAggregate)),  _
-     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListQuestion)),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -2750,7 +2870,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
     Public Enum ProductListItemType
@@ -2775,7 +2895,7 @@ Namespace CIS_API
     End Enum
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
     Public Enum ProductStatusCode
@@ -2788,7 +2908,7 @@ Namespace CIS_API
     End Enum
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -3086,7 +3206,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
     Public Enum ItemAdjustmentMode
@@ -3099,7 +3219,7 @@ Namespace CIS_API
     End Enum
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -3145,10 +3265,10 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartQuestion)),  _
-     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartCustom)),  _
+    <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartCustom)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartQuestion)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartAggregate)),  _
-     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -3422,7 +3542,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
     Public Enum QuoteProductType
@@ -3447,7 +3567,17 @@ Namespace CIS_API
     End Enum
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
+    Partial Public Class clsProductListPartCustom
+        Inherits clsProductListPart
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -3541,17 +3671,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
-     System.SerializableAttribute(),  _
-     System.Diagnostics.DebuggerStepThroughAttribute(),  _
-     System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
-    Partial Public Class clsProductListPartCustom
-        Inherits clsProductListPart
-    End Class
-    
-    '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -3633,7 +3753,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -3667,7 +3787,7 @@ Namespace CIS_API
     
     '''<remarks/>
     <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsQuotePackageExt)),  _
-     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -3677,6 +3797,8 @@ Namespace CIS_API
         Private quoteField As clsQuote
         
         Private productListField As clsProductList
+        
+        Private compositeImagesField() As clsCompositeImageList
         
         Private validField As Boolean
         
@@ -3703,6 +3825,16 @@ Namespace CIS_API
         End Property
         
         '''<remarks/>
+        Public Property compositeImages() As clsCompositeImageList()
+            Get
+                Return Me.compositeImagesField
+            End Get
+            Set
+                Me.compositeImagesField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
         Public Property valid() As Boolean
             Get
                 Return Me.validField
@@ -3724,7 +3856,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -4803,7 +4935,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
     Public Enum QuoteStatus
@@ -4843,7 +4975,7 @@ Namespace CIS_API
     End Enum
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -4936,7 +5068,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -4958,7 +5090,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -5003,7 +5135,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -5037,7 +5169,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -5406,7 +5538,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -5691,261 +5823,261 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
-     System.SerializableAttribute(),  _
-     System.Diagnostics.DebuggerStepThroughAttribute(),  _
-     System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"), _
+     System.SerializableAttribute(), _
+     System.Diagnostics.DebuggerStepThroughAttribute(), _
+     System.ComponentModel.DesignerCategoryAttribute("code"), _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")> _
     Partial Public Class clsShipTo
-        
+
         Private shipToIdField As Integer
-        
+
         Private entityIdField As Integer
-        
+
         Private shipNameField As String
-        
+
         Private shipCompanyField As String
-        
+
         Private shipContactField As String
-        
+
         Private shipAddress1Field As String
-        
+
         Private shipAddress2Field As String
-        
+
         Private shipAddress3Field As String
-        
+
         Private shipCityField As String
-        
+
         Private shipStateField As String
-        
+
         Private shipZipField As String
-        
+
         Private shipCountryField As String
-        
+
         Private shipCountryNameField As String
-        
+
         Private shipPhoneField As String
-        
+
         Private shipFaxField As String
-        
+
         Private shipEmailField As String
-        
+
         Private shipCommentField As String
-        
+
         Private isActiveField As Boolean
-        
+
         Private isDefaultField As Boolean
-        
+
         Private isDealerField As Boolean
-        
+
         Private taxRateField As Decimal
-        
+
         '''<remarks/>
         Public Property ShipToId() As Integer
             Get
                 Return Me.shipToIdField
             End Get
-            Set
+            Set(value As Integer)
                 Me.shipToIdField = value
             End Set
         End Property
-        
+
         '''<remarks/>
         Public Property EntityId() As Integer
             Get
                 Return Me.entityIdField
             End Get
-            Set
+            Set(value As Integer)
                 Me.entityIdField = value
             End Set
         End Property
-        
+
         '''<remarks/>
         Public Property ShipName() As String
             Get
                 Return Me.shipNameField
             End Get
-            Set
+            Set(value As String)
                 Me.shipNameField = value
             End Set
         End Property
-        
+
         '''<remarks/>
         Public Property ShipCompany() As String
             Get
                 Return Me.shipCompanyField
             End Get
-            Set
+            Set(value As String)
                 Me.shipCompanyField = value
             End Set
         End Property
-        
+
         '''<remarks/>
         Public Property ShipContact() As String
             Get
                 Return Me.shipContactField
             End Get
-            Set
+            Set(value As String)
                 Me.shipContactField = value
             End Set
         End Property
-        
+
         '''<remarks/>
         Public Property ShipAddress1() As String
             Get
                 Return Me.shipAddress1Field
             End Get
-            Set
+            Set(value As String)
                 Me.shipAddress1Field = value
             End Set
         End Property
-        
+
         '''<remarks/>
         Public Property ShipAddress2() As String
             Get
                 Return Me.shipAddress2Field
             End Get
-            Set
+            Set(value As String)
                 Me.shipAddress2Field = value
             End Set
         End Property
-        
+
         '''<remarks/>
         Public Property ShipAddress3() As String
             Get
                 Return Me.shipAddress3Field
             End Get
-            Set
+            Set(value As String)
                 Me.shipAddress3Field = value
             End Set
         End Property
-        
+
         '''<remarks/>
         Public Property ShipCity() As String
             Get
                 Return Me.shipCityField
             End Get
-            Set
+            Set(value As String)
                 Me.shipCityField = value
             End Set
         End Property
-        
+
         '''<remarks/>
         Public Property ShipState() As String
             Get
                 Return Me.shipStateField
             End Get
-            Set
+            Set(value As String)
                 Me.shipStateField = value
             End Set
         End Property
-        
+
         '''<remarks/>
         Public Property ShipZip() As String
             Get
                 Return Me.shipZipField
             End Get
-            Set
+            Set(value As String)
                 Me.shipZipField = value
             End Set
         End Property
-        
+
         '''<remarks/>
         Public Property ShipCountry() As String
             Get
                 Return Me.shipCountryField
             End Get
-            Set
+            Set(value As String)
                 Me.shipCountryField = value
             End Set
         End Property
-        
+
         '''<remarks/>
         Public Property ShipCountryName() As String
             Get
                 Return Me.shipCountryNameField
             End Get
-            Set
+            Set(value As String)
                 Me.shipCountryNameField = value
             End Set
         End Property
-        
+
         '''<remarks/>
         Public Property ShipPhone() As String
             Get
                 Return Me.shipPhoneField
             End Get
-            Set
+            Set(value As String)
                 Me.shipPhoneField = value
             End Set
         End Property
-        
+
         '''<remarks/>
         Public Property ShipFax() As String
             Get
                 Return Me.shipFaxField
             End Get
-            Set
+            Set(value As String)
                 Me.shipFaxField = value
             End Set
         End Property
-        
+
         '''<remarks/>
         Public Property ShipEmail() As String
             Get
                 Return Me.shipEmailField
             End Get
-            Set
+            Set(value As String)
                 Me.shipEmailField = value
             End Set
         End Property
-        
+
         '''<remarks/>
         Public Property ShipComment() As String
             Get
                 Return Me.shipCommentField
             End Get
-            Set
+            Set(value As String)
                 Me.shipCommentField = value
             End Set
         End Property
-        
+
         '''<remarks/>
         Public Property IsActive() As Boolean
             Get
                 Return Me.isActiveField
             End Get
-            Set
+            Set(value As Boolean)
                 Me.isActiveField = value
             End Set
         End Property
-        
+
         '''<remarks/>
         Public Property IsDefault() As Boolean
             Get
                 Return Me.isDefaultField
             End Get
-            Set
+            Set(value As Boolean)
                 Me.isDefaultField = value
             End Set
         End Property
-        
+
         '''<remarks/>
         Public Property IsDealer() As Boolean
             Get
                 Return Me.isDealerField
             End Get
-            Set
+            Set(value As Boolean)
                 Me.isDealerField = value
             End Set
         End Property
-        
+
         '''<remarks/>
         Public Property TaxRate() As Decimal
             Get
                 Return Me.taxRateField
             End Get
-            Set
+            Set(value As Decimal)
                 Me.taxRateField = value
             End Set
         End Property
@@ -5973,6 +6105,7 @@ Namespace CIS_API
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetAggregateResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsUpdateQuoteDataResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsUpdateQuoteStatusResponse)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsQueryQuoteIdsResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetQuoteIdsResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetQuotesExtResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetQuotesResponse)),  _
@@ -5982,7 +6115,7 @@ Namespace CIS_API
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetQuoteHeaderResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetQuotePriceFieldsResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetVersionResponse)),  _
-     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6015,7 +6148,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6073,7 +6206,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6083,7 +6216,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6105,7 +6238,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6127,7 +6260,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6185,7 +6318,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6195,7 +6328,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6217,7 +6350,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6239,7 +6372,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6249,7 +6382,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6307,7 +6440,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6317,7 +6450,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6339,7 +6472,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6361,7 +6494,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6431,7 +6564,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6453,7 +6586,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6463,7 +6596,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6473,7 +6606,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6495,7 +6628,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6517,7 +6650,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6527,7 +6660,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6561,7 +6694,29 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
+    Partial Public Class clsQueryQuoteIdsResponse
+        Inherits clsApiResponse
+        
+        Private quoteIdsField() As Integer
+        
+        '''<remarks/>
+        Public Property quoteIds() As Integer()
+            Get
+                Return Me.quoteIdsField
+            End Get
+            Set
+                Me.quoteIdsField = value
+            End Set
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6583,7 +6738,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6605,7 +6760,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6627,7 +6782,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6649,7 +6804,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6671,7 +6826,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6693,7 +6848,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6715,7 +6870,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6749,7 +6904,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -6795,7 +6950,7 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
     Public Enum DateType
@@ -6820,11 +6975,11 @@ Namespace CIS_API
     End Enum
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub GetVersionCompletedEventHandler(ByVal sender As Object, ByVal e As GetVersionCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class GetVersionCompletedEventArgs
@@ -6847,11 +7002,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub GetQuotePriceFieldsCompletedEventHandler(ByVal sender As Object, ByVal e As GetQuotePriceFieldsCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class GetQuotePriceFieldsCompletedEventArgs
@@ -6874,11 +7029,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub GetQuoteHeaderCompletedEventHandler(ByVal sender As Object, ByVal e As GetQuoteHeaderCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class GetQuoteHeaderCompletedEventArgs
@@ -6901,11 +7056,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub GetQuoteProductListCompletedEventHandler(ByVal sender As Object, ByVal e As GetQuoteProductListCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class GetQuoteProductListCompletedEventArgs
@@ -6928,11 +7083,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub GetConfigProductListCompletedEventHandler(ByVal sender As Object, ByVal e As GetConfigProductListCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class GetConfigProductListCompletedEventArgs
@@ -6955,11 +7110,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub GetQuoteCompletedEventHandler(ByVal sender As Object, ByVal e As GetQuoteCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class GetQuoteCompletedEventArgs
@@ -6982,11 +7137,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub GetQuoteExtendedCompletedEventHandler(ByVal sender As Object, ByVal e As GetQuoteExtendedCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class GetQuoteExtendedCompletedEventArgs
@@ -7009,11 +7164,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub GetQuotesCompletedEventHandler(ByVal sender As Object, ByVal e As GetQuotesCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class GetQuotesCompletedEventArgs
@@ -7036,11 +7191,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub GetQuotesExtendedCompletedEventHandler(ByVal sender As Object, ByVal e As GetQuotesExtendedCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class GetQuotesExtendedCompletedEventArgs
@@ -7063,11 +7218,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub GetQuoteIdsCompletedEventHandler(ByVal sender As Object, ByVal e As GetQuoteIdsCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class GetQuoteIdsCompletedEventArgs
@@ -7090,11 +7245,38 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
+    Public Delegate Sub QueryQuoteIdsCompletedEventHandler(ByVal sender As Object, ByVal e As QueryQuoteIdsCompletedEventArgs)
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code")>  _
+    Partial Public Class QueryQuoteIdsCompletedEventArgs
+        Inherits System.ComponentModel.AsyncCompletedEventArgs
+        
+        Private results() As Object
+        
+        Friend Sub New(ByVal results() As Object, ByVal exception As System.Exception, ByVal cancelled As Boolean, ByVal userState As Object)
+            MyBase.New(exception, cancelled, userState)
+            Me.results = results
+        End Sub
+        
+        '''<remarks/>
+        Public ReadOnly Property Result() As clsQueryQuoteIdsResponse
+            Get
+                Me.RaiseExceptionIfNecessary
+                Return CType(Me.results(0),clsQueryQuoteIdsResponse)
+            End Get
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub UpdateQuoteStatusCompletedEventHandler(ByVal sender As Object, ByVal e As UpdateQuoteStatusCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class UpdateQuoteStatusCompletedEventArgs
@@ -7117,11 +7299,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub UpdateQuoteDataCompletedEventHandler(ByVal sender As Object, ByVal e As UpdateQuoteDataCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class UpdateQuoteDataCompletedEventArgs
@@ -7144,11 +7326,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub GetAggregateCompletedEventHandler(ByVal sender As Object, ByVal e As GetAggregateCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class GetAggregateCompletedEventArgs
@@ -7171,11 +7353,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub GetAggregateByIdCompletedEventHandler(ByVal sender As Object, ByVal e As GetAggregateByIdCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class GetAggregateByIdCompletedEventArgs
@@ -7198,11 +7380,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub CreateAggregateCompletedEventHandler(ByVal sender As Object, ByVal e As CreateAggregateCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class CreateAggregateCompletedEventArgs
@@ -7225,11 +7407,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub UpdateAggregateCompletedEventHandler(ByVal sender As Object, ByVal e As UpdateAggregateCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class UpdateAggregateCompletedEventArgs
@@ -7252,11 +7434,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub DeleteAggregateCompletedEventHandler(ByVal sender As Object, ByVal e As DeleteAggregateCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class DeleteAggregateCompletedEventArgs
@@ -7279,11 +7461,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub GetAggregateFieldListCompletedEventHandler(ByVal sender As Object, ByVal e As GetAggregateFieldListCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class GetAggregateFieldListCompletedEventArgs
@@ -7306,11 +7488,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub QueryAggregatesCompletedEventHandler(ByVal sender As Object, ByVal e As QueryAggregatesCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class QueryAggregatesCompletedEventArgs
@@ -7333,11 +7515,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub GetCustomerCompletedEventHandler(ByVal sender As Object, ByVal e As GetCustomerCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class GetCustomerCompletedEventArgs
@@ -7360,11 +7542,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub CreateCustomerCompletedEventHandler(ByVal sender As Object, ByVal e As CreateCustomerCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class CreateCustomerCompletedEventArgs
@@ -7387,11 +7569,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub UpdateCustomerCompletedEventHandler(ByVal sender As Object, ByVal e As UpdateCustomerCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class UpdateCustomerCompletedEventArgs
@@ -7414,11 +7596,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub QueryCustomersCompletedEventHandler(ByVal sender As Object, ByVal e As QueryCustomersCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class QueryCustomersCompletedEventArgs
@@ -7441,11 +7623,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub DeleteCustomerCompletedEventHandler(ByVal sender As Object, ByVal e As DeleteCustomerCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class DeleteCustomerCompletedEventArgs
@@ -7468,11 +7650,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub GetDealerCompletedEventHandler(ByVal sender As Object, ByVal e As GetDealerCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class GetDealerCompletedEventArgs
@@ -7495,11 +7677,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub CreateDealerCompletedEventHandler(ByVal sender As Object, ByVal e As CreateDealerCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class CreateDealerCompletedEventArgs
@@ -7522,11 +7704,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub UpdateDealerCompletedEventHandler(ByVal sender As Object, ByVal e As UpdateDealerCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class UpdateDealerCompletedEventArgs
@@ -7549,11 +7731,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub QueryDealersCompletedEventHandler(ByVal sender As Object, ByVal e As QueryDealersCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class QueryDealersCompletedEventArgs
@@ -7576,11 +7758,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub DeleteDealerCompletedEventHandler(ByVal sender As Object, ByVal e As DeleteDealerCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class DeleteDealerCompletedEventArgs
@@ -7603,11 +7785,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub GetShipToCompletedEventHandler(ByVal sender As Object, ByVal e As GetShipToCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class GetShipToCompletedEventArgs
@@ -7630,11 +7812,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub CreateShipToCompletedEventHandler(ByVal sender As Object, ByVal e As CreateShipToCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class CreateShipToCompletedEventArgs
@@ -7657,11 +7839,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub UpdateShipToCompletedEventHandler(ByVal sender As Object, ByVal e As UpdateShipToCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class UpdateShipToCompletedEventArgs
@@ -7684,11 +7866,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub QueryShipTosCompletedEventHandler(ByVal sender As Object, ByVal e As QueryShipTosCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class QueryShipTosCompletedEventArgs
@@ -7711,11 +7893,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub DeleteShipToCompletedEventHandler(ByVal sender As Object, ByVal e As DeleteShipToCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class DeleteShipToCompletedEventArgs
@@ -7738,11 +7920,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub GetReportNamesCompletedEventHandler(ByVal sender As Object, ByVal e As GetReportNamesCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class GetReportNamesCompletedEventArgs
@@ -7765,11 +7947,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub GetQuoteReportCompletedEventHandler(ByVal sender As Object, ByVal e As GetQuoteReportCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class GetQuoteReportCompletedEventArgs
@@ -7792,11 +7974,11 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0")>  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0")>  _
     Public Delegate Sub GetQuoteReportsCompletedEventHandler(ByVal sender As Object, ByVal e As GetQuoteReportsCompletedEventArgs)
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.6.1098.0"),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.2053.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class GetQuoteReportsCompletedEventArgs

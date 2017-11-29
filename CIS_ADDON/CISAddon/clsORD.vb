@@ -318,6 +318,7 @@ Public Class clsORD
                 addField("OCRD", "JC1_CIS_Num", "CIS Customer Number", db_Alpha, 30, st_None, "", "", "")
                 AddAlphaField("OCRD", "JC1_EmailConf", "Email Confirmation", 1, "Y,N", "Yes, No", "N")
                 AddAlphaField("OCRD", "JC1_HidePrice", "Hide Prices", 1, "Y,N", "Yes, No", "N")
+                AddAlphaField("OCRD", "JC1_CISSynch", "CIS Synchronization", 1, "N,C,D", "Not Synched, Customer, Dealer", "C")
                 '
                 addField("CRD1", "JC1_CIS_ID", "CIS Shipto ID", db_Alpha, 30, st_None, "", "", "")
 
@@ -635,6 +636,8 @@ Public Class clsORD
                 oApplication.SetStatusBarMessage("CIS Connector Synchronizing Items", SAPbouiCOM.BoMessageTime.bmt_Long, False)
                 SyncItemMaster(sLastUpdate)
                 SyncResources(sLastUpdate)
+
+
                 If sLastUpdate.Trim = "" Then
                     sYN = "N"
                 Else
@@ -648,6 +651,26 @@ Public Class clsORD
             'ConfigureMenu()
 
             Msg$ = "Class_New.0.11 - Sync BP's"
+            GetOneConfigRec("CISSynBP", sYN, sLastUpdate)
+            If sYN = "Y" Then
+
+                GetOneConfigRec("CISSynST", sYN, sValue)
+
+                oApplication.SetStatusBarMessage("CIS Connector Synchronizing Customers", SAPbouiCOM.BoMessageTime.bmt_Long, False)
+                SyncBP(sLastUpdate, sYN)
+
+                oApplication.SetStatusBarMessage("CIS Connector Synchronizing Dealers", SAPbouiCOM.BoMessageTime.bmt_Long, False)
+                SyncDealers(sLastUpdate, sYN)
+
+                If sLastUpdate.Trim = "" Then
+                    sYN = "N"
+                Else
+                    sYN = ""
+                End If
+                UpdateOneConfigRec("CISSynBP", Now.ToString("yyyy-MM-dd"), sYN)
+            End If
+
+            Msg$ = "Class_New.0.11 - Sync Dealers"
             GetOneConfigRec("CISSynBP", sYN, sLastUpdate)
             If sYN = "Y" Then
                 oApplication.SetStatusBarMessage("CIS Connector Synchronizing Customers", SAPbouiCOM.BoMessageTime.bmt_Long, False)
@@ -823,6 +846,42 @@ Public Class clsORD
 
 
     End Sub
+    Private Sub SyncDealers(sUpdateDate As String, sUpdateShipTo As String)
+        Dim rs As SAPbobsCOM.Recordset, sSQL, sCardCode, sMSG As String
+        Dim Command1 As New System.Data.SqlClient.SqlCommand
+        Dim l As Long
+        Try
+
+            rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+            'Insert or update the Business Partners in CIS
+            sSQL = "  Select ""CardCode"" from OCRD Where ""CardType"" = 'C' and ""U_JC1_CISSynch"" = 'D'"
+            If sUpdateDate <> "" Then
+                sSQL &= " and ((""UpdateDate"" >= '" & sUpdateDate & "') or (""UpdateDate"" is null and ""CreateDate"" >= '" & sUpdateDate & "'))"
+            End If
+            rs.DoQuery(sSQL)
+            Do While Not rs.EoF
+                sCardCode = rs.Fields.Item(0).Value
+                Try
+                    l += 1
+                    CISDLL.ClsB1CIS.HandleOneDealer(sCardCode, sUpdateShipTo, oCompany)
+                Catch ex As Exception
+                    sMSG = "Error in HandleOneDealer " & sCardCode & " " & l.ToString & " " & ex.Message & " " & Now.ToString("yyy-MM-dd HH:mm:ss")
+                    oApplication.SetStatusBarMessage(sMSG, SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                End Try
+
+                rs.MoveNext()
+            Loop
+
+
+
+        Catch ex As Exception
+            sMSG = "Error in SyncBP " & ex.Message & " " & Now.ToString("yyy-MM-dd HH:mm:ss") & " CardCode: " & sCardCode
+            Dim ex1 As New Exception(sMSG)
+            Throw ex1
+        End Try
+
+    End Sub
     Private Sub SyncBP(sUpdateDate As String, sUpdateShipTo As String)
         Dim rs As SAPbobsCOM.Recordset, sSQL, sCardCode, sMSG As String
         Dim Command1 As New System.Data.SqlClient.SqlCommand
@@ -832,7 +891,7 @@ Public Class clsORD
             rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
             'Insert or update the Business Partners in CIS
-            sSQL = "  Select ""CardCode"" from OCRD Where ""CardType"" = 'C'"
+            sSQL = "  Select ""CardCode"" from OCRD Where ""CardType"" = 'C' and ""U_JC1_CISSynch"" <> 'D' and ""U_JC1_CISSynch"" <> 'N'"
             If sUpdateDate <> "" Then
                 sSQL &= " and ((""UpdateDate"" >= '" & sUpdateDate & "') or (""UpdateDate"" is null and ""CreateDate"" >= '" & sUpdateDate & "'))"
             End If
@@ -4754,7 +4813,6 @@ Next_Field:
             End If
         End Try
     End Function
-
     Private Sub OpenBrowser(sCID As String, sDate As String, sCardCode As String, sPriceList As String)
         Dim sb, sbParam As System.Text.StringBuilder
         Dim sDblQuote, sCompanyDB, sEncryptedParam, sEncodedParam As String

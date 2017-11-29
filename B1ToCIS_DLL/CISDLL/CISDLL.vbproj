@@ -188,6 +188,9 @@
     <None Include="Web References\CIS_API\clsGetVersionResponse.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
+    <None Include="Web References\CIS_API\clsQueryQuoteIdsResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
     <None Include="Web References\CIS_API\clsReportNameList.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
@@ -224,10 +227,10 @@
     <WebReferences Include="Web References\" />
   </ItemGroup>
   <ItemGroup>
-    <WebReferenceUrl Include="http://ONRITEQB.CISUAT.COM/webservices/cis_api2.asmx">
+    <WebReferenceUrl Include="http://jhgqb.cisuat.com/webservices/cis_api2.asmx">
       <UrlBehavior>Dynamic</UrlBehavior>
       <RelPath>Web References\CIS_API\</RelPath>
-      <UpdateFromURL>http://ONRITEQB.CISUAT.COM/webservices/cis_api2.asmx</UpdateFromURL>
+      <UpdateFromURL>http://jhgqb.cisuat.com/webservices/cis_api2.asmx</UpdateFromURL>
       <ServiceLocationURL>
       </ServiceLocationURL>
       <CachedDynamicPropName>

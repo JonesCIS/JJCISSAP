@@ -1,0 +1,25 @@
+GETITEMFO
+	cis WILL NOW PASS Dealer Id, Dealer Account Nbr
+	If Dealer ID = "1" then
+	Connector will return
+		price, Dealer Price = Customer's Price (CardCode) based on customer Number
+	Else
+	        Price = Price based on MSRP, Dealer Price = Price based on the Dealer Account NBr 
+
+
+PLACE ORDER 
+	if Dealer ID = 1 then
+		Regular customer, price
+	Else
+		Customer = Dealer Account NBr (CardCode = Dealer Account)
+		Price = Dealer PRice
+
+
+
+Customer Synchronizing?
+	Add flag to synch or not synch customers in any case. JCS_CISSynch N,C,D
+	Create dealer Dealer synchronizing.
+
+
+
+

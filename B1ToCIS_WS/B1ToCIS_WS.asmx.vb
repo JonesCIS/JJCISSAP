@@ -1186,8 +1186,8 @@ Public Class B1ToCIS_WS
         Dim dtDate As Date, sDate, customerid, CardCode, jurisdiction, jobtype, jobtype_det, itemid, taxable, description, PriceListToUse, customdata As String
         Dim quantity, price, commission, deltacut, deltapct, discount, dCost As Double, icustomerid As Integer
         Dim clientid, sErrorMsg, quoteid, sStr As String, bPermits, sTaxable As String
-        Dim objItem, objItems As JsonObject, ar() As String, sCustomerTaxable, spricelist As String
-        Dim iCount, i As Integer, EnUS As System.Globalization.CultureInfo
+        Dim objItem, objItems As JsonObject, ar() As String, sCustomerTaxable, spricelist, dealerid, dealeraccountnumber As String
+        Dim iCount, i As Integer, EnUS As System.Globalization.CultureInfo, dealerprice As Double
 
         EnUS = System.Globalization.CultureInfo.CreateSpecificCulture("en-US")
         PriceListToUse = ""
@@ -1202,6 +1202,17 @@ Public Class B1ToCIS_WS
             Throw ex1
         End Try
 
+        Try
+            dealerid = objParameters("dealerid").ToString
+        Catch ex As Exception
+            dealerid = "1"
+        End Try
+
+        Try
+            dealeraccountnumber = objParameters("dealeraccountnumber").ToString
+        Catch ex As Exception
+            dealeraccountnumber = ""
+        End Try
 
         Try
             CardCode = objParameters("customernumber").ToString
@@ -1270,12 +1281,12 @@ Public Class B1ToCIS_WS
             clientid = objItem("clientid").ToString
             quantity = objItem("quantity").ToDouble
 
-            B1_GetItemInfo(CardCode, itemid, quantity, price, dtDate, description, PriceListToUse, dCost, sTaxable)
+            B1_GetItemInfo(CardCode, itemid, quantity, price, dtDate, description, PriceListToUse, dCost, sTaxable, dealerid, dealeraccountnumber, dealerprice)
             If sCustomerTaxable <> "Y" Then
-                sTaxable = "N" 'If customer is tax exempt then items will have not tax.
+                sTaxable = "N" 'If customer is tax exempt then items will have no tax.
             End If
             sTaxable = GetTaxable(sTaxable)
-            WriteOneItem(w, clientid, itemid, False, quantity, description, price, dCost, sTaxable)
+            WriteOneItem(w, clientid, itemid, False, quantity, description, price, dCost, sTaxable, dealerprice)
 
         Next
         w.WriteEndArray() ' Array of Items
@@ -1283,7 +1294,7 @@ Public Class B1ToCIS_WS
 
         Return w.ToString
     End Function
-    Private Function B1_GetItemInfo(ByVal sCardCode As String, ByVal sItemCode As String, ByVal quantity As Double, ByRef price As Double, ByVal dtDate As Date, ByRef description As String, PricelistToUse As String, ByRef dCost As Double, ByRef sTaxable As String) As Boolean
+    Private Function B1_GetItemInfo(ByVal sCardCode As String, ByVal sItemCode As String, ByVal quantity As Double, ByRef price As Double, ByVal dtDate As Date, ByRef description As String, PricelistToUse As String, ByRef dCost As Double, ByRef sTaxable As String, dealerid As Integer, dealeraccountnumber As String, ByRef dealerprice As Double) As Boolean
 
         Dim sSQL, sErrorMsg, sEvalType As String, iPricelist As Integer
         Dim Command1 As New SqlClient.SqlCommand
@@ -1388,8 +1399,6 @@ Public Class B1ToCIS_WS
 
             Else
                 If PricelistToUse = "" Then
-
-
 
                     'Get Pricelist for Customer
                     sSQL = "Select ""ListNum"", ""CardCode"" from ocrd where ""CardCode"" = '" & sCardCode & "'"
@@ -1518,7 +1527,7 @@ Public Class B1ToCIS_WS
         End Try
 
     End Function
-    Private Sub WriteOneItem(ByRef w As JsonTextWriter, ByVal clientid As String, ByVal itemid As String, ByVal replacement As Boolean, ByVal quantity As String, description As String, Price As Double, dCost As Double, sTaxable As String)
+    Private Sub WriteOneItem(ByRef w As JsonTextWriter, ByVal clientid As String, ByVal itemid As String, ByVal replacement As Boolean, ByVal quantity As String, description As String, Price As Double, dCost As Double, sTaxable As String, dealerprice As Double)
         Dim iTaxable As Integer
 
         w.WriteStartObject()
@@ -1541,6 +1550,7 @@ Public Class B1ToCIS_WS
         w.WriteString(sTaxable)
         w.WriteMember("fields")
         w.WriteStartObject()
+        '
         w.WriteMember("Price")
         w.WriteNumber(Price)
         'w.WriteMember("Markup")
@@ -1549,6 +1559,8 @@ Public Class B1ToCIS_WS
         'w.WriteNumber(dbaseprice)
         w.WriteMember("Item Cost")
         w.WriteNumber(dCost)
+        w.WriteMember("dealerprice")
+        w.WriteNumber(dealerprice)
         ' w.WriteMember("Commission")
         ' w.WriteNumber(commission)
         ' w.WriteMember("Delta Cut")

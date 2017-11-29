@@ -268,62 +268,6 @@
           <s:element minOccurs="0" maxOccurs="1" name="ModelTags" type="s:string" />
         </s:sequence>
       </s:complexType>
-      <s:complexType name="clsLocationFilter">
-        <s:sequence>
-          <s:element minOccurs="1" maxOccurs="1" name="Relation" type="tns:QueryRelation" />
-          <s:element minOccurs="1" maxOccurs="1" name="Field" type="tns:LocationField" />
-          <s:element minOccurs="0" maxOccurs="1" name="PredValue" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="PredArray" type="tns:ArrayOfString" />
-        </s:sequence>
-      </s:complexType>
-      <s:simpleType name="QueryRelation">
-        <s:restriction base="s:string">
-          <s:enumeration value="EQ" />
-          <s:enumeration value="LT" />
-          <s:enumeration value="GT" />
-          <s:enumeration value="LTE" />
-          <s:enumeration value="GTE" />
-          <s:enumeration value="LIST" />
-          <s:enumeration value="SQLLIKE" />
-        </s:restriction>
-      </s:simpleType>
-      <s:simpleType name="LocationField">
-        <s:restriction base="s:string">
-          <s:enumeration value="ID" />
-          <s:enumeration value="NAME" />
-          <s:enumeration value="ISACTIVE" />
-          <s:enumeration value="CONTACT" />
-          <s:enumeration value="ADDRESS1" />
-          <s:enumeration value="CITY" />
-          <s:enumeration value="STATE" />
-          <s:enumeration value="ZIP" />
-          <s:enumeration value="PHONE" />
-          <s:enumeration value="FAX" />
-          <s:enumeration value="EMAIL" />
-          <s:enumeration value="COMMENT" />
-          <s:enumeration value="MODIFIED" />
-          <s:enumeration value="CUSTNUMBER" />
-          <s:enumeration value="DEALERID" />
-          <s:enumeration value="REFERENCE" />
-          <s:enumeration value="DISCOUNTPCT" />
-          <s:enumeration value="ISDEFAULT" />
-          <s:enumeration value="ISDEALER" />
-          <s:enumeration value="COMPANY" />
-          <s:enumeration value="ENTITYID" />
-          <s:enumeration value="ACCOUNTNUM" />
-          <s:enumeration value="TIEDSHIPTO" />
-          <s:enumeration value="ADDRESS2" />
-          <s:enumeration value="ADDRESS3" />
-          <s:enumeration value="EXTREFERENCE1" />
-          <s:enumeration value="EXTREFERENCE2" />
-          <s:enumeration value="EXTREFERENCE3" />
-        </s:restriction>
-      </s:simpleType>
-      <s:complexType name="ArrayOfString">
-        <s:sequence>
-          <s:element minOccurs="0" maxOccurs="unbounded" name="string" nillable="true" type="s:string" />
-        </s:sequence>
-      </s:complexType>
       <s:complexType name="clsCustomer">
         <s:sequence>
           <s:element minOccurs="1" maxOccurs="1" name="CustomerId" type="s:int" />
@@ -486,6 +430,68 @@
           <s:element minOccurs="1" maxOccurs="1" name="Quantity" type="s:int" />
         </s:sequence>
       </s:complexType>
+      <s:complexType name="clsLocationFilter">
+        <s:sequence>
+          <s:element minOccurs="1" maxOccurs="1" name="Relation" type="tns:QueryRelation" />
+          <s:element minOccurs="1" maxOccurs="1" name="Field" type="tns:LocationField" />
+          <s:element minOccurs="0" maxOccurs="1" name="PredValue" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="PredArray" type="tns:ArrayOfString" />
+        </s:sequence>
+      </s:complexType>
+      <s:simpleType name="QueryRelation">
+        <s:restriction base="s:string">
+          <s:enumeration value="EQ" />
+          <s:enumeration value="LT" />
+          <s:enumeration value="GT" />
+          <s:enumeration value="LTE" />
+          <s:enumeration value="GTE" />
+          <s:enumeration value="LIST" />
+          <s:enumeration value="SQLLIKE" />
+        </s:restriction>
+      </s:simpleType>
+      <s:simpleType name="LocationField">
+        <s:restriction base="s:string">
+          <s:enumeration value="ID" />
+          <s:enumeration value="NAME" />
+          <s:enumeration value="ISACTIVE" />
+          <s:enumeration value="CONTACT" />
+          <s:enumeration value="ADDRESS1" />
+          <s:enumeration value="CITY" />
+          <s:enumeration value="STATE" />
+          <s:enumeration value="ZIP" />
+          <s:enumeration value="PHONE" />
+          <s:enumeration value="FAX" />
+          <s:enumeration value="EMAIL" />
+          <s:enumeration value="COMMENT" />
+          <s:enumeration value="MODIFIED" />
+          <s:enumeration value="CUSTNUMBER" />
+          <s:enumeration value="DEALERID" />
+          <s:enumeration value="REFERENCE" />
+          <s:enumeration value="DISCOUNTPCT" />
+          <s:enumeration value="ISDEFAULT" />
+          <s:enumeration value="ISDEALER" />
+          <s:enumeration value="COMPANY" />
+          <s:enumeration value="ENTITYID" />
+          <s:enumeration value="ACCOUNTNUM" />
+          <s:enumeration value="TIEDSHIPTO" />
+          <s:enumeration value="ADDRESS2" />
+          <s:enumeration value="ADDRESS3" />
+          <s:enumeration value="EXTREFERENCE1" />
+          <s:enumeration value="EXTREFERENCE2" />
+          <s:enumeration value="EXTREFERENCE3" />
+          <s:enumeration value="CUSTOMERID" />
+          <s:enumeration value="SHIPTOID" />
+          <s:enumeration value="QUOTENUMBERBASE" />
+          <s:enumeration value="QUOTENUMBERREVISION" />
+          <s:enumeration value="CLIENTFIELD" />
+          <s:enumeration value="QUOTESHORTDESCRIPTION" />
+        </s:restriction>
+      </s:simpleType>
+      <s:complexType name="ArrayOfString">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="string" nillable="true" type="s:string" />
+        </s:sequence>
+      </s:complexType>
       <s:complexType name="QuoteExtProperties">
         <s:sequence>
           <s:element minOccurs="1" maxOccurs="1" name="TotalQuoteLevelAdjustments" type="s:decimal" />
@@ -497,6 +503,7 @@
         <s:sequence>
           <s:element minOccurs="0" maxOccurs="1" name="quote" type="tns:clsQuote" />
           <s:element minOccurs="0" maxOccurs="1" name="productList" type="tns:clsProductList" />
+          <s:element minOccurs="0" maxOccurs="1" name="compositeImages" type="tns:ArrayOfClsCompositeImageList" />
           <s:element minOccurs="1" maxOccurs="1" name="valid" type="s:boolean" />
           <s:element minOccurs="0" maxOccurs="1" name="loadError" type="s:string" />
         </s:sequence>
@@ -534,6 +541,22 @@
           <s:enumeration value="COMPLETE" />
         </s:restriction>
       </s:simpleType>
+      <s:complexType name="clsProductListQuestion">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:clsProductListItem">
+            <s:sequence>
+              <s:element minOccurs="1" maxOccurs="1" name="QuestionId" type="s:int" />
+              <s:element minOccurs="1" maxOccurs="1" name="PathIndex" type="s:int" />
+              <s:element minOccurs="0" maxOccurs="1" name="Contents" type="tns:ArrayOfClsProductListPart" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:complexType name="ArrayOfClsProductListPart">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="clsProductListPart" nillable="true" type="tns:clsProductListPart" />
+        </s:sequence>
+      </s:complexType>
       <s:complexType name="clsProductListPart" abstract="true">
         <s:complexContent mixed="false">
           <s:extension base="tns:clsProductListItem">
@@ -594,11 +617,6 @@
           </s:extension>
         </s:complexContent>
       </s:complexType>
-      <s:complexType name="clsProductListPartCustom">
-        <s:complexContent mixed="false">
-          <s:extension base="tns:clsProductListPart" />
-        </s:complexContent>
-      </s:complexType>
       <s:complexType name="clsProductListPartQuestion">
         <s:complexContent mixed="false">
           <s:extension base="tns:clsProductListPart">
@@ -627,21 +645,10 @@
           <s:element minOccurs="0" maxOccurs="1" name="AnswerIDTag" type="s:string" />
         </s:sequence>
       </s:complexType>
-      <s:complexType name="clsProductListQuestion">
+      <s:complexType name="clsProductListPartCustom">
         <s:complexContent mixed="false">
-          <s:extension base="tns:clsProductListItem">
-            <s:sequence>
-              <s:element minOccurs="1" maxOccurs="1" name="QuestionId" type="s:int" />
-              <s:element minOccurs="1" maxOccurs="1" name="PathIndex" type="s:int" />
-              <s:element minOccurs="0" maxOccurs="1" name="Contents" type="tns:ArrayOfClsProductListPart" />
-            </s:sequence>
-          </s:extension>
+          <s:extension base="tns:clsProductListPart" />
         </s:complexContent>
-      </s:complexType>
-      <s:complexType name="ArrayOfClsProductListPart">
-        <s:sequence>
-          <s:element minOccurs="0" maxOccurs="unbounded" name="clsProductListPart" nillable="true" type="tns:clsProductListPart" />
-        </s:sequence>
       </s:complexType>
       <s:complexType name="clsProductListConfig">
         <s:complexContent mixed="false">
@@ -678,6 +685,20 @@
       <s:complexType name="ArrayOfClsProductListQuestion">
         <s:sequence>
           <s:element minOccurs="0" maxOccurs="unbounded" name="clsProductListQuestion" nillable="true" type="tns:clsProductListQuestion" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ArrayOfClsCompositeImageList">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="clsCompositeImageList" nillable="true" type="tns:clsCompositeImageList" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="clsCompositeImageList">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="baseImages" type="tns:ArrayOfString" />
+          <s:element minOccurs="0" maxOccurs="1" name="overlayImages" type="tns:ArrayOfString" />
+          <s:element minOccurs="0" maxOccurs="1" name="ConfigurationId" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="QuoteId" type="s:int" />
+          <s:element minOccurs="1" maxOccurs="1" name="QuoteProductId" type="s:int" />
         </s:sequence>
       </s:complexType>
       <s:complexType name="clsQuotePackageExt">
@@ -866,6 +887,43 @@
         </s:complexType>
       </s:element>
       <s:complexType name="clsGetQuoteIdsResponse">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:clsApiResponse">
+            <s:sequence>
+              <s:element minOccurs="0" maxOccurs="1" name="quoteIds" type="tns:ArrayOfInt" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:element name="QueryQuoteIds">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="status" type="tns:ArrayOfQuoteStatus" />
+            <s:element minOccurs="1" maxOccurs="1" name="dateType" type="tns:DateType" />
+            <s:element minOccurs="1" maxOccurs="1" name="dateFrom" type="s:dateTime" />
+            <s:element minOccurs="1" maxOccurs="1" name="dateTo" type="s:dateTime" />
+            <s:element minOccurs="0" maxOccurs="1" name="qryInput" type="tns:clsLocationQueryInput" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="clsLocationQueryInput">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="FilterList" type="tns:ArrayOfClsLocationFilter" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ArrayOfClsLocationFilter">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="clsLocationFilter" nillable="true" type="tns:clsLocationFilter" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="QueryQuoteIdsResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="QueryQuoteIdsResult" type="tns:clsQueryQuoteIdsResponse" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="clsQueryQuoteIdsResponse">
         <s:complexContent mixed="false">
           <s:extension base="tns:clsApiResponse">
             <s:sequence>
@@ -1206,16 +1264,6 @@
           </s:sequence>
         </s:complexType>
       </s:element>
-      <s:complexType name="clsLocationQueryInput">
-        <s:sequence>
-          <s:element minOccurs="0" maxOccurs="1" name="FilterList" type="tns:ArrayOfClsLocationFilter" />
-        </s:sequence>
-      </s:complexType>
-      <s:complexType name="ArrayOfClsLocationFilter">
-        <s:sequence>
-          <s:element minOccurs="0" maxOccurs="unbounded" name="clsLocationFilter" nillable="true" type="tns:clsLocationFilter" />
-        </s:sequence>
-      </s:complexType>
       <s:complexType name="ArrayOfClsCustomer">
         <s:sequence>
           <s:element minOccurs="0" maxOccurs="unbounded" name="clsCustomer" nillable="true" type="tns:clsCustomer" />
@@ -1676,6 +1724,15 @@
   <wsdl:message name="GetQuoteIdsUserCredentials">
     <wsdl:part name="UserCredentials" element="tns:UserCredentials" />
   </wsdl:message>
+  <wsdl:message name="QueryQuoteIdsSoapIn">
+    <wsdl:part name="parameters" element="tns:QueryQuoteIds" />
+  </wsdl:message>
+  <wsdl:message name="QueryQuoteIdsSoapOut">
+    <wsdl:part name="parameters" element="tns:QueryQuoteIdsResponse" />
+  </wsdl:message>
+  <wsdl:message name="QueryQuoteIdsUserCredentials">
+    <wsdl:part name="UserCredentials" element="tns:UserCredentials" />
+  </wsdl:message>
   <wsdl:message name="UpdateQuoteStatusSoapIn">
     <wsdl:part name="parameters" element="tns:UpdateQuoteStatus" />
   </wsdl:message>
@@ -1960,6 +2017,10 @@
       <wsdl:input message="tns:GetQuoteIdsSoapIn" />
       <wsdl:output message="tns:GetQuoteIdsSoapOut" />
     </wsdl:operation>
+    <wsdl:operation name="QueryQuoteIds">
+      <wsdl:input message="tns:QueryQuoteIdsSoapIn" />
+      <wsdl:output message="tns:QueryQuoteIdsSoapOut" />
+    </wsdl:operation>
     <wsdl:operation name="UpdateQuoteStatus">
       <wsdl:input message="tns:UpdateQuoteStatusSoapIn" />
       <wsdl:output message="tns:UpdateQuoteStatusSoapOut" />
@@ -2166,6 +2227,16 @@
       <wsdl:input>
         <soap:body use="literal" />
         <soap:header message="tns:GetQuoteIdsUserCredentials" part="UserCredentials" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="QueryQuoteIds">
+      <soap:operation soapAction="http://CISBuilder/CIS_API2/QueryQuoteIds" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+        <soap:header message="tns:QueryQuoteIdsUserCredentials" part="UserCredentials" use="literal" />
       </wsdl:input>
       <wsdl:output>
         <soap:body use="literal" />
@@ -2544,6 +2615,16 @@
         <soap12:body use="literal" />
       </wsdl:output>
     </wsdl:operation>
+    <wsdl:operation name="QueryQuoteIds">
+      <soap12:operation soapAction="http://CISBuilder/CIS_API2/QueryQuoteIds" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+        <soap12:header message="tns:QueryQuoteIdsUserCredentials" part="UserCredentials" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
     <wsdl:operation name="UpdateQuoteStatus">
       <soap12:operation soapAction="http://CISBuilder/CIS_API2/UpdateQuoteStatus" style="document" />
       <wsdl:input>
@@ -2817,10 +2898,10 @@
   </wsdl:binding>
   <wsdl:service name="CIS_API2">
     <wsdl:port name="CIS_API2" binding="tns:CIS_API2">
-      <soap:address location="http://onriteqb.cisuat.com/webservices/cis_api2.asmx" />
+      <soap:address location="http://jhgqb.cisuat.com/webservices/cis_api2.asmx" />
     </wsdl:port>
     <wsdl:port name="CIS_API21" binding="tns:CIS_API21">
-      <soap12:address location="http://onriteqb.cisuat.com/webservices/cis_api2.asmx" />
+      <soap12:address location="http://jhgqb.cisuat.com/webservices/cis_api2.asmx" />
     </wsdl:port>
   </wsdl:service>
 </wsdl:definitions>
