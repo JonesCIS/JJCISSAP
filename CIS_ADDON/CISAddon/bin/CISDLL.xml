@@ -41,6 +41,8 @@ CISDLL
 	<remarks/>
 </member><member name="E:CISDLL.CIS_API.CIS_API2.GetQuoteIdsCompleted">
 	<remarks/>
+</member><member name="E:CISDLL.CIS_API.CIS_API2.QueryQuoteIdsCompleted">
+	<remarks/>
 </member><member name="E:CISDLL.CIS_API.CIS_API2.UpdateQuoteStatusCompleted">
 	<remarks/>
 </member><member name="E:CISDLL.CIS_API.CIS_API2.UpdateQuoteDataCompleted">
@@ -154,6 +156,12 @@ CISDLL
 </member><member name="M:CISDLL.CIS_API.CIS_API2.GetQuoteIdsAsync(CISDLL.CIS_API.QuoteStatus[],CISDLL.CIS_API.DateType,System.DateTime,System.DateTime)">
 	<remarks/>
 </member><member name="M:CISDLL.CIS_API.CIS_API2.GetQuoteIdsAsync(CISDLL.CIS_API.QuoteStatus[],CISDLL.CIS_API.DateType,System.DateTime,System.DateTime,System.Object)">
+	<remarks/>
+</member><member name="M:CISDLL.CIS_API.CIS_API2.QueryQuoteIds(CISDLL.CIS_API.QuoteStatus[],CISDLL.CIS_API.DateType,System.DateTime,System.DateTime,CISDLL.CIS_API.clsLocationQueryInput)">
+	<remarks/>
+</member><member name="M:CISDLL.CIS_API.CIS_API2.QueryQuoteIdsAsync(CISDLL.CIS_API.QuoteStatus[],CISDLL.CIS_API.DateType,System.DateTime,System.DateTime,CISDLL.CIS_API.clsLocationQueryInput)">
+	<remarks/>
+</member><member name="M:CISDLL.CIS_API.CIS_API2.QueryQuoteIdsAsync(CISDLL.CIS_API.QuoteStatus[],CISDLL.CIS_API.DateType,System.DateTime,System.DateTime,CISDLL.CIS_API.clsLocationQueryInput,System.Object)">
 	<remarks/>
 </member><member name="M:CISDLL.CIS_API.CIS_API2.UpdateQuoteStatus(System.Int32,CISDLL.CIS_API.QuoteStatus,CISDLL.CIS_API.clsQuotePlaceOrderInputs)">
 	<remarks/>
@@ -367,94 +375,6 @@ CISDLL
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsReportRequest">
 	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsLocationQueryInput.FilterList">
-	<remarks/>
-</member><member name="T:CISDLL.CIS_API.clsLocationQueryInput">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsLocationFilter.Relation">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsLocationFilter.Field">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsLocationFilter.PredValue">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsLocationFilter.PredArray">
-	<remarks/>
-</member><member name="T:CISDLL.CIS_API.clsLocationFilter">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.QueryRelation.EQ">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.QueryRelation.LT">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.QueryRelation.GT">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.QueryRelation.LTE">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.QueryRelation.GTE">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.QueryRelation.LIST">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.QueryRelation.SQLLIKE">
-	<remarks/>
-</member><member name="T:CISDLL.CIS_API.QueryRelation">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.ID">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.NAME">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.ISACTIVE">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.CONTACT">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.ADDRESS1">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.CITY">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.STATE">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.ZIP">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.PHONE">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.FAX">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.EMAIL">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.COMMENT">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.MODIFIED">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.CUSTNUMBER">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.DEALERID">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.REFERENCE">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.DISCOUNTPCT">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.ISDEFAULT">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.ISDEALER">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.COMPANY">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.ENTITYID">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.ACCOUNTNUM">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.TIEDSHIPTO">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.ADDRESS2">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.ADDRESS3">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.EXTREFERENCE1">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.EXTREFERENCE2">
-	<remarks/>
-</member><member name="F:CISDLL.CIS_API.LocationField.EXTREFERENCE3">
-	<remarks/>
-</member><member name="T:CISDLL.CIS_API.LocationField">
-	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsAggQueryInput.IsShallow">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsAggQueryInput.FilterList">
@@ -665,6 +585,118 @@ CISDLL
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsQuotePlaceOrderInputs">
 	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsLocationQueryInput.FilterList">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.clsLocationQueryInput">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsLocationFilter.Relation">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsLocationFilter.Field">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsLocationFilter.PredValue">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsLocationFilter.PredArray">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.clsLocationFilter">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.QueryRelation.EQ">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.QueryRelation.LT">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.QueryRelation.GT">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.QueryRelation.LTE">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.QueryRelation.GTE">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.QueryRelation.LIST">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.QueryRelation.SQLLIKE">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.QueryRelation">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.ID">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.NAME">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.ISACTIVE">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.CONTACT">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.ADDRESS1">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.CITY">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.STATE">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.ZIP">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.PHONE">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.FAX">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.EMAIL">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.COMMENT">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.MODIFIED">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.CUSTNUMBER">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.DEALERID">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.REFERENCE">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.DISCOUNTPCT">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.ISDEFAULT">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.ISDEALER">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.COMPANY">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.ENTITYID">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.ACCOUNTNUM">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.TIEDSHIPTO">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.ADDRESS2">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.ADDRESS3">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.EXTREFERENCE1">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.EXTREFERENCE2">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.EXTREFERENCE3">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.CUSTOMERID">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.SHIPTOID">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.QUOTENUMBERBASE">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.QUOTENUMBERREVISION">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.CLIENTFIELD">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.QUOTESHORTDESCRIPTION">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.LocationField">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsCompositeImageList.baseImages">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsCompositeImageList.overlayImages">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsCompositeImageList.ConfigurationId">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsCompositeImageList.QuoteId">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsCompositeImageList.QuoteProductId">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.clsCompositeImageList">
+	<remarks/>
 </member><member name="P:CISDLL.CIS_API.CAnswerText.Label">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.CAnswerText.Description">
@@ -825,6 +857,8 @@ CISDLL
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.QuoteProductType">
 	<remarks/>
+</member><member name="T:CISDLL.CIS_API.clsProductListPartCustom">
+	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsProductListPartQuestion.Text">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsProductListPartQuestion.Label">
@@ -840,8 +874,6 @@ CISDLL
 </member><member name="P:CISDLL.CIS_API.clsProductListPartQuestion.RollupFieldData">
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsProductListPartQuestion">
-	<remarks/>
-</member><member name="T:CISDLL.CIS_API.clsProductListPartCustom">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsProductListPartAggregate.AggregateType">
 	<remarks/>
@@ -866,6 +898,8 @@ CISDLL
 </member><member name="P:CISDLL.CIS_API.clsQuotePackage.quote">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsQuotePackage.productList">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuotePackage.compositeImages">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsQuotePackage.valid">
 	<remarks/>
@@ -1369,6 +1403,10 @@ CISDLL
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsUpdateQuoteStatusResponse">
 	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQueryQuoteIdsResponse.quoteIds">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.clsQueryQuoteIdsResponse">
+	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsGetQuoteIdsResponse.quoteIds">
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsGetQuoteIdsResponse">
@@ -1484,6 +1522,12 @@ CISDLL
 </member><member name="P:CISDLL.CIS_API.GetQuoteIdsCompletedEventArgs.Result">
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.GetQuoteIdsCompletedEventArgs">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.QueryQuoteIdsCompletedEventHandler">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.QueryQuoteIdsCompletedEventArgs.Result">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.QueryQuoteIdsCompletedEventArgs">
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.UpdateQuoteStatusCompletedEventHandler">
 	<remarks/>

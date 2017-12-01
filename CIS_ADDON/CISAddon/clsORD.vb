@@ -659,23 +659,10 @@ Public Class clsORD
                 oApplication.SetStatusBarMessage("CIS Connector Synchronizing Customers", SAPbouiCOM.BoMessageTime.bmt_Long, False)
                 SyncBP(sLastUpdate, sYN)
 
+                Msg$ = "Class_New.0.11.1 - Sync Dealers's"
                 oApplication.SetStatusBarMessage("CIS Connector Synchronizing Dealers", SAPbouiCOM.BoMessageTime.bmt_Long, False)
                 SyncDealers(sLastUpdate, sYN)
 
-                If sLastUpdate.Trim = "" Then
-                    sYN = "N"
-                Else
-                    sYN = ""
-                End If
-                UpdateOneConfigRec("CISSynBP", Now.ToString("yyyy-MM-dd"), sYN)
-            End If
-
-            Msg$ = "Class_New.0.11 - Sync Dealers"
-            GetOneConfigRec("CISSynBP", sYN, sLastUpdate)
-            If sYN = "Y" Then
-                oApplication.SetStatusBarMessage("CIS Connector Synchronizing Customers", SAPbouiCOM.BoMessageTime.bmt_Long, False)
-                GetOneConfigRec("CISSynST", sYN, sValue)
-                SyncBP(sLastUpdate, sYN)
                 If sLastUpdate.Trim = "" Then
                     sYN = "N"
                 Else

@@ -630,7 +630,7 @@ Public Class ClsB1CIS
 
             If sUpdateShipTo = "Y" Then
 
-                HandleShipTo(oBP, sCISDealerId)
+                HandleShipTo(oBP, sCISDealerId, True)
 
 
             End If
@@ -751,7 +751,7 @@ Public Class ClsB1CIS
 
             If sUpdateShipTo = "Y" Then
 
-                HandleShipTo(oBP, sCISCustId)
+                HandleShipTo(oBP, sCISCustId, False)
 
 
             End If
@@ -772,77 +772,7 @@ Public Class ClsB1CIS
         End Try
 
     End Sub
-    Private Shared Sub HandleDealerShipTo(oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String)
-        Dim i As Integer, oShipTo As CISDLL.CIS_API.clsShipto
-        Dim oCreateShipToResponse As CISDLL.CIS_API.clsCreateShipToResponse
-        Dim oGetShipToResponse As CISDLL.CIS_API.clsGetShipToResponse
-        Dim sShipToID As String, oUpdateShipToResponse As CISDLL.CIS_API.clsUpdateShipToResponse
-        Dim iErr, iRet As Integer, sErr, s As String
-
-        Try
-
-            'sCISCustId = oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value.ToString.Trim
-
-            For i = 0 To oBP.Addresses.Count - 1
-                oBP.Addresses.SetCurrentLine(i)
-                If oBP.Addresses.AddressType = SAPbobsCOM.BoAddressType.bo_ShipTo Then
-
-                    s = oBP.Addresses.AddressName
-                    If s.Trim = "" Then
-                        GoTo Next_For
-                    End If
-
-                    sShipToID = CISShipToQuery(oCIS_API, sCISCustId, oBP.Addresses.AddressName)
-
-                    If sShipToID.Trim <> "" Then
-
-                        'Update Existing
-                        oGetShipToResponse = oCIS_API.GetShipTo(sShipToID)
-                        oShipTo = oGetShipToResponse.ShipTo
-                        CISShipToFields(oShipTo, oBP, sCISCustId)
-                        oUpdateShipToResponse = oCIS_API.UpdateShipTo(oShipTo)
-                        If oUpdateShipToResponse.success = True Then
-                            'OK - Do Nothing
-                        Else
-                            Dim ex As New Exception("Failed to update ShipTo for Customer" & oBP.CardCode & " " & oUpdateShipToResponse.message & " ShipToName: " & oBP.Addresses.AddressName)
-                            Throw ex
-                        End If
-
-                    Else
-                        'AddNew
-                        oShipTo = New CISDLL.CIS_API.clsShipTo
-                        CISShipToFields(oShipTo, oBP, sCISCustId)
-                        oCreateShipToResponse = oCIS_API.CreateShipTo(oShipTo)
-                        If oCreateShipToResponse.success = True Then
-                            sShipToID = oCreateShipToResponse.ShipToId
-                            'oBP.Addresses.UserFields.Fields.Item("U_JC1_CIS_ID").Value = sShipToID
-                            'iRet = oBP.Update()
-                            'If iRet <> 0 Then
-                            '    oCompany.GetLastError(iErr, sErr)
-                            '    Dim ex As New Exception(sErr)
-                            '    Throw ex
-                            'End If
-
-                        Else
-
-                            Dim ex As New Exception("Failed to add ShipTo for Customer" & oBP.CardCode & " " & oCreateShipToResponse.message & " ShipToName: " & oBP.Addresses.AddressName)
-                            Throw ex
-                        End If
-
-                    End If
-
-                End If
-Next_For:
-
-            Next
-
-        Catch ex As Exception
-            Dim ex1 As New Exception("Error in HandleShipto. " & ex.Message)
-            Throw ex1
-        End Try
-
-    End Sub
-    Private Shared Sub HandleShipTo(oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String)
+    Private Shared Sub HandleShipTo(oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String, bIsDealer As Boolean)
         Dim i As Integer, oShipTo As CISDLL.CIS_API.clsShipTo
         Dim oCreateShipToResponse As CISDLL.CIS_API.clsCreateShipToResponse
         Dim oGetShipToResponse As CISDLL.CIS_API.clsGetShipToResponse
@@ -862,7 +792,7 @@ Next_For:
                         GoTo Next_For
                     End If
 
-                    sShipToID = CISShipToQuery(oCIS_API, sCISCustId, oBP.Addresses.AddressName)
+                    sShipToID = CISShipToQuery(oCIS_API, sCISCustId, oBP.Addresses.AddressName, bIsDealer)
 
                     If sShipToID.Trim <> "" Then
 
@@ -882,6 +812,7 @@ Next_For:
                         'AddNew
                         oShipTo = New CISDLL.CIS_API.clsShipTo
                         CISShipToFields(oShipTo, oBP, sCISCustId)
+                        oShipTo.IsDealer = bIsDealer
                         oCreateShipToResponse = oCIS_API.CreateShipTo(oShipTo)
                         If oCreateShipToResponse.success = True Then
                             sShipToID = oCreateShipToResponse.ShipToId
@@ -912,9 +843,9 @@ Next_For:
         End Try
 
     End Sub
-    Private Shared Function CISShipToQuery(oCIS_API As CISDLL.CIS_API.CIS_API2, sCISCustId As String, sShipTo As String) As String
+    Private Shared Function CISShipToQuery(oCIS_API As CISDLL.CIS_API.CIS_API2, sCISCustId As String, sShipTo As String, bIsDealer As Boolean) As String
         Dim qryInput As New CISDLL.CIS_API.clsLocationQueryInput
-        Dim FilterList(1) As CISDLL.CIS_API.clsLocationFilter
+        Dim FilterList(2) As CISDLL.CIS_API.clsLocationFilter
         Dim s As String
         Dim oqryResponse As CISDLL.CIS_API.clsShipToQueryResponse, oShipTo As CISDLL.CIS_API.clsShipTo
 
@@ -928,6 +859,11 @@ Next_For:
         FilterList(1).Field = CIS_API.LocationField.NAME
         FilterList(1).PredValue = sShipTo
         FilterList(1).Relation = CIS_API.QueryRelation.EQ
+
+        FilterList(2) = New CISDLL.CIS_API.clsLocationFilter
+        FilterList(2).Field = CIS_API.LocationField.ISDEALER
+        FilterList(2).PredValue = bIsDealer
+        FilterList(2).Relation = CIS_API.QueryRelation.EQ
 
         qryInput.FilterList = FilterList
         oqryResponse = oCIS_API.QueryShipTos(qryInput)

@@ -5823,261 +5823,261 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"), _
-     System.SerializableAttribute(), _
-     System.Diagnostics.DebuggerStepThroughAttribute(), _
-     System.ComponentModel.DesignerCategoryAttribute("code"), _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")> _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
     Partial Public Class clsShipTo
-
+        
         Private shipToIdField As Integer
-
+        
         Private entityIdField As Integer
-
+        
         Private shipNameField As String
-
+        
         Private shipCompanyField As String
-
+        
         Private shipContactField As String
-
+        
         Private shipAddress1Field As String
-
+        
         Private shipAddress2Field As String
-
+        
         Private shipAddress3Field As String
-
+        
         Private shipCityField As String
-
+        
         Private shipStateField As String
-
+        
         Private shipZipField As String
-
+        
         Private shipCountryField As String
-
+        
         Private shipCountryNameField As String
-
+        
         Private shipPhoneField As String
-
+        
         Private shipFaxField As String
-
+        
         Private shipEmailField As String
-
+        
         Private shipCommentField As String
-
+        
         Private isActiveField As Boolean
-
+        
         Private isDefaultField As Boolean
-
+        
         Private isDealerField As Boolean
-
+        
         Private taxRateField As Decimal
-
+        
         '''<remarks/>
         Public Property ShipToId() As Integer
             Get
                 Return Me.shipToIdField
             End Get
-            Set(value As Integer)
+            Set
                 Me.shipToIdField = value
             End Set
         End Property
-
+        
         '''<remarks/>
         Public Property EntityId() As Integer
             Get
                 Return Me.entityIdField
             End Get
-            Set(value As Integer)
+            Set
                 Me.entityIdField = value
             End Set
         End Property
-
+        
         '''<remarks/>
         Public Property ShipName() As String
             Get
                 Return Me.shipNameField
             End Get
-            Set(value As String)
+            Set
                 Me.shipNameField = value
             End Set
         End Property
-
+        
         '''<remarks/>
         Public Property ShipCompany() As String
             Get
                 Return Me.shipCompanyField
             End Get
-            Set(value As String)
+            Set
                 Me.shipCompanyField = value
             End Set
         End Property
-
+        
         '''<remarks/>
         Public Property ShipContact() As String
             Get
                 Return Me.shipContactField
             End Get
-            Set(value As String)
+            Set
                 Me.shipContactField = value
             End Set
         End Property
-
+        
         '''<remarks/>
         Public Property ShipAddress1() As String
             Get
                 Return Me.shipAddress1Field
             End Get
-            Set(value As String)
+            Set
                 Me.shipAddress1Field = value
             End Set
         End Property
-
+        
         '''<remarks/>
         Public Property ShipAddress2() As String
             Get
                 Return Me.shipAddress2Field
             End Get
-            Set(value As String)
+            Set
                 Me.shipAddress2Field = value
             End Set
         End Property
-
+        
         '''<remarks/>
         Public Property ShipAddress3() As String
             Get
                 Return Me.shipAddress3Field
             End Get
-            Set(value As String)
+            Set
                 Me.shipAddress3Field = value
             End Set
         End Property
-
+        
         '''<remarks/>
         Public Property ShipCity() As String
             Get
                 Return Me.shipCityField
             End Get
-            Set(value As String)
+            Set
                 Me.shipCityField = value
             End Set
         End Property
-
+        
         '''<remarks/>
         Public Property ShipState() As String
             Get
                 Return Me.shipStateField
             End Get
-            Set(value As String)
+            Set
                 Me.shipStateField = value
             End Set
         End Property
-
+        
         '''<remarks/>
         Public Property ShipZip() As String
             Get
                 Return Me.shipZipField
             End Get
-            Set(value As String)
+            Set
                 Me.shipZipField = value
             End Set
         End Property
-
+        
         '''<remarks/>
         Public Property ShipCountry() As String
             Get
                 Return Me.shipCountryField
             End Get
-            Set(value As String)
+            Set
                 Me.shipCountryField = value
             End Set
         End Property
-
+        
         '''<remarks/>
         Public Property ShipCountryName() As String
             Get
                 Return Me.shipCountryNameField
             End Get
-            Set(value As String)
+            Set
                 Me.shipCountryNameField = value
             End Set
         End Property
-
+        
         '''<remarks/>
         Public Property ShipPhone() As String
             Get
                 Return Me.shipPhoneField
             End Get
-            Set(value As String)
+            Set
                 Me.shipPhoneField = value
             End Set
         End Property
-
+        
         '''<remarks/>
         Public Property ShipFax() As String
             Get
                 Return Me.shipFaxField
             End Get
-            Set(value As String)
+            Set
                 Me.shipFaxField = value
             End Set
         End Property
-
+        
         '''<remarks/>
         Public Property ShipEmail() As String
             Get
                 Return Me.shipEmailField
             End Get
-            Set(value As String)
+            Set
                 Me.shipEmailField = value
             End Set
         End Property
-
+        
         '''<remarks/>
         Public Property ShipComment() As String
             Get
                 Return Me.shipCommentField
             End Get
-            Set(value As String)
+            Set
                 Me.shipCommentField = value
             End Set
         End Property
-
+        
         '''<remarks/>
         Public Property IsActive() As Boolean
             Get
                 Return Me.isActiveField
             End Get
-            Set(value As Boolean)
+            Set
                 Me.isActiveField = value
             End Set
         End Property
-
+        
         '''<remarks/>
         Public Property IsDefault() As Boolean
             Get
                 Return Me.isDefaultField
             End Get
-            Set(value As Boolean)
+            Set
                 Me.isDefaultField = value
             End Set
         End Property
-
+        
         '''<remarks/>
         Public Property IsDealer() As Boolean
             Get
                 Return Me.isDealerField
             End Get
-            Set(value As Boolean)
+            Set
                 Me.isDealerField = value
             End Set
         End Property
-
+        
         '''<remarks/>
         Public Property TaxRate() As Decimal
             Get
                 Return Me.taxRateField
             End Get
-            Set(value As Decimal)
+            Set
                 Me.taxRateField = value
             End Set
         End Property

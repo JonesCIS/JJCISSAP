@@ -39,6 +39,7 @@ Public Class B1ToCIS_WS
     Private bDetailLog As Boolean
     Private bAHI_PRICING As Boolean
     Private iAHI_PRICELIST As Integer
+    Private iMSRP_PRICELIST As Integer
     Private bUSECOST As Boolean
     Private sExtKey As String
     'Private Shared logfile As New TextWriterTraceListener("C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\LogFile.txt")
@@ -157,6 +158,13 @@ Public Class B1ToCIS_WS
                 bAHI_PRICING = False
             End If
 
+            Try
+                iMSRP_PRICELIST = System.Configuration.ConfigurationManager.AppSettings("MSRP_PRICELIST")
+            Catch ex As Exception
+                iMSRP_PRICELIST = -1
+            End Try
+
+
             '
             sHandshake = System.Configuration.ConfigurationManager.AppSettings("handshake")
             Try
@@ -218,8 +226,13 @@ Public Class B1ToCIS_WS
                 s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22ONRITE_TEST_09%2c26%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""BLAZINGSTAR C"",""quantity"":1}]}"
                 s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22ONRITE_TEST_09%2c26%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""BLAZINGSTAR C"",""quantity"":1}]}"
 
-                s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22CISUAT%2c26%222%2c%22pricelist%22%3a%224%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""BLAZINGSTAR C"",""quantity"":1}]}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22CISUAT%2c26%22%2c%22pricelist%22%3a%224%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""BLAZINGSTAR C"",""quantity"":1}]}"
+
+                s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22dealerid%22%3a1%2c%22dealeraccountnumber%22%3a%22DEALER1%22%2c%22customdata%22%3a%22CISUAT%2c26%22%2c%22pricelist%22%3a%224%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""BLAZINGSTAR C"",""quantity"":1}]}"
+
                 obj = CType(JsonConvert.Import(s), JsonObject)
+
+                objParameters = ExtractParameters(obj, "")
 
                 operation = OP_GETCUSTOMERINFO
                 s = "{""customerid"":""53""}"
@@ -1281,11 +1294,23 @@ Public Class B1ToCIS_WS
             clientid = objItem("clientid").ToString
             quantity = objItem("quantity").ToDouble
 
-            B1_GetItemInfo(CardCode, itemid, quantity, price, dtDate, description, PriceListToUse, dCost, sTaxable, dealerid, dealeraccountnumber, dealerprice)
+            ', dealerid, dealeraccountnumber, dealerprice
+            If dealerid = 1 Then 'Normal Handling
+                B1_GetItemInfo(CardCode, itemid, quantity, price, dtDate, description, PriceListToUse, dCost, sTaxable)
+                dealerprice = price
+            Else 'Dealer Handling
+                B1_GetItemInfo(dealeraccountnumber, itemid, quantity, price, dtDate, description, PriceListToUse, dCost, sTaxable)
+                dealerprice = price
+                price = GetPriceByListNum("", itemid, iMSRP_PRICELIST)
+
+            End If
+
+
             If sCustomerTaxable <> "Y" Then
                 sTaxable = "N" 'If customer is tax exempt then items will have no tax.
             End If
             sTaxable = GetTaxable(sTaxable)
+
             WriteOneItem(w, clientid, itemid, False, quantity, description, price, dCost, sTaxable, dealerprice)
 
         Next
@@ -1294,13 +1319,14 @@ Public Class B1ToCIS_WS
 
         Return w.ToString
     End Function
-    Private Function B1_GetItemInfo(ByVal sCardCode As String, ByVal sItemCode As String, ByVal quantity As Double, ByRef price As Double, ByVal dtDate As Date, ByRef description As String, PricelistToUse As String, ByRef dCost As Double, ByRef sTaxable As String, dealerid As Integer, dealeraccountnumber As String, ByRef dealerprice As Double) As Boolean
+    Private Function B1_GetItemInfo(ByVal sCardCode As String, ByVal sItemCode As String, ByVal quantity As Double, ByRef price As Double, ByVal dtDate As Date, ByRef description As String, PricelistToUse As String, ByRef dCost As Double, ByRef sTaxable As String) As Boolean
 
         Dim sSQL, sErrorMsg, sEvalType As String, iPricelist As Integer
         Dim Command1 As New SqlClient.SqlCommand
         Dim ar() As String, bOK As Boolean, sCostTypeLocal As String
 
         Try
+
 
             description = ""
 
@@ -1422,9 +1448,6 @@ Public Class B1ToCIS_WS
                         price = ar(0)
                         price = Math.Round(price, 2)
                         Return True 'Done   ****************************************************************************
-                    Else
-                        'Just Continue
-
                     End If
 
                 End If
@@ -1447,6 +1470,7 @@ Public Class B1ToCIS_WS
             End If
 
 
+
             bOK = ExecuteReader(sSQL, ar, 1)
             If bOK Then
                 price = ar(0)
@@ -1461,9 +1485,6 @@ Public Class B1ToCIS_WS
 
             End If
 
-
-
-
         Catch ex As Exception
             sErrorMsg = "B1_GetItemInfo - Error GETITEMINFO " & ex.Message
             Dim ex1 As New Exception(sErrorMsg)
@@ -1474,6 +1495,28 @@ Public Class B1ToCIS_WS
 
 
     End Function
+    Private Function GetPriceByListNum(sCardCode As String, sItemCode As String, ilistnum As Integer) As Double
+        Dim sSQL As String, bOK As Boolean, price As Double, ar() As String, sErrorMsg As String
+
+        sSQL = "select ""Price"" from ""ITM1"" where ""PriceList"" = " & ilistnum.ToString & " and ""ItemCode"" = '" & sItemCode.Trim & "'"
+
+        bOK = ExecuteReader(sSQL, ar, 1)
+        If bOK Then
+            price = ar(0)
+            price = Math.Round(price, 2)
+            Return True
+
+        Else
+
+            sErrorMsg = "Price Data Not Found. Business Partner: " & sCardCode & " Item Code: " & sItemCode
+            Dim ex As New Exception(sErrorMsg)
+            Throw ex
+
+        End If
+
+
+    End Function
+
     Private Function GetAHIPrice(sCardCode As String, sItemCode As String, ByRef price As Double) As Boolean
 
         Dim dFactor As Double, sCurrency, sc1, sc2, sc3 As String, dPrice1, dPrice2, dPrice3 As Double
@@ -1484,41 +1527,41 @@ Public Class B1ToCIS_WS
 
             'Get the base price list factor and the currencies
 
-        sSQL = " Select T0.""ListNum"", T0.""Currency"",T1.""Factor"", T1.""PrimCurr"", T1.""AddCurr1"", T1.""AddCurr2"" "
-        sSQL &= " , Case when T0.""Currency"" = T1.""PrimCurr"" then 'Price'"
-        sSQL &= "   When  T0.""Currency"" = T1.""AddCurr1"" then 'AddPrice1'"
-        sSQL &= "   when  T0.""Currency"" = T1.""AddCurr2"" then 'AddPrice2'"
-        sSQL &= "   else 'Price' end"
-        sSQL &= " from OCRD T0 "
-        sSQL &= " inner join OPLN T1 on T0.""ListNum"" = T1.""ListNum"" "
-        sSQL &= " where T0.""CardCode"" = '" & sCardCode.Trim & "'"
-        bOK = ExecuteReader(sSQL, ar, 6)
+            sSQL = " Select T0.""ListNum"", T0.""Currency"",T1.""Factor"", T1.""PrimCurr"", T1.""AddCurr1"", T1.""AddCurr2"" "
+            sSQL &= " , Case when T0.""Currency"" = T1.""PrimCurr"" then 'Price'"
+            sSQL &= "   When  T0.""Currency"" = T1.""AddCurr1"" then 'AddPrice1'"
+            sSQL &= "   when  T0.""Currency"" = T1.""AddCurr2"" then 'AddPrice2'"
+            sSQL &= "   else 'Price' end"
+            sSQL &= " from OCRD T0 "
+            sSQL &= " inner join OPLN T1 on T0.""ListNum"" = T1.""ListNum"" "
+            sSQL &= " where T0.""CardCode"" = '" & sCardCode.Trim & "'"
+            bOK = ExecuteReader(sSQL, ar, 6)
 
-        sCurrency = ar(1)
-        dFactor = ar(2)
-        sc1 = ar(3)
-        sc2 = ar(4)
-        sc3 = ar(5)
+            sCurrency = ar(1)
+            dFactor = ar(2)
+            sc1 = ar(3)
+            sc2 = ar(4)
+            sc3 = ar(5)
 
-        sSQL = " Select ""Price"", ""AddPrice1"", ""AddPrice2""  from ITM1 where ""PriceList"" =  " & iAHI_PRICELIST.ToString
-        sSQL &= " and ""ItemCode"" = '" & sItemCode & "'"
-        bOK = ExecuteReader(sSQL, ar, 3)
-        dPrice1 = ar(0)
-        dPrice2 = ar(1)
-        dPrice3 = ar(2)
+            sSQL = " Select ""Price"", ""AddPrice1"", ""AddPrice2""  from ITM1 where ""PriceList"" =  " & iAHI_PRICELIST.ToString
+            sSQL &= " and ""ItemCode"" = '" & sItemCode & "'"
+            bOK = ExecuteReader(sSQL, ar, 3)
+            dPrice1 = ar(0)
+            dPrice2 = ar(1)
+            dPrice3 = ar(2)
 
-        'Calculate the price using the factor here
-        If sCurrency.Trim = sc1.Trim Then
-            price = dPrice1 * dFactor
-        ElseIf sCurrency.Trim = sc2.Trim Then
-            price = dPrice2 * dFactor
-        ElseIf sCurrency.Trim = sc3.Trim Then
-            price = dPrice3 * dFactor
-        Else
-            price = dPrice1 * dFactor
-        End If
+            'Calculate the price using the factor here
+            If sCurrency.Trim = sc1.Trim Then
+                price = dPrice1 * dFactor
+            ElseIf sCurrency.Trim = sc2.Trim Then
+                price = dPrice2 * dFactor
+            ElseIf sCurrency.Trim = sc3.Trim Then
+                price = dPrice3 * dFactor
+            Else
+                price = dPrice1 * dFactor
+            End If
 
-        price = Math.Round(price, 2)
+            price = Math.Round(price, 2)
             Return True
 
         Catch ex As Exception
