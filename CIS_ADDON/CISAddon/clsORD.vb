@@ -104,7 +104,7 @@ Public Class clsORD
         Dim al As New ArrayList, sTemp As String, iResult As Microsoft.VisualBasic.MsgBoxResult
         Dim sTname As String, o As Object, dVendCost As Double
         Dim ierr As Integer, serr As String, sPath As String
-        Dim ar(), s As String, bUpdate As Boolean, j As Integer
+        Dim ar(), s, s2 As String, bUpdate As Boolean, j As Integer
         Dim VendorSmartPart As String, ErrMsg, sItemCode As String, dQty As Double
 
         '*************************************************************
@@ -130,6 +130,11 @@ Public Class clsORD
             objSmartPart = New clsSmartPart(oCompany, oApplication)
 
             If 1 = 2 Then
+
+                s = "RL from rev4 xl doc (copy)"
+                s2 = "RL-AC-R-U-WH-US"
+                j = ClsB1CIS.GetGroupFromSmartPart(oCompany, s, s2)
+
 
                 s = ";ItemId:SIG110 X630;Quantity:1;ItemId:SIG201 X630;Quantity:1;ItemId:TL0625 X630;Quantity:1"
                 s = ";ItemId:ITEM: RL_SERIES;Quantity:1;ItemId:ITEM: RL_OP_USA-US;Quantity:1"
@@ -314,6 +319,8 @@ Public Class clsORD
                 addField("OITM", "JC1MDLDSC", "CIS Model Description", db_Memo, 100000000, st_None, "", "", "")
                 addField("OITM", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
                 AddAlphaField("OITM", "JC1_ItemType", "Item or Segment", 1, "1,2", "Item,Segment", "1")
+                AddAlphaField("OITM", "JC1_CISCatg", "CIS Category", 50)
+
                 addField("OCRD", "JC1_CIS_Id", "CIS Customer ID", db_Alpha, 30, st_None, "", "", "")
                 addField("OCRD", "JC1_CIS_Num", "CIS Customer Number", db_Alpha, 30, st_None, "", "", "")
                 AddAlphaField("OCRD", "JC1_EmailConf", "Email Confirmation", 1, "Y,N", "Yes, No", "N")
@@ -321,7 +328,7 @@ Public Class clsORD
                 AddAlphaField("OCRD", "JC1_CISSynch", "CIS Synchronization", 1, "N,C,D", "Not Synched, Customer, Dealer", "C")
                 '
                 addField("CRD1", "JC1_CIS_ID", "CIS Shipto ID", db_Alpha, 30, st_None, "", "", "")
-
+                '
                 addField("ORDR", "JC1_CIS_Id", "CIS Quote ID", db_Alpha, 30, st_None, "", "", "")
                 addField("ORDR", "JC1_CIS_Num", "CIS Quote Number", db_Alpha, 30, st_None, "", "", "")
                 addField("ORDR", "JC1_ShortDesc", "CIS ShortDescription", db_Alpha, 254, st_None, "", "", "")
@@ -399,7 +406,7 @@ Public Class clsORD
             GetOneConfigRec("ItmGrp", sYN, sItemGroup)
             GetOneConfigRec("BOMWhse", sYN, sBomWhse)
             GetOneConfigRec("BOMType", sYN, sBomType)
-            GetOneConfigRec("Custom", sYN, sValue)
+            GetOneConfigRec("Custom", sYN, sCompanyCustomized)
             GetOneConfigRec("Browser", sYN, sBrowser)
             GetOneConfigRec("ConfgStr", sYN, sConfiguratorString)
             GetOneConfigRec("BtnConfg", sYN, sBtnConfig)
@@ -514,7 +521,6 @@ Public Class clsORD
                 bBOMSlsPr = False
             End If
 
-            GetOneConfigRec("Custom", sYN, sCompanyCustomized)
             CISDLL.ClsB1CIS.sCompanyCustomized = sCompanyCustomized
             If UCase(sCompanyCustomized) = "ONRITE" Then
                 Msg$ = "Class_New.6.5 Onrite Custom"
@@ -656,13 +662,14 @@ Public Class clsORD
 
                 GetOneConfigRec("CISSynST", sYN, sValue)
 
-                oApplication.SetStatusBarMessage("CIS Connector Synchronizing Customers", SAPbouiCOM.BoMessageTime.bmt_Long, False)
-                SyncBP(sLastUpdate, sYN)
-
                 Msg$ = "Class_New.0.11.1 - Sync Dealers's"
                 oApplication.SetStatusBarMessage("CIS Connector Synchronizing Dealers", SAPbouiCOM.BoMessageTime.bmt_Long, False)
                 SyncDealers(sLastUpdate, sYN)
 
+
+                oApplication.SetStatusBarMessage("CIS Connector Synchronizing Customers", SAPbouiCOM.BoMessageTime.bmt_Long, False)
+                SyncBP(sLastUpdate, sYN)
+              
                 If sLastUpdate.Trim = "" Then
                     sYN = "N"
                 Else
@@ -2395,7 +2402,12 @@ Next_i:
                 oAggregate.UseExternalData = True
             End If
             oAggregate.QBHidden = CIS_API.HideType.HideNever
-            oAggregate.Category = oItemsGroup.GroupName
+
+            If UCase(sCompanyCustomized) = "ISOLITE" Then
+                oAggregate.Category = oItemSAP.UserFields.Fields.Item("U_JC1_CISCatg").Value.ToString.Trim
+            Else
+                oAggregate.Category = oItemsGroup.GroupName
+            End If
             oAggregate.TaxCode = oItemSAP.VatLiable
 
             If UCase(sCompanyCustomized) = "ONRITE" Then
@@ -3644,8 +3656,8 @@ Next_Field:
         Catch ex As Exception
 
             oApplication.SetStatusBarMessage("Error in FormDataEvent. " & ex.Message, SAPbouiCOM.BoMessageTime.bmt_Short, True)
-            oApplication.MessageBox("Error in FormDataEvent. ")
             s = ex.Message
+            oApplication.MessageBox("Error in FormDataEvent: " & s)
             BubbleEvent = False
             Exit Sub
 
@@ -3655,7 +3667,7 @@ Next_Field:
     Private Sub SyncOneBP(oForm As SAPbouiCOM.Form)
         Dim sCardCode As String, oBP As SAPbobsCOM.BusinessPartners, sYN, sShipTo, sCardType As String
         Dim oDBDS, oDBDS2 As SAPbouiCOM.DBDataSource
-        Dim bOK As Boolean, rs As SAPbobsCOM.Recordset, sSQL As String
+        Dim bOK As Boolean, rs As SAPbobsCOM.Recordset, sSQL, s As String
         Dim sExtUrl, sExtKey, sParameters, sParametersEncrypted, sData, sHandshake, sResult, sJSON As String, oB1ToCIS_WS As B1ToCIS_WS
         Dim sb As StringBuilder
 
@@ -3726,7 +3738,15 @@ Next_Field:
                     Dim ex As New Exception("SyncOneBP. BP not found: " & sCardCode)
                     Throw ex
                 End If
-                CISDLL.ClsB1CIS.HandleOneBP(sCardCode, sShipTo, oCompany)
+
+                s = oDBDS.GetValue("U_JC1_CISSynch", 0)
+                If s = "D" Then
+                    CISDLL.ClsB1CIS.HandleOneDealer(sCardCode, sShipTo, oCompany)
+                Else
+                    CISDLL.ClsB1CIS.HandleOneBP(sCardCode, sShipTo, oCompany)
+                End If
+
+
 
 
             End If

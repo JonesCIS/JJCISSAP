@@ -125,3 +125,4 @@ E:\Download\GitLocal\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.Generate
 E:\Download\GitLocal\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.dll
 E:\Download\GitLocal\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.xml
 E:\Download\GitLocal\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.pdb
+E:\Download\GitLocal\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbprojResolveAssemblyReference.cache

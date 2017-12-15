@@ -1404,8 +1404,8 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetQuoteReportsResponse)),  _
-     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetQuoteReportResponse)),  _
+    <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetQuoteReportResponse)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetQuoteReportsResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsReportNameList)),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
@@ -1435,6 +1435,40 @@ Namespace CIS_API
             End Get
             Set
                 Me.messageField = value
+            End Set
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/Reporting")>  _
+    Partial Public Class clsGetQuoteReportResponse
+        Inherits clsApiResponse1
+        
+        Private reportField As String
+        
+        Private byteCountField As Integer
+        
+        '''<remarks/>
+        Public Property Report() As String
+            Get
+                Return Me.reportField
+            End Get
+            Set
+                Me.reportField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property ByteCount() As Integer
+            Get
+                Return Me.byteCountField
+            End Get
+            Set
+                Me.byteCountField = value
             End Set
         End Property
     End Class
@@ -1516,40 +1550,6 @@ Namespace CIS_API
             End Get
             Set
                 Me.reportNameField = value
-            End Set
-        End Property
-        
-        '''<remarks/>
-        Public Property ByteCount() As Integer
-            Get
-                Return Me.byteCountField
-            End Get
-            Set
-                Me.byteCountField = value
-            End Set
-        End Property
-    End Class
-    
-    '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
-     System.SerializableAttribute(),  _
-     System.Diagnostics.DebuggerStepThroughAttribute(),  _
-     System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/Reporting")>  _
-    Partial Public Class clsGetQuoteReportResponse
-        Inherits clsApiResponse1
-        
-        Private reportField As String
-        
-        Private byteCountField As Integer
-        
-        '''<remarks/>
-        Public Property Report() As String
-            Get
-                Return Me.reportField
-            End Get
-            Set
-                Me.reportField = value
             End Set
         End Property
         
@@ -2832,11 +2832,11 @@ Namespace CIS_API
     
     '''<remarks/>
     <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListConfig)),  _
-     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPart)),  _
-     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartCustom)),  _
-     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartQuestion)),  _
-     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartAggregate)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListQuestion)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPart)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartQuestion)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartCustom)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartAggregate)),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
@@ -2963,6 +2963,10 @@ Namespace CIS_API
         Private volumeDiscountAmountField As Decimal
         
         Private isVolumeDiscountAppliedField As Boolean
+        
+        Private entityDiscountPercentField As Decimal
+        
+        Private userDiscountPercentField As Decimal
         
         '''<remarks/>
         Public Property QuoteProductId() As Integer
@@ -3203,6 +3207,26 @@ Namespace CIS_API
                 Me.isVolumeDiscountAppliedField = value
             End Set
         End Property
+        
+        '''<remarks/>
+        Public Property EntityDiscountPercent() As Decimal
+            Get
+                Return Me.entityDiscountPercentField
+            End Get
+            Set
+                Me.entityDiscountPercentField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property UserDiscountPercent() As Decimal
+            Get
+                Return Me.userDiscountPercentField
+            End Get
+            Set
+                Me.userDiscountPercentField = value
+            End Set
+        End Property
     End Class
     
     '''<remarks/>
@@ -3265,8 +3289,8 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartCustom)),  _
-     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartQuestion)),  _
+    <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartQuestion)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartCustom)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartAggregate)),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
@@ -3572,16 +3596,6 @@ Namespace CIS_API
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
-    Partial Public Class clsProductListPartCustom
-        Inherits clsProductListPart
-    End Class
-    
-    '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
-     System.SerializableAttribute(),  _
-     System.Diagnostics.DebuggerStepThroughAttribute(),  _
-     System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
     Partial Public Class clsProductListPartQuestion
         Inherits clsProductListPart
         
@@ -3668,6 +3682,16 @@ Namespace CIS_API
                 Me.rollupFieldDataField = value
             End Set
         End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
+    Partial Public Class clsProductListPartCustom
+        Inherits clsProductListPart
     End Class
     
     '''<remarks/>

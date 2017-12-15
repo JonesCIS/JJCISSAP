@@ -720,7 +720,7 @@ return_success:
                 'First Get the Quote data by calling CIS API Web service here. 
                 oCIS_API = ClsB1CIS.GetCIS_Quote(oCompany, sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
 
-                ValidateCISCustomer(oQuoteHeader, oOCRD)
+                ValidateCISCustomer(oQuoteHeader, oOCRD, oCIS_API)
 
                 bQuoteChanged = False
 
@@ -1067,7 +1067,7 @@ return_success:
                     If UCase(sCompanyCustomized) = "ONRITE" Then 'update the CISFields
                         oCIS_API = ClsB1CIS.Init_CIS_API(oCompany)
                         oCIS_API = ClsB1CIS.GetCIS_Quote(oCompany, sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
-                        ValidateCISCustomer(oQuoteHeader, oOCRD)
+                        ValidateCISCustomer(oQuoteHeader, oOCRD, oCIS_API)
                         UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD)
                     End If
                     sDocnum = oOrdr.DocNum
@@ -1097,7 +1097,7 @@ return_success:
                 ClsB1CIS.GetQuoteReport(oQuoteHeader.QuoteId, "CUSTOMERCONFIRMATION", arBytes)
             End If
 
-            ValidateCISCustomer(oQuoteHeader, oOCRD)
+            ValidateCISCustomer(oQuoteHeader, oOCRD, oCIS_API)
 
             bQuoteChanged = False
 
@@ -1405,9 +1405,20 @@ return_success:
 
 
                                 'Standard Bom
-                                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
+                                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
 
                                 ValidateShipTo(oOrdr.CardCode, oOrdr.ShipToCode, sTaxCode)
+
+                                If oQuoteHeader.DealerId <> 1 Then
+
+                                    'oProductListPartAggregate = oProducListItem
+                                    'dTotPrice = oProducListConfig.
+
+
+
+                                    'dTotPrice = oProductListPartAggregate.
+                                End If
+
                                 AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
 
 
@@ -1751,10 +1762,6 @@ Next_line:
                     Dim ex1 As New Exception("Invalid Received Date on quote!")
                     Throw ex1
                 End Try
-
-
-
-
 
             End If
 
@@ -2988,22 +2995,46 @@ Next_Expanded_Item:
 
 
     End Function
-    Private Function ValidateCISCustomer(oQuoteHeader As CIS_API.clsQuote, ByRef oOCRD As SAPbobsCOM.BusinessPartners) As Boolean
+    Private Function ValidateCISCustomer(oQuoteHeader As CIS_API.clsQuote, ByRef oOCRD As SAPbobsCOM.BusinessPartners, oCIS_API As CISDLL.CIS_API.CIS_API2) As Boolean
 
         Dim sCardCode As String, bFound, bFoundShipTo As Boolean, sAddressName As String, i As Integer
         Dim rs As SAPbobsCOM.Recordset, sSQL As String, iRet, iErr As Integer, sErr As String
+        Dim IDList() As Integer, oDealer As CISDLL.CIS_API.clsDealer
+
 
         Try
 
             rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
-            If sLinkBP.Trim = "Nbr" Then
-                sSQL = "select ""CardCode"" from OCRD where ""U_JC1_CIS_Num"" = '" & oQuoteHeader.CustomerNumber.ToString.Trim & "'"
-            ElseIf sLinkBP.Trim = "CardCode" Then
-                sSQL = "select ""CardCode"" from OCRD where ""CardCode"" = '" & oQuoteHeader.CustomerNumber.ToString.Trim & "'"
+            If oQuoteHeader.DealerId = 1 Then
+                If sLinkBP.Trim = "Nbr" Then
+                    sSQL = "select ""CardCode"" from OCRD where ""U_JC1_CIS_Num"" = '" & oQuoteHeader.CustomerNumber.ToString.Trim & "'"
+                ElseIf sLinkBP.Trim = "CardCode" Then
+                    sSQL = "select ""CardCode"" from OCRD where ""CardCode"" = '" & oQuoteHeader.CustomerNumber.ToString.Trim.Replace("'", "''") & "'"
+                Else
+                    sSQL = "select ""CardCode"" from OCRD where ""U_JC1_CIS_Id"" = '" & oQuoteHeader.CustomerId.ToString.Trim & "'"
+                End If
+
+
             Else
-                sSQL = "select ""CardCode"" from OCRD where ""U_JC1_CIS_Id"" = '" & oQuoteHeader.CustomerId.ToString.Trim & "'"
+                bFound = CISDLL.ClsB1CIS.CISDealerQuery(oCIS_API, oQuoteHeader.DealerId.ToString, oDealer, IDList, CISDLL.CIS_API.LocationField.ID)
+
+                If bFound = False Then
+                    Dim ex As New Exception("Deale Not found. ID: " & oQuoteHeader.DealerId.ToString)
+                    Throw ex
+
+                Else
+                    sSQL = "select ""CardCode"" from OCRD where ""CardCode"" = '" & oDealer.AccountNumber.Trim.Replace("'", "''") & "'"
+
+                End If
+
+
+
+
+
             End If
+
+
 
             If 1 = 2 Then
                 sSQL = "select ""CardCode"" from OCRD where ""CardCode"" = '1000070'"
@@ -3061,8 +3092,8 @@ Next_Expanded_Item:
         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
         'Check the ShipAddress
-        sSQL = "Select ""TaxCode"" from ""CRD1"" where ""AdresType"" = 'S' and ""CardCode"" = '" & sCardCode.Trim & "'"
-        sSQL &= " and ""Address"" = '" & sShipAddress.Trim & "'"
+        sSQL = "Select ""TaxCode"" from ""CRD1"" where ""AdresType"" = 'S' and ""CardCode"" = '" & sCardCode.Trim.Replace("'", "''") & "'"
+        sSQL &= " and ""Address"" = '" & sShipAddress.Trim.Replace("'", "''") & "'"
         rs.DoQuery(sSQL)
         If rs.RecordCount > 0 Then
             sTaxCode = rs.Fields.Item(0).Value
@@ -3082,7 +3113,7 @@ Next_Expanded_Item:
 
         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
-        sSQL = "select ""CardCode"" from OCRD where ""CardCode"" = '" & sCardCode & "'"
+        sSQL = "select ""CardCode"" from OCRD where ""CardCode"" = '" & sCardCode.Replace("'", "''") & "'"
         rs.DoQuery(sSQL)
 
         If rs.RecordCount > 0 Then
@@ -3487,7 +3518,7 @@ Next_Expanded_Item:
             sName = sContactName.Replace("'", "''")
 
 
-            sSQL = "Select ""CntctCode"" from ocpr where ""CardCode"" = '" & sCardCode & "'"
+            sSQL = "Select ""CntctCode"" from ocpr where ""CardCode"" = '" & sCardCode.Replace("'", "''") & "'"
             sSQL &= "and ""Name"" = '" & sName & "'"
 
             rs.DoQuery(sSQL)

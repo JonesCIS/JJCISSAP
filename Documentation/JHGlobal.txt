@@ -22,4 +22,24 @@ Customer Synchronizing?
 
 
 
+ dealerid, dealeraccountnumber, dealerprice
+
+
+
+
+http://jhgqb.cisuat.com/webservices/cis_api2.asmx
+
+
+
+{""clientid"":""1"",""itemid"":""2TR030"",""quantity"":1}
+
+
+<string xmlns="http://CISBuilder/CIS">
+{"success":true,"results":[{"clientid":"1","itemid":"2TR030","description":"","replacement":false,"quantity":"1","taxable":"0","fields":{"Price":41,"Item Cost":31,"dealerprice":53}},{"clientid":"1","itemid":"9RM220","description":"","replacement":false,"quantity":"1","taxable":"0","fields":{"Price":42,"Item Cost":0,"dealerprice":32}}]}
+</string>
+
+
+
+
+
 

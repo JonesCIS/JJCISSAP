@@ -228,7 +228,11 @@ Public Class B1ToCIS_WS
 
                 s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22CISUAT%2c26%22%2c%22pricelist%22%3a%224%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""BLAZINGSTAR C"",""quantity"":1}]}"
 
-                s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22dealerid%22%3a1%2c%22dealeraccountnumber%22%3a%22DEALER1%22%2c%22customdata%22%3a%22CISUAT%2c26%22%2c%22pricelist%22%3a%224%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""BLAZINGSTAR C"",""quantity"":1}]}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22dealerid%22%3a1%2c%22dealeraccountnumber%22%3a%22DEALER1%22%2c%22customdata%22%3a%22CISUAT%2c26%22%2c%22pricelist%22%3a%224%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""2TR030"",""quantity"":1}]}"
+                s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdvTDg98plX69FflWWHnbldQ79g9E5oi3sAEApTOTAOX5D+OiX6Vk9LeZuVDADQn1FTaE0ul+aN2W9vKveiorJ/RFyLMBKDH71b1ufE39lvIYnDadfQfzJJs/ek/AHUo7Qy03vGjMY+YIyBIK3sDBiCRT/Sp/YPk7M03Bg8Zw3ThQQQCWUvUvrtxeNmbYEDR9vWJP/qwsaF5zCeraymQwqfazabWH1F1c6D0QGRT4nKl1eqopXqhtQUl/q1pW0Vsmnm5MMMJgNhSAjeUVuqaP4Jj9kakP86OyBq6aspCgRPIDyLB2htsrLgi3oXTUufLacL6dvh1CLxuCgUC/1E/IS4A50ATHXFbsvkw=="",""items"":[{""clientid"":""1"",""itemid"":""9A102000"",""quantity"":1}]}"
+
+
+                s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdvTDg98plX69FflWWHnbldQ79g9E5oi3sAEApTOTAOX5D+OiX6Vk9LeZuVDADQn1FTaE0ul+aN2W9vKveiorJ/RFyLMBKDH71b1ufE39lvIYnDadfQfzJJs/ek/AHUo7Qy03vGjMY+YIyBIK3sDBiCRT/Sp/YPk7M03Bg8Zw3ThQQQCWUvUvrtxeNmbYEDR9vWJP/qwsaF5zCeraymQwqfazabWH1F1c6D0QGRT4nKl1eqopXqhtQUl/q1pW0Vsmnm5MMMJgNhSAjeUVuqaP4Jj9kakP86OyBq6aspCgRPIDyLB2htsrLgi3oXTUufLacL6dvh1CLxuCgUC/1E/IS4A50ATHXFbsvkw=="",""items"":[{""clientid"":""1"",""itemid"":""2TR030"",""quantity"":1},{""clientid"":""1"",""itemid"":""9RM220"",""quantity"":1}]}"
 
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
@@ -1299,6 +1303,7 @@ Public Class B1ToCIS_WS
                 B1_GetItemInfo(CardCode, itemid, quantity, price, dtDate, description, PriceListToUse, dCost, sTaxable)
                 dealerprice = price
             Else 'Dealer Handling
+                PriceListToUse = ""
                 B1_GetItemInfo(dealeraccountnumber, itemid, quantity, price, dtDate, description, PriceListToUse, dCost, sTaxable)
                 dealerprice = price
                 price = GetPriceByListNum("", itemid, iMSRP_PRICELIST)
@@ -1504,11 +1509,11 @@ Public Class B1ToCIS_WS
         If bOK Then
             price = ar(0)
             price = Math.Round(price, 2)
-            Return True
+            Return price
 
         Else
 
-            sErrorMsg = "Price Data Not Found. Business Partner: " & sCardCode & " Item Code: " & sItemCode
+            sErrorMsg = "Price Data Not Found. List: " & ilistnum.ToString & " Item Code: " & sItemCode
             Dim ex As New Exception(sErrorMsg)
             Throw ex
 
@@ -1602,7 +1607,7 @@ Public Class B1ToCIS_WS
         'w.WriteNumber(dbaseprice)
         w.WriteMember("Item Cost")
         w.WriteNumber(dCost)
-        w.WriteMember("dealerprice")
+        w.WriteMember("DealerPrice")
         w.WriteNumber(dealerprice)
         ' w.WriteMember("Commission")
         ' w.WriteNumber(commission)

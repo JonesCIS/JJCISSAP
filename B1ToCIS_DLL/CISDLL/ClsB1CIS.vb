@@ -25,7 +25,6 @@ Public Class ClsB1CIS
 
             oCIS_API = Init_CIS_API(oCompany)
 
-
             oConfigResponse = oCIS_API.GetConfigProductList(sCID)
 
             If oConfigResponse.success = True Then
@@ -36,13 +35,11 @@ Public Class ClsB1CIS
                 Throw ex1
             End If
 
-
         Catch ex As Exception
             sStr = ex.Message
             Dim ex1 As New Exception("GetCIS_Configuration Error! " & sStr)
             Throw ex1
         End Try
-
 
     End Function
     Public Enum PPSTranType
@@ -523,6 +520,8 @@ Public Class ClsB1CIS
         Throw ex
 
     End Sub
+
+
     Public Shared Sub HandleOneDealer(sCardCode As String, sUpdateShipTo As String, oCompany As SAPbobsCOM.Company)
         Dim qryInput As New CISDLL.CIS_API.clsLocationQueryInput
         Dim FilterList(0) As CISDLL.CIS_API.clsLocationFilter
@@ -533,7 +532,7 @@ Public Class ClsB1CIS
         Dim oDealer As CISDLL.CIS_API.clsDealer, iErr, iRet As Integer, sCISDealerId, sCISEntityID, sErr As String
         Dim bfound As Boolean, oBP As SAPbobsCOM.BusinessPartners, bOK As Boolean
         Dim IDList() As Integer
-        Dim sYN, CISKey, CISPwd, CIS_APIUrl, CISUser, sMSG As String
+        Dim sYN, CISKey, CISPwd, CIS_APIUrl, CISUser, sMSG, s, s2 As String
 
         Try
 
@@ -569,8 +568,7 @@ Public Class ClsB1CIS
 
             If bfound = True Then
                 'Update Existing
-                sCISDealerId = oDealer.DealerId
-                '
+                sCISDealerId = oDealer.DealerId '
                 CISDealerFields(oDealer, oBP, oCompany)
                 oUpdateDealerResponse = oCIS_API.UpdateDealer(oDealer)
                 If oUpdateDealerResponse.success = True Then
@@ -580,8 +578,18 @@ Public Class ClsB1CIS
                     Throw ex
                 End If
 
-                If oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value.ToString.Trim = sCISDealerId.ToString.Trim _
-                    And oBP.UserFields.Fields.Item("U_JC1_CIS_Num").Value.ToString.Trim = oDealer.DealerId Then
+                s = oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value
+                s2 = oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value
+                If Not IsNumeric(s) Then
+                    s = "0"
+                End If
+                If Not IsNumeric(s2) Then
+                    s2 = "0"
+                End If
+
+
+                If s.ToString.Trim = sCISDealerId.ToString.Trim _
+                    And s2.ToString.Trim = oDealer.DealerId Then
                     'Do nothing
                 Else
                     'This causes a multi user conflict if called by the form - modified by another user - not needed most of the time, however.
@@ -605,6 +613,7 @@ Public Class ClsB1CIS
                 oDealer.AccountNumber = oBP.CardCode
                 '
                 oCreateDealersResponse = oCIS_API.CreateDealer(oDealer)
+
                 If oCreateDealersResponse.success = True Then
                     sCISDealerId = oCreateDealersResponse.DealerId.ToString
                     oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sCISDealerId
@@ -627,13 +636,13 @@ Public Class ClsB1CIS
             End If
 
 
-
             If sUpdateShipTo = "Y" Then
 
                 HandleShipTo(oBP, sCISDealerId, True)
 
 
             End If
+
 
         Catch ex As Exception
 
@@ -1082,44 +1091,45 @@ Next_For:
 
 
     End Sub
-    Private Shared Sub CISDealerFieldsUpdate(oCompany As SAPbobsCOM.Company, ByRef oCustomer As CISDLL.CIS_API.clsDealer, Address As String, Block As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
+    Private Shared Sub CISDealerFieldsUpdate(oCompany As SAPbobsCOM.Company, ByRef oDealer As CISDLL.CIS_API.clsDealer, Address As String, Block As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
                                      ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2 As String, ExternalReference3 As String)
         Dim s As String
 
-        oCustomer.Address1 = Address
-        oCustomer.Address2 = Block
-        oCustomer.City = City
-        oCustomer.State = BillToState
-        oCustomer.Zip = MailZipCode
-        oCustomer.Country = Country
+        oDealer.Address1 = Address
+        oDealer.Address2 = Block
+        oDealer.City = City
+        oDealer.State = BillToState
+        oDealer.Zip = MailZipCode
+        oDealer.Country = Country
 
-        'oCustomer.Comment = FreeText
 
-        oCustomer.Contact = ContactPerson
-        'oCustomer.CSRId = OwnerIDNumber 
-        'oCustomer.CustomerId 'Not Editable
-        'oCustomer.CustomerNumber 'Not Editable
-        'oCustomer.DealerId '?
-        'oCustomer.DefaultLineItemAdjustment '?
-        oCustomer.DiscountPct = DiscountPercent
-        oCustomer.Email = EmailAddress
-        'oCustomer.ExternalReference2 = '??
-        oCustomer.Fax = Fax
+        'oDealer.Comment = FreeText
+
+        oDealer.Contact = ContactPerson
+        'oDealer.CSRId = OwnerIDNumber 
+        'oDealer.CustomerId 'Not Editable
+        'oDealer.CustomerNumber 'Not Editable
+        'oDealer.DealerId '?
+        'oDealer.DefaultLineItemAdjustment '?
+        oDealer.DiscountPct = DiscountPercent
+        oDealer.Email = EmailAddress
+        'oDealer.ExternalReference2 = '??
+        oDealer.Fax = Fax
         If Frozen = SAPbobsCOM.BoYesNoEnum.tYES Then
-            oCustomer.IsActive = False
+            oDealer.IsActive = False
         Else
-            oCustomer.IsActive = True
+            oDealer.IsActive = True
         End If
-        oCustomer.Name = CardName
-        oCustomer.Phone = Phone1
-        oCustomer.Reference = ReferenceDetails '?
-        'oCustomer.SalesRepId = SalesPersonCode
-        'oCustomer.ExternalReference1 = ClsB1CIS.GetShipName(oCompany, ShippingType)
+        oDealer.Name = CardName
+        oDealer.Phone = Phone1
+        oDealer.Reference = ReferenceDetails '?
+        'oDealer.SalesRepId = SalesPersonCode
+        'oDealer.ExternalReference1 = ClsB1CIS.GetShipName(oCompany, ShippingType)
 
         If UCase(sCompanyCustomized) = "ONRITE" Then
 
-            'oCustomer.ExternalReference2 = ExternalReference2
-            'oCustomer.ExternalReference3 = ExternalReference3
+            'oDealer.ExternalReference2 = ExternalReference2
+            'oDealer.ExternalReference3 = ExternalReference3
 
 
         End If
@@ -1185,6 +1195,60 @@ Next_For:
         Next
 
     End Sub
+    Public Shared Function GetGroupFromSmartPart(oCompany As SAPbobsCOM.Company, ModelCode As String, SmartPart As String) As Integer
+        Dim rs As SAPbobsCOM.Recordset, sSQL, sCode As String, bFound As Boolean
+        Dim ErrMsg, sSegments, arSegments(), arSmartPart(), sSeries As String, i, iItmsGrpCod As Integer
+
+        rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+
+        Try
+
+            'Assume Series is always first segment
+            arSmartPart = SmartPart.Split("-")
+            sSeries = arSmartPart(0)
+
+
+            sSQL = "  Select t2.""ItmsGrpCod"" from ""@JC1_VENDOR_ID_MAST"" T0"
+            sSQL &= " inner join ""@JC1_VENDOR_ID_ROW"" t1 on t1.""Code"" = t0.""Code"""
+            sSQL &= " inner join ""OITM"" T2 on T2.""ItemCode"" = t1.""U_ItemCode"" "
+            sSQL &= " WHERE T0.""U_MName"" = '" & ModelCode.Trim & "'"
+            sSQL &= " and T1.""U_Type"" = 'Segment'"
+            sSQL &= " and T1.""U_Cat"" = 'Series'"
+            sSQL &= " and t1.""U_SString"" = '" & sSeries.Trim & "'"
+            rs.DoQuery(sSQL)
+            If rs.RecordCount < 1 Then
+                ErrMsg = " Smartpart Not Found! Model:" & ModelCode & " & Smartpart: " & SmartPart
+                Dim ex1 As New Exception(ErrMsg)
+                Throw ex1
+            End If
+
+            iItmsGrpCod = rs.Fields.Item(0).Value
+            Return iItmsGrpCod
+
+            'sSQL = "Select ""U_SMT"" from ""@JC1_VENDOR_ID_MAST"" WHERE """
+            'sSQL &= " Where ""U_MName"" = '" & ModelCode.Trim & "'"
+            'rs.DoQuery(sSQL)
+            'If rs.RecordCount < 1 Then
+            '    ErrMsg = " Smartpart Not Found! Model:" & ModelCode & " & Smartpart: " & SmartPart
+            '    Dim ex1 As New Exception(ErrMsg)
+            '    Throw ex1
+            'End If
+
+            'sSegments = rs.Fields.Item(0).Value
+            'sSegments = sSegments.Replace("{", "")
+            'arSegments = sSegments.Split("}")
+            'For i = 0 To arSegments.Length - 1
+
+            'Next
+
+        Catch ex As Exception
+            ErrMsg = "GetGroupFromSmartPart: " & ex.Message
+            Dim ex2 As New Exception(ErrMsg)
+            Throw ex2
+        End Try
+
+
+    End Function
     Public Shared Function GetVendorSmartPart(oCompany As SAPbobsCOM.Company, VendorID As String, ModelCode As String, SmartPart As String, ItemList As String, ByRef VendorSmartPart As String, ByRef dVendCost As Double, ByRef ErrMsg As String) As Boolean
         Dim rs As SAPbobsCOM.Recordset, sSQL, sCode As String, bFound As Boolean
         Dim oGeneralData, oMappingData As SAPbobsCOM.GeneralData, oGeneralService As SAPbobsCOM.GeneralService, oMapping As SAPbobsCOM.GeneralDataCollection
@@ -1418,7 +1482,7 @@ Next_For:
 
 
     End Function
-    Public Shared Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double)) As String
+    Public Shared Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), Optional iDealerId As Integer = 1) As String
         Dim oProductListQuestion As CIS_API.clsProductListQuestion
         Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
@@ -1495,6 +1559,18 @@ Next_For:
                                         If bQuoteBuilder Then 'Quotebuilder
 
                                             dPrice = oProductListPartAggregate.BaseCost
+
+                                            If iDealerId <> 1 Then
+                                                For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
+                                                    sFieldName = OneExtraField.Name
+                                                    sFieldValue = OneExtraField.Value
+                                                    If sFieldName = "dealerprice" Then
+                                                        dPrice = sFieldValue
+                                                    End If
+                                                Next
+                                            End If
+
+
                                             dLineTot = dPrice * dQty
                                             dTotPrice = dTotPrice + dLineTot
 
@@ -1630,6 +1706,7 @@ next_item:
                 'Do nothing - not a B1 BOM
                 sBOM = oProducListConfig.SmartPart.Trim
                 sDescription = oProducListConfig.ModelName & " - " & sBOM
+                sItemGroup = ClsB1CIS.GetGroupFromSmartPart(oCompany, oProducListConfig.ModelName, sSmartPartItemCode)
                 If bCreate = True Then
                     CreateBOMItem(oCompany, sSmartPartItemCode.Trim, sBOM, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse)
                 End If
@@ -1837,9 +1914,10 @@ next_item:
         'Create the BOM item
         oItem = oCompany.GetBusinessObject(BoObjectTypes.oItems)
         oItem.ItemCode = sItemCode
-        If sItemGroup.Trim <> "" Then
+        If IsNumeric(sItemGroup) Then
             oItem.ItemsGroupCode = sItemGroup
         End If
+
         'description = oProducListConfig.ModelName & " - " & sItem as string
         oItem.ItemName = sDescription
         oItem.ProcurementMethod = SAPbobsCOM.BoProcurementMethod.bom_Make
@@ -2267,6 +2345,9 @@ Next_Bom_Item:
         'Create the BOM item
         oItem = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oItems)
         oItem.ItemCode = sItemCode
+
+
+
         If HeaderFields.HDItemGroup.Trim <> "" Then
             oItem.ItemsGroupCode = GetItemGroup(HeaderFields.HDItemGroup.Trim, oCompany)
         End If
@@ -2329,6 +2410,21 @@ Next_Bom_Item:
             Throw ex
 
         End If
+
+
+
+
+
+    End Function
+    Public Shared Function GetItmFromSmartpart(oCompany As SAPbobsCOM.Company, sSegment As String) As Integer
+
+
+        'Select ""ItmsGrpCod""  from OITM Where ""ItemCode"" = '0020006PER'""
+
+
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String, ItmsGrpCod As Integer
+        rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+
 
 
 

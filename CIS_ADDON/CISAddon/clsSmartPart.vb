@@ -80,8 +80,6 @@ Public Class clsSmartPart
         Dim oCol As SAPbouiCOM.Column, sAssetid, sType, sKey As String, oGridcol As SAPbouiCOM.EditTextColumn
         Dim oPOForm As SAPbouiCOM.Form, sCardCode As String, objGrid As SAPbouiCOM.Grid, tblGrid As SAPbouiCOM.DataTable
 
-
-
         Dim strNew As String, strCode As String, rs As SAPbobsCOM.Recordset, strSQL As String
 
         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
@@ -96,11 +94,6 @@ Public Class clsSmartPart
 
 
             If pVal.Before_Action = True Then
-
-
-
-
-
 
 
             ElseIf pval.Before_Action = False Then
@@ -130,9 +123,11 @@ Public Class clsSmartPart
                             clsORD.oOrd.DeleteRow(oForm, "mItems", oDBDS)
 
 
+                        Case "btnDupe"
+
+                            DuplicateDocument(oForm)
 
                     End Select
-
 
                 End If
 
@@ -150,14 +145,9 @@ Public Class clsSmartPart
 
                     End Select
 
-
-
                 End If
 
-
             End If
-
-
 
         Catch ex As Exception
             ex.Source = "clsSmartPart.SBO_Appln_ItemEvent"
@@ -165,12 +155,86 @@ Public Class clsSmartPart
             Throw ex
         End Try
 
+    End Sub
+    Private Sub DuplicateDocument(oForm As SAPbouiCOM.Form)
+        Dim oDBDS, oDBDS_Row As SAPbouiCOM.DBDataSource, bFirst
+        Dim sValue, ar(), ar2() As String, i, iRowCount As Integer
+        Dim cRows As Collection, oMatrix As SAPbouiCOM.Matrix
+
+
+        If oForm.Mode <> SAPbouiCOM.BoFormMode.fm_OK_MODE Then
+            oApplication.MessageBox("Please add or update before duplicating!")
+            Exit Sub
+        End If
+
+        oDBDS = oForm.DataSources.DBDataSources.Item("@JC1_VENDOR_ID_MAST")
+        oDBDS_Row = oForm.DataSources.DBDataSources.Item("@JC1_VENDOR_ID_ROW")
+
+
+
+        ReDim ar(oDBDS.Fields.Count - 1)
+        StoreODBDS(oDBDS, 0, ar)
+
+        cRows = New Collection
+        iRowCount = oDBDS_Row.Size
+        For i = 0 To iRowCount - 1
+            ReDim ar2(oDBDS_Row.Fields.Count - 1)
+            StoreODBDS(oDBDS_Row, i, ar2)
+            cRows.Add(ar2)
+
+        Next
+
+
+        oForm.Mode = SAPbouiCOM.BoFormMode.fm_ADD_MODE
+
+        CopyODBDS(oDBDS, 0, ar)
+
+        For i = 0 To iRowCount - 1
+            If i <> 0 Then
+                oDBDS_Row.InsertRecord(i)
+            End If
+            ar2 = cRows(i + 1)
+            CopyODBDS(oDBDS_Row, i, ar2)
+        Next
+
+        oMatrix = oForm.Items.Item("mItems").Specific
+        oMatrix.LoadFromDataSource()
 
     End Sub
+    Private Sub StoreODBDS(oDBDS_Source As SAPbouiCOM.DBDataSource, iIndex As Integer, ar() As String)
+
+        Dim i As Integer, sFieldName, sValue As String
+
+
+
+        For i = 0 To oDBDS_Source.Fields.Count - 1
+            ar(i) = ""
+            sFieldName = oDBDS_Source.Fields.Item(i).Name
+            If Left(sFieldName, 2) = "U_" Then
+                sValue = oDBDS_Source.GetValue(sFieldName, iIndex)
+                ar(i) = sValue.Trim
+            End If
+
+        Next
 
 
 
 
+
+    End Sub
+    Private Sub CopyODBDS(oDBDS_Target As SAPbouiCOM.DBDataSource, iIndex As Integer, ar() As String)
+        Dim i As Integer, sFieldName, sValue As String
+
+        For i = 0 To oDBDS_Target.Fields.Count - 1
+            sFieldName = oDBDS_Target.Fields.Item(i).Name
+            If Left(sFieldName, 2) = "U_" Then
+                sValue = ar(i)
+                oDBDS_Target.SetValue(i, iIndex, sValue)
+            End If
+
+        Next
+
+    End Sub
 
 #End Region
 
