@@ -540,10 +540,6 @@ Public Class ClsB1CIS
             ' Exit Sub
             ' End If
 
-            If sCardCode = "1057367" Then
-                ' bfound = bfound
-            End If
-
             oBP = oCompany.GetBusinessObject(BoObjectTypes.oBusinessPartners)
             bOK = oBP.GetByKey(sCardCode)
 
@@ -1087,6 +1083,7 @@ Next_For:
             ExternalReference3 = ""
         End If
 
+
         CISCustomerFieldsUpdate(oCompany, oCustomer, oBP.Address, oBP.Block, oBP.City, oBP.BillToState, oBP.ZipCode, oBP.Country, oBP.FreeText, oBP.ContactPerson, oBP.DiscountPercent, oBP.EmailAddress, oBP.Fax, oBP.Frozen, oBP.CardName, oBP.Phone1, oBP.ReferenceDetails, oBP.SalesPersonCode, oBP.ShippingType, ExternalReference2, ExternalReference3)
 
 
@@ -1168,6 +1165,11 @@ Next_For:
         oCustomer.Reference = ReferenceDetails '?
         oCustomer.SalesRepId = SalesPersonCode
         oCustomer.ExternalReference1 = ClsB1CIS.GetShipName(oCompany, ShippingType)
+        Try
+            oCustomer.DealerId = 1
+        Catch
+        End Try
+
 
         If UCase(sCompanyCustomized) = "ONRITE" Then
 

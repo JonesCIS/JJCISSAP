@@ -111,7 +111,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "12.36"
+            sVersion = "12.37"
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
@@ -354,6 +354,7 @@ Public Class clsORD
                 addField("RDR1", "JC1CfgID", "Configuration ID", db_Alpha, 254, st_None, "", "", "")
                 addField("RDR1", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
                 addField("RDR1", "JC1_CIS_Id", "CIS Line ID", db_Alpha, 30, st_None, "", "", "")
+                'addField("RDR1", "JC1_CIS_MSRP", "CIS Line ID", db_Alpha, 30, st_None, "", "", "")
                 'addField("RDR1", "JC1CfgOK", "Configuration OK", db_Alpha, 254, st_None, "", "", "")
                 'addField("RDR1", "JC1CfgXM", "Configuration XML", db_Memo, 100000000, st_None, "", "", "")
                 addField("OWOR", "JC1CfgXM", "Configuration XML", db_Memo, 100000000, st_None, "", "", "")
