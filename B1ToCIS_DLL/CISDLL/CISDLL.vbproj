@@ -227,10 +227,10 @@
     <WebReferences Include="Web References\" />
   </ItemGroup>
   <ItemGroup>
-    <WebReferenceUrl Include="http://jhgqb.cisuat.com/webservices/cis_api2.asmx">
+    <WebReferenceUrl Include=" http://onriteqb.cisuat.com/webservices/cis_api2.asmx">
       <UrlBehavior>Dynamic</UrlBehavior>
       <RelPath>Web References\CIS_API\</RelPath>
-      <UpdateFromURL>http://jhgqb.cisuat.com/webservices/cis_api2.asmx</UpdateFromURL>
+      <UpdateFromURL> http://onriteqb.cisuat.com/webservices/cis_api2.asmx</UpdateFromURL>
       <ServiceLocationURL>
       </ServiceLocationURL>
       <CachedDynamicPropName>

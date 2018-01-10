@@ -2832,11 +2832,11 @@ Namespace CIS_API
     
     '''<remarks/>
     <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListConfig)),  _
-     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListQuestion)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPart)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartAggregate)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartQuestion)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartCustom)),  _
-     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartAggregate)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListQuestion)),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
@@ -2963,10 +2963,6 @@ Namespace CIS_API
         Private volumeDiscountAmountField As Decimal
         
         Private isVolumeDiscountAppliedField As Boolean
-        
-        Private entityDiscountPercentField As Decimal
-        
-        Private userDiscountPercentField As Decimal
         
         '''<remarks/>
         Public Property QuoteProductId() As Integer
@@ -3207,26 +3203,6 @@ Namespace CIS_API
                 Me.isVolumeDiscountAppliedField = value
             End Set
         End Property
-        
-        '''<remarks/>
-        Public Property EntityDiscountPercent() As Decimal
-            Get
-                Return Me.entityDiscountPercentField
-            End Get
-            Set
-                Me.entityDiscountPercentField = value
-            End Set
-        End Property
-        
-        '''<remarks/>
-        Public Property UserDiscountPercent() As Decimal
-            Get
-                Return Me.userDiscountPercentField
-            End Get
-            Set
-                Me.userDiscountPercentField = value
-            End Set
-        End Property
     End Class
     
     '''<remarks/>
@@ -3289,9 +3265,9 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartQuestion)),  _
+    <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartAggregate)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartQuestion)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartCustom)),  _
-     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartAggregate)),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
@@ -3596,6 +3572,88 @@ Namespace CIS_API
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
+    Partial Public Class clsProductListPartAggregate
+        Inherits clsProductListPart
+        
+        Private aggregateTypeField As AggregateType
+        
+        Private featuresField As String
+        
+        Private isExpandedSubItemField As Boolean
+        
+        Private expandedSubItemQuestionIdField As String
+        
+        Private expandedSubItemQuestionIdTagField As String
+        
+        Private extraFieldDataField() As T_FIELDDATA
+        
+        '''<remarks/>
+        Public Property AggregateType() As AggregateType
+            Get
+                Return Me.aggregateTypeField
+            End Get
+            Set
+                Me.aggregateTypeField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property Features() As String
+            Get
+                Return Me.featuresField
+            End Get
+            Set
+                Me.featuresField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property IsExpandedSubItem() As Boolean
+            Get
+                Return Me.isExpandedSubItemField
+            End Get
+            Set
+                Me.isExpandedSubItemField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property ExpandedSubItemQuestionId() As String
+            Get
+                Return Me.expandedSubItemQuestionIdField
+            End Get
+            Set
+                Me.expandedSubItemQuestionIdField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property ExpandedSubItemQuestionIdTag() As String
+            Get
+                Return Me.expandedSubItemQuestionIdTagField
+            End Get
+            Set
+                Me.expandedSubItemQuestionIdTagField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property ExtraFieldData() As T_FIELDDATA()
+            Get
+                Return Me.extraFieldDataField
+            End Get
+            Set
+                Me.extraFieldDataField = value
+            End Set
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
     Partial Public Class clsProductListPartQuestion
         Inherits clsProductListPart
         
@@ -3692,88 +3750,6 @@ Namespace CIS_API
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
     Partial Public Class clsProductListPartCustom
         Inherits clsProductListPart
-    End Class
-    
-    '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.2117.0"),  _
-     System.SerializableAttribute(),  _
-     System.Diagnostics.DebuggerStepThroughAttribute(),  _
-     System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API2")>  _
-    Partial Public Class clsProductListPartAggregate
-        Inherits clsProductListPart
-        
-        Private aggregateTypeField As AggregateType
-        
-        Private featuresField As String
-        
-        Private isExpandedSubItemField As Boolean
-        
-        Private expandedSubItemQuestionIdField As String
-        
-        Private expandedSubItemQuestionIdTagField As String
-        
-        Private extraFieldDataField() As T_FIELDDATA
-        
-        '''<remarks/>
-        Public Property AggregateType() As AggregateType
-            Get
-                Return Me.aggregateTypeField
-            End Get
-            Set
-                Me.aggregateTypeField = value
-            End Set
-        End Property
-        
-        '''<remarks/>
-        Public Property Features() As String
-            Get
-                Return Me.featuresField
-            End Get
-            Set
-                Me.featuresField = value
-            End Set
-        End Property
-        
-        '''<remarks/>
-        Public Property IsExpandedSubItem() As Boolean
-            Get
-                Return Me.isExpandedSubItemField
-            End Get
-            Set
-                Me.isExpandedSubItemField = value
-            End Set
-        End Property
-        
-        '''<remarks/>
-        Public Property ExpandedSubItemQuestionId() As String
-            Get
-                Return Me.expandedSubItemQuestionIdField
-            End Get
-            Set
-                Me.expandedSubItemQuestionIdField = value
-            End Set
-        End Property
-        
-        '''<remarks/>
-        Public Property ExpandedSubItemQuestionIdTag() As String
-            Get
-                Return Me.expandedSubItemQuestionIdTagField
-            End Get
-            Set
-                Me.expandedSubItemQuestionIdTagField = value
-            End Set
-        End Property
-        
-        '''<remarks/>
-        Public Property ExtraFieldData() As T_FIELDDATA()
-            Get
-                Return Me.extraFieldDataField
-            End Get
-            Set
-                Me.extraFieldDataField = value
-            End Set
-        End Property
     End Class
     
     '''<remarks/>

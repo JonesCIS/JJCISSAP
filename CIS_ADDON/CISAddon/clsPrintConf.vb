@@ -6,11 +6,26 @@ Public Class clsPrintConf
     Public oCompany As SAPbobsCOM.Company
     Public oApplication As SAPbouiCOM.Application
     Private bCustomerConfirmation As Boolean
+    Private bDateSort As Boolean = False
     Public Function SBO_ItemEvent(ByVal oForm As SAPbouiCOM.Form, ByRef pVal As SAPbouiCOM.ItemEvent, ByRef BubbleEvent As Boolean)
         Dim uds As SAPbouiCOM.UserDataSource
         Dim oChk As SAPbouiCOM.CheckBox
 
         If pVal.Before_Action = True Then
+
+            If pVal.EventType = SAPbouiCOM.BoEventTypes.et_DOUBLE_CLICK Then
+
+                If pVal.ItemUID = "grdOrders" Then
+                    If pVal.ColUID = "ID" Then
+                        bDateSort = False
+                        LoadGrid(oForm)
+                    ElseIf pVal.ColUID = "Date" Then
+                        bDateSort = True
+                        LoadGrid(oForm)
+                    End If
+                End If
+
+            End If
 
 
         Else 'pVal.Before_Action = False
@@ -33,6 +48,8 @@ Public Class clsPrintConf
                         SelectCol(oForm, uds.Value)
 
                 End Select
+
+               
 
             End If
 
@@ -110,7 +127,11 @@ Public Class clsPrintConf
         End If
         sSQL &= " and ""DocStatus"" = 'O' "
         sSQL &= " and (""ORDR"".""U_JC1_CIS_Id"" IS NOT NULL)"
-        sSQL &= " order by  ""ID"", ""DocDate"""
+        If bDateSort = False Then
+            sSQL &= " order by  ""ID"", ""DocDate"""
+        Else
+            sSQL &= " order by  ""DocDate"", ""ID"" "
+        End If
 
         dtOrders.ExecuteQuery(sSQL)
 

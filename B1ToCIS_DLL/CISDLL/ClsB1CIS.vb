@@ -650,7 +650,7 @@ Public Class ClsB1CIS
             sMSG = "CIS API Parameters: " & CISKey & " " & CISUser & " " & CISPwd & " " & CIS_APIUrl
             Trace.WriteLine(sMSG)
 
-            Dim ex1 As New Exception("Error in HandleOneBP. " & ex.Message) '& " " & oCIS_API
+            Dim ex1 As New Exception("Error in HandleOneDealer. " & ex.Message) '& " " & oCIS_API
             Throw ex1
 
         End Try
@@ -887,6 +887,7 @@ Next_For:
     End Function
 
     Private Shared Sub CISShipToFields(oShipTo As CISDLL.CIS_API.clsShipTo, oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String)
+        Dim sShipName As String
 
         oShipTo.EntityId = sCISCustId
         oShipTo.IsActive = True
@@ -906,11 +907,14 @@ Next_For:
         'oShipTo.ShipCountry = oBP.Addresses.Country
         'oShipTo.ShipEmail
         'oShipTo.ShipFax 
-        oShipTo.ShipName = oBP.Addresses.AddressName
+        sShipName = oBP.Addresses.AddressName.Replace(",", "")
+        sShipName = oBP.Addresses.AddressName.Replace("'", "")
+        sShipName = oBP.Addresses.AddressName.Replace("""", "")
+        oShipTo.ShipName = sShipName.Trim
         'oShipTo.ShipPhone 
         oShipTo.ShipState = oBP.Addresses.State
         'oShipTo.ShipToId
-        oShipTo.ShipZip = oBP.Addresses.ZipCode
+        oShipTo.ShipZip = Left(oBP.Addresses.ZipCode, 10)
         'oShipTo.TaxCode =oBP.Addresses.TaxCode()
 
 
@@ -1096,7 +1100,7 @@ Next_For:
         oDealer.Address2 = Block
         oDealer.City = City
         oDealer.State = BillToState
-        oDealer.Zip = MailZipCode
+        oDealer.Zip = Left(MailZipCode, 10)
         oDealer.Country = Country
 
 
@@ -1140,7 +1144,7 @@ Next_For:
         oCustomer.Address2 = Block
         oCustomer.City = City
         oCustomer.State = BillToState
-        oCustomer.Zip = MailZipCode
+        oCustomer.Zip = Left(MailZipCode, 10)
         oCustomer.Country = Country
 
         'oCustomer.Comment = FreeText

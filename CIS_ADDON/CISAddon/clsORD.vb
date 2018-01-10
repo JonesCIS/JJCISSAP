@@ -111,7 +111,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "12.37"
+            sVersion = "12.40"
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
@@ -1106,7 +1106,7 @@ Public Class clsORD
         Dim oCreateShipToResponse As CISDLL.CIS_API.clsCreateShipToResponse
         Dim oGetShipToResponse As CISDLL.CIS_API.clsGetShipToResponse
         Dim sShipToID As String, oUpdateShipToResponse As CISDLL.CIS_API.clsUpdateShipToResponse
-        Dim iErr, iRet As Integer, sErr, s, sCISCustId As String
+        Dim iErr, iRet As Integer, sErr, s, sCISCustId As String, sMSG As String
 
         Try
 
@@ -1117,7 +1117,7 @@ Public Class clsORD
                 If oBP.Addresses.AddressType = SAPbobsCOM.BoAddressType.bo_ShipTo Then
 
                     s = oBP.Addresses.AddressName
-                    If s.Trim = "" Then
+                    If s.Trim = "" Or IsNothing(oBP.Addresses.AddressName) Then
                         GoTo Next_For
                     End If
 
@@ -1133,8 +1133,10 @@ Public Class clsORD
                         If oUpdateShipToResponse.success = True Then
                             'OK - Do Nothing
                         Else
-                            Dim ex As New Exception("Failed to update ShipTo for Customer" & oBP.CardCode & " " & oUpdateShipToResponse.message)
-                            Throw ex
+                            sMSG = "Failed to update ShipTo for Customer" & oBP.CardCode & " " & oUpdateShipToResponse.message & " ShipToName: " & oShipTo.ShipName
+                            oApplication.SetStatusBarMessage(sMSG, SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                            'Dim ex As New Exception(sMSG)
+                            'Throw ex
                         End If
 
                     Else
@@ -1153,9 +1155,10 @@ Public Class clsORD
                             'End If
 
                         Else
-
-                            Dim ex As New Exception("Failed to add ShipTo for Customer" & oBP.CardCode & " " & oCreateShipToResponse.message)
-                            Throw ex
+                            sMSG = "Failed to add ShipTo for Customer" & oBP.CardCode & " " & oCreateShipToResponse.message & " ShipToName: " & oShipTo.ShipName
+                            oApplication.SetStatusBarMessage(sMSG, SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                            'Dim ex As New Exception(sMSG)
+                            'Throw ex
                         End If
 
                     End If
@@ -1244,25 +1247,32 @@ Next_For:
         Else
             oShipTo.IsDefault = False
         End If
-        oShipTo.ShipAddress1 = oBP.Addresses.Street
-        oShipTo.ShipAddress2 = oBP.Addresses.Block
+        oShipTo.ShipAddress1 = Left(ReplaceNull(oBP.Addresses.Street), 100)
+        oShipTo.ShipAddress2 = Left(ReplaceNull(oBP.Addresses.Block), 100)
         'oShipTo.ShipAddress3 
-        oShipTo.ShipCity = oBP.Addresses.City
+        oShipTo.ShipCity = Left(ReplaceNull(oBP.Addresses.City), 50)
         'oShipTo.ShipComment 
-        oShipTo.ShipCompany = oBP.CardName
-        oShipTo.ShipContact = oBP.ContactPerson
+        oShipTo.ShipCompany = Left(ReplaceNull(oBP.CardName), 100)
+        oShipTo.ShipContact = Left(ReplaceNull(oBP.ContactPerson), 100)
         'oShipTo.ShipCountry = oBP.Addresses.Country
         'oShipTo.ShipEmail
         'oShipTo.ShipFax 
-        oShipTo.ShipName = oBP.Addresses.AddressName
+        oShipTo.ShipName = Left(ReplaceNull(oBP.Addresses.AddressName), 100)
         'oShipTo.ShipPhone 
-        oShipTo.ShipState = oBP.Addresses.State
+        oShipTo.ShipState = Left(ReplaceNull(oBP.Addresses.State), 50)
         'oShipTo.ShipToId
-        oShipTo.ShipZip = oBP.Addresses.ZipCode
+        oShipTo.ShipZip = Left(ReplaceNull(oBP.Addresses.ZipCode), 10)
         'oShipTo.TaxCode =oBP.Addresses.TaxCode()
 
 
     End Sub
+    Private Function ReplaceNull(s As String) As String
+        If IsNothing(s) Then
+            Return ""
+        Else : Return s.Trim
+        End If
+
+    End Function
     Private Sub CISCustomerFieldsForm(ByRef oCustomer As CISDLL.CIS_API.clsCustomer, oForm As SAPbouiCOM.Form)
         Dim s As String, Frozen As SAPbobsCOM.BoYesNoEnum, bFirstBillTo As Boolean
         Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _

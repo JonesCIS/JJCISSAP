@@ -1324,6 +1324,7 @@ return_success:
                                 s1 = oProductListPartAggregate.ItemAdjustmentMode.ToString
 
                                 d1 = oProductListPartAggregate.Quantity * Math.Round(oProductListPartAggregate.BaseCost, 2)
+                                dConfigTotalQty = oProductListPartAggregate.Quantity
                                 dConfigLineTotal = d1 + Math.Round(oProductListPartAggregate.ItemAdjustmentAmount, 2)
                                 dConfigTotalPrice = dConfigTotalPrice + dConfigLineTotal
                             End If

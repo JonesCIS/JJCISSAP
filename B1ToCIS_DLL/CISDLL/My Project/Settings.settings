@@ -3,7 +3,7 @@
   <Profiles />
   <Settings>
     <Setting Name="CISDLL_CIS_API_CIS_API" Type="(Web Service URL)" Scope="Application">
-      <Value Profile="(Default)">http://jhgqb.cisuat.com/webservices/cis_api2.asmx</Value>
+      <Value Profile="(Default)">http://onriteqb.cisuat.com/webservices/cis_api2.asmx</Value>
     </Setting>
   </Settings>
 </SettingsFile>

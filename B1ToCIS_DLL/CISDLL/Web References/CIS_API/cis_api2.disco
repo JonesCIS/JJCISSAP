@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <discovery xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.xmlsoap.org/disco/">
-  <contractRef ref="http://jhgqb.cisuat.com/webservices/cis_api2.asmx?wsdl" docRef="http://jhgqb.cisuat.com/webservices/cis_api2.asmx" xmlns="http://schemas.xmlsoap.org/disco/scl/" />
-  <soap address="http://jhgqb.cisuat.com/webservices/cis_api2.asmx" xmlns:q1="http://CISBuilder/CIS_API2" binding="q1:CIS_API2" xmlns="http://schemas.xmlsoap.org/disco/soap/" />
-  <soap address="http://jhgqb.cisuat.com/webservices/cis_api2.asmx" xmlns:q2="http://CISBuilder/CIS_API2" binding="q2:CIS_API21" xmlns="http://schemas.xmlsoap.org/disco/soap/" />
+  <contractRef ref="http://onriteqb.cisuat.com/webservices/cis_api2.asmx?wsdl" docRef="http://onriteqb.cisuat.com/webservices/cis_api2.asmx" xmlns="http://schemas.xmlsoap.org/disco/scl/" />
+  <soap address="http://onriteqb.cisuat.com/webservices/cis_api2.asmx" xmlns:q1="http://CISBuilder/CIS_API2" binding="q1:CIS_API2" xmlns="http://schemas.xmlsoap.org/disco/soap/" />
+  <soap address="http://onriteqb.cisuat.com/webservices/cis_api2.asmx" xmlns:q2="http://CISBuilder/CIS_API2" binding="q2:CIS_API21" xmlns="http://schemas.xmlsoap.org/disco/soap/" />
 </discovery>

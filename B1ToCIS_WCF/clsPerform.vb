@@ -1324,6 +1324,7 @@ return_success:
                                 s1 = oProductListPartAggregate.ItemAdjustmentMode.ToString
 
                                 d1 = oProductListPartAggregate.Quantity * Math.Round(oProductListPartAggregate.BaseCost, 2)
+                                dConfigTotalQty = oProductListPartAggregate.Quantity
                                 dConfigLineTotal = d1 + Math.Round(oProductListPartAggregate.ItemAdjustmentAmount, 2)
                                 dConfigTotalPrice = dConfigTotalPrice + dConfigLineTotal
                             End If
@@ -1409,15 +1410,6 @@ return_success:
 
                                 ValidateShipTo(oOrdr.CardCode, oOrdr.ShipToCode, sTaxCode)
 
-                                If oQuoteHeader.DealerId <> 1 Then
-
-                                    'oProductListPartAggregate = oProducListItem
-                                    'dTotPrice = oProducListConfig.
-
-
-
-                                    'dTotPrice = oProductListPartAggregate.
-                                End If
 
                                 AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
 
