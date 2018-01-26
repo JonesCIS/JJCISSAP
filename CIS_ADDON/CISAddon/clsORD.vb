@@ -111,7 +111,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "12.40"
+            sVersion = "12.42"
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
@@ -645,7 +645,7 @@ Public Class clsORD
                 SyncResources(sLastUpdate)
 
 
-                If sLastUpdate.Trim = "" Then
+                If sLastUpdate.Trim = "" Or UCase(sLastUpdate.Trim) = "ALL" Then
                     sYN = "N"
                 Else
                     sYN = ""
@@ -671,7 +671,7 @@ Public Class clsORD
                 oApplication.SetStatusBarMessage("CIS Connector Synchronizing Customers", SAPbouiCOM.BoMessageTime.bmt_Long, False)
                 SyncBP(sLastUpdate, sYN)
               
-                If sLastUpdate.Trim = "" Then
+                If sLastUpdate.Trim = "" Or UCase(sLastUpdate.Trim) = "ALL" Then
                     sYN = "N"
                 Else
                     sYN = ""
@@ -844,8 +844,16 @@ Public Class clsORD
     Private Sub SyncDealers(sUpdateDate As String, sUpdateShipTo As String)
         Dim rs As SAPbobsCOM.Recordset, sSQL, sCardCode, sMSG As String
         Dim Command1 As New System.Data.SqlClient.SqlCommand
-        Dim l As Long
+        Dim l As Long, bAll As Boolean
         Try
+
+
+            If UCase(sUpdateDate).Trim = "ALL" Then
+                sUpdateDate = ""
+                bAll = True
+            Else
+                bAll = False
+            End If
 
             rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
@@ -880,19 +888,45 @@ Public Class clsORD
     Private Sub SyncBP(sUpdateDate As String, sUpdateShipTo As String)
         Dim rs As SAPbobsCOM.Recordset, sSQL, sCardCode, sMSG As String
         Dim Command1 As New System.Data.SqlClient.SqlCommand
-        Dim l As Long
+        Dim l As Long, bAll As Boolean, sSynchFlag As String, oOCRD As SAPbobsCOM.BusinessPartners
+        Dim iRet, iErr As Integer, sErr As String, bFound As String
+
         Try
 
             rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
+
+            If UCase(sUpdateDate).Trim = "ALL" Then
+                sUpdateDate = ""
+                bAll = True
+            Else
+                bAll = False
+            End If
+
             'Insert or update the Business Partners in CIS
-            sSQL = "  Select ""CardCode"" from OCRD Where ""CardType"" = 'C' and ""U_JC1_CISSynch"" <> 'D' and ""U_JC1_CISSynch"" <> 'N'"
+            sSQL = "  Select ""CardCode"", ""U_JC1_CISSynch"" from OCRD  Where ""CardType"" = 'C' "
+            If bAll Then
+                'All Customers that are not explicitly exlcuded
+                If bHANA Then
+                    sSQL &= " and IFNULL(""U_JC1_CISSynch"",'') <> 'N'  and IFNULL(""U_JC1_CISSynch"",'') <> 'D' "
+                Else
+                    sSQL &= " and ISNULL(""U_JC1_CISSynch"",'') <> 'N'  and ISNULL(""U_JC1_CISSynch"",'') <> 'D' "
+                End If
+
+
+            Else
+                'Only Customers that are explicitly marked as CIS Customers
+                sSQL &= " and ""U_JC1_CISSynch"" = 'C'"
+            End If
+
+
             If sUpdateDate <> "" Then
                 sSQL &= " and ((""UpdateDate"" >= '" & sUpdateDate & "') or (""UpdateDate"" is null and ""CreateDate"" >= '" & sUpdateDate & "'))"
             End If
             rs.DoQuery(sSQL)
             Do While Not rs.EoF
                 sCardCode = rs.Fields.Item(0).Value
+                sSynchFlag = rs.Fields.Item(1).Value
                 Try
                     l += 1
                     CISDLL.ClsB1CIS.HandleOneBP(sCardCode, sUpdateShipTo, oCompany)
@@ -900,6 +934,25 @@ Public Class clsORD
                     sMSG = "Error in HandleOneBP " & sCardCode & " " & l.ToString & " " & ex.Message & " " & Now.ToString("yyy-MM-dd HH:mm:ss")
                     oApplication.SetStatusBarMessage(sMSG, SAPbouiCOM.BoMessageTime.bmt_Short, True)
                 End Try
+
+                If bAll Then
+                    If sSynchFlag.Trim = "C" Then
+                        'do nothing
+                    Else
+                        oOCRD = oCompany.GetBusinessObject(oBusinessPartners)
+                        bFound = oOCRD.GetByKey(sCardCode)
+                        If bFound = False Then
+                            oApplication.SetStatusBarMessage("Error in SyncBP Not Found. " & sCardCode, SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                        End If
+
+                        oOCRD.UserFields.Fields.Item("U_JC1_CISSynch").Value = "C"
+                        iRet = oOCRD.Update()
+                        If iRet <> 0 Then
+                            oCompany.GetLastError(iErr, sErr)
+                            oApplication.SetStatusBarMessage("Error in SyncBP. " & sCardCode & " " & sErr, SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                        End If
+                    End If
+                End If
 
                 rs.MoveNext()
             Loop
@@ -2111,9 +2164,17 @@ Next_i:
         Dim Command1 As New System.Data.SqlClient.SqlCommand
         Dim oOITM As SAPbobsCOM.Items, sItemCode, sMSG As String
         Dim FieldList As CISDLL.CIS_API.clsGetAggregateFieldsResponse
+        Dim bAll As Boolean, iRet, iErr As Integer, sErr As String
 
 
         Try
+
+            If UCase(sUpdateDate).Trim = "ALL" Then
+                sUpdateDate = ""
+                bAll = True
+            Else
+                bAll = False
+            End If
 
             FieldList = oCIS_API.GetAggregateFieldList()
 
@@ -2125,15 +2186,11 @@ Next_i:
 
             sSQL = "  select * "
             sSQL &= " from OITM  "
-            sSQL &= " where (""U_JC1Synch"" = 'Y')" ' or ""U_JC1Synch"" is null)"
-            sSQL &= " and (""UpdateDate"" >= '" & sUpdateDate & "' or (""UpdateDate"" is null and ""CreateDate"" >= '" & sUpdateDate & "'))"
+            If bAll = False Then
+                sSQL &= " where (""U_JC1Synch"" = 'Y')" ' or ""U_JC1Synch"" is null)"
+                sSQL &= " and (""UpdateDate"" >= '" & sUpdateDate & "' or (""UpdateDate"" is null and ""CreateDate"" >= '" & sUpdateDate & "'))"
+            End If
 
-            'sSQL = "select * "
-            'sSQL &= " from OITM t1 "
-            'sSQL &= " where ISNULL(U_JC1Synch, 'Y') <> 'N'"
-            'If sUpdateDate <> "" Then
-            '    sSQL &= " and isnull(updatedate, createdate) >= '" & sUpdateDate & "'"
-            'End If
             rs.DoQuery(sSQL)
             oOITM.Browser.Recordset = rs
             If rs.RecordCount > 0 Then
@@ -2147,6 +2204,22 @@ Next_i:
                         sMSG = "Error in SyncItemMaster. Item: " & sItemCode & ex.Message
                         oApplication.SetStatusBarMessage(sMSG, SAPbouiCOM.BoMessageTime.bmt_Short, True)
                     End Try
+
+                    If bAll Then
+                        If oOITM.UserFields.Fields.Item("U_JC1Synch").Value = "Y" Then
+                            'do nothing
+                        Else
+                            oOITM.UserFields.Fields.Item("U_JC1Synch").Value = "Y"
+                            iRet = oOITM.Update()
+                            If iRet <> 0 Then
+                                oCompany.GetLastError(iErr, sErr)
+                                oApplication.SetStatusBarMessage("Error in SyncItemMaster. " & sItemCode & " " & sErr, SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                            End If
+                        End If
+
+
+
+                    End If
 
                     oOITM.Browser.MoveNext()
                 Loop
@@ -2174,6 +2247,11 @@ Next_i:
 
             rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
             sItemCode = ""
+
+
+            If UCase(sUpdateDate).Trim = "ALL" Then
+                sUpdateDate = ""
+            End If
 
             'Insert the Items
 

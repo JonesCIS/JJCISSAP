@@ -830,7 +830,7 @@ Public Class ClsB1CIS
                             'End If
 
                         Else
-
+                            s = oCreateShipToResponse.message
                             Dim ex As New Exception("Failed to add ShipTo for Customer" & oBP.CardCode & " " & oCreateShipToResponse.message & " ShipToName: " & oBP.Addresses.AddressName)
                             Throw ex
                         End If
@@ -1976,6 +1976,12 @@ next_item:
         If bIntegration And sIntegration = "PPSONE" Then
             oItem.PurchaseItem = BoYesNoEnum.tYES
         End If
+
+        If UCase(sCompanyCustomized) = "VISION33" Then
+            oItem.WarrantyTemplate = "Bronze Warranty"
+            oItem.PurchaseItem = BoYesNoEnum.tYES
+        End If
+
 
         'JC1Synch
         'oItem.PriceList.Price = dTotPrice.ToString

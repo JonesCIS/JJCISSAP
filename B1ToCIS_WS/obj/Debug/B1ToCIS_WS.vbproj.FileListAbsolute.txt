@@ -120,9 +120,9 @@ C:\Download\GitLocal\cis_source1\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.pdb
 E:\Download\GitLocal\cis_source1\B1ToCIS_WS\bin\B1ToCIS_WS.dll
 E:\Download\GitLocal\cis_source1\B1ToCIS_WS\bin\B1ToCIS_WS.pdb
 E:\Download\GitLocal\cis_source1\B1ToCIS_WS\bin\B1ToCIS_WS.xml
+E:\Download\GitLocal\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbprojResolveAssemblyReference.cache
 E:\Download\GitLocal\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.Resources.resources
 E:\Download\GitLocal\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.GenerateResource.Cache
 E:\Download\GitLocal\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.dll
 E:\Download\GitLocal\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.xml
 E:\Download\GitLocal\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.pdb
-E:\Download\GitLocal\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbprojResolveAssemblyReference.cache
