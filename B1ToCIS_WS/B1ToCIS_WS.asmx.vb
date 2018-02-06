@@ -474,8 +474,6 @@ Public Class B1ToCIS_WS
 
         Try
 
-
-
             sqllogon = System.Configuration.ConfigurationManager.AppSettings(company.Trim)
             If sqllogon.Trim = "" Then
                 Dim ex As New Exception("Invalid sql login company in web.config!")

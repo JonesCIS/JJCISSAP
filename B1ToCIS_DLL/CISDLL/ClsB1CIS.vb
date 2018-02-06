@@ -1686,8 +1686,6 @@ next_item:
                         CheckSmartPartProductList(oProducListConfig.SmartPart.Trim, sJC1BOM, oCompany, oProducListConfig, bIntegration, sIntegration)
                     End If
 
-
-
                 End If
                 bCreate = False
             Else 'not found

@@ -1330,105 +1330,105 @@ return_success:
                             End If
 
                         Else
-                            'A normal stand alone aggregate line item on the quote
-                            If oProductListPartAggregate.IsExpandedSubItem = True Then
-                                Dim ex1 As New Exception("Error - Stand Alone Line item marked as IsExpandedSubItem. Item: " & oProductListPartAggregate.ItemName)
-                                Throw ex1
-                            Else
-                                HandleOneLineAggregate(oOrdr, oProducListItem, bFirstLine, "", "", 0, oQuoteHeader)
-                            End If
+                            ''A normal stand alone aggregate line item on the quote
+                            'If oProductListPartAggregate.IsExpandedSubItem = True Then
+                            '    Dim ex1 As New Exception("Error - Stand Alone Line item marked as IsExpandedSubItem. Item: " & oProductListPartAggregate.ItemName)
+                            '    Throw ex1
+                            'Else
+                            HandleOneLineAggregate(oOrdr, oProducListItem, bFirstLine, "", "", 0, oQuoteHeader)
+                            'End If
 
                         End If
 
                     ElseIf oProducListItem.Type = CIS_API.ProductListItemType.CONFIG_TYPE Then
 
-                        oProducListConfig = oProducListItem
+                    oProducListConfig = oProducListItem
 
-                        If UCase(sCompanyCustomized) = "ONRITE" Then
-
-
-                            If sConfigParent.Trim <> "" Then
-
-                                'Close out the onrite config
-                                CloseOutOnriteConfig(oOrdr, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader)
-
-                            End If
+                    If UCase(sCompanyCustomized) = "ONRITE" Then
 
 
-                            'Set UP  Config type
-                            sConfigParent = oProducListConfig.QuoteProductId.ToString
-                            sConfigItemCode = ""
-                            dConfigLineTotal = 0
-                            dConfigTotalPrice = 0
-                            dConfigTotalQty = oProducListConfig.Quantity
+                        If sConfigParent.Trim <> "" Then
 
-
-                            'ElseIf oProducListConfig.IsExpandedConfig = True Then
-                            'sConfigParent = oProducListConfig.QuoteProductId
-                            'End If
-
-
-                            'Handle the BOM or PPSOne Resource List Here
-                        ElseIf oProducListConfig.AutoExpandItems = True Or UCase(sBomType) = "NONE" Then
-
-                            ExpandItems(oOrdr, oProducListConfig, bFirstLine, "", "", sFactory, oQuoteHeader)
-
-                        Else
-
-                            If bIntegration = True Then
-
-
-                                Select Case sIntegration.Trim
-
-                                    Case "PPSOne"
-
-                                        sBOM = oPPSOne.GetOrCreateArticle(oProducListConfig, dPrice, dCost)
-                                        sAnswerText = oPPSOne.AnswerText
-                                        AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dPrice, 0, "", "", 100, sAnswerText, bBomTaxable, 0, "", "", "", oQuoteHeader)
-
-                                    Case "BXP"
-                                        sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
-
-                                        ValidateShipTo(oOrdr.CardCode, oOrdr.ShipToCode, sTaxCode)
-                                        AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
-
-
-                                    Case Else
-
-                                        Dim ex1 As New Exception("Invalid Integration - Check ProdIntg in Configuration Table " & sIntegration)
-                                        Throw ex1
-
-                                End Select
-
-
-                            Else
-
-
-
-                                'Standard Bom
-                                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
-
-                                ValidateShipTo(oOrdr.CardCode, oOrdr.ShipToCode, sTaxCode)
-
-
-                                AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
-
-
-                            End If
+                            'Close out the onrite config
+                            CloseOutOnriteConfig(oOrdr, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader)
 
                         End If
 
 
-                    ElseIf oProducListItem.Type = CIS_API.ProductListItemType.QUESTION_TYPE Then
-                        s = s
-                        'skip
-                    ElseIf oProducListItem.Type = CIS_API.ProductListItemType.QUESTIONPART_TYPE Then
-                        'skip
-                        s = s
+                        'Set UP  Config type
+                        sConfigParent = oProducListConfig.QuoteProductId.ToString
+                        sConfigItemCode = ""
+                        dConfigLineTotal = 0
+                        dConfigTotalPrice = 0
+                        dConfigTotalQty = oProducListConfig.Quantity
+
+
+                        'ElseIf oProducListConfig.IsExpandedConfig = True Then
+                        'sConfigParent = oProducListConfig.QuoteProductId
+                        'End If
+
+
+                        'Handle the BOM or PPSOne Resource List Here
+                    ElseIf oProducListConfig.AutoExpandItems = True Or UCase(sBomType) = "NONE" Then
+
+                        ExpandItems(oOrdr, oProducListConfig, bFirstLine, "", "", sFactory, oQuoteHeader)
+
                     Else
 
-                        Dim ex As New Exception("Invalid ProductListItem.Type")
-                        Throw ex
+                        If bIntegration = True Then
+
+
+                            Select Case sIntegration.Trim
+
+                                Case "PPSOne"
+
+                                    sBOM = oPPSOne.GetOrCreateArticle(oProducListConfig, dPrice, dCost)
+                                    sAnswerText = oPPSOne.AnswerText
+                                    AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dPrice, 0, "", "", 100, sAnswerText, bBomTaxable, 0, "", "", "", oQuoteHeader)
+
+                                Case "BXP"
+                                    sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
+
+                                    ValidateShipTo(oOrdr.CardCode, oOrdr.ShipToCode, sTaxCode)
+                                    AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
+
+
+                                Case Else
+
+                                    Dim ex1 As New Exception("Invalid Integration - Check ProdIntg in Configuration Table " & sIntegration)
+                                    Throw ex1
+
+                            End Select
+
+
+                        Else
+
+
+
+                            'Standard Bom
+                            sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
+
+                            ValidateShipTo(oOrdr.CardCode, oOrdr.ShipToCode, sTaxCode)
+
+
+                            AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
+
+
+                        End If
+
+                    End If
+
+
+                    ElseIf oProducListItem.Type = CIS_API.ProductListItemType.QUESTION_TYPE Then
+                    s = s
+                    'skip
+                    ElseIf oProducListItem.Type = CIS_API.ProductListItemType.QUESTIONPART_TYPE Then
+                    'skip
+                    s = s
+                    Else
+
+                    Dim ex As New Exception("Invalid ProductListItem.Type")
+                    Throw ex
 
                     End If
 
@@ -4637,8 +4637,6 @@ Next_Expanded_Item:
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2012
                 Case "2014"
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2014
-                Case "2016"
-                    oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2016
                 Case "HANADB"
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_HANADB
             End Select

@@ -92,6 +92,7 @@ E:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.dll.config
 E:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.dll
 E:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.pdb
 E:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.xml
+E:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\Interop.SAPbobsCOM.dll
 E:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\Interop.SAPbobsCOM.dll
 E:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.vbproj.ResolveComReference.cache
 E:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.Resources.resources
