@@ -190,6 +190,12 @@ Public Class clsScrSecurity
                 Return "9.1"
             Case "920"
                 Return "9.2"
+            Case "930"
+                Return "9.3"
+            Case "940"
+                Return "9.4"
+            Case "950"
+                Return "9.5"
             Case Else
                 Dim ex As New Exception("GetCompanyVersion: Invalid Company Version " & sSAPVersion)
                 Throw ex

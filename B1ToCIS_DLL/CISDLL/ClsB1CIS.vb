@@ -1522,8 +1522,6 @@ Next_For:
                 i = i + 1
                 j = 0
 
-
-
                 Select Case oProductListItem.Type
 
                     Case CIS_API.ProductListItemType.QUESTION_TYPE
@@ -1681,9 +1679,9 @@ next_item:
                 If ClsB1CIS.bBOMSmtPt = True Then
                     'Check if the product list has changed
                     If bVndSmtPt Then
-                        CheckSmartPartProductList(sSmartPartItemCode.Trim, sJC1BOM, oCompany, oProducListConfig, bIntegration, sIntegration)
+                        CheckSmartPartProductList(sSmartPartItemCode.Trim, sJC1BOM, oCompany, oProducListConfig, bIntegration, sIntegration, sBomType)
                     Else
-                        CheckSmartPartProductList(oProducListConfig.SmartPart.Trim, sJC1BOM, oCompany, oProducListConfig, bIntegration, sIntegration)
+                        CheckSmartPartProductList(oProducListConfig.SmartPart.Trim, sJC1BOM, oCompany, oProducListConfig, bIntegration, sIntegration, sBomType)
                     End If
 
                 End If
@@ -1993,12 +1991,15 @@ next_item:
 
 
     End Sub
-    Private Shared Sub CheckSmartPartProductList(sItemCode As String, sJC1BOM As String, oCompany As SAPbobsCOM.Company, oProducListConfig As CIS_API.clsProductListConfig, bIntegration As Boolean, sIntegration As String)
+    Private Shared Sub CheckSmartPartProductList(sItemCode As String, sJC1BOM As String, oCompany As SAPbobsCOM.Company, oProducListConfig As CIS_API.clsProductListConfig, bIntegration As Boolean, sIntegration As String, sBOMType As String)
         Dim sSQL, sJC1BOMNew As String, rs As SAPbobsCOM.Recordset, oBOM As SAPbobsCOM.ProductTrees
         Dim iRet, ierr As Integer, sErr As String, bFound As Boolean, i As Integer
         Dim oOITM As SAPbobsCOM.Items
 
         Try
+            If sBOMType = "None" Then
+                Exit Sub
+            End If
 
             oBOM = oCompany.GetBusinessObject(BoObjectTypes.oProductTrees)
             oOITM = oCompany.GetBusinessObject(BoObjectTypes.oItems)

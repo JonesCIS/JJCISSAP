@@ -4637,6 +4637,8 @@ Next_Expanded_Item:
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2012
                 Case "2014"
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2014
+                Case "2016"
+                    oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2016
                 Case "HANADB"
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_HANADB
             End Select

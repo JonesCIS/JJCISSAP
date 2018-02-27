@@ -135,3 +135,15 @@ E:\Download\GitLocal\cis_source1\B1ToCIS_WCF\obj\x86\Debug\Interop.SAPbobsCOM.dl
 E:\Download\GitLocal\cis_source1\B1ToCIS_WCF\obj\x86\Debug\B1ToCIS_WCF.vbproj.ResolveComReference.cache
 E:\Download\GitLocal\cis_source1\B1ToCIS_WCF\obj\x86\Debug\WCFWinService.exe
 E:\Download\GitLocal\cis_source1\B1ToCIS_WCF\obj\x86\Debug\WCFWinService.pdb
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\obj\x86\Debug\WCFWinService.pdb
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\bin\WCFWinService.exe.config
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\bin\WCFWinService.exe
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\bin\WCFWinService.pdb
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\bin\CISDLL.dll
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\bin\Interop.SAPbobsCOM.dll
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\bin\CISDLL.pdb
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\bin\CISDLL.xml
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\obj\x86\Debug\B1ToCIS_WCF.vbprojResolveAssemblyReference.cache
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\obj\x86\Debug\Interop.SAPbobsCOM.dll
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\obj\x86\Debug\B1ToCIS_WCF.vbproj.ResolveComReference.cache
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\obj\x86\Debug\WCFWinService.exe
