@@ -426,7 +426,6 @@ return_success:
         End Try
 
     End Sub
-
     Private Sub CompleteOrder(ByVal source As String, ByRef w As JsonTextWriter, ByVal data As JsonObject, Optional ByVal sTestData As String = "")
         Dim oOrdr, oOINV, oCRME As SAPbobsCOM.Documents, bExists, bFirst As Boolean, sQuoteId As String, sDocentry As String
         Dim i, iRet, ierr As Integer, serr, sDocnum As String, oBP As SAPbobsCOM.BusinessPartners, sState As String, w1 As JsonTextWriter

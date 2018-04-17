@@ -207,3 +207,14 @@ E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbpr
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.exe
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.xml
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.pdb
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.pdb
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.xml
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\bin\CISDLL.dll
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\bin\Interop.SAPbobsCOM.dll
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\bin\CISDLL.pdb
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\bin\CISDLL.xml
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbprojResolveAssemblyReference.cache
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Form1.resources
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.Resources.resources
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.GenerateResource.Cache
