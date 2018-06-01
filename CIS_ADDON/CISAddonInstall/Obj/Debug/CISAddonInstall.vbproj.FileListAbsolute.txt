@@ -193,3 +193,9 @@ E:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddonInstall\bin\CISAddonInstall.x
 E:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddonInstall\obj\Debug\CISAddonInstall.exe
 E:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddonInstall\obj\Debug\CISAddonInstall.xml
 E:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddonInstall\obj\Debug\CISAddonInstall.pdb
+E:\GitLocalRepo\cis_source1\CIS_ADDON\CISAddonInstall\bin\CISAddonInstall.exe
+E:\GitLocalRepo\cis_source1\CIS_ADDON\CISAddonInstall\bin\CISAddonInstall.pdb
+E:\GitLocalRepo\cis_source1\CIS_ADDON\CISAddonInstall\bin\CISAddonInstall.xml
+E:\GitLocalRepo\cis_source1\CIS_ADDON\CISAddonInstall\obj\Debug\CISAddonInstall.exe
+E:\GitLocalRepo\cis_source1\CIS_ADDON\CISAddonInstall\obj\Debug\CISAddonInstall.xml
+E:\GitLocalRepo\cis_source1\CIS_ADDON\CISAddonInstall\obj\Debug\CISAddonInstall.pdb

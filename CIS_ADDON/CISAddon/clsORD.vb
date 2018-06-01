@@ -111,7 +111,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "12.42"
+            sVersion = "12.43"
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
@@ -365,6 +365,8 @@ Public Class clsORD
             Else
                 bUpdate = False
             End If
+
+            Msg$ = "Class_New.0.5.9 - Check License"
 
             sTname = "JC1_LICENSE"
             'oProgressBar.Text = sTname
