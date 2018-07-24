@@ -532,7 +532,6 @@ E:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.vbproj.Ge
 E:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.exe
 E:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.xml
 E:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.pdb
-E:\GitLocalRepo\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.pdb
 E:\GitLocalRepo\cis_source1\CIS_ADDON\CISAddon\bin\CISAddon.exe.config
 E:\GitLocalRepo\cis_source1\CIS_ADDON\CISAddon\bin\CISAddon.exe
 E:\GitLocalRepo\cis_source1\CIS_ADDON\CISAddon\bin\CISAddon.pdb
@@ -550,3 +549,4 @@ E:\GitLocalRepo\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.Resources.reso
 E:\GitLocalRepo\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.vbproj.GenerateResource.Cache
 E:\GitLocalRepo\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.exe
 E:\GitLocalRepo\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.xml
+E:\GitLocalRepo\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.pdb

@@ -520,8 +520,6 @@ Public Class ClsB1CIS
         Throw ex
 
     End Sub
-
-
     Public Shared Sub HandleOneDealer(sCardCode As String, sUpdateShipTo As String, oCompany As SAPbobsCOM.Company)
         Dim qryInput As New CISDLL.CIS_API.clsLocationQueryInput
         Dim FilterList(0) As CISDLL.CIS_API.clsLocationFilter
