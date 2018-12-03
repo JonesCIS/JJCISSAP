@@ -57,18 +57,25 @@ Public Class B1ToCIS_WS
 
             Try
                 sConfig = System.Configuration.ConfigurationManager.AppSettings("DetailForce")
+                If sConfig Is Nothing Then
+                    sConfig = ""
+                End If
+
                 If sConfig.Trim = "" Then
                     'Do Nothing
                 Else
                     'Force log entry
                     ar = sConfig.Split(";")
                     ConnectionString_B1 = BuildConnectionString(ar(0), ar(1), ar(2), ar(3), ar(4))
+
                     InsertJC1Log(operation, data, "FORCE")
+
                 End If
-            Catch
+            Catch ex As Exception
+                Throw ex
             End Try
 
-            
+
 
 
             If UCase(operation) = OP_B1Test Then
@@ -139,6 +146,9 @@ Public Class B1ToCIS_WS
             End If
 
             sConfig = System.Configuration.ConfigurationManager.AppSettings("DetailLog")
+            If sConfig Is Nothing Then
+                sConfig = ""
+            End If
             If UCase(sConfig) = "TRUE" Then
                 bDetailLog = True
             Else
@@ -194,8 +204,6 @@ Public Class B1ToCIS_WS
                 Try
                     obj = CType(JsonConvert.Import(data), JsonObject)
                 Catch ex As Exception
-
-
                     Dim ex2 As New Exception("Invalid JSON Data: " & data)
                     Throw ex2
                 End Try
@@ -233,6 +241,12 @@ Public Class B1ToCIS_WS
 
 
                 s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdvTDg98plX69FflWWHnbldQ79g9E5oi3sAEApTOTAOX5D+OiX6Vk9LeZuVDADQn1FTaE0ul+aN2W9vKveiorJ/RFyLMBKDH71b1ufE39lvIYnDadfQfzJJs/ek/AHUo7Qy03vGjMY+YIyBIK3sDBiCRT/Sp/YPk7M03Bg8Zw3ThQQQCWUvUvrtxeNmbYEDR9vWJP/qwsaF5zCeraymQwqfazabWH1F1c6D0QGRT4nKl1eqopXqhtQUl/q1pW0Vsmnm5MMMJgNhSAjeUVuqaP4Jj9kakP86OyBq6aspCgRPIDyLB2htsrLgi3oXTUufLacL6dvh1CLxuCgUC/1E/IS4A50ATHXFbsvkw=="",""items"":[{""clientid"":""1"",""itemid"":""2TR030"",""quantity"":1},{""clientid"":""1"",""itemid"":""9RM220"",""quantity"":1}]}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%221000069%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222018-07-26%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22OnriteTest%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""T-H-00-06 C"",""quantity"":1}]}"
+
+                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C1034%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222018-07-26%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22pricer_sandbox_1%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""10-161222031611618"",""quantity"":1}]}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C1034%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222018-07-26%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22pricer_sandbox_1%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""50-110-45"",""quantity"":1}]}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C01249%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222018-07-26%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""Z740AP1R"",""quantity"":1}]}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C01249%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222018-07-26%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1}]}"
 
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
@@ -434,7 +448,7 @@ Public Class B1ToCIS_WS
             sSQL &= " where ""AdresType"" = 'S'"
             sSQL &= " and "
             sSQL &= " ""CRD1"".""CardCode""  = '" & sCardCode & "'"
-            sSQL &= " and ""CRD1"".""Address"" = '" & sShipToName & "'"
+            sSQL &= " and ""CRD1"".""Address"" = '" & sShipToName.Replace("'", "''") & "'"
 
             bOK = ExecuteReader(sSQL, ar, 2)
             If bOK Then
@@ -929,7 +943,7 @@ Public Class B1ToCIS_WS
 
 
     End Function
-    Private Function GetCardCode(CardCode As String) As String
+    Private Function GetCardCode(CardCode As String, ByRef sCustomerTaxable As String) As String
         Dim sSQL, sCardCode As String
         Dim Command1 As New SqlClient.SqlCommand, bOK As Boolean, ar() As String
 
@@ -940,13 +954,14 @@ Public Class B1ToCIS_WS
             End If
 
 
-            sSQL = "Select CardCode, CardName from ocrd Where U_JC1_CIS_Id = '" & CardCode & "'"
-            bOK = ExecuteReader(sSQL, ar, 1)
+            sSQL = "Select ""CardCode"", ""VatStatus"" from ocrd Where ""CardCode"" = '" & CardCode & "'"
+            bOK = ExecuteReader(sSQL, ar, 2)
             If bOK Then
                 sCardCode = ar(0)
-
+                sCustomerTaxable = ar(1)
             Else
                 sCardCode = ""
+                sCustomerTaxable = "N"
             End If
 
             Return sCardCode
@@ -970,11 +985,7 @@ Public Class B1ToCIS_WS
             End If
 
 
-            If bHANA = True Then
-                sSQL = "Select ""CardCode"", 'N' from ocrd Where ""U_JC1_CIS_Id"" = '" & customerid & "'"
-            Else
-                sSQL = "Select CardCode, vatstatus from ocrd Where U_JC1_CIS_Id = '" & customerid & "'"
-            End If
+            sSQL = "Select ""CardCode"", ""VatStatus""  from OCRD Where ""U_JC1_CIS_Id"" = '" & customerid & "'"
 
             bOK = ExecuteReader(sSQL, ar, 2)
             If bOK Then
@@ -1202,7 +1213,7 @@ Public Class B1ToCIS_WS
         Dim quantity, price, commission, deltacut, deltapct, discount, dCost As Double, icustomerid As Integer
         Dim clientid, sErrorMsg, quoteid, sStr As String, bPermits, sTaxable As String
         Dim objItem, objItems As JsonObject, ar() As String, sCustomerTaxable, spricelist, dealerid, dealeraccountnumber As String
-        Dim iCount, i As Integer, EnUS As System.Globalization.CultureInfo, dealerprice As Double
+        Dim iCount, i As Integer, EnUS As System.Globalization.CultureInfo, dealerprice As Double, s As String
 
         EnUS = System.Globalization.CultureInfo.CreateSpecificCulture("en-US")
         PriceListToUse = ""
@@ -1257,6 +1268,14 @@ Public Class B1ToCIS_WS
             If customerid <> "" Then
                 CardCode = GetCardCodebyCISID(customerid, sCustomerTaxable, company, bHANA)
             End If
+        Else
+            s = GetCardCode(CardCode, sCustomerTaxable)
+            If s.Trim = "" Then
+                Dim ex1 As New Exception("Customer not Found! " & CardCode)
+                Throw ex1
+            End If
+           
+
         End If
 
 
@@ -1326,7 +1345,7 @@ Public Class B1ToCIS_WS
 
         Dim sSQL, sErrorMsg, sEvalType As String, iPricelist As Integer
         Dim Command1 As New SqlClient.SqlCommand
-        Dim ar() As String, bOK As Boolean, sCostTypeLocal As String
+        Dim ar() As String, bOK As Boolean, sCostTypeLocal, Currency As String
 
         Try
 
@@ -1335,7 +1354,7 @@ Public Class B1ToCIS_WS
 
             'Check the item type
             If bHANA Then
-                sSQL = "select ""EvalSystem"",'N'  from oitm where ""ItemCode"" = '" & sItemCode & "'"
+                sSQL = "select ""EvalSystem"",""VATLiable""  from oitm where ""ItemCode"" = '" & sItemCode & "'"
             Else
                 sSQL = "select ""EvalSystem"",""VatLiable""  from oitm where ""ItemCode"" = '" & sItemCode & "'"
             End If
@@ -1427,13 +1446,16 @@ Public Class B1ToCIS_WS
                 sSQL = "select ""Price"" from itm1 where ""PriceList"" = " & sPriceList.Trim & " and ""ItemCode"" = '" & sItemCode.Trim & "'"
 
             Else
+                Currency = ""
                 If PricelistToUse = "" Then
 
+
                     'Get Pricelist for Customer
-                    sSQL = "Select ""ListNum"", ""CardCode"" from ocrd where ""CardCode"" = '" & sCardCode & "'"
-                    bOK = ExecuteReader(sSQL, ar, 1)
+                    sSQL = "Select ""ListNum"", ""CardCode"", ""Currency"" from ocrd where ""CardCode"" = '" & sCardCode & "'"
+                    bOK = ExecuteReader(sSQL, ar, 3)
                     If bOK Then
                         PricelistToUse = ar(0)
+                        Currency = ar(2)
                     Else
                         sErrorMsg = "B1_GetItemInfo. Business Partner not found: " & sCardCode
                         Dim ex As New Exception(sErrorMsg)
@@ -1453,22 +1475,21 @@ Public Class B1ToCIS_WS
                         Return True 'Done   ****************************************************************************
                     End If
 
+
                 End If
 
-                'code to handle additional currencies if needed 
-                'sSQL = " Select T0.""ListNum"","
-                'sSQL &= "   Case when T0.""Currency"" = T1.""PrimCurr"" then T2.""Price"""
-                'sSQL &= "   When  T0.""Currency"" = T1.""AddCurr1"" then T2.""AddPrice1"""
-                'sSQL &= "   when  T0.""Currency"" = T1.""AddCurr2"" then T2.""AddPrice2"""
-                'sSQL &= "   else T2.""Price"" end ""Price"" "
-                'sSQL &= " from OCRD T0 "
-                'sSQL &= " inner join OPLN T1 on T0.""ListNum"" = T1.""ListNum"" "
-                'sSQL &= " inner join ITM1 T2 on T2.""PriceList"" = T1.""ListNum"" "
-                'sSQL &= " where T0.""CardCode"" = 'C000003'"
-                'sSQL &= " and T2.""ItemCode"" = '1000001'"
+                'code to handle additional currencies 
+                sSQL = " Select "
+                sSQL &= " case '" & Currency.Trim & "' when  t0.""Currency1"" then t0.""AddPrice1"" "
+                sSQL &= " 	when t0.""Currency2"" then t0.""AddPrice2"" "
+                sSQL &= " 	else t0.""Price"""
+                sSQL &= " End"
+                sSQL &= " from ITM1 T0"
+                sSQL &= " where t0.""ItemCode"" = '" & sItemCode.Trim & "'"
+                sSQL &= " and t0.""PriceList"" = " & PricelistToUse.Trim
 
 
-                sSQL = "select ""Price"" from ""ITM1"" where ""PriceList"" = " & PricelistToUse.Trim & " and ""ItemCode"" = '" & sItemCode.Trim & "'"
+                'sSQL = "select ""Price"" from ""ITM1"" where ""PriceList"" = " & PricelistToUse.Trim & " and ""ItemCode"" = '" & sItemCode.Trim & "'"
 
             End If
 
@@ -1613,6 +1634,8 @@ Public Class B1ToCIS_WS
         'w.WriteNumber(deltacut)
         'w.WriteMember("Delta Pct")
         'w.WriteNumber(deltapct)
+        w.WriteMember("RubberPrice")
+        w.WriteNumber(Price)
         w.WriteEndObject() ' fields
         w.WriteEndObject() ' item array object
 
@@ -2216,13 +2239,16 @@ Public Class B1ToCIS_WS
 
 
     End Function
-    Private Function InsertJC1Log(ByVal operation As String, ByVal data As String, message As String)
+    Private Function InsertJC1Log(ByVal operation As String, ByVal indata As String, message As String)
         Dim sSQL As String
         Dim OneQuote, TwoQuote, sTrace, sCode, s, ar() As String, bOK As Boolean, iCode As Integer
         Dim sb As New System.Text.StringBuilder
-        Dim Command1 As New System.Data.SqlClient.SqlCommand, DBConnection As System.Data.SqlClient.SqlConnection
+        Dim Command1 As New System.Data.SqlClient.SqlCommand, DBConnection As System.Data.SqlClient.SqlConnection, data As String
         OneQuote = Chr(34)
         TwoQuote = Chr(34) & Chr(34)
+
+
+        data = HttpUtility.UrlEncode(indata)
 
 
         Try
@@ -2231,7 +2257,8 @@ Public Class B1ToCIS_WS
                 Exit Function
             End If
 
-            bOK = ExecuteReader("SELECT Top 1 Code FROM [@JC1_Log] ORDER BY Convert(Int,Code) desc", ar, 1)
+            sSQL = "SELECT Top 1 Code FROM [@JC1_Log] ORDER BY Convert(Int,Code) desc"
+            bOK = ExecuteReader(sSQL, ar, 1)
             If bOK Then
                 iCode = ar(0)
             Else

@@ -39,13 +39,14 @@ Public Class clsORD
     Private sStr As String
     Private WebResponse As CISAddon.com.decisiondesign.cisb1uat_dbserv.clsConnectResponse
     'Private oCIS_API As CISAddon.com.decisiondesign.cisb1uat_qb.CIS_API
-    Private bProdWO As Boolean
     Private sStdBOM As String
     Public sItemGroup As String
     Public sBomWhse, sValue As String
     Public sPriceLst As String
     Public bPriceLst As Boolean
     Private bSalesOrder, bQuote, bInvoice As Boolean
+    Private bProdWO As Boolean
+    Private bBOMConf As Boolean
     Private bIntegration As Boolean
     Private sIntegration, sTname As String
     Private sBomType As String
@@ -75,6 +76,7 @@ Public Class clsORD
     Public bResources As Boolean
     Public bLinkBP As Boolean
     Public sLinkBP As String
+    Public sDollarCurrency As String
     Public bBOMSlsPr As Boolean
     Public bTreePricOn As Boolean
     Private Const Category_Resource = "B1_Resources"
@@ -111,7 +113,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "12.43"
+            sVersion = "12.52"
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
@@ -124,6 +126,8 @@ Public Class clsORD
             Else
                 bHANA = False
             End If
+
+            sDollarCurrency = GetCurrency()
 
             objCarton = New clsCarton(oCompany, oApplication)
             objPrintConf = New clsPrintConf(oCompany, oApplication)
@@ -170,6 +174,7 @@ Public Class clsORD
             al.Add("JC1Config")
             al.Add("2000956789")
             al.Add("65211")
+            al.Add("672")
             al.Add("150")
             al.Add("134")
             al.Add("JC1_CARTON")
@@ -254,11 +259,9 @@ Public Class clsORD
                 AddOneConfigRecord("CISSynBz", "Synch BPs To CIS from Form", "Y", sTname)
                 AddOneConfigRecord("CISSynST", "Synch ShipTo's To CIS", "N", sTname)
                 AddOneConfigRecord("CISUrl", "CIS Web Service Url", "N", sTname)
-                'AddOneConfigRecord("CISAPIUrl", "CIS API Url", "N", sTname)
                 AddOneConfigRecord("CISUser", "CIS user", "N", sTname)
                 AddOneConfigRecord("CISPwd", "CIS Password", "N", sTname)
                 AddOneConfigRecord("CISKey", "CIS Key", "N", sTname)
-                'AddOneConfigRecord("ProdWo", "Create Production Work Order", "N", sTname)
                 AddOneConfigRecord("ExtUrl", "External Web Service url", "N", sTname)
                 AddOneConfigRecord("ExtKey", "ExternalWebServiceKey", "N", sTname)
                 AddOneConfigRecord("ExtHsk", "External Web Handshake", "N", sTname)
@@ -279,6 +282,9 @@ Public Class clsORD
                 AddOneConfigRecord("SalesOrd", "Enable Sales Order", "Y", sTname)
                 AddOneConfigRecord("Quote", "Enable Quote", "Y", sTname)
                 AddOneConfigRecord("Invoice", "Enable AR Invoice", "N", sTname)
+                AddOneConfigRecord("ProdWO", "Enable Production Order", "N", sTname)
+                AddOneConfigRecord("BOMConf", "Enable BOM Configuration", "N", sTname)
+                'BOMConf
                 AddOneConfigRecord("CISAPIKey", "CIS API Key", "N", sTname)
                 AddOneConfigRecord("CISAPIUser", "CIS API User", "N", sTname)
                 AddOneConfigRecord("CISAPIPwd", "CIS API Password", "N", sTname)
@@ -360,6 +366,9 @@ Public Class clsORD
                 addField("OWOR", "JC1CfgXM", "Configuration XML", db_Memo, 100000000, st_None, "", "", "")
                 addField("OWOR", "JC1CfgID", "Configuration ID", db_Alpha, 254, st_None, "", "", "")
                 addField("OWOR", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
+                addField("OITT", "JC1CfgXM", "Configuration XML", db_Memo, 100000000, st_None, "", "", "")
+                addField("OITT", "JC1CfgID", "Configuration ID", db_Alpha, 254, st_None, "", "", "")
+                addField("OITT", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
 
                 UpdateOneConfigRec("_Version", sVersion, "Y")
             Else
@@ -454,6 +463,19 @@ Public Class clsORD
                 bInvoice = False
             End If
 
+            GetOneConfigRec("ProdWO", sYN, sValue)
+            If sYN = "Y" Then
+                bProdWO = True
+            Else
+                bProdWO = False
+            End If
+
+            GetOneConfigRec("BOMConf", sYN, sValue)
+            If sYN = "Y" Then
+                bBOMConf = True
+            Else
+                bBOMConf = False
+            End If
 
             GetOneConfigRec("PriceLst", sYN, sValue)
             If sYN = "Y" Then
@@ -846,25 +868,20 @@ Public Class clsORD
     Private Sub SyncDealers(sUpdateDate As String, sUpdateShipTo As String)
         Dim rs As SAPbobsCOM.Recordset, sSQL, sCardCode, sMSG As String
         Dim Command1 As New System.Data.SqlClient.SqlCommand
-        Dim l As Long, bAll As Boolean
+        Dim l As Long
         Try
-
-
-            If UCase(sUpdateDate).Trim = "ALL" Then
-                sUpdateDate = ""
-                bAll = True
-            Else
-                bAll = False
-            End If
 
             rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
             'Insert or update the Business Partners in CIS
             sSQL = "  Select ""CardCode"" from OCRD Where ""CardType"" = 'C' and ""U_JC1_CISSynch"" = 'D'"
             If sUpdateDate <> "" Then
-                sSQL &= " and ((""UpdateDate"" >= '" & sUpdateDate & "') or (""UpdateDate"" is null and ""CreateDate"" >= '" & sUpdateDate & "'))"
+                If UCase(sUpdateDate.Trim) <> "ALL" Then
+                    sSQL &= " and ((""UpdateDate"" >= '" & sUpdateDate & "') or (""UpdateDate"" is null and ""CreateDate"" >= '" & sUpdateDate & "'))"
+                End If
             End If
             rs.DoQuery(sSQL)
+
             Do While Not rs.EoF
                 sCardCode = rs.Fields.Item(0).Value
                 Try
@@ -1156,16 +1173,14 @@ Public Class clsORD
         End Try
 
     End Sub
-    Private Sub HandleShipTo(oBP As SAPbobsCOM.BusinessPartners)
+    Private Sub HandleShipTo(oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String)
         Dim i As Integer, oShipTo As CISDLL.CIS_API.clsShipTo
         Dim oCreateShipToResponse As CISDLL.CIS_API.clsCreateShipToResponse
         Dim oGetShipToResponse As CISDLL.CIS_API.clsGetShipToResponse
         Dim sShipToID As String, oUpdateShipToResponse As CISDLL.CIS_API.clsUpdateShipToResponse
-        Dim iErr, iRet As Integer, sErr, s, sCISCustId As String, sMSG As String
+        Dim iErr, iRet As Integer, sErr, s, sMSG As String
 
         Try
-
-            sCISCustId = oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value.ToString.Trim
 
             For i = 0 To oBP.Addresses.Count - 1
                 oBP.Addresses.SetCurrentLine(i)
@@ -1328,125 +1343,125 @@ Next_For:
         End If
 
     End Function
-    Private Sub CISCustomerFieldsForm(ByRef oCustomer As CISDLL.CIS_API.clsCustomer, oForm As SAPbouiCOM.Form)
-        Dim s As String, Frozen As SAPbobsCOM.BoYesNoEnum, bFirstBillTo As Boolean
-        Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
-                                     ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, sFrozen As String, CardName As String, _
-                                     Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2, ExternalReference3 As String
-        Dim oMatrix As SAPbouiCOM.Matrix, i, j As Integer, oCel As SAPbouiCOM.Cell, qType As System.Type
+    'Private Sub CISCustomerFieldsForm(ByRef oCustomer As CISDLL.CIS_API.clsCustomer, oForm As SAPbouiCOM.Form)
+    '    Dim s As String, Frozen As SAPbobsCOM.BoYesNoEnum, bFirstBillTo As Boolean
+    '    Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
+    '                                 ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, sFrozen As String, CardName As String, _
+    '                                 Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2, ExternalReference3 As String
+    '    Dim oMatrix As SAPbouiCOM.Matrix, i, j As Integer, oCel As SAPbouiCOM.Cell, qType As System.Type, sCurrency As String
 
-        If UCase(sCompanyCustomized) = "ONRITE" Then
+    '    If UCase(sCompanyCustomized) = "ONRITE" Then
 
-            Try
-                ExternalReference2 = oForm.Items.Item("UF_021_3").Specific.Value.ToString.Trim
-            Catch ex As Exception
-                oApplication.SetStatusBarMessage("External Reference Not Found: " & "UF_021_3")
-                ExternalReference2 = ""
-            End Try
-
-
-            Try
-                ExternalReference2 = oForm.Items.Item("UF_021_3").Specific.Value.ToString.Trim
-            Catch ex As Exception
-                oApplication.SetStatusBarMessage("External Reference Not Found: " & "UF_021_3")
-                ExternalReference2 = ""
-            End Try
-
-        Else
-
-            ExternalReference2 = ""
-            ExternalReference3 = ""
-
-        End If
+    '        Try
+    '            ExternalReference2 = oForm.Items.Item("UF_021_3").Specific.Value.ToString.Trim
+    '        Catch ex As Exception
+    '            oApplication.SetStatusBarMessage("External Reference Not Found: " & "UF_021_3")
+    '            ExternalReference2 = ""
+    '        End Try
 
 
-        oMatrix = oForm.Items.Item("69").Specific
-        oMatrix.FlushToDataSource()
+    '        Try
+    '            ExternalReference2 = oForm.Items.Item("UF_021_3").Specific.Value.ToString.Trim
+    '        Catch ex As Exception
+    '            oApplication.SetStatusBarMessage("External Reference Not Found: " & "UF_021_3")
+    '            ExternalReference2 = ""
+    '        End Try
+
+    '    Else
+
+    '        ExternalReference2 = ""
+    '        ExternalReference3 = ""
+
+    '    End If
 
 
-        i = oMatrix.Columns.Count
-        For i = 1 To oMatrix.Columns.Count
-            s = oMatrix.Columns.Item(i).UniqueID & " | " & oMatrix.Columns.Item(i).Title
-            Debug.WriteLine(s)
-
-        Next
+    '    oMatrix = oForm.Items.Item("69").Specific
+    '    oMatrix.FlushToDataSource()
 
 
-        For i = 0 To oMatrix.RowCount - 1
+    '    i = oMatrix.Columns.Count
+    '    For i = 1 To oMatrix.Columns.Count
+    '        s = oMatrix.Columns.Item(i).UniqueID & " | " & oMatrix.Columns.Item(i).Title
+    '        Debug.WriteLine(s)
 
-            oCel = oMatrix.GetCellSpecific("2004", i)
-            qType = oCel.GetType()
-            s = qType.ToString()
-
-
-            Select Case qType
+    '    Next
 
 
+    '    For i = 0 To oMatrix.RowCount - 1
+
+    '        oCel = oMatrix.GetCellSpecific("2004", i)
+    '        qType = oCel.GetType()
+    '        s = qType.ToString()
 
 
-
-            End Select
-
-            For j = 1 To oMatrix.Columns.Count
-
-                oCel = oMatrix.GetCellSpecific(0, i)
-
-
-
-            Next
-
-            oCel = oMatrix.GetCellSpecific(0, i)
-            qType = oCel.GetType()
-
-            ' oCel.Specific
-
-
-
-
-        Next
-
-
-        'Address = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("Address").Value
-        'BillToBuildingFloorRoom = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("Building").Value
-        'City = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("City").Value
-        'BillToState = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("State1").Value
-        'MailZipCode = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("MailZipCod").Value
-        'Country = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("Country").Value
-        'FreeText = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("Free_Text").Value.ToString.Trim
-        'ContactPerson = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("CntctPrsn").Value
-        'DiscountPercent = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("Discount").Value
-        'EmailAddress = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("E_Mail").Value
-        'Fax = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("Fax").Value
-        'sFrozen = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("FrozenFor").Value
-        'CardName = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("CardName").Value
-        'Phone1 = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("Phone1").Value
-        'ReferenceDetails = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("RefDetails").Value
-        'SalesPersonCode = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("SlpCode").Value
-        'ShippingType = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("ShipType").Value
-
-        If sFrozen = "Y" Then
-            Frozen = SAPbobsCOM.BoYesNoEnum.tYES
-        Else
-            Frozen = SAPbobsCOM.BoYesNoEnum.tNO
-        End If
+    '        Select Case qType
 
 
 
 
 
-        CISCustomerFieldsUpdate(oCustomer, Address, BillToBuildingFloorRoom, City, BillToState, MailZipCode, _
-                                Country, FreeText, ContactPerson, DiscountPercent, EmailAddress, Fax, _
-                                Frozen, CardName, Phone1, ReferenceDetails, SalesPersonCode, ShippingType, ExternalReference2, ExternalReference3)
+    '        End Select
+
+    '        For j = 1 To oMatrix.Columns.Count
+
+    '            oCel = oMatrix.GetCellSpecific(0, i)
+
+
+
+    '        Next
+
+    '        oCel = oMatrix.GetCellSpecific(0, i)
+    '        qType = oCel.GetType()
+
+    '        ' oCel.Specific
 
 
 
 
-    End Sub
+    '    Next
+
+
+    '    'Address = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("Address").Value
+    '    'BillToBuildingFloorRoom = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("Building").Value
+    '    'City = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("City").Value
+    '    'BillToState = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("State1").Value
+    '    'MailZipCode = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("MailZipCod").Value
+    '    'Country = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("Country").Value
+    '    'FreeText = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("Free_Text").Value.ToString.Trim
+    '    'ContactPerson = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("CntctPrsn").Value
+    '    'DiscountPercent = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("Discount").Value
+    '    'EmailAddress = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("E_Mail").Value
+    '    'Fax = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("Fax").Value
+    '    'sFrozen = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("FrozenFor").Value
+    '    'CardName = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("CardName").Value
+    '    'Phone1 = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("Phone1").Value
+    '    'ReferenceDetails = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("RefDetails").Value
+    '    'SalesPersonCode = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("SlpCode").Value
+    '    'ShippingType = oForm.Items.Item("").Specific.Value.ToString.Trim 'rs.Fields.Item("ShipType").Value
+
+    '    If sFrozen = "Y" Then
+    '        Frozen = SAPbobsCOM.BoYesNoEnum.tYES
+    '    Else
+    '        Frozen = SAPbobsCOM.BoYesNoEnum.tNO
+    '    End If
+
+
+
+
+
+    '    CISCustomerFieldsUpdate(oCustomer, Address, BillToBuildingFloorRoom, City, BillToState, MailZipCode, _
+    '                            Country, FreeText, ContactPerson, DiscountPercent, EmailAddress, Fax, _
+    '                            Frozen, CardName, Phone1, ReferenceDetails, SalesPersonCode, ShippingType, ExternalReference2, ExternalReference3)
+
+
+
+
+    'End Sub
     Private Sub CISCustomerFieldsRecordSet(ByRef oCustomer As CISDLL.CIS_API.clsCustomer, oDBDS As SAPbouiCOM.DBDataSource)
         Dim s As String, Frozen As SAPbobsCOM.BoYesNoEnum
         Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
                                      ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, sFrozen As String, CardName As String, _
-                                     Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2, ExternalReference3 As String
+                                     Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2, ExternalReference3 As String, sCurrency As String
 
         If UCase(sCompanyCustomized) = "ONRITE" Then
 
@@ -1476,6 +1491,8 @@ Next_For:
         Phone1 = oDBDS.GetValue("Phone1", 0) 'rs.Fields.Item("Phone1").Value
         ReferenceDetails = oDBDS.GetValue("RefDetails", 0) 'rs.Fields.Item("RefDetails").Value
         SalesPersonCode = oDBDS.GetValue("SlpCode", 0) 'rs.Fields.Item("SlpCode").Value
+        sCurrency = oDBDS.GetValue("Currency", 0)
+
         Try
             'ignore if blank
             ShippingType = oDBDS.GetValue("ShipType", 0) 'rs.Fields.Item("ShipType").Value
@@ -1496,7 +1513,7 @@ Next_For:
 
         CISCustomerFieldsUpdate(oCustomer, Address, BillToBuildingFloorRoom, City, BillToState, MailZipCode, _
                                 Country, FreeText, ContactPerson, DiscountPercent, EmailAddress, Fax, _
-                                Frozen, CardName, Phone1, ReferenceDetails, SalesPersonCode, ShippingType, ExternalReference2, ExternalReference3)
+                                Frozen, CardName, Phone1, ReferenceDetails, SalesPersonCode, ShippingType, ExternalReference2, ExternalReference3, sCurrency)
 
 
 
@@ -1518,7 +1535,7 @@ Next_For:
             ExternalReference3 = ""
         End If
 
-        CISCustomerFieldsUpdate(oCustomer, oBP.Address, oBP.BillToBuildingFloorRoom, oBP.City, oBP.BillToState, oBP.MailZipCode, oBP.Country, oBP.FreeText, oBP.ContactPerson, oBP.DiscountPercent, oBP.EmailAddress, oBP.Fax, oBP.Frozen, oBP.CardName, oBP.Phone1, oBP.ReferenceDetails, oBP.SalesPersonCode, oBP.ShippingType, ExternalReference2, ExternalReference3)
+        CISCustomerFieldsUpdate(oCustomer, oBP.Address, oBP.BillToBuildingFloorRoom, oBP.City, oBP.BillToState, oBP.MailZipCode, oBP.Country, oBP.FreeText, oBP.ContactPerson, oBP.DiscountPercent, oBP.EmailAddress, oBP.Fax, oBP.Frozen, oBP.CardName, oBP.Phone1, oBP.ReferenceDetails, oBP.SalesPersonCode, oBP.ShippingType, ExternalReference2, ExternalReference3, oBP.Currency)
 
         'oCustomer.Address1 = oBP.Address
         'oCustomer.Address2 = oBP.BillToBuildingFloorRoom
@@ -1557,7 +1574,8 @@ Next_For:
 
     End Sub
     Private Sub CISCustomerFieldsUpdate(ByRef oCustomer As CISDLL.CIS_API.clsCustomer, Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
-                                     ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2 As String, ExternalReference3 As String)
+                                     ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, _
+                                     SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2 As String, ExternalReference3 As String, sCurrency As String)
         Dim s As String
 
         oCustomer.Address1 = Address
@@ -1589,6 +1607,10 @@ Next_For:
         oCustomer.Reference = ReferenceDetails '?
         oCustomer.SalesRepId = SalesPersonCode
         oCustomer.ExternalReference1 = ClsB1CIS.GetShipName(oCompany, ShippingType)
+        If sCurrency = "$" Then
+            sCurrency = sDollarCurrency.Trim
+        End If
+        oCustomer.CurrencyLocale = sCurrency
 
         If UCase(sCompanyCustomized) = "ONRITE" Then
 
@@ -1599,6 +1621,32 @@ Next_For:
         End If
 
     End Sub
+    Private Function GetCurrency() As String
+        Dim sSQL As String, rs As SAPbobsCOM.Recordset, sCurrency As String
+
+        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+        sSQL &= " Select  "
+        sSQL &= " Case "
+        sSQL &= " when Substring(CurrName, 1, 2) = 'Ca' then 'CAD' "
+        sSQL &= " when Substring(CurrName, 1, 2) = 'US' then 'USD' "
+        sSQL &= " when Substring(CurrName, 1, 2) = 'AU' then 'AUD'"
+        sSQL &= " when Substring(CurrName, 1, 2) = 'Ne' then 'NZD'"
+        sSQL &= " else CurrCode "
+        sSQL &= " End"
+        sSQL &= " from OCRN "
+        sSQL &= " Where CurrCode = '$'"
+        rs.DoQuery(sSQL)
+        If rs.RecordCount > 0 Then
+            sCurrency = rs.Fields.Item(0).Value
+        Else
+            sCurrency = "$"
+        End If
+
+        Return sCurrency
+
+    End Function
+
     'Public Function GETUDOData(sUDO As String, sKeyField As String, sKey As String, ByRef oGeneralData As SAPbobsCOM.GeneralData, ByRef oGeneralService As SAPbobsCOM.GeneralService) As Boolean
     '    Dim oGeneralParams As SAPbobsCOM.GeneralDataParams
     '    Dim s As String
@@ -1982,7 +2030,7 @@ Next_i:
 
                             'Item
                             oItem.ItemCode = sItemCode
-                            oItem.ItemName = sDescr
+                            oItem.ItemName = sDescr.Substring(1, 100)
                             oItem.SalesItem = SAPbobsCOM.BoYesNoEnum.tYES
                             oItem.PurchaseItem = SAPbobsCOM.BoYesNoEnum.tYES
                             oItem.InventoryItem = SAPbobsCOM.BoYesNoEnum.tNO
@@ -2229,7 +2277,7 @@ Next_i:
 
 
         Catch ex As Exception
-            Dim ex1 As New Exception("Error in SyncItemMaster. " & sItemCode & " " & ex.Message)
+            Dim ex1 As New Exception("Error in SyncItemMaster. " & sItemCode & " " & ex.Message & " " & ex.StackTrace)
             Throw ex1
 
         End Try
@@ -2384,7 +2432,7 @@ Next_i:
 
             If sUpdateShipTo = "Y" Then
 
-                HandleShipTo(oBP)
+                HandleShipTo(oBP, sCISCustId)
 
 
             End If
@@ -3425,7 +3473,10 @@ Next_Field:
 
 
                 Case "65211" ' Production Order
-                    'EventHandler65211(oForm, pVal, BubbleEvent)
+                    EventHandler65211(oForm, pVal, BubbleEvent)
+
+                Case "672" ' BOM
+                    EventHandler672(oForm, pVal, BubbleEvent)
 
                 Case "139", "149", "133"
                     EventHandlerMarketingDocs(oForm, pVal, BubbleEvent)
@@ -3839,7 +3890,6 @@ Next_Field:
 
 
 
-
             End If
 
 
@@ -4089,6 +4139,63 @@ Next_Field:
         End If
 
     End Sub
+    Private Sub EventHandler672(ByVal oForm As SAPbouiCOM.Form, ByRef pVal As SAPbouiCOM.ItemEvent, ByRef BubbleEvent As Boolean)
+
+        Dim oItem, oItem1, oItem2 As SAPbouiCOM.Item
+        Dim oBtn As SAPbouiCOM.Button
+        Dim oCombo As SAPbouiCOM.ComboBox
+
+
+        If pVal.Before_Action = True Then
+
+        Else 'pVal.Before_Action = False
+
+            If pVal.EventType = et_FORM_LOAD Then
+
+                If bBOMConf Then
+
+                    'Add Buttons Here
+                    oItem1 = oForm.Items.Item("5")
+                    '
+                    oItem = oForm.Items.Add("btnConfig", it_BUTTON)
+                    oBtn = oItem.Specific
+                    oBtn.Caption = "Configure"
+                    oItem.Top = oItem1.Top
+                    oItem.Left = oItem1.Left + oItem1.Width + 4
+                    oItem.Width = 100
+                    oItem.Height = oItem1.Height
+
+                    oItem2 = oForm.Items.Add("btnGetCfg", it_BUTTON)
+                    oBtn = oItem2.Specific
+                    oBtn.Caption = "Get Configuration"
+                    oItem2.Top = oItem.Top + 28
+                    oItem2.Left = oItem.Left
+                    oItem2.Width = oItem.Width
+                    oItem2.Height = oItem.Height
+
+                End If
+            End If
+
+
+            If pVal.EventType = et_ITEM_PRESSED Then
+                If pVal.ItemUID = "btnConfig" Then
+
+                    ConfiguratorButtonBOM(oForm)
+
+                ElseIf pVal.ItemUID = "btnGetCfg" Then
+
+                    GetCurrentConfigurationBOM(oForm)
+
+                ElseIf pVal.ItemUID = "1" Then
+
+                End If
+
+            End If
+
+
+        End If
+
+    End Sub
     Private Sub EventHandler65211(ByVal oForm As SAPbouiCOM.Form, ByRef pVal As SAPbouiCOM.ItemEvent, ByRef BubbleEvent As Boolean)
         Dim oItem, oItem1, oItem2 As SAPbouiCOM.Item
         Dim oBtn As SAPbouiCOM.Button
@@ -4098,25 +4205,29 @@ Next_Field:
         Else 'pVal.Before_Action = False
 
             If pVal.EventType = et_FORM_LOAD Then
-                'Add Buttons Here
-                oItem1 = oForm.Items.Item("6")
-                '
-                oItem = oForm.Items.Add("btnConfig", it_BUTTON)
-                oBtn = oItem.Specific
-                oBtn.Caption = "Configure"
-                oItem.Top = oItem1.Top
-                oItem.Left = oItem1.Left + oItem1.Width + 4
-                oItem.Width = 60
-                oItem.Height = oItem1.Height
 
-                oItem2 = oForm.Items.Add("btnGetCfg", it_BUTTON)
-                oBtn = oItem2.Specific
-                oBtn.Caption = "Get"
-                oItem2.Top = oItem.Top
-                oItem2.Left = oItem.Left + oItem.Width + 4
-                oItem2.Width = oItem.Width
-                oItem2.Height = oItem.Height
+                If bProdWO Then
 
+                    'Add Buttons Here
+                    oItem1 = oForm.Items.Item("6")
+                    '
+                    oItem = oForm.Items.Add("btnConfig", it_BUTTON)
+                    oBtn = oItem.Specific
+                    oBtn.Caption = "Configure"
+                    oItem.Top = oItem1.Top
+                    oItem.Left = oItem1.Left + oItem1.Width + 4
+                    oItem.Width = 100
+                    oItem.Height = oItem1.Height
+
+                    oItem2 = oForm.Items.Add("btnGetCfg", it_BUTTON)
+                    oBtn = oItem2.Specific
+                    oBtn.Caption = "Get Configuration"
+                    oItem2.Top = oItem.Top + 28
+                    oItem2.Left = oItem.Left
+                    oItem2.Width = oItem.Width
+                    oItem2.Height = oItem.Height
+
+                End If
             End If
 
 
@@ -4127,7 +4238,7 @@ Next_Field:
 
                 ElseIf pVal.ItemUID = "btnGetCfg" Then
 
-                    'GetCurrentConfigurationWO(oForm)
+                    'GetCurrentConfiguration(oForm)???
 
                 ElseIf pVal.ItemUID = "1" Then
 
@@ -4626,7 +4737,62 @@ Next_Field:
 
 
     End Sub
+    Private Sub ConfiguratorButtonBOM(ByVal oForm As SAPbouiCOM.Form)
 
+
+        Dim sOrder, sNowDate, sDate, sURL As String
+        Dim sCID As String, oEdit As SAPbouiCOM.EditText ', uds As SAPbouiCOM.UserDataSource
+        Dim oCombo As SAPbouiCOM.ComboBox
+        Dim oItem As SAPbouiCOM.Item, oColID, oColXML, oCol As SAPbouiCOM.Column
+        Dim sCardCode, sUserSig, sFormUserType, sFormUser, spricelist As String
+        Dim iRow, iid As Integer, oFormUser As SAPbouiCOM.Form
+        Dim oMenuItem As SAPbouiCOM.MenuItem
+
+
+        If oForm.Mode = fm_FIND_MODE Then
+            'no problem - just continue
+        Else
+            oApplication.MessageBox("Please Run Configurator from FIND mode")
+            Exit Sub
+        End If
+
+        sFormUserType = "-" & oForm.TypeEx
+
+        Try
+            oFormUser = oApplication.Forms.GetFormByTypeAndCount(sFormUserType, oForm.TypeCount)
+        Catch
+            oMenuItem = oApplication.Menus.Item("6913")
+            oMenuItem.Activate()
+            oFormUser = oApplication.Forms.GetFormByTypeAndCount(sFormUserType, oForm.TypeCount)
+        End Try
+
+        sCardCode = ""
+        sDate = Now.ToString("yyyy-MM-dd")
+        'If sDate.Trim = "" Then
+        '    oApplication.SetStatusBarMessage("Order Date Required! ", SAPbouiCOM.BoMessageTime.bmt_Short, True)
+        'End If
+
+        oCombo = oForm.Items.Item("7").Specific
+        Try
+            spricelist = oCombo.Selected.Value
+        Catch ex As Exception
+            spricelist = ""
+        End Try
+
+        sCID = oFormUser.Items.Item("U_JC1CfgID").Specific.value
+        If sCID.Trim = "" Then
+            sCID = GetNewCID(oForm, "18")
+            oFormUser.Items.Item("U_JC1CfgID").Specific.value = sCID
+        End If
+
+
+
+        'Open Browser Here
+        OpenBrowser(sCID, sDate, sCardCode, spricelist)
+
+
+
+    End Sub
     Private Sub ConfiguratorButtonWO(ByVal oForm As SAPbouiCOM.Form)
 
         Dim sOrder, sNowDate, sDate, sURL As String
@@ -4673,15 +4839,43 @@ Next_Field:
 
 
     End Sub
-    Private Sub GetCurrentConfigurationWO(ByVal oForm As SAPbouiCOM.Form)
+    Private Sub GetCurrentConfigurationBOM(ByVal oForm As SAPbouiCOM.Form)
         Dim sSQL, sXML, sDBConnStr, sCID, sBOM As String
         Dim Command1 As New System.Data.SqlClient.SqlCommand, DBConnection As System.Data.SqlClient.SqlConnection
         Dim SQLReader As System.Data.SqlClient.SqlDataReader, sPrice, sFormUserType As String, sEncryptedXML As String
         Dim oFormUser As SAPbouiCOM.Form, AnswerLineText As String
         Dim oMenuItem As SAPbouiCOM.MenuItem, sb As StringBuilder
         Dim dt As DataTable, tblresponse As com.decisiondesign.cisb1uat_dbserv.clsDataTableResponse
+        Dim oColXML, oCol As SAPbouiCOM.Column, oMatrix As SAPbouiCOM.Matrix, oEdit As SAPbouiCOM.EditText
+        Dim dMarkup, dUprice As Double, iid, iCurrentRow As Integer
+        Dim oCIS_API As CISDLL.CIS_API.CIS_API2, oConfigResponse As CISDLL.CIS_API.clsGetProductListResponse
+        Dim bFirstAdd As Boolean
+        Dim oPPSOne As clsPPSOne
+        Dim oProductList As CISDLL.CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
+        Dim oProducListAggregate As CIS_API.clsProductListPartAggregate
+        Dim oProducListCustomPart As CIS_API.clsProductListPartCustom
+        Dim oProducListQuestion As CIS_API.clsProductListQuestion
+        Dim oProducListQuestionPart As CIS_API.clsProductListPartQuestion, dPrice, dCost As Double
+        Dim oProducListConfig As CISDLL.CIS_API.clsProductListConfig
+        Dim bAutoExpandItems As Boolean, oProductListPartQuestion As CIS_API.clsProductListPartQuestion
+        Dim oMaterial As clsPPSOne.clsMaterial
+        Dim oCAnswerText As CIS_API.CAnswerText
+        Dim sItemCode As String, dQuantity As Double
+        Dim oCell As SAPbouiCOM.Cell, oBtn As SAPbouiCOM.Button
+        Dim s As String
+        Dim o, o2 As Object, lPrices As List(Of Double)
+        Dim dLprice As Double, iRow As Integer
 
         Try
+
+            oForm.Freeze(True)
+
+            oApplication.SetStatusBarMessage("Getting Configuration", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+
+
+
+
+
             sFormUserType = "-" & oForm.TypeEx
 
             Try
@@ -4698,46 +4892,44 @@ Next_Field:
             sCID = oFormUser.Items.Item("U_JC1CfgID").Specific.value
 
 
-            sSQL = "select Configuration from cfg_Configuration"
-            sSQL &= " where ConfigId = '" & sCID & "'"
-            sSQL &= " and Revision = (select MAX(revision) from cfg_Configuration"
-            sSQL &= " where ConfigId = '" & sCID & "'"
-            sSQL &= ")"
+            oCIS_API = ClsB1CIS.GetCIS_Configuration(oCompany, sCID, oConfigResponse)
+
+            oProductList = oConfigResponse.productList
+
+            oProducListConfig = oProductList.Contents(0)
+
+            bAutoExpandItems = oProducListConfig.AutoExpandItems()
 
 
-            tblresponse = oDB_WebServ.getDataTable(CISUserEncrypted, CISPwdEncrypted, sSQL)
-            dt = tblresponse.result
 
-            If dt.Rows.Count > 0 Then
-                sXML = dt.Rows(0).Item(0).ToString
-                sb = New StringBuilder(sXML)
-                sb.Replace(Chr(10), "")
-                sb.Replace(Chr(13), "")
-                sXML = sb.ToString
+            If bVndSmtPt = True Then
 
-                'populate xml to the user field.
-                'sEncryptedXML = Encrypt(CISKey, CISUser)
-                'oFormUser.Items.Item("U_JC1CfgXM").Specific.value = sXML
+                'sBOM = oProducListConfig.SmartPart
+                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
 
-                'get or create the BOM
-                sBOM = GetOrCreateBOM(sXML, sPrice, AnswerLineText)
-                oFormUser.Items.Item("U_JC1Answr").Specific.value = AnswerLineText
-
-                'Populate the BOM
-                'oForm.Freeze(True)
-                oForm.Items.Item("6").Specific.value = sBOM
-                oForm.Items.Item("12").Click()
-                'oForm.Freeze(False)
             Else
-                Dim ex1 As New Exception("Missing configuration: " & sCID)
-                Throw ex1
+
+                'Standard B1 Bom
+
+
+                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
+
             End If
 
 
-        Catch ex As Exception
-            oForm.Freeze(False)
-            Throw ex
+            oForm.Mode = fm_FIND_MODE
 
+
+            oFormUser.Items.Item("U_JC1CfgID").Specific.value = ""
+            oForm.Items.Item("4").Specific.Value = sBOM
+
+            oForm.Items.Item("1").Click()
+
+        Catch ex As Exception
+
+            Throw ex
+        Finally
+            oForm.Freeze(False)
         End Try
 
 
@@ -5010,9 +5202,14 @@ Next_Field:
 
         sUserSig = oCompany.UserSignature.ToString
         sNowDate = Now.ToString("-yyyy-MM-dd-HH-mm-ss-")
-        oItem = oForm.Items.Item(sItem)
-        oEdit = oItem.Specific
-        sOrder = oEdit.Value
+        Try
+            oItem = oForm.Items.Item(sItem)
+            oEdit = oItem.Specific
+            sOrder = oEdit.Value
+        Catch ex As Exception
+            sOrder = "100"
+        End Try
+
         sCID = "JC1" & sNowDate & sOrder & "-" & sUserSig
         Return sCID
 

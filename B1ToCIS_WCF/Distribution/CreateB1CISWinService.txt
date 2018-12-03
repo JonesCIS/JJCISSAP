@@ -1,7 +1,6 @@
-**********32bit***********
 In a Command window to create the service
 
-C:\Windows\Microsoft.NET\Framework\v4.0.30319\InstallUtil <full path>WCFWinService.exe 
+sc create B1ToCIS_WCF binPath="C:\Program Files (x86)\CIS\B1ToCIS_WCF\WCFWinService.exe"
 
 To delete:
 sc delete B1ToCIS_WCF

@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<AddOnRegData xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" SlientInstallation="No" SlientUpgrade="No" Partnernmsp="JC1" SchemaVersion="3.0" Type="" MultipleVersion="false" OnDemand="" OnPremise="" ExtName="CIS Connector Add-on  9.12.43" ExtVersion="9.12.43" Contdata="mel@johnscreeksolutions.com" Partner="Johns Creek Solutions" DBType="Both" ClientType="A">
+<AddOnRegData xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" SlientInstallation="No" SlientUpgrade="No" Partnernmsp="JC1" SchemaVersion="3.0" Type="" MultipleVersion="false" OnDemand="" OnPremise="" ExtName="CIS Connector Add-on  9.12.52" ExtVersion="9.12.52" Contdata="mel@johnscreeksolutions.com" Partner="Johns Creek Solutions" DBType="Both" ClientType="A">
   <Validity>
     <SBOCompatibility>
       <Version From="900.000.00" To="999.999.99" />
     </SBOCompatibility>
   </Validity>
   <Configuration>
-    <Repository />
+    <Repository>
+      <Properties />
+    </Repository>
     <Deployment>
       <Properties />
     </Deployment>
@@ -16,141 +18,153 @@
   </Configuration>
   <Addons>
     <Addon Name="" Group="" ForceFlag="" Visible="" AutoAssign="" SelfUpgrd="">
-      <x86 AddonExe="CISAddon.exe" AddonSig="">
+      <x86 AddonExe="E:\GitLocalRepo\cis_source1\CIS_ADDON\Lightweight\CISConnectorLW_9\X86Client\CISAddon.exe" AddonSig="">
         <Installation>
           <Files>
-            <File FileName="X86Client\CartonID.srf">
+            <File FileName="CartonID.srf">
               <Actions />
             </File>
-            <File FileName="X86Client\CISAddon.exe">
+            <File FileName="CISAddon.exe">
               <Actions />
             </File>
-            <File FileName="X86Client\CISDLL.dll">
+            <File FileName="CISDLL.dll">
               <Actions />
             </File>
-            <File FileName="X86Client\Interop.SAPbobsCOM.dll">
+            <File FileName="CISDLL.xml">
               <Actions />
             </File>
-            <File FileName="X86Client\Interop.SAPbouiCOM.dll">
+            <File FileName="Interop.SAPbobsCOM.dll">
               <Actions />
             </File>
-            <File FileName="X86Client\License.xml">
+            <File FileName="Interop.SAPbouiCOM.dll">
               <Actions />
             </File>
-            <File FileName="X86Client\LicenseText.txt">
+            <File FileName="License.xml">
               <Actions />
             </File>
-            <File FileName="X86Client\Menus.xml">
+            <File FileName="LicenseText.txt">
               <Actions />
             </File>
-            <File FileName="X86Client\PrintCustConf.srf">
+            <File FileName="Menus.xml">
               <Actions />
             </File>
-            <File FileName="X86Client\SmartPart.srf">
+            <File FileName="PrintCustConf.srf">
+              <Actions />
+            </File>
+            <File FileName="SmartPart.srf">
               <Actions />
             </File>
           </Files>
         </Installation>
         <Uninstallation>
           <Files>
-            <File FileName="X86Client\CartonID.srf">
+            <File FileName="CartonID.srf">
               <Actions />
             </File>
-            <File FileName="X86Client\CISAddon.exe">
+            <File FileName="CISAddon.exe">
               <Actions />
             </File>
-            <File FileName="X86Client\CISDLL.dll">
+            <File FileName="CISDLL.dll">
               <Actions />
             </File>
-            <File FileName="X86Client\Interop.SAPbobsCOM.dll">
+            <File FileName="CISDLL.xml">
               <Actions />
             </File>
-            <File FileName="X86Client\Interop.SAPbouiCOM.dll">
+            <File FileName="Interop.SAPbobsCOM.dll">
               <Actions />
             </File>
-            <File FileName="X86Client\License.xml">
+            <File FileName="Interop.SAPbouiCOM.dll">
               <Actions />
             </File>
-            <File FileName="X86Client\LicenseText.txt">
+            <File FileName="License.xml">
               <Actions />
             </File>
-            <File FileName="X86Client\Menus.xml">
+            <File FileName="LicenseText.txt">
               <Actions />
             </File>
-            <File FileName="X86Client\PrintCustConf.srf">
+            <File FileName="Menus.xml">
               <Actions />
             </File>
-            <File FileName="X86Client\SmartPart.srf">
+            <File FileName="PrintCustConf.srf">
+              <Actions />
+            </File>
+            <File FileName="SmartPart.srf">
               <Actions />
             </File>
           </Files>
         </Uninstallation>
       </x86>
-      <x64 AddonExe="CISAddon.exe" AddonSig="">
+      <x64 AddonExe="E:\GitLocalRepo\cis_source1\CIS_ADDON\Lightweight\CISConnectorLW_9\x64Client\CISAddon.exe" AddonSig="">
         <Installation>
           <Files>
-            <File FileName="X64Client\CartonID.srf">
+            <File FileName="CartonID.srf">
               <Actions />
             </File>
-            <File FileName="X64Client\CISAddon.exe">
+            <File FileName="CISAddon.exe">
               <Actions />
             </File>
-            <File FileName="X64Client\CISDLL.dll">
+            <File FileName="CISDLL.dll">
               <Actions />
             </File>
-            <File FileName="X64Client\Interop.SAPbobsCOM.dll">
+            <File FileName="CISDLL.xml">
               <Actions />
             </File>
-            <File FileName="X64Client\Interop.SAPbouiCOM.dll">
+            <File FileName="Interop.SAPbobsCOM.dll">
               <Actions />
             </File>
-            <File FileName="X64Client\License.xml">
+            <File FileName="Interop.SAPbouiCOM.dll">
               <Actions />
             </File>
-            <File FileName="X64Client\LicenseText.txt">
+            <File FileName="License.xml">
               <Actions />
             </File>
-            <File FileName="X64Client\Menus.xml">
+            <File FileName="LicenseText.txt">
               <Actions />
             </File>
-            <File FileName="X64Client\PrintCustConf.srf">
+            <File FileName="Menus.xml">
               <Actions />
             </File>
-            <File FileName="X64Client\SmartPart.srf">
+            <File FileName="PrintCustConf.srf">
+              <Actions />
+            </File>
+            <File FileName="SmartPart.srf">
               <Actions />
             </File>
           </Files>
         </Installation>
         <Uninstallation>
           <Files>
-            <File FileName="X64Client\CartonID.srf">
+            <File FileName="CartonID.srf">
               <Actions />
             </File>
-            <File FileName="X64Client\CISAddon.exe">
+            <File FileName="CISAddon.exe">
               <Actions />
             </File>
-            <File FileName="X64Client\CISDLL.dll">
+            <File FileName="CISDLL.dll">
               <Actions />
             </File>
-            <File FileName="X64Client\Interop.SAPbobsCOM.dll">
+            <File FileName="CISDLL.xml">
               <Actions />
             </File>
-            <File FileName="X64Client\Interop.SAPbouiCOM.dll">
+            <File FileName="Interop.SAPbobsCOM.dll">
               <Actions />
             </File>
-            <File FileName="X64Client\License.xml">
+            <File FileName="Interop.SAPbouiCOM.dll">
               <Actions />
             </File>
-            <File FileName="X64Client\LicenseText.txt">
+            <File FileName="License.xml">
               <Actions />
             </File>
-            <File FileName="X64Client\Menus.xml">
+            <File FileName="LicenseText.txt">
               <Actions />
             </File>
-            <File FileName="X64Client\PrintCustConf.srf">
+            <File FileName="Menus.xml">
               <Actions />
             </File>
-            <File FileName="X64Client\SmartPart.srf">
+            <File FileName="PrintCustConf.srf">
+              <Actions />
+            </File>
+            <File FileName="SmartPart.srf">
               <Actions />
             </File>
           </Files>

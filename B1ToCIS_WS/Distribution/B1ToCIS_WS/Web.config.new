@@ -7,8 +7,8 @@
     <!--SQL Key Format -->
     <!--<add key="B1CompanyDBName" value="user id=SQL_User;password=SQLUser;server=SQLserver" />-->
     <add key="SQLVersion"  value="2012" /> 
-    <!-- HANA key format--> 
-    <!--<add key="B1CompanyDBName" value="UID_HANA_User;PWD=HANA_PWD;DSN=HANADSN64;Driver={HDBODBC};HANA" />-->  
+    <!-- HANA key format Use 32 bit ODBC Source and Driver--> 
+    <!--<add key="B1CompanyDBName" value="UID_HANA_User;PWD=HANA_PWD;DSN=HANADSN;Driver={HDBODBC};HANA" />-->  
     <add key="handshake" value="" />      <!--must match "handshake" in CIS Admin Options -->
     <add key="ExternalWebServiceKey" value=""/> <!--must match "ExternalWebServiceKey" in CIS web configs -->
 </appSettings>

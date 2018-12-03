@@ -114,106 +114,106 @@
       <LastGenOutput>Settings.Designer.vb</LastGenOutput>
     </None>
     <None Include="Web References\CIS_API\cis_api2.wsdl" />
-    <None Include="Web References\CIS_API\clsAggQueryResponse.datasource">
+    <None Include="Web References\CIS_API\clsAggQueryResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsCreateAggregateResponse.datasource">
+    <None Include="Web References\CIS_API\clsCreateAggregateResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsCreateCustomerResponse.datasource">
+    <None Include="Web References\CIS_API\clsCreateCustomerResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsCreateDealerResponse.datasource">
+    <None Include="Web References\CIS_API\clsCreateDealerResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsCreateShipToResponse.datasource">
+    <None Include="Web References\CIS_API\clsCreateShipToResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsCustomerQueryResponse.datasource">
+    <None Include="Web References\CIS_API\clsCustomerQueryResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsDealerQueryResponse.datasource">
+    <None Include="Web References\CIS_API\clsDealerQueryResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsDeleteAggregateResponse.datasource">
+    <None Include="Web References\CIS_API\clsDeleteAggregateResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsDeleteLocationResponse.datasource">
+    <None Include="Web References\CIS_API\clsDeleteLocationResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsGetAggregateFieldsResponse.datasource">
+    <None Include="Web References\CIS_API\clsGetAggregateFieldsResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsGetAggregateResponse.datasource">
+    <None Include="Web References\CIS_API\clsGetAggregateResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsGetCustomerResponse.datasource">
+    <None Include="Web References\CIS_API\clsGetCustomerResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsGetDealerResponse.datasource">
+    <None Include="Web References\CIS_API\clsGetDealerResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsGetProductListResponse.datasource">
+    <None Include="Web References\CIS_API\clsGetProductListResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsGetQuoteExtResponse.datasource">
+    <None Include="Web References\CIS_API\clsGetQuoteExtResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsGetQuoteHeaderResponse.datasource">
+    <None Include="Web References\CIS_API\clsGetQuoteHeaderResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsGetQuoteIdsResponse.datasource">
+    <None Include="Web References\CIS_API\clsGetQuoteIdsResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsGetQuotePriceFieldsResponse.datasource">
+    <None Include="Web References\CIS_API\clsGetQuotePriceFieldsResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsGetQuoteReportResponse.datasource">
+    <None Include="Web References\CIS_API\clsGetQuoteReportResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsGetQuoteReportsResponse.datasource">
+    <None Include="Web References\CIS_API\clsGetQuoteReportsResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsGetQuoteResponse.datasource">
+    <None Include="Web References\CIS_API\clsGetQuoteResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsGetQuotesExtResponse.datasource">
+    <None Include="Web References\CIS_API\clsGetQuotesExtResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsGetQuotesResponse.datasource">
+    <None Include="Web References\CIS_API\clsGetQuotesResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsGetShipToResponse.datasource">
+    <None Include="Web References\CIS_API\clsGetShipToResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsGetVersionResponse.datasource">
+    <None Include="Web References\CIS_API\clsGetVersionResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsQueryQuoteIdsResponse.datasource">
+    <None Include="Web References\CIS_API\clsQueryQuoteIdsResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsReportNameList.datasource">
+    <None Include="Web References\CIS_API\clsReportNameList1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsShipToQueryResponse.datasource">
+    <None Include="Web References\CIS_API\clsShipToQueryResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsUpdateAggregateResponse.datasource">
+    <None Include="Web References\CIS_API\clsUpdateAggregateResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsUpdateCustomerResponse.datasource">
+    <None Include="Web References\CIS_API\clsUpdateCustomerResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsUpdateDealerResponse.datasource">
+    <None Include="Web References\CIS_API\clsUpdateDealerResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsUpdateQuoteDataResponse.datasource">
+    <None Include="Web References\CIS_API\clsUpdateQuoteDataResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsUpdateQuoteStatusResponse.datasource">
+    <None Include="Web References\CIS_API\clsUpdateQuoteStatusResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
-    <None Include="Web References\CIS_API\clsUpdateShipToResponse.datasource">
+    <None Include="Web References\CIS_API\clsUpdateShipToResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
     <None Include="Web References\CIS_API\Reference.map">
@@ -228,22 +228,6 @@
     <WebReferences Include="Web References\" />
   </ItemGroup>
   <ItemGroup>
-    <WebReferenceUrl Include=" http://onriteqb.cisuat.com/webservices/cis_api2.asmx">
-      <UrlBehavior>Dynamic</UrlBehavior>
-      <RelPath>Web References\CIS_API\</RelPath>
-      <UpdateFromURL> http://onriteqb.cisuat.com/webservices/cis_api2.asmx</UpdateFromURL>
-      <ServiceLocationURL>
-      </ServiceLocationURL>
-      <CachedDynamicPropName>
-      </CachedDynamicPropName>
-      <CachedAppSettingsObjectName>MySettings</CachedAppSettingsObjectName>
-      <CachedSettingsPropName>CISDLL_CIS_API_CIS_API</CachedSettingsPropName>
-    </WebReferenceUrl>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Web References\CIS_API\cis_api2.disco" />
-  </ItemGroup>
-  <ItemGroup>
     <COMReference Include="SAPbobsCOM">
       <Guid>{FC8030BE-F5D2-4B8E-8F92-44228FE30090}</Guid>
       <VersionMajor>9</VersionMajor>
@@ -253,6 +237,22 @@
       <Isolated>False</Isolated>
       <EmbedInteropTypes>False</EmbedInteropTypes>
     </COMReference>
+  </ItemGroup>
+  <ItemGroup>
+    <WebReferenceUrl Include="https://raz.quotebuilder.us/webservices/cis_api2.asmx">
+      <UrlBehavior>Dynamic</UrlBehavior>
+      <RelPath>Web References\CIS_API\</RelPath>
+      <UpdateFromURL>https://raz.quotebuilder.us/webservices/cis_api2.asmx</UpdateFromURL>
+      <ServiceLocationURL>
+      </ServiceLocationURL>
+      <CachedDynamicPropName>
+      </CachedDynamicPropName>
+      <CachedAppSettingsObjectName>MySettings</CachedAppSettingsObjectName>
+      <CachedSettingsPropName>CISDLL_com_cisuat2_razqb_CIS_API2</CachedSettingsPropName>
+    </WebReferenceUrl>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Web References\CIS_API\cis_api2.disco" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

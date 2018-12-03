@@ -330,12 +330,6 @@ CISDLL
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsApiResponse1">
 	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsGetQuoteReportResponse.Report">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsGetQuoteReportResponse.ByteCount">
-	<remarks/>
-</member><member name="T:CISDLL.CIS_API.clsGetQuoteReportResponse">
-	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsGetQuoteReportsResponse.Reports">
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsGetQuoteReportsResponse">
@@ -351,6 +345,12 @@ CISDLL
 </member><member name="P:CISDLL.CIS_API.clsReportPackage.ByteCount">
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsReportPackage">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsGetQuoteReportResponse.Report">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsGetQuoteReportResponse.ByteCount">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.clsGetQuoteReportResponse">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsReportNameList.ReportNames">
 	<remarks/>
@@ -451,6 +451,12 @@ CISDLL
 </member><member name="F:CISDLL.CIS_API.FieldFormat.CURRENCY">
 	<remarks/>
 </member><member name="F:CISDLL.CIS_API.FieldFormat.TEXT">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.FieldFormat.DEC04">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.FieldFormat.DEC05">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.FieldFormat.DEC06">
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.FieldFormat">
 	<remarks/>
@@ -698,6 +704,10 @@ CISDLL
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsProductListItem.ProductStatus">
 	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsProductListItem.OriginalCondition">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsProductListItem.CurrentCondition">
+	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsProductListItem">
 	<remarks/>
 </member><member name="F:CISDLL.CIS_API.ProductListItemType.UNDEFINED">
@@ -768,6 +778,10 @@ CISDLL
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsProductListConfig.IsVolumeDiscountApplied">
 	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsProductListConfig.EntityDiscountPercent">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsProductListConfig.UserDiscountPercent">
+	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsProductListConfig">
 	<remarks/>
 </member><member name="F:CISDLL.CIS_API.ItemAdjustmentMode.PERCENT">
@@ -781,6 +795,8 @@ CISDLL
 </member><member name="P:CISDLL.CIS_API.clsProductListQuestion.PathIndex">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsProductListQuestion.Contents">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsProductListQuestion.OptionalContents">
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsProductListQuestion">
 	<remarks/>
@@ -828,6 +844,14 @@ CISDLL
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsProductListPart.VolumeDiscountAmount">
 	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsProductListPart.IsExpandedSubItem">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsProductListPart.ExpandedSubItemParentId">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsProductListPart.ExpandedSubItemQuestionId">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsProductListPart.ExpandedSubItemQuestionIdTag">
+	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsProductListPart">
 	<remarks/>
 </member><member name="F:CISDLL.CIS_API.QuoteProductType.UNDEFINED">
@@ -843,20 +867,6 @@ CISDLL
 </member><member name="F:CISDLL.CIS_API.QuoteProductType.EXPITEM">
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.QuoteProductType">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsProductListPartAggregate.AggregateType">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsProductListPartAggregate.Features">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsProductListPartAggregate.IsExpandedSubItem">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsProductListPartAggregate.ExpandedSubItemQuestionId">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsProductListPartAggregate.ExpandedSubItemQuestionIdTag">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsProductListPartAggregate.ExtraFieldData">
-	<remarks/>
-</member><member name="T:CISDLL.CIS_API.clsProductListPartAggregate">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsProductListPartQuestion.Text">
 	<remarks/>
@@ -874,11 +884,21 @@ CISDLL
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsProductListPartQuestion">
 	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsProductListPartAggregate.AggregateType">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsProductListPartAggregate.Features">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsProductListPartAggregate.ExtraFieldData">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.clsProductListPartAggregate">
+	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsProductListPartCustom">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsProductList.QuoteId">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsProductList.Contents">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsProductList.ExtraItems">
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsProductList">
 	<remarks/>

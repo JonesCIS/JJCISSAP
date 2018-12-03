@@ -1,0 +1,52 @@
+Custom	Company Customizations	N	
+Browser	Browser	N	IExplore.exe
+ConfgStr	Configurator String	N	CISConfigurator
+CISSynch	Synch Items to CIS	N	
+CISSyncz	Synch Items To CIS from Form	Y	
+CISSynBP	Synch BPs To CIS	N	
+CISSynBz	Synch BPs To CIS from Form	Y	
+CISSynST	Synch ShipTo's To CIS	N	
+CISUrl	CIS Web Service Url	N	
+CISUser	CIS user	N	
+CISPwd	CIS Password	N	
+CISKey	CIS Key	N	
+ExtUrl	External Web Service url	N	
+ExtKey	ExternalWebServiceKey	N	
+ExtHsk	External Web Handshake	N	
+B1Sych	Synch Data to B1	N	
+ItmGrp	BOM Item Group	N	
+BOMWhse	Default BOM Warehouse	N	
+BOMType	Production,Assembly,Sales,None	Y	Production
+SalesOrd	Enable Sales Order	N	
+Quote	Enable Quote	N	
+Invoice	Enable AR Invoice	N	
+CISAPIKey	CIS API Key	N	
+CISAPIUser	CIS API User	N	
+CISAPIPwd	CIS API Password	N	
+CISAPIUrl	CIS API Url	N	
+CISAPITO	CIS API Time Out	N	300000
+ProdIntg	Production Integration	N	
+MngSerBt	Manage Serial,Batch,None	Y	Serial
+PriceLst	Price List	N	
+PriceWH	PriceWH	N	
+CostList	Standard Cost Price List	N	
+CostWH	Cost Warehouse	N	
+CostType	AvgPrice, LastEval, Price List	N	LastEval
+BomDescr	Rebuild Bom Descriptor Index	N	
+BomUpdPr	Update BOM Price List	N	
+BomUpdCs	Update BOM Cost List	N	
+BtnConfg	Configuration Button L,T,W,H	N	
+BtnGetCn	GetConfig Button L,T,W,H	N	
+LinkBP	Link BP by ID, Nbr, CardCode	Y	CardCode
+TaxExCde	Tax Exempt Code	Y	EX
+BomTaxbl	Create BOM as taxable	N	
+InclQues	Include Question with Answers	Y	
+CCustPth	Customer Confirmation PDF	N	
+CVendPth	Vendor Confirmation PDF	N	
+DfltPrtr	Default Printer	N	
+LstPrtJb	Last Print Job	N	1000
+GnItmGrp	Generic Item Group	Y	Generic Customs
+BomPlan	Planning System MRP=0 None=1	Y	1
+_Version	CIS Connector Addon Version	Y	12.06
+_LicName	Licensee Name	Y	DEMO
+_SAPNum	SAP Customer Number	Y	999999

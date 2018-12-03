@@ -664,7 +664,7 @@ Public Class ClsB1CIS
         Dim oCustomer As CISDLL.CIS_API.clsCustomer, iErr, iRet As Integer, sCISCustId, sCISEntityID, sErr As String
         Dim bfound As Boolean, oBP As SAPbobsCOM.BusinessPartners, bOK As Boolean
         Dim IDList() As Integer
-        Dim sYN, CISKey, CISPwd, CIS_APIUrl, CISUser, sMSG As String
+        Dim sYN, CISKey, CISPwd, CIS_APIUrl, CISUser, sMSG As String, sCurrency As String
 
         Try
 
@@ -688,14 +688,19 @@ Public Class ClsB1CIS
                 Exit Sub 'Sync customers only
             End If
 
+            sCurrency = GetCISCurrency(oCompany, oBP.Currency)
+
 
             bfound = CISCustomerQuery(ClsB1CIS.oCIS_API, oBP.CardCode, oCustomer, IDList)
+
+
 
             If bfound = True Then
                 'Update Existing
                 sCISCustId = oCustomer.CustomerId
+
                 '
-                CISCustomerFields(oCustomer, oBP, oCompany)
+                CISCustomerFields(oCustomer, oBP, oCompany, sCurrency)
                 oUpdateCustomerResponse = oCIS_API.UpdateCustomer(oCustomer)
                 If oUpdateCustomerResponse.success = True Then
                     'OK - Do Nothing
@@ -725,7 +730,7 @@ Public Class ClsB1CIS
 
                 'Create New
                 oCustomer = New CISDLL.CIS_API.clsCustomer
-                CISCustomerFields(oCustomer, oBP, oCompany)
+                CISCustomerFields(oCustomer, oBP, oCompany, sCurrency)
                 oCustomer.CustomerNumber = oBP.CardCode
                 '
                 oCreateCustomerResponse = oCIS_API.CreateCustomer(oCustomer)
@@ -775,12 +780,129 @@ Public Class ClsB1CIS
         End Try
 
     End Sub
+    Public Shared Function GetB1Currency(sCurrencyLocale As String, oCompany As SAPbobsCOM.Company) As String
+        Dim sCurrency, sCurrName As String
+        Dim sSQL As String, rs As SAPbobsCOM.Recordset
+
+        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+        Select Case sCurrencyLocale
+
+            Case "en-IE"
+                sCurrency = "EUR"
+            Case "en-AU"
+                sCurrency = "AUD"
+            Case "en-CA"
+                sCurrency = "CAD"
+            Case "en-GB"
+                sCurrency = "GBP"
+            Case "en-US"
+                sCurrency = "USD"
+            Case "en-ZA"
+                sCurrency = "ZAR"
+            Case "en-NZ"
+                sCurrency = "NZD"
+            Case Else
+                sCurrency = "USD"
+        End Select
+
+        If sCurrency = "EUR" Then
+            sSQL = " Select CurrCode from OCRN where CurrName = 'EURO'"
+            rs.DoQuery(sSQL)
+            If rs.RecordCount > 0 Then
+                sCurrency = rs.Fields.Item(0).Value
+            End If
+        Else
+            Select Case sCurrency
+                Case "USD"
+                    sCurrName = "US"
+                Case "AUD"
+                    sCurrName = "AU"
+                Case "NZD"
+                    sCurrName = "Ne"
+                Case "CAD"
+                    sCurrName = "Ca"
+                Case Else
+                    sCurrName = ""
+            End Select
+
+            If sCurrName = "" Then
+                'Do Nothing
+            Else
+                sSQL = " Select CurrCode from OCRN where Substring(CurrName, 1, 2) = '" & sCurrName & "'"
+                rs.DoQuery(sSQL)
+                If rs.RecordCount > 0 Then
+                    sCurrency = rs.Fields.Item(0).Value
+                End If
+            End If
+
+        End If
+
+
+        Return sCurrency.Trim
+
+
+    End Function
+    Public Shared Function GetCISCurrency(oCompany As SAPbobsCOM.Company, sCurrency As String) As String
+        Dim sSQL As String, rs As SAPbobsCOM.Recordset
+
+        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+        If sCurrency = "$" Then
+            sSQL = " Select  "
+            sSQL &= " Case "
+            sSQL &= " when Substring(CurrName, 1, 2) = 'Ca' then 'en-CA' "
+            sSQL &= " when Substring(CurrName, 1, 2) = 'US' then 'en-US' "
+            sSQL &= " when Substring(CurrName, 1, 2) = 'AU' then 'en-AU'"
+            sSQL &= " when Substring(CurrName, 1, 2) = 'Ne' then 'en-NZ'"
+            sSQL &= " else CurrCode "
+            sSQL &= " End"
+            sSQL &= " from OCRN "
+            sSQL &= " Where CurrCode = '$'"
+            rs.DoQuery(sSQL)
+            If rs.RecordCount > 0 Then
+                sCurrency = rs.Fields.Item(0).Value
+            Else
+                sCurrency = "en-US"
+            End If
+        Else
+            Select Case sCurrency
+
+                Case "EUR", "€"
+                    sCurrency = "en-IE"
+                Case "AUD"
+                    sCurrency = "en-AU"
+                Case "CAD"
+                    sCurrency = "en-CA"
+                Case "GBP"
+                    sCurrency = "en-GB"
+                Case "USD"
+                    sCurrency = "en-US"
+                Case "ZAR"
+                    sCurrency = "en-ZA"
+                Case "NZD"
+                    sCurrency = "en-NZ"
+                Case Else
+                    sCurrency = "en-US"
+            End Select
+
+
+
+        End If
+
+
+
+        Return sCurrency
+
+    End Function
     Private Shared Sub HandleShipTo(oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String, bIsDealer As Boolean)
         Dim i As Integer, oShipTo As CISDLL.CIS_API.clsShipTo
         Dim oCreateShipToResponse As CISDLL.CIS_API.clsCreateShipToResponse
         Dim oGetShipToResponse As CISDLL.CIS_API.clsGetShipToResponse
         Dim sShipToID As String, oUpdateShipToResponse As CISDLL.CIS_API.clsUpdateShipToResponse
-        Dim iErr, iRet As Integer, sErr, s As String
+        Dim iErr, iRet As Integer, sErr, s, s2 As String, schar As String
+
+        schar = Chr(34)
 
         Try
 
@@ -795,7 +917,13 @@ Public Class ClsB1CIS
                         GoTo Next_For
                     End If
 
-                    sShipToID = CISShipToQuery(oCIS_API, sCISCustId, oBP.Addresses.AddressName, bIsDealer)
+                    s = oBP.Addresses.AddressName
+                    s2 = s.Substring(0, 1)
+                    If s2 = schar Then
+                        s = s.Substring(1)
+                    End If
+
+                    sShipToID = CISShipToQuery(oCIS_API, sCISCustId, s, bIsDealer)
 
                     If sShipToID.Trim <> "" Then
 
@@ -1059,7 +1187,7 @@ Next_For:
 
 
     End Sub
-    Private Shared Sub CISCustomerFields(ByRef oCustomer As CISDLL.CIS_API.clsCustomer, oBP As SAPbobsCOM.BusinessPartners, oCompany As SAPbobsCOM.Company)
+    Private Shared Sub CISCustomerFields(ByRef oCustomer As CISDLL.CIS_API.clsCustomer, oBP As SAPbobsCOM.BusinessPartners, oCompany As SAPbobsCOM.Company, sCurrency As String)
         Dim s As String
         Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
                                      ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, _
@@ -1086,7 +1214,7 @@ Next_For:
         End If
 
 
-        CISCustomerFieldsUpdate(oCompany, oCustomer, oBP.Address, oBP.Block, oBP.City, oBP.BillToState, oBP.ZipCode, oBP.Country, oBP.FreeText, oBP.ContactPerson, oBP.DiscountPercent, oBP.EmailAddress, oBP.Fax, oBP.Frozen, oBP.CardName, oBP.Phone1, oBP.ReferenceDetails, oBP.SalesPersonCode, oBP.ShippingType, ExternalReference2, ExternalReference3)
+        CISCustomerFieldsUpdate(oCompany, oCustomer, oBP.Address, oBP.Block, oBP.City, oBP.BillToState, oBP.ZipCode, oBP.Country, oBP.FreeText, oBP.ContactPerson, oBP.DiscountPercent, oBP.EmailAddress, oBP.Fax, oBP.Frozen, oBP.CardName, oBP.Phone1, oBP.ReferenceDetails, oBP.SalesPersonCode, oBP.ShippingType, ExternalReference2, ExternalReference3, sCurrency)
 
 
     End Sub
@@ -1135,7 +1263,7 @@ Next_For:
 
     End Sub
     Private Shared Sub CISCustomerFieldsUpdate(oCompany As SAPbobsCOM.Company, ByRef oCustomer As CISDLL.CIS_API.clsCustomer, Address As String, Block As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
-                                        ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2 As String, ExternalReference3 As String)
+                                        ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2 As String, ExternalReference3 As String, sCurrency As String)
         Dim s As String
 
         oCustomer.Address1 = Address
@@ -1171,6 +1299,7 @@ Next_For:
             oCustomer.DealerId = 1
         Catch
         End Try
+        oCustomer.CurrencyLocale = sCurrency
 
 
         If UCase(sCompanyCustomized) = "ONRITE" Then

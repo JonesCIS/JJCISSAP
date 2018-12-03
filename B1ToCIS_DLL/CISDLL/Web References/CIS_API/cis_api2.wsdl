@@ -512,6 +512,7 @@
         <s:sequence>
           <s:element minOccurs="1" maxOccurs="1" name="QuoteId" type="s:int" />
           <s:element minOccurs="0" maxOccurs="1" name="Contents" type="tns:ArrayOfClsProductListItem" />
+          <s:element minOccurs="0" maxOccurs="1" name="ExtraItems" type="tns:ArrayOfClsProductListItem" />
         </s:sequence>
       </s:complexType>
       <s:complexType name="ArrayOfClsProductListItem">
@@ -523,6 +524,7 @@
         <s:sequence>
           <s:element minOccurs="1" maxOccurs="1" name="Type" type="tns:ProductListItemType" />
           <s:element minOccurs="1" maxOccurs="1" name="ProductStatus" type="tns:ProductStatusCode" />
+          <s:element minOccurs="1" maxOccurs="1" name="IsOptional" type="s:boolean" />
         </s:sequence>
       </s:complexType>
       <s:simpleType name="ProductListItemType">
@@ -541,22 +543,6 @@
           <s:enumeration value="COMPLETE" />
         </s:restriction>
       </s:simpleType>
-      <s:complexType name="clsProductListQuestion">
-        <s:complexContent mixed="false">
-          <s:extension base="tns:clsProductListItem">
-            <s:sequence>
-              <s:element minOccurs="1" maxOccurs="1" name="QuestionId" type="s:int" />
-              <s:element minOccurs="1" maxOccurs="1" name="PathIndex" type="s:int" />
-              <s:element minOccurs="0" maxOccurs="1" name="Contents" type="tns:ArrayOfClsProductListPart" />
-            </s:sequence>
-          </s:extension>
-        </s:complexContent>
-      </s:complexType>
-      <s:complexType name="ArrayOfClsProductListPart">
-        <s:sequence>
-          <s:element minOccurs="0" maxOccurs="unbounded" name="clsProductListPart" nillable="true" type="tns:clsProductListPart" />
-        </s:sequence>
-      </s:complexType>
       <s:complexType name="clsProductListPart" abstract="true">
         <s:complexContent mixed="false">
           <s:extension base="tns:clsProductListItem">
@@ -583,6 +569,10 @@
               <s:element minOccurs="1" maxOccurs="1" name="VolumeDiscountPercent" type="s:decimal" />
               <s:element minOccurs="1" maxOccurs="1" name="IsVolumeDiscountApplied" type="s:boolean" />
               <s:element minOccurs="1" maxOccurs="1" name="VolumeDiscountAmount" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="IsExpandedSubItem" type="s:boolean" />
+              <s:element minOccurs="1" maxOccurs="1" name="ExpandedSubItemParentId" type="s:int" />
+              <s:element minOccurs="0" maxOccurs="1" name="ExpandedSubItemQuestionId" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ExpandedSubItemQuestionIdTag" type="s:string" />
             </s:sequence>
           </s:extension>
         </s:complexContent>
@@ -603,6 +593,17 @@
           <s:enumeration value="EXPITEM" />
         </s:restriction>
       </s:simpleType>
+      <s:complexType name="clsProductListPartAggregate">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:clsProductListPart">
+            <s:sequence>
+              <s:element minOccurs="1" maxOccurs="1" name="AggregateType" type="tns:AggregateType" />
+              <s:element minOccurs="0" maxOccurs="1" name="Features" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ExtraFieldData" type="tns:ArrayOfT_FIELDDATA" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
       <s:complexType name="clsProductListPartCustom">
         <s:complexContent mixed="false">
           <s:extension base="tns:clsProductListPart" />
@@ -636,19 +637,22 @@
           <s:element minOccurs="0" maxOccurs="1" name="AnswerIDTag" type="s:string" />
         </s:sequence>
       </s:complexType>
-      <s:complexType name="clsProductListPartAggregate">
+      <s:complexType name="clsProductListQuestion">
         <s:complexContent mixed="false">
-          <s:extension base="tns:clsProductListPart">
+          <s:extension base="tns:clsProductListItem">
             <s:sequence>
-              <s:element minOccurs="1" maxOccurs="1" name="AggregateType" type="tns:AggregateType" />
-              <s:element minOccurs="0" maxOccurs="1" name="Features" type="s:string" />
-              <s:element minOccurs="1" maxOccurs="1" name="IsExpandedSubItem" type="s:boolean" />
-              <s:element minOccurs="0" maxOccurs="1" name="ExpandedSubItemQuestionId" type="s:string" />
-              <s:element minOccurs="0" maxOccurs="1" name="ExpandedSubItemQuestionIdTag" type="s:string" />
-              <s:element minOccurs="0" maxOccurs="1" name="ExtraFieldData" type="tns:ArrayOfT_FIELDDATA" />
+              <s:element minOccurs="1" maxOccurs="1" name="QuestionId" type="s:int" />
+              <s:element minOccurs="1" maxOccurs="1" name="PathIndex" type="s:int" />
+              <s:element minOccurs="0" maxOccurs="1" name="Contents" type="tns:ArrayOfClsProductListPart" />
+              <s:element minOccurs="0" maxOccurs="1" name="OptionalContents" type="tns:ArrayOfClsProductListPart" />
             </s:sequence>
           </s:extension>
         </s:complexContent>
+      </s:complexType>
+      <s:complexType name="ArrayOfClsProductListPart">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="clsProductListPart" nillable="true" type="tns:clsProductListPart" />
+        </s:sequence>
       </s:complexType>
       <s:complexType name="clsProductListConfig">
         <s:complexContent mixed="false">
@@ -678,6 +682,8 @@
               <s:element minOccurs="1" maxOccurs="1" name="VolumeDiscountPercent" type="s:decimal" />
               <s:element minOccurs="1" maxOccurs="1" name="VolumeDiscountAmount" type="s:decimal" />
               <s:element minOccurs="1" maxOccurs="1" name="IsVolumeDiscountApplied" type="s:boolean" />
+              <s:element minOccurs="1" maxOccurs="1" name="EntityDiscountPercent" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="UserDiscountPercent" type="s:decimal" />
             </s:sequence>
           </s:extension>
         </s:complexContent>
@@ -1126,6 +1132,9 @@
           <s:enumeration value="FLOAT" />
           <s:enumeration value="CURRENCY" />
           <s:enumeration value="TEXT" />
+          <s:enumeration value="DEC04" />
+          <s:enumeration value="DEC05" />
+          <s:enumeration value="DEC06" />
         </s:restriction>
       </s:simpleType>
       <s:complexType name="ArrayOfClsAggField">
@@ -1602,6 +1611,16 @@
           <s:element minOccurs="0" maxOccurs="unbounded" name="string" nillable="true" type="s:string" />
         </s:sequence>
       </s:complexType>
+      <s:complexType name="clsGetQuoteReportResponse">
+        <s:complexContent mixed="false">
+          <s:extension base="s1:clsApiResponse">
+            <s:sequence>
+              <s:element minOccurs="0" maxOccurs="1" name="Report" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="ByteCount" type="s:int" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
       <s:complexType name="clsGetQuoteReportsResponse">
         <s:complexContent mixed="false">
           <s:extension base="s1:clsApiResponse">
@@ -1615,16 +1634,6 @@
         <s:sequence>
           <s:element minOccurs="0" maxOccurs="unbounded" name="clsReportPackage" nillable="true" type="s1:clsReportPackage" />
         </s:sequence>
-      </s:complexType>
-      <s:complexType name="clsGetQuoteReportResponse">
-        <s:complexContent mixed="false">
-          <s:extension base="s1:clsApiResponse">
-            <s:sequence>
-              <s:element minOccurs="0" maxOccurs="1" name="Report" type="s:string" />
-              <s:element minOccurs="1" maxOccurs="1" name="ByteCount" type="s:int" />
-            </s:sequence>
-          </s:extension>
-        </s:complexContent>
       </s:complexType>
       <s:complexType name="clsReportRequest">
         <s:sequence>
@@ -2898,10 +2907,10 @@
   </wsdl:binding>
   <wsdl:service name="CIS_API2">
     <wsdl:port name="CIS_API2" binding="tns:CIS_API2">
-      <soap:address location="http://onriteqb.cisuat.com/webservices/cis_api2.asmx" />
+      <soap:address location="https://raz.quotebuilder.us/webservices/cis_api2.asmx" />
     </wsdl:port>
     <wsdl:port name="CIS_API21" binding="tns:CIS_API21">
-      <soap12:address location="http://onriteqb.cisuat.com/webservices/cis_api2.asmx" />
+      <soap12:address location="https://raz.quotebuilder.us/webservices/cis_api2.asmx" />
     </wsdl:port>
   </wsdl:service>
 </wsdl:definitions>
