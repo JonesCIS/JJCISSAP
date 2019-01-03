@@ -8,7 +8,7 @@ Public Class ClsB1CIS
     Public Shared sAttachmentPath As String
     Public Shared sCustomerConfirmation As String
     Public Shared sVendorConfirmation As String
-    Public Shared oCIS_API As CIS_API.CIS_API2
+    Public Shared oCIS_API As CIS_API.CIS_API4
     Public Shared sCompanyCustomized As String
     Public Shared sLinkBP As String
     Public Shared sQASeparator As String
@@ -16,16 +16,18 @@ Public Class ClsB1CIS
     Public Shared bVndSmtPt As Boolean
     Public Shared bAltPrLst As Boolean
     Public Shared sAltPrLst As String
-    Public Shared Function GetCIS_Configuration(oCompany As SAPbobsCOM.Company, sCID As String, ByRef oConfigResponse As CIS_API.clsGetProductListResponse) As CIS_API.CIS_API2
+    Public Shared bBomAnsDesc As Boolean
+
+    Public Shared Function GetCIS_Configuration(oCompany As SAPbobsCOM.Company, sCID As String, ByRef oConfigResponse As CIS_API.clsGetProductListResponse) As CIS_API.CIS_API4
         Dim sStr As String
         Dim Msg As String = ""
-        'Dim oCIS_API As CIS_API.CIS_API2
+        'Dim oCIS_API As CIS_API.CIS_API4
 
         Try
 
             oCIS_API = Init_CIS_API(oCompany)
 
-            oConfigResponse = oCIS_API.GetConfigProductList(sCID)
+            oConfigResponse = oCIS_API.GetConfigProductList(sCID, Nothing)
 
             If oConfigResponse.success = True Then
                 Return oCIS_API
@@ -87,7 +89,7 @@ Public Class ClsB1CIS
         'FACTORYCONFIRMATION
 
         bFound = False
-        oReportList = oCIS_API.GetReportNames()
+        oReportList = oCIS_API.GetReportNames(Nothing)
         Try
 
             For Each s In oReportList.ReportNames
@@ -107,7 +109,7 @@ Public Class ClsB1CIS
             Throw ex
         End If
 
-        oQuoteReportResponse = oCIS_API.GetQuoteReport(iQuote, sReportType)
+        oQuoteReportResponse = oCIS_API.GetQuoteReport(iQuote, sReportType, Nothing)
         If oQuoteReportResponse.success = True Then
             arBytes = Convert.FromBase64String(oQuoteReportResponse.Report)
             Return True
@@ -153,7 +155,7 @@ Public Class ClsB1CIS
         Return sValue
 
     End Function
-    Public Shared Sub UpdateCISFields(sCartonID As String, sConfirmationNumber As String, sQuoteID As String, sEmailFlag As String, oCIS_API As CIS_API.CIS_API2)
+    Public Shared Sub UpdateCISFields(sCartonID As String, sConfirmationNumber As String, sQuoteID As String, sEmailFlag As String, oCIS_API As CIS_API.CIS_API4)
         Dim QuoteUpdateDataInputs As CIS_API.clsQuoteUpdateDataInputs
         Dim oClientFieldData(2) As CIS_API.DictionaryEntry
         Dim oEntry As CIS_API.DictionaryEntry, oResponse As CIS_API.clsUpdateQuoteDataResponse
@@ -178,7 +180,7 @@ Public Class ClsB1CIS
 
         QuoteUpdateDataInputs.clientFieldData = oClientFieldData
 
-        oResponse = oCIS_API.UpdateQuoteData(sQuoteID, QuoteUpdateDataInputs)
+        oResponse = oCIS_API.UpdateQuoteData(sQuoteID, QuoteUpdateDataInputs, Nothing)
 
         If oResponse.success <> True Then
             Dim ex As New Exception("UpdateCartonID Error: " & oResponse.message)
@@ -205,10 +207,10 @@ Public Class ClsB1CIS
         End If
 
     End Function
-    Public Shared Function GetCIS_Quote(oCompany As SAPbobsCOM.Company, iQuote As Integer, ByRef oQuoteResponse As CIS_API.clsGetQuoteResponse, ByRef oQuotePackage As CIS_API.clsQuotePackage, ByRef oQuoteHeader As CIS_API.clsQuote, ByRef oQuoteProductList As CIS_API.clsProductList) As CIS_API.CIS_API2
+    Public Shared Function GetCIS_Quote(oCompany As SAPbobsCOM.Company, iQuote As Integer, ByRef oQuoteResponse As CIS_API.clsGetQuoteResponse, ByRef oQuotePackage As CIS_API.clsQuotePackage, ByRef oQuoteHeader As CIS_API.clsQuote, ByRef oQuoteProductList As CIS_API.clsProductList) As CIS_API.CIS_API4
         Dim sStr As String
         Dim Msg As String = ""
-        Dim oCIS_API As CIS_API.CIS_API2
+        Dim oCIS_API As CIS_API.CIS_API4
         'Dim oClientFieldValues() As CIS_API.DictionaryEntry
 
 
@@ -218,7 +220,7 @@ Public Class ClsB1CIS
             oCIS_API = Init_CIS_API(oCompany)
 
             Try
-                oQuoteResponse = oCIS_API.GetQuote(iQuote)
+                oQuoteResponse = oCIS_API.GetQuote(iQuote, Nothing)
                 If oQuoteResponse.success = True Then
                     oQuotePackage = oQuoteResponse.quotePackage
                     oQuoteHeader = oQuotePackage.quote
@@ -251,7 +253,7 @@ Public Class ClsB1CIS
 
 
     End Function
-    Public Shared Function Init_CIS_API(oCompany As SAPbobsCOM.Company) As CIS_API.CIS_API2
+    Public Shared Function Init_CIS_API(oCompany As SAPbobsCOM.Company) As CIS_API.CIS_API4
         Dim sYN As String
         Dim Msg As String = ""
         Dim CISKey, CISUser, CISPwd, CIS_APIUrl As String
@@ -294,6 +296,15 @@ Public Class ClsB1CIS
             Else
                 bVndSmtPt = False
             End If
+
+            'BomAnsDesc
+            GetOneConfigRec("BomAnDsc", sYN, sValue, oCompany)
+            If sYN = "Y" Then
+                bBomAnsDesc = True
+            Else
+                bBomAnsDesc = False
+            End If
+
             'CISKey, CISUser, CISPwd, CISUrl
             GetOneConfigRec("CISAPIKey", sYN, CISKey, oCompany)
             GetOneConfigRec("CISAPIUser", sYN, CISUser, oCompany)
@@ -304,7 +315,7 @@ Public Class ClsB1CIS
             creds.userName = CISUserEncrypted
             creds.password = CISPwdEncrypted
 
-            oCIS_API = New CIS_API.CIS_API2
+            oCIS_API = New CIS_API.CIS_API4
             oCIS_API.Url = CIS_APIUrl
             oCIS_API.UserCredentialsValue = creds
 
@@ -564,7 +575,7 @@ Public Class ClsB1CIS
                 'Update Existing
                 sCISDealerId = oDealer.DealerId '
                 CISDealerFields(oDealer, oBP, oCompany)
-                oUpdateDealerResponse = oCIS_API.UpdateDealer(oDealer)
+                oUpdateDealerResponse = oCIS_API.UpdateDealer(oDealer, Nothing)
                 If oUpdateDealerResponse.success = True Then
                     'OK - Do Nothing
                 Else
@@ -606,12 +617,12 @@ Public Class ClsB1CIS
                 CISDealerFields(oDealer, oBP, oCompany)
                 oDealer.AccountNumber = oBP.CardCode
                 '
-                oCreateDealersResponse = oCIS_API.CreateDealer(oDealer)
+                oCreateDealersResponse = oCIS_API.CreateDealer(oDealer, Nothing)
 
                 If oCreateDealersResponse.success = True Then
                     sCISDealerId = oCreateDealersResponse.DealerId.ToString
                     oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sCISDealerId
-                    oResponse = oCIS_API.GetDealer(sCISDealerId)
+                    oResponse = oCIS_API.GetDealer(sCISDealerId, Nothing)
                     If UCase(sLinkBP).Trim <> "CARDCODE" Then
                         oDealer = oResponse.Dealer
                         oBP.UserFields.Fields.Item("U_JC1_CIS_Num").Value = sCISDealerId
@@ -672,9 +683,6 @@ Public Class ClsB1CIS
             ' Exit Sub
             ' End If
 
-            If sCardCode = "1057367" Then
-                ' bfound = bfound
-            End If
 
             oBP = oCompany.GetBusinessObject(BoObjectTypes.oBusinessPartners)
             bOK = oBP.GetByKey(sCardCode)
@@ -701,7 +709,7 @@ Public Class ClsB1CIS
 
                 '
                 CISCustomerFields(oCustomer, oBP, oCompany, sCurrency)
-                oUpdateCustomerResponse = oCIS_API.UpdateCustomer(oCustomer)
+                oUpdateCustomerResponse = oCIS_API.UpdateCustomer(oCustomer, Nothing)
                 If oUpdateCustomerResponse.success = True Then
                     'OK - Do Nothing
                 Else
@@ -733,11 +741,11 @@ Public Class ClsB1CIS
                 CISCustomerFields(oCustomer, oBP, oCompany, sCurrency)
                 oCustomer.CustomerNumber = oBP.CardCode
                 '
-                oCreateCustomerResponse = oCIS_API.CreateCustomer(oCustomer)
+                oCreateCustomerResponse = oCIS_API.CreateCustomer(oCustomer, Nothing)
                 If oCreateCustomerResponse.success = True Then
                     sCISCustId = oCreateCustomerResponse.CustomerId.ToString
                     oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sCISCustId
-                    oResponse = oCIS_API.GetCustomer(sCISCustId)
+                    oResponse = oCIS_API.GetCustomer(sCISCustId, Nothing)
                     If UCase(sLinkBP).Trim <> "CARDCODE" Then
                         oCustomer = oResponse.Customer
                         oBP.UserFields.Fields.Item("U_JC1_CIS_Num").Value = oCustomer.CustomerNumber.Trim
@@ -928,10 +936,10 @@ Public Class ClsB1CIS
                     If sShipToID.Trim <> "" Then
 
                         'Update Existing
-                        oGetShipToResponse = oCIS_API.GetShipTo(sShipToID)
+                        oGetShipToResponse = oCIS_API.GetShipTo(sShipToID, Nothing)
                         oShipTo = oGetShipToResponse.ShipTo
                         CISShipToFields(oShipTo, oBP, sCISCustId)
-                        oUpdateShipToResponse = oCIS_API.UpdateShipTo(oShipTo)
+                        oUpdateShipToResponse = oCIS_API.UpdateShipTo(oShipTo, Nothing)
                         If oUpdateShipToResponse.success = True Then
                             'OK - Do Nothing
                         Else
@@ -944,7 +952,7 @@ Public Class ClsB1CIS
                         oShipTo = New CISDLL.CIS_API.clsShipTo
                         CISShipToFields(oShipTo, oBP, sCISCustId)
                         oShipTo.IsDealer = bIsDealer
-                        oCreateShipToResponse = oCIS_API.CreateShipTo(oShipTo)
+                        oCreateShipToResponse = oCIS_API.CreateShipTo(oShipTo, Nothing)
                         If oCreateShipToResponse.success = True Then
                             sShipToID = oCreateShipToResponse.ShipToId
                             'oBP.Addresses.UserFields.Fields.Item("U_JC1_CIS_ID").Value = sShipToID
@@ -974,7 +982,7 @@ Next_For:
         End Try
 
     End Sub
-    Private Shared Function CISShipToQuery(oCIS_API As CISDLL.CIS_API.CIS_API2, sCISCustId As String, sShipTo As String, bIsDealer As Boolean) As String
+    Private Shared Function CISShipToQuery(oCIS_API As CISDLL.CIS_API.CIS_API4, sCISCustId As String, sShipTo As String, bIsDealer As Boolean) As String
         Dim qryInput As New CISDLL.CIS_API.clsLocationQueryInput
         Dim FilterList(2) As CISDLL.CIS_API.clsLocationFilter
         Dim s As String
@@ -997,7 +1005,7 @@ Next_For:
         FilterList(2).Relation = CIS_API.QueryRelation.EQ
 
         qryInput.FilterList = FilterList
-        oqryResponse = oCIS_API.QueryShipTos(qryInput)
+        oqryResponse = oCIS_API.QueryShipTos(qryInput, Nothing)
         If oqryResponse.success = True Then
             If oqryResponse.NumberFound > 0 Then
                 oShipTo = oqryResponse.ShipTos(0)
@@ -1045,7 +1053,7 @@ Next_For:
 
 
     End Sub
-    Public Shared Function CISDealerQuery(oCIS_API As CISDLL.CIS_API.CIS_API2, sKey As String, ByRef oDealer As CISDLL.CIS_API.clsDealer, ByRef IDList() As Integer, Optional LocationField As CIS_API.LocationField = CIS_API.LocationField.ACCOUNTNUM) As Boolean
+    Public Shared Function CISDealerQuery(oCIS_API As CISDLL.CIS_API.CIS_API4, sKey As String, ByRef oDealer As CISDLL.CIS_API.clsDealer, ByRef IDList() As Integer, Optional LocationField As CIS_API.LocationField = CIS_API.LocationField.ACCOUNTNUM) As Boolean
         Dim qryInput As New CISDLL.CIS_API.clsLocationQueryInput
         Dim FilterList(0) As CISDLL.CIS_API.clsLocationFilter
         Dim s As String
@@ -1058,7 +1066,7 @@ Next_For:
             FilterList(0).PredValue = sKey
             FilterList(0).Relation = CIS_API.QueryRelation.EQ
             qryInput.FilterList = FilterList
-            oqryResponse = oCIS_API.QueryDealers(qryInput)
+            oqryResponse = oCIS_API.QueryDealers(qryInput, Nothing)
             If oqryResponse.success = True Then
                 If oqryResponse.NumberFound > 0 Then
                     Try
@@ -1084,7 +1092,7 @@ Next_For:
         End Try
 
     End Function
-    Public Shared Function CISCustomerQuery(oCIS_API As CISDLL.CIS_API.CIS_API2, sKey As String, ByRef oCustomer As CISDLL.CIS_API.clsCustomer, ByRef IDList() As Integer, Optional LocationField As CIS_API.LocationField = CIS_API.LocationField.CUSTNUMBER) As Boolean
+    Public Shared Function CISCustomerQuery(oCIS_API As CISDLL.CIS_API.CIS_API4, sKey As String, ByRef oCustomer As CISDLL.CIS_API.clsCustomer, ByRef IDList() As Integer, Optional LocationField As CIS_API.LocationField = CIS_API.LocationField.CUSTNUMBER) As Boolean
         Dim qryInput As New CISDLL.CIS_API.clsLocationQueryInput
         Dim FilterList(0) As CISDLL.CIS_API.clsLocationFilter
         Dim s As String
@@ -1097,7 +1105,7 @@ Next_For:
             FilterList(0).PredValue = sKey
             FilterList(0).Relation = CIS_API.QueryRelation.EQ
             qryInput.FilterList = FilterList
-            oqryResponse = oCIS_API.QueryCustomers(qryInput)
+            oqryResponse = oCIS_API.QueryCustomers(qryInput, Nothing)
             If oqryResponse.success = True Then
                 If oqryResponse.NumberFound > 0 Then
                     Try
@@ -1630,7 +1638,7 @@ Next_For:
         Dim iErr, iRet As Integer, serr, description As String
         Dim oItem As SAPbobsCOM.Items, sDescription, sSmartPartItemCode As String
         Dim CRLF As String, bCreate, bFound As Boolean
-        Dim ar() As String
+        Dim ar() As String, DescriptionOverwrite As String
 
         CRLF = Chr(13) & Chr(10)
 
@@ -1642,6 +1650,7 @@ Next_For:
 
             i = 0
             dTotPrice = 0.0
+            DescriptionOverwrite = ""
 
             lPrices = New List(Of Double)
             For Each oProductListItem In oProducListConfig.Contents
@@ -1676,6 +1685,12 @@ Next_For:
                                         'If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Segment Then
                                         '    ePPSTrantype = PPSTranType.Operation
                                         'End If
+                                        If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Stage Or oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Resource Then
+                                            sSeg = ";ItemId:" & oProductListPartAggregate.ItemName.Trim
+                                            sJC1BOM &= sSeg
+                                            sSeg = ";Quantity:" & oProductListPartAggregate.Quantity.ToString
+                                            sJC1BOM &= sSeg
+                                        End If
                                     End If
 
                                     If ePPSTrantype = PPSTranType.Material Then 'material
@@ -1754,6 +1769,19 @@ Next_For:
                                 Case CIS_API.ProductListItemType.QUESTIONPART_TYPE
 
                                     oProductListPartQuestion = oProductListItem2
+
+                                    If bBomAnsDesc = True Then
+                                        If UCase(oProductListPartQuestion.QuestionIDTag.Trim) = "NAME" Then
+                                            DescriptionOverwrite = ""
+                                            For Each oCAnswerText In oProductListPartQuestion.Answers
+                                                If DescriptionOverwrite = "" Then
+                                                    DescriptionOverwrite = oCAnswerText.Description
+                                                    Exit For
+                                                End If
+                                            Next
+                                        End If
+                                    End If
+
 
                                     If bIncludeQuestion = True Then
                                         sAnswerText = " " & sAnswerText & oProductListPartQuestion.Label & sQASeparator & " "
@@ -1880,7 +1908,12 @@ next_item:
 
                 'Create the BOM item
 
-                sDescription = oProducListConfig.ModelName & " - " & sBOM
+                If DescriptionOverwrite = "" And bBomAnsDesc = False Then
+                    sDescription = oProducListConfig.ModelName & " - " & sBOM
+                Else
+                    sDescription = DescriptionOverwrite
+                End If
+
                 CreateBOMItem(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse)
 
                 'Create the BOM
@@ -2151,7 +2184,7 @@ next_item:
                 oBOM.Items.Delete()
             Next
             'Handle the items
-            HandleBOMItems(oBOM, oProducListConfig, bIntegration, sIntegration)
+            HandleBOMItems(oBOM, oProducListConfig, bIntegration, sIntegration, oCompany)
 
             'Re-calc JC1BOM
 
@@ -2196,15 +2229,17 @@ next_item:
         End Try
 
     End Sub
-    Public Shared Sub HandleBOMItems(oBOM As SAPbobsCOM.ProductTrees, oProducListConfig As CIS_API.clsProductListConfig, bIntegration As Boolean, sIntegration As String)
+    Public Shared Sub HandleBOMItems(oBOM As SAPbobsCOM.ProductTrees, oProducListConfig As CIS_API.clsProductListConfig, bIntegration As Boolean, sIntegration As String, oCompany As SAPbobsCOM.Company)
         Dim bOK As Boolean, iRet, iErr, i As Integer, sErr, spartnumber As String
-        Dim bFirst As Boolean, smsg As String
+        Dim bFirst, bFirstStage As Boolean, smsg As String
         Dim oProductListItem2 As CIS_API.clsProductListItem
         Dim oProducListQuestion As CIS_API.clsProductListQuestion
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
         Dim sItemCode, sCategory, s As String, dQuantity As Double
-        Dim oProductListItem As CIS_API.clsProductListItem
+        Dim oProductListItem As CIS_API.clsProductListItem, sItemType As String, n, iStage, iStageEntry As Integer
         bFirst = True
+        bFirstStage = True
+        iStage = 0
 
         For Each oProductListItem In oProducListConfig.Contents
 
@@ -2221,51 +2256,87 @@ next_item:
                             Case CIS_API.ProductListItemType.AGGREGATE_TYPE
 
                                 oProductListPartAggregate = oProductListItem2
-
-                                If oProductListPartAggregate.AggregateType <> CIS_API.AggregateType.Item Then
-                                    GoTo Next_BOM_Item
-                                End If
-
                                 sItemCode = oProductListPartAggregate.ItemName
                                 dQuantity = oProductListPartAggregate.Quantity
+
                                 sCategory = oProductListPartAggregate.Category
-
-                                If dQuantity = 0 Then
-                                    GoTo Next_BOM_Item
-                                End If
-
-                                'Add lines to the BOM Here
 
                                 Try
 
-                                    If sItemCode.Trim <> "" Then
-                                        If bFirst = True Then
-                                            bFirst = False
+
+                                    If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Stage Then
+                                        iStageEntry = GetStageEntry(sItemCode, oCompany)
+
+                                        n = oBOM.Stages.Count
+                                        If bFirstStage Then
+                                            bFirstStage = False
+                                            iStage = 1
                                         Else
-                                            oBOM.Items.Add()
+                                            oBOM.Stages.Add()
+                                            iStage += 1
+                                        End If
+                                        oBOM.Stages.StageEntry = iStageEntry
+
+                                    ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Item Then
+
+                                        If dQuantity = 0 Then
+                                            GoTo Next_BOM_Item
                                         End If
 
-                                        If sCategory.Trim = "B1_Resources" Then
-                                            oBOM.Items.ItemType = 1 '1 is for Resource Type
+                                        If sItemCode.Trim <> "" Then
+                                            If bFirst = True Then
+                                                bFirst = False
+                                            Else
+                                                oBOM.Items.Add()
+                                            End If
+                                            oBOM.Items.ItemCode = sItemCode.Trim
+                                            oBOM.Items.Quantity = dQuantity
+                                            If bIntegration = True Then
+                                                If sIntegration = "ProductionOne" Then
+                                                    oBOM.Items.UserFields.Fields.Item("U_NBS_MatlQty").Value = dQuantity
+                                                End If
+                                            End If
+                                            If iStage <> 0 Then
+                                                oBOM.Items.StageID = iStage
+                                            End If
+                                            oBOM.Items.PriceList = -2
+                                            If sCategory.Trim = "B1_Resources" Then 'This is for backwards compatibility - some customers may still be using this.
+                                                oBOM.Items.ItemType = ProductionItemType.pit_Resource
+                                            Else
+                                                oBOM.Items.ItemType = ProductionItemType.pit_Item
+                                            End If
+
                                         End If
 
-                                        oBOM.Items.ItemCode = sItemCode.Trim
-                                        oBOM.Items.Quantity = dQuantity
-                                        If bIntegration = True Then
-                                            If sIntegration = "ProductionOne" Then
-                                                oBOM.Items.UserFields.Fields.Item("U_NBS_MatlQty").Value = dQuantity
+
+                                    ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Resource Then
+
+                                        If sItemCode.Trim <> "" Then
+                                            If bFirst = True Then
+                                                bFirst = False
+                                            Else
+                                                oBOM.Items.Add()
+                                            End If
+                                            oBOM.Items.ItemCode = sItemCode.Trim
+                                            oBOM.Items.Quantity = dQuantity
+                                            oBOM.Items.ItemType = ProductionItemType.pit_Resource
+                                            If iStage <> 0 Then
+                                                oBOM.Items.StageID = iStage
                                             End If
                                         End If
-
-                                        oBOM.Items.PriceList = -2
-
+                                    Else
+                                        GoTo Next_BOM_Item
                                     End If
+
 
                                 Catch ex As Exception
                                     s = ex.Message
                                     Throw ex
-
                                 End Try
+
+
+
+
 
                         End Select
 Next_Bom_Item:
@@ -2282,7 +2353,20 @@ Next_Bom_Item:
 
 
     End Sub
+    Public Shared Function GetStageEntry(sCode As String, oCompany As SAPbobsCOM.Company) As Integer
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String, r As Integer
+        rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
 
+        sSQL = "Select ""AbsEntry"" from ORST Where ""Code"" = '" & sCode.Trim & "'"
+        rs.DoQuery(sSQL)
+        If rs.RecordCount > 0 Then
+            r = rs.Fields.Item(0).Value
+            Return r
+        Else
+            Dim ex As New Exception("GetStageEntry: Stage Not Found: " & sCode)
+        End If
+
+    End Function
     Public Shared Function SQLHANA(sSQL As String, oCompany As SAPbobsCOM.Company) As String
         Dim sSQLOut As String
 
@@ -2326,78 +2410,8 @@ Next_Bom_Item:
             bFirst = True
 
 
-            HandleBOMItems(oBOM, oProducListConfig, bIntegration, sIntegration)
+            HandleBOMItems(oBOM, oProducListConfig, bIntegration, sIntegration, oCompany)
 
-            '            For Each oProductListItem In oProducListConfig.Contents
-
-            '                Select Case oProductListItem.Type
-
-            '                    Case CIS_API.ProductListItemType.QUESTION_TYPE
-
-            '                        oProducListQuestion = oProductListItem
-            '                        For Each oProductListItem2 In oProducListQuestion.Contents 'the item list for this question
-
-
-            '                            Select Case oProductListItem2.Type
-
-            '                                Case CIS_API.ProductListItemType.AGGREGATE_TYPE
-
-            '                                    oProductListPartAggregate = oProductListItem2
-
-            '                                    If oProductListPartAggregate.AggregateType <> CIS_API.AggregateType.Item Then
-            '                                        GoTo Next_BOM_Item
-            '                                    End If
-
-            '                                    sItemCode = oProductListPartAggregate.ItemName
-            '                                    dQuantity = oProductListPartAggregate.Quantity
-            '                                    sCategory = oProductListPartAggregate.Category
-
-            '                                    If dQuantity = 0 Then
-            '                                        GoTo Next_BOM_Item
-            '                                    End If
-
-            '                                    'Add lines to the BOM Here
-
-            '                                    Try
-
-            '                                        If sItemCode.Trim <> "" Then
-            '                                            If bFirst = True Then
-            '                                                bFirst = False
-            '                                            Else
-            '                                                oBOM.Items.Add()
-            '                                            End If
-
-            '                                            If sCategory.Trim = "B1_Resources" Then
-            '                                                oBOM.Items.ItemType = 1 '1 is for Resource Type
-            '                                            End If
-
-            '                                            oBOM.Items.ItemCode = sItemCode.Trim
-            '                                            oBOM.Items.Quantity = dQuantity
-            '                                            If bIntegration = True Then
-            '                                                If sIntegration = "ProductionOne" Then
-            '                                                    oBOM.Items.UserFields.Fields.Item("U_NBS_MatlQty").Value = dQuantity
-            '                                                End If
-            '                                            End If
-
-            '                                            oBOM.Items.PriceList = -2
-
-            '                                        End If
-
-            '                                    Catch ex As Exception
-            '                                        s = ex.Message
-            '                                        Throw ex
-
-            '                                    End Try
-
-            '                            End Select
-            'Next_Bom_Item:
-
-            '                        Next
-
-
-            '                End Select
-
-            '            Next
 
             iRet = oBOM.Add()
             If iRet <> 0 Then

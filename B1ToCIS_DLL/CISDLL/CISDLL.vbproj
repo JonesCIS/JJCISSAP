@@ -23,7 +23,7 @@
     <OutputPath>bin\Debug\</OutputPath>
     <DocumentationFile>CISDLL.xml</DocumentationFile>
     <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022</NoWarn>
-    <PlatformTarget>x86</PlatformTarget>
+    <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -113,7 +113,7 @@
       <CustomToolNamespace>My</CustomToolNamespace>
       <LastGenOutput>Settings.Designer.vb</LastGenOutput>
     </None>
-    <None Include="Web References\CIS_API\cis_api2.wsdl" />
+    <None Include="Web References\CIS_API\cis_api4.wsdl" />
     <None Include="Web References\CIS_API\clsAggQueryResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
@@ -239,10 +239,10 @@
     </COMReference>
   </ItemGroup>
   <ItemGroup>
-    <WebReferenceUrl Include="https://raz.quotebuilder.us/webservices/cis_api2.asmx">
+    <WebReferenceUrl Include="http://pricerubberqb.cisuat2.com/webservices/cis_api4.asmx">
       <UrlBehavior>Dynamic</UrlBehavior>
       <RelPath>Web References\CIS_API\</RelPath>
-      <UpdateFromURL>https://raz.quotebuilder.us/webservices/cis_api2.asmx</UpdateFromURL>
+      <UpdateFromURL>http://pricerubberqb.cisuat2.com/webservices/cis_api4.asmx</UpdateFromURL>
       <ServiceLocationURL>
       </ServiceLocationURL>
       <CachedDynamicPropName>
@@ -252,7 +252,7 @@
     </WebReferenceUrl>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Web References\CIS_API\cis_api2.disco" />
+    <None Include="Web References\CIS_API\cis_api4.disco" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
