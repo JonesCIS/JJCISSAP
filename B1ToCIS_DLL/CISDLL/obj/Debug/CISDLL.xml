@@ -48,6 +48,8 @@ CISDLL
 	<remarks/>
 </member><member name="E:CISDLL.CIS_API.CIS_API4.QueryAggregatesCompleted">
 	<remarks/>
+</member><member name="E:CISDLL.CIS_API.CIS_API4.QueryQuoteBuilderUsersCompleted">
+	<remarks/>
 </member><member name="E:CISDLL.CIS_API.CIS_API4.GetCustomerCompleted">
 	<remarks/>
 </member><member name="E:CISDLL.CIS_API.CIS_API4.CreateCustomerCompleted">
@@ -203,6 +205,12 @@ CISDLL
 </member><member name="M:CISDLL.CIS_API.CIS_API4.QueryAggregatesAsync(CISDLL.CIS_API.clsAggQueryInput,System.String[])">
 	<remarks/>
 </member><member name="M:CISDLL.CIS_API.CIS_API4.QueryAggregatesAsync(CISDLL.CIS_API.clsAggQueryInput,System.String[],System.Object)">
+	<remarks/>
+</member><member name="M:CISDLL.CIS_API.CIS_API4.QueryQuoteBuilderUsers(CISDLL.CIS_API.clsLocationQueryInput,System.String[])">
+	<remarks/>
+</member><member name="M:CISDLL.CIS_API.CIS_API4.QueryQuoteBuilderUsersAsync(CISDLL.CIS_API.clsLocationQueryInput,System.String[])">
+	<remarks/>
+</member><member name="M:CISDLL.CIS_API.CIS_API4.QueryQuoteBuilderUsersAsync(CISDLL.CIS_API.clsLocationQueryInput,System.String[],System.Object)">
 	<remarks/>
 </member><member name="M:CISDLL.CIS_API.CIS_API4.GetCustomer(System.Int32,System.String[])">
 	<remarks/>
@@ -682,6 +690,14 @@ CISDLL
 	<remarks/>
 </member><member name="F:CISDLL.CIS_API.LocationField.QUOTESHORTDESCRIPTION">
 	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.USERROLE">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.LASTNAME">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.FIRSTNAME">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LocationField.PHONE2">
+	<remarks/>
 </member><member name="T:CISDLL.CIS_API.LocationField">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsCompositeImageList.baseImages">
@@ -822,13 +838,7 @@ CISDLL
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.QuoteProductType">
 	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsProductListPartAggregate.AggregateType">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsProductListPartAggregate.Features">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsProductListPartAggregate.ExtraFieldData">
-	<remarks/>
-</member><member name="T:CISDLL.CIS_API.clsProductListPartAggregate">
+</member><member name="T:CISDLL.CIS_API.clsProductListPartCustom">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsProductListPartQuestion.Text">
 	<remarks/>
@@ -846,7 +856,13 @@ CISDLL
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsProductListPartQuestion">
 	<remarks/>
-</member><member name="T:CISDLL.CIS_API.clsProductListPartCustom">
+</member><member name="P:CISDLL.CIS_API.clsProductListPartAggregate.AggregateType">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsProductListPartAggregate.Features">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsProductListPartAggregate.ExtraFieldData">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.clsProductListPartAggregate">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsProductListQuestion.QuestionId">
 	<remarks/>
@@ -1114,6 +1130,8 @@ CISDLL
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsQuote.RequestedBy">
 	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuote.LoadedOptions">
+	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsQuote">
 	<remarks/>
 </member><member name="F:CISDLL.CIS_API.QuoteStatus.CREATE">
@@ -1156,6 +1174,16 @@ CISDLL
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.QuoteAdjustment">
 	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LoadOptions.None">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LoadOptions.SuppressProductList">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LoadOptions.ProductListReconcileExtrasCrossReference">
+	<remarks/>
+</member><member name="F:CISDLL.CIS_API.LoadOptions.ExternalRequest">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.LoadOptions">
+	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsQuotePackageExt.quoteExt">
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsQuotePackageExt">
@@ -1167,6 +1195,34 @@ CISDLL
 </member><member name="P:CISDLL.CIS_API.QuoteExtProperties.CalculatedTax">
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.QuoteExtProperties">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteBuilderUser.UserID">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteBuilderUser.UserName">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteBuilderUser.Role">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteBuilderUser.DealerId">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteBuilderUser.FirstName">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteBuilderUser.LastName">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteBuilderUser.Email">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteBuilderUser.Phone">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteBuilderUser.Phone2">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteBuilderUser.Active">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteBuilderUser.EmailActive">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteBuilderUser.UserFullName">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteBuilderUser.UserFullDisplayName">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.clsQuoteBuilderUser">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.FieldIndex.FieldName">
 	<remarks/>
@@ -1326,6 +1382,12 @@ CISDLL
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsShipTo.TaxRate">
 	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsShipTo.ExternalReference1">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsShipTo.ExternalReference2">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsShipTo.ExternalReference3">
+	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsShipTo">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsApiResponse.success">
@@ -1395,6 +1457,16 @@ CISDLL
 </member><member name="P:CISDLL.CIS_API.clsGetCustomerResponse.Customer">
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsGetCustomerResponse">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteBuilderUserQueryResponse.NumberFound">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteBuilderUserQueryResponse.ShowDetails">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteBuilderUserQueryResponse.UserIDs">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteBuilderUserQueryResponse.Users">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.clsQuoteBuilderUserQueryResponse">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsAggQueryResponse.Count">
 	<remarks/>
@@ -1613,6 +1685,12 @@ CISDLL
 </member><member name="P:CISDLL.CIS_API.QueryAggregatesCompletedEventArgs.Result">
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.QueryAggregatesCompletedEventArgs">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.QueryQuoteBuilderUsersCompletedEventHandler">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.QueryQuoteBuilderUsersCompletedEventArgs.Result">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.QueryQuoteBuilderUsersCompletedEventArgs">
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.GetCustomerCompletedEventHandler">
 	<remarks/>

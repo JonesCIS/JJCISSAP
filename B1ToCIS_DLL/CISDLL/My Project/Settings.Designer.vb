@@ -63,6 +63,16 @@ Namespace My
                 Return CType(Me("CISDLL_com_cisuat2_razqb_CIS_API4"),String)
             End Get
         End Property
+        
+        <Global.System.Configuration.ApplicationScopedSettingAttribute(),  _
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
+         Global.System.Configuration.SpecialSettingAttribute(Global.System.Configuration.SpecialSetting.WebServiceUrl),  _
+         Global.System.Configuration.DefaultSettingValueAttribute("http://razqb.cisuat2.com/webservices/cis_api4.asmx")>  _
+        Public ReadOnly Property CISDLL_com_cisuat2_razqb_CIS_API2() As String
+            Get
+                Return CType(Me("CISDLL_com_cisuat2_razqb_CIS_API2"),String)
+            End Get
+        End Property
     End Class
 End Namespace
 

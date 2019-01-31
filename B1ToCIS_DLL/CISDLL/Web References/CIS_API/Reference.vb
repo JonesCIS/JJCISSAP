@@ -75,6 +75,8 @@ Namespace CIS_API
         
         Private QueryAggregatesOperationCompleted As System.Threading.SendOrPostCallback
         
+        Private QueryQuoteBuilderUsersOperationCompleted As System.Threading.SendOrPostCallback
+        
         Private GetCustomerOperationCompleted As System.Threading.SendOrPostCallback
         
         Private CreateCustomerOperationCompleted As System.Threading.SendOrPostCallback
@@ -116,7 +118,7 @@ Namespace CIS_API
         '''<remarks/>
         Public Sub New()
             MyBase.New
-            Me.Url = Global.CISDLL.My.MySettings.Default.CISDLL_com_cisuat2_razqb_CIS_API4
+            Me.Url = Global.CISDLL.My.MySettings.Default.CISDLL_com_cisuat2_razqb_CIS_API2
             If (Me.IsLocalFileSystemWebService(Me.Url) = true) Then
                 Me.UseDefaultCredentials = true
                 Me.useDefaultCredentialsSetExplicitly = false
@@ -217,6 +219,9 @@ Namespace CIS_API
         
         '''<remarks/>
         Public Event QueryAggregatesCompleted As QueryAggregatesCompletedEventHandler
+        
+        '''<remarks/>
+        Public Event QueryQuoteBuilderUsersCompleted As QueryQuoteBuilderUsersCompletedEventHandler
         
         '''<remarks/>
         Public Event GetCustomerCompleted As GetCustomerCompletedEventHandler
@@ -830,6 +835,34 @@ Namespace CIS_API
             If (Not (Me.QueryAggregatesCompletedEvent) Is Nothing) Then
                 Dim invokeArgs As System.Web.Services.Protocols.InvokeCompletedEventArgs = CType(arg,System.Web.Services.Protocols.InvokeCompletedEventArgs)
                 RaiseEvent QueryAggregatesCompleted(Me, New QueryAggregatesCompletedEventArgs(invokeArgs.Results, invokeArgs.Error, invokeArgs.Cancelled, invokeArgs.UserState))
+            End If
+        End Sub
+        
+        '''<remarks/>
+        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/QueryQuoteBuilderUsers", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        Public Function QueryQuoteBuilderUsers(ByVal qryInput As clsLocationQueryInput, ByVal optionList() As String) As clsQuoteBuilderUserQueryResponse
+            Dim results() As Object = Me.Invoke("QueryQuoteBuilderUsers", New Object() {qryInput, optionList})
+            Return CType(results(0),clsQuoteBuilderUserQueryResponse)
+        End Function
+        
+        '''<remarks/>
+        Public Overloads Sub QueryQuoteBuilderUsersAsync(ByVal qryInput As clsLocationQueryInput, ByVal optionList() As String)
+            Me.QueryQuoteBuilderUsersAsync(qryInput, optionList, Nothing)
+        End Sub
+        
+        '''<remarks/>
+        Public Overloads Sub QueryQuoteBuilderUsersAsync(ByVal qryInput As clsLocationQueryInput, ByVal optionList() As String, ByVal userState As Object)
+            If (Me.QueryQuoteBuilderUsersOperationCompleted Is Nothing) Then
+                Me.QueryQuoteBuilderUsersOperationCompleted = AddressOf Me.OnQueryQuoteBuilderUsersOperationCompleted
+            End If
+            Me.InvokeAsync("QueryQuoteBuilderUsers", New Object() {qryInput, optionList}, Me.QueryQuoteBuilderUsersOperationCompleted, userState)
+        End Sub
+        
+        Private Sub OnQueryQuoteBuilderUsersOperationCompleted(ByVal arg As Object)
+            If (Not (Me.QueryQuoteBuilderUsersCompletedEvent) Is Nothing) Then
+                Dim invokeArgs As System.Web.Services.Protocols.InvokeCompletedEventArgs = CType(arg,System.Web.Services.Protocols.InvokeCompletedEventArgs)
+                RaiseEvent QueryQuoteBuilderUsersCompleted(Me, New QueryQuoteBuilderUsersCompletedEventArgs(invokeArgs.Results, invokeArgs.Error, invokeArgs.Cancelled, invokeArgs.UserState))
             End If
         End Sub
         
@@ -2730,6 +2763,18 @@ Namespace CIS_API
         
         '''<remarks/>
         QUOTESHORTDESCRIPTION
+        
+        '''<remarks/>
+        USERROLE
+        
+        '''<remarks/>
+        LASTNAME
+        
+        '''<remarks/>
+        FIRSTNAME
+        
+        '''<remarks/>
+        PHONE2
     End Enum
     
     '''<remarks/>
@@ -2905,9 +2950,9 @@ Namespace CIS_API
     
     '''<remarks/>
     <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPart)),  _
-     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartAggregate)),  _
-     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartQuestion)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartCustom)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartQuestion)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartAggregate)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListQuestion)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListConfig)),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.3221.0"),  _
@@ -3017,9 +3062,9 @@ Namespace CIS_API
     End Enum
     
     '''<remarks/>
-    <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartAggregate)),  _
+    <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartCustom)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartQuestion)),  _
-     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartCustom)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartAggregate)),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.3221.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
@@ -3397,44 +3442,8 @@ Namespace CIS_API
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
-    Partial Public Class clsProductListPartAggregate
+    Partial Public Class clsProductListPartCustom
         Inherits clsProductListPart
-        
-        Private aggregateTypeField As AggregateType
-        
-        Private featuresField As String
-        
-        Private extraFieldDataField() As T_FIELDDATA
-        
-        '''<remarks/>
-        Public Property AggregateType() As AggregateType
-            Get
-                Return Me.aggregateTypeField
-            End Get
-            Set
-                Me.aggregateTypeField = value
-            End Set
-        End Property
-        
-        '''<remarks/>
-        Public Property Features() As String
-            Get
-                Return Me.featuresField
-            End Get
-            Set
-                Me.featuresField = value
-            End Set
-        End Property
-        
-        '''<remarks/>
-        Public Property ExtraFieldData() As T_FIELDDATA()
-            Get
-                Return Me.extraFieldDataField
-            End Get
-            Set
-                Me.extraFieldDataField = value
-            End Set
-        End Property
     End Class
     
     '''<remarks/>
@@ -3537,8 +3546,44 @@ Namespace CIS_API
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
-    Partial Public Class clsProductListPartCustom
+    Partial Public Class clsProductListPartAggregate
         Inherits clsProductListPart
+        
+        Private aggregateTypeField As AggregateType
+        
+        Private featuresField As String
+        
+        Private extraFieldDataField() As T_FIELDDATA
+        
+        '''<remarks/>
+        Public Property AggregateType() As AggregateType
+            Get
+                Return Me.aggregateTypeField
+            End Get
+            Set
+                Me.aggregateTypeField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property Features() As String
+            Get
+                Return Me.featuresField
+            End Get
+            Set
+                Me.featuresField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property ExtraFieldData() As T_FIELDDATA()
+            Get
+                Return Me.extraFieldDataField
+            End Get
+            Set
+                Me.extraFieldDataField = value
+            End Set
+        End Property
     End Class
     
     '''<remarks/>
@@ -4245,6 +4290,8 @@ Namespace CIS_API
         Private cSRPhoneField As String
         
         Private requestedByField As String
+        
+        Private loadedOptionsField() As LoadOptions
         
         '''<remarks/>
         Public Property QuoteId() As Integer
@@ -5137,6 +5184,16 @@ Namespace CIS_API
                 Me.requestedByField = value
             End Set
         End Property
+        
+        '''<remarks/>
+        Public Property LoadedOptions() As LoadOptions()
+            Get
+                Return Me.loadedOptionsField
+            End Get
+            Set
+                Me.loadedOptionsField = value
+            End Set
+        End Property
     End Class
     
     '''<remarks/>
@@ -5275,6 +5332,25 @@ Namespace CIS_API
     '''<remarks/>
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.3221.0"),  _
      System.SerializableAttribute(),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+    Public Enum LoadOptions
+        
+        '''<remarks/>
+        None
+        
+        '''<remarks/>
+        SuppressProductList
+        
+        '''<remarks/>
+        ProductListReconcileExtrasCrossReference
+        
+        '''<remarks/>
+        ExternalRequest
+    End Enum
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.3221.0"),  _
+     System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
@@ -5335,6 +5411,171 @@ Namespace CIS_API
             End Get
             Set
                 Me.calculatedTaxField = value
+            End Set
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.3221.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+    Partial Public Class clsQuoteBuilderUser
+        
+        Private userIDField As Integer
+        
+        Private userNameField As String
+        
+        Private roleField As String
+        
+        Private dealerIdField As Integer
+        
+        Private firstNameField As String
+        
+        Private lastNameField As String
+        
+        Private emailField As String
+        
+        Private phoneField As String
+        
+        Private phone2Field As String
+        
+        Private activeField As Boolean
+        
+        Private emailActiveField As Boolean
+        
+        Private userFullNameField As String
+        
+        Private userFullDisplayNameField As String
+        
+        '''<remarks/>
+        Public Property UserID() As Integer
+            Get
+                Return Me.userIDField
+            End Get
+            Set
+                Me.userIDField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property UserName() As String
+            Get
+                Return Me.userNameField
+            End Get
+            Set
+                Me.userNameField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property Role() As String
+            Get
+                Return Me.roleField
+            End Get
+            Set
+                Me.roleField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property DealerId() As Integer
+            Get
+                Return Me.dealerIdField
+            End Get
+            Set
+                Me.dealerIdField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property FirstName() As String
+            Get
+                Return Me.firstNameField
+            End Get
+            Set
+                Me.firstNameField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property LastName() As String
+            Get
+                Return Me.lastNameField
+            End Get
+            Set
+                Me.lastNameField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property Email() As String
+            Get
+                Return Me.emailField
+            End Get
+            Set
+                Me.emailField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property Phone() As String
+            Get
+                Return Me.phoneField
+            End Get
+            Set
+                Me.phoneField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property Phone2() As String
+            Get
+                Return Me.phone2Field
+            End Get
+            Set
+                Me.phone2Field = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property Active() As Boolean
+            Get
+                Return Me.activeField
+            End Get
+            Set
+                Me.activeField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property EmailActive() As Boolean
+            Get
+                Return Me.emailActiveField
+            End Get
+            Set
+                Me.emailActiveField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property UserFullName() As String
+            Get
+                Return Me.userFullNameField
+            End Get
+            Set
+                Me.userFullNameField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property UserFullDisplayName() As String
+            Get
+                Return Me.userFullDisplayNameField
+            End Get
+            Set
+                Me.userFullDisplayNameField = value
             End Set
         End Property
     End Class
@@ -6077,6 +6318,12 @@ Namespace CIS_API
         
         Private taxRateField As Decimal
         
+        Private externalReference1Field As String
+        
+        Private externalReference2Field As String
+        
+        Private externalReference3Field As String
+        
         '''<remarks/>
         Public Property ShipToId() As Integer
             Get
@@ -6286,6 +6533,36 @@ Namespace CIS_API
                 Me.taxRateField = value
             End Set
         End Property
+        
+        '''<remarks/>
+        Public Property ExternalReference1() As String
+            Get
+                Return Me.externalReference1Field
+            End Get
+            Set
+                Me.externalReference1Field = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property ExternalReference2() As String
+            Get
+                Return Me.externalReference2Field
+            End Get
+            Set
+                Me.externalReference2Field = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property ExternalReference3() As String
+            Get
+                Return Me.externalReference3Field
+            End Get
+            Set
+                Me.externalReference3Field = value
+            End Set
+        End Property
     End Class
     
     '''<remarks/>
@@ -6302,6 +6579,7 @@ Namespace CIS_API
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsUpdateCustomerResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsCreateCustomerResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetCustomerResponse)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsQuoteBuilderUserQueryResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsAggQueryResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetAggregateFieldsResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsDeleteAggregateResponse)),  _
@@ -6694,6 +6972,64 @@ Namespace CIS_API
             End Get
             Set
                 Me.customerField = value
+            End Set
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.3221.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+    Partial Public Class clsQuoteBuilderUserQueryResponse
+        Inherits clsApiResponse
+        
+        Private numberFoundField As Integer
+        
+        Private showDetailsField As Boolean
+        
+        Private userIDsField() As Integer
+        
+        Private usersField() As clsQuoteBuilderUser
+        
+        '''<remarks/>
+        Public Property NumberFound() As Integer
+            Get
+                Return Me.numberFoundField
+            End Get
+            Set
+                Me.numberFoundField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property ShowDetails() As Boolean
+            Get
+                Return Me.showDetailsField
+            End Get
+            Set
+                Me.showDetailsField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property UserIDs() As Integer()
+            Get
+                Return Me.userIDsField
+            End Get
+            Set
+                Me.userIDsField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property Users() As clsQuoteBuilderUser()
+            Get
+                Return Me.usersField
+            End Get
+            Set
+                Me.usersField = value
             End Set
         End Property
     End Class
@@ -7723,6 +8059,33 @@ Namespace CIS_API
             Get
                 Me.RaiseExceptionIfNecessary
                 Return CType(Me.results(0),clsAggQueryResponse)
+            End Get
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.3062.0")>  _
+    Public Delegate Sub QueryQuoteBuilderUsersCompletedEventHandler(ByVal sender As Object, ByVal e As QueryQuoteBuilderUsersCompletedEventArgs)
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.3062.0"),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code")>  _
+    Partial Public Class QueryQuoteBuilderUsersCompletedEventArgs
+        Inherits System.ComponentModel.AsyncCompletedEventArgs
+        
+        Private results() As Object
+        
+        Friend Sub New(ByVal results() As Object, ByVal exception As System.Exception, ByVal cancelled As Boolean, ByVal userState As Object)
+            MyBase.New(exception, cancelled, userState)
+            Me.results = results
+        End Sub
+        
+        '''<remarks/>
+        Public ReadOnly Property Result() As clsQuoteBuilderUserQueryResponse
+            Get
+                Me.RaiseExceptionIfNecessary
+                Return CType(Me.results(0),clsQuoteBuilderUserQueryResponse)
             End Get
         End Property
     End Class

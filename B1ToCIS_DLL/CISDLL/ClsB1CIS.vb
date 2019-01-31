@@ -17,6 +17,8 @@ Public Class ClsB1CIS
     Public Shared bAltPrLst As Boolean
     Public Shared sAltPrLst As String
     Public Shared bBomAnsDesc As Boolean
+    Public Shared bSlsRepCk As Boolean
+
 
     Public Shared Function GetCIS_Configuration(oCompany As SAPbobsCOM.Company, sCID As String, ByRef oConfigResponse As CIS_API.clsGetProductListResponse) As CIS_API.CIS_API4
         Dim sStr As String
@@ -665,7 +667,7 @@ Public Class ClsB1CIS
         End Try
 
     End Sub
-    Public Shared Sub HandleOneBP(sCardCode As String, sUpdateShipTo As String, oCompany As SAPbobsCOM.Company)
+    Public Shared Sub HandleOneBP(sCardCode As String, sUpdateShipTo As String, oCompany As SAPbobsCOM.Company, bSlsRepCk_In As Boolean)
         Dim qryInput As New CISDLL.CIS_API.clsLocationQueryInput
         Dim FilterList(0) As CISDLL.CIS_API.clsLocationFilter
         Dim oqryResponse As CISDLL.CIS_API.clsCustomerQueryResponse
@@ -682,7 +684,7 @@ Public Class ClsB1CIS
             'If sCardType.Trim <> "C" Then
             ' Exit Sub
             ' End If
-
+            bSlsRepCk = bSlsRepCk_In
 
             oBP = oCompany.GetBusinessObject(BoObjectTypes.oBusinessPartners)
             bOK = oBP.GetByKey(sCardCode)
@@ -1021,7 +1023,9 @@ Next_For:
     End Function
 
     Private Shared Sub CISShipToFields(oShipTo As CISDLL.CIS_API.clsShipTo, oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String)
-        Dim sShipName As String
+        Dim sShipName, sZone As String
+
+        sZone = ""
 
         oShipTo.EntityId = sCISCustId
         oShipTo.IsActive = True
@@ -1049,6 +1053,12 @@ Next_For:
         oShipTo.ShipState = oBP.Addresses.State
         'oShipTo.ShipToId
         oShipTo.ShipZip = Left(oBP.Addresses.ZipCode, 10)
+        Try
+            sZone = oBP.Addresses.UserFields.Fields.Item("U_JC1_CIS_ZN").Value
+        Catch ex As Exception
+
+        End Try
+        oShipTo.ExternalReference1 = sZone
         'oShipTo.TaxCode =oBP.Addresses.TaxCode()
 
 
@@ -1199,7 +1209,8 @@ Next_For:
         Dim s As String
         Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
                                      ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, _
-                                     Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2, ExternalReference3 As String, sYN As String
+                                     Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2, ExternalReference3 As String, sYN As String, _
+                                     iPayterms As Integer
 
         If UCase(sCompanyCustomized) = "ONRITE" Then
 
@@ -1216,16 +1227,239 @@ Next_For:
                 ExternalReference3 = "N"
             End If
         Else
+            iPayterms = 0
+            Try
+                iPayterms = oBP.PayTermsGrpCode
+            Catch ex As Exception
+            End Try
 
-            ExternalReference2 = ""
+            ExternalReference2 = GetPaymentTerms(iPayterms, oCompany)
+
             ExternalReference3 = ""
         End If
 
+        CardName = oBP.CardName
+        If IsNothing(CardName) Then
+            CardName = ""
+        End If
+        If CardName.Trim = "" Then
+            CardName = oBP.CardCode
+        End If
 
-        CISCustomerFieldsUpdate(oCompany, oCustomer, oBP.Address, oBP.Block, oBP.City, oBP.BillToState, oBP.ZipCode, oBP.Country, oBP.FreeText, oBP.ContactPerson, oBP.DiscountPercent, oBP.EmailAddress, oBP.Fax, oBP.Frozen, oBP.CardName, oBP.Phone1, oBP.ReferenceDetails, oBP.SalesPersonCode, oBP.ShippingType, ExternalReference2, ExternalReference3, sCurrency)
+
+
+
+        CISCustomerFieldsUpdate(oCompany, oCustomer, oBP.Address, oBP.Block, oBP.City, oBP.BillToState, oBP.ZipCode, oBP.Country, oBP.FreeText, oBP.ContactPerson, oBP.DiscountPercent, oBP.EmailAddress, oBP.Fax, oBP.Frozen, CardName, oBP.Phone1, oBP.ReferenceDetails, oBP.SalesPersonCode, oBP.ShippingType, ExternalReference2, ExternalReference3, sCurrency)
 
 
     End Sub
+    Public Shared Function HandleSalesRep(iSalesRepId As Integer, oCompany As SAPbobsCOM.Company) As Integer
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String, iCISUser As Integer, sSlpName As String
+
+        rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+        iCISUser = 0
+
+        'Get the Sales Rep Name
+        sSQL = "Select ""SlpName"" from OSLP where ""SlpCode"" = " & iSalesRepId.ToString
+        rs.DoQuery(sSQL)
+        If rs.RecordCount > 0 Then
+            'Try to look up default sales rep in CIS by Name
+            sSlpName = rs.Fields.Item(0).Value
+            CISUserQuery(sSlpName, iCISUser)
+            Return iCISUser
+        Else
+            Return 0
+        End If
+
+    End Function
+    Public Shared Function GetSalesRep(sCISKey As String, oCompany As SAPbobsCOM.Company) As Integer
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String, SlpCode As Integer, sSlpName As String
+        rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+
+        If IsNumeric(sCISKey) Then
+            'get the name
+            sSlpName = CISUserNameQuery(sCISKey)
+            If sSlpName.Trim = "" Then
+                Return -1
+            Else
+                'Get the Sales Rep Name
+                sSQL = "Select ""SlpCode"" from OSLP where ""SlpName"" = '" & sSlpName & "'"
+                rs.DoQuery(sSQL)
+                If rs.RecordCount > 0 Then
+                    'Try to look up default sales rep in CIS by Name
+                    SlpCode = rs.Fields.Item(0).Value
+                    Return SlpCode
+                Else
+                    Return -1
+                End If
+            End If
+
+
+        Else
+            Return -1
+        End If
+
+
+    End Function
+    Public Shared Function CISUserNameQuery(sCISKey As String) As String
+        Dim qryInput As New CISDLL.CIS_API.clsLocationQueryInput
+        Dim FilterList(0) As CISDLL.CIS_API.clsLocationFilter
+        Dim s, sName, FIRSTNAME, LASTNAME As String
+        Dim oqryResponse As CISDLL.CIS_API.clsQuoteBuilderUserQueryResponse
+        Dim oUser As CISDLL.CIS_API.clsQuoteBuilderUser
+        Dim LocationField1 As CIS_API.LocationField
+        Dim oCIS_API As CISDLL.CIS_API.CIS_API4
+
+        oCIS_API = ClsB1CIS.oCIS_API
+
+        LocationField1 = CIS_API.LocationField.ID
+
+
+        Try
+
+
+            FilterList(0) = New CISDLL.CIS_API.clsLocationFilter
+            FilterList(0).Field = LocationField1
+            FilterList(0).PredValue = sCISKey
+            FilterList(0).Relation = CIS_API.QueryRelation.EQ
+            '
+            '
+            qryInput.FilterList = FilterList
+            oqryResponse = oCIS_API.QueryQuoteBuilderUsers(qryInput, Nothing)
+            If oqryResponse.success = True Then
+                If oqryResponse.NumberFound > 0 Then
+                    Try
+                        oUser = oqryResponse.Users(0)
+                        FIRSTNAME = oUser.FirstName
+                        LASTNAME = oUser.LastName
+                        sName = FIRSTNAME & " " & LASTNAME
+                        Return sName
+
+                    Catch ex1 As Exception
+                        Throw ex1
+                    End Try
+                Else
+                    Dim ex As New Exception("CIS User not found!")
+                    Throw ex
+                End If
+                Return True
+            Else
+                Dim ex As New Exception(oqryResponse.message)
+                Throw ex
+            End If
+
+
+        Catch ex As Exception
+            s = "CISUserNameQuery. User: " & sCISKey & ex.Message
+            Dim ex1 As New Exception(s)
+            Throw ex1
+
+        End Try
+
+    End Function
+    Public Shared Function CISUserQuery(sKey As String, ByRef iCisUser As Integer) As Boolean
+        Dim qryInput As New CISDLL.CIS_API.clsLocationQueryInput
+        Dim FilterList(1) As CISDLL.CIS_API.clsLocationFilter
+        Dim s, FIRSTNAME, LASTNAME, aName() As String
+        Dim oqryResponse As CISDLL.CIS_API.clsQuoteBuilderUserQueryResponse
+        Dim oUser As CISDLL.CIS_API.clsQuoteBuilderUser
+        Dim LocationField1, LocationField2 As CIS_API.LocationField
+        Dim oCIS_API As CISDLL.CIS_API.CIS_API4
+
+        oCIS_API = ClsB1CIS.oCIS_API
+
+        LocationField1 = CIS_API.LocationField.FIRSTNAME
+        LocationField2 = CIS_API.LocationField.LASTNAME
+        iCisUser = 0
+        LASTNAME = ""
+
+        Try
+
+            aName = sKey.Split(" ")
+            Try
+                FIRSTNAME = aName(0)
+                FIRSTNAME = FIRSTNAME.Trim
+            Catch
+            End Try
+            Try
+                LASTNAME = aName(1)
+                LASTNAME = LASTNAME.Trim
+            Catch
+            End Try
+            Try
+                LASTNAME = LASTNAME & " " & aName(2)
+                LASTNAME = LASTNAME.Trim
+            Catch
+            End Try
+
+
+
+            FilterList(0) = New CISDLL.CIS_API.clsLocationFilter
+            FilterList(0).Field = LocationField1
+            FilterList(0).PredValue = FIRSTNAME
+            FilterList(0).Relation = CIS_API.QueryRelation.EQ
+            '
+            FilterList(1) = New CISDLL.CIS_API.clsLocationFilter
+            FilterList(1).Field = LocationField2
+            FilterList(1).PredValue = LASTNAME
+            FilterList(1).Relation = CIS_API.QueryRelation.EQ
+            '
+            qryInput.FilterList = FilterList
+            oqryResponse = oCIS_API.QueryQuoteBuilderUsers(qryInput, Nothing)
+            If oqryResponse.success = True Then
+                If oqryResponse.NumberFound > 0 Then
+                    Try
+                        oUser = oqryResponse.Users(0)
+                        iCisUser = oUser.UserID
+                        Return True
+                    Catch ex1 As Exception
+                        Throw ex1
+                    End Try
+                Else
+                    If bSlsRepCk Then
+                        Dim ex As New Exception("CIS User not found!")
+                        Throw ex
+                    Else
+                        iCisUser = 0
+                        Return False
+                    End If
+
+                End If
+                Return True
+            Else
+                Dim ex As New Exception(oqryResponse.message)
+                Throw ex
+            End If
+
+
+        Catch ex As Exception
+            s = "CISUserQuery. Sales Rep: " & sKey & " " & ex.Message
+            Dim ex1 As New Exception(s)
+            Throw ex1
+
+        End Try
+
+    End Function
+
+
+    Private Shared Function GetPaymentTerms(iPayterms As Integer, oCompany As SAPbobsCOM.Company) As String
+        Dim sSQL, sPayTerms As String, rs As SAPbobsCOM.Recordset
+
+        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+        sPayTerms = ""
+
+        If iPayterms > 0 Then
+            sSQL = "Select ""PymntGroup""  from OCTG where ""GroupNum"" = " & iPayterms.ToString
+            rs.DoQuery(sSQL)
+            If rs.RecordCount > 0 Then
+                sPayTerms = rs.Fields.Item(0).Value
+            End If
+
+        End If
+
+        Return sPayTerms
+
+    End Function
     Private Shared Sub CISDealerFieldsUpdate(oCompany As SAPbobsCOM.Company, ByRef oDealer As CISDLL.CIS_API.clsDealer, Address As String, Block As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
                                      ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2 As String, ExternalReference3 As String)
         Dim s As String
@@ -1272,7 +1506,7 @@ Next_For:
     End Sub
     Private Shared Sub CISCustomerFieldsUpdate(oCompany As SAPbobsCOM.Company, ByRef oCustomer As CISDLL.CIS_API.clsCustomer, Address As String, Block As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
                                         ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2 As String, ExternalReference3 As String, sCurrency As String)
-        Dim s As String
+        Dim s As String, CISUser As Integer
 
         oCustomer.Address1 = Address
         oCustomer.Address2 = Block
@@ -1301,7 +1535,12 @@ Next_For:
         oCustomer.Name = CardName
         oCustomer.Phone = Phone1
         oCustomer.Reference = ReferenceDetails '?
-        oCustomer.SalesRepId = SalesPersonCode
+
+
+        CISUser = HandleSalesRep(SalesPersonCode, oCompany)
+
+
+        oCustomer.SalesRepId = CISUser
         oCustomer.ExternalReference1 = ClsB1CIS.GetShipName(oCompany, ShippingType)
         Try
             oCustomer.DealerId = 1

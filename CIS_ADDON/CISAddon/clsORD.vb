@@ -63,6 +63,7 @@ Public Class clsORD
     Public bIncludeQuestion As Boolean
     Public bAltPrLst As Boolean
     Public sAltPrLst As String
+    Public bSlsRepCk As Boolean
     Public bInclAnQu As Boolean
     Public sAnswerSeparator As String
     Public sQASeparator As String
@@ -115,7 +116,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "13.00"
+            sVersion = "13.02"
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
@@ -247,134 +248,145 @@ Public Class clsORD
                 oUTMD = Nothing
                 GC.Collect()
 
+                Try
 
-                'Configuration Records
-                AddOneConfigRecord("_LicName", "Licensee Name", "Y", sTname)
-                AddOneConfigRecord("_SAPNum", "SAP Customer Number", "Y", sTname)
-                AddOneConfigRecord("_Version", "CIS Connector Addon Version", "N", sTname)
-                AddOneConfigRecord("Custom", "Company Customizations ", "N", sTname)
-                'AddOneConfigRecord("Connect", "CIS Server Connection", "N", sTname)
-                AddOneConfigRecord("Browser", "Browser", "N", sTname, "IExplore.exe")
-                AddOneConfigRecord("ConfgStr", "Configurator String", "N", sTname, "CISConfigurator")
-                AddOneConfigRecord("CISSynch", "Synch Items to CIS", "N", sTname)
-                AddOneConfigRecord("CISSyncz", "Synch Items To CIS from Form", "Y", sTname)
-                AddOneConfigRecord("CISSynBP", "Synch BPs To CIS", "N", sTname)
-                AddOneConfigRecord("CISSynBz", "Synch BPs To CIS from Form", "Y", sTname)
-                AddOneConfigRecord("CISSynST", "Synch ShipTo's To CIS", "N", sTname)
-                AddOneConfigRecord("CISUrl", "CIS Web Service Url", "N", sTname)
-                AddOneConfigRecord("CISUser", "CIS user", "N", sTname)
-                AddOneConfigRecord("CISPwd", "CIS Password", "N", sTname)
-                AddOneConfigRecord("CISKey", "CIS Key", "N", sTname)
-                AddOneConfigRecord("ExtUrl", "External Web Service url", "N", sTname)
-                AddOneConfigRecord("ExtKey", "ExternalWebServiceKey", "N", sTname)
-                AddOneConfigRecord("ExtHsk", "External Web Handshake", "N", sTname)
-                AddOneConfigRecord("B1Sych", "Synch Data to B1", "N", sTname)
-                '
-                AddOneConfigRecord("BOMWhse", "Default BOM Warehouse", "N", sTname)
-                AddOneConfigRecord("BOMType", "Production,Assembly,Sales,None,SmartPart", "Y", sTname, "Production")
-                AddOneConfigRecord("BOMSlsPr", "Update Sales BOM Price", "Y", sTname)
-                AddOneConfigRecord("BomDescr", "Rebuild Bom Descriptor Index", "N", sTname, "")
-                AddOneConfigRecord("BomUpdPr", "Update BOM Price List", "N", sTname, "")
-                AddOneConfigRecord("BomUpdCs", "Update BOM Cost List", "N", sTname, "")
-                AddOneConfigRecord("BomTaxbl", "Create BOM as taxable", "N", sTname, "")
-                AddOneConfigRecord("BomPlan", "Planning System MRP=0 None=1", "Y", "JC1_CONFIG", "1")
-                AddOneConfigRecord("ItmGrp", "BOM Item Group", "N", sTname)
-                AddOneConfigRecord("BOMSmtPt", "BOM UseSmartPart", "N", sTname)
-                AddOneConfigRecord("VndSmtPt", "Vendor SmartPart", "N", sTname)
-                AddOneConfigRecord("BomAnDsc", "Use Name Answer for Description", "N", sTname, "")
-                '
-                AddOneConfigRecord("SalesOrd", "Enable Sales Order", "Y", sTname)
-                AddOneConfigRecord("Quote", "Enable Quote", "Y", sTname)
-                AddOneConfigRecord("Invoice", "Enable AR Invoice", "N", sTname)
-                AddOneConfigRecord("ProdWO", "Enable Production Order", "N", sTname)
-                AddOneConfigRecord("BOMConf", "Enable BOM Configuration", "N", sTname)
-                'BOMConf
-                AddOneConfigRecord("CISAPIKey", "CIS API Key", "N", sTname)
-                AddOneConfigRecord("CISAPIUser", "CIS API User", "N", sTname)
-                AddOneConfigRecord("CISAPIPwd", "CIS API Password", "N", sTname)
-                AddOneConfigRecord("CISAPIUrl", "CIS API Url", "N", sTname)
-                AddOneConfigRecord("CISAPITO", "CIS API Time Out", "N", sTname, "300000")
-                AddOneConfigRecord("ProdIntg", "Production Integration", "N", sTname)
-                AddOneConfigRecord("MngSerBt", "Manage Serial,Batch,None", "Y", sTname, "Serial")
-                '
-                AddOneConfigRecord("PriceLst", "Price List", "N", sTname)
-                AddOneConfigRecord("PriceWH", "PriceWH", "N", sTname)
-                AddOneConfigRecord("CostList", "Standard Cost Price List", "N", sTname)
-                AddOneConfigRecord("CostWH", "Cost Warehouse", "N", sTname)
-                AddOneConfigRecord("CostType", "AvgPrice, LastEval, Price List", "N", sTname, "LastEval")
-                AddOneConfigRecord("BtnConfg", "Configuration Button L,T,W,H", "N", sTname, "")
-                AddOneConfigRecord("BtnGetCn", "GetConfig Button L,T,W,H", "N", sTname, "")
-                AddOneConfigRecord("BtnConCp", "Configuration Button Caption", "N", sTname, "")
-                AddOneConfigRecord("BtnGetCp", "GetConfig Button Caption", "N", sTname, "")
 
-                AddOneConfigRecord("LinkBP", "Link BP by ID, Nbr, CardCode", "Y", sTname, "CardCode")
-                AddOneConfigRecord("TaxExCde", "Tax Exempt Code", "Y", sTname, "EX")
-                AddOneConfigRecord("InclQues", "Include Question with Answers", "Y", sTname, "")
-                AddOneConfigRecord("InclAnQu", "Include All Expanded Questions", "Y", sTname, "N")
-                AddOneConfigRecord("CCustPth", "Customer Confirmation PDF", "N", sTname, "")
-                AddOneConfigRecord("CVendPth", "Vendor Confirmation PDF", "N", sTname, "")
-                AddOneConfigRecord("DfltPrtr", "Default Printer", "N", sTname, "")
-                AddOneConfigRecord("DfltBrch", "Default Branch", "N", sTname, "")
-                AddOneConfigRecord("LstPrtJb", "Last Print Job", "N", sTname, "1000")
-                AddOneConfigRecord("GnItmGrp", "Generic Item Group", "Y", sTname, "Generic Customs")
-                AddOneConfigRecord("AltPrLst", "Alternate Price Lists", "N", sTname, "")
+                    'Configuration Records
+                    AddOneConfigRecord("_LicName", "Licensee Name", "Y", sTname)
+                    AddOneConfigRecord("_SAPNum", "SAP Customer Number", "Y", sTname)
+                    AddOneConfigRecord("_Version", "CIS Connector Addon Version", "N", sTname)
+                    AddOneConfigRecord("Custom", "Company Customizations ", "N", sTname)
+                    'AddOneConfigRecord("Connect", "CIS Server Connection", "N", sTname)
+                    AddOneConfigRecord("Browser", "Browser", "N", sTname, "IExplore.exe")
+                    AddOneConfigRecord("ConfgStr", "Configurator String", "N", sTname, "CISConfigurator")
+                    AddOneConfigRecord("CISSynch", "Synch Items to CIS", "N", sTname)
+                    AddOneConfigRecord("CISSyncz", "Synch Items To CIS from Form", "Y", sTname)
+                    AddOneConfigRecord("CISSynBP", "Synch BPs To CIS", "N", sTname)
+                    AddOneConfigRecord("CISSynBz", "Synch BPs To CIS from Form", "Y", sTname)
+                    AddOneConfigRecord("CISSynST", "Synch ShipTo's To CIS", "N", sTname)
+                    AddOneConfigRecord("CISUrl", "CIS Web Service Url", "N", sTname)
+                    AddOneConfigRecord("CISUser", "CIS user", "N", sTname)
+                    AddOneConfigRecord("CISPwd", "CIS Password", "N", sTname)
+                    AddOneConfigRecord("CISKey", "CIS Key", "N", sTname)
+                    AddOneConfigRecord("ExtUrl", "External Web Service url", "N", sTname)
+                    AddOneConfigRecord("ExtKey", "ExternalWebServiceKey", "N", sTname)
+                    AddOneConfigRecord("ExtHsk", "External Web Handshake", "N", sTname)
+                    AddOneConfigRecord("B1Sych", "Synch Data to B1", "N", sTname)
+                    '
+                    AddOneConfigRecord("BOMWhse", "Default BOM Warehouse", "N", sTname)
+                    AddOneConfigRecord("BOMType", "Production,Assembly,Sales,None,SmartPart", "Y", sTname, "Production")
+                    AddOneConfigRecord("BOMSlsPr", "Update Sales BOM Price", "Y", sTname)
+                    AddOneConfigRecord("BomDescr", "Rebuild Bom Descriptor Index", "N", sTname, "")
+                    AddOneConfigRecord("BomUpdPr", "Update BOM Price List", "N", sTname, "")
+                    AddOneConfigRecord("BomUpdCs", "Update BOM Cost List", "N", sTname, "")
+                    AddOneConfigRecord("BomTaxbl", "Create BOM as taxable", "N", sTname, "")
+                    AddOneConfigRecord("BomPlan", "Planning System MRP=0 None=1", "Y", "JC1_CONFIG", "1")
+                    AddOneConfigRecord("ItmGrp", "BOM Item Group", "N", sTname)
+                    AddOneConfigRecord("BOMSmtPt", "BOM UseSmartPart", "N", sTname)
+                    AddOneConfigRecord("VndSmtPt", "Vendor SmartPart", "N", sTname)
+                    AddOneConfigRecord("BomAnDsc", "Use Name Answer for Description", "N", sTname, "")
+                    '
+                    AddOneConfigRecord("SalesOrd", "Enable Sales Order", "Y", sTname)
+                    AddOneConfigRecord("Quote", "Enable Quote", "Y", sTname)
+                    AddOneConfigRecord("Invoice", "Enable AR Invoice", "N", sTname)
+                    AddOneConfigRecord("ProdWO", "Enable Production Order", "N", sTname)
+                    AddOneConfigRecord("BOMConf", "Enable BOM Configuration", "N", sTname)
+                    'BOMConf
+                    AddOneConfigRecord("CISAPIKey", "CIS API Key", "N", sTname)
+                    AddOneConfigRecord("CISAPIUser", "CIS API User", "N", sTname)
+                    AddOneConfigRecord("CISAPIPwd", "CIS API Password", "N", sTname)
+                    AddOneConfigRecord("CISAPIUrl", "CIS API Url", "N", sTname)
+                    AddOneConfigRecord("CISAPITO", "CIS API Time Out", "N", sTname, "300000")
+                    AddOneConfigRecord("ProdIntg", "Production Integration", "N", sTname)
+                    AddOneConfigRecord("MngSerBt", "Manage Serial,Batch,None", "Y", sTname, "Serial")
+                    '
+                    AddOneConfigRecord("PriceLst", "Price List", "N", sTname)
+                    AddOneConfigRecord("PriceWH", "PriceWH", "N", sTname)
+                    AddOneConfigRecord("CostList", "Standard Cost Price List", "N", sTname)
+                    AddOneConfigRecord("CostWH", "Cost Warehouse", "N", sTname)
+                    AddOneConfigRecord("CostType", "AvgPrice, LastEval, Price List", "N", sTname, "LastEval")
+                    AddOneConfigRecord("BtnConfg", "Configuration Button L,T,W,H", "N", sTname, "")
+                    AddOneConfigRecord("BtnGetCn", "GetConfig Button L,T,W,H", "N", sTname, "")
+                    AddOneConfigRecord("BtnConCp", "Configuration Button Caption", "N", sTname, "")
+                    AddOneConfigRecord("BtnGetCp", "GetConfig Button Caption", "N", sTname, "")
 
-                Msg$ = "Class_New.0.5 User Field Data"
-                'oApplication.StatusBar.SetText("SC1 Addon Initializing ", SAPbouiCOM.BoMessageTime.bmt_Long, SAPbouiCOM.BoStatusBarMessageType.smt_None)
+                    AddOneConfigRecord("LinkBP", "Link BP by ID, Nbr, CardCode", "Y", sTname, "CardCode")
+                    AddOneConfigRecord("TaxExCde", "Tax Exempt Code", "Y", sTname, "EX")
+                    AddOneConfigRecord("InclQues", "Include Question with Answers", "Y", sTname, "")
+                    AddOneConfigRecord("InclAnQu", "Include All Expanded Questions", "Y", sTname, "N")
+                    AddOneConfigRecord("CCustPth", "Customer Confirmation PDF", "N", sTname, "")
+                    AddOneConfigRecord("CVendPth", "Vendor Confirmation PDF", "N", sTname, "")
+                    AddOneConfigRecord("DfltPrtr", "Default Printer", "N", sTname, "")
+                    AddOneConfigRecord("DfltBrch", "Default Branch", "N", sTname, "")
+                    AddOneConfigRecord("LstPrtJb", "Last Print Job", "N", sTname, "1000")
+                    AddOneConfigRecord("GnItmGrp", "Generic Item Group", "Y", sTname, "Generic Customs")
+                    AddOneConfigRecord("AltPrLst", "Alternate Price Lists", "N", sTname, "")
+                    AddOneConfigRecord("SpeclPrc", "Special Pricing", "N", sTname, "")
+                    AddOneConfigRecord("SlsRepCk", "Validate Default Sales Rep in CIS", "N", sTname, "")
 
-                AddAlphaField("OITM", "JC1Synch", "CIS Sync", 1, "Y,N", "Yes, No", "Y")
-                AddAlphaField("OITM", "JC1_B1Price", "Use B1 Pricing in CIS", 1, "Y,N", "Yes, No", "Y")
-                addField("OITM", "JC1BOM", "BOM Descriptor", db_Memo, 100000000, st_None, "", "", "")
-                addField("OITM", "JC1SMTPT", "CIS Smart Part Number", db_Memo, 100000000, st_None, "", "", "")
-                addField("OITM", "JC1MDLDSC", "CIS Model Description", db_Memo, 100000000, st_None, "", "", "")
-                addField("OITM", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
-                AddAlphaField("OITM", "JC1_ItemType", "Item or Segment", 1, "1,2", "Item,Segment", "1")
-                AddAlphaField("OITM", "JC1_CISCatg", "CIS Category", 50)
+                    Msg$ = "Class_New.0.5 User Field Data"
+                    'oApplication.StatusBar.SetText("SC1 Addon Initializing ", SAPbouiCOM.BoMessageTime.bmt_Long, SAPbouiCOM.BoStatusBarMessageType.smt_None)
 
-                addField("OCRD", "JC1_CIS_Id", "CIS Customer ID", db_Alpha, 30, st_None, "", "", "")
-                addField("OCRD", "JC1_CIS_Num", "CIS Customer Number", db_Alpha, 30, st_None, "", "", "")
-                AddAlphaField("OCRD", "JC1_EmailConf", "Email Confirmation", 1, "Y,N", "Yes, No", "N")
-                AddAlphaField("OCRD", "JC1_HidePrice", "Hide Prices", 1, "Y,N", "Yes, No", "N")
-                AddAlphaField("OCRD", "JC1_CISSynch", "CIS Synchronization", 1, "N,C,D", "Not Synched, Customer, Dealer", "C")
-                '
-                addField("CRD1", "JC1_CIS_ID", "CIS Shipto ID", db_Alpha, 30, st_None, "", "", "")
-                '
-                addField("ORDR", "JC1_CIS_Id", "CIS Quote ID", db_Alpha, 30, st_None, "", "", "")
-                addField("ORDR", "JC1_CIS_Num", "CIS Quote Number", db_Alpha, 30, st_None, "", "", "")
-                addField("ORDR", "JC1_ShortDesc", "CIS ShortDescription", db_Alpha, 254, st_None, "", "", "")
-                addField("ORDR", "JC1_QNOTES", "Quote Order Notes", db_Memo, 100000000, st_None, "", "", "")
-                addField("ORDR", "JC1_CCustPth", "Customer Confirmation Path", db_Alpha, 254, st_None, "", "", "")
-                addField("ORDR", "JC1_CVendPth", "Vendor Confirmation Path", db_Alpha, 254, st_None, "", "", "")
-                AddAlphaField("ORDR", "JC1_CConfPrt", "Customer Confirmation Printed", 1, "Y,N", "Yes, No", "Y")
-                'AddAlphaField("ORDR", "JC1_PrintDt", "Customer Confirmation Prnt Dt", 20)
-                addField("ORDR", "JC1_PrintDt", "Customer Confirmation Prnt Dt", db_Date, 14, st_None, "", "", "")
-                AddAlphaField("ORDR", "JC1_FConfPrt", "Factory Confirmation Printed", 1, "Y,N", "Yes, No", "Y")
-                'AddAlphaField("ORDR", "JC1_FPrintDt", "Factory Confirmation Prnt Dt", 20)
-                addField("ORDR", "JC1_FPrintDt", "Factory Confirmation Prnt Dt", db_Date, 14, st_None, "", "", "")
-                addField("ORDR", "JC1_RcvdDt", "Received Date", db_Date, 14, st_None, "", "", "")
-                addField("ORDR", "JC1_PrintJob", "Print Job Number", db_Numeric, 10, st_None, "", "", "")
-                addField("ORDR", "JC1_PrintJbF", "Factory Print Job Number", db_Numeric, 10, st_None, "", "", "")
-                addField("ORDR", "JC1_Comm", "Commission", db_Float, 15, st_Sum, "", "", "")
-                addField("ORDR", "JC1_StartUp", "Start Up", db_Float, 15, st_Sum, "", "", "")
-                addField("RDR1", "JC1SMTPT", "Smart Part Number", db_Memo, 100000000, st_None, "", "", "")
-                AddAlphaField("RDR1", "JC1Model", "CIS Model Name", 200)
-                addField("RDR1", "JC1VNDSP", "Vendor Smart Part", db_Memo, 100000000, st_None, "", "", "")
-                addField("RDR1", "JC1VndId", "Vendor ID", db_Alpha, 50, st_None, "", "", "")
-                addField("RDR1", "JC1VndCst", "Vendor Cost", db_Float, 15, st_Sum, "", "", "")
-                addField("RDR1", "JC1CfgID", "Configuration ID", db_Alpha, 254, st_None, "", "", "")
-                addField("RDR1", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
-                addField("RDR1", "JC1_CIS_Id", "CIS Line ID", db_Alpha, 30, st_None, "", "", "")
-                'addField("RDR1", "JC1_CIS_MSRP", "CIS Line ID", db_Alpha, 30, st_None, "", "", "")
-                'addField("RDR1", "JC1CfgOK", "Configuration OK", db_Alpha, 254, st_None, "", "", "")
-                'addField("RDR1", "JC1CfgXM", "Configuration XML", db_Memo, 100000000, st_None, "", "", "")
-                addField("OWOR", "JC1CfgXM", "Configuration XML", db_Memo, 100000000, st_None, "", "", "")
-                addField("OWOR", "JC1CfgID", "Configuration ID", db_Alpha, 254, st_None, "", "", "")
-                addField("OWOR", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
-                addField("OITT", "JC1CfgXM", "Configuration XML", db_Memo, 100000000, st_None, "", "", "")
-                addField("OITT", "JC1CfgID", "Configuration ID", db_Alpha, 254, st_None, "", "", "")
-                addField("OITT", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
+                    AddAlphaField("OITM", "JC1Synch", "CIS Sync", 1, "Y,N", "Yes, No", "Y")
+                    AddAlphaField("OITM", "JC1_B1Price", "Use B1 Pricing in CIS", 1, "Y,N", "Yes, No", "Y")
+                    addField("OITM", "JC1BOM", "BOM Descriptor", db_Memo, 100000000, st_None, "", "", "")
+                    addField("OITM", "JC1SMTPT", "CIS Smart Part Number", db_Memo, 100000000, st_None, "", "", "")
+                    addField("OITM", "JC1MDLDSC", "CIS Model Description", db_Memo, 100000000, st_None, "", "", "")
+                    addField("OITM", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
+                    AddAlphaField("OITM", "JC1_ItemType", "Item or Segment", 1, "1,2", "Item,Segment", "1")
+                    AddAlphaField("OITM", "JC1_CISCatg", "CIS Category", 50)
 
-                UpdateOneConfigRec("_Version", sVersion, "Y")
+                    addField("OCRD", "JC1_CIS_Id", "CIS Customer ID", db_Alpha, 30, st_None, "", "", "")
+                    addField("OCRD", "JC1_CIS_Num", "CIS Customer Number", db_Alpha, 30, st_None, "", "", "")
+                    AddAlphaField("OCRD", "JC1_EmailConf", "Email Confirmation", 1, "Y,N", "Yes, No", "N")
+                    AddAlphaField("OCRD", "JC1_HidePrice", "Hide Prices", 1, "Y,N", "Yes, No", "N")
+                    AddAlphaField("OCRD", "JC1_CISSynch", "CIS Synchronization", 1, "N,C,D", "Not Synched, Customer, Dealer", "C")
+                    '
+                    addField("CRD1", "JC1_CIS_ID", "CIS Shipto ID", db_Alpha, 30, st_None, "", "", "")
+                    addField("CRD1", "JC1_CIS_ZN", "Shipping Zone", db_Alpha, 254, st_None, "", "", "")
+                    '
+                    addField("ORDR", "JC1_CIS_Id", "CIS Quote ID", db_Alpha, 30, st_None, "", "", "")
+                    addField("ORDR", "JC1_CIS_Num", "CIS Quote Number", db_Alpha, 30, st_None, "", "", "")
+                    addField("ORDR", "JC1_ShortDesc", "CIS ShortDescription", db_Alpha, 254, st_None, "", "", "")
+                    addField("ORDR", "JC1_QNOTES", "Quote Order Notes", db_Memo, 100000000, st_None, "", "", "")
+                    addField("ORDR", "JC1_CCustPth", "Customer Confirmation Path", db_Alpha, 254, st_None, "", "", "")
+                    addField("ORDR", "JC1_CVendPth", "Vendor Confirmation Path", db_Alpha, 254, st_None, "", "", "")
+                    AddAlphaField("ORDR", "JC1_CConfPrt", "Customer Confirmation Printed", 1, "Y,N", "Yes, No", "Y")
+                    'AddAlphaField("ORDR", "JC1_PrintDt", "Customer Confirmation Prnt Dt", 20)
+                    addField("ORDR", "JC1_PrintDt", "Customer Confirmation Prnt Dt", db_Date, 14, st_None, "", "", "")
+                    AddAlphaField("ORDR", "JC1_FConfPrt", "Factory Confirmation Printed", 1, "Y,N", "Yes, No", "Y")
+                    'AddAlphaField("ORDR", "JC1_FPrintDt", "Factory Confirmation Prnt Dt", 20)
+                    addField("ORDR", "JC1_FPrintDt", "Factory Confirmation Prnt Dt", db_Date, 14, st_None, "", "", "")
+                    addField("ORDR", "JC1_RcvdDt", "Received Date", db_Date, 14, st_None, "", "", "")
+                    addField("ORDR", "JC1_PrintJob", "Print Job Number", db_Numeric, 10, st_None, "", "", "")
+                    addField("ORDR", "JC1_PrintJbF", "Factory Print Job Number", db_Numeric, 10, st_None, "", "", "")
+                    addField("ORDR", "JC1_Comm", "Commission", db_Float, 15, st_Sum, "", "", "")
+                    addField("ORDR", "JC1_StartUp", "Start Up", db_Float, 15, st_Sum, "", "", "")
+                    addField("RDR1", "JC1SMTPT", "Smart Part Number", db_Memo, 100000000, st_None, "", "", "")
+                    AddAlphaField("RDR1", "JC1Model", "CIS Model Name", 200)
+                    addField("RDR1", "JC1VNDSP", "Vendor Smart Part", db_Memo, 100000000, st_None, "", "", "")
+                    addField("RDR1", "JC1VndId", "Vendor ID", db_Alpha, 50, st_None, "", "", "")
+                    addField("RDR1", "JC1VndCst", "Vendor Cost", db_Float, 15, st_Sum, "", "", "")
+                    addField("RDR1", "JC1CfgID", "Configuration ID", db_Alpha, 254, st_None, "", "", "")
+                    addField("RDR1", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
+                    addField("RDR1", "JC1_CIS_Id", "CIS Line ID", db_Alpha, 30, st_None, "", "", "")
+                    'addField("RDR1", "JC1_CIS_MSRP", "CIS Line ID", db_Alpha, 30, st_None, "", "", "")
+                    'addField("RDR1", "JC1CfgOK", "Configuration OK", db_Alpha, 254, st_None, "", "", "")
+                    'addField("RDR1", "JC1CfgXM", "Configuration XML", db_Memo, 100000000, st_None, "", "", "")
+                    addField("OWOR", "JC1CfgXM", "Configuration XML", db_Memo, 100000000, st_None, "", "", "")
+                    addField("OWOR", "JC1CfgID", "Configuration ID", db_Alpha, 254, st_None, "", "", "")
+                    addField("OWOR", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
+                    addField("OITT", "JC1CfgXM", "Configuration XML", db_Memo, 100000000, st_None, "", "", "")
+                    addField("OITT", "JC1CfgID", "Configuration ID", db_Alpha, 254, st_None, "", "", "")
+                    addField("OITT", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
+
+                    UpdateOneConfigRec("_Version", sVersion, "Y")
+
+
+                Catch ex As Exception
+                    s = ex.Message
+                    s2 = ex.StackTrace
+                End Try
             Else
                 bUpdate = False
             End If
@@ -510,6 +522,14 @@ Public Class clsORD
                 bAltPrLst = True
             Else
                 bAltPrLst = False
+            End If
+
+            'SlsRepCk
+            GetOneConfigRec("SlsRepCk", sYN, sValue)
+            If sYN = "Y" Then
+                bSlsRepCk = True
+            Else
+                bSlsRepCk = False
             End If
 
 
@@ -961,10 +981,11 @@ Public Class clsORD
                 sSynchFlag = rs.Fields.Item(1).Value
                 Try
                     l += 1
-                    CISDLL.ClsB1CIS.HandleOneBP(sCardCode, sUpdateShipTo, oCompany)
+                    CISDLL.ClsB1CIS.HandleOneBP(sCardCode, sUpdateShipTo, oCompany, bSlsRepCk)
                 Catch ex As Exception
                     sMSG = "Error in HandleOneBP " & sCardCode & " " & l.ToString & " " & ex.Message & " " & Now.ToString("yyy-MM-dd HH:mm:ss")
                     oApplication.SetStatusBarMessage(sMSG, SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                    GoTo MoveNext
                 End Try
 
                 If bAll Then
@@ -985,7 +1006,7 @@ Public Class clsORD
                         End If
                     End If
                 End If
-
+MoveNext:
                 rs.MoveNext()
             Loop
 
@@ -2043,7 +2064,7 @@ Next_i:
 
                             'Item
                             oItem.ItemCode = sItemCode
-                            oItem.ItemName = sDescr.Substring(1, 100)
+                            oItem.ItemName = Left(sDescr, 100) 'sDescr.Substring(1, 100)
                             oItem.SalesItem = SAPbobsCOM.BoYesNoEnum.tYES
                             oItem.PurchaseItem = SAPbobsCOM.BoYesNoEnum.tYES
                             oItem.InventoryItem = SAPbobsCOM.BoYesNoEnum.tNO
@@ -2529,7 +2550,7 @@ Next_i:
             If bFound = True Then
                 'Update
                 oAggregate = oAggregates(0)
-                If oAggregate.Type <> CIS_API.AggregateType.Resource Then
+                If oAggregate.Type <> CIS_API.AggregateType.Item Then
                     Dim ex As New Exception("Error Creating Aggregate - Not Item Type in CIS! " & oItemSAP.ItemCode)
                     Throw ex
                 End If
@@ -3991,7 +4012,7 @@ Next_Field:
                 If s = "D" Then
                     CISDLL.ClsB1CIS.HandleOneDealer(sCardCode, sShipTo, oCompany)
                 Else
-                    CISDLL.ClsB1CIS.HandleOneBP(sCardCode, sShipTo, oCompany)
+                    CISDLL.ClsB1CIS.HandleOneBP(sCardCode, sShipTo, oCompany, bSlsRepCk)
                 End If
 
 
@@ -4210,6 +4231,15 @@ Next_Field:
         Dim sItemCode As String, oItemObject As SAPbobsCOM.Items
         Dim bOK As Boolean, sYN As String
         Dim FieldList As CISDLL.CIS_API.clsGetAggregateFieldsResponse
+        Dim sSync As String, oDBDS As SAPbouiCOM.DBDataSource
+
+
+        oDBDS = oForm.DataSources.DBDataSources.Item("OITM")
+        sSync = oDBDS.GetValue("U_JC1Synch", 0)
+
+        If sSync <> "Y" Then
+            Exit Sub
+        End If
 
         FieldList = oCIS_API.GetAggregateFieldList()
 

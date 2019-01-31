@@ -393,7 +393,7 @@ Public Class clsPerform
             ClsB1CIS.oCIS_API = ClsB1CIS.Init_CIS_API(oCompany)
 
 
-            CISDLL.ClsB1CIS.HandleOneBP(sCardCode, sUpdateShipTo, oCompany)
+            CISDLL.ClsB1CIS.HandleOneBP(sCardCode, sUpdateShipTo, oCompany, False)
 
 
 return_success:
@@ -652,7 +652,7 @@ return_success:
         Dim oQuoteHeader As CIS_API.clsQuote
         Dim oQuotePackage As CIS_API.clsQuotePackage
         Dim oQuoteProductList As CIS_API.clsProductList
-        Dim oCIS_API As CIS_API.CIS_API2
+        Dim oCIS_API As CIS_API.CIS_API4
         Dim oQuoteResponse As CIS_API.clsGetQuoteResponse
         Dim oProducListItem As CIS_API.clsProductListItem
         Dim oProducListConfig As CIS_API.clsProductListConfig
@@ -1023,7 +1023,7 @@ return_success:
         Dim oQuoteHeader As CIS_API.clsQuote
         Dim oQuotePackage As CIS_API.clsQuotePackage
         Dim oQuoteProductList As CIS_API.clsProductList
-        Dim oCIS_API As CISDLL.CIS_API.CIS_API2
+        Dim oCIS_API As CISDLL.CIS_API.CIS_API4
         Dim oQuoteResponse As CIS_API.clsGetQuoteResponse
         Dim oProducListItem As CIS_API.clsProductListItem
         Dim oProducListConfig As CIS_API.clsProductListConfig
@@ -1168,6 +1168,7 @@ return_success:
                         oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_Commit)
                     Catch ex As Exception
                         Dim ex1 As New Exception("EndTransaction Failed: " & ex.Message)
+                        Throw ex1
                     End Try
                     Trace.WriteLine("End Transaction")
                 End If
@@ -1655,7 +1656,7 @@ Next_line:
         End Try
 
     End Sub
-    Private Sub UpdateOnriteFields(oOrdr As SAPbobsCOM.Documents, sQuoteID As String, oCIS_API As CIS_API.CIS_API2, oOCRD As SAPbobsCOM.BusinessPartners)
+    Private Sub UpdateOnriteFields(oOrdr As SAPbobsCOM.Documents, sQuoteID As String, oCIS_API As CIS_API.CIS_API4, oOCRD As SAPbobsCOM.BusinessPartners)
         Dim sCartonID, sConfirmation As String, sEmailFlag As String
 
         sCartonID = oOrdr.UserFields.Fields.Item("U_JC1_Carton").Value.ToString.Trim
@@ -1675,6 +1676,7 @@ Next_line:
         Dim sShipType, sTranspCode, sOrderType, sIntlDirect, sCartonID As String, iContactCode As Integer, dDiscountAmt, dOrderTotal As Double
         Dim arBytes As Byte(), sFileName As String, sFullPath, sReceivedDate As String, dtReceived As Date, sCurrency As String
         Dim oClientFieldValues() As CIS_API.DictionaryEntry, oClientFieldValue As CIS_API.DictionaryEntry, sB1_UFieldName As String
+        Dim iSlsPerId As Integer
 
 
         oClientFieldValues = oQuoteHeader.ClientFieldValues
@@ -1712,6 +1714,12 @@ Next_line:
             oOrdr.ShipToCode = oQuoteHeader.ShipName
 
             oOrdr.NumAtCard = oQuoteHeader.ReferenceNumber
+
+            iSlsPerId = ClsB1CIS.GetSalesRep(oQuoteHeader.SalesrepUserId, oCompany)
+            If iSlsPerId > 0 Then
+                oOrdr.SalesPersonCode = iSlsPerId
+            End If
+
 
             'Currency
             sCurrency = CISDLL.ClsB1CIS.GetB1Currency(oQuoteHeader.CurrencyLocale, oCompany)
@@ -2029,7 +2037,7 @@ Next_line:
 
         Dim dAdjustment, dUprice As Double, i As Integer, sb As StringBuilder
         Dim dt As DataTable
-        Dim oCIS_API As CIS_API.CIS_API2, oConfigResponse As CIS_API.clsGetProductListResponse
+        Dim oCIS_API As CIS_API.CIS_API4, oConfigResponse As CIS_API.clsGetProductListResponse
         '
         Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oProducListAggregate As CIS_API.clsProductListPartAggregate
@@ -2997,7 +3005,7 @@ Next_Expanded_Item:
 
 
     End Function
-    Private Function ValidateCISCustomer(oQuoteHeader As CIS_API.clsQuote, ByRef oOCRD As SAPbobsCOM.BusinessPartners, oCIS_API As CISDLL.CIS_API.CIS_API2) As Boolean
+    Private Function ValidateCISCustomer(oQuoteHeader As CIS_API.clsQuote, ByRef oOCRD As SAPbobsCOM.BusinessPartners, oCIS_API As CISDLL.CIS_API.CIS_API4) As Boolean
 
         Dim sCardCode As String, bFound, bFoundShipTo As Boolean, sAddressName As String, i As Integer
         Dim rs As SAPbobsCOM.Recordset, sSQL As String, iRet, iErr As Integer, sErr As String

@@ -192,6 +192,9 @@
     <None Include="Web References\CIS_API\clsQueryQuoteIdsResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
+    <None Include="Web References\CIS_API\clsQuoteBuilderUserQueryResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
     <None Include="Web References\CIS_API\clsReportNameList1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
@@ -239,10 +242,10 @@
     </COMReference>
   </ItemGroup>
   <ItemGroup>
-    <WebReferenceUrl Include="http://pricerubberqb.cisuat2.com/webservices/cis_api4.asmx">
+    <WebReferenceUrl Include="http://razqb.cisuat2.com/webservices/cis_api4.asmx">
       <UrlBehavior>Dynamic</UrlBehavior>
       <RelPath>Web References\CIS_API\</RelPath>
-      <UpdateFromURL>http://pricerubberqb.cisuat2.com/webservices/cis_api4.asmx</UpdateFromURL>
+      <UpdateFromURL>http://razqb.cisuat2.com/webservices/cis_api4.asmx</UpdateFromURL>
       <ServiceLocationURL>
       </ServiceLocationURL>
       <CachedDynamicPropName>

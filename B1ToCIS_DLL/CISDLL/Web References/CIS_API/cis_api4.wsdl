@@ -178,6 +178,7 @@
           <s:element minOccurs="0" maxOccurs="1" name="CSREmail" type="s:string" />
           <s:element minOccurs="0" maxOccurs="1" name="CSRPhone" type="s:string" />
           <s:element minOccurs="0" maxOccurs="1" name="RequestedBy" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="LoadedOptions" type="tns:ArrayOfLoadOptions" />
         </s:sequence>
       </s:complexType>
       <s:simpleType name="QuoteStatus">
@@ -222,6 +223,19 @@
           <s:element minOccurs="0" maxOccurs="1" name="Value" />
         </s:sequence>
       </s:complexType>
+      <s:complexType name="ArrayOfLoadOptions">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="LoadOptions" type="tns:LoadOptions" />
+        </s:sequence>
+      </s:complexType>
+      <s:simpleType name="LoadOptions">
+        <s:restriction base="s:string">
+          <s:enumeration value="None" />
+          <s:enumeration value="SuppressProductList" />
+          <s:enumeration value="ProductListReconcileExtrasCrossReference" />
+          <s:enumeration value="ExternalRequest" />
+        </s:restriction>
+      </s:simpleType>
       <s:complexType name="clsShipTo">
         <s:sequence>
           <s:element minOccurs="1" maxOccurs="1" name="ShipToId" type="s:int" />
@@ -245,6 +259,9 @@
           <s:element minOccurs="1" maxOccurs="1" name="IsDefault" type="s:boolean" />
           <s:element minOccurs="1" maxOccurs="1" name="IsDealer" type="s:boolean" />
           <s:element minOccurs="1" maxOccurs="1" name="TaxRate" type="s:decimal" />
+          <s:element minOccurs="0" maxOccurs="1" name="ExternalReference1" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="ExternalReference2" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="ExternalReference3" type="s:string" />
         </s:sequence>
       </s:complexType>
       <s:complexType name="clsDealer">
@@ -317,6 +334,23 @@
         <s:sequence>
           <s:element minOccurs="0" maxOccurs="1" name="FieldName" type="s:string" />
           <s:element minOccurs="0" maxOccurs="1" name="FieldIndex" type="s:string" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="clsQuoteBuilderUser">
+        <s:sequence>
+          <s:element minOccurs="1" maxOccurs="1" name="UserID" type="s:int" />
+          <s:element minOccurs="0" maxOccurs="1" name="UserName" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Role" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="DealerId" type="s:int" />
+          <s:element minOccurs="0" maxOccurs="1" name="FirstName" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="LastName" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Email" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Phone" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Phone2" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="Active" type="s:boolean" />
+          <s:element minOccurs="1" maxOccurs="1" name="EmailActive" type="s:boolean" />
+          <s:element minOccurs="0" maxOccurs="1" name="UserFullName" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="UserFullDisplayName" type="s:string" />
         </s:sequence>
       </s:complexType>
       <s:complexType name="clsAggFilter">
@@ -494,6 +528,10 @@
           <s:enumeration value="QUOTENUMBERREVISION" />
           <s:enumeration value="CLIENTFIELD" />
           <s:enumeration value="QUOTESHORTDESCRIPTION" />
+          <s:enumeration value="USERROLE" />
+          <s:enumeration value="LASTNAME" />
+          <s:enumeration value="FIRSTNAME" />
+          <s:enumeration value="PHONE2" />
         </s:restriction>
       </s:simpleType>
       <s:complexType name="QuoteExtProperties">
@@ -658,9 +696,15 @@
           <s:enumeration value="EXPITEM" />
         </s:restriction>
       </s:simpleType>
-      <s:complexType name="clsProductListPartCustom">
+      <s:complexType name="clsProductListPartAggregate">
         <s:complexContent mixed="false">
-          <s:extension base="tns:clsProductListPart" />
+          <s:extension base="tns:clsProductListPart">
+            <s:sequence>
+              <s:element minOccurs="1" maxOccurs="1" name="AggregateType" type="tns:AggregateType" />
+              <s:element minOccurs="0" maxOccurs="1" name="Features" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ExtraFieldData" type="tns:ArrayOfT_FIELDDATA" />
+            </s:sequence>
+          </s:extension>
         </s:complexContent>
       </s:complexType>
       <s:complexType name="clsProductListPartQuestion">
@@ -691,15 +735,9 @@
           <s:element minOccurs="0" maxOccurs="1" name="AnswerIDTag" type="s:string" />
         </s:sequence>
       </s:complexType>
-      <s:complexType name="clsProductListPartAggregate">
+      <s:complexType name="clsProductListPartCustom">
         <s:complexContent mixed="false">
-          <s:extension base="tns:clsProductListPart">
-            <s:sequence>
-              <s:element minOccurs="1" maxOccurs="1" name="AggregateType" type="tns:AggregateType" />
-              <s:element minOccurs="0" maxOccurs="1" name="Features" type="s:string" />
-              <s:element minOccurs="0" maxOccurs="1" name="ExtraFieldData" type="tns:ArrayOfT_FIELDDATA" />
-            </s:sequence>
-          </s:extension>
+          <s:extension base="tns:clsProductListPart" />
         </s:complexContent>
       </s:complexType>
       <s:complexType name="ArrayOfResolvedPriceValue">
@@ -1235,6 +1273,38 @@
               <s:element minOccurs="0" maxOccurs="1" name="IDList" type="tns:ArrayOfClsAggIdentifier" />
               <s:element minOccurs="0" maxOccurs="1" name="AggregateList" type="tns:ArrayOfClsAggregate" />
               <s:element minOccurs="1" maxOccurs="1" name="ExceededMaxQueryLimit" type="s:boolean" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:element name="QueryQuoteBuilderUsers">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="qryInput" type="tns:clsLocationQueryInput" />
+            <s:element minOccurs="0" maxOccurs="1" name="optionList" type="tns:ArrayOfString" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="ArrayOfClsQuoteBuilderUser">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="clsQuoteBuilderUser" nillable="true" type="tns:clsQuoteBuilderUser" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="QueryQuoteBuilderUsersResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="QueryQuoteBuilderUsersResult" type="tns:clsQuoteBuilderUserQueryResponse" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="clsQuoteBuilderUserQueryResponse">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:clsApiResponse">
+            <s:sequence>
+              <s:element minOccurs="1" maxOccurs="1" name="NumberFound" type="s:int" />
+              <s:element minOccurs="1" maxOccurs="1" name="ShowDetails" type="s:boolean" />
+              <s:element minOccurs="0" maxOccurs="1" name="UserIDs" type="tns:ArrayOfInt" />
+              <s:element minOccurs="0" maxOccurs="1" name="Users" type="tns:ArrayOfClsQuoteBuilderUser" />
             </s:sequence>
           </s:extension>
         </s:complexContent>
@@ -1882,6 +1952,15 @@
   <wsdl:message name="QueryAggregatesUserCredentials">
     <wsdl:part name="UserCredentials" element="tns:UserCredentials" />
   </wsdl:message>
+  <wsdl:message name="QueryQuoteBuilderUsersSoapIn">
+    <wsdl:part name="parameters" element="tns:QueryQuoteBuilderUsers" />
+  </wsdl:message>
+  <wsdl:message name="QueryQuoteBuilderUsersSoapOut">
+    <wsdl:part name="parameters" element="tns:QueryQuoteBuilderUsersResponse" />
+  </wsdl:message>
+  <wsdl:message name="QueryQuoteBuilderUsersUserCredentials">
+    <wsdl:part name="UserCredentials" element="tns:UserCredentials" />
+  </wsdl:message>
   <wsdl:message name="GetCustomerSoapIn">
     <wsdl:part name="parameters" element="tns:GetCustomer" />
   </wsdl:message>
@@ -2124,6 +2203,10 @@
     <wsdl:operation name="QueryAggregates">
       <wsdl:input message="tns:QueryAggregatesSoapIn" />
       <wsdl:output message="tns:QueryAggregatesSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="QueryQuoteBuilderUsers">
+      <wsdl:input message="tns:QueryQuoteBuilderUsersSoapIn" />
+      <wsdl:output message="tns:QueryQuoteBuilderUsersSoapOut" />
     </wsdl:operation>
     <wsdl:operation name="GetCustomer">
       <wsdl:input message="tns:GetCustomerSoapIn" />
@@ -2395,6 +2478,16 @@
       <wsdl:input>
         <soap:body use="literal" />
         <soap:header message="tns:QueryAggregatesUserCredentials" part="UserCredentials" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="QueryQuoteBuilderUsers">
+      <soap:operation soapAction="http://CISBuilder/CIS_API4/QueryQuoteBuilderUsers" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+        <soap:header message="tns:QueryQuoteBuilderUsersUserCredentials" part="UserCredentials" use="literal" />
       </wsdl:input>
       <wsdl:output>
         <soap:body use="literal" />
@@ -2783,6 +2876,16 @@
         <soap12:body use="literal" />
       </wsdl:output>
     </wsdl:operation>
+    <wsdl:operation name="QueryQuoteBuilderUsers">
+      <soap12:operation soapAction="http://CISBuilder/CIS_API4/QueryQuoteBuilderUsers" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+        <soap12:header message="tns:QueryQuoteBuilderUsersUserCredentials" part="UserCredentials" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
     <wsdl:operation name="GetCustomer">
       <soap12:operation soapAction="http://CISBuilder/CIS_API4/GetCustomer" style="document" />
       <wsdl:input>
@@ -2966,10 +3069,10 @@
   </wsdl:binding>
   <wsdl:service name="CIS_API4">
     <wsdl:port name="CIS_API4" binding="tns:CIS_API4">
-      <soap:address location="http://pricerubberqb.cisuat2.com/webservices/cis_api4.asmx" />
+      <soap:address location="http://razqb.cisuat2.com/webservices/cis_api4.asmx" />
     </wsdl:port>
     <wsdl:port name="CIS_API41" binding="tns:CIS_API41">
-      <soap12:address location="http://pricerubberqb.cisuat2.com/webservices/cis_api4.asmx" />
+      <soap12:address location="http://razqb.cisuat2.com/webservices/cis_api4.asmx" />
     </wsdl:port>
   </wsdl:service>
 </wsdl:definitions>

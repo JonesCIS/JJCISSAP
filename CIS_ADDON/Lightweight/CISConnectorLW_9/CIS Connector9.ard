@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<AddOnRegData xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" SlientInstallation="No" SlientUpgrade="No" Partnernmsp="JC1" SchemaVersion="3.0" Type="" MultipleVersion="false" OnDemand="" OnPremise="" ExtName="CIS Connector Add-on  9.13.00" ExtVersion="9.13.00" Contdata="mel@johnscreeksolutions.com" Partner="Johns Creek Solutions" DBType="Both" ClientType="A">
+<AddOnRegData xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" SlientInstallation="No" SlientUpgrade="No" Partnernmsp="JC1" SchemaVersion="3.0" Type="" MultipleVersion="false" OnDemand="" OnPremise="" ExtName="CIS Connector Add-on  9.13.01" ExtVersion="9.13.01" Contdata="mel@johnscreeksolutions.com" Partner="Johns Creek Solutions" DBType="Both" ClientType="A">
   <Validity>
     <SBOCompatibility>
       <Version From="900.000.00" To="999.999.99" />
@@ -106,7 +106,10 @@
             <File FileName="CISDLL.dll">
               <Actions />
             </File>
-            <File FileName="CISDLL.xml">
+            <File FileName="Config.srf">
+              <Actions />
+            </File>
+            <File FileName="ImportFiles.xml">
               <Actions />
             </File>
             <File FileName="Interop.SAPbobsCOM.dll">
@@ -125,6 +128,9 @@
               <Actions />
             </File>
             <File FileName="PrintCustConf.srf">
+              <Actions />
+            </File>
+            <File FileName="SCRConfig.xml">
               <Actions />
             </File>
             <File FileName="SmartPart.srf">
@@ -143,7 +149,10 @@
             <File FileName="CISDLL.dll">
               <Actions />
             </File>
-            <File FileName="CISDLL.xml">
+            <File FileName="Config.srf">
+              <Actions />
+            </File>
+            <File FileName="ImportFiles.xml">
               <Actions />
             </File>
             <File FileName="Interop.SAPbobsCOM.dll">
@@ -162,6 +171,9 @@
               <Actions />
             </File>
             <File FileName="PrintCustConf.srf">
+              <Actions />
+            </File>
+            <File FileName="SCRConfig.xml">
               <Actions />
             </File>
             <File FileName="SmartPart.srf">
