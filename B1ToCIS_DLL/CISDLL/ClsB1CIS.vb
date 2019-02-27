@@ -1259,17 +1259,25 @@ Next_For:
         rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
         iCISUser = 0
 
-        'Get the Sales Rep Name
-        sSQL = "Select ""SlpName"" from OSLP where ""SlpCode"" = " & iSalesRepId.ToString
-        rs.DoQuery(sSQL)
-        If rs.RecordCount > 0 Then
-            'Try to look up default sales rep in CIS by Name
-            sSlpName = rs.Fields.Item(0).Value
-            CISUserQuery(sSlpName, iCISUser)
-            Return iCISUser
-        Else
-            Return 0
+        If UCase(sCompanyCustomized) = "RAZ" Then
+            'Get the Sales Rep Name
+            sSQL = "Select ""SlpName"" from OSLP where ""SlpCode"" = " & iSalesRepId.ToString
+            rs.DoQuery(sSQL)
+            If rs.RecordCount > 0 Then
+                'Try to look up default sales rep in CIS by Name
+                sSlpName = rs.Fields.Item(0).Value
+                CISUserQuery(sSlpName, iCISUser)
+                Return iCISUser
+            Else
+                Return 0
+            End If
+
+
+            'else - handle standard sales rep logic
         End If
+
+        Return 0
+
 
     End Function
     Public Shared Function GetSalesRep(sCISKey As String, oCompany As SAPbobsCOM.Company) As Integer
@@ -1342,7 +1350,6 @@ Next_For:
                     Dim ex As New Exception("CIS User not found!")
                     Throw ex
                 End If
-                Return True
             Else
                 Dim ex As New Exception(oqryResponse.message)
                 Throw ex
@@ -1352,7 +1359,8 @@ Next_For:
         Catch ex As Exception
             s = "CISUserNameQuery. User: " & sCISKey & ex.Message
             Dim ex1 As New Exception(s)
-            Throw ex1
+            Return ""
+            'Throw ex1
 
         End Try
 
@@ -1537,25 +1545,21 @@ Next_For:
         oCustomer.Reference = ReferenceDetails '?
 
 
-        CISUser = HandleSalesRep(SalesPersonCode, oCompany)
+        If UCase(sCompanyCustomized) = "RAZ" Then
+            CISUser = HandleSalesRep(SalesPersonCode, oCompany)
+            oCustomer.SalesRepId = CISUser
+        End If
 
-
-        oCustomer.SalesRepId = CISUser
         oCustomer.ExternalReference1 = ClsB1CIS.GetShipName(oCompany, ShippingType)
+        oCustomer.ExternalReference2 = ExternalReference2
+        oCustomer.ExternalReference3 = ExternalReference3
+
         Try
             oCustomer.DealerId = 1
         Catch
         End Try
         oCustomer.CurrencyLocale = sCurrency
 
-
-        If UCase(sCompanyCustomized) = "ONRITE" Then
-
-            oCustomer.ExternalReference2 = ExternalReference2
-            oCustomer.ExternalReference3 = ExternalReference3
-
-
-        End If
 
     End Sub
 

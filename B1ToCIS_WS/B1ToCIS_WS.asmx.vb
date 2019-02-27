@@ -32,21 +32,24 @@ Public Class B1ToCIS_WS
     Private Const OP_UPDATECUSTOMER As String = "UPDATECUSTOMER"
     Private Const OP_SHIPTOINFO As String = "SHIPTOINFO"
     Private Const OP_SYNCITEMS As String = "SYNCITEMS"
+    Private Const OP_SPECIAL_PRICING = "SPECIAL_PRICING"
     Private ConnectionString_B1 As String
     Private company As String
     Private bHANA As Boolean
     Private sPriceList, sPriceWH, sCostWH, sCostType, sCostList As String
     Private bDetailLog As Boolean
+    Private bSPECIAL_PRICING As Boolean
     Private bAHI_PRICING As Boolean
     Private iAHI_PRICELIST As Integer
     Private iMSRP_PRICELIST As Integer
     Private bUSECOST As Boolean
     Private sExtKey As String
+    Private oB1ToCISAPI As B1ToCISAPI_WCF.WCFServiceClient
     'Private Shared logfile As New TextWriterTraceListener("C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\LogFile.txt")
 
     <WebMethod(Description:="Perform Operation")> _
     Public Function Perform(ByVal handshake As String, ByVal source As String, ByVal operation As String, ByVal data As String) As String
-        Dim w As New JsonTextWriter, s, sh As String, bOK As Boolean, oB1ToCISAPI As B1ToCISAPI_WCF.WCFServiceClient
+        Dim w As New JsonTextWriter, s, sh As String, bOK As Boolean
         Dim sLogFilePath, sHandshake As String, logfile As TextWriterTraceListener
         'Dim sw As System.IO.StreamWriter '"C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\LogFile.txt")
         Dim obj As JsonObject = Nothing, sConfig As String, sMsg As String
@@ -153,6 +156,14 @@ Public Class B1ToCIS_WS
                 bDetailLog = True
             Else
                 bDetailLog = False
+            End If
+
+            '
+            sConfig = System.Configuration.ConfigurationManager.AppSettings("SPECIAL_PRICING")
+            If UCase(sConfig) = "TRUE" Then
+                bSPECIAL_PRICING = True
+            Else
+                bSPECIAL_PRICING = False
             End If
 
             sConfig = System.Configuration.ConfigurationManager.AppSettings("AHI_PRICING")
@@ -1344,10 +1355,23 @@ Public Class B1ToCIS_WS
     Private Function B1_GetItemInfo(ByVal sCardCode As String, ByVal sItemCode As String, ByVal quantity As Double, ByRef price As Double, ByVal dtDate As Date, ByRef description As String, PricelistToUse As String, ByRef dCost As Double, ByRef sTaxable As String) As Boolean
 
         Dim sSQL, sErrorMsg, sEvalType As String, iPricelist As Integer
-        Dim Command1 As New SqlClient.SqlCommand
-        Dim ar() As String, bOK As Boolean, sCostTypeLocal, Currency As String
+        Dim Command1 As New SqlClient.SqlCommand, sData As String
+        Dim ar() As String, bOK As Boolean, sCostTypeLocal, Currency As String, sResponse As String
 
         Try
+
+            If bSPECIAL_PRICING = True Then
+
+                oB1ToCISAPI = New B1ToCISAPI_WCF.WCFServiceClient
+
+                'prepare the data
+
+                sResponse = oB1ToCISAPI.Perform(OP_SPECIAL_PRICING, sData, "")
+
+                'populate the ByRef variables
+
+                Exit Function
+            End If
 
 
             description = ""
@@ -1480,11 +1504,14 @@ Public Class B1ToCIS_WS
 
                 'code to handle additional currencies 
                 sSQL = " Select "
-                sSQL &= " case '" & Currency.Trim & "' when  t0.""Currency1"" then t0.""AddPrice1"" "
+                sSQL &= " case '" & Currency.Trim & "'"
+                sSQL &= "   when t1.""MainCurncy"" then t0.""Price"" "
+                sSQL &= "   when  t0.""Currency1"" then t0.""AddPrice1"" "
                 sSQL &= " 	when t0.""Currency2"" then t0.""AddPrice2"" "
                 sSQL &= " 	else t0.""Price"""
                 sSQL &= " End"
                 sSQL &= " from ITM1 T0"
+                sSQL &= " inner join ""OADM"" t1 on 1 = 1 "
                 sSQL &= " where t0.""ItemCode"" = '" & sItemCode.Trim & "'"
                 sSQL &= " and t0.""PriceList"" = " & PricelistToUse.Trim
 

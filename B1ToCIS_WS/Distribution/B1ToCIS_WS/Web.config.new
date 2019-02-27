@@ -1,13 +1,14 @@
 ﻿<?xml version="1.0"?>
 <configuration>
 <appSettings>
-    <!--Detailforce - Change blank to Y for HANA
-    <add key="Detailforce" value= "user id=sa;password=duffy;server=WIN7ULT1;OnriteTest;"/>-->
-    <add key="DetailLog" value="FALSE" />
+    <!--Detailforce - Change blank after Company ; to Y for HANA -->
+    <!--<add key="Detailforce" value= "user id=sa;password=duffy;server=MyServer;MyCompany;"/>
+    <add key="DetailLog" value="FALSE" />-->
     <!--SQL Key Format -->
-    <!--<add key="B1CompanyDBName" value="user id=SQL_User;password=SQLUser;server=SQLserver" />-->
-    <add key="SQLVersion"  value="2012" /> 
-    <!-- HANA key format Use 32 bit ODBC Source and Driver--> 
+       <add key="SQLVersion"  value="2016" /> 
+       <!--<add key="B1CompanyDBName" value="user id=SQL_User;password=SQLUser;server=MyServer" />-->
+    
+    <!-- HANA key format Use 64 bit ODBC Source and Driver--> 
     <!--<add key="B1CompanyDBName" value="UID_HANA_User;PWD=HANA_PWD;DSN=HANADSN;Driver={HDBODBC};HANA" />-->  
     <add key="handshake" value="" />      <!--must match "handshake" in CIS Admin Options -->
     <add key="ExternalWebServiceKey" value=""/> <!--must match "ExternalWebServiceKey" in CIS web configs -->

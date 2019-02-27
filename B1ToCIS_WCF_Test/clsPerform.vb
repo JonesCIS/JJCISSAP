@@ -26,6 +26,7 @@ Public Class clsPerform
     Private Const OP_UPDATEORDER As String = "UPDATEORDER"
     Private Const OP_COMPLETEORDER As String = "COMPLETEORDER"
     Private Const OP_UPDATECUSTOMER As String = "UPDATECUSTOMER"
+    Private Const OP_SPECIAL_PRICING = "SPECIAL_PRICING"
     Private Const OP_B1Test As String = "TEST"
     Public bIntegration As Boolean
     Public bEventlogTrace As Boolean
@@ -317,6 +318,8 @@ Public Class clsPerform
         Select Case Operation
             Case OP_GETITEMINFO
                 GetItemInfo(source, w, obj)
+            Case OP_SPECIAL_PRICING
+
             Case OP_VALIDATEADDRESS
                 ValidateAddress(source, w, obj)
             Case OP_ELEMENTSTATUS
@@ -1036,6 +1039,8 @@ return_success:
         Dim sCartonID, sConfirmation, sConfirmationLine, sConfigParent, sConfigItemCode, sComments As String, dConfigTotalPrice, dConfigLineTotal, dConfigTotalQty As Double
         Dim arBytes() As Byte, bFound As Boolean
         Dim dDiscountPct As Double, iBPLId As Integer
+        Dim tMsg As String = " t0"
+
 
         sCRNL = Chr(13) & Chr(10)
         sTAb = Chr(9)
@@ -1132,10 +1137,22 @@ return_success:
 
             End If
 
-            s = oOrdr.GetAsXML
-            iret = oOrdr.Add
 
-            Trace.WriteLine(s)
+            's = oOrdr.GetAsXML
+
+            Try
+                iret = oOrdr.Add
+            Catch ex As Exception
+                sDocnum = GetDocnumByQuoteId(sQuoteID)
+                s = "Error Ordr.Add Check Stored Procedure SBO_SP_PostTransactionNotice: " & ex.Message
+                Trace.WriteLine(s)
+                Dim ex1 As New Exception(s) ' & " Check Warehouse " & sWhsCode
+                Throw ex1
+            End Try
+
+
+
+            'Trace.WriteLine(s)
             If iret <> 0 Then
                 oCompany.GetLastError(ierr, serr)
                 s = "Error Ordr.Add : " & serr
@@ -1143,7 +1160,7 @@ return_success:
                     Trace.WriteLine(s)
                 Catch
                 End Try
-                Dim ex As New Exception("Error Ordr.Add : " & serr) ' & " Check Warehouse " & sWhsCode
+                Dim ex As New Exception("Error Ordr.Add Return: " & serr) ' & " Check Warehouse " & sWhsCode
                 Throw ex
             End If
 
@@ -1155,9 +1172,14 @@ return_success:
 
             End If
 
-            sDocentry = oCompany.GetNewObjectKey
-            sDocnum = GetDocnum(sDocentry)
 
+            tMsg = " t1"
+            'sDocentry = oCompany.GetNewObjectKey
+            'sDocnum = GetDocnum(sDocentry)
+            sDocnum = GetDocnumByQuoteId(sQuoteID)
+
+
+            tMsg = " t2"
 
 
             If 1 = 2 Then
@@ -1176,6 +1198,7 @@ return_success:
 
             End If
 
+            tMsg = " t3"
 return_success:
             w = New JsonTextWriter
             w.WriteStartObject()
@@ -1193,13 +1216,13 @@ return_success:
             'End If
             w.WriteEndObject()
             w.WriteEndObject()
-
+            tMsg = " t4"
         Catch ex As Exception
             Try
                 oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_RollBack)
             Catch
             End Try
-            s = "PlaceOrder Failed: " & ex.Message
+            s = "PlaceOrder Failed: " & ex.Message & tMsg
             Dim ex1 As New Exception(s)
             Try
                 Trace.WriteLine(s)
@@ -1715,10 +1738,15 @@ Next_line:
 
             oOrdr.NumAtCard = oQuoteHeader.ReferenceNumber
 
-            iSlsPerId = ClsB1CIS.GetSalesRep(oQuoteHeader.SalesrepUserId, oCompany)
-            If iSlsPerId > 0 Then
-                oOrdr.SalesPersonCode = iSlsPerId
+            If UCase(sCompanyCustomized) = "RAZ" Then
+                iSlsPerId = ClsB1CIS.GetSalesRep(oQuoteHeader.SalesrepUserId, oCompany)
+                If iSlsPerId > 0 Then
+                    oOrdr.SalesPersonCode = iSlsPerId
+                End If
+            Else
+                'Handle logic here if CIS passes name instead of CIS User ID
             End If
+
 
 
             'Currency
@@ -2650,6 +2678,21 @@ Next_Expanded_Item:
             Return sDocnum
         Else
             Dim ex As New Exception("GetDocnum - Docentry not found: " & sDocentry)
+            Throw ex
+        End If
+
+    End Function
+    Private Function GetDocnumByQuoteId(ByRef sQuoteId As String) As String
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String, sDocnum As String
+
+        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+        sSQL = "select ""DocNum"", ""DocEntry"" from ORDR where  ""U_JC1_CIS_Id"" =  '" & sQuoteId & "'"
+        rs.DoQuery(sSQL)
+        If rs.RecordCount > 0 Then
+            sDocnum = rs.Fields.Item(0).Value
+            Return sDocnum
+        Else
+            Dim ex As New Exception("GetDocnumByQuoteId - Order not found for quote: " & sQuoteId)
             Throw ex
         End If
 

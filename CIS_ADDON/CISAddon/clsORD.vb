@@ -116,7 +116,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "13.02"
+            sVersion = "13.04"
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
@@ -748,7 +748,7 @@ Public Class clsORD
 
 
 
-            oApplication.SetStatusBarMessage("CIS Connector Initialized", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+            oApplication.SetStatusBarMessage("CIS Connector Initialized ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
         Catch ex As Exception
             s = ex.StackTrace
@@ -1367,6 +1367,9 @@ Next_For:
         'oShipTo.ShipToId
         oShipTo.ShipZip = Left(ReplaceNull(oBP.Addresses.ZipCode), 10)
         'oShipTo.TaxCode =oBP.Addresses.TaxCode()
+        'lookup tax rate here.
+
+
 
 
     End Sub
@@ -1557,7 +1560,7 @@ Next_For:
         Dim s As String
         Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
                                      ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, _
-                                     Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2, ExternalReference3 As String
+                                     Phone1 As String, ReferenceDetails As String, ShippingType As Integer, ExternalReference2, ExternalReference3 As String
 
         If UCase(sCompanyCustomized) = "ONRITE" Then
 
@@ -2034,6 +2037,9 @@ Next_i:
         Dim oAggregate As CISDLL.CIS_API.clsAggregate, bFound As Boolean
         Dim sItemCode, sDescr, sErr, sCategory As String, i, iRet, iErr As Integer, oItem As SAPbobsCOM.Items, IDList2() As CISDLL.CIS_API.clsAggIdentifier
 
+
+        'oAggregate.Type = 
+
         Try
 
             i = 0
@@ -2070,11 +2076,12 @@ Next_i:
                             oItem.InventoryItem = SAPbobsCOM.BoYesNoEnum.tNO
                             oItem.CostAccountingMethod = SAPbobsCOM.BoInventorySystem.bis_Standard
                             oItem.UserFields.Fields.Item("U_JC1Synch").Value = "N"
+                            oItem.UserFields.Fields.Item("U_JC1_ItemType").Value = "1"
                             iRet = oItem.Add()
                             If iRet <> 0 Then
                                 oCompany.GetLastError(iErr, sErr)
                                 Dim ex As New Exception(sErr)
-                                oApplication.SetStatusBarMessage("Synchronizing CIS Items Error. Count: " & i.ToString & " " & sErr, SAPbouiCOM.BoMessageTime.bmt_Short, False)
+                                oApplication.SetStatusBarMessage("Synchronizing CIS Items Error. Item: " & " " & sItemCode.Trim & " " & sErr, SAPbouiCOM.BoMessageTime.bmt_Short, False)
                                 'Throw ex
                             End If
                         End If
@@ -2541,11 +2548,11 @@ Next_i:
         Dim oCreateAggregateResponse As CISDLL.CIS_API.clsCreateAggregateResponse
         Dim oUpdateAggregateResponse As CISDLL.CIS_API.clsUpdateAggregateResponse
         Dim oUpdateAggregateInput As CISDLL.CIS_API.clsUpdateAggregateInput
-        Dim IDList() As CISDLL.CIS_API.clsAggIdentifier
+        Dim IDList(0) As CISDLL.CIS_API.clsAggIdentifier
 
         Try
 
-            bFound = CISItemQuery(oCIS_API, oItemSAP.ItemCode, oAggregates, IDList)
+            bFound = CISItemQuery(oCIS_API, oItemSAP.ItemCode, oAggregates, IDList, CISDLL.CIS_API.AggFilterType.Name, "NAME")
 
             If bFound = True Then
                 'Update
@@ -2569,7 +2576,7 @@ Next_i:
                 'Add
                 oAggregate = New CISDLL.CIS_API.clsAggregate
                 CISItemFields(oAggregate, oItemSAP, FieldList, True)
-                oAggregate.Type = CIS_API.AggregateType.Item
+                'oAggregate.Type = CIS_API.AggregateType.Item
                 oCreateAggregateResponse = oCIS_API.CreateAggregate(oAggregate, Nothing)
                 If oCreateAggregateResponse.success = True Then
                     Return True
