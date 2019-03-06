@@ -26,7 +26,7 @@ Public Class clsPerform
     Private Const OP_UPDATEORDER As String = "UPDATEORDER"
     Private Const OP_COMPLETEORDER As String = "COMPLETEORDER"
     Private Const OP_UPDATECUSTOMER As String = "UPDATECUSTOMER"
-    Private Const OP_SPECIAL_PRICING = "SPECIAL_PRICING"
+    Private Const OP_SPECIALPRICING = "SPECIALPRICING"
     Private Const OP_B1Test As String = "TEST"
     Public bIntegration As Boolean
     Public bEventlogTrace As Boolean
@@ -305,7 +305,6 @@ Public Class clsPerform
         End Try
 
     End Function
-
     Private Sub PerformOne(ByVal source As String, ByRef w As JsonTextWriter, ByVal obj As JsonObject, Operation As String)
         Dim sXML As String, bOK As Boolean
 
@@ -318,8 +317,8 @@ Public Class clsPerform
         Select Case Operation
             Case OP_GETITEMINFO
                 GetItemInfo(source, w, obj)
-            Case OP_SPECIAL_PRICING
-
+            Case OP_SPECIALPRICING
+                SpecialPricing(source, w, obj)
             Case OP_VALIDATEADDRESS
                 ValidateAddress(source, w, obj)
             Case OP_ELEMENTSTATUS
@@ -3964,6 +3963,62 @@ Next_Expanded_Item:
         Catch ex As Exception
             Throw ex
         End Try
+
+    End Function
+    Private Function SpecialPricing(ByVal source As String, ByRef w As JsonTextWriter, ByVal obj As JsonObject)
+        Dim dPrice, quantity As Double, s, itemcode, cardcode As String, dDate As Date
+
+        'data = "{""itemcode"":""1/2 flt Washer"",""cardcode"":""C00001"",""quantity"":1, ""date"":""2019-02-27""}}"
+        'obj = CType(JsonConvert.Import(data), JsonObject)
+
+        itemcode = obj("itemcode").ToString
+        cardcode = obj("cardcode").ToString
+        quantity = obj("quantity").ToDouble
+        dDate = CDate(obj("date"))
+
+        dPrice = GetOneItemPrice(itemcode, cardcode, quantity, dDate)
+
+        w.WriteStartObject()
+        w.WriteMember("success")
+        w.WriteBoolean(True)
+        w.WriteMember("itemid")
+        w.WriteString(itemcode)
+        w.WriteMember("price")
+        w.WriteNumber(dPrice)
+        w.WriteEndObject()
+
+
+
+    End Function
+    Private Function GetOneItemPrice(ItemCode As String, CardCode As String, Quantity As Double, dDate As Date)
+        Dim dPrice As Double, sDocCur As String, s As String
+        Dim oSBObob As SAPbobsCOM.SBObob, rs As SAPbobsCOM.Recordset
+
+        Try
+
+
+            oSBObob = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoBridge)
+            rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+            rs = oSBObob.GetItemPrice(CardCode, ItemCode.Trim, Quantity, dDate)
+
+
+            If rs.RecordCount > 0 Then
+                dPrice = rs.Fields.Item(0).Value
+                sDocCur = rs.Fields.Item(1).Value
+                If IsNothing(sDocCur) Then
+                    sDocCur = ""
+                End If
+                'Match Currency????
+            End If
+
+            Return dPrice
+
+        Catch ex As Exception
+            s = "GetOneItemPrice " & ItemCode.Trim & " " & ex.Message
+            Dim ex1 As New Exception(s)
+            Throw ex1
+        End Try
+
 
     End Function
     Private Function GetItemInfo(ByVal source As String, ByRef w As JsonTextWriter, ByVal data As JsonObject) As String

@@ -10,21 +10,25 @@ Public Class Form1
     Private Sub Form1_Load(sender As System.Object, e As System.EventArgs) Handles MyBase.Load
         Dim slogfilepath As String
 
-        ComboBox1.Items.Add("USGEOCoder")
+        ComboBox1.Items.Add("PLACEORDER")
+        ComboBox1.Items.Add("UPDATEORDER")
+        ComboBox1.Items.Add("GETITEMINFO")
+        ComboBox1.Items.Add("SPECIALPRICING")
+
         ComboBox1.Items.Add("GETCUSTOMERINFO")
         ComboBox1.Items.Add("VALIDATEADDRESS")
         ComboBox1.Items.Add("GETMARKETINFO")
         ComboBox1.Items.Add("GETITEMINFO")
         ComboBox1.Items.Add("GETELEMENTSTATUS")
-        ComboBox1.Items.Add("PLACEORDER")
+
         ComboBox1.Items.Add("PLACEORDERTEST")
-        ComboBox1.Items.Add("UPDATEORDER")
         ComboBox1.Items.Add("UPDATECUSTOMER")
         ComboBox1.Items.Add("UPDATEORDERTEST")
         ComboBox1.Items.Add("COMPLETEORDER")
         ComboBox1.Items.Add("COMPLETEORDERTEST")
         ComboBox1.Items.Add("TEST")
         ComboBox1.Items.Add("TESTCISAPI")
+        ComboBox1.Items.Add("USGEOCoder")
 
         slogfilepath = System.Configuration.ConfigurationManager.AppSettings("logfilepath")
 
@@ -68,6 +72,8 @@ Public Class Form1
                 TextBox1.Text = "{""addresstype"":""SHIPTO"",""address1"":""3799 South Las Vegas Boulevard"",""address2"":"""",""address3"":"""",""city"":"""",""state"":"""",""postalcode"":""89109"",""country"":""USA"",""jurisdiction"":"""", ""serviced"":""""}"
             Case "GETMARKETINFO"
                 TextBox1.Text = "{""jobsubclass"":""WH-HD"",""jurisdiction"":""NVBFAQ-00000085"",""postalcode"":""89109""}"
+            Case "SPECIALPRICING"
+                TextBox1.Text = "{""itemcode"":""1/2 flt Washer"",""cardcode"":""C00001"",""quantity"":1, ""date"":""2019-02-27""}}"
             Case "GETITEMINFO"
                 'TextBox1.Text = "{""parameters"":{""quoteid"":10002,""date"":""2013-02-19"",""pricelevel"":""GA-C-00001"",""jurisdiction"":""NVBFAQ-00000085"",""jobtype"":""WH-HD-TK""},""items"":[{""clientid"":1,""itemid"":""WH-HD-TK-I-0001"",""quantity"":1, ""jobtype"":""""}, {""clientid"":2,""itemid"":""PMT-WH-TK-00011"",""quantity"":1, ""jobtype"":""WH-HD-TK""}]}"
                 TextBox1.Text = "{""parameters"":{""quoteid"":10002,""date"":""2013-02-19"",""pricelevel"":""GA-C-00001"",""jurisdiction"":""NVBFAQ-00000085"",""jobtype"":""WH-HD-TK""},""items"":[{""clientid"":1,""itemid"":""PMT-WH-TK-GAS-0001"",""quantity"":1, ""jobtype"":""""}]}"

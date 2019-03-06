@@ -817,7 +817,7 @@ Public Class ClsB1CIS
         End Select
 
         If sCurrency = "EUR" Then
-            sSQL = " Select CurrCode from OCRN where CurrName = 'EURO'"
+            sSQL = " Select ""CurrCode"" from OCRN where ""CurrName"" = 'EURO'"
             rs.DoQuery(sSQL)
             If rs.RecordCount > 0 Then
                 sCurrency = rs.Fields.Item(0).Value
@@ -839,7 +839,7 @@ Public Class ClsB1CIS
             If sCurrName = "" Then
                 'Do Nothing
             Else
-                sSQL = " Select CurrCode from OCRN where Substring(CurrName, 1, 2) = '" & sCurrName & "'"
+                sSQL = " Select ""CurrCode"" from OCRN where Substring(""CurrName"", 1, 2) = '" & sCurrName & "'"
                 rs.DoQuery(sSQL)
                 If rs.RecordCount > 0 Then
                     sCurrency = rs.Fields.Item(0).Value
@@ -861,14 +861,14 @@ Public Class ClsB1CIS
         If sCurrency = "$" Then
             sSQL = " Select  "
             sSQL &= " Case "
-            sSQL &= " when Substring(CurrName, 1, 2) = 'Ca' then 'en-CA' "
-            sSQL &= " when Substring(CurrName, 1, 2) = 'US' then 'en-US' "
-            sSQL &= " when Substring(CurrName, 1, 2) = 'AU' then 'en-AU'"
-            sSQL &= " when Substring(CurrName, 1, 2) = 'Ne' then 'en-NZ'"
-            sSQL &= " else CurrCode "
+            sSQL &= " when Substring(""CurrName"", 1, 2) = 'Ca' then 'en-CA' "
+            sSQL &= " when Substring(""CurrName"", 1, 2) = 'US' then 'en-US' "
+            sSQL &= " when Substring(""CurrName"", 1, 2) = 'AU' then 'en-AU'"
+            sSQL &= " when Substring(""CurrName"", 1, 2) = 'Ne' then 'en-NZ'"
+            sSQL &= " else ""CurrCode"" "
             sSQL &= " End"
             sSQL &= " from OCRN "
-            sSQL &= " Where CurrCode = '$'"
+            sSQL &= " Where ""CurrCode"" = '$'"
             rs.DoQuery(sSQL)
             If rs.RecordCount > 0 Then
                 sCurrency = rs.Fields.Item(0).Value

@@ -116,7 +116,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "13.04"
+            sVersion = "13.05"
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
@@ -1663,16 +1663,16 @@ Next_For:
 
         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
-        sSQL &= " Select  "
+        sSQL = " Select  "
         sSQL &= " Case "
-        sSQL &= " when Substring(CurrName, 1, 2) = 'Ca' then 'CAD' "
-        sSQL &= " when Substring(CurrName, 1, 2) = 'US' then 'USD' "
-        sSQL &= " when Substring(CurrName, 1, 2) = 'AU' then 'AUD'"
-        sSQL &= " when Substring(CurrName, 1, 2) = 'Ne' then 'NZD'"
-        sSQL &= " else CurrCode "
+        sSQL &= " when Substring(""CurrName"", 1, 2) = 'Ca' then 'CAD' "
+        sSQL &= " when Substring(""CurrName"", 1, 2) = 'US' then 'USD' "
+        sSQL &= " when Substring(""CurrName"", 1, 2) = 'AU' then 'AUD'"
+        sSQL &= " when Substring(""CurrName"", 1, 2) = 'Ne' then 'NZD'"
+        sSQL &= " else ""CurrCode"" "
         sSQL &= " End"
         sSQL &= " from OCRN "
-        sSQL &= " Where CurrCode = '$'"
+        sSQL &= " Where ""CurrCode"" = '$'"
         rs.DoQuery(sSQL)
         If rs.RecordCount > 0 Then
             sCurrency = rs.Fields.Item(0).Value
@@ -5975,497 +5975,497 @@ Next_Expanded_Item:
 
 
     End Function
-    Private Function GetOrCreateBOM(ByVal sXML As String, ByRef sPrice As String, ByRef AnswerLineText As String) As String
-        Dim sBom As String, bOK As Boolean, iRet, iErr As Integer, sErr As String
-        Dim oBOM As SAPbobsCOM.ProductTrees
-        Dim XMLSettings As New XmlReaderSettings
-        Dim XMLTextReader As System.Xml.XmlTextReader ', XMLItemsTree, XMLItem
-        Dim XMLDom As New XmlDocument, sXML2 As String
-
-        Dim i As Integer
-        Dim oLines As New Collection
-        Dim bFirst As Boolean, oItem As SAPbobsCOM.Items
-        Dim rs As SAPbobsCOM.Recordset, sSQL As String
-        Dim dTotPrice, dQty As Double
-        Dim dtItems As DataTable, dvItems As DataView, oValues() As Object
-        Dim spartnumber, modelname, modeldescription, description, spartsource, answerlabel, answervalue As String
-        Dim XMLItemsTree As XmlReader
-        Dim XMLItem, XMLItemAnswerTree, XMLItemAnswer, XMLAnswers As XmlReader, questionid, questiontext, questiontype, answertext, smartpart, aggtype As String
-        Dim crlf, tab, simpletext As String
-
-        AnswerLineText = ""
-
-        crlf = Chr(13) & Chr(10)
-        tab = Chr(9)
-
-
-        rs = oCompany.GetBusinessObject(BoRecordset)
-
-        dTotPrice = 0
-        dtItems = New DataTable("Items")
-        dtItems.Columns.Add("partnumber", System.Type.GetType("System.String"))
-        dtItems.Columns.Add("quantity", System.Type.GetType("System.Double"))
-        dtItems.Columns.Add("price", System.Type.GetType("System.Double"))
-
-
-        If 1 = 2 Then
-            'replace xml here
-            sXML = ""
-            XMLDom.Load("../XMLFile1.xml")
-            sXML = XMLDom.OuterXml
-
-            'Dim fs As FileStream = File.Open("XMLFile2.xml", FileMode.Open, FileAccess.Read)
-            'Dim buffer(fs.Length) As Byte
-            'fs.Read(buffer, 0, fs.Length - 1)
-            'sXML = System.Text.UTF8Encoding.UTF8.GetString(buffer)
-            'fs.Close()
-
-        End If
-
-
-        XMLTextReader = New XmlTextReader(New System.IO.StringReader(sXML))
-
-        bOK = XMLTextReader.ReadToFollowing("modelname")
-        If bOK = False Then
-            Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML! 'modelname'")
-            Throw ex
-        End If
-        modelname = XMLTextReader.ReadString
-
-        bOK = XMLTextReader.ReadToFollowing("modeldescription")
-        If bOK = False Then
-            Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML! 'modeldescription'")
-            Throw ex
-        End If
-        modeldescription = XMLTextReader.ReadString
-
-        bOK = XMLTextReader.ReadToFollowing("path")
-        If bOK = False Then
-            Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML! 'path'")
-            Throw ex
-        End If
-
-        XMLItemsTree = XMLTextReader.ReadSubtree()
-        Do While XMLItemsTree.ReadToFollowing("pathnode") = True
-
-            'AnswerLineText &=  "Question " & tab & tab & "Answer" & crlf
-
-            ReDim oValues(2)
-            XMLItem = XMLItemsTree.ReadSubtree()
-            '
-            bOK = XMLItem.ReadToFollowing("questionid")
-            If bOK = False Then
-                Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - questionid!")
-                Throw ex
-            End If
-            oValues(0) = XMLItem.ReadString
-            questionid = oValues(0)
-
-            '
-            bOK = XMLItem.ReadToFollowing("questiontype")
-            If bOK = False Then
-                Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - questiontype!")
-                Throw ex
-            End If
-            oValues(1) = XMLItem.ReadString
-            questiontype = oValues(1)
-            '
-            bOK = XMLItem.ReadToFollowing("simpletext")
-            If bOK = False Then
-                Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - simpletext!")
-                Throw ex
-            End If
-            simpletext = XMLItem.ReadString
-            '
-            bOK = XMLItem.ReadToFollowing("questiontext")
-            If bOK = False Then
-                GoTo Next_Q_item
-
-                'Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - questiontext!")
-                'Throw ex
-            End If
-            oValues(2) = XMLItem.ReadString
-            questiontext = oValues(2)
-
-
-
-            Select Case questiontype
-
-                Case "SingleSelect", "MultipleSelect"
-
-                    bOK = XMLItem.ReadToFollowing("answers")
-                    If bOK = False Then
-                        Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML! 'answers'")
-                        Throw ex
-                    End If
-
-                    XMLItemAnswerTree = XMLItem.ReadSubtree()
-
-                    Do While XMLItemAnswerTree.ReadToFollowing("answer") = True
-
-                        bOK = XMLItemAnswerTree.ReadToFollowing("answertext")
-                        If bOK = False Then
-                            Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML! 'answertext'")
-                            Throw ex
-                        End If
-                        answertext = XMLItemAnswerTree.ReadString
-                        AnswerLineText &= questiontext & " " & tab & answertext & ", "
-                    Loop
-
-                Case "Numeric"
-
-                    bOK = XMLItem.ReadToFollowing("numerics")
-                    If bOK = False Then
-                        Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML! 'numerics'")
-                        Throw ex
-                    End If
-
-                    XMLItemAnswerTree = XMLItem.ReadSubtree()
-                    bOK = XMLItemAnswerTree.ReadToFollowing("value")
-                    If bOK = False Then
-                        Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML! 'value'")
-                        Throw ex
-                    End If
-                    answertext = XMLItemAnswerTree.ReadString
-                    AnswerLineText &= questiontext & " " & tab & answertext & ", "
-
-                Case "SimpleText"
-
-                    answertext = simpletext
-                    AnswerLineText &= questiontext & " " & tab & answertext & ", "
-
-
-            End Select
-
-
-Next_Q_item:
-
-        Loop
-
-        bOK = XMLTextReader.ReadToFollowing("smartpart")
-        If bOK Then
-            smartpart = XMLTextReader.ReadString
-        Else
-            smartpart = ""
-        End If
-
-        bOK = XMLTextReader.ReadToFollowing("totalcost")
-        If bOK = False Then
-            Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML! 'totalcost'")
-            Throw ex
-        End If
-        sPrice = XMLTextReader.ReadString
-
-
-        bOK = XMLTextReader.ReadToFollowing("items")
-        If bOK = False Then
-            Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML! 'items'")
-            Throw ex
-        End If
-
-        XMLItemsTree = XMLTextReader.ReadSubtree()
-
-        'XMLItemsTree = XMLTextReader.ReadSubtree
-        Do While XMLItemsTree.ReadToFollowing("item") = True
-            ReDim oValues(2)
-            XMLItem = XMLItemsTree.ReadSubtree()
-            '
-            '
-            bOK = XMLItem.ReadToFollowing("partsource")
-            If bOK = False Then
-                Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - partsource!")
-                Throw ex
-            End If
-            oValues(0) = XMLItem.ReadString
-            spartsource = oValues(0)
-            If spartsource.Trim = "" Then
-                Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - partsource blank!")
-                Throw ex
-            End If
-            '
-            bOK = XMLItem.ReadToFollowing("partnumber")
-            If bOK = False Then
-                Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - partnumber!")
-                Throw ex
-            End If
-            oValues(0) = XMLItem.ReadString
-            spartnumber = oValues(0)
-
-
-            If spartsource = "Question" Then
-                bOK = XMLItem.ReadToFollowing("questionanswers")
-                If bOK = False Then
-                    Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - questionanswers!")
-                    Throw ex
-                End If
-                XMLAnswers = XMLItem.ReadSubtree
-                Do While XMLAnswers.ReadToFollowing("answer") = True
-
-                    bOK = XMLAnswers.ReadToFollowing("label")
-                    If bOK = False Then
-                        Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - label!")
-                        Throw ex
-                    End If
-                    answerlabel = XMLAnswers.ReadString
-
-                    bOK = XMLAnswers.ReadToFollowing("value")
-                    If bOK = False Then
-                        Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - value!")
-                        Throw ex
-                    End If
-                    answervalue = XMLAnswers.ReadString
-
-                    AnswerLineText &= answerlabel & " " & tab & answervalue & ", "
-
-                Loop
-
-            End If
-
-            If spartnumber.Trim = "" Then
-                GoTo Next_item
-            End If
-            '            '
-            bOK = XMLItem.ReadToFollowing("quantity")
-            If bOK = False Then
-                Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - quantity!")
-                Throw ex
-            End If
-            oValues(1) = XMLTextReader.ReadString
-            Try
-                dQty = CDbl(oValues(1))
-            Catch ex As Exception
-                dQty = 0
-            End Try
-            '
-            bOK = XMLItem.ReadToFollowing("aggtype")
-            If bOK = False Then
-                Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - aggtype!")
-                Throw ex
-            Else
-                aggtype = XMLTextReader.ReadString
-            End If
-            If aggtype.Trim <> "0" Then
-                GoTo Next_item
-            End If
-
-            '
-            bOK = XMLItem.ReadToFollowing("value")
-            If bOK = False Then
-                oValues(2) = "0"
-                'Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - Price!")
-                'Throw ex
-            Else
-                oValues(2) = XMLTextReader.ReadString
-            End If
-
-
-            If dQty <> 0 Then
-                dtItems.Rows.Add(oValues)
-            Else
-                dQty = dQty
-            End If
-Next_item:
-
-        Loop
-
-        dvItems = New DataView(dtItems, "", "partnumber", DataViewRowState.CurrentRows)
-        Dim sJC1BOM As String
-        sJC1BOM = ""
-
-        Dim sSeg, sResult As String, iSuffix As Integer
-
-        For i = 0 To dvItems.Count - 1
-            spartnumber = dvItems(i)("partnumber")
-            dQty = dvItems(i)("quantity")
-            If spartnumber.Trim <> "" Then
-                sSeg = spartnumber.Trim & ":" & dQty.ToString
-                sJC1BOM &= sSeg
-                If i <> dvItems.Count - 1 Then
-                    sJC1BOM &= ";"
-                End If
-            End If
-        Next
-
-
-        sSQL = "Select ItemCode, U_JC1BOM from OITM where cast(U_JC1BOM as nvarchar(max)) = cast('" & sJC1BOM & "' as nvarchar(max))"
-        rs.DoQuery(sSQL)
-        If rs.RecordCount > 0 Then
-            sBom = rs.Fields.Item(0).Value
-            'BOM could exist but if not then create it
-            sSQL = "select * from oitt where TreeType = 'P' and Code = '" & sBom & "'"
-            rs.DoQuery(sSQL)
-            If rs.RecordCount < 1 Then
-                CreateBOM(dvItems, sBom)
-            End If
-        Else
-            'Create 20 Character or less BOM ID.
-            sSQL = "Select isnull(MAX(ItemCode),'CBM1000000') from OITM where len(Itemcode) = 10 and (ItemCode > 'CBM1000000') and (ItemCode < 'CBM9999999')"
-            rs.DoQuery(sSQL)
-            sResult = rs.Fields.Item(0).Value
-            iSuffix = sResult.Substring(3)
-            iSuffix += 1
-            sBom = "CBM" & iSuffix.ToString
-
-            'Create the BOM item
-            oItem = oCompany.GetBusinessObject(oItems)
-            oItem.ItemCode = sBom
-            If sItemGroup.Trim <> "" Then
-                oItem.ItemsGroupCode = sItemGroup
-            End If
-            description = modelname & " - " & sBom
-            oItem.ItemName = description
-            oItem.ProcurementMethod = SAPbobsCOM.BoProcurementMethod.bom_Make
-            oItem.PlanningSystem = SAPbobsCOM.BoPlanningSystem.bop_MRP
-            oItem.ManageSerialNumbers = ManageSerial
-            oItem.ManageBatchNumbers = ManageBatch
-            oItem.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
-            oItem.UserFields.Fields.Item("U_JC1Synch").Value = "N"
-            oItem.UserFields.Fields.Item("U_JC1SMTPT").Value = smartpart
-            oItem.InventoryUOM = "EA"
-            oItem.PurchaseUnit = "EA"
-            oItem.SalesUnit = "EA"
-            If sBomWhse.Trim <> "" Then
-                oItem.DefaultWarehouse = sBomWhse
-            End If
-            oItem.SalesItem = True
-            Select Case sBomType
-                Case "Sales", "Assembly", "Template"
-                    oItem.InventoryItem = False
-                    oItem.PurchaseItem = False
-                Case Else 'Production
-                    oItem.InventoryItem = True
-                    oItem.PurchaseItem = False
-            End Select
-
-            'JC1Synch
-            'oItem.PriceList.Price = dTotPrice.ToString
-            iRet = oItem.Add
-            If iRet <> 0 Then
-                oCompany.GetLastError(iErr, sErr)
-                Dim ex As New Exception(sErr)
-                Throw ex
-            End If
-
-            'Create the BOM
-            CreateBOM(dvItems, sBom)
-        End If
-
-        Return sBom
-
-    End Function
-    Private Sub UpdateJC1BOM(sKey As String, sUpdateDate As String)
-        Dim sSQL As String, rs, rs2 As SAPbobsCOM.Recordset
-        Dim sFatherCode, sItemCode, sJC1BOM, sOldJC1BOM, Seg As String, dQty As Double
-        Dim oOITM As SAPbobsCOM.Items, ierr, iret As Integer, serr As String, bFound As Boolean
-
-        rs = oCompany.GetBusinessObject(BoRecordset)
-        rs2 = oCompany.GetBusinessObject(BoRecordset)
-
-        oOITM = oCompany.GetBusinessObject(oItems)
-
-
-        sSQL &= "     Select code from oitt where code like '" & sKey & "'"
-        If sUpdateDate <> "" Then
-            sSQL &= " and isnull(updatedate, createdate) >= '" & sUpdateDate & "'"
-        End If
-        rs.DoQuery(sSQL)
-        Do While Not rs.EoF
-            sFatherCode = rs.Fields.Item(0).Value
-            sJC1BOM = ""
-            sSQL = "Select Code, Quantity  from itt1 where Father = '" & sFatherCode.Trim & "'"
-            sSQL &= "  order by code"
-            rs2.DoQuery(sSQL)
-            Do While Not rs2.EoF
-                sItemCode = rs2.Fields.Item(0).Value
-                dQty = rs2.Fields.Item(1).Value
-                Seg = sItemCode & ":" & dQty.ToString
-                If sJC1BOM = "" Then
-                    sJC1BOM = Seg
-                Else
-                    sJC1BOM &= ";" & Seg
-                End If
-
-                rs2.MoveNext()
-            Loop
-
-            bFound = oOITM.GetByKey(sFatherCode)
-            If bFound = False Then
-                oApplication.SetStatusBarMessage("Item Not Found. Item: " & sFatherCode, SAPbouiCOM.BoMessageTime.bmt_Short, True)
-            End If
-            sOldJC1BOM = oOITM.UserFields.Fields.Item("U_JC1BOM").Value
-            If sJC1BOM.Trim <> sOldJC1BOM.Trim Then
-                'Update OITM
-                oOITM.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
-                iret = oOITM.Update
-                If iret <> 0 Then
-                    oCompany.GetLastError(ierr, serr)
-                    oApplication.SetStatusBarMessage("Error updating BOM Descriptor. Item: " & sFatherCode & " Error Nbr:" & ierr.ToString & " " & serr, SAPbouiCOM.BoMessageTime.bmt_Short, True)
-                End If
-            End If
-
-            rs.MoveNext()
-        Loop
-
-
-
-        'sSQL = "Declare @Quantity as float"
-        'sSQL &= " Declare @ItemCode as nvarchar(20)"
-        'sSQL &= " Declare @FatherCode as nvarchar(20)"
-        'sSQL &= " Declare @JC1BOM as nvarchar(MAX)"
-        'sSQL &= " Declare @Seg as nvarchar(60)"
-        'sSQL &= " DECLARE oitt_cursor CURSOR for"
-        'sSQL &= "     Select code from oitt where code like '" & sKey & "'"
-        'If sUpdateDate <> "" Then
-        '    sSQL &= " and isnull(updatedate, createdate) >= '" & sUpdateDate & "'"
-        'End If
-        'sSQL &= " OPEN oitt_cursor"
-        'sSQL &= " FETCH NEXT FROM oitt_cursor into @FatherCode"
-        'sSQL &= " "
-        'sSQL &= " WHILE @@FETCH_STATUS = 0"
-        'sSQL &= " Begin"
-        'sSQL &= " DECLARE itt1_cursor CURSOR for"
-        'sSQL &= "     Select Code, Quantity  from itt1 where Father = @FatherCode order by code"
-        'sSQL &= " 	OPEN itt1_cursor"
-        'sSQL &= " 	set @JC1BOM = ''"
-        'sSQL &= " 	FETCH NEXT FROM itt1_cursor into @ItemCode, @Quantity"
-        'sSQL &= " 	WHILE @@FETCH_STATUS = 0"
-        'sSQL &= " 	Begin"
-        'sSQL &= " 	set @Seg = @ItemCode + CAST(':'  as nvarchar) + CAST(@Quantity as nvarchar)"
-        'sSQL &= " 		if @JC1BOM = '' set @JC1BOM =  @Seg "
-        'sSQL &= " 		else set @JC1BOM = @JC1BOM + ';' + @Seg "
-        'sSQL &= " 		FETCH NEXT FROM itt1_cursor into @ItemCode, @Quantity"
-        'sSQL &= " 	end"
-        'sSQL &= " 	close itt1_cursor"
-        'sSQL &= " 	deallocate itt1_cursor"
-        'sSQL &= " 	Select @FatherCode, @JC1BOM"
-        ''sSQL &= "   insert into #JC1BOM (ItemCode, JC1BOM) values (@FatherCode, @JC1BOM)"
-        'sSQL &= " FETCH NEXT FROM oitt_cursor into @FatherCode"
-        'sSQL &= " set @JC1BOM = ''"
-        'sSQL &= " end"
-        'sSQL &= " close oitt_cursor"
-        'sSQL &= " deallocate oitt_cursor"
-        'rs.DoQuery(sSQL)
-
-        'Do While Not rs.EoF
-        '    sItemCode = rs.Fields.Item(0).Value
-        '    sJC1BOM = rs.Fields.Item(1).Value
-        '    oOITM.GetByKey(sItemCode)
-        '    sOldJC1BOM = oOITM.UserFields.Fields.Item("U_JC1BOM").Value
-        '    If sJC1BOM.Trim <> sOldJC1BOM.Trim Then
-        '        'Update OITM
-        '        oOITM.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
-        '        iret = oOITM.Update
-        '        If iret <> 0 Then
-        '            oApplication.SetStatusBarMessage("Error updating BOM Descriptor. Item: " & sItemCode & " " & serr, SAPbouiCOM.BoMessageTime.bmt_Short, True)
-        '        End If
-        '    End If
-
-        '    rs.MoveNext()
-        'Loop
-
-
-
-    End Sub
+    '    Private Function GetOrCreateBOM(ByVal sXML As String, ByRef sPrice As String, ByRef AnswerLineText As String) As String
+    '        Dim sBom As String, bOK As Boolean, iRet, iErr As Integer, sErr As String
+    '        Dim oBOM As SAPbobsCOM.ProductTrees
+    '        Dim XMLSettings As New XmlReaderSettings
+    '        Dim XMLTextReader As System.Xml.XmlTextReader ', XMLItemsTree, XMLItem
+    '        Dim XMLDom As New XmlDocument, sXML2 As String
+
+    '        Dim i As Integer
+    '        Dim oLines As New Collection
+    '        Dim bFirst As Boolean, oItem As SAPbobsCOM.Items
+    '        Dim rs As SAPbobsCOM.Recordset, sSQL As String
+    '        Dim dTotPrice, dQty As Double
+    '        Dim dtItems As DataTable, dvItems As DataView, oValues() As Object
+    '        Dim spartnumber, modelname, modeldescription, description, spartsource, answerlabel, answervalue As String
+    '        Dim XMLItemsTree As XmlReader
+    '        Dim XMLItem, XMLItemAnswerTree, XMLItemAnswer, XMLAnswers As XmlReader, questionid, questiontext, questiontype, answertext, smartpart, aggtype As String
+    '        Dim crlf, tab, simpletext As String
+
+    '        AnswerLineText = ""
+
+    '        crlf = Chr(13) & Chr(10)
+    '        tab = Chr(9)
+
+
+    '        rs = oCompany.GetBusinessObject(BoRecordset)
+
+    '        dTotPrice = 0
+    '        dtItems = New DataTable("Items")
+    '        dtItems.Columns.Add("partnumber", System.Type.GetType("System.String"))
+    '        dtItems.Columns.Add("quantity", System.Type.GetType("System.Double"))
+    '        dtItems.Columns.Add("price", System.Type.GetType("System.Double"))
+
+
+    '        If 1 = 2 Then
+    '            'replace xml here
+    '            sXML = ""
+    '            XMLDom.Load("../XMLFile1.xml")
+    '            sXML = XMLDom.OuterXml
+
+    '            'Dim fs As FileStream = File.Open("XMLFile2.xml", FileMode.Open, FileAccess.Read)
+    '            'Dim buffer(fs.Length) As Byte
+    '            'fs.Read(buffer, 0, fs.Length - 1)
+    '            'sXML = System.Text.UTF8Encoding.UTF8.GetString(buffer)
+    '            'fs.Close()
+
+    '        End If
+
+
+    '        XMLTextReader = New XmlTextReader(New System.IO.StringReader(sXML))
+
+    '        bOK = XMLTextReader.ReadToFollowing("modelname")
+    '        If bOK = False Then
+    '            Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML! 'modelname'")
+    '            Throw ex
+    '        End If
+    '        modelname = XMLTextReader.ReadString
+
+    '        bOK = XMLTextReader.ReadToFollowing("modeldescription")
+    '        If bOK = False Then
+    '            Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML! 'modeldescription'")
+    '            Throw ex
+    '        End If
+    '        modeldescription = XMLTextReader.ReadString
+
+    '        bOK = XMLTextReader.ReadToFollowing("path")
+    '        If bOK = False Then
+    '            Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML! 'path'")
+    '            Throw ex
+    '        End If
+
+    '        XMLItemsTree = XMLTextReader.ReadSubtree()
+    '        Do While XMLItemsTree.ReadToFollowing("pathnode") = True
+
+    '            'AnswerLineText &=  "Question " & tab & tab & "Answer" & crlf
+
+    '            ReDim oValues(2)
+    '            XMLItem = XMLItemsTree.ReadSubtree()
+    '            '
+    '            bOK = XMLItem.ReadToFollowing("questionid")
+    '            If bOK = False Then
+    '                Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - questionid!")
+    '                Throw ex
+    '            End If
+    '            oValues(0) = XMLItem.ReadString
+    '            questionid = oValues(0)
+
+    '            '
+    '            bOK = XMLItem.ReadToFollowing("questiontype")
+    '            If bOK = False Then
+    '                Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - questiontype!")
+    '                Throw ex
+    '            End If
+    '            oValues(1) = XMLItem.ReadString
+    '            questiontype = oValues(1)
+    '            '
+    '            bOK = XMLItem.ReadToFollowing("simpletext")
+    '            If bOK = False Then
+    '                Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - simpletext!")
+    '                Throw ex
+    '            End If
+    '            simpletext = XMLItem.ReadString
+    '            '
+    '            bOK = XMLItem.ReadToFollowing("questiontext")
+    '            If bOK = False Then
+    '                GoTo Next_Q_item
+
+    '                'Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - questiontext!")
+    '                'Throw ex
+    '            End If
+    '            oValues(2) = XMLItem.ReadString
+    '            questiontext = oValues(2)
+
+
+
+    '            Select Case questiontype
+
+    '                Case "SingleSelect", "MultipleSelect"
+
+    '                    bOK = XMLItem.ReadToFollowing("answers")
+    '                    If bOK = False Then
+    '                        Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML! 'answers'")
+    '                        Throw ex
+    '                    End If
+
+    '                    XMLItemAnswerTree = XMLItem.ReadSubtree()
+
+    '                    Do While XMLItemAnswerTree.ReadToFollowing("answer") = True
+
+    '                        bOK = XMLItemAnswerTree.ReadToFollowing("answertext")
+    '                        If bOK = False Then
+    '                            Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML! 'answertext'")
+    '                            Throw ex
+    '                        End If
+    '                        answertext = XMLItemAnswerTree.ReadString
+    '                        AnswerLineText &= questiontext & " " & tab & answertext & ", "
+    '                    Loop
+
+    '                Case "Numeric"
+
+    '                    bOK = XMLItem.ReadToFollowing("numerics")
+    '                    If bOK = False Then
+    '                        Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML! 'numerics'")
+    '                        Throw ex
+    '                    End If
+
+    '                    XMLItemAnswerTree = XMLItem.ReadSubtree()
+    '                    bOK = XMLItemAnswerTree.ReadToFollowing("value")
+    '                    If bOK = False Then
+    '                        Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML! 'value'")
+    '                        Throw ex
+    '                    End If
+    '                    answertext = XMLItemAnswerTree.ReadString
+    '                    AnswerLineText &= questiontext & " " & tab & answertext & ", "
+
+    '                Case "SimpleText"
+
+    '                    answertext = simpletext
+    '                    AnswerLineText &= questiontext & " " & tab & answertext & ", "
+
+
+    '            End Select
+
+
+    'Next_Q_item:
+
+    '        Loop
+
+    '        bOK = XMLTextReader.ReadToFollowing("smartpart")
+    '        If bOK Then
+    '            smartpart = XMLTextReader.ReadString
+    '        Else
+    '            smartpart = ""
+    '        End If
+
+    '        bOK = XMLTextReader.ReadToFollowing("totalcost")
+    '        If bOK = False Then
+    '            Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML! 'totalcost'")
+    '            Throw ex
+    '        End If
+    '        sPrice = XMLTextReader.ReadString
+
+
+    '        bOK = XMLTextReader.ReadToFollowing("items")
+    '        If bOK = False Then
+    '            Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML! 'items'")
+    '            Throw ex
+    '        End If
+
+    '        XMLItemsTree = XMLTextReader.ReadSubtree()
+
+    '        'XMLItemsTree = XMLTextReader.ReadSubtree
+    '        Do While XMLItemsTree.ReadToFollowing("item") = True
+    '            ReDim oValues(2)
+    '            XMLItem = XMLItemsTree.ReadSubtree()
+    '            '
+    '            '
+    '            bOK = XMLItem.ReadToFollowing("partsource")
+    '            If bOK = False Then
+    '                Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - partsource!")
+    '                Throw ex
+    '            End If
+    '            oValues(0) = XMLItem.ReadString
+    '            spartsource = oValues(0)
+    '            If spartsource.Trim = "" Then
+    '                Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - partsource blank!")
+    '                Throw ex
+    '            End If
+    '            '
+    '            bOK = XMLItem.ReadToFollowing("partnumber")
+    '            If bOK = False Then
+    '                Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - partnumber!")
+    '                Throw ex
+    '            End If
+    '            oValues(0) = XMLItem.ReadString
+    '            spartnumber = oValues(0)
+
+
+    '            If spartsource = "Question" Then
+    '                bOK = XMLItem.ReadToFollowing("questionanswers")
+    '                If bOK = False Then
+    '                    Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - questionanswers!")
+    '                    Throw ex
+    '                End If
+    '                XMLAnswers = XMLItem.ReadSubtree
+    '                Do While XMLAnswers.ReadToFollowing("answer") = True
+
+    '                    bOK = XMLAnswers.ReadToFollowing("label")
+    '                    If bOK = False Then
+    '                        Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - label!")
+    '                        Throw ex
+    '                    End If
+    '                    answerlabel = XMLAnswers.ReadString
+
+    '                    bOK = XMLAnswers.ReadToFollowing("value")
+    '                    If bOK = False Then
+    '                        Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - value!")
+    '                        Throw ex
+    '                    End If
+    '                    answervalue = XMLAnswers.ReadString
+
+    '                    AnswerLineText &= answerlabel & " " & tab & answervalue & ", "
+
+    '                Loop
+
+    '            End If
+
+    '            If spartnumber.Trim = "" Then
+    '                GoTo Next_item
+    '            End If
+    '            '            '
+    '            bOK = XMLItem.ReadToFollowing("quantity")
+    '            If bOK = False Then
+    '                Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - quantity!")
+    '                Throw ex
+    '            End If
+    '            oValues(1) = XMLTextReader.ReadString
+    '            Try
+    '                dQty = CDbl(oValues(1))
+    '            Catch ex As Exception
+    '                dQty = 0
+    '            End Try
+    '            '
+    '            bOK = XMLItem.ReadToFollowing("aggtype")
+    '            If bOK = False Then
+    '                Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - aggtype!")
+    '                Throw ex
+    '            Else
+    '                aggtype = XMLTextReader.ReadString
+    '            End If
+    '            If aggtype.Trim <> "0" Then
+    '                GoTo Next_item
+    '            End If
+
+    '            '
+    '            bOK = XMLItem.ReadToFollowing("value")
+    '            If bOK = False Then
+    '                oValues(2) = "0"
+    '                'Dim ex As New Exception("GetOrCreateBOM - Problem reading configuration XML - Price!")
+    '                'Throw ex
+    '            Else
+    '                oValues(2) = XMLTextReader.ReadString
+    '            End If
+
+
+    '            If dQty <> 0 Then
+    '                dtItems.Rows.Add(oValues)
+    '            Else
+    '                dQty = dQty
+    '            End If
+    'Next_item:
+
+    '        Loop
+
+    '        dvItems = New DataView(dtItems, "", "partnumber", DataViewRowState.CurrentRows)
+    '        Dim sJC1BOM As String
+    '        sJC1BOM = ""
+
+    '        Dim sSeg, sResult As String, iSuffix As Integer
+
+    '        For i = 0 To dvItems.Count - 1
+    '            spartnumber = dvItems(i)("partnumber")
+    '            dQty = dvItems(i)("quantity")
+    '            If spartnumber.Trim <> "" Then
+    '                sSeg = spartnumber.Trim & ":" & dQty.ToString
+    '                sJC1BOM &= sSeg
+    '                If i <> dvItems.Count - 1 Then
+    '                    sJC1BOM &= ";"
+    '                End If
+    '            End If
+    '        Next
+
+
+    '        sSQL = "Select ItemCode, U_JC1BOM from OITM where cast(U_JC1BOM as nvarchar(max)) = cast('" & sJC1BOM & "' as nvarchar(max))"
+    '        rs.DoQuery(sSQL)
+    '        If rs.RecordCount > 0 Then
+    '            sBom = rs.Fields.Item(0).Value
+    '            'BOM could exist but if not then create it
+    '            sSQL = "select * from oitt where ""TreeType"" = 'P' and ""Code"" = '" & sBom & "'"
+    '            rs.DoQuery(sSQL)
+    '            If rs.RecordCount < 1 Then
+    '                CreateBOM(dvItems, sBom)
+    '            End If
+    '        Else
+    '            'Create 20 Character or less BOM ID.
+    '            sSQL = "Select isnull(MAX(""ItemCode""),'CBM1000000') from OITM where len(""Itemcode"") = 10 and (""ItemCode"" > 'CBM1000000') and (""ItemCode"" < 'CBM9999999')"
+    '            rs.DoQuery(sSQL)
+    '            sResult = rs.Fields.Item(0).Value
+    '            iSuffix = sResult.Substring(3)
+    '            iSuffix += 1
+    '            sBom = "CBM" & iSuffix.ToString
+
+    '            'Create the BOM item
+    '            oItem = oCompany.GetBusinessObject(oItems)
+    '            oItem.ItemCode = sBom
+    '            If sItemGroup.Trim <> "" Then
+    '                oItem.ItemsGroupCode = sItemGroup
+    '            End If
+    '            description = modelname & " - " & sBom
+    '            oItem.ItemName = description
+    '            oItem.ProcurementMethod = SAPbobsCOM.BoProcurementMethod.bom_Make
+    '            oItem.PlanningSystem = SAPbobsCOM.BoPlanningSystem.bop_MRP
+    '            oItem.ManageSerialNumbers = ManageSerial
+    '            oItem.ManageBatchNumbers = ManageBatch
+    '            oItem.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
+    '            oItem.UserFields.Fields.Item("U_JC1Synch").Value = "N"
+    '            oItem.UserFields.Fields.Item("U_JC1SMTPT").Value = smartpart
+    '            oItem.InventoryUOM = "EA"
+    '            oItem.PurchaseUnit = "EA"
+    '            oItem.SalesUnit = "EA"
+    '            If sBomWhse.Trim <> "" Then
+    '                oItem.DefaultWarehouse = sBomWhse
+    '            End If
+    '            oItem.SalesItem = True
+    '            Select Case sBomType
+    '                Case "Sales", "Assembly", "Template"
+    '                    oItem.InventoryItem = False
+    '                    oItem.PurchaseItem = False
+    '                Case Else 'Production
+    '                    oItem.InventoryItem = True
+    '                    oItem.PurchaseItem = False
+    '            End Select
+
+    '            'JC1Synch
+    '            'oItem.PriceList.Price = dTotPrice.ToString
+    '            iRet = oItem.Add
+    '            If iRet <> 0 Then
+    '                oCompany.GetLastError(iErr, sErr)
+    '                Dim ex As New Exception(sErr)
+    '                Throw ex
+    '            End If
+
+    '            'Create the BOM
+    '            CreateBOM(dvItems, sBom)
+    '        End If
+
+    '        Return sBom
+
+    '    End Function
+    '    Private Sub UpdateJC1BOM(sKey As String, sUpdateDate As String)
+    '        Dim sSQL As String, rs, rs2 As SAPbobsCOM.Recordset
+    '        Dim sFatherCode, sItemCode, sJC1BOM, sOldJC1BOM, Seg As String, dQty As Double
+    '        Dim oOITM As SAPbobsCOM.Items, ierr, iret As Integer, serr As String, bFound As Boolean
+
+    '        rs = oCompany.GetBusinessObject(BoRecordset)
+    '        rs2 = oCompany.GetBusinessObject(BoRecordset)
+
+    '        oOITM = oCompany.GetBusinessObject(oItems)
+
+
+    '        sSQL &= "     Select ""code"" from oitt where ""code"" like '" & sKey & "'"
+    '        If sUpdateDate <> "" Then
+    '            sSQL &= " and isnull(""updatedate"", ""createdate"") >= '" & sUpdateDate & "'"
+    '        End If
+    '        rs.DoQuery(sSQL)
+    '        Do While Not rs.EoF
+    '            sFatherCode = rs.Fields.Item(0).Value
+    '            sJC1BOM = ""
+    '            sSQL = "Select ""Code"", ""Quantity""  from itt1 where ""Father"" = '" & sFatherCode.Trim & "'"
+    '            sSQL &= "  order by code"
+    '            rs2.DoQuery(sSQL)
+    '            Do While Not rs2.EoF
+    '                sItemCode = rs2.Fields.Item(0).Value
+    '                dQty = rs2.Fields.Item(1).Value
+    '                Seg = sItemCode & ":" & dQty.ToString
+    '                If sJC1BOM = "" Then
+    '                    sJC1BOM = Seg
+    '                Else
+    '                    sJC1BOM &= ";" & Seg
+    '                End If
+
+    '                rs2.MoveNext()
+    '            Loop
+
+    '            bFound = oOITM.GetByKey(sFatherCode)
+    '            If bFound = False Then
+    '                oApplication.SetStatusBarMessage("Item Not Found. Item: " & sFatherCode, SAPbouiCOM.BoMessageTime.bmt_Short, True)
+    '            End If
+    '            sOldJC1BOM = oOITM.UserFields.Fields.Item("U_JC1BOM").Value
+    '            If sJC1BOM.Trim <> sOldJC1BOM.Trim Then
+    '                'Update OITM
+    '                oOITM.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
+    '                iret = oOITM.Update
+    '                If iret <> 0 Then
+    '                    oCompany.GetLastError(ierr, serr)
+    '                    oApplication.SetStatusBarMessage("Error updating BOM Descriptor. Item: " & sFatherCode & " Error Nbr:" & ierr.ToString & " " & serr, SAPbouiCOM.BoMessageTime.bmt_Short, True)
+    '                End If
+    '            End If
+
+    '            rs.MoveNext()
+    '        Loop
+
+
+
+    '        'sSQL = "Declare @Quantity as float"
+    '        'sSQL &= " Declare @ItemCode as nvarchar(20)"
+    '        'sSQL &= " Declare @FatherCode as nvarchar(20)"
+    '        'sSQL &= " Declare @JC1BOM as nvarchar(MAX)"
+    '        'sSQL &= " Declare @Seg as nvarchar(60)"
+    '        'sSQL &= " DECLARE oitt_cursor CURSOR for"
+    '        'sSQL &= "     Select code from oitt where code like '" & sKey & "'"
+    '        'If sUpdateDate <> "" Then
+    '        '    sSQL &= " and isnull(updatedate, createdate) >= '" & sUpdateDate & "'"
+    '        'End If
+    '        'sSQL &= " OPEN oitt_cursor"
+    '        'sSQL &= " FETCH NEXT FROM oitt_cursor into @FatherCode"
+    '        'sSQL &= " "
+    '        'sSQL &= " WHILE @@FETCH_STATUS = 0"
+    '        'sSQL &= " Begin"
+    '        'sSQL &= " DECLARE itt1_cursor CURSOR for"
+    '        'sSQL &= "     Select Code, Quantity  from itt1 where Father = @FatherCode order by code"
+    '        'sSQL &= " 	OPEN itt1_cursor"
+    '        'sSQL &= " 	set @JC1BOM = ''"
+    '        'sSQL &= " 	FETCH NEXT FROM itt1_cursor into @ItemCode, @Quantity"
+    '        'sSQL &= " 	WHILE @@FETCH_STATUS = 0"
+    '        'sSQL &= " 	Begin"
+    '        'sSQL &= " 	set @Seg = @ItemCode + CAST(':'  as nvarchar) + CAST(@Quantity as nvarchar)"
+    '        'sSQL &= " 		if @JC1BOM = '' set @JC1BOM =  @Seg "
+    '        'sSQL &= " 		else set @JC1BOM = @JC1BOM + ';' + @Seg "
+    '        'sSQL &= " 		FETCH NEXT FROM itt1_cursor into @ItemCode, @Quantity"
+    '        'sSQL &= " 	end"
+    '        'sSQL &= " 	close itt1_cursor"
+    '        'sSQL &= " 	deallocate itt1_cursor"
+    '        'sSQL &= " 	Select @FatherCode, @JC1BOM"
+    '        ''sSQL &= "   insert into #JC1BOM (ItemCode, JC1BOM) values (@FatherCode, @JC1BOM)"
+    '        'sSQL &= " FETCH NEXT FROM oitt_cursor into @FatherCode"
+    '        'sSQL &= " set @JC1BOM = ''"
+    '        'sSQL &= " end"
+    '        'sSQL &= " close oitt_cursor"
+    '        'sSQL &= " deallocate oitt_cursor"
+    '        'rs.DoQuery(sSQL)
+
+    '        'Do While Not rs.EoF
+    '        '    sItemCode = rs.Fields.Item(0).Value
+    '        '    sJC1BOM = rs.Fields.Item(1).Value
+    '        '    oOITM.GetByKey(sItemCode)
+    '        '    sOldJC1BOM = oOITM.UserFields.Fields.Item("U_JC1BOM").Value
+    '        '    If sJC1BOM.Trim <> sOldJC1BOM.Trim Then
+    '        '        'Update OITM
+    '        '        oOITM.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
+    '        '        iret = oOITM.Update
+    '        '        If iret <> 0 Then
+    '        '            oApplication.SetStatusBarMessage("Error updating BOM Descriptor. Item: " & sItemCode & " " & serr, SAPbouiCOM.BoMessageTime.bmt_Short, True)
+    '        '        End If
+    '        '    End If
+
+    '        '    rs.MoveNext()
+    '        'Loop
+
+
+
+    '    End Sub
 
 
 
@@ -6552,7 +6552,7 @@ Next_item:
     Public Function ValidateItemCode(ByVal sItemCode As String) As Boolean
         Dim oRecset As SAPbobsCOM.Recordset, ssql As String, iCount As Integer
         oRecset = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-        ssql = "select itemcode from oitm where ItemCode =  '" & sItemCode & "'"
+        ssql = "select ""ItemCode"" from oitm where ""ItemCode"" =  '" & sItemCode & "'"
         oRecset.DoQuery(ssql)
         iCount = oRecset.RecordCount
         System.Runtime.InteropServices.Marshal.ReleaseComObject(oRecset)

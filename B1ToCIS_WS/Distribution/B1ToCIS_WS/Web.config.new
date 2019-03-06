@@ -12,6 +12,7 @@
     <!--<add key="B1CompanyDBName" value="UID_HANA_User;PWD=HANA_PWD;DSN=HANADSN;Driver={HDBODBC};HANA" />-->  
     <add key="handshake" value="" />      <!--must match "handshake" in CIS Admin Options -->
     <add key="ExternalWebServiceKey" value=""/> <!--must match "ExternalWebServiceKey" in CIS web configs -->
+    <add key ="SPECIAL_PRICING" value="FALSE"/>
 </appSettings>
   <connectionStrings/>
   <system.web>
