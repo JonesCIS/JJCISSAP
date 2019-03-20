@@ -9,7 +9,8 @@
        <!--<add key="B1CompanyDBName" value="user id=SQL_User;password=SQLUser;server=MyServer" />-->
     
     <!-- HANA key format Use 64 bit ODBC Source and Driver--> 
-    <!--<add key="B1CompanyDBName" value="UID_HANA_User;PWD=HANA_PWD;DSN=HANADSN;Driver={HDBODBC};HANA" />-->  
+    	<!--<add key="B1CompanyDBName" value="UID_HANA_User;PWD=HANA_PWD;DSN=HANADSN;Driver={HDBODBC};HANA" />-->  
+    
     <add key="handshake" value="" />      <!--must match "handshake" in CIS Admin Options -->
     <add key="ExternalWebServiceKey" value=""/> <!--must match "ExternalWebServiceKey" in CIS web configs -->
     <add key ="SPECIAL_PRICING" value="FALSE"/>
@@ -62,7 +63,7 @@
       </netNamedPipeBinding>
     </bindings>
     <client>
-      <endpoint address="net.pipe://mel-ssd01/WCF_CISAPI_Addresses/WCFWinService/WCFService/"
+      <endpoint address="net.pipe://CIS/WCF_CISAPI_Addresses/WCFWinService/WCFService/"
         binding="netNamedPipeBinding" bindingConfiguration="NetNamedPipeBinding_IWCFService"
         contract="B1ToCISAPI_WCF.IWCFService" name="NetNamedPipeBinding_IWCFService">
         <identity>

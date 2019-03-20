@@ -67,7 +67,7 @@ Namespace My
         <Global.System.Configuration.ApplicationScopedSettingAttribute(),  _
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
          Global.System.Configuration.SpecialSettingAttribute(Global.System.Configuration.SpecialSetting.WebServiceUrl),  _
-         Global.System.Configuration.DefaultSettingValueAttribute("http://razqb.cisuat2.com/webservices/cis_api4.asmx")>  _
+         Global.System.Configuration.DefaultSettingValueAttribute("http://customorder2test.onrite.com/WebServices/cis_api4.asmx")>  _
         Public ReadOnly Property CISDLL_com_cisuat2_razqb_CIS_API2() As String
             Get
                 Return CType(Me("CISDLL_com_cisuat2_razqb_CIS_API2"),String)

@@ -81,7 +81,7 @@ Public Class RawPrinterHelper
     End Function
 
     Public Shared Function SendBytesToPrinter(ByVal szPrinterName As String,
-        ByVal pBytes As IntPtr, ByVal dwCount As Int32) As Boolean
+        ByVal pBytes As IntPtr, ByVal dwCount As Int32, Optional DocName As String = "") As Boolean
 
         Dim hPrinter As IntPtr ' The printer handle.
 
@@ -97,9 +97,13 @@ Public Class RawPrinterHelper
 
         ' Set up the DOCINFO structure.
 
+        If DocName = "" Then
+            DocName = xDocumentName
+        End If
+
         With di
 
-            .pDocName = xDocumentName
+            .pDocName = DocName
 
             .pDataType = "RAW"
 

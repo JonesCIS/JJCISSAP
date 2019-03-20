@@ -116,7 +116,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "13.05"
+            sVersion = "13.07"
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
@@ -691,6 +691,18 @@ Public Class clsORD
                 Dim ex As New Exception("CIS_API Connection failure. " & oVersionResponse.message)
                 Throw ex
             End If
+
+            If 1 = 2 Then
+                Dim bFound As Boolean, nLength As Integer
+
+                bFound = ClsB1CIS.GetQuoteReport(413772, "CUSTOMERCONFIRMATION", arBytes)
+                nLength = arBytes.Length
+
+
+
+            End If
+
+
 
 
             Msg$ = "Class_New.0.9 - Sync Inventory"

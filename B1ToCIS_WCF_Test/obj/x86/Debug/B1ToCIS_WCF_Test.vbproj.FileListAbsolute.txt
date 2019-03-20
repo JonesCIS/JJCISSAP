@@ -218,3 +218,9 @@ E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbpr
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.exe
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.xml
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.pdb
+C:\Download\GitLocal\cis_source1\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe.config
+C:\Download\GitLocal\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\Interop.SAPbobsCOM.dll
+C:\Download\GitLocal\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.ResolveComReference.cache
+C:\Download\GitLocal\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.exe
+C:\Download\GitLocal\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.xml
+C:\Download\GitLocal\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.pdb

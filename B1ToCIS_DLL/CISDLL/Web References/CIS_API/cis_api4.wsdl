@@ -110,6 +110,8 @@
           <s:element minOccurs="0" maxOccurs="1" name="PreTaxAdjustments" type="tns:ArrayOfQuoteAdjustment" />
           <s:element minOccurs="1" maxOccurs="1" name="PostTaxAdjustmentTotal" type="s:decimal" />
           <s:element minOccurs="0" maxOccurs="1" name="PostTaxAdjustments" type="tns:ArrayOfQuoteAdjustment" />
+          <s:element minOccurs="1" maxOccurs="1" name="PostTotalAdjustmentTotal" type="s:decimal" />
+          <s:element minOccurs="0" maxOccurs="1" name="PostTotalAdjustments" type="tns:ArrayOfQuoteAdjustment" />
           <s:element minOccurs="1" maxOccurs="1" name="PresetNoteReferenceId" type="s:int" />
           <s:element minOccurs="0" maxOccurs="1" name="QuoteNumberBase" type="s:string" />
           <s:element minOccurs="1" maxOccurs="1" name="QuoteRevision" type="s:int" />
@@ -202,6 +204,11 @@
         </s:sequence>
       </s:complexType>
       <s:complexType name="QuoteAdjustment">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:clsQuoteAdjustment" />
+        </s:complexContent>
+      </s:complexType>
+      <s:complexType name="clsQuoteAdjustment">
         <s:sequence>
           <s:element minOccurs="1" maxOccurs="1" name="Amount" type="s:decimal" />
           <s:element minOccurs="1" maxOccurs="1" name="Percentage" type="s:double" />
@@ -539,6 +546,7 @@
           <s:element minOccurs="1" maxOccurs="1" name="TotalQuoteLevelAdjustments" type="s:decimal" />
           <s:element minOccurs="1" maxOccurs="1" name="TotalQuoteLevelPercentAdjustment" type="s:double" />
           <s:element minOccurs="1" maxOccurs="1" name="CalculatedTax" type="s:decimal" />
+          <s:element minOccurs="1" maxOccurs="1" name="TotalPostTotalAdjustments" type="s:decimal" />
         </s:sequence>
       </s:complexType>
       <s:complexType name="clsQuotePackage">
@@ -589,23 +597,6 @@
           <s:enumeration value="COMPLETE" />
         </s:restriction>
       </s:simpleType>
-      <s:complexType name="clsProductListQuestion">
-        <s:complexContent mixed="false">
-          <s:extension base="tns:clsProductListItem">
-            <s:sequence>
-              <s:element minOccurs="1" maxOccurs="1" name="QuestionId" type="s:int" />
-              <s:element minOccurs="1" maxOccurs="1" name="PathIndex" type="s:int" />
-              <s:element minOccurs="0" maxOccurs="1" name="Contents" type="tns:ArrayOfClsProductListPart" />
-              <s:element minOccurs="0" maxOccurs="1" name="OptionalContents" type="tns:ArrayOfClsProductListPart" />
-            </s:sequence>
-          </s:extension>
-        </s:complexContent>
-      </s:complexType>
-      <s:complexType name="ArrayOfClsProductListPart">
-        <s:sequence>
-          <s:element minOccurs="0" maxOccurs="unbounded" name="clsProductListPart" nillable="true" type="tns:clsProductListPart" />
-        </s:sequence>
-      </s:complexType>
       <s:complexType name="clsProductListPart" abstract="true">
         <s:complexContent mixed="false">
           <s:extension base="tns:clsProductListItem">
@@ -657,6 +648,17 @@
           <s:enumeration value="EXPITEM" />
         </s:restriction>
       </s:simpleType>
+      <s:complexType name="clsProductListPartAggregate">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:clsProductListPart">
+            <s:sequence>
+              <s:element minOccurs="1" maxOccurs="1" name="AggregateType" type="tns:AggregateType" />
+              <s:element minOccurs="0" maxOccurs="1" name="Features" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ExtraFieldData" type="tns:ArrayOfT_FIELDDATA" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
       <s:complexType name="clsProductListPartCustom">
         <s:complexContent mixed="false">
           <s:extension base="tns:clsProductListPart" />
@@ -690,16 +692,22 @@
           <s:element minOccurs="0" maxOccurs="1" name="AnswerIDTag" type="s:string" />
         </s:sequence>
       </s:complexType>
-      <s:complexType name="clsProductListPartAggregate">
+      <s:complexType name="clsProductListQuestion">
         <s:complexContent mixed="false">
-          <s:extension base="tns:clsProductListPart">
+          <s:extension base="tns:clsProductListItem">
             <s:sequence>
-              <s:element minOccurs="1" maxOccurs="1" name="AggregateType" type="tns:AggregateType" />
-              <s:element minOccurs="0" maxOccurs="1" name="Features" type="s:string" />
-              <s:element minOccurs="0" maxOccurs="1" name="ExtraFieldData" type="tns:ArrayOfT_FIELDDATA" />
+              <s:element minOccurs="1" maxOccurs="1" name="QuestionId" type="s:int" />
+              <s:element minOccurs="1" maxOccurs="1" name="PathIndex" type="s:int" />
+              <s:element minOccurs="0" maxOccurs="1" name="Contents" type="tns:ArrayOfClsProductListPart" />
+              <s:element minOccurs="0" maxOccurs="1" name="OptionalContents" type="tns:ArrayOfClsProductListPart" />
             </s:sequence>
           </s:extension>
         </s:complexContent>
+      </s:complexType>
+      <s:complexType name="ArrayOfClsProductListPart">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="clsProductListPart" nillable="true" type="tns:clsProductListPart" />
+        </s:sequence>
       </s:complexType>
       <s:complexType name="clsProductListConfig">
         <s:complexContent mixed="false">
@@ -3069,10 +3077,10 @@
   </wsdl:binding>
   <wsdl:service name="CIS_API4">
     <wsdl:port name="CIS_API4" binding="tns:CIS_API4">
-      <soap:address location="http://razqb.cisuat2.com/webservices/cis_api4.asmx" />
+      <soap:address location="http://customorder2test.onrite.com/WebServices/cis_api4.asmx" />
     </wsdl:port>
     <wsdl:port name="CIS_API41" binding="tns:CIS_API41">
-      <soap12:address location="http://razqb.cisuat2.com/webservices/cis_api4.asmx" />
+      <soap12:address location="http://customorder2test.onrite.com/WebServices/cis_api4.asmx" />
     </wsdl:port>
   </wsdl:service>
 </wsdl:definitions>

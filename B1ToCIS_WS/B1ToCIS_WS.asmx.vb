@@ -260,7 +260,10 @@ Public Class B1ToCIS_WS
                 s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C01249%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222018-07-26%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1}]}"
 
                 s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C00001%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222018-07-26%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""1/2 Blk Nyl Washer"",""quantity"":1},{""clientid"":""1"",""itemid"":""1/2 flt Washer"",""quantity"":1}]}"
-                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C00288%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-02-28%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""1/2 Blk Nyl Washer"",""quantity"":1},{""clientid"":""1"",""itemid"":""1/2 flt Washer"",""quantity"":1},{""clientid"":""1"",""itemid"":""Z100"",""quantity"":1}]}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C00004%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-02-28%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""1/2 Blk Nyl Washer"",""quantity"":1},{""clientid"":""1"",""itemid"":""1/2 flt Washer"",""quantity"":1},{""clientid"":""1"",""itemid"":""P0301"",""quantity"":1}]}"
+
+                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C00002%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-03-11%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1}]}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C00316%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-03-11%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1}]}"
 
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
@@ -1361,10 +1364,12 @@ Public Class B1ToCIS_WS
     End Function
     Private Function B1_GetItemInfo(ByVal sCardCode As String, ByVal sItemCode As String, ByVal quantity As Double, ByRef price As Double, ByVal dtDate As Date, ByRef description As String, PricelistToUse As String, ByRef dCost As Double, ByRef sTaxable As String, ByRef discount As Double) As Boolean
         Dim sSQL, sErrorMsg, sEvalType As String, iPricelist As Integer
-        Dim Command1 As New SqlClient.SqlCommand, sData, sReturn As String
+        Dim Command1 As New SqlClient.SqlCommand, sData, sReturn, ItmsGrpCod As String
         Dim ar() As String, bOK As Boolean, sCostTypeLocal, Currency, GroupCode As String, sResponse As String
         Dim w As Jayrock.Json.JsonTextWriter
-        Dim obj As JsonObject, SpecialPrice, xrate, PrimaryPrice As Double
+        Dim obj As JsonObject, SpecialPrice, xrate, PrimaryPrice, DiscGroupPrice, DiscGroupXrate As Double
+        Dim sCurrency1, sCurrency2 As String
+        Dim MainCurncy As String, AddPrice1 As Double, Currency1 As String, AddPrice2 As Double, Currency2 As String
 
         Try
 
@@ -1372,16 +1377,20 @@ Public Class B1ToCIS_WS
             discount = 0
 
             'Check the item type
-            If bHANA Then
-                sSQL = "select ""EvalSystem"",""VATLiable""  from oitm where ""ItemCode"" = '" & sItemCode & "'"
-            Else
-                sSQL = "select ""EvalSystem"",""VatLiable""  from oitm where ""ItemCode"" = '" & sItemCode & "'"
-            End If
 
-            bOK = ExecuteReader(sSQL, ar, 2)
+            sSQL = "select ""EvalSystem"",""VATLiable"", ""ItmsGrpCod""  from oitm where ""ItemCode"" = '" & sItemCode & "'"
+
+            'If bHANA Then
+            '    sSQL = "select ""EvalSystem"",""VATLiable"", ""ItmsGrpCod""  from oitm where ""ItemCode"" = '" & sItemCode & "'"
+            'Else
+            '    sSQL = "select ""EvalSystem"",""VatLiable"", ""ItmsGrpCod""   from oitm where ""ItemCode"" = '" & sItemCode & "'"
+            'End If
+
+            bOK = ExecuteReader(sSQL, ar, 3)
             If bOK Then
                 sEvalType = ar(0)
                 sTaxable = ar(1)
+                ItmsGrpCod = ar(2)
             Else
                 Dim ex As New Exception(" Item not found: " & sItemCode)
                 Throw ex
@@ -1519,11 +1528,16 @@ Public Class B1ToCIS_WS
                             PricelistToUse = ar(0)
                             GroupCode = ar(1)
                             Currency = ar(2)
+
                         Else
                             sErrorMsg = "B1_GetItemInfo. Business Partner not found: " & sCardCode
                             Dim ex As New Exception(sErrorMsg)
                             Throw ex
                         End If
+
+                        'Look up the exchange Rate
+                        xrate = GetExchangeRate(Currency, dtDate)
+                        PrimaryPrice = GetPrimaryPrice(PricelistToUse, sItemCode, AddPrice1, Currency1, AddPrice2, Currency2)
 
                         'Check for Special Pricing
                         sSQL = " Select ""Price"", ""Discount"" from OSPP where (""ListNum"" = 0 or ""ListNum"" = " & PricelistToUse.Trim
@@ -1533,79 +1547,67 @@ Public Class B1ToCIS_WS
                         bOK = ExecuteReader(sSQL, ar, 2)
                         If bOK Then ' A Special override price has been found so use it
                             'SpecialPrice = ar(0) 'Discounted - do not use - price in ospp may not be up to date
-                            discount = ar(0)
-                            PrimaryPrice = GetPrimaryPrice(PricelistToUse, sItemCode)
+                            discount = ar(1)
                             SpecialPrice = PrimaryPrice * ((100 - discount) / 100)
-                            'Look up the exchange Rate
-                            xrate = GetExchangeRate(Currency, dtDate)
                             price = SpecialPrice / xrate
                             price = Math.Round(price, 2)
                             Return True
-                        Else 'Check for a discount customer group override
+                        Else 'Check for a discount customer group override - or use default price from itm1
 
-                            't0."Type"  ---(Customer Group,Specific, All,Vendor)
-                            't0.ObjType --  (10 = Customer Group, 2 = BP Customer)
-                            't0."ObjCode"  --(if Customer Group then Code for Group ocrg, if Specific then OCRD)
-                            't1."ObjType" --(4 is Item, 52 is Item Group)
-                            't1."ObjKey"  --(specific key)
-
-                            'Select t0.""Type"",t0.""ObjType"", t0.""ObjCode"", t1.""ObjType"", t1.""ObjKey"", t1.""Discount"" from oedg t0
-                            sSQL = " Select t1.""Discount"" from oedg t0"
-                            sSQL &= " inner join edg1 t1 on t1.""AbsEntry"" = t0.""AbsEntry"" "
-                            sSQL &= " inner join OITM t2 on t2.""ItemCode"" = '" & sItemCode.Trim & "'"
-                            sSQL &= " Where t0.""Type"" = 'C' " 'C is for Customer Group
-                            sSQL &= " and t0.""ObjCode"" = '" & GroupCode.Trim & "'" 'Customer Group Code
-                            sSQL &= " and t1.""ObjType"" = '52'"
-                            sSQL &= " and t1.""ObjKey"" = t2.""ItmsGrpCod"""
+                            sSQL = " Select ""MainCurncy"" from OADM "
                             bOK = ExecuteReader(sSQL, ar, 1)
-                            If bOK Then ' A Special override price has been found so use it
-                                discount = ar(0)
-                                PrimaryPrice = GetPrimaryPrice(PricelistToUse, sItemCode)
-                                SpecialPrice = PrimaryPrice * ((100 - discount) / 100)
-                                'Look up the exchange Rate
-                                xrate = GetExchangeRate(Currency, dtDate)
-                                price = SpecialPrice / xrate
-                                price = Math.Round(price, 2)
-                                Return True
-                            Else 'Check for Special Pricing by Item
-                                sSQL = " Select t1.""Discount"" from oedg t0"
-                                sSQL &= " inner join edg1 t1 on t1.""AbsEntry"" = t0.""AbsEntry"" "
-                                'sSQL &= " inner join OITM t2 on t2.""ItemCode"" = '" & sItemCode.Trim & "'"
-                                sSQL &= " Where t0.""Type"" = 'C' " 'C is for Customer Group
-                                sSQL &= " and t0.""ObjCode"" = '" & GroupCode.Trim & "'" 'Customer Group Code
-                                sSQL &= " and t1.""ObjType"" = '4'"
-                                sSQL &= " and t1.""ObjKey"" = '" & sItemCode.Trim & "'"
-                                bOK = ExecuteReader(sSQL, ar, 1)
-                                If bOK Then ' A Special override price has been found so use it
-                                    discount = ar(0)
-                                    PrimaryPrice = GetPrimaryPrice(PricelistToUse, sItemCode)
-                                    SpecialPrice = PrimaryPrice * ((100 - discount) / 100)
-                                    'Look up the exchange Rate
-                                    xrate = GetExchangeRate(Currency, dtDate)
-                                    price = SpecialPrice / xrate
-                                    price = Math.Round(price, 2)
-                                    Return True
-                                End If
+                            MainCurncy = ar(0).Trim
+
+                            'Specific Customer -Item Group
+                            If MainCurncy = Currency Then
+                                DiscGroupPrice = PrimaryPrice
+                                DiscGroupXrate = 1
+                            ElseIf Currency = Currency1 Then
+                                DiscGroupPrice = AddPrice1
+                                DiscGroupXrate = 1
+                            ElseIf Currency = Currency2 Then
+                                DiscGroupPrice = AddPrice2
+                                DiscGroupXrate = 1
+                            Else
+                                DiscGroupPrice = PrimaryPrice
+                                DiscGroupXrate = xrate 'use the system price and convert by rate.
                             End If
+
+
+                            bOK = GetEDG1_Discount(sCardCode.Trim, GroupCode.Trim, sItemCode.Trim, ItmsGrpCod.Trim, DiscGroupPrice, DiscGroupXrate, price)
+                            If bOK Then Return True 'bOK will always return true - either normal or discounted price
+
                         End If
                     End If
 
-                    'code to handle additional currencies if no special pricing
-                    sSQL = " Select "
-                    sSQL &= " case '" & Currency.Trim & "'"
-                    sSQL &= "   when t1.""MainCurncy"" then t0.""Price"" "
-                    sSQL &= "   when  t0.""Currency1"" then t0.""AddPrice1"" "
-                    sSQL &= " 	when t0.""Currency2"" then t0.""AddPrice2"" "
-                    sSQL &= " 	else t0.""Price"""
-                    sSQL &= " End"
-                    sSQL &= " from ITM1 T0"
-                    sSQL &= " inner join ""OADM"" t1 on 1 = 1 "
-                    sSQL &= " where t0.""ItemCode"" = '" & sItemCode.Trim & "'"
-                    sSQL &= " and t0.""PriceList"" = " & PricelistToUse.Trim
+                    '        'code to handle additional currencies if no special pricing
+                    '        sSQL = " Select "
+                    '        sSQL &= " case '" & Currency.Trim & "'"
+                    '        sSQL &= "   when t1.""MainCurncy"" then t0.""Price"" "
+                    '        sSQL &= "   when  t0.""Currency1"" then t0.""AddPrice1"" "
+                    '        sSQL &= " 	when t0.""Currency2"" then t0.""AddPrice2"" "
+                    '        sSQL &= " 	else t0.""Price"""
+                    '        sSQL &= " End"
+                    '        sSQL &= " from ITM1 T0"
+                    '        sSQL &= " inner join ""OADM"" t1 on 1 = 1 "
+                    '        sSQL &= " where t0.""ItemCode"" = '" & sItemCode.Trim & "'"
+                    '        sSQL &= " and t0.""PriceList"" = " & PricelistToUse.Trim
 
 
 
+                    'bOK = ExecuteReader(sSQL, ar, 1)
+                    'If bOK Then
+                    '    price = ar(0)
+                    '    price = Math.Round(price, 2)
+                    '    Return True
 
+                    'Else
+
+                    '    sErrorMsg = "Price Data Not Found. Business Partner: " & sCardCode & " Item Code: " & sItemCode
+                    '    Dim ex As New Exception(sErrorMsg)
+                    '    Throw ex
+
+                    'End If
 
                 End If
 
@@ -1613,20 +1615,6 @@ Public Class B1ToCIS_WS
             End If
 
 
-
-            bOK = ExecuteReader(sSQL, ar, 1)
-            If bOK Then
-                price = ar(0)
-                price = Math.Round(price, 2)
-                Return True
-
-            Else
-
-                sErrorMsg = "Price Data Not Found. Business Partner: " & sCardCode & " Item Code: " & sItemCode
-                Dim ex As New Exception(sErrorMsg)
-                Throw ex
-
-            End If
 
         Catch ex As Exception
             sErrorMsg = "B1_GetItemInfo - Error GETITEMINFO " & ex.Message
@@ -1638,19 +1626,74 @@ Public Class B1ToCIS_WS
 
 
     End Function
-    Private Function GetPrimaryPrice(sPriceList As String, sItemCode As String) As Double
+    Private Function GetEDG1_Discount(CardCode As String, GroupCode As String, ItemCode As String, ItmGrpCod As String, PrimaryPrice As Double, xrate As Double, ByRef price As Double) As Boolean
+        Dim sSQL, ar() As String, bOK As Boolean, discount, SpecialPrice As Double
+
+        't0."Type"  ---(Customer Group,Specific, All,Vendor)
+        't0.ObjType --  (10 = Customer Group, 2 = BP Customer)
+        't0."ObjCode"  --(if Customer Group then Code for Group ocrg, if Specific then OCRD)
+        't1."ObjType" --(4 is Item, 52 is Item Group)
+        't1."ObjKey"  --(specific key)
+
+        'If there is more than one Discount this returns the lowest one.
+
+        discount = 0
+
+        sSQL = " Select MIN(T1.""Discount"") from OEDG T0 "
+        sSQL &= " inner join EDG1 T1 on T1.""AbsEntry"" = T0.""AbsEntry"""
+        sSQL &= " where "
+        sSQL &= " (t0.""Type"" = 'A' and t0.""ObjCode"" = '0' " 'All Customers
+        sSQL &= " 	and ((t1.""ObjType"" = '52' "
+        sSQL &= " 		and t1.""ObjKey"" = '" & ItmGrpCod & "')" 'Item Group
+        sSQL &= " 	or (t1.""ObjType"" = '4' "
+        sSQL &= " 		and t1.""ObjKey"" = '" & ItemCode & "')))" 'ItemCode
+
+        sSQL &= " or"
+        sSQL &= " (t0.""Type"" = 'S' and t0.""ObjCode"" = '" & CardCode.Trim & "'" 'Specific Customer
+        sSQL &= " 	and ((t1.""ObjType"" = '52' "
+        sSQL &= " 		and t1.""ObjKey"" = '" & ItmGrpCod & "')" 'Item Group
+        sSQL &= " 	or (t1.""ObjType"" = '4' "
+        sSQL &= " 		and t1.""ObjKey"" = '" & ItemCode & "')))" 'ItemCode
+
+        sSQL &= " or"
+        sSQL &= " (t0.""Type"" = 'C' and t0.""ObjCode"" = '" & GroupCode.Trim & "'" 'Customer Group
+        sSQL &= " and ((t1.""ObjType"" = '52' "
+        sSQL &= " 	and t1.""ObjKey"" = '" & ItmGrpCod & "')" 'Item Group
+        sSQL &= " 	or (t1.""ObjType"" = '4' "
+        sSQL &= " 		and t1.""ObjKey"" = '" & ItemCode & "')))" 'ItemCode
+
+        bOK = ExecuteReader(sSQL, ar, 1)
+        If bOK = True Then
+            Try
+                discount = ar(0)
+            Catch ex As Exception
+                discount = 0
+            End Try
+        End If
+
+        SpecialPrice = Math.Round(PrimaryPrice * ((100 - discount) / 100), 2)
+        price = SpecialPrice / xrate
+        price = Math.Round(price, 2)
+        Return True
+
+
+    End Function
+    Private Function GetPrimaryPrice(sPriceList As String, sItemCode As String, ByRef AddPrice1 As Double, ByRef Currency1 As String, ByRef AddPrice2 As Double, ByRef Currency2 As String) As Double
         Dim s, sSQL As String, bOK As Boolean, ar() As String, Price As Double
 
 
         Try
 
+            sSQL = "select ""Price"",  ""AddPrice1"", ""Currency1"", ""AddPrice2"", ""Currency2"" from ""ITM1"" where ""PriceList"" = " & sPriceList.Trim & " and ""ItemCode"" = '" & sItemCode.Trim & "'"
 
-            sSQL = "select ""Price"" from ""ITM1"" where ""PriceList"" = " & sPriceList.Trim & " and ""ItemCode"" = '" & sItemCode.Trim & "'"
-
-            bOK = ExecuteReader(sSQL, ar, 1)
+            bOK = ExecuteReader(sSQL, ar, 5)
 
             If bOK Then
                 Price = ar(0)
+                AddPrice1 = ar(1)
+                Currency1 = ar(2)
+                AddPrice2 = ar(3)
+                Currency2 = ar(4)
             Else
 
                 Dim ex1 As New Exception("Price list not found. Item: " & sItemCode)
@@ -1694,7 +1737,7 @@ Public Class B1ToCIS_WS
             bOK = ExecuteReader(sSQL, ar, 1)
             If bOK Then
                 rate = ar(0)
-                rate = Math.Round(rate, 2)
+                'rate = Math.Round(rate, 2)
                 Return rate
 
             Else
@@ -2365,8 +2408,8 @@ Public Class B1ToCIS_WS
             End If
 
             'if Permit exists then update
-            sSQL = "Select Code from [@SCR_PERMITLIST]"
-            sSQL &= " where U_State = '" & sState & "'"
+            sSQL = "Select ""Code"" from ""@SCR_PERMITLIST"""
+            sSQL &= " where ""U_State"" = '" & sState & "'"
             sSQL &= " and U_City = '" & sCity & "'"
             sSQL &= " and U_County = '" & sCounty & "'"
             'sSQL &= " and U_Municipl = '" & sMunicipal & "'"
@@ -2375,7 +2418,7 @@ Public Class B1ToCIS_WS
             If bOk = True Then
                 'It exists so do not update - just insert if not
                 'sCode = ar(0)
-                'sSQL = "UPDATE [@SCR_PERMITLIST]"
+                'sSQL = "UPDATE ""@SCR_PERMITLIST"""
                 'If bCost Then
                 '    sSQL &= "   set U_Cost = '" & sPrice & "'"
                 '    sSQL &= "   , U_Vendor = '" & sVendor & "'"
@@ -2388,26 +2431,26 @@ Public Class B1ToCIS_WS
                 'bOk = ExecuteReader(sSQL, ar, 3, True)
             Else
 
-                iCode = GetCode1("[@SCR_PERMITLIST]")
+                iCode = GetCode1("""@SCR_PERMITLIST""")
                 iCode += 1
                 sCode = iCode.ToString
                 sCode = sCode.PadLeft(8, "0")
-                sSQL = "INSERT INTO [@SCR_PERMITLIST]"
-                sSQL &= "([Code]"
-                sSQL &= ",[Name]"
-                sSQL &= ",[U_TaxCode]"
+                sSQL = "INSERT INTO ""@SCR_PERMITLIST"""
+                sSQL &= "(""Code"""
+                sSQL &= ",""Name"""
+                sSQL &= ",""U_TaxCode"""
                 If bCost Then
-                    sSQL &= ",[U_Cost]"
-                    sSQL &= ",[U_Vendor]"
+                    sSQL &= ",""U_Cost"""
+                    sSQL &= ",""U_Vendor"""
                 Else
-                    sSQL &= ",[U_Price]"
-                    sSQL &= ",[U_Taxable]"
+                    sSQL &= ",""U_Price"""
+                    sSQL &= ",""U_Taxable"""
                 End If
-                sSQL &= ",[U_City]"
-                sSQL &= ",[U_State]"
-                sSQL &= ",[U_County]"
-                sSQL &= ",[U_Municipl]"
-                sSQL &= ",[U_ItemCode]"
+                sSQL &= ",""U_City"""
+                sSQL &= ",""U_State"""
+                sSQL &= ",""U_County"""
+                sSQL &= ",""U_Municipl"""
+                sSQL &= ",""U_ItemCode"""
                 sSQL &= ")"
                 sSQL &= " VALUES"
                 sSQL &= "('" & sCode & "'"
@@ -2445,8 +2488,13 @@ Public Class B1ToCIS_WS
         Dim OneQuote, TwoQuote, sTrace, sCode, s, ar() As String, bOK As Boolean, iCode As Integer
         Dim sb As New System.Text.StringBuilder
         Dim Command1 As New System.Data.SqlClient.SqlCommand, DBConnection As System.Data.SqlClient.SqlConnection, data As String
+        Dim ODBCommand As New Odbc.OdbcCommand, ODBCConnection As Odbc.OdbcConnection
+        Dim ODBCReader As Odbc.OdbcDataReader
         OneQuote = Chr(34)
         TwoQuote = Chr(34) & Chr(34)
+
+
+        Exit Function
 
 
         data = HttpUtility.UrlEncode(indata)
@@ -2458,7 +2506,13 @@ Public Class B1ToCIS_WS
                 Exit Function
             End If
 
-            sSQL = "SELECT Top 1 Code FROM [@JC1_Log] ORDER BY Convert(Int,Code) desc"
+
+            If bHANA Then
+                sSQL = "SELECT Top 1 ""Code"" FROM ""@JC1_LOG"" ORDER BY ""Code"" desc"
+            Else
+                sSQL = "SELECT Top 1 ""Code"" FROM ""@JC1_LOG"" ORDER BY Convert(Int,""Code"") desc"
+            End If
+
             bOK = ExecuteReader(sSQL, ar, 1)
             If bOK Then
                 iCode = ar(0)
@@ -2469,6 +2523,10 @@ Public Class B1ToCIS_WS
             iCode = iCode + 1
             sCode = iCode.ToString.PadLeft(8, "0")
 
+
+            ODBCConnection = New Odbc.OdbcConnection(ConnectionString_B1)
+            ODBCConnection.Open()
+
             DBConnection = New System.Data.SqlClient.SqlConnection(ConnectionString_B1)
             DBConnection.Open()
             Command1 = New System.Data.SqlClient.SqlCommand
@@ -2476,13 +2534,13 @@ Public Class B1ToCIS_WS
             Command1.CommandType = CommandType.Text
 
 
-            sSQL = "INSERT INTO [@JC1_Log]"
-            sSQL &= "([U_Created]"
-            sSQL &= ",[Code]"
-            sSQL &= ",[Name]"
-            sSQL &= ",[U_Oper]"
-            sSQL &= ",[U_Data]"
-            sSQL &= ",[U_Message])"
+            sSQL = "INSERT INTO ""@JC1_LOG"""
+            sSQL &= "(""U_Created"""
+            sSQL &= ",""Code"""
+            sSQL &= ",""Name"""
+            sSQL &= ",""U_Oper"""
+            sSQL &= ",""U_Data"""
+            sSQL &= ",""U_Message"")"
             sSQL &= "      VALUES"
             sSQL &= "(SYSDATETIME()"
             sSQL &= ",'" & sCode & "'"

@@ -185,7 +185,7 @@ Public Class ClsB1CIS
         oResponse = oCIS_API.UpdateQuoteData(sQuoteID, QuoteUpdateDataInputs, Nothing)
 
         If oResponse.success <> True Then
-            Dim ex As New Exception("UpdateCartonID Error: " & oResponse.message)
+            Dim ex As New Exception("UpdateCISFields Error: " & oResponse.message)
             Throw ex
         End If
 

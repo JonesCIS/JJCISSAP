@@ -2,6 +2,19 @@
 Imports RawPrinterHelper
 
 
+Imports System.Collections.Generic
+
+Imports System.Linq
+
+Imports System.Text
+
+Imports System.Drawing.Printing
+Imports System.Runtime.InteropServices
+
+Imports System.IO
+
+
+
 Public Class clsPrintConf
     Public oCompany As SAPbobsCOM.Company
     Public oApplication As SAPbouiCOM.Application
@@ -211,6 +224,20 @@ Public Class clsPrintConf
 
             oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_Commit)
 
+            If 1 = 2 Then
+
+                PrintOnePDF(oForm, 40021, 74, sPrinter, iPrintJob)
+
+                Try
+                    oForm.Freeze(False)
+                Catch ex As Exception
+
+                End Try
+
+                Exit Sub
+
+            End If
+
             For i = 0 To oDT.Rows.Count - 1
                 Try
                     sYN = oDT.GetValue("Select", i)
@@ -231,6 +258,8 @@ Public Class clsPrintConf
 
 
             LoadGrid(oForm)
+
+
 
 
         Catch ex As Exception
@@ -341,7 +370,7 @@ Public Class clsPrintConf
         Dim uds As SAPbouiCOM.UserDataSource
         Dim arBytes, arBytesCropped As Byte(), bFound As Boolean, pUnmanagedBytes As IntPtr, nLength As Integer
         Dim oCombo As SAPbouiCOM.ComboBox, oOrd As SAPbobsCOM.Documents
-        Dim ierr, iret As Integer, serr, sDocType As String
+        Dim ierr, iret As Integer, serr, sDocType As String, bOK As Boolean
 
         Try
 
@@ -360,7 +389,8 @@ Public Class clsPrintConf
             pUnmanagedBytes = New IntPtr
             pUnmanagedBytes = System.Runtime.InteropServices.Marshal.AllocCoTaskMem(nLength)
             System.Runtime.InteropServices.Marshal.Copy(arBytes, 0, pUnmanagedBytes, nLength)
-            RawPrinterHelper.SendBytesToPrinter(sPrinter, pUnmanagedBytes, nLength)
+
+            bOK = RawPrinterHelper.SendBytesToPrinter(sPrinter, pUnmanagedBytes, nLength, iPrintJob.ToString)
 
             'update the order
             oOrd = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
@@ -394,6 +424,12 @@ Public Class clsPrintConf
         End Try
 
     End Sub
+
+    ' SendBytesToPrinter()
+    ' When the function is given a printer name and an unmanaged array
+    ' of bytes, the function sends those bytes to the print queue.
+    ' Returns true on success, false on failure.
+
     Private Sub PopulateInstalledPrintersCombo(oForm As SAPbouiCOM.Form)
         ' Add list of installed printers found to the combo box. 
         ' The pkInstalledPrinters string will be used to provide the display string. 

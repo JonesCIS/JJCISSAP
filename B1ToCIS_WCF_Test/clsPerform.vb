@@ -331,6 +331,7 @@ Public Class clsPerform
             Case OP_PLACEORDER
                 Trace.WriteLine("PLACEORDER")
                 PlaceOrder(source, w, obj)
+                Trace.Flush()
 
             Case "PLACEORDERTEST"
                 Dim sr As New StreamReader("OrderInfo2.xml")
@@ -817,7 +818,7 @@ return_success:
                 'success:
 
                 If 1 = 1 Then
-                    'oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_Commit)
+                    oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_Commit)
                 Else
                     oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_RollBack)
                 End If
@@ -1128,9 +1129,12 @@ return_success:
 
             ProcessOrderLines(oQuoteProductList, oOrdr, sConfigItemCode, dConfigTotalQty, "", "", 0, True, dDiscountPct, oQuoteHeader)
 
+            tMsg = " t0.0"
 
             If UCase(sCompanyCustomized) = "ONRITE" Then 'update the carton id
                 'HandleOnRiteCarton(oOrdr, sConfigItemCode, dConfigTotalQty, sFactory, sCartonID, sSalesItem)
+
+
 
                 UpdateOnriteLines(oOrdr)
 
@@ -1138,6 +1142,8 @@ return_success:
 
 
             's = oOrdr.GetAsXML
+
+            tMsg = " t0.1"
 
             Try
                 iret = oOrdr.Add
@@ -1149,7 +1155,7 @@ return_success:
                 Throw ex1
             End Try
 
-
+            tMsg = " t0.2"
 
             'Trace.WriteLine(s)
             If iret <> 0 Then
@@ -1163,10 +1169,28 @@ return_success:
                 Throw ex
             End If
 
-            If UCase(sCompanyCustomized) = "ONRITE" Then 'update the CISFields
-                UpdateCarton(sCartonID)
+            tMsg = " t0.3"
 
-                UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD)
+            If UCase(sCompanyCustomized) = "ONRITE" Then 'update the CISFields
+
+                Try
+
+                    tMsg = " t0.3.1"
+
+                    UpdateCarton(sCartonID)
+
+                    tMsg = " t0.3.2"
+
+                    UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD)
+
+                    tMsg = " t0.3.3"
+
+                Catch ex As Exception
+
+                    Dim ex1 As New Exception("Error - Onrite Fields " & serr)
+                    Throw ex1
+
+                End Try
 
 
             End If
@@ -1275,7 +1299,6 @@ return_success:
         End If
 
     End Function
-
     Private Sub UpdateOnriteLines(oOrdr As SAPbobsCOM.Documents)
         Dim sCartonID As String
         Dim sConfirmation, sConfirmationLine, sEndCust As String, i As Integer
@@ -2288,11 +2311,11 @@ Next_Expanded_Item:
         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
 
-        sSQL = "Select isnull(count(*),0) from ordr where ordr.U_JC1_Carton = '" & sCode & "'"
+        sSQL = "Select isnull(count(*),0) from ordr  with(NOLOCK)  where ordr.U_JC1_Carton = '" & sCode & "'"
         rs.DoQuery(sSQL)
         iOrders = rs.Fields.Item(0).Value
 
-        sSQL = "select isnull(Sum(Quantity),0) from rdr1 where rdr1.U_JC1_Carton = '" & sCode & "'"
+        sSQL = "select isnull(Sum(Quantity),0) from rdr1  with(NOLOCK) where rdr1.U_JC1_Carton = '" & sCode & "'"
         rs.DoQuery(sSQL)
         iUnits = rs.Fields.Item(0).Value
 
@@ -2685,7 +2708,7 @@ Next_Expanded_Item:
         Dim rs As SAPbobsCOM.Recordset, sSQL As String, sDocnum As String
 
         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-        sSQL = "select ""DocNum"", ""DocEntry"" from ORDR where  ""U_JC1_CIS_Id"" =  '" & sQuoteId & "'"
+        sSQL = "select ""DocNum"", ""DocEntry"" from ORDR  with(NOLOCK) where  ""U_JC1_CIS_Id"" =  '" & sQuoteId & "'"
         rs.DoQuery(sSQL)
         If rs.RecordCount > 0 Then
             sDocnum = rs.Fields.Item(0).Value

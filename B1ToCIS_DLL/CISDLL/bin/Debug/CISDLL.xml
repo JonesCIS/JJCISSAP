@@ -902,14 +902,6 @@ CISDLL
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.QuoteProductType">
 	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsProductListPartAggregate.AggregateType">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsProductListPartAggregate.Features">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsProductListPartAggregate.ExtraFieldData">
-	<remarks/>
-</member><member name="T:CISDLL.CIS_API.clsProductListPartAggregate">
-	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsProductListPartQuestion.Text">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsProductListPartQuestion.Label">
@@ -927,6 +919,14 @@ CISDLL
 </member><member name="T:CISDLL.CIS_API.clsProductListPartQuestion">
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsProductListPartCustom">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsProductListPartAggregate.AggregateType">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsProductListPartAggregate.Features">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsProductListPartAggregate.ExtraFieldData">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.clsProductListPartAggregate">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsProductList.QuoteId">
 	<remarks/>
@@ -993,6 +993,10 @@ CISDLL
 </member><member name="P:CISDLL.CIS_API.clsQuote.PostTaxAdjustmentTotal">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsQuote.PostTaxAdjustments">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuote.PostTotalAdjustmentTotal">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuote.PostTotalAdjustments">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsQuote.PresetNoteReferenceId">
 	<remarks/>
@@ -1158,21 +1162,23 @@ CISDLL
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.QuoteStatus">
 	<remarks/>
-</member><member name="P:CISDLL.CIS_API.QuoteAdjustment.Amount">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.QuoteAdjustment.Percentage">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.QuoteAdjustment.IsDiscount">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.QuoteAdjustment.IsIncluded">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.QuoteAdjustment.Name">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.QuoteAdjustment.Index">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.QuoteAdjustment.IsActive">
-	<remarks/>
 </member><member name="T:CISDLL.CIS_API.QuoteAdjustment">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteAdjustment.Amount">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteAdjustment.Percentage">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteAdjustment.IsDiscount">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteAdjustment.IsIncluded">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteAdjustment.Name">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteAdjustment.Index">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuoteAdjustment.IsActive">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.clsQuoteAdjustment">
 	<remarks/>
 </member><member name="F:CISDLL.CIS_API.LoadOptions.None">
 	<remarks/>
@@ -1193,6 +1199,8 @@ CISDLL
 </member><member name="P:CISDLL.CIS_API.QuoteExtProperties.TotalQuoteLevelPercentAdjustment">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.QuoteExtProperties.CalculatedTax">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.QuoteExtProperties.TotalPostTotalAdjustments">
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.QuoteExtProperties">
 	<remarks/>
