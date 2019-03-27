@@ -1,6 +1,12 @@
 **********32bit***********
 In a Command window to create the service
 
+Note: Powershell does not always work because it has its own sc command.
+
+Note: If B1 DIAPI is installed on a client without the B1 UI client IT MUST BE THE CORRECT VERSION.
+
+
+
 sc create B1ToCIS_WCF binPath="C:\Program Files (x86)\JCS\B1ToCIS_WCF\WCFWinService.exe"
 
 Or

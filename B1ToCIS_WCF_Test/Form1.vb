@@ -7,6 +7,7 @@ Public Class Form1
 
     Private operation As String
     Private Shared logfile As TextWriterTraceListener
+    Private SAPDBName, SAPUser, SAPPassword, B1ServiceLayer As String
     Private Sub Form1_Load(sender As System.Object, e As System.EventArgs) Handles MyBase.Load
         Dim slogfilepath As String
 
@@ -84,7 +85,7 @@ Public Class Form1
                 TextBox1.Text = "{""parameters"":{""quoteid"":10162,""date"":""2013-06-13"",""jobtype"":""WH-HD-T1"",""pricelevel"":""NV-C-00011"",""jurisdiction"":""NVBFAI00-00000127""},""elements"":[{""type"":""answer"",""identifier"":""WH-HD-TK-I-0056"",""clientid"":""9_24""},{""type"":""question"",""identifier"":""Drip_Pan"",""clientid"":""11""},{""type"":""question"",""identifier"":""Exp_Device"",""clientid"":""12""}]}"
             Case "PLACEORDER"
                 '{""parameters"":""%7b%22quoteid%22%3a100016%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22CIS_API%2c1%22%7d"",""quoteid"":""100016"",""prodmode"":true,""debug"":false}
-                TextBox1.Text = "{""quoteid"":""10474"",""prodmode"":True}"
+                TextBox1.Text = "{""quoteid"":""40018"",""prodmode"":True}"
             Case "PLACEORDERTEST"
                 TextBox1.Text = "{""quoteid"":""100004"",""prodmode"":False}"
                 'TextBox1.Text = "{""quoteid"":""10055"",""prodmode"":False}"
@@ -152,15 +153,33 @@ Public Class Form1
             End If
 
 
-            oCompany = New SAPbobsCOM.Company
+
+            B1ServiceLayer = System.Configuration.ConfigurationManager.AppSettings("B1ServiceLayer")
+            If IsNothing(B1ServiceLayer) Then
+                B1ServiceLayer = ""
+            End If
 
 
-            bConnected = clsPerform.ConnectToB1(oCompany)
+            oPerform = New clsPerform
+
+            If B1ServiceLayer.Trim <> "" Then
+                'Connect to service Layer
+                SAPDBName = System.Configuration.ConfigurationManager.AppSettings("SAPDBName")
+                SAPUser = System.Configuration.ConfigurationManager.AppSettings("SAPUser")
+                SAPPassword = System.Configuration.ConfigurationManager.AppSettings("SAPPassword")
+                bConnected = clsPerform.ConnectToB1ServiceLayer(SAPDBName, SAPUser, SAPPassword)
+
+
+            Else
+                'Connect to DIAPI
+                oCompany = New SAPbobsCOM.Company
+                bConnected = clsPerform.ConnectToB1(oCompany)
+                oPerform.InitConstants(oCompany)
+
+            End If
+
 
             If bConnected = True Then
-
-                oPerform = New clsPerform
-                oPerform.InitConstants(oCompany)
 
                 s = oPerform.HandleOneCall(operation, data, source, oCompany)
                 TextBox2.Text = s

@@ -1096,11 +1096,6 @@ return_success:
             oCIS_API = ClsB1CIS.GetCIS_Quote(oCompany, sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
 
 
-            If 1 = 2 Then
-                TestShipType(oQuoteHeader)
-                ClsB1CIS.GetQuoteReport(oQuoteHeader.QuoteId, "CUSTOMERCONFIRMATION", arBytes)
-            End If
-
             ValidateCISCustomer(oQuoteHeader, oOCRD, oCIS_API)
 
             bQuoteChanged = False
@@ -1373,7 +1368,7 @@ return_success:
                                 s1 = oProductListPartAggregate.ItemAdjustmentMode.ToString
 
                                 d1 = oProductListPartAggregate.Quantity * Math.Round(oProductListPartAggregate.BaseCost, 2)
-                                dConfigTotalQty = oProductListPartAggregate.Quantity
+                                dConfigTotalQty = oProducListConfig.Quantity 'oProductListPartAggregate.Quantity
                                 dConfigLineTotal = d1 + Math.Round(oProductListPartAggregate.ItemAdjustmentAmount, 2)
                                 dConfigTotalPrice = dConfigTotalPrice + dConfigLineTotal
                             End If
@@ -2708,7 +2703,7 @@ Next_Expanded_Item:
         Dim rs As SAPbobsCOM.Recordset, sSQL As String, sDocnum As String
 
         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-        sSQL = "select ""DocNum"", ""DocEntry"" from ORDR  with(NOLOCK) where  ""U_JC1_CIS_Id"" =  '" & sQuoteId & "'"
+        sSQL = "select ""DocNum"", ""DocEntry"" from ORDR  where  ""U_JC1_CIS_Id"" =  '" & sQuoteId & "'"
         rs.DoQuery(sSQL)
         If rs.RecordCount > 0 Then
             sDocnum = rs.Fields.Item(0).Value
@@ -4713,7 +4708,13 @@ Next_Expanded_Item:
         'Trace.Flush()
 
     End Sub
+    Public Shared Function ConnectToB1ServiceLayer(SAPDBName As String, SAPUser As String, SAPPassword As String) As Boolean
 
+
+
+
+
+    End Function
     Public Shared Function ConnectToB1(ByRef oCompanyOut As SAPbobsCOM.Company) As Boolean
 
         Dim SAPUser, ServerName, LicenseServer, SQLVersion, DBUser, DBPassword, SAPDBName, SAPPassword, sUseTrusted As String, bUseTrusted As Boolean

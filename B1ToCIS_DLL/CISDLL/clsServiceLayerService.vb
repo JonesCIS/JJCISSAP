@@ -1,0 +1,838 @@
+﻿Imports System
+Imports System.Collections
+Imports System.Collections.Generic
+Imports System.Linq
+Imports System.Linq.Expressions
+Imports System.Text
+Imports System.Data
+Imports System.Data.Linq
+Imports System.Threading.Tasks
+Imports System.Data.Services
+Imports System.Data.Services.Common
+Imports System.Data.Services.Client
+Imports System.Net
+Imports System.Net.Security
+Imports System.Net.Cache
+Imports System.Web
+Imports System.IO
+Imports System.Windows
+Imports System.Windows.Forms
+Imports System.Security
+Imports System.Security.Cryptography
+Imports System.Security.Cryptography.X509Certificates
+Imports Microsoft.Data
+Imports Microsoft.Data.Edm
+Imports Microsoft.Data.OData
+Imports Microsoft.Data.Spatial
+Imports Newtonsoft
+Imports Newtonsoft.Json
+Imports Newtonsoft.Json.Linq
+Imports CISDLL.B1ServiceLayer_1
+Imports CISDLL.B1ServiceLayer_1.SAPB1
+
+Namespace CISDLL_SL
+    Class SboCred
+        Public Sub New()
+        End Sub
+
+        Public Sub New(ByVal user As String, ByVal pass As String, ByVal company As String)
+            UserName = user
+            Password = pass
+            CompanyDB = company
+        End Sub
+
+        Public Function IsValid() As Boolean
+            Return (Not String.IsNullOrEmpty(UserName) AndAlso Not String.IsNullOrEmpty(Password) AndAlso Not String.IsNullOrEmpty(CompanyDB))
+        End Function
+
+        Public Function GetJsonString() As String
+            Return JsonConvert.SerializeObject(Me, Formatting.Indented)
+        End Function
+
+        Public UserName As String = String.Empty
+        Public Password As String = String.Empty
+        Public CompanyDB As String = String.Empty
+    End Class
+
+    Enum DocActiontType
+        Close = 1
+        Cancel = 2
+    End Enum
+
+    Enum PropertyType
+        SimpleEdmx = 0
+        ComplexType = 1
+        Collection = 2
+    End Enum
+
+    Enum UpdateSemantics
+        PUT = 0
+        PATCH = 1
+    End Enum
+
+    Class PageLinks
+        Public currentLink As DataServiceQueryContinuation(Of Document) = Nothing
+        Public prevLink As DataServiceQueryContinuation(Of Document) = Nothing
+        Public nextLink As DataServiceQueryContinuation(Of Document) = Nothing
+
+        Public Sub New(ByVal cLink As DataServiceQueryContinuation(Of Document), ByVal pLink As DataServiceQueryContinuation(Of Document), ByVal nLink As DataServiceQueryContinuation(Of Document))
+            currentLink = cLink
+            prevLink = pLink
+            nextLink = nLink
+        End Sub
+    End Class
+
+    Class ServiceLayerService
+        Public Shared Function GetInstance() As ServiceLayerService
+            If s_Instance Is Nothing Then
+                s_Instance = New ServiceLayerService()
+            End If
+
+            Return s_Instance
+        End Function
+
+        Private Sub New()
+        End Sub
+
+        Private Shared s_Instance As ServiceLayerService = Nothing
+        Private strCurrentServerURL As String = String.Empty
+        Private strCurrentSessionGUID As String = String.Empty
+        Private strCurrentRouteIDString As String = String.Empty
+        Private currentServiceContainer As B1ServiceLayer_1.SAPB1.ServiceLayer = Nothing
+        Private currentDefaultPagingSizing As Integer = 10
+        Private sbHttpRequestHeaders As StringBuilder = New StringBuilder()
+        Private sbHttpResponseHeaders As StringBuilder = New StringBuilder()
+        Private currentPage As Integer = -1
+        Private pageLinksList As Hashtable = New Hashtable()
+
+        Public Function GetCurrentPagingSize() As Integer
+            Return currentDefaultPagingSizing
+        End Function
+
+        Private Function GetPropertyType(ByVal prop As ODataProperty) As PropertyType
+            Dim retType As PropertyType = PropertyType.SimpleEdmx
+
+            If prop.Value IsNot Nothing Then
+                Dim propType As Type = prop.Value.[GetType]()
+
+                Select Case propType.Name
+                    Case "ODataComplexValue"
+                        retType = PropertyType.ComplexType
+                    Case "ODataCollectionValue"
+                        retType = PropertyType.Collection
+                    Case Else
+                End Select
+            End If
+
+            Return retType
+        End Function
+
+        Private Function RebuildComplexValue(ByVal source As ODataComplexValue) As ODataComplexValue
+            Dim newVal As ODataComplexValue = New ODataComplexValue()
+            newVal.TypeName = source.TypeName
+            Dim complexSons As List(Of ODataProperty) = source.Properties.ToList()
+            Dim filteredSons As List(Of ODataProperty) = New List(Of ODataProperty)()
+
+            For Each prop As ODataProperty In complexSons
+                Dim retType As PropertyType = GetPropertyType(prop)
+
+                Select Case retType
+                    Case PropertyType.SimpleEdmx
+
+                        If prop.Value IsNot Nothing Then
+
+                            If prop.Value.[GetType]().Name = "Int32" Then
+                                Dim bInclude As Boolean = False
+
+                                Try
+                                    Dim val As Integer = Convert.ToInt32(prop.Value)
+                                    bInclude = (0 <> val)
+                                Catch __unusedException1__ As Exception
+                                End Try
+
+                                If bInclude Then filteredSons.Add(prop)
+                            Else
+                                filteredSons.Add(prop)
+                            End If
+                        End If
+
+                    Case PropertyType.ComplexType
+                        Dim comx As ODataComplexValue = RebuildComplexValue(CType(prop.Value, ODataComplexValue))
+
+                        If comx.Properties.Count() > 0 Then
+                            prop.Value = comx
+                            filteredSons.Add(prop)
+                        End If
+
+                    Case PropertyType.Collection
+                        Dim coll As ODataCollectionValue = RebuildCollectionValue(CType(prop.Value, ODataCollectionValue))
+                        Dim listSubs As List(Of ODataComplexValue) = CType(coll.Items, List(Of ODataComplexValue))
+
+                        If listSubs.Count > 0 Then
+                            prop.Value = coll
+                            filteredSons.Add(prop)
+                        End If
+
+                    Case Else
+                End Select
+            Next
+
+            newVal.Properties = filteredSons
+            Return newVal
+        End Function
+
+        Private Function RebuildCollectionValue(ByVal source As ODataCollectionValue) As ODataCollectionValue
+            Dim newVal As ODataCollectionValue = New ODataCollectionValue()
+            newVal.TypeName = source.TypeName
+            Dim listComplexValues As List(Of ODataComplexValue) = New List(Of ODataComplexValue)()
+
+            For Each complex As ODataComplexValue In source.Items
+                Dim comx As ODataComplexValue = RebuildComplexValue(complex)
+                listComplexValues.Add(comx)
+            Next
+
+            newVal.Items = listComplexValues
+            Return newVal
+        End Function
+
+        Private Function FilterNullValues(ByVal listSource As List(Of ODataProperty), Optional ByVal bIgnore As Boolean = False) As List(Of ODataProperty)
+            Dim listResults As List(Of ODataProperty) = New List(Of ODataProperty)()
+
+            If bIgnore Then
+
+                For Each prop As ODataProperty In listSource
+                    Dim retType As PropertyType = GetPropertyType(prop)
+
+                    Select Case retType
+                        Case PropertyType.SimpleEdmx
+                            If prop.Value IsNot Nothing Then listResults.Add(prop)
+                        Case PropertyType.ComplexType
+                            Dim complex As ODataComplexValue = RebuildComplexValue(CType(prop.Value, ODataComplexValue))
+
+                            If complex.Properties.Count() > 0 Then
+                                prop.Value = complex
+                                listResults.Add(prop)
+                            End If
+
+                        Case PropertyType.Collection
+                            Dim coll As ODataCollectionValue = RebuildCollectionValue(CType(prop.Value, ODataCollectionValue))
+                            Dim listSubs As List(Of ODataComplexValue) = CType(coll.Items, List(Of ODataComplexValue))
+
+                            If listSubs.Count > 0 Then
+                                prop.Value = coll
+                                listResults.Add(prop)
+                            End If
+
+                        Case Else
+                    End Select
+                Next
+            Else
+                listResults.AddRange(listSource)
+            End If
+
+            Return listResults
+        End Function
+
+        Private Shared Function RemoteSSLTLSCertificateValidate(ByVal sender As Object, ByVal cert As X509Certificate, ByVal chain As X509Chain, ByVal ssl As SslPolicyErrors) As Boolean
+            Return True
+        End Function
+        Public Sub InitServiceContainer(ByVal strServerURL As String)
+            If strServerURL.EndsWith("/") Then
+                strCurrentServerURL = strServerURL
+            Else
+                strCurrentServerURL = strServerURL & "/"
+            End If
+
+            If currentServiceContainer Is Nothing Then
+                Dim service As Uri = New Uri(strCurrentServerURL)
+                currentServiceContainer = New B1ServiceLayer_1.SAPB1.ServiceLayer(service)
+
+                If currentServiceContainer IsNot Nothing Then
+                    currentServiceContainer.Format.UseJson()
+                    currentServiceContainer.Format.UseJson()
+                    currentServiceContainer.IgnoreMissingProperties = True
+                    currentServiceContainer.Configurations.RequestPipeline.OnEntryStarting(Function(arg)
+
+                                                                                               If Not (TypeOf arg.Entity Is BusinessPartner) Then
+                                                                                                   arg.Entry.Properties = FilterNullValues(arg.Entry.Properties.ToList(), True)
+                                                                                               End If
+                                                                                           End Function)
+                    'Attach or revise the headers for carring the sesssion id, or set the paging size.
+
+
+                    'currentServiceContainer.SendingRequest += AddressOf currentServiceContainer_SendingRequest 
+                    AddHandler currentServiceContainer.SendingRequest, AddressOf currentServiceContainer_SendingRequest
+                    'currentServiceContainer.ReceivingResponse += AddressOf currentServiceContainer_ReceivingResponse
+                    AddHandler currentServiceContainer.ReceivingResponse, AddressOf currentServiceContainer_ReceivingResponse
+
+
+                    currentServiceContainer.MergeOption = MergeOption.OverwriteChanges
+                    'SSL, TLS certificate
+                    'AddHandler ServicePointManager.ServerCertificateValidationCallback, AddressOf RemoteSSLTLSCertificateValidate
+                    ServicePointManager.ServerCertificateValidationCallback = AddressOf RemoteSSLTLSCertificateValidate
+                End If
+            End If
+        End Sub
+
+        Private Sub currentServiceContainer_ReceivingResponse(ByVal sender As Object, ByVal e As ReceivingResponseEventArgs)
+            If e.ResponseMessage Is Nothing Then Return
+            Dim strMessage As String = e.ResponseMessage.GetHeader("Set-Cookie")
+
+            If False = String.IsNullOrEmpty(strMessage) Then
+                Dim idx As Integer = strMessage.IndexOf("ROUTEID=")
+
+                If idx > 0 Then
+                    Dim strSubString As String = strMessage.Substring(idx)
+                    Dim idxSplitter As Integer = strSubString.IndexOf(";")
+
+                    If idxSplitter > 0 Then
+                        strCurrentRouteIDString = strSubString.Substring(0, idxSplitter)
+                    Else
+                        strCurrentRouteIDString = String.Empty
+                    End If
+                End If
+            End If
+
+            BuildResponseStringContent(e.ResponseMessage)
+        End Sub
+
+        Private Function CreateHeaderItem(ByVal strName As String, ByVal strValue As String) As String
+            Dim strFormat As String = "{0} : {1}" & vbLf
+            Return String.Format(strFormat, strName, strValue)
+        End Function
+
+        Private Sub BuildResponseStringContent(ByVal response As IODataResponseMessage)
+            sbHttpResponseHeaders.Clear()
+
+            If response IsNot Nothing Then
+                sbHttpResponseHeaders.Append(CreateHeaderItem("StatusCode", response.StatusCode.ToString()))
+                If response.GetHeader("DataServiceVersion") <> "" Then sbHttpResponseHeaders.Append(CreateHeaderItem("DataServiceVersion", response.GetHeader("DataServiceVersion")))
+                If response.GetHeader("Date") <> "" Then sbHttpResponseHeaders.Append(CreateHeaderItem("Date", response.GetHeader("Date")))
+                sbHttpResponseHeaders.Append(vbLf & vbLf)
+            End If
+        End Sub
+
+        Private Sub BuildRequestStringContent(ByVal request As HttpWebRequest)
+            sbHttpRequestHeaders.Clear()
+
+            If request IsNot Nothing Then
+                sbHttpRequestHeaders.Append(CreateHeaderItem("Method", request.Method.ToString()))
+                sbHttpRequestHeaders.Append(CreateHeaderItem("RequestUri", request.RequestUri.ToString()))
+                sbHttpRequestHeaders.Append(CreateHeaderItem("Accept", request.Accept))
+                sbHttpRequestHeaders.Append(CreateHeaderItem("Keep-Alive", request.KeepAlive.ToString()))
+                sbHttpRequestHeaders.Append(CreateHeaderItem("ContentType", request.ContentType))
+                sbHttpRequestHeaders.Append(CreateHeaderItem("ContentLength", request.ContentLength.ToString()))
+                sbHttpRequestHeaders.Append(CreateHeaderItem("Connection", request.Connection))
+                sbHttpRequestHeaders.Append(CreateHeaderItem("UserAgent", request.UserAgent))
+                sbHttpRequestHeaders.Append(CreateHeaderItem("Timeout", request.Timeout.ToString()))
+                sbHttpRequestHeaders.Append(CreateHeaderItem("ProtocolVersion", request.ProtocolVersion.ToString()))
+                sbHttpRequestHeaders.Append(CreateHeaderItem("Cookie", request.Headers("Cookie")))
+                sbHttpRequestHeaders.Append(CreateHeaderItem("Prefer", request.Headers("Prefer")))
+                sbHttpRequestHeaders.Append(vbLf & vbLf)
+            End If
+        End Sub
+
+        Public Function GetRequestHeaders() As String
+            Return sbHttpRequestHeaders.ToString()
+        End Function
+
+        Public Function GetResponsetHeaders() As String
+            Return sbHttpResponseHeaders.ToString()
+        End Function
+        Private Sub currentServiceContainer_SendingRequest(ByVal sender As Object, ByVal e As System.Data.Services.Client.SendingRequestEventArgs)
+            Dim request As HttpWebRequest = CType(e.Request, HttpWebRequest)
+
+            If request IsNot Nothing Then
+                request.Accept = "application/json;odata=minimalmetadata"
+                request.KeepAlive = True
+                request.ServicePoint.Expect100Continue = False
+                request.AllowAutoRedirect = True
+                request.ContentType = "application/json;odata=minimalmetadata;charset=utf8"
+                request.Timeout = 10000000
+
+                If False = String.IsNullOrEmpty(strCurrentSessionGUID) Then
+                    Dim strB1Session As String = "B1SESSION=" & strCurrentSessionGUID
+                    If Not String.IsNullOrEmpty(strCurrentRouteIDString) Then strB1Session += "; " & strCurrentRouteIDString
+                    e.RequestHeaders.Add("Cookie", strB1Session)
+                End If
+
+                e.RequestHeaders.Add("Prefer", "odata.maxpagesize=" & currentDefaultPagingSizing.ToString())
+                BuildRequestStringContent(request)
+            Else
+                Throw New Exception("Failed to intercept the sending request")
+            End If
+        End Sub
+
+        Public Sub ReinitPages()
+            currentPage = -1
+            pageLinksList = New Hashtable()
+        End Sub
+
+        Public Function GetCurrentPage() As Integer
+            Return currentPage
+        End Function
+
+        Public Function LoginServer(ByVal cred As SboCred) As B1Session
+            Dim session As B1Session = Nothing
+
+            Try
+                strCurrentSessionGUID = String.Empty
+                Dim login As Uri = New Uri(strCurrentServerURL & "Login")
+                Dim body As BodyOperationParameter() = New BodyOperationParameter(2) {}
+                body(0) = New BodyOperationParameter("UserName", cred.UserName)
+                body(1) = New BodyOperationParameter("Password", cred.Password)
+                body(2) = New BodyOperationParameter("CompanyDB", cred.CompanyDB)
+                session = CType(currentServiceContainer.Execute(Of B1Session)(login, "POST", True, body).SingleOrDefault(), B1Session)
+
+                If session IsNot Nothing Then
+                    strCurrentSessionGUID = session.SessionId
+                End If
+
+            Catch ex As Exception
+                strCurrentSessionGUID = String.Empty
+                Throw ex
+            End Try
+
+            Return session
+        End Function
+
+        Public Sub LogoutServer()
+            If Not String.IsNullOrEmpty(strCurrentSessionGUID) Then
+
+                Try
+                    Dim strRequstCmd As String = strCurrentServerURL & "Logout"
+                    Dim cmdQuery As Uri = New Uri(strRequstCmd)
+                    Dim strCommandType As String = "POST"
+                    Dim queryOptions As UriOperationParameter() = Nothing
+                    currentServiceContainer.Execute(cmdQuery, strCommandType, queryOptions)
+                    strCurrentSessionGUID = String.Empty
+                Catch ex As Exception
+                End Try
+            End If
+        End Sub
+
+        Public Sub SetPagingSize(ByVal pgSize As Integer)
+            currentDefaultPagingSizing = pgSize
+        End Sub
+
+        Public Function GetOrdersCount() As Integer
+            Return currentServiceContainer.Orders.Count()
+        End Function
+
+        Public Function GetBusinessPartnerCardCodeList() As ArrayList
+            Dim listCardCodes As ArrayList = New ArrayList()
+
+            Try
+                Dim interRsltBPs As DataServiceQuery(Of BusinessPartner) = currentServiceContainer.BusinessPartners
+                interRsltBPs = interRsltBPs.AddQueryOption("$select", "CardCode")
+                interRsltBPs = interRsltBPs.AddQueryOption("$filter", "CardType eq 'cCustomer'")
+                currentDefaultPagingSizing = currentServiceContainer.BusinessPartners.Count()
+                Dim rsltBPs As List(Of BusinessPartner) = interRsltBPs.ToList()
+
+                For Each bp As BusinessPartner In rsltBPs
+                    listCardCodes.Add(bp.CardCode)
+                Next
+
+            Catch ex As Exception
+                Throw ex
+            End Try
+
+            Return listCardCodes
+        End Function
+
+        Public Function GetItemsItemCodeList() As ArrayList
+            Dim listItemCodes As ArrayList = New ArrayList()
+
+            Try
+                Dim interRsltItems As DataServiceQuery(Of Item) = currentServiceContainer.Items
+                interRsltItems = interRsltItems.AddQueryOption("$select", "ItemCode")
+                currentDefaultPagingSizing = currentServiceContainer.Items.Count()
+                Dim rsltItems As List(Of Item) = interRsltItems.ToList()
+
+                For Each itm As Item In rsltItems
+                    listItemCodes.Add(itm.ItemCode)
+                Next
+
+            Catch ex As Exception
+                Throw ex
+            End Try
+
+            Return listItemCodes
+        End Function
+
+        Public Function GetTaxCodeList() As ArrayList
+            Dim listTaxCodes As ArrayList = New ArrayList()
+
+            Try
+                currentDefaultPagingSizing = currentServiceContainer.SalesTaxCodes.Count()
+
+                For Each tc As SalesTaxCode In currentServiceContainer.SalesTaxCodes
+                    listTaxCodes.Add(tc.Code)
+                Next
+
+            Catch ex As Exception
+                Throw ex
+            End Try
+
+            Return listTaxCodes
+        End Function
+
+        Public Function GetPrevOrdersPage() As ArrayList
+            Dim ordersPage As ArrayList = New ArrayList()
+            Dim response As QueryOperationResponse(Of Document) = Nothing
+
+            Try
+
+                If currentPage = 1 Then
+                    response = CType(currentServiceContainer.Orders.Execute(), QueryOperationResponse(Of Document))
+                Else
+                    response = currentServiceContainer.Execute(Of Document)((CType(pageLinksList(currentPage - 1), PageLinks)).currentLink)
+                End If
+
+                currentPage -= 1
+
+                For Each order As Document In response
+                    ordersPage.Add(order)
+                Next
+
+            Catch ex As Exception
+                Throw ex
+            End Try
+
+            Return ordersPage
+        End Function
+
+        Public Function GetNextOrdersPage() As ArrayList
+            Dim ordersPage As ArrayList = New ArrayList()
+            Dim response As QueryOperationResponse(Of Document) = Nothing
+            Dim prevPageLinks As PageLinks = Nothing
+
+            Try
+
+                If currentPage = -1 Then
+                    prevPageLinks = Nothing
+                    response = CType(currentServiceContainer.Orders.Execute(), QueryOperationResponse(Of Document))
+                Else
+                    prevPageLinks = CType(pageLinksList(currentPage), PageLinks)
+                    response = currentServiceContainer.Execute(Of Document)(prevPageLinks.nextLink)
+                End If
+
+                currentPage += 1
+
+                For Each order As Document In response
+                    ordersPage.Add(order)
+                Next
+
+                If Not pageLinksList.ContainsKey(currentPage) Then pageLinksList.Add(currentPage, New PageLinks(If((prevPageLinks IsNot Nothing), prevPageLinks.nextLink, Nothing), If((prevPageLinks IsNot Nothing), prevPageLinks.currentLink, Nothing), response.GetContinuation()))
+            Catch ex As Exception
+                Throw ex
+            End Try
+
+            Return ordersPage
+        End Function
+
+        Public Function GetOrderWithDocEntry(ByVal docEntry As Integer) As Document
+            Dim order As Document = Nothing
+
+            Try
+                order = currentServiceContainer.Orders.Where(Function(cursor) cursor.DocEntry = docEntry).SingleOrDefault()
+            Catch ex As Exception
+                Throw ex
+            End Try
+
+            Return order
+        End Function
+
+        Public Sub AppendNewOrderToBatch(ByVal order As Document)
+            Try
+                currentServiceContainer.AddToOrders(order)
+            Catch ex As Exception
+                currentServiceContainer.Detach(order)
+                Throw ex
+            End Try
+        End Sub
+
+        Public Function SaveChangesBatch() As Document
+            Try
+                Dim response As DataServiceResponse = currentServiceContainer.SaveChanges(SaveChangesOptions.Batch)
+
+                If response IsNot Nothing Then
+                End If
+
+            Catch ex As Exception
+                MessageBox.Show(ex.Message)
+            End Try
+
+            Return Nothing
+        End Function
+
+        Public Function AddNewOrder(ByVal order As Document) As Document
+            Dim newOrderDoc As Document = Nothing
+
+            Try
+                currentServiceContainer.AddToOrders(order)
+                Dim response As DataServiceResponse = currentServiceContainer.SaveChanges()
+
+                If response IsNot Nothing Then
+                    Dim opRes As ChangeOperationResponse = CType(response.SingleOrDefault(), ChangeOperationResponse)
+                    Dim retDoc As Object = (CType((opRes.Descriptor), System.Data.Services.Client.EntityDescriptor)).Entity
+
+                    If retDoc IsNot Nothing Then
+                        newOrderDoc = CType(retDoc, Document)
+                    End If
+                End If
+
+            Catch ex As Exception
+                currentServiceContainer.Detach(order)
+                Throw ex
+            End Try
+
+            Return newOrderDoc
+        End Function
+
+        Public Sub UpdateOrder(ByVal docEntry As Integer, ByVal semantics As UpdateSemantics, ByVal bUpdateComments As Boolean, ByVal strDesc As String, ByVal newLine As DocumentLine)
+            Dim docUpdate As Document = Nothing
+
+            Try
+                docUpdate = CType(currentServiceContainer.Orders.Where(Function(cursor) cursor.DocEntry = docEntry).SingleOrDefault(), Document)
+                If docUpdate Is Nothing Then Throw New Exception("No order with DocEntry=" & docEntry.ToString() & " can be found")
+
+                If bUpdateComments Then
+                    docUpdate.Comments = strDesc
+                Else
+                    newLine.DocEntry = docUpdate.DocEntry
+                    docUpdate.DocumentLines.Add(newLine)
+                End If
+
+                currentServiceContainer.UpdateObject(docUpdate)
+                Dim updateSemantics1 As SaveChangesOptions = SaveChangesOptions.ReplaceOnUpdate
+                If semantics = UpdateSemantics.PATCH Then updateSemantics1 = SaveChangesOptions.PatchOnUpdate
+                currentServiceContainer.SaveChanges(updateSemantics1)
+            Catch ex As Exception
+                If docUpdate IsNot Nothing Then currentServiceContainer.Detach(docUpdate)
+                Dim strAction As String = If((semantics = UpdateSemantics.PATCH), "Patch", "Update")
+                Throw ex
+            End Try
+        End Sub
+
+        Public Sub DeleteOrder(ByVal docEntry As Integer)
+            Dim docDel As Document = Nothing
+
+            Try
+                docDel = currentServiceContainer.Orders.Where(Function(cursor) cursor.DocEntry = docEntry).SingleOrDefault()
+
+                If docDel IsNot Nothing Then
+                    currentServiceContainer.DeleteObject(docDel)
+                    currentServiceContainer.SaveChanges()
+                End If
+
+            Catch ex As Exception
+                If docDel IsNot Nothing Then currentServiceContainer.Detach(docDel)
+                Throw ex
+            End Try
+        End Sub
+
+        Private Sub ExecuteCommand(ByVal action As DocActiontType, Optional ByVal docEntry As Integer = -1)
+            Try
+                Dim strFormat As String = "{0}/{1}({2})/{3}"
+                Dim strURL As String = strCurrentServerURL
+                If strCurrentServerURL.EndsWith("/") Then strURL = strURL.Remove(strURL.Length - 1)
+                Dim strRequstCmd As String = String.Empty
+                Dim strCommandType As String = "POST"
+                Dim strAction As String = String.Empty
+
+                Select Case action
+                    Case DocActiontType.Close
+                        strAction = "Close"
+                    Case DocActiontType.Cancel
+                        strAction = "Cancel"
+                    Case Else
+                End Select
+
+                strRequstCmd = String.Format(strFormat, strURL, "Orders", docEntry.ToString(), strAction)
+                Dim cmdQuery As Uri = New Uri(strRequstCmd)
+                Dim queryOptions As UriOperationParameter() = Nothing
+                currentServiceContainer.Execute(cmdQuery, strCommandType, queryOptions)
+            Catch ex As Exception
+                Throw ex
+            End Try
+        End Sub
+
+        Public Sub CloseOrder(ByVal docEntry As Integer)
+            ExecuteCommand(DocActiontType.Close, docEntry)
+        End Sub
+
+        Public Sub CancelOrder(ByVal docEntry As Integer)
+            ExecuteCommand(DocActiontType.Cancel, docEntry)
+        End Sub
+
+        Public Sub BatchRequest(ByVal batchRequests As DataServiceRequest())
+            Try
+                Dim batchResponse As DataServiceResponse = Nothing
+                currentServiceContainer.MergeOption = MergeOption.AppendOnly
+                batchResponse = currentServiceContainer.ExecuteBatch(batchRequests)
+
+                For Each res As QueryOperationResponse In batchResponse
+
+                    Try
+
+                        For Each order As Document In res.Cast(Of Document)()
+                        Next
+
+                    Catch __unusedException1__ As Exception
+                    End Try
+
+                    Try
+
+                        For Each bp As BusinessPartner In res.Cast(Of BusinessPartner)()
+                        Next
+
+                    Catch __unusedException1__ As Exception
+                    End Try
+
+                    Try
+
+                        For Each it As Item In res.Cast(Of Item)()
+                        Next
+
+                    Catch __unusedException1__ As Exception
+                    End Try
+                Next
+
+            Catch ex As Exception
+                Throw ex
+            End Try
+        End Sub
+
+        Public Function GetOrdersViaQueryOptionsAndFilters(ByVal uriParams As UriOperationParameter()) As ArrayList
+            Dim listOrders As ArrayList = New ArrayList()
+
+            Try
+                Dim interRsltDocs As DataServiceQuery(Of Document) = currentServiceContainer.Orders
+                Dim idx As Integer = 0
+
+                For Each uriOps As UriOperationParameter In uriParams
+                    Dim para As UriOperationParameter = CType((uriParams(idx)), UriOperationParameter)
+                    interRsltDocs = interRsltDocs.AddQueryOption(para.Name, para.Value)
+                    idx += 1
+                Next
+
+                Dim rsltOrders As List(Of Document) = interRsltDocs.ToList()
+
+                For Each doc As Document In rsltOrders
+                    listOrders.Add(doc)
+                Next
+
+            Catch ex As Exception
+                Throw ex
+            End Try
+
+            Return listOrders
+        End Function
+
+        Public Function AddUDT(ByVal userTable As UserTablesMD) As UserTablesMD
+            Dim newTable As UserTablesMD = Nothing
+
+            Try
+                currentServiceContainer.AddToUserTablesMD(userTable)
+                Dim response As DataServiceResponse = currentServiceContainer.SaveChanges()
+
+                If response IsNot Nothing Then
+                    Dim opRes As ChangeOperationResponse = CType(response.SingleOrDefault(), ChangeOperationResponse)
+                    Dim retTable As Object = (CType((opRes.Descriptor), System.Data.Services.Client.EntityDescriptor)).Entity
+
+                    If retTable IsNot Nothing Then
+                        newTable = CType(retTable, UserTablesMD)
+                    End If
+                End If
+
+            Catch ex As Exception
+                currentServiceContainer.Detach(userTable)
+            End Try
+
+            Return newTable
+        End Function
+
+        Public Sub DeleteUDT(ByVal tableName As String)
+            Dim tableDel As UserFieldMD = Nothing
+
+            Try
+                tableDel = currentServiceContainer.UserFieldsMD.Where(Function(cursor) cursor.TableName = tableName).SingleOrDefault()
+
+                If tableDel IsNot Nothing Then
+                    currentServiceContainer.DeleteObject(tableDel)
+                    currentServiceContainer.SaveChanges()
+                End If
+
+            Catch ex As Exception
+                If tableDel IsNot Nothing Then currentServiceContainer.Detach(tableDel)
+                Throw ex
+            End Try
+        End Sub
+
+        Public Function AddUDF(ByVal userField As UserFieldMD) As UserFieldMD
+            Dim newField As UserFieldMD = Nothing
+
+            Try
+                currentServiceContainer.AddToUserFieldsMD(userField)
+                Dim response As DataServiceResponse = currentServiceContainer.SaveChanges()
+
+                If response IsNot Nothing Then
+                    Dim opRes As ChangeOperationResponse = CType(response.SingleOrDefault(), ChangeOperationResponse)
+                    Dim retField As Object = (CType((opRes.Descriptor), System.Data.Services.Client.EntityDescriptor)).Entity
+
+                    If retField IsNot Nothing Then
+                        newField = CType(retField, UserFieldMD)
+                    End If
+                End If
+
+            Catch ex As Exception
+                currentServiceContainer.Detach(userField)
+            End Try
+
+            Return newField
+        End Function
+
+        Public Function GetBP(ByVal cardCode As String) As BusinessPartner
+            Dim bp As BusinessPartner = currentServiceContainer.BusinessPartners.Where(Function(cursor) cursor.CardCode = cardCode).SingleOrDefault()
+            Return bp
+        End Function
+
+        Public Function AddBP(ByVal bp As BusinessPartner) As BusinessPartner
+            Dim newBP As BusinessPartner = Nothing
+
+            Try
+                currentServiceContainer.AddToBusinessPartners(bp)
+                Dim response As DataServiceResponse = currentServiceContainer.SaveChanges()
+
+                If response IsNot Nothing Then
+                    Dim opRes As ChangeOperationResponse = CType(response.SingleOrDefault(), ChangeOperationResponse)
+                    Dim retObj As Object = (CType((opRes.Descriptor), System.Data.Services.Client.EntityDescriptor)).Entity
+
+                    If retObj IsNot Nothing Then
+                        newBP = CType(retObj, BusinessPartner)
+                    End If
+                End If
+
+            Catch ex As Exception
+                currentServiceContainer.Detach(bp)
+                Throw ex
+            End Try
+
+            Return newBP
+        End Function
+
+        Public Sub UpdateBP(ByVal bpUpdate As BusinessPartner)
+            Try
+                currentServiceContainer.UpdateObject(bpUpdate)
+                Dim updateSemantics As SaveChangesOptions = SaveChangesOptions.ReplaceOnUpdate
+                updateSemantics = SaveChangesOptions.PatchOnUpdate
+                currentServiceContainer.SaveChanges(updateSemantics)
+            Catch ex As Exception
+                If bpUpdate IsNot Nothing Then currentServiceContainer.Detach(bpUpdate)
+                Dim strAction As String = "Patch"
+                Throw ex
+            End Try
+        End Sub
+    End Class
+End Namespace
