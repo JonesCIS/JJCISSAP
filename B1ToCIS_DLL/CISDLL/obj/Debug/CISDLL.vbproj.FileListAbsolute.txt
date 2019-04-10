@@ -162,6 +162,7 @@ C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\ru\System.Spatial.
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\zh-Hans\System.Spatial.resources.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\zh-Hant\System.Spatial.resources.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\Interop.SAPbobsCOM.dll
+C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.vbprojResolveAssemblyReference.cache
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\Interop.SAPbobsCOM.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.vbproj.ResolveComReference.cache
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.Resources.resources

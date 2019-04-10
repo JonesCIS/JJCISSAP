@@ -16,6 +16,11 @@ Imports System.Data
 Imports System.Net
 Imports System.Security.Cryptography
 Imports CISDLL
+Imports CISDLL.B1ServiceLayer_1
+Imports Newtonsoft
+Imports Newtonsoft.Json
+Imports Newtonsoft.Json.Linq
+Imports Newtonsoft.Json.Formatting
 Public Class clsPerform
     Private Const OP_GETCUSTOMERINFO As String = "GETCUSTOMERINFO"
     Private Const OP_VALIDATEADDRESS As String = "VALIDATEADDRESS"
@@ -38,7 +43,17 @@ Public Class clsPerform
     Public sLinkBP As String
     Public sTaxExemptCode As String
     Public bBomTaxable As Boolean
+    '
     Private oCompany As SAPbobsCOM.Company
+    Private strCurrentServiceURL As String = String.Empty
+    Private bServiceLayer As Boolean = False
+    Private currentConnectionInfo As clsCISDLL_SL.SboCred = New clsCISDLL_SL.SboCred()
+    Private currentOdataService As clsCISDLL_SL.ServiceLayerService = clsCISDLL_SL.ServiceLayerService.GetInstance()
+    Private bConnected As Boolean = False
+
+
+    'as clsCISDLL_SL.SboCred()
+
     Private oPPSOne As clsPPSOne
     Private alState As ArrayList
     Private SAPUser As String
@@ -51,18 +66,139 @@ Public Class clsPerform
     Public sAttachmentPath As String
     Public bBranchHandling As Boolean
     Public sDfltBrch As String
+    Public sMngSerBt As String
+
+
+    Private nbOrderPages As Double = -1
+    Public Sub InitConstants(currentOdataService As clsCISDLL_SL.ServiceLayerService)
+        'Retrieve the B1 Configurator Setup table.
+        Dim listConfigItems, listBatchItems As ArrayList, Code As String, sYN, s, sValue As String, o As Object
+        Dim Admininfo As CISDLL.B1ServiceLayer_1.SAPB1.AdminInfo
+        Dim PathAdmin As CISDLL.B1ServiceLayer_1.SAPB1.PathAdmin
+
+        Try
+
+            sGenericItemGroup = ""
+            sDfltBrch = ""
+
+            Admininfo = currentOdataService.Get_Admininfo()
+            bBranchHandling = SetTrueFalse(Admininfo.EnableBranches)
+            sDfltBrch = Admininfo.DefaultBranch
+            If sDfltBrch Is Nothing Then
+                sDfltBrch = ""
+            End If
+
+            PathAdmin = currentOdataService.Get_PathAdmin()
+            sAttachmentPath = PathAdmin.AttachmentsFolderPath
+
+
+            listConfigItems = currentOdataService.Get_JC1_CONFIG_Items()
+
+            For Each cfg As SAPB1.JC1_CONFIG In listConfigItems
+                Code = cfg.Code
+                sYN = cfg.U_OnOff
+                sValue = cfg.U_Value
+
+                Select Case cfg.Code
+                    Case "ItmGrp"
+                        sItemGroup = sValue
+                    Case "BOMWhse"
+                        sBomWhse = sValue
+                    Case "BOMType"
+                        sBomType = sValue
+                    Case "MngSerBt"
+                        sMngSerBt = sValue
+                    Case "LinkBP"
+                        sLinkBP = sValue
+                    Case "TaxExCde"
+                        sTaxExemptCode = sValue
+                    Case "Custom"
+                        sCompanyCustomized = sValue
+                    Case "BomPlan"
+                        sPlanningSystem = sValue
+                    Case "DfltBrch"
+                        If sValue.Trim <> "" Then
+                            'only overwrite the company default if not blank.
+                            sDfltBrch = sValue
+                        End If
+                    Case "BomTaxbl"
+                        bBomTaxable = SetTrueFalse(sYN)
+                    Case "InclQues"
+                        sAnswerSeparator = sValue
+                        bIncludeQuestion = SetTrueFalse(sYN)
+                        ClsB1CIS.SetQASeparator(sAnswerSeparator)
+                    Case "CISSynST"
+                        sUpdateShipTo = sYN
+                    Case "ProdIntg"
+                        sIntegration = sValue
+                        bIntegration = SetTrueFalse(sYN)
+                    Case "GnItmGrp"
+                        sGenericItemGroup = sValue
+                    Case "BOMSmtPt"
+
+
+                End Select
+            Next
+
+            'PPSOne not supported for Service Layer
+            'If bIntegration = True And sIntegration = "PPSOne" Then
+
+            '    oPPSOne = New clsPPSOne(oCompany, sItemGroup, ManageSerial, ManageBatch, sBomWhse)
+            '    'oPPSOne.PPSOneSetup() 'Handled in Addon
+            'End If
+
+            If UCase(sCompanyCustomized) = "ONRITE" Then
+                If sGenericItemGroup.Trim = "" Then
+                    Dim ex As New Exception("ONRITE - 'gnItmGrp' required in B1 Configurator Setup!")
+                    Throw ex
+                End If
+
+
+            End If
+
+
+            SetBatchManagement(sMngSerBt)
+
+            CreateAlState(currentOdataService)
+
+
+        Catch ex As Exception
+
+            Throw ex
+
+        End Try
+
+
+
+    End Sub
+    Private Function SetTrueFalse(sYN As String) As Boolean
+
+        Dim bBool As Boolean
+
+        If sYN = "Y" Or sYN = "tYES" Then
+            bBool = True
+        Else
+            bBool = False
+        End If
+
+        Return bBool
+
+    End Function
     Public Sub InitConstants(oCompany_ As SAPbobsCOM.Company)
-        Dim sYN, sValue, sSQL As String
+        Dim sYN, sValue, sSQL, sMngSerBt As String
         Dim oCompany_Service As SAPbobsCOM.CompanyService
         Dim rs As SAPbobsCOM.Recordset
+        Dim oCompanyService As SAPbobsCOM.CompanyService
+        Dim oPathAdmin As SAPbobsCOM.PathAdmin
 
         oCompany = oCompany_
         rs = oCompany_.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
+
         ClsB1CIS.GetOneConfigRec("ItmGrp", sYN, sItemGroup, oCompany)
         ClsB1CIS.GetOneConfigRec("BOMWhse", sYN, sBomWhse, oCompany)
         ClsB1CIS.GetOneConfigRec("BOMType", sYN, sBomType, oCompany)
-        ClsB1CIS.GetOneConfigRec("MngSerBt", sYN, sValue, oCompany)
+        ClsB1CIS.GetOneConfigRec("MngSerBt", sYN, sMngSerBt, oCompany)
         ClsB1CIS.GetOneConfigRec("LinkBP", sYN, sLinkBP, oCompany)
         ClsB1CIS.GetOneConfigRec("TaxExCde", sYN, sTaxExemptCode, oCompany)
         ClsB1CIS.GetOneConfigRec("Custom", sYN, sCompanyCustomized, oCompany)
@@ -104,17 +240,7 @@ Public Class clsPerform
         End If
         ClsB1CIS.SetQASeparator(sAnswerSeparator)
         '
-
-        ManageSerial = SAPbobsCOM.BoYesNoEnum.tNO
-        ManageBatch = SAPbobsCOM.BoYesNoEnum.tNO
-        If UCase(sValue.Trim) = "NONE" Then
-            'Do nothing - neither serial or batch
-        ElseIf UCase(sValue.Trim) = "SERIAL" Or sValue.Trim = "" Then
-            ManageSerial = SAPbobsCOM.BoYesNoEnum.tYES
-        ElseIf UCase(sValue.Trim) = "BATCH" Then
-            ManageBatch = SAPbobsCOM.BoYesNoEnum.tYES
-        End If
-
+        SetBatchManagement(sMngSerBt)
 
         'Set UpdateShipToFlag
         ClsB1CIS.GetOneConfigRec("CISSynST", sUpdateShipTo, sValue, oCompany)
@@ -135,9 +261,35 @@ Public Class clsPerform
 
         CreateAlState()
 
+
+        oCompanyService = oCompany.GetCompanyService
+        oPathAdmin = oCompanyService.GetPathAdmin()
+        sAttachmentPath = oPathAdmin.AttachmentsFolderPath
+
+
+    End Sub
+    Private Sub SetBatchManagement(sMngSerBt As String)
+
+        ManageSerial = "0" 'SAPbobsCOM.BoYesNoEnum.tNO
+        ManageBatch = "0" ' SAPbobsCOM.BoYesNoEnum.tNO
+        If UCase(sMngSerBt.Trim) = "NONE" Then
+            'Do nothing - neither serial or batch
+        ElseIf UCase(sMngSerBt.Trim) = "SERIAL" Or sMngSerBt.Trim = "" Then
+            ManageSerial = "1" 'SAPbobsCOM.BoYesNoEnum.tYES
+        ElseIf UCase(sMngSerBt.Trim) = "BATCH" Then
+            ManageBatch = "1" 'SAPbobsCOM.BoYesNoEnum.tYES
+        End If
+
+
+    End Sub
+    Private Sub CreateAlState(currentOdataService As clsCISDLL_SL.ServiceLayerService)
+        alState = New ArrayList
+
+        alState = currentOdataService.Get_States()
+
     End Sub
     Private Sub CreateAlState()
-        Dim sSQL As String, rs As SAPbobsCOM.Recordset, sMSG As String, bOK As Boolean
+        Dim sSQL As String, rs As SAPbobsCOM.Recordset
 
         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
@@ -148,8 +300,6 @@ Public Class clsPerform
             alState.Add(rs.Fields.Item(0).Value)
             rs.MoveNext()
         Loop
-
-
 
     End Sub
     Public Function HandleUSGeoCoder(ByVal data As String) As String
@@ -180,7 +330,7 @@ Public Class clsPerform
 
     End Function
     Public Function HandleOneCall(ByVal operation As String, ByVal data As String, ByVal source As String, ByRef oCompanyIn As SAPbobsCOM.Company) As String
-        Dim w As New JsonTextWriter, s As String, bOK As Boolean, sXML, sSkipCompany As String
+        Dim w As New Jayrock.Json.JsonTextWriter, s As String, bOK As Boolean, sXML, sSkipCompany As String
         Dim obj As JsonObject = Nothing, xr As XmlReader
 
 
@@ -190,45 +340,9 @@ Public Class clsPerform
             Trace.WriteLine(operation & "|" & data)
 
 
-            oCompany = oCompanyIn
-
-            If oCompany Is Nothing Then
-
-                Trace.WriteLine("Starting to Connect to B1 " & Now.ToString("yyyyMMdd-hh:mm:ss"))
-
-                Try
-                    oCompany = New SAPbobsCOM.Company
-                Catch ex As Exception
-                    Trace.WriteLine(ex.Message & Now.ToString("yyyyMMdd-hh:mm:ss") & " Company Not Instantiated")
-                    Throw ex
-                End Try
-
-                Trace.WriteLine("Company instantiated " & Now.ToString("yyyyMMdd:hh-mm:ss"))
-
-
-                bOK = clsPerform.ConnectToB1(oCompany)
-
-                If bOK = True Then
-
-                    InitConstants(oCompany)
-
-
-                Else 'bOK = False
-
-                    Trace.WriteLine("Connection to B1 Failed! " & Now.ToString("yyyyMMdd:hh-mm:ss"))
-                    Dim ex As New Exception("Connection to B1 Failed! ")
-                    Throw ex
-
-                End If
-
-
-
-            End If
-
-
 
             Try
-                obj = CType(JsonConvert.Import(data), JsonObject)
+                obj = CType(Jayrock.Json.Conversion.JsonConvert.Import(data), JsonObject)
             Catch ex As Exception
                 EmitErrorBlock(w, "Invalid JSON Data")
                 Return w.ToString
@@ -239,17 +353,65 @@ Public Class clsPerform
                 Return w.ToString
             End If
 
-            If oCompany.Connected = False Then
 
-                bOK = ConnectToB1(oCompany)
-                If bOK = False Then
-                    EmitErrorBlock(w, "Business One Not Connected")
-                    Return w.ToString
-                Else
-                    oCompanyIn = oCompany
+            If strCurrentServiceURL.Trim = "" Then
+
+
+
+
+                oCompany = oCompanyIn
+
+                If oCompany Is Nothing Then
+
+                    Trace.WriteLine("Starting to Connect to B1 " & Now.ToString("yyyyMMdd-hh:mm:ss"))
+
+                    Try
+                        oCompany = New SAPbobsCOM.Company
+                    Catch ex As Exception
+                        Trace.WriteLine(ex.Message & Now.ToString("yyyyMMdd-hh:mm:ss") & " Company Not Instantiated")
+                        Throw ex
+                    End Try
+
+                    Trace.WriteLine("Company instantiated " & Now.ToString("yyyyMMdd:hh-mm:ss"))
+
+
+                    bOK = clsPerform.ConnectToB1(oCompany)
+
+                    If bOK = True Then
+
+                        InitConstants(oCompany)
+
+
+                    Else 'bOK = False
+
+                        Trace.WriteLine("Connection to B1 Failed! " & Now.ToString("yyyyMMdd:hh-mm:ss"))
+                        Dim ex As New Exception("Connection to B1 Failed! ")
+                        Throw ex
+
+                    End If
+
                 End If
-            End If
 
+
+
+
+                If oCompany.Connected = False Then
+
+                    bOK = ConnectToB1(oCompany)
+                    If bOK = False Then
+                        EmitErrorBlock(w, "Business One Not Connected")
+                        Return w.ToString
+                    Else
+                        oCompanyIn = oCompany
+                    End If
+                End If
+
+
+
+            Else
+                'Service Layer
+
+            End If
 
             'Case statement to Perform B1 operations here
 
@@ -305,7 +467,7 @@ Public Class clsPerform
         End Try
 
     End Function
-    Private Sub PerformOne(ByVal source As String, ByRef w As JsonTextWriter, ByVal obj As JsonObject, Operation As String)
+    Private Sub PerformOne(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As JsonObject, Operation As String)
         Dim sXML As String, bOK As Boolean
 
         If 1 = 2 Then
@@ -385,7 +547,7 @@ Public Class clsPerform
 
 
     End Function
-    Private Sub UpdateCustomer(ByVal source As String, ByRef w As JsonTextWriter, ByVal data As JsonObject)
+    Private Sub UpdateCustomer(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject)
         Dim sCardCode As String
 
         Try
@@ -400,7 +562,7 @@ Public Class clsPerform
 
 
 return_success:
-            w = New JsonTextWriter
+            w = New Jayrock.Json.JsonTextWriter
             w.WriteStartObject()
             w.WriteMember("success")
             w.WriteBoolean(True)
@@ -429,12 +591,12 @@ return_success:
         End Try
 
     End Sub
-    Private Sub CompleteOrder(ByVal source As String, ByRef w As JsonTextWriter, ByVal data As JsonObject, Optional ByVal sTestData As String = "")
+    Private Sub CompleteOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject, Optional ByVal sTestData As String = "")
         Dim oOrdr, oOINV, oCRME As SAPbobsCOM.Documents, bExists, bFirst As Boolean, sQuoteId As String, sDocentry As String
-        Dim i, iRet, ierr As Integer, serr, sDocnum As String, oBP As SAPbobsCOM.BusinessPartners, sState As String, w1 As JsonTextWriter
+        Dim i, iRet, ierr As Integer, serr, sDocnum As String, oBP As SAPbobsCOM.BusinessPartners, sState As String, w1 As Jayrock.Json.JsonTextWriter
         Dim oDB_WebServ As CIS_DbServ.Db_Webserv, CISUserEncrypted As String, CISPwdEncrypted
         Dim sData, s, ReferenceNumber As String, ds As DataSet, bOK, dFound As Boolean
-        Dim iQuoteID As Integer, dSalesPrice, dCMAmount As Double
+        Dim iQuoteID As Integer, dSalesPrice, dCMAmount As Double, sB1QuoteID As String
         Dim sYN As String, sValue As String, sSQL As String, rs As SAPbobsCOM.Recordset
 
         Dim sTechnician, sCISId, sUserID As String
@@ -479,7 +641,7 @@ return_success:
             oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
 
 
-            bExists = DoesOrderExist(sQuoteId.ToString, sDocentry)
+            bExists = DoesOrderExist(sQuoteId.ToString, sDocentry, sB1QuoteID)
             If bExists = False Then
                 Dim ex As New Exception("Error - order not found for quote: " & sQuoteId)
                 Throw ex
@@ -536,7 +698,7 @@ return_success:
             oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_Commit)
 
             If (sQuoteId > 0) Then
-                w = New JsonTextWriter
+                w = New Jayrock.Json.JsonTextWriter
                 w.WriteStartObject()
                 w.WriteMember("success")
                 w.WriteBoolean(True)
@@ -623,7 +785,7 @@ return_success:
         End Try
 
     End Function
-    Private Sub UpdateOrder(ByVal source As String, ByRef w As JsonTextWriter, ByVal data As JsonObject, Optional ByVal sTestData As String = "", Optional ByVal bCompleteOrder As Boolean = False)
+    Private Sub UpdateOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject, Optional ByVal sTestData As String = "", Optional ByVal bCompleteOrder As Boolean = False)
         '' data sample - TBD but below is suggestion
         ' data = {"quoteid":10008,"prodmode":True}
         Dim sQuoteID As String, bProdMode, bExists As Boolean, lQuoteId As Long
@@ -667,7 +829,7 @@ return_success:
         Dim QuoteProductIds(), sQuoteProductIds As String
         Dim QIndex As Integer
         Dim oOCRD As SAPbobsCOM.BusinessPartners
-        Dim sFactory As String
+        Dim sFactory As String, sB1QuoteID As String
         Dim bQuoteChanged As Boolean
         Dim sCartonID, sQuoteCartonId, sConfigItemCode As String
         Dim dConfigTotalQty, dConfigTotalQtyOld As Double
@@ -695,7 +857,7 @@ return_success:
                 bProdMode = data("prodmode")
 
                 'Get the order
-                bExists = DoesOrderExist(sQuoteID, sDocentry)
+                bExists = DoesOrderExist(sQuoteID, sDocentry, sB1QuoteID)
                 If bExists = False Then
                     Dim ex As New Exception("Error - order not found for quote: " & sQuoteID)
                     Throw ex
@@ -823,7 +985,7 @@ return_success:
                     oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_RollBack)
                 End If
 
-                w = New JsonTextWriter
+                w = New Jayrock.Json.JsonTextWriter
                 w.WriteStartObject()
                 w.WriteMember("success")
                 w.WriteBoolean(True)
@@ -940,7 +1102,7 @@ return_success:
 
 
     End Function
-    Public Sub TEST_CIS_API(ByVal source As String, ByRef w As JsonTextWriter, ByVal data As JsonObject, Optional ByVal sTestData As String = "")
+    Public Sub TEST_CIS_API(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject, Optional ByVal sTestData As String = "")
         Dim bexists, bOK As Boolean, sDocentry, sDatabase As String
 
 
@@ -967,21 +1129,21 @@ return_success:
 
     End Sub
 
-    Private Sub Test(ByVal source As String, ByRef w As JsonTextWriter, ByVal data As JsonObject, Optional ByVal sTestData As String = "")
-        Dim bexists, bOK As Boolean, sDocentry, sDatabase As String
+    Private Sub Test(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject, Optional ByVal sTestData As String = "")
+        Dim bexists, bOK As Boolean, sDocentry, sDatabase As String, sB1QuoteID As String
 
         sDatabase = data("company")
 
         bOK = True
 
         Try
-            bexists = DoesOrderExist("999999", sDocentry)
+            bexists = DoesOrderExist("999999", sDocentry, sB1QuoteID)
         Catch ex As Exception
             bOK = False
         End Try
 
 
-        w = New JsonTextWriter
+        w = New Jayrock.Json.JsonTextWriter
         w.WriteStartObject()
         w.WriteMember("success")
         w.WriteBoolean(bOK)
@@ -993,7 +1155,7 @@ return_success:
         w.WriteEndObject()
 
     End Sub
-    Private Sub PlaceOrder(ByVal source As String, ByRef w As JsonTextWriter, ByVal data As JsonObject, Optional ByVal sTestData As String = "")
+    Private Sub PlaceOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject, Optional ByVal sTestData As String = "")
         ' data = {"quoteid":3,"prodmode":True}
         Dim sData As String, ds As DataSet, bOK, dFound As Boolean
         Dim iQuoteId As Integer, sQuoteID As String, dQuoteid As Double
@@ -1016,7 +1178,7 @@ return_success:
         Dim sPermitDescr As String, sCRNL, sTAb, sItemlist, sItemline, sItemDesc As String
         Dim dTotSalePrice As Double, sPermitVendor, sPermitVendorContact As String, sEmail As String
         Dim sCardno, sExpMonth, sExpYear As String, sUserCode, sEmpId As String
-        Dim sActivity, sEquipCard As String
+        Dim sActivity, sEquipCard, sQuoteNum As String
         Dim sReferenceNumber, sInstallationNotes, sOrderNotes As String
         Dim sTaxCodeSeg, ar(), sPermitRef, sPermitTaxCode As String
         Dim alCEC As New ArrayList
@@ -1035,7 +1197,7 @@ return_success:
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
         Dim dTotprice, dCost As Double, sAnswerText, sBOM, sFactory As String
         Dim oOCRD As SAPbobsCOM.BusinessPartners, iContactCode As Integer
-        Dim bQuoteChanged As Boolean, sXML, sSalesItem As String
+        Dim bQuoteChanged As Boolean, sXML, sSalesItem, sB1QuoteID As String
         Dim sCartonID, sConfirmation, sConfirmationLine, sConfigParent, sConfigItemCode, sComments As String, dConfigTotalPrice, dConfigLineTotal, dConfigTotalQty As Double
         Dim arBytes() As Byte, bFound As Boolean
         Dim dDiscountPct As Double, iBPLId As Integer
@@ -1051,8 +1213,15 @@ return_success:
             sQuoteID = data("quoteid")
             bProdMode = data("prodmode")
 
+            'First Get the Quote data by calling CIS API Web service here. 
+            oCIS_API = ClsB1CIS.GetCIS_Quote(oCompany, sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
+
+
+            sQuoteNum = oQuoteHeader.QuoteNumberBase
+
+
             If bProdMode Then
-                bExists = DoesOrderExist(sQuoteID, sDocentry)
+                bExists = DoesOrderExist(sQuoteNum, sDocentry, sB1QuoteID) 'sQuoteID
             Else
                 bExists = False
             End If
@@ -1068,6 +1237,22 @@ return_success:
                 End If
 
                 If oOrdr.DocumentStatus = SAPbobsCOM.BoStatus.bost_Open Then
+                    'Check that the QuoteID has not changed
+                    If sQuoteID.Trim <> sB1QuoteID.Trim Then
+                        oOrdr.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sQuoteID
+                        'Trace.WriteLine(s)
+                        iret = oOrdr.Update
+                        If iret <> 0 Then
+                            oCompany.GetLastError(ierr, serr)
+                            s = "Error Ordr.Update QuoteId change : " & serr
+                            Try
+                                Trace.WriteLine(s)
+                            Catch
+                            End Try
+                            Dim ex As New Exception(s) '
+                            Throw ex
+                        End If
+                    End If
                     If UCase(sCompanyCustomized) = "ONRITE" Then 'update the CISFields
                         oCIS_API = ClsB1CIS.Init_CIS_API(oCompany)
                         oCIS_API = ClsB1CIS.GetCIS_Quote(oCompany, sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
@@ -1085,6 +1270,8 @@ return_success:
 
             End If
 
+            'oCIS_API = ClsB1CIS.GetCIS_Quote(oCompany, sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
+
 
             If UCase(sCompanyCustomized) = "ONRITE" Then
                 oCompany.StartTransaction()
@@ -1092,8 +1279,7 @@ return_success:
             End If
 
             oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
-            'First Get the Quote data by calling CIS API Web service here. 
-            oCIS_API = ClsB1CIS.GetCIS_Quote(oCompany, sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
+
 
 
             ValidateCISCustomer(oQuoteHeader, oOCRD, oCIS_API)
@@ -1139,6 +1325,11 @@ return_success:
             's = oOrdr.GetAsXML
 
             tMsg = " t0.1"
+
+
+
+            tMsg = " t0.2"
+
 
             Try
                 iret = oOrdr.Add
@@ -1218,7 +1409,7 @@ return_success:
 
             tMsg = " t3"
 return_success:
-            w = New JsonTextWriter
+            w = New Jayrock.Json.JsonTextWriter
             w.WriteStartObject()
             w.WriteMember("success")
             w.WriteBoolean(True)
@@ -1318,6 +1509,9 @@ return_success:
         Dim sAnswerText As String, oProducListConfig As CIS_API.clsProductListConfig, s, sFactory, sSalesItem, sBOM As String
         Dim dPrice, dCost, dTotPrice As Double, oProducListItem As CIS_API.clsProductListItem, bTaxLiable As Boolean
         Dim sOrdType, sQuoteNbr, sUniqueID As String, dQty, dLinePrice As Double, i As Integer, lPrices As List(Of Double)
+        Dim oContents As CISDLL.CIS_API.clsProductListPart()
+        Dim oQuestions As CISDLL.CIS_API.clsProductListQuestion()
+
 
         Try
 
@@ -1331,6 +1525,9 @@ return_success:
 
 
             ValidateShipTo(oOrdr.CardCode, oOrdr.ShipToCode, sTaxCode, bTaxLiable)
+
+
+
 
 
             For Each oProducListItem In oQuoteProductList.Contents
@@ -1371,6 +1568,14 @@ return_success:
                                 dConfigTotalQty = oProducListConfig.Quantity 'oProductListPartAggregate.Quantity
                                 dConfigLineTotal = d1 + Math.Round(oProductListPartAggregate.ItemAdjustmentAmount, 2)
                                 dConfigTotalPrice = dConfigTotalPrice + dConfigLineTotal
+
+                                If IsNothing(oContents) Then
+                                    ReDim oContents(0)
+                                Else
+                                    ReDim Preserve oContents(oContents.Length)
+                                End If
+                                oContents(oContents.Length - 1) = oProducListItem
+
                             End If
 
                         Else
@@ -1387,6 +1592,7 @@ return_success:
                     ElseIf oProducListItem.Type = CIS_API.ProductListItemType.CONFIG_TYPE Then
 
                         oProducListConfig = oProducListItem
+
 
                         If UCase(sCompanyCustomized) = "ONRITE" Then
 
@@ -1414,8 +1620,9 @@ return_success:
 
 
                             'Handle the BOM or PPSOne Resource List Here
-                        ElseIf oProducListConfig.AutoExpandItems = True Or UCase(sBomType) = "NONE" Then
+                        ElseIf UCase(sBomType) = "NONE" Then 'And oProducListConfig.AutoExpandItems = False
 
+                            'CIS has not expanded the items but they should be expanded for B1
                             ExpandItems(oOrdr, oProducListConfig, bFirstLine, "", "", sFactory, oQuoteHeader)
 
                         Else
@@ -1432,7 +1639,7 @@ return_success:
                                         AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dPrice, 0, "", "", 100, sAnswerText, bBomTaxable, 0, "", "", "", oQuoteHeader)
 
                                     Case "BXP"
-                                        sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
+                                        sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oProducListConfig.Contents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
 
                                         AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
 
@@ -1445,14 +1652,46 @@ return_success:
                                 End Select
 
 
-                            Else
+                            ElseIf oProducListConfig.AutoExpandItems = True Then  'UCase(sBomType) <> "NONE" - CONFIG Type
+
+                                'Create BOM by looping through oQuoteProductList.Contents that are children of this config
+                                'oProducListConfig.Contents.Count = 0 because the items are already expanded. 
+
+                                If sConfigParent.Trim = "" Then
+                                    'skip to setup
+                                ElseIf sConfigParent <> oProducListConfig.QuoteProductId.ToString Then 'will work If sConfigParent.Trim = "" also
+                                    'create the BOM here - this would only happen if there were more than one Bom
+                                    'CloseOutOnriteConfig(oOrdr, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable)
+                                    ReDim oQuestions(0)
+                                    Dim oQuestion As New CISDLL.CIS_API.clsProductListQuestion
+                                    oQuestion.Type = CIS_API.ProductListItemType.QUESTION_TYPE
+                                    oQuestion.Contents = oContents
+                                    oQuestions(0) = oQuestion
 
 
+                                    sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oQuestions, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
+
+                                    AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
+
+                                End If
+
+
+                                'Set UP  Config type
+                                sConfigParent = oProducListConfig.QuoteProductId.ToString
+                                sConfigItemCode = ""
+                                dConfigLineTotal = 0
+                                dConfigTotalPrice = 0
+                                dConfigTotalQty = oProducListConfig.Quantity
+                                oContents = Nothing
+                                sAnswerText = ""
+
+                            Else  'UCase(sBomType) <> "NONE" - CONFIG Type
 
                                 'Standard Bom
-                                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
+                                'Create BOM by looping through oProducListConfig.Contents
 
 
+                                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oProducListConfig.Contents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
 
                                 AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
 
@@ -1464,10 +1703,26 @@ return_success:
 
                     ElseIf oProducListItem.Type = CIS_API.ProductListItemType.QUESTION_TYPE Then
                         s = s
+
+                        If IsNothing(oContents) Then
+                            ReDim Preserve oContents(0)
+                        Else
+                            ReDim Preserve oContents(oContents.Length + 1)
+                        End If
+
+                        oContents(oContents.Length - 1) = oProducListItem
                         'skip
                     ElseIf oProducListItem.Type = CIS_API.ProductListItemType.QUESTIONPART_TYPE Then
                         'skip
                         s = s
+
+                        If IsNothing(oContents) Then
+                            ReDim Preserve oContents(0)
+                        Else
+                            ReDim Preserve oContents(oContents.Length + 1)
+                        End If
+
+                        oContents(oContents.Length - 1) = oProducListItem
                     Else
 
                         Dim ex As New Exception("Invalid ProductListItem.Type")
@@ -1486,9 +1741,9 @@ Next_line:
 
             Next
 
+            If sConfigParent.Trim <> "" Then
+                If UCase(sCompanyCustomized) = "ONRITE" Then
 
-            If UCase(sCompanyCustomized) = "ONRITE" Then
-                If sConfigParent.Trim <> "" Then
 
                     'Close out the config
 
@@ -1503,6 +1758,22 @@ Next_line:
                     End If
 
                     CloseOutOnriteConfig(oOrdr, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable)
+
+                Else
+
+                    'Create the new BOM and add to order
+
+
+                    ReDim oQuestions(0)
+                    Dim oQuestion As New CISDLL.CIS_API.clsProductListQuestion
+                    oQuestion.Type = CIS_API.ProductListItemType.QUESTION_TYPE
+                    oQuestion.Contents = oContents
+                    oQuestions(0) = oQuestion
+
+
+                    sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oQuestions, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
+
+                    AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
 
 
                 End If
@@ -2731,15 +3002,17 @@ Next_Expanded_Item:
         End If
 
     End Function
-    Private Function DoesOrderExist(ByVal sQuoteID As String, ByRef sDocentry As String) As Boolean
+    Private Function DoesOrderExist(ByVal ID As String, ByRef sDocentry As String, ByRef sB1QuoteID As String) As Boolean
         Dim rs As SAPbobsCOM.Recordset, sSQL As String
 
 
         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-        sSQL = "Select ""DocEntry"", ""DocNum"" from ORDR where ""U_JC1_CIS_Id"" = '" & sQuoteID & "'"
+        sSQL = "Select ""DocEntry"", ""DocNum"", ""U_JC1_CIS_Id"" from ORDR where ""U_JC1_CIS_Num"" = '" & ID & "'"
+        'sSQL = "Select ""DocEntry"", ""DocNum"" from ORDR where ""U_JC1_CIS_Id"" = '" & ID & "'"
         rs.DoQuery(sSQL)
         If rs.RecordCount > 0 Then
             sDocentry = rs.Fields.Item(0).Value
+            sB1QuoteID = rs.Fields.Item(2).Value
             Return True
         Else
             Return False
@@ -3339,7 +3612,7 @@ Next_Expanded_Item:
         ssQL &= " Select UserName  from usr_User with(NOLOCK) where UserID = (select changedby from QuoteMaster with(NOLOCK) where QuoteId = @Quoteid )"
         Return ssQL
     End Function
-    Private Sub GetCustomerInfo(ByVal source As String, ByRef w As JsonTextWriter, ByVal data As JsonObject)
+    Private Sub GetCustomerInfo(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject)
         Dim bFound As Boolean, customerid, sCardCode, sErrorMsg As String
         ' data sample
         ' data = {"customerid":"1"}
@@ -3348,7 +3621,7 @@ Next_Expanded_Item:
         bFound = B1_Customer(customerid, sCardCode, sErrorMsg)
 
         If (bFound = False) Then
-            w = New JsonTextWriter
+            w = New Jayrock.Json.JsonTextWriter
             w.WriteStartObject()
             w.WriteMember("success")
             w.WriteBoolean(False)
@@ -3379,7 +3652,7 @@ Next_Expanded_Item:
 
         End If
     End Sub
-    Private Function B1_EquipmentCards(ByRef w As JsonTextWriter, ByVal sCardCode As String, ByRef sErrorMsg As String) As Boolean
+    Private Function B1_EquipmentCards(ByRef w As Jayrock.Json.JsonTextWriter, ByVal sCardCode As String, ByRef sErrorMsg As String) As Boolean
 
         Dim sSQL As String, DBConnectionB1 As SqlClient.SqlConnection, SQLReader As SqlClient.SqlDataReader
         Dim Command1 As New SqlClient.SqlCommand
@@ -3412,7 +3685,7 @@ Next_Expanded_Item:
 
 
     End Function
-    Private Sub GetMarketInfo(ByVal source As String, ByRef w As JsonTextWriter, ByVal data As JsonObject)
+    Private Sub GetMarketInfo(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject)
         Dim sJobSubClass, sJurisdiction, sPostalCode, sSQL, sSQL1, sSQL2, sSQL3, sErrorMsg, sJobClass, sJobOriginator, sMarket, sStoreNumber, sStoreName As String, dTaxRate As Double, iCount As Integer
         Dim sStoreCardCode, sDfltStoreCardCode As String, bOK As Boolean
         Dim DBConnectionB1 As System.Data.SqlClient.SqlConnection, Command1 As System.Data.SqlClient.SqlCommand, SQLReader As System.Data.SqlClient.SqlDataReader
@@ -3702,7 +3975,7 @@ Next_Expanded_Item:
 
     End Function
 
-    Private Sub GetMarketInfoOld(ByVal source As String, ByRef w As JsonTextWriter, ByVal data As JsonObject)
+    Private Sub GetMarketInfoOld(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject)
         ' data sample
         ' data = {"jobsubclass":"HD-WH","jurisdiction":"003.002.024"}
 
@@ -3845,7 +4118,7 @@ Next_Expanded_Item:
 
 
     End Function
-    Private Sub GetElementStatus(ByVal source As String, ByRef w As JsonTextWriter, ByVal data As JsonObject)
+    Private Sub GetElementStatus(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject)
         ' data sample
         '{"parameters":{"quoteid":10002,"date":"2012-12-19","pricelevel":"HD-131","jurisdiction":"GA-ATL","jobtype":"HD Tank W/H"},"elements":[{"type":"question","identifier":"Exp_Device","clientid":"122"},{"type":"question","identifier":"WH_Stand_Gas","clientid":"123"},{"type":"question","identifier":"WH_Stand_Elec","clientid":"124"},{"type":"question","identifier":"Drip_Pan","clientid":"125"}]}
         Dim clientid, sErrorMsg, quoteid, sStr, sTaxCode, type As String
@@ -3983,7 +4256,7 @@ Next_Expanded_Item:
         End Try
 
     End Function
-    Private Function SpecialPricing(ByVal source As String, ByRef w As JsonTextWriter, ByVal obj As JsonObject)
+    Private Function SpecialPricing(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As JsonObject)
         Dim dPrice, quantity As Double, s, itemcode, cardcode As String, dDate As Date
 
         'data = "{""itemcode"":""1/2 flt Washer"",""cardcode"":""C00001"",""quantity"":1, ""date"":""2019-02-27""}}"
@@ -4039,7 +4312,7 @@ Next_Expanded_Item:
 
 
     End Function
-    Private Function GetItemInfo(ByVal source As String, ByRef w As JsonTextWriter, ByVal data As JsonObject) As String
+    Private Function GetItemInfo(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject) As String
         Dim dtDate As Date, sDate, pricelevel, jurisdiction, jobtype, jobtype_det, itemid, taxable As String
         Dim quantity, price, commission, deltacut, deltapct As Double
         Dim clientid, sErrorMsg, quoteid, sStr As String, bPermits As Boolean
@@ -4097,7 +4370,7 @@ Next_Expanded_Item:
         Return w.ToString
     End Function
 
-    Private Sub WriteOneItem(ByRef w As JsonTextWriter, ByVal clientid As String, ByVal itemid As String, ByVal replacement As Boolean, ByVal quantity As String, ByVal taxable As String, ByVal price As Double, ByVal commission As Double, ByVal deltacut As Double, deltapct As Double)
+    Private Sub WriteOneItem(ByRef w As Jayrock.Json.JsonTextWriter, ByVal clientid As String, ByVal itemid As String, ByVal replacement As Boolean, ByVal quantity As String, ByVal taxable As String, ByVal price As Double, ByVal commission As Double, ByVal deltacut As Double, deltapct As Double)
 
         w.WriteStartObject()
         ' The uniqueid is required to be passed back to the client.  It has value to the client only
@@ -4388,7 +4661,7 @@ Next_Expanded_Item:
 
     End Function
 
-    Private Function ValidateAddress(ByVal source As String, ByRef w As JsonTextWriter, ByVal data As JsonObject) As String
+    Private Function ValidateAddress(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject) As String
 
         Dim sJurisdiction, sPostalcode As String
         Dim serviced As String = ""
@@ -4462,7 +4735,7 @@ Next_Expanded_Item:
 
             Else 'Address is valid from GEOCoder
 
-                data = CType(JsonConvert.Import(w.ToString), JsonObject)
+                data = CType(Jayrock.Json.Conversion.JsonConvert.Import(w.ToString), JsonObject)
                 s = w.ToString
 
                 postalcode = data("postalcode")
@@ -4545,7 +4818,7 @@ Next_Expanded_Item:
 
 
 
-            w = New JsonTextWriter
+            w = New Jayrock.Json.JsonTextWriter
             w.WriteStartObject()
             w.WriteMember("success")
             w.WriteBoolean(True)
@@ -4693,8 +4966,8 @@ Next_Expanded_Item:
 
     'End Function
 
-    Public Sub EmitErrorBlock(ByRef w As JsonTextWriter, ByVal msgText As String)
-        w = New JsonTextWriter
+    Public Sub EmitErrorBlock(ByRef w As Jayrock.Json.JsonTextWriter, ByVal msgText As String)
+        w = New Jayrock.Json.JsonTextWriter
         w.WriteStartObject()
         w.WriteMember("success")
         w.WriteBoolean(False)
@@ -4708,13 +4981,104 @@ Next_Expanded_Item:
         'Trace.Flush()
 
     End Sub
-    Public Shared Function ConnectToB1ServiceLayer(SAPDBName As String, SAPUser As String, SAPPassword As String) As Boolean
+    Public Shared Function ConnectToB1ServiceLayer(oPerform As clsPerform, bLogin As Boolean, ByRef sMsg As String) As Boolean
 
+        Try
+
+
+
+
+
+
+            oPerform.strCurrentServiceURL = System.Configuration.ConfigurationManager.AppSettings("B1ServiceLayer")
+
+            oPerform.bServiceLayer = True
+
+            oPerform.currentConnectionInfo.CompanyDB = System.Configuration.ConfigurationManager.AppSettings("SAPDBName")
+            oPerform.currentConnectionInfo.UserName = System.Configuration.ConfigurationManager.AppSettings("SAPUser")
+            oPerform.currentConnectionInfo.Password = System.Configuration.ConfigurationManager.AppSettings("SAPPassword")
+
+
+            oPerform.LoginLogoutAction(bLogin, sMsg)
+
+
+            oPerform.InitConstants(oPerform.currentOdataService)
+
+
+            'oPerform.GetOrderPages()
+
+
+            Return True
+
+        Catch ex As Exception
+
+            sMsg = "Error in ConnectToB1ServiceLayer: " & ex.Message
+
+            Return False
+        End Try
 
 
 
 
     End Function
+    Public Function LoginLogoutAction(blogin As Boolean, ByRef sMsg As String) As Boolean
+        Dim oB1session As B1ServiceLayer_1.SAPB1.B1Session
+
+        Try
+
+            If blogin Then
+                'SetResultMessage("Please wait while login...")
+                'ReadUserInput()
+                currentOdataService.InitServiceContainer(strCurrentServiceURL)
+
+                If Not currentConnectionInfo.IsValid() Then
+                    sMsg = "LoginLogoutAction: Make sure correct user name, password and company database provided"
+                    'Dim ex As New Exception(sMsg)
+                    Return False
+                End If
+
+                oB1session = currentOdataService.LoginServer(currentConnectionInfo) 'B1Session
+
+                If oB1session IsNot Nothing Then
+                    bConnected = True
+                    Dim strDisplay As String = currentOdataService.GetRequestHeaders() + currentOdataService.GetResponsetHeaders() + Newtonsoft.Json.JsonConvert.SerializeObject(oB1session, Newtonsoft.Json.Formatting.Indented)
+                    'button_LoginLogout.Text = "Logout"
+                    'button_LoginLogout.BackColor = Color.LightGreen
+                    'SetResultMessage(strDisplay)
+                    'button_InitData.Enabled = True
+                    sMsg = strDisplay
+                Else
+                    'button_LoginLogout.BackColor = Color.Red
+                    bConnected = False
+                    'button_LoginLogout.Text = "Login"
+                    sMsg = "Failed to login, please make sure server is running and the credentials are correct."
+                    Return False
+                End If
+            Else
+                bConnected = False
+                currentOdataService.LogoutServer()
+                'button_Prev.Enabled = False
+                'button_Next.Enabled = False
+                'groupBox_InsertOrder.Enabled = False
+                'button_InitData.Enabled = False
+                'button_GetOrderPages.Enabled = False
+                'button_LoginLogout.Text = "Login"
+                'button_LoginLogout.BackColor = Color.Empty
+                'SetResultMessage("Logout from service successfully")
+                sMsg = "Logout from service successful!"
+            End If
+
+            Return True
+
+        Catch ex As Exception
+
+            sMsg = "LoginLogoutAction: " & ex.Message
+            Return False
+
+        End Try
+
+    End Function
+
     Public Shared Function ConnectToB1(ByRef oCompanyOut As SAPbobsCOM.Company) As Boolean
 
         Dim SAPUser, ServerName, LicenseServer, SQLVersion, DBUser, DBPassword, SAPDBName, SAPPassword, sUseTrusted As String, bUseTrusted As Boolean
@@ -4842,4 +5206,64 @@ Next_Expanded_Item:
     Public Sub New()
 
     End Sub
+
+
+#Region "Service_Layer_Code"
+
+    Private Function SL_Insert_Order(ordr As SAPbobsCOM.Documents, ByRef sMsg As String) As Boolean
+        Try
+            sMsg = "Please wait, adding new order..."
+            'Dim order As SAPB1.Document = New SAPB1.Document()
+            'order.CardCode = ordr.CardCode
+            'order.DocDueDate = DateTime.Today
+            'order.DocDate = DateTime.Today
+            'order.DocType = "dDocument_Items"
+            'order.DownPaymentType = "tYES"
+            'Dim newLine As SAPB1.DocumentLine = SAPB1.GetNewDocumentLine()
+            'order.DocumentLines.Add(newLine)
+            Dim newRetDoc As SAPB1.Document = currentOdataService.AddNewOrder(ordr)
+            Dim strDisplayResults As String = String.Empty
+            Dim strHeaders As String = currentOdataService.GetRequestHeaders()
+            Dim strReturnBody As String = String.Empty
+            Dim strResponseHeaders As String = currentOdataService.GetResponsetHeaders()
+
+            If newRetDoc IsNot Nothing Then
+                sMsg = Newtonsoft.Json.JsonConvert.SerializeObject(newRetDoc, Newtonsoft.Json.Formatting.Indented)
+            End If
+
+            strDisplayResults = strHeaders & strResponseHeaders & strReturnBody
+            sMsg = strDisplayResults
+
+            Return True
+        Catch ex As Exception
+            sMsg = "SL_Insert_Order " & ex.Message
+            Return False
+
+        End Try
+    End Function
+    Private Sub GetOrderPages()
+        Dim ordersFirstPage As ArrayList = Nothing
+
+        Try
+            'SetResultMessage("Please wait, getting Orders first page...")
+            currentOdataService.ReinitPages()
+            currentOdataService.SetPagingSize(20)
+            ordersFirstPage = currentOdataService.GetNextOrdersPage()
+            Dim strJson As String = Newtonsoft.Json.JsonConvert.SerializeObject(ordersFirstPage, Newtonsoft.Json.Formatting.Indented)
+            Dim strHeader As String = currentOdataService.GetRequestHeaders()
+            'SetResultMessage(strHeader & strJson)
+            nbOrderPages = CDbl(currentOdataService.GetOrdersCount()) / currentOdataService.GetCurrentPagingSize()
+            Dim currentPage As Integer = currentOdataService.GetCurrentPage()
+            'button_Prev.Enabled = currentPage > 0
+            'button_Next.Enabled = currentPage < nbOrderPages - 1
+        Catch ex As Exception
+
+            Throw ex
+            'SetResultMessage(ex)
+        End Try
+    End Sub
+
+
+
+#End Region
 End Class

@@ -7,7 +7,7 @@ Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 
 Public Class ClsValidateGEO
-    Public Function HandleUSGeoCoder(ByVal source As String, ByRef w As JsonTextWriter, ByVal data As JsonObject) As Boolean
+    Public Function HandleUSGeoCoder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject) As Boolean
         Dim USGURl, USGAuthKey, sUrl, sResponse As String
         Dim myRequest As WebRequest
         Dim myResponse As WebResponse
@@ -134,7 +134,7 @@ Public Class ClsValidateGEO
                 End If
             End If
 
-            w = New JsonTextWriter
+            w = New Jayrock.Json.JsonTextWriter
             w.WriteStartObject()
             w.WriteMember("success")
             w.WriteBoolean(True)
@@ -165,8 +165,8 @@ Public Class ClsValidateGEO
 
 
     End Function
-    Public Sub EmitErrorBlock(ByRef w As JsonTextWriter, ByVal msgText As String)
-        w = New JsonTextWriter
+    Public Sub EmitErrorBlock(ByRef w As Jayrock.Json.JsonTextWriter, ByVal msgText As String)
+        w = New Jayrock.Json.JsonTextWriter
         w.WriteStartObject()
         w.WriteMember("success")
         w.WriteBoolean(False)

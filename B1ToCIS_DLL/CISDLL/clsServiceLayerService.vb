@@ -6,10 +6,11 @@ Imports System.Linq.Expressions
 Imports System.Text
 Imports System.Data
 Imports System.Data.Linq
+Imports System.Data.Services.Client
 Imports System.Threading.Tasks
 Imports System.Data.Services
 Imports System.Data.Services.Common
-Imports System.Data.Services.Client
+Imports System.Data.Services.ClientfGUID
 Imports System.Net
 Imports System.Net.Security
 Imports System.Net.Cache
@@ -30,7 +31,8 @@ Imports Newtonsoft.Json.Linq
 Imports CISDLL.B1ServiceLayer_1
 Imports CISDLL.B1ServiceLayer_1.SAPB1
 
-Namespace CISDLL_SL
+'Namespace CISDLL_SL
+Public Class clsCISDLL_SL
     Class SboCred
         Public Sub New()
         End Sub
@@ -81,7 +83,6 @@ Namespace CISDLL_SL
             nextLink = nLink
         End Sub
     End Class
-
     Class ServiceLayerService
         Public Shared Function GetInstance() As ServiceLayerService
             If s_Instance Is Nothing Then
@@ -273,7 +274,6 @@ Namespace CISDLL_SL
                 End If
             End If
         End Sub
-
         Private Sub currentServiceContainer_ReceivingResponse(ByVal sender As Object, ByVal e As ReceivingResponseEventArgs)
             If e.ResponseMessage Is Nothing Then Return
             Dim strMessage As String = e.ResponseMessage.GetHeader("Set-Cookie")
@@ -440,6 +440,75 @@ Namespace CISDLL_SL
             Return listCardCodes
         End Function
 
+
+        Public Function Get_Branch_Items() As ArrayList
+            Dim listBranchItems As ArrayList = New ArrayList(), s As String
+            Dim interRsltBranch As DataServiceQuery(Of Branch)
+
+            Try
+                interRsltBranch = currentServiceContainer.Branches '.Branches is already populated somehow.
+                interRsltBranch = interRsltBranch.AddQueryOption("$select", "Code") 'This proccesses the call to SL?
+                currentDefaultPagingSizing = currentServiceContainer.Branches.Count()
+                Dim rsltBranch As List(Of Branch) = interRsltBranch.ToList()
+
+                For Each item As Branch In rsltBranch
+                    listBranchItems.Add(item)
+                Next
+
+
+                Return listBranchItems
+
+            Catch ex As Exception
+                s = "Get_Branch_Items: " & ex.Message
+                Dim ex1 As New Exception(s)
+
+
+                Throw ex1
+            End Try
+
+
+        End Function
+        Public Function Get_States() As ArrayList
+            Dim listStates As ArrayList = New ArrayList()
+
+            Try
+                Dim queryStates As DataServiceQuery(Of State) = currentServiceContainer.States
+
+
+                'queryStates = queryStates.AddQueryOption("$select", "Code")
+                currentDefaultPagingSizing = 500
+                Dim rsltQueryStates As List(Of State) = queryStates.ToList
+
+                For Each item As State In rsltQueryStates
+                    listStates.Add(item.Code)
+                Next
+
+            Catch ex As Exception
+                Throw ex
+            End Try
+
+            Return listStates
+        End Function
+        Public Function Get_JC1_CONFIG_Items() As ArrayList
+            Dim listConfigItems As ArrayList = New ArrayList()
+
+            Try
+                Dim interRsltConfig As DataServiceQuery(Of JC1_CONFIG) = currentServiceContainer.U_JC1_CONFIG
+                'interRsltConfig = interRsltConfig.AddQueryOption("$select", "ItemCode")
+                currentDefaultPagingSizing = currentServiceContainer.U_JC1_CONFIG.Count()
+                Dim rsltConfig As List(Of JC1_CONFIG) = interRsltConfig.ToList()
+
+                For Each cfg As JC1_CONFIG In rsltConfig
+                    listConfigItems.Add(cfg)
+                Next
+
+            Catch ex As Exception
+                Throw ex
+            End Try
+
+            Return listConfigItems
+        End Function
+
         Public Function GetItemsItemCodeList() As ArrayList
             Dim listItemCodes As ArrayList = New ArrayList()
 
@@ -476,7 +545,120 @@ Namespace CISDLL_SL
 
             Return listTaxCodes
         End Function
+        Public Function Get_PathAdmin() As CISDLL.B1ServiceLayer_1.SAPB1.PathAdmin
+            Dim listAdmininfo As ArrayList = New ArrayList(), s As String
+            'Dim interRsltAdmininfo As DataServiceQuery(Of AdminInfo)
+            Dim response As QueryOperationResponse(Of PathAdmin) = Nothing
 
+
+            Try
+
+                If Not String.IsNullOrEmpty(strCurrentSessionGUID) Then
+
+                    Try
+                        Dim strRequstCmd As String = strCurrentServerURL & "CompanyService_GetPathAdmin"
+                        Dim cmdQuery As Uri = New Uri(strRequstCmd)
+                        Dim strCommandType As String = "POST"
+                        Dim queryOptions As UriOperationParameter() = Nothing
+                        response = currentServiceContainer.Execute(Of PathAdmin)(cmdQuery, strCommandType, True, queryOptions)
+                        'strCurrentSessionGUID = String.Empty
+                    Catch ex As Exception
+
+                        s = "Get_Admininfo - Execute: " & ex.Message
+                        Dim ex1 As New Exception(s)
+                        Throw ex1
+                    End Try
+
+                Else
+
+                    s = "Get_Admininfo: No B1 Session!"
+                    Dim ex1 As New Exception(s)
+                    Throw ex1
+
+                End If
+
+                Return response.Single
+
+
+            Catch ex As Exception
+                s = "Get_Admininfo: " & ex.Message
+                Dim ex1 As New Exception(s)
+                Throw ex1
+            End Try
+
+
+        End Function
+        Public Function Get_Admininfo() As CISDLL.B1ServiceLayer_1.SAPB1.AdminInfo
+            Dim listAdmininfo As ArrayList = New ArrayList(), s As String
+            'Dim interRsltAdmininfo As DataServiceQuery(Of AdminInfo)
+            Dim response As QueryOperationResponse(Of AdminInfo) = Nothing
+
+
+            Try
+
+                If Not String.IsNullOrEmpty(strCurrentSessionGUID) Then
+
+                    Try
+                        Dim strRequstCmd As String = strCurrentServerURL & "CompanyService_GetAdminInfo"
+                        Dim cmdQuery As Uri = New Uri(strRequstCmd)
+                        Dim strCommandType As String = "POST"
+                        Dim queryOptions As UriOperationParameter() = Nothing
+                        response = currentServiceContainer.Execute(Of AdminInfo)(cmdQuery, strCommandType, True, queryOptions)
+                        'strCurrentSessionGUID = String.Empty
+                    Catch ex As Exception
+
+                        s = "Get_Admininfo - Execute: " & ex.Message
+                        Dim ex1 As New Exception(s)
+                        Throw ex1
+                    End Try
+
+                Else
+
+                    s = "Get_Admininfo: No B1 Session!"
+                    Dim ex1 As New Exception(s)
+                    Throw ex1
+
+                End If
+
+                Return response.Single
+
+
+            Catch ex As Exception
+                s = "Get_Admininfo: " & ex.Message
+                Dim ex1 As New Exception(s)
+                Throw ex1
+            End Try
+
+
+        End Function
+        Public Function GET_CompanyInfo() As ArrayList
+            Dim sUri As String
+            Dim companyInfo As ArrayList = New ArrayList()
+            Dim requestUri As System.Uri
+            Dim response As QueryOperationResponse(Of CompanyInfo) = Nothing
+
+            sUri = strCurrentServerURL & "CompanyService_GetCompanyInf"
+
+            requestUri = New System.Uri(sUri)
+
+            'POST https://localhost:50000/b1s/v1/CompanyService_GetCompanyInf
+
+            Try
+                response = currentServiceContainer.Execute(Of CompanyInfo)(requestUri)
+
+                For Each item As CompanyInfo In response
+                    companyInfo.Add(item)
+                Next
+
+
+
+            Catch ex As Exception
+
+                Throw ex
+
+            End Try
+
+        End Function
         Public Function GetPrevOrdersPage() As ArrayList
             Dim ordersPage As ArrayList = New ArrayList()
             Dim response As QueryOperationResponse(Of Document) = Nothing
@@ -501,7 +683,6 @@ Namespace CISDLL_SL
 
             Return ordersPage
         End Function
-
         Public Function GetNextOrdersPage() As ArrayList
             Dim ordersPage As ArrayList = New ArrayList()
             Dim response As QueryOperationResponse(Of Document) = Nothing
@@ -510,6 +691,7 @@ Namespace CISDLL_SL
             Try
 
                 If currentPage = -1 Then
+                    'Retrieve first Orders page
                     prevPageLinks = Nothing
                     response = CType(currentServiceContainer.Orders.Execute(), QueryOperationResponse(Of Document))
                 Else
@@ -522,6 +704,10 @@ Namespace CISDLL_SL
                 For Each order As Document In response
                     ordersPage.Add(order)
                 Next
+
+                '// Save current page information
+                '// Only available after going over the response
+                '// Register next page available if not already saved
 
                 If Not pageLinksList.ContainsKey(currentPage) Then pageLinksList.Add(currentPage, New PageLinks(If((prevPageLinks IsNot Nothing), prevPageLinks.nextLink, Nothing), If((prevPageLinks IsNot Nothing), prevPageLinks.currentLink, Nothing), response.GetContinuation()))
             Catch ex As Exception
@@ -703,7 +889,6 @@ Namespace CISDLL_SL
                 Throw ex
             End Try
         End Sub
-
         Public Function GetOrdersViaQueryOptionsAndFilters(ByVal uriParams As UriOperationParameter()) As ArrayList
             Dim listOrders As ArrayList = New ArrayList()
 
@@ -834,5 +1019,12 @@ Namespace CISDLL_SL
                 Throw ex
             End Try
         End Sub
+
+
     End Class
-End Namespace
+
+
+
+
+    'End Namespace
+End Class

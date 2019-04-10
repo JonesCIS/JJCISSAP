@@ -3053,7 +3053,6 @@
         <Property Name="CostAccountingOnly" Type="Edm.String" />
         <Property Name="CostElementRelevant" Type="Edm.String" />
         <Property Name="CostElementCode" Type="Edm.String" />
-        <Property Name="U_K2P_Rate" Type="Edm.Double" />
         <NavigationProperty FromRole="ChartOfAccounts" Name="Warehouses" Relationship="SAPB1.FK_Warehouses_ChartOfAccounts" ToRole="Warehouses" />
         <NavigationProperty FromRole="ChartOfAccounts" Name="InventoryGenEntries" Relationship="SAPB1.FK_Documents_ChartOfAccounts" ToRole="Documents" />
         <NavigationProperty FromRole="ChartOfAccounts" Name="CustomsGroups" Relationship="SAPB1.FK_CustomsGroups_ChartOfAccounts" ToRole="CustomsGroups" />
@@ -4151,13 +4150,21 @@
         <Property Name="IssuingReason" Type="Edm.Int32" />
         <Property Name="Cig" Type="Edm.Int32" />
         <Property Name="Cup" Type="Edm.Int32" />
-        <Property Name="U_K2P_DocNum" Type="Edm.String" />
-        <Property Name="U_K2P_DocEntry" Type="Edm.String" />
-        <Property Name="U_K2P_Type" Type="Edm.String" />
-        <Property Name="U_K2P_Pmt_Nbr" Type="Edm.String" />
-        <Property Name="U_K2P_SrcType" Type="Edm.String" />
-        <Property Name="U_K2P_SrcEntry" Type="Edm.String" />
-        <Property Name="U_K2P_Amount" Type="Edm.Double" />
+        <Property Name="U_JC1_CIS_Id" Type="Edm.String" />
+        <Property Name="U_JC1_CIS_Num" Type="Edm.String" />
+        <Property Name="U_JC1_ShortDesc" Type="Edm.String" />
+        <Property Name="U_JC1_QNOTES" Type="Edm.String" />
+        <Property Name="U_JC1_CCustPth" Type="Edm.String" />
+        <Property Name="U_JC1_CVendPth" Type="Edm.String" />
+        <Property Name="U_JC1_CConfPrt" Type="Edm.String" />
+        <Property Name="U_JC1_PrintDt" Type="Edm.DateTime" />
+        <Property Name="U_JC1_FConfPrt" Type="Edm.String" />
+        <Property Name="U_JC1_FPrintDt" Type="Edm.DateTime" />
+        <Property Name="U_JC1_RcvdDt" Type="Edm.DateTime" />
+        <Property Name="U_JC1_PrintJob" Type="Edm.Int32" />
+        <Property Name="U_JC1_PrintJbF" Type="Edm.Int32" />
+        <Property Name="U_JC1_Comm" Type="Edm.Double" />
+        <Property Name="U_JC1_StartUp" Type="Edm.Double" />
         <Property Name="Document_ApprovalRequests" Type="Collection(SAPB1.Document_ApprovalRequest)" />
         <Property Name="DocumentLines" Type="Collection(SAPB1.DocumentLine)" />
         <Property Name="EWayBillDetails" Type="SAPB1.EWayBillDetails" />
@@ -4389,17 +4396,14 @@
         <Property Name="ShipToDescription" Type="Edm.String" />
         <Property Name="ShipFromCode" Type="Edm.String" />
         <Property Name="ShipFromDescription" Type="Edm.String" />
-        <Property Name="U_K2P_DocNum" Type="Edm.String" />
-        <Property Name="U_K2P_DocEntry" Type="Edm.String" />
-        <Property Name="U_K2P_Type" Type="Edm.String" />
-        <Property Name="U_K2P_Pmt_Nbr" Type="Edm.String" />
-        <Property Name="U_K2P_Property" Type="Edm.String" />
-        <Property Name="U_K2P_BldgPrcl" Type="Edm.String" />
-        <Property Name="U_K2P_UnitID" Type="Edm.String" />
-        <Property Name="U_K2P_Floor" Type="Edm.String" />
-        <Property Name="U_K2P_ChrgType" Type="Edm.String" />
-        <Property Name="U_K2P_ChrgLine" Type="Edm.Int32" />
-        <Property Name="U_K2P_ChrgTo" Type="Edm.String" />
+        <Property Name="U_JC1SMTPT" Type="Edm.String" />
+        <Property Name="U_JC1Model" Type="Edm.String" />
+        <Property Name="U_JC1VNDSP" Type="Edm.String" />
+        <Property Name="U_JC1VndId" Type="Edm.String" />
+        <Property Name="U_JC1VndCst" Type="Edm.Double" />
+        <Property Name="U_JC1CfgID" Type="Edm.String" />
+        <Property Name="U_JC1Answr" Type="Edm.String" />
+        <Property Name="U_JC1_CIS_Id" Type="Edm.String" />
         <Property Name="LineTaxJurisdictions" Type="Collection(SAPB1.LineTaxJurisdiction)" />
         <Property Name="GeneratedAssets" Type="Collection(SAPB1.GeneratedAsset)" />
         <Property Name="DocumentLineAdditionalExpenses" Type="Collection(SAPB1.DocumentLineAdditionalExpense)" />
@@ -5025,13 +5029,21 @@
         <Property Name="DocumentStatus" Type="Edm.String" />
         <Property Name="ShipToCode" Type="Edm.String" />
         <Property Name="SAPPassport" Type="Edm.String" />
-        <Property Name="U_K2P_DocNum" Type="Edm.String" />
-        <Property Name="U_K2P_DocEntry" Type="Edm.String" />
-        <Property Name="U_K2P_Type" Type="Edm.String" />
-        <Property Name="U_K2P_Pmt_Nbr" Type="Edm.String" />
-        <Property Name="U_K2P_SrcType" Type="Edm.String" />
-        <Property Name="U_K2P_SrcEntry" Type="Edm.String" />
-        <Property Name="U_K2P_Amount" Type="Edm.Double" />
+        <Property Name="U_JC1_CIS_Id" Type="Edm.String" />
+        <Property Name="U_JC1_CIS_Num" Type="Edm.String" />
+        <Property Name="U_JC1_ShortDesc" Type="Edm.String" />
+        <Property Name="U_JC1_QNOTES" Type="Edm.String" />
+        <Property Name="U_JC1_CCustPth" Type="Edm.String" />
+        <Property Name="U_JC1_CVendPth" Type="Edm.String" />
+        <Property Name="U_JC1_CConfPrt" Type="Edm.String" />
+        <Property Name="U_JC1_PrintDt" Type="Edm.DateTime" />
+        <Property Name="U_JC1_FConfPrt" Type="Edm.String" />
+        <Property Name="U_JC1_FPrintDt" Type="Edm.DateTime" />
+        <Property Name="U_JC1_RcvdDt" Type="Edm.DateTime" />
+        <Property Name="U_JC1_PrintJob" Type="Edm.Int32" />
+        <Property Name="U_JC1_PrintJbF" Type="Edm.Int32" />
+        <Property Name="U_JC1_Comm" Type="Edm.Double" />
+        <Property Name="U_JC1_StartUp" Type="Edm.Double" />
         <Property Name="StockTransfer_ApprovalRequests" Type="Collection(SAPB1.StockTransfer_ApprovalRequest)" />
         <Property Name="StockTransferLines" Type="Collection(SAPB1.StockTransferLine)" />
         <Property Name="StockTransferTaxExtension" Type="SAPB1.StockTransferTaxExtension" />
@@ -5086,17 +5098,14 @@
         <Property Name="RemainingOpenQuantity" Type="Edm.Double" />
         <Property Name="RemainingOpenInventoryQuantity" Type="Edm.Double" />
         <Property Name="LineStatus" Type="Edm.String" />
-        <Property Name="U_K2P_DocNum" Type="Edm.String" />
-        <Property Name="U_K2P_DocEntry" Type="Edm.String" />
-        <Property Name="U_K2P_Type" Type="Edm.String" />
-        <Property Name="U_K2P_Pmt_Nbr" Type="Edm.String" />
-        <Property Name="U_K2P_Property" Type="Edm.String" />
-        <Property Name="U_K2P_BldgPrcl" Type="Edm.String" />
-        <Property Name="U_K2P_UnitID" Type="Edm.String" />
-        <Property Name="U_K2P_Floor" Type="Edm.String" />
-        <Property Name="U_K2P_ChrgType" Type="Edm.String" />
-        <Property Name="U_K2P_ChrgLine" Type="Edm.Int32" />
-        <Property Name="U_K2P_ChrgTo" Type="Edm.String" />
+        <Property Name="U_JC1SMTPT" Type="Edm.String" />
+        <Property Name="U_JC1Model" Type="Edm.String" />
+        <Property Name="U_JC1VNDSP" Type="Edm.String" />
+        <Property Name="U_JC1VndId" Type="Edm.String" />
+        <Property Name="U_JC1VndCst" Type="Edm.Double" />
+        <Property Name="U_JC1CfgID" Type="Edm.String" />
+        <Property Name="U_JC1Answr" Type="Edm.String" />
+        <Property Name="U_JC1_CIS_Id" Type="Edm.String" />
         <Property Name="SerialNumbers" Type="Collection(SAPB1.SerialNumber)" />
         <Property Name="BatchNumbers" Type="Collection(SAPB1.BatchNumber)" />
         <Property Name="CCDNumbers" Type="Collection(SAPB1.CCDNumber)" />
@@ -9057,7 +9066,11 @@
         <Property Name="CreateTime" Type="Edm.DateTime" />
         <Property Name="DefaultTransporterEntry" Type="Edm.Int32" />
         <Property Name="DefaultTransporterLineNumber" Type="Edm.Int32" />
-        <Property Name="U_K2P_TenantPW" Type="Edm.String" />
+        <Property Name="U_JC1_CIS_Id" Type="Edm.String" />
+        <Property Name="U_JC1_CIS_Num" Type="Edm.String" />
+        <Property Name="U_JC1_EmailConf" Type="Edm.String" />
+        <Property Name="U_JC1_HidePrice" Type="Edm.String" />
+        <Property Name="U_JC1_CISSynch" Type="Edm.String" />
         <Property Name="BPAddresses" Type="Collection(SAPB1.BPAddress)" />
         <Property Name="ContactEmployees" Type="Collection(SAPB1.ContactEmployee)" />
         <Property Name="BPAccountReceivablePaybleCollection" Type="Collection(SAPB1.BPAccountReceivablePayble)" />
@@ -9180,6 +9193,8 @@
         <Property Name="GstType" Type="Edm.String" />
         <Property Name="CreateDate" Type="Edm.DateTime" />
         <Property Name="CreateTime" Type="Edm.DateTime" />
+        <Property Name="U_JC1_CIS_ID" Type="Edm.String" />
+        <Property Name="U_JC1_CIS_ZN" Type="Edm.String" />
       </ComplexType>
       <ComplexType Name="ContactEmployee">
         <Property Name="CardCode" Type="Edm.String" />
@@ -9410,6 +9425,9 @@
         <Property Name="RoutingDateCalculation" Type="Edm.String" />
         <Property Name="UpdateAllocation" Type="Edm.String" />
         <Property Name="SAPPassport" Type="Edm.String" />
+        <Property Name="U_JC1CfgXM" Type="Edm.String" />
+        <Property Name="U_JC1CfgID" Type="Edm.String" />
+        <Property Name="U_JC1Answr" Type="Edm.String" />
         <Property Name="ProductionOrderLines" Type="Collection(SAPB1.ProductionOrderLine)" />
         <Property Name="ProductionOrdersSalesOrderLines" Type="Collection(SAPB1.ProductionOrdersSalesOrderLine)" />
         <Property Name="ProductionOrdersStages" Type="Collection(SAPB1.ProductionOrdersStage)" />
@@ -11542,7 +11560,6 @@
         <Property Name="CostElementCode" Type="Edm.String" />
         <Property Name="Cig" Type="Edm.Int32" />
         <Property Name="Cup" Type="Edm.Int32" />
-        <Property Name="U_K2P_ChrgType" Type="Edm.String" />
         <Property Name="CashFlowAssignments" Type="Collection(SAPB1.CashFlowAssignment)" />
       </ComplexType>
       <ComplexType Name="StockTakingParams">
@@ -12063,6 +12080,14 @@
         <Property Name="PricingUnit" Type="Edm.Int32" />
         <Property Name="CreateDate" Type="Edm.DateTime" />
         <Property Name="CreateTime" Type="Edm.DateTime" />
+        <Property Name="U_JC1Synch" Type="Edm.String" />
+        <Property Name="U_JC1_B1Price" Type="Edm.String" />
+        <Property Name="U_JC1BOM" Type="Edm.String" />
+        <Property Name="U_JC1SMTPT" Type="Edm.String" />
+        <Property Name="U_JC1MDLDSC" Type="Edm.String" />
+        <Property Name="U_JC1Answr" Type="Edm.String" />
+        <Property Name="U_JC1_ItemType" Type="Edm.String" />
+        <Property Name="U_JC1_CISCatg" Type="Edm.String" />
         <Property Name="ItemPrices" Type="Collection(SAPB1.ItemPrice)" />
         <Property Name="ItemWarehouseInfoCollection" Type="Collection(SAPB1.ItemWarehouseInfo)" />
         <Property Name="ItemPreferredVendors" Type="Collection(SAPB1.ItemPreferredVendor)" />
@@ -13269,14 +13294,6 @@
         <Property Name="ValidFrom" Type="Edm.DateTime" />
         <Property Name="ValidTo" Type="Edm.DateTime" />
         <Property Name="Active" Type="Edm.String" />
-        <Property Name="U_K2P_Partner" Type="Edm.String" />
-        <Property Name="U_K2P_BillTo" Type="Edm.String" />
-        <Property Name="U_K2P_Billable" Type="Edm.String" />
-        <Property Name="U_K2P_EstHr" Type="Edm.Double" />
-        <Property Name="U_K2P_ActHrs" Type="Edm.Double" />
-        <Property Name="U_K2P_Rate" Type="Edm.Double" />
-        <Property Name="U_K2P_Estimate" Type="Edm.Double" />
-        <Property Name="U_K2P_Actual" Type="Edm.Double" />
         <NavigationProperty FromRole="Projects" Name="SalesOpportunities" Relationship="SAPB1.FK_SalesOpportunities_Projects" ToRole="SalesOpportunities" />
         <NavigationProperty FromRole="Projects" Name="InventoryGenEntries" Relationship="SAPB1.FK_Documents_Projects" ToRole="Documents" />
         <NavigationProperty FromRole="Projects" Name="PurchaseQuotations" Relationship="SAPB1.FK_Documents_Projects" ToRole="Documents" />
@@ -13462,6 +13479,9 @@
         <Property Name="PlanAvgProdSize" Type="Edm.Double" />
         <Property Name="HideBOMComponentsInPrintout" Type="Edm.String" />
         <Property Name="ProductDescription" Type="Edm.String" />
+        <Property Name="U_JC1CfgXM" Type="Edm.String" />
+        <Property Name="U_JC1CfgID" Type="Edm.String" />
+        <Property Name="U_JC1Answr" Type="Edm.String" />
         <Property Name="ProductTreeLines" Type="Collection(SAPB1.ProductTreeLine)" />
         <Property Name="ProductTreeStages" Type="Collection(SAPB1.ProductTreeStage)" />
         <NavigationProperty FromRole="ProductTrees" Name="ProductionOrders" Relationship="SAPB1.FK_ProductionOrders_ProductTrees" ToRole="ProductionOrders" />
@@ -14137,477 +14157,63 @@
         <Property Name="SequenceNo" Type="Edm.Int32" />
         <Property Name="Description" Type="Edm.String" />
       </ComplexType>
-      <EntityType Name="K2P_BLDGPRCL">
+      <EntityType Name="CON_CIS_CARTON">
         <Key>
-          <PropertyRef Name="DocEntry" />
+          <PropertyRef Name="Code" />
         </Key>
-        <Property Name="DocNum" Type="Edm.Int32" />
-        <Property Name="Period" Type="Edm.Int32" />
-        <Property Name="Instance" Type="Edm.Int32" />
-        <Property Name="Series" Type="Edm.Int32" />
-        <Property Name="Handwrtten" Type="Edm.String" />
-        <Property Name="Status" Type="Edm.String" />
-        <Property Name="RequestStatus" Type="Edm.String" />
-        <Property Name="Creator" Type="Edm.String" />
-        <Property Name="Remark" Type="Edm.String" />
-        <Property Name="DocEntry" Nullable="false" Type="Edm.Int32" />
-        <Property Name="Canceled" Type="Edm.String" />
-        <Property Name="Object" Type="Edm.String" />
-        <Property Name="LogInst" Type="Edm.Int32" />
-        <Property Name="UserSign" Type="Edm.Int32" />
-        <Property Name="Transfered" Type="Edm.String" />
-        <Property Name="CreateDate" Type="Edm.DateTime" />
-        <Property Name="CreateTime" Type="Edm.DateTime" />
-        <Property Name="UpdateDate" Type="Edm.DateTime" />
-        <Property Name="UpdateTime" Type="Edm.DateTime" />
-        <Property Name="DataSource" Type="Edm.String" />
-        <Property Name="U_Name" Type="Edm.String" />
-        <Property Name="U_Property" Type="Edm.String" />
-        <Property Name="U_BldgPrcl" Type="Edm.String" />
-        <Property Name="U_Area" Type="Edm.Double" />
-        <Property Name="U_Descr" Type="Edm.String" />
-        <Property Name="U_Addr1" Type="Edm.String" />
-        <Property Name="U_Addr2" Type="Edm.String" />
-        <Property Name="U_City" Type="Edm.String" />
-        <Property Name="U_County" Type="Edm.String" />
-        <Property Name="U_State" Type="Edm.String" />
-        <Property Name="U_ZipCode" Type="Edm.String" />
-        <Property Name="U_Country" Type="Edm.String" />
-        <Property Name="U_PicPath" Type="Edm.String" />
-        <Property Name="U_PicRatio" Type="Edm.Double" />
-        <Property Name="U_Occupancy" Type="Edm.String" />
-        <Property Name="U_AtcEntry" Type="Edm.Int32" />
-        <Property Name="U_Attachment" Type="Edm.String" />
-        <Property Name="U_Type" Type="Edm.String" />
-        <Property Name="K2P_UNITCollection" Type="Collection(SAPB1.K2P_UNIT)" />
-        <Property Name="K2P_BLDGPRCL_ATCollection" Type="Collection(SAPB1.K2P_BLDGPRCL_AT)" />
+        <Property Name="Code" Nullable="false" Type="Edm.String" />
+        <Property Name="Name" Nullable="false" Type="Edm.String" />
+        <Property Name="U_CON_DATE" Type="Edm.DateTime" />
+        <Property Name="U_CON_Factory" Type="Edm.String" />
+        <Property Name="U_CON_Year" Type="Edm.Int32" />
+        <Property Name="U_CON_Week" Type="Edm.Int32" />
+        <Property Name="U_CON_Number" Type="Edm.Int32" />
+        <Property Name="U_CON_Notes" Type="Edm.String" />
+        <Property Name="U_CON_Orders" Type="Edm.Int32" />
+        <Property Name="U_CON_Units" Type="Edm.Int32" />
       </EntityType>
-      <ComplexType Name="K2P_UNIT">
-        <Property Name="DocEntry" Nullable="false" Type="Edm.Int32" />
-        <Property Name="LineId" Nullable="false" Type="Edm.Int32" />
-        <Property Name="VisOrder" Type="Edm.Int32" />
-        <Property Name="Object" Type="Edm.String" />
-        <Property Name="LogInst" Type="Edm.Int32" />
-        <Property Name="U_UnitID" Type="Edm.String" />
-        <Property Name="U_Floor" Type="Edm.String" />
-        <Property Name="U_Desc" Type="Edm.String" />
-        <Property Name="U_Type" Type="Edm.String" />
-        <Property Name="U_Rental" Type="Edm.String" />
-        <Property Name="U_Area" Type="Edm.Double" />
-        <Property Name="U_Active" Type="Edm.String" />
-      </ComplexType>
-      <ComplexType Name="K2P_BLDGPRCL_AT">
-        <Property Name="DocEntry" Nullable="false" Type="Edm.Int32" />
-        <Property Name="LineId" Nullable="false" Type="Edm.Int32" />
-        <Property Name="VisOrder" Type="Edm.Int32" />
-        <Property Name="Object" Type="Edm.String" />
-        <Property Name="LogInst" Type="Edm.Int32" />
-        <Property Name="U_FPath" Type="Edm.String" />
-        <Property Name="U_Fname" Type="Edm.String" />
-        <Property Name="U_AttachDt" Type="Edm.DateTime" />
-        <Property Name="U_Descr" Type="Edm.String" />
-      </ComplexType>
-      <ComplexType Name="K2P_BLDGPRCLParams">
-        <Property Name="DocEntry" Type="Edm.Int32" />
+      <ComplexType Name="CON_CIS_CARTONParams">
+        <Property Name="Code" Type="Edm.String" />
       </ComplexType>
       <ComplexType Name="InvokeParams">
         <Property Name="Value" Type="Edm.String" />
       </ComplexType>
-      <EntityType Name="K2P_CHRGTYPE">
+      <EntityType Name="JC1_CONFIG">
         <Key>
           <PropertyRef Name="Code" />
         </Key>
         <Property Name="Code" Nullable="false" Type="Edm.String" />
-        <Property Name="Name" Type="Edm.String" />
-        <Property Name="DocEntry" Nullable="false" Type="Edm.Int32" />
-        <Property Name="Canceled" Type="Edm.String" />
-        <Property Name="Object" Type="Edm.String" />
-        <Property Name="LogInst" Type="Edm.Int32" />
-        <Property Name="UserSign" Type="Edm.Int32" />
-        <Property Name="Transfered" Type="Edm.String" />
-        <Property Name="CreateDate" Type="Edm.DateTime" />
-        <Property Name="CreateTime" Type="Edm.DateTime" />
-        <Property Name="UpdateDate" Type="Edm.DateTime" />
-        <Property Name="UpdateTime" Type="Edm.DateTime" />
-        <Property Name="DataSource" Type="Edm.String" />
-        <Property Name="U_Escrow" Type="Edm.String" />
-        <Property Name="U_BillFreq" Type="Edm.String" />
-        <Property Name="U_Account" Type="Edm.String" />
-        <Property Name="U_Amt" Type="Edm.Double" />
-        <Property Name="U_Rate" Type="Edm.Double" />
-      </EntityType>
-      <ComplexType Name="K2P_CHRGTYPEParams">
-        <Property Name="Code" Type="Edm.String" />
-      </ComplexType>
-      <EntityType Name="K2P_CONTRACT">
-        <Key>
-          <PropertyRef Name="DocEntry" />
-        </Key>
-        <Property Name="DocNum" Type="Edm.Int32" />
-        <Property Name="Period" Type="Edm.Int32" />
-        <Property Name="Instance" Type="Edm.Int32" />
-        <Property Name="Series" Type="Edm.Int32" />
-        <Property Name="Handwrtten" Type="Edm.String" />
-        <Property Name="Status" Type="Edm.String" />
-        <Property Name="RequestStatus" Type="Edm.String" />
-        <Property Name="Creator" Type="Edm.String" />
-        <Property Name="Remark" Type="Edm.String" />
-        <Property Name="DocEntry" Nullable="false" Type="Edm.Int32" />
-        <Property Name="Canceled" Type="Edm.String" />
-        <Property Name="Object" Type="Edm.String" />
-        <Property Name="LogInst" Type="Edm.Int32" />
-        <Property Name="UserSign" Type="Edm.Int32" />
-        <Property Name="Transfered" Type="Edm.String" />
-        <Property Name="CreateDate" Type="Edm.DateTime" />
-        <Property Name="CreateTime" Type="Edm.DateTime" />
-        <Property Name="UpdateDate" Type="Edm.DateTime" />
-        <Property Name="UpdateTime" Type="Edm.DateTime" />
-        <Property Name="DataSource" Type="Edm.String" />
-        <Property Name="U_Property" Type="Edm.String" />
-        <Property Name="U_BldgPrcl" Type="Edm.String" />
-        <Property Name="U_UnitID" Type="Edm.String" />
-        <Property Name="U_Floor" Type="Edm.String" />
-        <Property Name="U_PmtType" Type="Edm.String" />
-        <Property Name="U_Status" Type="Edm.String" />
-        <Property Name="U_SignedDt" Type="Edm.DateTime" />
-        <Property Name="U_QuoteDt" Type="Edm.DateTime" />
-        <Property Name="U_CntSntDt" Type="Edm.DateTime" />
-        <Property Name="U_CardCode" Type="Edm.String" />
-        <Property Name="U_CardName" Type="Edm.String" />
-        <Property Name="U_Contact" Type="Edm.String" />
-        <Property Name="U_Email" Type="Edm.String" />
-        <Property Name="U_Phone1" Type="Edm.String" />
-        <Property Name="U_Phone2" Type="Edm.String" />
-        <Property Name="U_Fax" Type="Edm.String" />
-        <Property Name="U_Addr1" Type="Edm.String" />
-        <Property Name="U_Addr2" Type="Edm.String" />
-        <Property Name="U_City" Type="Edm.String" />
-        <Property Name="U_County" Type="Edm.String" />
-        <Property Name="U_State" Type="Edm.String" />
-        <Property Name="U_ZipCode" Type="Edm.String" />
-        <Property Name="U_CreateDt" Type="Edm.DateTime" />
-        <Property Name="U_FromDt" Type="Edm.DateTime" />
-        <Property Name="U_BillFreq" Type="Edm.String" />
-        <Property Name="U_Term" Type="Edm.Int32" />
-        <Property Name="U_EndDt" Type="Edm.DateTime" />
-        <Property Name="U_TermDt" Type="Edm.DateTime" />
-        <Property Name="U_GrossAmt" Type="Edm.Double" />
-        <Property Name="U_PrincAmt" Type="Edm.Double" />
-        <Property Name="U_MgmtFee" Type="Edm.Double" />
-        <Property Name="U_ResidAmt" Type="Edm.Double" />
-        <Property Name="U_IntrstRt" Type="Edm.Double" />
-        <Property Name="U_PrinInt" Type="Edm.Double" />
-        <Property Name="U_TotPmtPr" Type="Edm.Double" />
-        <Property Name="U_OtherChg" Type="Edm.Double" />
-        <Property Name="U_RentPer" Type="Edm.Double" />
-        <Property Name="U_PrinBal" Type="Edm.Double" />
-        <Property Name="U_FstBilDt" Type="Edm.DateTime" />
-        <Property Name="U_LastBill" Type="Edm.Int32" />
-        <Property Name="U_LstBilDt" Type="Edm.DateTime" />
-        <Property Name="U_Remarks" Type="Edm.String" />
-        <Property Name="U_CloseDt" Type="Edm.DateTime" />
-        <Property Name="U_CostCent" Type="Edm.String" />
-        <Property Name="U_ProjCode" Type="Edm.String" />
-        <Property Name="U_Admin" Type="Edm.Int32" />
-        <Property Name="U_Descr" Type="Edm.String" />
-        <Property Name="U_Deposit" Type="Edm.Double" />
-        <Property Name="U_DeposBal" Type="Edm.Double" />
-        <Property Name="U_DownPay" Type="Edm.Double" />
-        <Property Name="U_PrePyAmt" Type="Edm.Double" />
-        <Property Name="U_PrePyBal" Type="Edm.Double" />
-        <Property Name="U_BillSeq1" Type="Edm.Int32" />
-        <Property Name="U_Amount1" Type="Edm.Double" />
-        <Property Name="U_PmtMthd" Type="Edm.String" />
-        <Property Name="U_JrnlId" Type="Edm.Int32" />
-        <Property Name="U_TotBilld" Type="Edm.Double" />
-        <Property Name="U_NumBill" Type="Edm.Int32" />
-        <Property Name="U_TAmount" Type="Edm.Double" />
-        <Property Name="U_NbrRenew" Type="Edm.Int32" />
-        <Property Name="U_LstRenDt" Type="Edm.DateTime" />
-        <Property Name="U_Post" Type="Edm.String" />
-        <Property Name="U_Notes" Type="Edm.String" />
-        <Property Name="U_AutoRenew" Type="Edm.String" />
-        <Property Name="U_RenewTrm" Type="Edm.Int32" />
-        <Property Name="U_Step" Type="Edm.String" />
-        <Property Name="U_TotRent" Type="Edm.Double" />
-        <Property Name="U_AvgRent" Type="Edm.Double" />
-        <Property Name="U_StraightLn" Type="Edm.String" />
-        <Property Name="U_RevAccru" Type="Edm.String" />
-        <Property Name="U_Increase" Type="Edm.Double" />
-        <Property Name="U_PctFlat" Type="Edm.String" />
-        <Property Name="U_Type" Type="Edm.String" />
-        <Property Name="K2P_CONTRACT_CHRGSCollection" Type="Collection(SAPB1.K2P_CONTRACT_CHRGS)" />
-        <Property Name="K2P_CONTRACT_ATCollection" Type="Collection(SAPB1.K2P_CONTRACT_AT)" />
-      </EntityType>
-      <ComplexType Name="K2P_CONTRACT_CHRGS">
-        <Property Name="DocEntry" Nullable="false" Type="Edm.Int32" />
-        <Property Name="LineId" Nullable="false" Type="Edm.Int32" />
-        <Property Name="VisOrder" Type="Edm.Int32" />
-        <Property Name="Object" Type="Edm.String" />
-        <Property Name="LogInst" Type="Edm.Int32" />
-        <Property Name="U_ChrgType" Type="Edm.String" />
-        <Property Name="U_Escrow" Type="Edm.String" />
-        <Property Name="U_BillFreq" Type="Edm.String" />
-        <Property Name="U_Amt" Type="Edm.Double" />
-        <Property Name="U_Account" Type="Edm.String" />
-        <Property Name="U_Balance" Type="Edm.Double" />
-        <Property Name="U_FstBilDt" Type="Edm.DateTime" />
-        <Property Name="U_EndDt" Type="Edm.DateTime" />
-        <Property Name="U_LstBilDt" Type="Edm.DateTime" />
-        <Property Name="U_NxtEscDt" Type="Edm.DateTime" />
-        <Property Name="U_NxtEsAmt" Type="Edm.Double" />
-        <Property Name="U_Vendor" Type="Edm.String" />
-        <Property Name="U_AtcEntry" Type="Edm.Int32" />
-        <Property Name="U_Attachment" Type="Edm.String" />
-      </ComplexType>
-      <ComplexType Name="K2P_CONTRACT_AT">
-        <Property Name="DocEntry" Nullable="false" Type="Edm.Int32" />
-        <Property Name="LineId" Nullable="false" Type="Edm.Int32" />
-        <Property Name="VisOrder" Type="Edm.Int32" />
-        <Property Name="Object" Type="Edm.String" />
-        <Property Name="LogInst" Type="Edm.Int32" />
-        <Property Name="U_FPath" Type="Edm.String" />
-        <Property Name="U_Fname" Type="Edm.String" />
-        <Property Name="U_AttachDt" Type="Edm.DateTime" />
-        <Property Name="U_Descr" Type="Edm.String" />
-      </ComplexType>
-      <ComplexType Name="K2P_CONTRACTParams">
-        <Property Name="DocEntry" Type="Edm.Int32" />
-      </ComplexType>
-      <EntityType Name="K2P_LOG">
-        <Key>
-          <PropertyRef Name="DocEntry" />
-        </Key>
-        <Property Name="DocNum" Type="Edm.Int32" />
-        <Property Name="Period" Type="Edm.Int32" />
-        <Property Name="Instance" Type="Edm.Int32" />
-        <Property Name="Series" Type="Edm.Int32" />
-        <Property Name="Handwrtten" Type="Edm.String" />
-        <Property Name="Status" Type="Edm.String" />
-        <Property Name="RequestStatus" Type="Edm.String" />
-        <Property Name="Creator" Type="Edm.String" />
-        <Property Name="Remark" Type="Edm.String" />
-        <Property Name="DocEntry" Nullable="false" Type="Edm.Int32" />
-        <Property Name="Canceled" Type="Edm.String" />
-        <Property Name="Object" Type="Edm.String" />
-        <Property Name="LogInst" Type="Edm.Int32" />
-        <Property Name="UserSign" Type="Edm.Int32" />
-        <Property Name="Transfered" Type="Edm.String" />
-        <Property Name="CreateDate" Type="Edm.DateTime" />
-        <Property Name="CreateTime" Type="Edm.DateTime" />
-        <Property Name="UpdateDate" Type="Edm.DateTime" />
-        <Property Name="UpdateTime" Type="Edm.DateTime" />
-        <Property Name="DataSource" Type="Edm.String" />
-        <Property Name="U_Operation" Type="Edm.String" />
-        <Property Name="U_Status" Type="Edm.String" />
-        <Property Name="U_Error" Type="Edm.String" />
-        <Property Name="U_Response" Type="Edm.String" />
-        <Property Name="U_ViewName" Type="Edm.String" />
-        <Property Name="U_ControllerName" Type="Edm.String" />
-        <Property Name="U_WebUser" Type="Edm.String" />
-        <Property Name="U_Url" Type="Edm.String" />
-        <Property Name="U_Data" Type="Edm.String" />
-      </EntityType>
-      <ComplexType Name="K2P_LOGParams">
-        <Property Name="DocEntry" Type="Edm.Int32" />
-      </ComplexType>
-      <EntityType Name="K2P_METAPROJECT">
-        <Key>
-          <PropertyRef Name="Code" />
-        </Key>
-        <Property Name="Code" Nullable="false" Type="Edm.String" />
-        <Property Name="Name" Type="Edm.String" />
-        <Property Name="DocEntry" Nullable="false" Type="Edm.Int32" />
-        <Property Name="Canceled" Type="Edm.String" />
-        <Property Name="Object" Type="Edm.String" />
-        <Property Name="LogInst" Type="Edm.Int32" />
-        <Property Name="UserSign" Type="Edm.Int32" />
-        <Property Name="Transfered" Type="Edm.String" />
-        <Property Name="CreateDate" Type="Edm.DateTime" />
-        <Property Name="CreateTime" Type="Edm.DateTime" />
-        <Property Name="UpdateDate" Type="Edm.DateTime" />
-        <Property Name="UpdateTime" Type="Edm.DateTime" />
-        <Property Name="DataSource" Type="Edm.String" />
-        <Property Name="U_Partner" Type="Edm.String" />
-        <Property Name="U_BillTo" Type="Edm.String" />
-        <Property Name="U_Billable" Type="Edm.String" />
-        <Property Name="U_DfltRate" Type="Edm.Double" />
-      </EntityType>
-      <ComplexType Name="K2P_METAPROJECTParams">
-        <Property Name="Code" Type="Edm.String" />
-      </ComplexType>
-      <EntityType Name="K2P_PMCONFIG">
-        <Key>
-          <PropertyRef Name="Code" />
-        </Key>
-        <Property Name="Code" Nullable="false" Type="Edm.String" />
-        <Property Name="Name" Type="Edm.String" />
-        <Property Name="DocEntry" Nullable="false" Type="Edm.Int32" />
-        <Property Name="Canceled" Type="Edm.String" />
-        <Property Name="Object" Type="Edm.String" />
-        <Property Name="LogInst" Type="Edm.Int32" />
-        <Property Name="UserSign" Type="Edm.Int32" />
-        <Property Name="Transfered" Type="Edm.String" />
-        <Property Name="CreateDate" Type="Edm.DateTime" />
-        <Property Name="CreateTime" Type="Edm.DateTime" />
-        <Property Name="UpdateDate" Type="Edm.DateTime" />
-        <Property Name="UpdateTime" Type="Edm.DateTime" />
-        <Property Name="DataSource" Type="Edm.String" />
+        <Property Name="Name" Nullable="false" Type="Edm.String" />
         <Property Name="U_OnOff" Type="Edm.String" />
         <Property Name="U_Value" Type="Edm.String" />
       </EntityType>
-      <ComplexType Name="K2P_PMCONFIGParams">
+      <ComplexType Name="JC1_CONFIGParams">
         <Property Name="Code" Type="Edm.String" />
       </ComplexType>
-      <EntityType Name="K2P_PROPERTY">
+      <EntityType Name="JC1_LICENSE">
         <Key>
           <PropertyRef Name="Code" />
         </Key>
         <Property Name="Code" Nullable="false" Type="Edm.String" />
-        <Property Name="Name" Type="Edm.String" />
-        <Property Name="DocEntry" Nullable="false" Type="Edm.Int32" />
-        <Property Name="Canceled" Type="Edm.String" />
-        <Property Name="Object" Type="Edm.String" />
-        <Property Name="LogInst" Type="Edm.Int32" />
-        <Property Name="UserSign" Type="Edm.Int32" />
-        <Property Name="Transfered" Type="Edm.String" />
-        <Property Name="CreateDate" Type="Edm.DateTime" />
-        <Property Name="CreateTime" Type="Edm.DateTime" />
-        <Property Name="UpdateDate" Type="Edm.DateTime" />
-        <Property Name="UpdateTime" Type="Edm.DateTime" />
-        <Property Name="DataSource" Type="Edm.String" />
-        <Property Name="U_TaxID" Type="Edm.String" />
-        <Property Name="U_Descr" Type="Edm.String" />
-        <Property Name="U_Contact" Type="Edm.String" />
-        <Property Name="U_Email" Type="Edm.String" />
-        <Property Name="U_Phone1" Type="Edm.String" />
-        <Property Name="U_Addr1" Type="Edm.String" />
-        <Property Name="U_Addr2" Type="Edm.String" />
-        <Property Name="U_City" Type="Edm.String" />
-        <Property Name="U_County" Type="Edm.String" />
-        <Property Name="U_State" Type="Edm.String" />
-        <Property Name="U_ZipCode" Type="Edm.String" />
-        <Property Name="U_Country" Type="Edm.String" />
-        <Property Name="U_Area" Type="Edm.Double" />
-        <Property Name="U_AtcEntry" Type="Edm.Int32" />
-        <Property Name="U_Attachment" Type="Edm.String" />
-        <Property Name="U_ProjCode" Type="Edm.String" />
-        <Property Name="U_CostCode" Type="Edm.String" />
-        <Property Name="U_Dim2" Type="Edm.String" />
-        <Property Name="U_Dim3" Type="Edm.String" />
-        <Property Name="U_Dim4" Type="Edm.String" />
-        <Property Name="U_Dim5" Type="Edm.String" />
-        <Property Name="U_PicPath" Type="Edm.String" />
-        <Property Name="U_PicRatio" Type="Edm.Double" />
-        <Property Name="U_Type" Type="Edm.String" />
-        <Property Name="K2P_PROPERTY_OWNERSCollection" Type="Collection(SAPB1.K2P_PROPERTY_OWNERS)" />
-        <Property Name="K2P_PROPERTY_ATCollection" Type="Collection(SAPB1.K2P_PROPERTY_AT)" />
+        <Property Name="Name" Nullable="false" Type="Edm.String" />
+        <Property Name="U_LicenKey" Type="Edm.String" />
       </EntityType>
-      <ComplexType Name="K2P_PROPERTY_OWNERS">
-        <Property Name="Code" Nullable="false" Type="Edm.String" />
-        <Property Name="LineId" Nullable="false" Type="Edm.Int32" />
-        <Property Name="Object" Type="Edm.String" />
-        <Property Name="LogInst" Type="Edm.Int32" />
-        <Property Name="U_CardCode" Type="Edm.String" />
-        <Property Name="U_PctShare" Type="Edm.Double" />
-      </ComplexType>
-      <ComplexType Name="K2P_PROPERTY_AT">
-        <Property Name="Code" Nullable="false" Type="Edm.String" />
-        <Property Name="LineId" Nullable="false" Type="Edm.Int32" />
-        <Property Name="Object" Type="Edm.String" />
-        <Property Name="LogInst" Type="Edm.Int32" />
-        <Property Name="U_FPath" Type="Edm.String" />
-        <Property Name="U_Fname" Type="Edm.String" />
-        <Property Name="U_AttachDt" Type="Edm.DateTime" />
-        <Property Name="U_Descr" Type="Edm.String" />
-      </ComplexType>
-      <ComplexType Name="K2P_PROPERTYParams">
+      <ComplexType Name="JC1_LICENSEParams">
         <Property Name="Code" Type="Edm.String" />
       </ComplexType>
-      <EntityType Name="K2P_TASKS">
+      <EntityType Name="JC1_LOG">
         <Key>
-          <PropertyRef Name="DocEntry" />
+          <PropertyRef Name="Code" />
         </Key>
-        <Property Name="DocNum" Type="Edm.Int32" />
-        <Property Name="Period" Type="Edm.Int32" />
-        <Property Name="Instance" Type="Edm.Int32" />
-        <Property Name="Series" Type="Edm.Int32" />
-        <Property Name="Handwrtten" Type="Edm.String" />
-        <Property Name="Status" Type="Edm.String" />
-        <Property Name="RequestStatus" Type="Edm.String" />
-        <Property Name="Creator" Type="Edm.String" />
-        <Property Name="Remark" Type="Edm.String" />
-        <Property Name="DocEntry" Nullable="false" Type="Edm.Int32" />
-        <Property Name="Canceled" Type="Edm.String" />
-        <Property Name="Object" Type="Edm.String" />
-        <Property Name="LogInst" Type="Edm.Int32" />
-        <Property Name="UserSign" Type="Edm.Int32" />
-        <Property Name="Transfered" Type="Edm.String" />
-        <Property Name="CreateDate" Type="Edm.DateTime" />
-        <Property Name="CreateTime" Type="Edm.DateTime" />
-        <Property Name="UpdateDate" Type="Edm.DateTime" />
-        <Property Name="UpdateTime" Type="Edm.DateTime" />
-        <Property Name="DataSource" Type="Edm.String" />
-        <Property Name="U_Status" Type="Edm.String" />
-        <Property Name="U_Project" Type="Edm.String" />
-        <Property Name="U_Descr" Type="Edm.String" />
-        <Property Name="U_Detail" Type="Edm.String" />
-        <Property Name="U_Billable" Type="Edm.String" />
-        <Property Name="U_BillTo" Type="Edm.String" />
-        <Property Name="U_EstHrs" Type="Edm.Double" />
-        <Property Name="U_ActHrs" Type="Edm.Double" />
-        <Property Name="U_Rate" Type="Edm.Double" />
-        <Property Name="U_Estimate" Type="Edm.Double" />
-        <Property Name="U_Actual" Type="Edm.Double" />
-        <Property Name="U_Category" Type="Edm.String" />
-        <Property Name="U_External" Type="Edm.String" />
-        <Property Name="U_Client" Type="Edm.String" />
-        <Property Name="U_Resource" Type="Edm.String" />
+        <Property Name="Code" Nullable="false" Type="Edm.String" />
+        <Property Name="Name" Nullable="false" Type="Edm.String" />
+        <Property Name="U_Created" Type="Edm.DateTime" />
+        <Property Name="U_Oper" Type="Edm.String" />
+        <Property Name="U_Message" Type="Edm.String" />
+        <Property Name="U_Data" Type="Edm.String" />
       </EntityType>
-      <ComplexType Name="K2P_TASKSParams">
-        <Property Name="DocEntry" Type="Edm.Int32" />
-      </ComplexType>
-      <EntityType Name="K2P_TIME">
-        <Key>
-          <PropertyRef Name="DocEntry" />
-        </Key>
-        <Property Name="DocNum" Type="Edm.Int32" />
-        <Property Name="Period" Type="Edm.Int32" />
-        <Property Name="Instance" Type="Edm.Int32" />
-        <Property Name="Series" Type="Edm.Int32" />
-        <Property Name="Handwrtten" Type="Edm.String" />
-        <Property Name="Status" Type="Edm.String" />
-        <Property Name="RequestStatus" Type="Edm.String" />
-        <Property Name="Creator" Type="Edm.String" />
-        <Property Name="Remark" Type="Edm.String" />
-        <Property Name="DocEntry" Nullable="false" Type="Edm.Int32" />
-        <Property Name="Canceled" Type="Edm.String" />
-        <Property Name="Object" Type="Edm.String" />
-        <Property Name="LogInst" Type="Edm.Int32" />
-        <Property Name="UserSign" Type="Edm.Int32" />
-        <Property Name="Transfered" Type="Edm.String" />
-        <Property Name="CreateDate" Type="Edm.DateTime" />
-        <Property Name="CreateTime" Type="Edm.DateTime" />
-        <Property Name="UpdateDate" Type="Edm.DateTime" />
-        <Property Name="UpdateTime" Type="Edm.DateTime" />
-        <Property Name="DataSource" Type="Edm.String" />
-        <Property Name="U_Project" Type="Edm.String" />
-        <Property Name="U_TaskID" Type="Edm.Int32" />
-        <Property Name="U_TaskDescr" Type="Edm.String" />
-        <Property Name="U_SubTask" Type="Edm.String" />
-        <Property Name="U_Billable" Type="Edm.String" />
-        <Property Name="U_Comments" Type="Edm.String" />
-        <Property Name="U_Date" Type="Edm.DateTime" />
-        <Property Name="U_Start" Type="Edm.DateTime" />
-        <Property Name="U_End" Type="Edm.DateTime" />
-        <Property Name="U_Time" Type="Edm.Double" />
-        <Property Name="U_Cleared" Type="Edm.DateTime" />
-        <Property Name="U_InvDoc" Type="Edm.Int32" />
-        <Property Name="U_InvEntry" Type="Edm.Int32" />
-        <Property Name="U_Resource" Type="Edm.String" />
-      </EntityType>
-      <ComplexType Name="K2P_TIMEParams">
-        <Property Name="DocEntry" Type="Edm.Int32" />
+      <ComplexType Name="JC1_LOGParams">
+        <Property Name="Code" Type="Edm.String" />
       </ComplexType>
       <EntityType Name="B1Session">
         <Key>
@@ -20828,15 +20434,11 @@
         <EntitySet EntityType="SAPB1.UserDefaultGroup" Name="UserDefaultGroups" />
         <EntitySet EntityType="SAPB1.SalesOpportunities" Name="SalesOpportunities" />
         <EntitySet EntityType="SAPB1.SalesOpportunityInterestSetup" Name="SalesOpportunityInterestsSetup" />
-        <EntitySet EntityType="SAPB1.K2P_BLDGPRCL" Name="UDO_K2P_BLDGPRCL" />
-        <EntitySet EntityType="SAPB1.K2P_CHRGTYPE" Name="UDO_K2P_CHRGTYPE" />
-        <EntitySet EntityType="SAPB1.K2P_CONTRACT" Name="UDO_K2P_CONTRACT" />
-        <EntitySet EntityType="SAPB1.K2P_LOG" Name="UDO_K2P_LOG" />
-        <EntitySet EntityType="SAPB1.K2P_METAPROJECT" Name="UDO_K2P_MetaProject" />
-        <EntitySet EntityType="SAPB1.K2P_PMCONFIG" Name="UDO_K2P_PMCONFIG" />
-        <EntitySet EntityType="SAPB1.K2P_PROPERTY" Name="UDO_K2P_PROPERTY" />
-        <EntitySet EntityType="SAPB1.K2P_TASKS" Name="UDO_K2P_Tasks" />
-        <EntitySet EntityType="SAPB1.K2P_TIME" Name="UDO_K2P_Time" />
+        <EntitySet EntityType="SAPB1.CON_CIS_CARTON" Name="U_CON_CIS_CARTON" />
+        <EntitySet EntityType="SAPB1.CON_CIS_CARTON" Name="U_CON_CIS_CARTON2" />
+        <EntitySet EntityType="SAPB1.JC1_CONFIG" Name="U_JC1_CONFIG" />
+        <EntitySet EntityType="SAPB1.JC1_LICENSE" Name="U_JC1_LICENSE" />
+        <EntitySet EntityType="SAPB1.JC1_LOG" Name="U_JC1_LOG" />
         <EntitySet EntityType="SAPB1.B1Session" Name="B1Sessions" />
         <EntitySet EntityType="SAPB1.ItemImage" Name="ItemImages" />
         <FunctionImport Name="Logout" m:HttpMethod="POST" />

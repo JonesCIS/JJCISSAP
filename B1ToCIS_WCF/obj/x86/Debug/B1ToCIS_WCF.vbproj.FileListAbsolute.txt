@@ -147,7 +147,6 @@ E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\obj\x86\Debug\Interop.SAPbobsCOM.dll
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\obj\x86\Debug\B1ToCIS_WCF.vbproj.ResolveComReference.cache
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\obj\x86\Debug\WCFWinService.exe
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\obj\x86\Debug\WCFWinService.pdb
-C:\Download\GitLocal\cis_source1\B1ToCIS_WCF\obj\x86\Debug\WCFWinService.pdb
 C:\Download\GitLocal\cis_source1\B1ToCIS_WCF\bin\WCFWinService.exe.config
 C:\Download\GitLocal\cis_source1\B1ToCIS_WCF\bin\WCFWinService.exe
 C:\Download\GitLocal\cis_source1\B1ToCIS_WCF\bin\WCFWinService.pdb
@@ -156,7 +155,6 @@ C:\Download\GitLocal\cis_source1\B1ToCIS_WCF\bin\Interop.SAPbobsCOM.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_WCF\bin\Microsoft.Data.Services.Client.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_WCF\bin\Microsoft.Data.OData.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_WCF\bin\Microsoft.Data.Edm.dll
-C:\Download\GitLocal\cis_source1\B1ToCIS_WCF\bin\Newtonsoft.Json.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_WCF\bin\System.Spatial.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_WCF\bin\CISDLL.pdb
 C:\Download\GitLocal\cis_source1\B1ToCIS_WCF\bin\CISDLL.xml
@@ -204,3 +202,4 @@ C:\Download\GitLocal\cis_source1\B1ToCIS_WCF\obj\x86\Debug\B1ToCIS_WCF.vbprojRes
 C:\Download\GitLocal\cis_source1\B1ToCIS_WCF\obj\x86\Debug\Interop.SAPbobsCOM.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_WCF\obj\x86\Debug\B1ToCIS_WCF.vbproj.ResolveComReference.cache
 C:\Download\GitLocal\cis_source1\B1ToCIS_WCF\obj\x86\Debug\WCFWinService.exe
+C:\Download\GitLocal\cis_source1\B1ToCIS_WCF\obj\x86\Debug\WCFWinService.pdb

@@ -1074,41 +1074,25 @@ There are no comments for SalesOpportunities in the schema.
 	<summary>
 There are no comments for SalesOpportunityInterestsSetup in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.UDO_K2P_BLDGPRCL">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.U_CON_CIS_CARTON">
 	<summary>
-There are no comments for UDO_K2P_BLDGPRCL in the schema.
+There are no comments for U_CON_CIS_CARTON in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.UDO_K2P_CHRGTYPE">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.U_CON_CIS_CARTON2">
 	<summary>
-There are no comments for UDO_K2P_CHRGTYPE in the schema.
+There are no comments for U_CON_CIS_CARTON2 in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.UDO_K2P_CONTRACT">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.U_JC1_CONFIG">
 	<summary>
-There are no comments for UDO_K2P_CONTRACT in the schema.
+There are no comments for U_JC1_CONFIG in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.UDO_K2P_LOG">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.U_JC1_LICENSE">
 	<summary>
-There are no comments for UDO_K2P_LOG in the schema.
+There are no comments for U_JC1_LICENSE in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.UDO_K2P_MetaProject">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.U_JC1_LOG">
 	<summary>
-There are no comments for UDO_K2P_MetaProject in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.UDO_K2P_PMCONFIG">
-	<summary>
-There are no comments for UDO_K2P_PMCONFIG in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.UDO_K2P_PROPERTY">
-	<summary>
-There are no comments for UDO_K2P_PROPERTY in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.UDO_K2P_Tasks">
-	<summary>
-There are no comments for UDO_K2P_Tasks in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.UDO_K2P_Time">
-	<summary>
-There are no comments for UDO_K2P_Time in the schema.
+There are no comments for U_JC1_LOG in the schema.
 </summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.B1Sessions">
 	<summary>
@@ -2170,41 +2154,25 @@ There are no comments for SalesOpportunities in the schema.
 	<summary>
 There are no comments for SalesOpportunityInterestsSetup in the schema.
 </summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.AddToUDO_K2P_BLDGPRCL(CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL)">
+</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.AddToU_CON_CIS_CARTON(CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CARTON)">
 	<summary>
-There are no comments for UDO_K2P_BLDGPRCL in the schema.
+There are no comments for U_CON_CIS_CARTON in the schema.
 </summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.AddToUDO_K2P_CHRGTYPE(CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPE)">
+</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.AddToU_CON_CIS_CARTON2(CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CARTON)">
 	<summary>
-There are no comments for UDO_K2P_CHRGTYPE in the schema.
+There are no comments for U_CON_CIS_CARTON2 in the schema.
 </summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.AddToUDO_K2P_CONTRACT(CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT)">
+</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.AddToU_JC1_CONFIG(CISDLL.B1ServiceLayer_1.SAPB1.JC1_CONFIG)">
 	<summary>
-There are no comments for UDO_K2P_CONTRACT in the schema.
+There are no comments for U_JC1_CONFIG in the schema.
 </summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.AddToUDO_K2P_LOG(CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG)">
+</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.AddToU_JC1_LICENSE(CISDLL.B1ServiceLayer_1.SAPB1.JC1_LICENSE)">
 	<summary>
-There are no comments for UDO_K2P_LOG in the schema.
+There are no comments for U_JC1_LICENSE in the schema.
 </summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.AddToUDO_K2P_MetaProject(CISDLL.B1ServiceLayer_1.SAPB1.K2P_METAPROJECT)">
+</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.AddToU_JC1_LOG(CISDLL.B1ServiceLayer_1.SAPB1.JC1_LOG)">
 	<summary>
-There are no comments for UDO_K2P_MetaProject in the schema.
-</summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.AddToUDO_K2P_PMCONFIG(CISDLL.B1ServiceLayer_1.SAPB1.K2P_PMCONFIG)">
-	<summary>
-There are no comments for UDO_K2P_PMCONFIG in the schema.
-</summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.AddToUDO_K2P_PROPERTY(CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY)">
-	<summary>
-There are no comments for UDO_K2P_PROPERTY in the schema.
-</summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.AddToUDO_K2P_Tasks(CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS)">
-	<summary>
-There are no comments for UDO_K2P_Tasks in the schema.
-</summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.AddToUDO_K2P_Time(CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME)">
-	<summary>
-There are no comments for UDO_K2P_Time in the schema.
+There are no comments for U_JC1_LOG in the schema.
 </summary>
 </member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.AddToB1Sessions(CISDLL.B1ServiceLayer_1.SAPB1.B1Session)">
 	<summary>
@@ -2510,10 +2478,6 @@ There are no comments for Property CostElementRelevant in the schema.
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ChartOfAccount.CostElementCode">
 	<summary>
 There are no comments for Property CostElementCode in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ChartOfAccount.U_K2P_Rate">
-	<summary>
-There are no comments for Property U_K2P_Rate in the schema.
 </summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ChartOfAccount.Warehouses">
 	<summary>
@@ -6408,49 +6372,37 @@ There are no comments for Property ShipFromCode in the schema.
 	<summary>
 There are no comments for Property ShipFromDescription in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.U_K2P_DocNum">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.U_JC1SMTPT">
 	<summary>
-There are no comments for Property U_K2P_DocNum in the schema.
+There are no comments for Property U_JC1SMTPT in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.U_K2P_DocEntry">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.U_JC1Model">
 	<summary>
-There are no comments for Property U_K2P_DocEntry in the schema.
+There are no comments for Property U_JC1Model in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.U_K2P_Type">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.U_JC1VNDSP">
 	<summary>
-There are no comments for Property U_K2P_Type in the schema.
+There are no comments for Property U_JC1VNDSP in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.U_K2P_Pmt_Nbr">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.U_JC1VndId">
 	<summary>
-There are no comments for Property U_K2P_Pmt_Nbr in the schema.
+There are no comments for Property U_JC1VndId in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.U_K2P_Property">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.U_JC1VndCst">
 	<summary>
-There are no comments for Property U_K2P_Property in the schema.
+There are no comments for Property U_JC1VndCst in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.U_K2P_BldgPrcl">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.U_JC1CfgID">
 	<summary>
-There are no comments for Property U_K2P_BldgPrcl in the schema.
+There are no comments for Property U_JC1CfgID in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.U_K2P_UnitID">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.U_JC1Answr">
 	<summary>
-There are no comments for Property U_K2P_UnitID in the schema.
+There are no comments for Property U_JC1Answr in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.U_K2P_Floor">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.U_JC1_CIS_Id">
 	<summary>
-There are no comments for Property U_K2P_Floor in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.U_K2P_ChrgType">
-	<summary>
-There are no comments for Property U_K2P_ChrgType in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.U_K2P_ChrgLine">
-	<summary>
-There are no comments for Property U_K2P_ChrgLine in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.U_K2P_ChrgTo">
-	<summary>
-There are no comments for Property U_K2P_ChrgTo in the schema.
+There are no comments for Property U_JC1_CIS_Id in the schema.
 </summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.LineTaxJurisdictions">
 	<summary>
@@ -9423,33 +9375,65 @@ There are no comments for Property Cig in the schema.
 	<summary>
 There are no comments for Property Cup in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_K2P_DocNum">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_JC1_CIS_Id">
 	<summary>
-There are no comments for Property U_K2P_DocNum in the schema.
+There are no comments for Property U_JC1_CIS_Id in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_K2P_DocEntry">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_JC1_CIS_Num">
 	<summary>
-There are no comments for Property U_K2P_DocEntry in the schema.
+There are no comments for Property U_JC1_CIS_Num in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_K2P_Type">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_JC1_ShortDesc">
 	<summary>
-There are no comments for Property U_K2P_Type in the schema.
+There are no comments for Property U_JC1_ShortDesc in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_K2P_Pmt_Nbr">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_JC1_QNOTES">
 	<summary>
-There are no comments for Property U_K2P_Pmt_Nbr in the schema.
+There are no comments for Property U_JC1_QNOTES in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_K2P_SrcType">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_JC1_CCustPth">
 	<summary>
-There are no comments for Property U_K2P_SrcType in the schema.
+There are no comments for Property U_JC1_CCustPth in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_K2P_SrcEntry">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_JC1_CVendPth">
 	<summary>
-There are no comments for Property U_K2P_SrcEntry in the schema.
+There are no comments for Property U_JC1_CVendPth in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_K2P_Amount">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_JC1_CConfPrt">
 	<summary>
-There are no comments for Property U_K2P_Amount in the schema.
+There are no comments for Property U_JC1_CConfPrt in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_JC1_PrintDt">
+	<summary>
+There are no comments for Property U_JC1_PrintDt in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_JC1_FConfPrt">
+	<summary>
+There are no comments for Property U_JC1_FConfPrt in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_JC1_FPrintDt">
+	<summary>
+There are no comments for Property U_JC1_FPrintDt in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_JC1_RcvdDt">
+	<summary>
+There are no comments for Property U_JC1_RcvdDt in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_JC1_PrintJob">
+	<summary>
+There are no comments for Property U_JC1_PrintJob in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_JC1_PrintJbF">
+	<summary>
+There are no comments for Property U_JC1_PrintJbF in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_JC1_Comm">
+	<summary>
+There are no comments for Property U_JC1_Comm in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_JC1_StartUp">
+	<summary>
+There are no comments for Property U_JC1_StartUp in the schema.
 </summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.Document_ApprovalRequests">
 	<summary>
@@ -10049,49 +10033,37 @@ There are no comments for Property RemainingOpenInventoryQuantity in the schema.
 	<summary>
 There are no comments for Property LineStatus in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.U_K2P_DocNum">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.U_JC1SMTPT">
 	<summary>
-There are no comments for Property U_K2P_DocNum in the schema.
+There are no comments for Property U_JC1SMTPT in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.U_K2P_DocEntry">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.U_JC1Model">
 	<summary>
-There are no comments for Property U_K2P_DocEntry in the schema.
+There are no comments for Property U_JC1Model in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.U_K2P_Type">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.U_JC1VNDSP">
 	<summary>
-There are no comments for Property U_K2P_Type in the schema.
+There are no comments for Property U_JC1VNDSP in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.U_K2P_Pmt_Nbr">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.U_JC1VndId">
 	<summary>
-There are no comments for Property U_K2P_Pmt_Nbr in the schema.
+There are no comments for Property U_JC1VndId in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.U_K2P_Property">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.U_JC1VndCst">
 	<summary>
-There are no comments for Property U_K2P_Property in the schema.
+There are no comments for Property U_JC1VndCst in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.U_K2P_BldgPrcl">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.U_JC1CfgID">
 	<summary>
-There are no comments for Property U_K2P_BldgPrcl in the schema.
+There are no comments for Property U_JC1CfgID in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.U_K2P_UnitID">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.U_JC1Answr">
 	<summary>
-There are no comments for Property U_K2P_UnitID in the schema.
+There are no comments for Property U_JC1Answr in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.U_K2P_Floor">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.U_JC1_CIS_Id">
 	<summary>
-There are no comments for Property U_K2P_Floor in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.U_K2P_ChrgType">
-	<summary>
-There are no comments for Property U_K2P_ChrgType in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.U_K2P_ChrgLine">
-	<summary>
-There are no comments for Property U_K2P_ChrgLine in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.U_K2P_ChrgTo">
-	<summary>
-There are no comments for Property U_K2P_ChrgTo in the schema.
+There are no comments for Property U_JC1_CIS_Id in the schema.
 </summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.SerialNumbers">
 	<summary>
@@ -10382,33 +10354,65 @@ There are no comments for Property ShipToCode in the schema.
 	<summary>
 There are no comments for Property SAPPassport in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_K2P_DocNum">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_JC1_CIS_Id">
 	<summary>
-There are no comments for Property U_K2P_DocNum in the schema.
+There are no comments for Property U_JC1_CIS_Id in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_K2P_DocEntry">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_JC1_CIS_Num">
 	<summary>
-There are no comments for Property U_K2P_DocEntry in the schema.
+There are no comments for Property U_JC1_CIS_Num in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_K2P_Type">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_JC1_ShortDesc">
 	<summary>
-There are no comments for Property U_K2P_Type in the schema.
+There are no comments for Property U_JC1_ShortDesc in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_K2P_Pmt_Nbr">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_JC1_QNOTES">
 	<summary>
-There are no comments for Property U_K2P_Pmt_Nbr in the schema.
+There are no comments for Property U_JC1_QNOTES in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_K2P_SrcType">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_JC1_CCustPth">
 	<summary>
-There are no comments for Property U_K2P_SrcType in the schema.
+There are no comments for Property U_JC1_CCustPth in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_K2P_SrcEntry">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_JC1_CVendPth">
 	<summary>
-There are no comments for Property U_K2P_SrcEntry in the schema.
+There are no comments for Property U_JC1_CVendPth in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_K2P_Amount">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_JC1_CConfPrt">
 	<summary>
-There are no comments for Property U_K2P_Amount in the schema.
+There are no comments for Property U_JC1_CConfPrt in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_JC1_PrintDt">
+	<summary>
+There are no comments for Property U_JC1_PrintDt in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_JC1_FConfPrt">
+	<summary>
+There are no comments for Property U_JC1_FConfPrt in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_JC1_FPrintDt">
+	<summary>
+There are no comments for Property U_JC1_FPrintDt in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_JC1_RcvdDt">
+	<summary>
+There are no comments for Property U_JC1_RcvdDt in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_JC1_PrintJob">
+	<summary>
+There are no comments for Property U_JC1_PrintJob in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_JC1_PrintJbF">
+	<summary>
+There are no comments for Property U_JC1_PrintJbF in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_JC1_Comm">
+	<summary>
+There are no comments for Property U_JC1_Comm in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_JC1_StartUp">
+	<summary>
+There are no comments for Property U_JC1_StartUp in the schema.
 </summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.StockTransfer_ApprovalRequests">
 	<summary>
@@ -17635,10 +17639,6 @@ There are no comments for Property IsActive in the schema.
 	<summary>
 There are no comments for Property BusinessPartnerType in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.GLAccountAdvancedRule.VATGroup">
-	<summary>
-There are no comments for Property VATGroup in the schema.
-</summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.GLAccountAdvancedRule.BPCode">
 	<summary>
 There are no comments for Property BPCode in the schema.
@@ -17690,6 +17690,10 @@ There are no comments for Country in the schema.
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.GLAccountAdvancedRule.ChartOfAccount">
 	<summary>
 There are no comments for ChartOfAccount in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.GLAccountAdvancedRule.BusinessPartner">
+	<summary>
+There are no comments for BusinessPartner in the schema.
 </summary>
 </member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.GLAccountAdvancedRule">
 	<summary>
@@ -24217,6 +24221,14 @@ There are no comments for Property CreateDate in the schema.
 	<summary>
 There are no comments for Property CreateTime in the schema.
 </summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.BPAddress.U_JC1_CIS_ID">
+	<summary>
+There are no comments for Property U_JC1_CIS_ID in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.BPAddress.U_JC1_CIS_ZN">
+	<summary>
+There are no comments for Property U_JC1_CIS_ZN in the schema.
+</summary>
 </member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.BPAddress">
 	<summary>
 There are no comments for ComplexType SAPB1.BPAddress in the schema.
@@ -25907,9 +25919,25 @@ There are no comments for Property DefaultTransporterEntry in the schema.
 	<summary>
 There are no comments for Property DefaultTransporterLineNumber in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.BusinessPartner.U_K2P_TenantPW">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.BusinessPartner.U_JC1_CIS_Id">
 	<summary>
-There are no comments for Property U_K2P_TenantPW in the schema.
+There are no comments for Property U_JC1_CIS_Id in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.BusinessPartner.U_JC1_CIS_Num">
+	<summary>
+There are no comments for Property U_JC1_CIS_Num in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.BusinessPartner.U_JC1_EmailConf">
+	<summary>
+There are no comments for Property U_JC1_EmailConf in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.BusinessPartner.U_JC1_HidePrice">
+	<summary>
+There are no comments for Property U_JC1_HidePrice in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.BusinessPartner.U_JC1_CISSynch">
+	<summary>
+There are no comments for Property U_JC1_CISSynch in the schema.
 </summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.BusinessPartner.BPAddresses">
 	<summary>
@@ -26826,6 +26854,18 @@ There are no comments for Property UpdateAllocation in the schema.
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ProductionOrder.SAPPassport">
 	<summary>
 There are no comments for Property SAPPassport in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ProductionOrder.U_JC1CfgXM">
+	<summary>
+There are no comments for Property U_JC1CfgXM in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ProductionOrder.U_JC1CfgID">
+	<summary>
+There are no comments for Property U_JC1CfgID in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ProductionOrder.U_JC1Answr">
+	<summary>
+There are no comments for Property U_JC1Answr in the schema.
 </summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ProductionOrder.ProductionOrderLines">
 	<summary>
@@ -34275,10 +34315,6 @@ There are no comments for Property Cig in the schema.
 	<summary>
 There are no comments for Property Cup in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JournalEntryLine.U_K2P_ChrgType">
-	<summary>
-There are no comments for Property U_K2P_ChrgType in the schema.
-</summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JournalEntryLine.CashFlowAssignments">
 	<summary>
 There are no comments for Property CashFlowAssignments in the schema.
@@ -37759,6 +37795,38 @@ There are no comments for Property CreateDate in the schema.
 	<summary>
 There are no comments for Property CreateTime in the schema.
 </summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Item.U_JC1Synch">
+	<summary>
+There are no comments for Property U_JC1Synch in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Item.U_JC1_B1Price">
+	<summary>
+There are no comments for Property U_JC1_B1Price in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Item.U_JC1BOM">
+	<summary>
+There are no comments for Property U_JC1BOM in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Item.U_JC1SMTPT">
+	<summary>
+There are no comments for Property U_JC1SMTPT in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Item.U_JC1MDLDSC">
+	<summary>
+There are no comments for Property U_JC1MDLDSC in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Item.U_JC1Answr">
+	<summary>
+There are no comments for Property U_JC1Answr in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Item.U_JC1_ItemType">
+	<summary>
+There are no comments for Property U_JC1_ItemType in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Item.U_JC1_CISCatg">
+	<summary>
+There are no comments for Property U_JC1_CISCatg in the schema.
+</summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Item.ItemPrices">
 	<summary>
 There are no comments for Property ItemPrices in the schema.
@@ -41091,38 +41159,6 @@ There are no comments for Property ValidTo in the schema.
 	<summary>
 There are no comments for Property Active in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Project.U_K2P_Partner">
-	<summary>
-There are no comments for Property U_K2P_Partner in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Project.U_K2P_BillTo">
-	<summary>
-There are no comments for Property U_K2P_BillTo in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Project.U_K2P_Billable">
-	<summary>
-There are no comments for Property U_K2P_Billable in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Project.U_K2P_EstHr">
-	<summary>
-There are no comments for Property U_K2P_EstHr in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Project.U_K2P_ActHrs">
-	<summary>
-There are no comments for Property U_K2P_ActHrs in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Project.U_K2P_Rate">
-	<summary>
-There are no comments for Property U_K2P_Rate in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Project.U_K2P_Estimate">
-	<summary>
-There are no comments for Property U_K2P_Estimate in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Project.U_K2P_Actual">
-	<summary>
-There are no comments for Property U_K2P_Actual in the schema.
-</summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Project.SalesOpportunities">
 	<summary>
 There are no comments for SalesOpportunities in the schema.
@@ -41963,6 +41999,18 @@ There are no comments for Property HideBOMComponentsInPrintout in the schema.
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ProductTree.ProductDescription">
 	<summary>
 There are no comments for Property ProductDescription in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ProductTree.U_JC1CfgXM">
+	<summary>
+There are no comments for Property U_JC1CfgXM in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ProductTree.U_JC1CfgID">
+	<summary>
+There are no comments for Property U_JC1CfgID in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ProductTree.U_JC1Answr">
+	<summary>
+There are no comments for Property U_JC1Answr in the schema.
 </summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ProductTree.ProductTreeLines">
 	<summary>
@@ -44385,289 +44433,66 @@ There are no comments for Property Description in the schema.
 	<summary>
 There are no comments for ComplexType SAPB1.SalesOpportunityInterestSetupParams in the schema.
 </summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.K2P_UNIT.CreateK2P_UNIT(System.Int32,System.Int32)">
+</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CARTON.CreateCON_CIS_CARTON(System.String,System.String)">
 	<summary>
-Create a new K2P_UNIT object.
+Create a new CON_CIS_CARTON object.
 </summary>
-	<param name="docEntry">Initial value of DocEntry.</param>
-	<param name="lineId">Initial value of LineId.</param>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_UNIT.DocEntry">
+	<param name="code">Initial value of Code.</param>
+	<param name="name">Initial value of Name.</param>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CARTON.Code">
 	<summary>
-There are no comments for Property DocEntry in the schema.
+There are no comments for Property Code in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_UNIT.LineId">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CARTON.Name">
 	<summary>
-There are no comments for Property LineId in the schema.
+There are no comments for Property Name in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_UNIT.VisOrder">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CARTON.U_CON_DATE">
 	<summary>
-There are no comments for Property VisOrder in the schema.
+There are no comments for Property U_CON_DATE in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_UNIT.Object">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CARTON.U_CON_Factory">
 	<summary>
-There are no comments for Property Object in the schema.
+There are no comments for Property U_CON_Factory in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_UNIT.LogInst">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CARTON.U_CON_Year">
 	<summary>
-There are no comments for Property LogInst in the schema.
+There are no comments for Property U_CON_Year in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_UNIT.U_UnitID">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CARTON.U_CON_Week">
 	<summary>
-There are no comments for Property U_UnitID in the schema.
+There are no comments for Property U_CON_Week in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_UNIT.U_Floor">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CARTON.U_CON_Number">
 	<summary>
-There are no comments for Property U_Floor in the schema.
+There are no comments for Property U_CON_Number in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_UNIT.U_Desc">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CARTON.U_CON_Notes">
 	<summary>
-There are no comments for Property U_Desc in the schema.
+There are no comments for Property U_CON_Notes in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_UNIT.U_Type">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CARTON.U_CON_Orders">
 	<summary>
-There are no comments for Property U_Type in the schema.
+There are no comments for Property U_CON_Orders in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_UNIT.U_Rental">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CARTON.U_CON_Units">
 	<summary>
-There are no comments for Property U_Rental in the schema.
+There are no comments for Property U_CON_Units in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_UNIT.U_Area">
+</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CARTON">
 	<summary>
-There are no comments for Property U_Area in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_UNIT.U_Active">
-	<summary>
-There are no comments for Property U_Active in the schema.
-</summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_UNIT">
-	<summary>
-There are no comments for ComplexType SAPB1.K2P_UNIT in the schema.
-</summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL_AT.CreateK2P_BLDGPRCL_AT(System.Int32,System.Int32)">
-	<summary>
-Create a new K2P_BLDGPRCL_AT object.
-</summary>
-	<param name="docEntry">Initial value of DocEntry.</param>
-	<param name="lineId">Initial value of LineId.</param>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL_AT.DocEntry">
-	<summary>
-There are no comments for Property DocEntry in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL_AT.LineId">
-	<summary>
-There are no comments for Property LineId in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL_AT.VisOrder">
-	<summary>
-There are no comments for Property VisOrder in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL_AT.Object">
-	<summary>
-There are no comments for Property Object in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL_AT.LogInst">
-	<summary>
-There are no comments for Property LogInst in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL_AT.U_FPath">
-	<summary>
-There are no comments for Property U_FPath in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL_AT.U_Fname">
-	<summary>
-There are no comments for Property U_Fname in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL_AT.U_AttachDt">
-	<summary>
-There are no comments for Property U_AttachDt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL_AT.U_Descr">
-	<summary>
-There are no comments for Property U_Descr in the schema.
-</summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL_AT">
-	<summary>
-There are no comments for ComplexType SAPB1.K2P_BLDGPRCL_AT in the schema.
-</summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.CreateK2P_BLDGPRCL(System.Int32)">
-	<summary>
-Create a new K2P_BLDGPRCL object.
-</summary>
-	<param name="docEntry">Initial value of DocEntry.</param>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.DocNum">
-	<summary>
-There are no comments for Property DocNum in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.Period">
-	<summary>
-There are no comments for Property Period in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.Instance">
-	<summary>
-There are no comments for Property Instance in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.Series">
-	<summary>
-There are no comments for Property Series in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.Handwrtten">
-	<summary>
-There are no comments for Property Handwrtten in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.Status">
-	<summary>
-There are no comments for Property Status in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.RequestStatus">
-	<summary>
-There are no comments for Property RequestStatus in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.Creator">
-	<summary>
-There are no comments for Property Creator in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.Remark">
-	<summary>
-There are no comments for Property Remark in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.DocEntry">
-	<summary>
-There are no comments for Property DocEntry in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.Canceled">
-	<summary>
-There are no comments for Property Canceled in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.Object">
-	<summary>
-There are no comments for Property Object in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.LogInst">
-	<summary>
-There are no comments for Property LogInst in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.UserSign">
-	<summary>
-There are no comments for Property UserSign in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.Transfered">
-	<summary>
-There are no comments for Property Transfered in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.CreateDate">
-	<summary>
-There are no comments for Property CreateDate in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.CreateTime">
-	<summary>
-There are no comments for Property CreateTime in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.UpdateDate">
-	<summary>
-There are no comments for Property UpdateDate in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.UpdateTime">
-	<summary>
-There are no comments for Property UpdateTime in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.DataSource">
-	<summary>
-There are no comments for Property DataSource in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.U_Name">
-	<summary>
-There are no comments for Property U_Name in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.U_Property">
-	<summary>
-There are no comments for Property U_Property in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.U_BldgPrcl">
-	<summary>
-There are no comments for Property U_BldgPrcl in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.U_Area">
-	<summary>
-There are no comments for Property U_Area in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.U_Descr">
-	<summary>
-There are no comments for Property U_Descr in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.U_Addr1">
-	<summary>
-There are no comments for Property U_Addr1 in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.U_Addr2">
-	<summary>
-There are no comments for Property U_Addr2 in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.U_City">
-	<summary>
-There are no comments for Property U_City in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.U_County">
-	<summary>
-There are no comments for Property U_County in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.U_State">
-	<summary>
-There are no comments for Property U_State in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.U_ZipCode">
-	<summary>
-There are no comments for Property U_ZipCode in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.U_Country">
-	<summary>
-There are no comments for Property U_Country in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.U_PicPath">
-	<summary>
-There are no comments for Property U_PicPath in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.U_PicRatio">
-	<summary>
-There are no comments for Property U_PicRatio in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.U_Occupancy">
-	<summary>
-There are no comments for Property U_Occupancy in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.U_AtcEntry">
-	<summary>
-There are no comments for Property U_AtcEntry in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.U_Attachment">
-	<summary>
-There are no comments for Property U_Attachment in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.U_Type">
-	<summary>
-There are no comments for Property U_Type in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.K2P_UNITCollection">
-	<summary>
-There are no comments for Property K2P_UNITCollection in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL.K2P_BLDGPRCL_ATCollection">
-	<summary>
-There are no comments for Property K2P_BLDGPRCL_ATCollection in the schema.
-</summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCL">
-	<summary>
-There are no comments for SAPB1.K2P_BLDGPRCL in the schema.
+There are no comments for SAPB1.CON_CIS_CARTON in the schema.
 </summary>
 	<KeyProperties>
-DocEntry
+Code
 </KeyProperties>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCLParams.DocEntry">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CARTONParams.Code">
 	<summary>
-There are no comments for Property DocEntry in the schema.
+There are no comments for Property Code in the schema.
 </summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_BLDGPRCLParams">
+</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CARTONParams">
 	<summary>
-There are no comments for ComplexType SAPB1.K2P_BLDGPRCLParams in the schema.
+There are no comments for ComplexType SAPB1.CON_CIS_CARTONParams in the schema.
 </summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.InvokeParams.Value">
 	<summary>
@@ -44677,1505 +44502,120 @@ There are no comments for Property Value in the schema.
 	<summary>
 There are no comments for ComplexType SAPB1.InvokeParams in the schema.
 </summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPE.CreateK2P_CHRGTYPE(System.String,System.Int32)">
+</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.JC1_CONFIG.CreateJC1_CONFIG(System.String,System.String)">
 	<summary>
-Create a new K2P_CHRGTYPE object.
+Create a new JC1_CONFIG object.
 </summary>
 	<param name="code">Initial value of Code.</param>
-	<param name="docEntry">Initial value of DocEntry.</param>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPE.Code">
+	<param name="name">Initial value of Name.</param>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_CONFIG.Code">
 	<summary>
 There are no comments for Property Code in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPE.Name">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_CONFIG.Name">
 	<summary>
 There are no comments for Property Name in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPE.DocEntry">
-	<summary>
-There are no comments for Property DocEntry in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPE.Canceled">
-	<summary>
-There are no comments for Property Canceled in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPE.Object">
-	<summary>
-There are no comments for Property Object in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPE.LogInst">
-	<summary>
-There are no comments for Property LogInst in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPE.UserSign">
-	<summary>
-There are no comments for Property UserSign in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPE.Transfered">
-	<summary>
-There are no comments for Property Transfered in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPE.CreateDate">
-	<summary>
-There are no comments for Property CreateDate in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPE.CreateTime">
-	<summary>
-There are no comments for Property CreateTime in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPE.UpdateDate">
-	<summary>
-There are no comments for Property UpdateDate in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPE.UpdateTime">
-	<summary>
-There are no comments for Property UpdateTime in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPE.DataSource">
-	<summary>
-There are no comments for Property DataSource in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPE.U_Escrow">
-	<summary>
-There are no comments for Property U_Escrow in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPE.U_BillFreq">
-	<summary>
-There are no comments for Property U_BillFreq in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPE.U_Account">
-	<summary>
-There are no comments for Property U_Account in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPE.U_Amt">
-	<summary>
-There are no comments for Property U_Amt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPE.U_Rate">
-	<summary>
-There are no comments for Property U_Rate in the schema.
-</summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPE">
-	<summary>
-There are no comments for SAPB1.K2P_CHRGTYPE in the schema.
-</summary>
-	<KeyProperties>
-Code
-</KeyProperties>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPEParams.Code">
-	<summary>
-There are no comments for Property Code in the schema.
-</summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CHRGTYPEParams">
-	<summary>
-There are no comments for ComplexType SAPB1.K2P_CHRGTYPEParams in the schema.
-</summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_CHRGS.CreateK2P_CONTRACT_CHRGS(System.Int32,System.Int32)">
-	<summary>
-Create a new K2P_CONTRACT_CHRGS object.
-</summary>
-	<param name="docEntry">Initial value of DocEntry.</param>
-	<param name="lineId">Initial value of LineId.</param>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_CHRGS.DocEntry">
-	<summary>
-There are no comments for Property DocEntry in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_CHRGS.LineId">
-	<summary>
-There are no comments for Property LineId in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_CHRGS.VisOrder">
-	<summary>
-There are no comments for Property VisOrder in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_CHRGS.Object">
-	<summary>
-There are no comments for Property Object in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_CHRGS.LogInst">
-	<summary>
-There are no comments for Property LogInst in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_CHRGS.U_ChrgType">
-	<summary>
-There are no comments for Property U_ChrgType in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_CHRGS.U_Escrow">
-	<summary>
-There are no comments for Property U_Escrow in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_CHRGS.U_BillFreq">
-	<summary>
-There are no comments for Property U_BillFreq in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_CHRGS.U_Amt">
-	<summary>
-There are no comments for Property U_Amt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_CHRGS.U_Account">
-	<summary>
-There are no comments for Property U_Account in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_CHRGS.U_Balance">
-	<summary>
-There are no comments for Property U_Balance in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_CHRGS.U_FstBilDt">
-	<summary>
-There are no comments for Property U_FstBilDt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_CHRGS.U_EndDt">
-	<summary>
-There are no comments for Property U_EndDt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_CHRGS.U_LstBilDt">
-	<summary>
-There are no comments for Property U_LstBilDt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_CHRGS.U_NxtEscDt">
-	<summary>
-There are no comments for Property U_NxtEscDt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_CHRGS.U_NxtEsAmt">
-	<summary>
-There are no comments for Property U_NxtEsAmt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_CHRGS.U_Vendor">
-	<summary>
-There are no comments for Property U_Vendor in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_CHRGS.U_AtcEntry">
-	<summary>
-There are no comments for Property U_AtcEntry in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_CHRGS.U_Attachment">
-	<summary>
-There are no comments for Property U_Attachment in the schema.
-</summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_CHRGS">
-	<summary>
-There are no comments for ComplexType SAPB1.K2P_CONTRACT_CHRGS in the schema.
-</summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_AT.CreateK2P_CONTRACT_AT(System.Int32,System.Int32)">
-	<summary>
-Create a new K2P_CONTRACT_AT object.
-</summary>
-	<param name="docEntry">Initial value of DocEntry.</param>
-	<param name="lineId">Initial value of LineId.</param>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_AT.DocEntry">
-	<summary>
-There are no comments for Property DocEntry in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_AT.LineId">
-	<summary>
-There are no comments for Property LineId in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_AT.VisOrder">
-	<summary>
-There are no comments for Property VisOrder in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_AT.Object">
-	<summary>
-There are no comments for Property Object in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_AT.LogInst">
-	<summary>
-There are no comments for Property LogInst in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_AT.U_FPath">
-	<summary>
-There are no comments for Property U_FPath in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_AT.U_Fname">
-	<summary>
-There are no comments for Property U_Fname in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_AT.U_AttachDt">
-	<summary>
-There are no comments for Property U_AttachDt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_AT.U_Descr">
-	<summary>
-There are no comments for Property U_Descr in the schema.
-</summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT_AT">
-	<summary>
-There are no comments for ComplexType SAPB1.K2P_CONTRACT_AT in the schema.
-</summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.CreateK2P_CONTRACT(System.Int32)">
-	<summary>
-Create a new K2P_CONTRACT object.
-</summary>
-	<param name="docEntry">Initial value of DocEntry.</param>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.DocNum">
-	<summary>
-There are no comments for Property DocNum in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.Period">
-	<summary>
-There are no comments for Property Period in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.Instance">
-	<summary>
-There are no comments for Property Instance in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.Series">
-	<summary>
-There are no comments for Property Series in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.Handwrtten">
-	<summary>
-There are no comments for Property Handwrtten in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.Status">
-	<summary>
-There are no comments for Property Status in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.RequestStatus">
-	<summary>
-There are no comments for Property RequestStatus in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.Creator">
-	<summary>
-There are no comments for Property Creator in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.Remark">
-	<summary>
-There are no comments for Property Remark in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.DocEntry">
-	<summary>
-There are no comments for Property DocEntry in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.Canceled">
-	<summary>
-There are no comments for Property Canceled in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.Object">
-	<summary>
-There are no comments for Property Object in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.LogInst">
-	<summary>
-There are no comments for Property LogInst in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.UserSign">
-	<summary>
-There are no comments for Property UserSign in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.Transfered">
-	<summary>
-There are no comments for Property Transfered in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.CreateDate">
-	<summary>
-There are no comments for Property CreateDate in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.CreateTime">
-	<summary>
-There are no comments for Property CreateTime in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.UpdateDate">
-	<summary>
-There are no comments for Property UpdateDate in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.UpdateTime">
-	<summary>
-There are no comments for Property UpdateTime in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.DataSource">
-	<summary>
-There are no comments for Property DataSource in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_Property">
-	<summary>
-There are no comments for Property U_Property in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_BldgPrcl">
-	<summary>
-There are no comments for Property U_BldgPrcl in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_UnitID">
-	<summary>
-There are no comments for Property U_UnitID in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_Floor">
-	<summary>
-There are no comments for Property U_Floor in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_PmtType">
-	<summary>
-There are no comments for Property U_PmtType in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_Status">
-	<summary>
-There are no comments for Property U_Status in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_SignedDt">
-	<summary>
-There are no comments for Property U_SignedDt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_QuoteDt">
-	<summary>
-There are no comments for Property U_QuoteDt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_CntSntDt">
-	<summary>
-There are no comments for Property U_CntSntDt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_CardCode">
-	<summary>
-There are no comments for Property U_CardCode in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_CardName">
-	<summary>
-There are no comments for Property U_CardName in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_Contact">
-	<summary>
-There are no comments for Property U_Contact in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_Email">
-	<summary>
-There are no comments for Property U_Email in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_Phone1">
-	<summary>
-There are no comments for Property U_Phone1 in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_Phone2">
-	<summary>
-There are no comments for Property U_Phone2 in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_Fax">
-	<summary>
-There are no comments for Property U_Fax in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_Addr1">
-	<summary>
-There are no comments for Property U_Addr1 in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_Addr2">
-	<summary>
-There are no comments for Property U_Addr2 in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_City">
-	<summary>
-There are no comments for Property U_City in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_County">
-	<summary>
-There are no comments for Property U_County in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_State">
-	<summary>
-There are no comments for Property U_State in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_ZipCode">
-	<summary>
-There are no comments for Property U_ZipCode in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_CreateDt">
-	<summary>
-There are no comments for Property U_CreateDt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_FromDt">
-	<summary>
-There are no comments for Property U_FromDt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_BillFreq">
-	<summary>
-There are no comments for Property U_BillFreq in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_Term">
-	<summary>
-There are no comments for Property U_Term in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_EndDt">
-	<summary>
-There are no comments for Property U_EndDt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_TermDt">
-	<summary>
-There are no comments for Property U_TermDt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_GrossAmt">
-	<summary>
-There are no comments for Property U_GrossAmt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_PrincAmt">
-	<summary>
-There are no comments for Property U_PrincAmt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_MgmtFee">
-	<summary>
-There are no comments for Property U_MgmtFee in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_ResidAmt">
-	<summary>
-There are no comments for Property U_ResidAmt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_IntrstRt">
-	<summary>
-There are no comments for Property U_IntrstRt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_PrinInt">
-	<summary>
-There are no comments for Property U_PrinInt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_TotPmtPr">
-	<summary>
-There are no comments for Property U_TotPmtPr in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_OtherChg">
-	<summary>
-There are no comments for Property U_OtherChg in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_RentPer">
-	<summary>
-There are no comments for Property U_RentPer in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_PrinBal">
-	<summary>
-There are no comments for Property U_PrinBal in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_FstBilDt">
-	<summary>
-There are no comments for Property U_FstBilDt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_LastBill">
-	<summary>
-There are no comments for Property U_LastBill in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_LstBilDt">
-	<summary>
-There are no comments for Property U_LstBilDt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_Remarks">
-	<summary>
-There are no comments for Property U_Remarks in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_CloseDt">
-	<summary>
-There are no comments for Property U_CloseDt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_CostCent">
-	<summary>
-There are no comments for Property U_CostCent in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_ProjCode">
-	<summary>
-There are no comments for Property U_ProjCode in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_Admin">
-	<summary>
-There are no comments for Property U_Admin in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_Descr">
-	<summary>
-There are no comments for Property U_Descr in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_Deposit">
-	<summary>
-There are no comments for Property U_Deposit in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_DeposBal">
-	<summary>
-There are no comments for Property U_DeposBal in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_DownPay">
-	<summary>
-There are no comments for Property U_DownPay in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_PrePyAmt">
-	<summary>
-There are no comments for Property U_PrePyAmt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_PrePyBal">
-	<summary>
-There are no comments for Property U_PrePyBal in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_BillSeq1">
-	<summary>
-There are no comments for Property U_BillSeq1 in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_Amount1">
-	<summary>
-There are no comments for Property U_Amount1 in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_PmtMthd">
-	<summary>
-There are no comments for Property U_PmtMthd in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_JrnlId">
-	<summary>
-There are no comments for Property U_JrnlId in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_TotBilld">
-	<summary>
-There are no comments for Property U_TotBilld in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_NumBill">
-	<summary>
-There are no comments for Property U_NumBill in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_TAmount">
-	<summary>
-There are no comments for Property U_TAmount in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_NbrRenew">
-	<summary>
-There are no comments for Property U_NbrRenew in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_LstRenDt">
-	<summary>
-There are no comments for Property U_LstRenDt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_Post">
-	<summary>
-There are no comments for Property U_Post in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_Notes">
-	<summary>
-There are no comments for Property U_Notes in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_AutoRenew">
-	<summary>
-There are no comments for Property U_AutoRenew in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_RenewTrm">
-	<summary>
-There are no comments for Property U_RenewTrm in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_Step">
-	<summary>
-There are no comments for Property U_Step in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_TotRent">
-	<summary>
-There are no comments for Property U_TotRent in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_AvgRent">
-	<summary>
-There are no comments for Property U_AvgRent in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_StraightLn">
-	<summary>
-There are no comments for Property U_StraightLn in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_RevAccru">
-	<summary>
-There are no comments for Property U_RevAccru in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_Increase">
-	<summary>
-There are no comments for Property U_Increase in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_PctFlat">
-	<summary>
-There are no comments for Property U_PctFlat in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.U_Type">
-	<summary>
-There are no comments for Property U_Type in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.K2P_CONTRACT_CHRGSCollection">
-	<summary>
-There are no comments for Property K2P_CONTRACT_CHRGSCollection in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT.K2P_CONTRACT_ATCollection">
-	<summary>
-There are no comments for Property K2P_CONTRACT_ATCollection in the schema.
-</summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACT">
-	<summary>
-There are no comments for SAPB1.K2P_CONTRACT in the schema.
-</summary>
-	<KeyProperties>
-DocEntry
-</KeyProperties>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACTParams.DocEntry">
-	<summary>
-There are no comments for Property DocEntry in the schema.
-</summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_CONTRACTParams">
-	<summary>
-There are no comments for ComplexType SAPB1.K2P_CONTRACTParams in the schema.
-</summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.CreateK2P_LOG(System.Int32)">
-	<summary>
-Create a new K2P_LOG object.
-</summary>
-	<param name="docEntry">Initial value of DocEntry.</param>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.DocNum">
-	<summary>
-There are no comments for Property DocNum in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.Period">
-	<summary>
-There are no comments for Property Period in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.Instance">
-	<summary>
-There are no comments for Property Instance in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.Series">
-	<summary>
-There are no comments for Property Series in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.Handwrtten">
-	<summary>
-There are no comments for Property Handwrtten in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.Status">
-	<summary>
-There are no comments for Property Status in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.RequestStatus">
-	<summary>
-There are no comments for Property RequestStatus in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.Creator">
-	<summary>
-There are no comments for Property Creator in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.Remark">
-	<summary>
-There are no comments for Property Remark in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.DocEntry">
-	<summary>
-There are no comments for Property DocEntry in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.Canceled">
-	<summary>
-There are no comments for Property Canceled in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.Object">
-	<summary>
-There are no comments for Property Object in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.LogInst">
-	<summary>
-There are no comments for Property LogInst in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.UserSign">
-	<summary>
-There are no comments for Property UserSign in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.Transfered">
-	<summary>
-There are no comments for Property Transfered in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.CreateDate">
-	<summary>
-There are no comments for Property CreateDate in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.CreateTime">
-	<summary>
-There are no comments for Property CreateTime in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.UpdateDate">
-	<summary>
-There are no comments for Property UpdateDate in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.UpdateTime">
-	<summary>
-There are no comments for Property UpdateTime in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.DataSource">
-	<summary>
-There are no comments for Property DataSource in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.U_Operation">
-	<summary>
-There are no comments for Property U_Operation in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.U_Status">
-	<summary>
-There are no comments for Property U_Status in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.U_Error">
-	<summary>
-There are no comments for Property U_Error in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.U_Response">
-	<summary>
-There are no comments for Property U_Response in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.U_ViewName">
-	<summary>
-There are no comments for Property U_ViewName in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.U_ControllerName">
-	<summary>
-There are no comments for Property U_ControllerName in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.U_WebUser">
-	<summary>
-There are no comments for Property U_WebUser in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.U_Url">
-	<summary>
-There are no comments for Property U_Url in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG.U_Data">
-	<summary>
-There are no comments for Property U_Data in the schema.
-</summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOG">
-	<summary>
-There are no comments for SAPB1.K2P_LOG in the schema.
-</summary>
-	<KeyProperties>
-DocEntry
-</KeyProperties>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOGParams.DocEntry">
-	<summary>
-There are no comments for Property DocEntry in the schema.
-</summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_LOGParams">
-	<summary>
-There are no comments for ComplexType SAPB1.K2P_LOGParams in the schema.
-</summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.K2P_METAPROJECT.CreateK2P_METAPROJECT(System.String,System.Int32)">
-	<summary>
-Create a new K2P_METAPROJECT object.
-</summary>
-	<param name="code">Initial value of Code.</param>
-	<param name="docEntry">Initial value of DocEntry.</param>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_METAPROJECT.Code">
-	<summary>
-There are no comments for Property Code in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_METAPROJECT.Name">
-	<summary>
-There are no comments for Property Name in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_METAPROJECT.DocEntry">
-	<summary>
-There are no comments for Property DocEntry in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_METAPROJECT.Canceled">
-	<summary>
-There are no comments for Property Canceled in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_METAPROJECT.Object">
-	<summary>
-There are no comments for Property Object in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_METAPROJECT.LogInst">
-	<summary>
-There are no comments for Property LogInst in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_METAPROJECT.UserSign">
-	<summary>
-There are no comments for Property UserSign in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_METAPROJECT.Transfered">
-	<summary>
-There are no comments for Property Transfered in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_METAPROJECT.CreateDate">
-	<summary>
-There are no comments for Property CreateDate in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_METAPROJECT.CreateTime">
-	<summary>
-There are no comments for Property CreateTime in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_METAPROJECT.UpdateDate">
-	<summary>
-There are no comments for Property UpdateDate in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_METAPROJECT.UpdateTime">
-	<summary>
-There are no comments for Property UpdateTime in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_METAPROJECT.DataSource">
-	<summary>
-There are no comments for Property DataSource in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_METAPROJECT.U_Partner">
-	<summary>
-There are no comments for Property U_Partner in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_METAPROJECT.U_BillTo">
-	<summary>
-There are no comments for Property U_BillTo in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_METAPROJECT.U_Billable">
-	<summary>
-There are no comments for Property U_Billable in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_METAPROJECT.U_DfltRate">
-	<summary>
-There are no comments for Property U_DfltRate in the schema.
-</summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_METAPROJECT">
-	<summary>
-There are no comments for SAPB1.K2P_METAPROJECT in the schema.
-</summary>
-	<KeyProperties>
-Code
-</KeyProperties>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_METAPROJECTParams.Code">
-	<summary>
-There are no comments for Property Code in the schema.
-</summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_METAPROJECTParams">
-	<summary>
-There are no comments for ComplexType SAPB1.K2P_METAPROJECTParams in the schema.
-</summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PMCONFIG.CreateK2P_PMCONFIG(System.String,System.Int32)">
-	<summary>
-Create a new K2P_PMCONFIG object.
-</summary>
-	<param name="code">Initial value of Code.</param>
-	<param name="docEntry">Initial value of DocEntry.</param>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PMCONFIG.Code">
-	<summary>
-There are no comments for Property Code in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PMCONFIG.Name">
-	<summary>
-There are no comments for Property Name in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PMCONFIG.DocEntry">
-	<summary>
-There are no comments for Property DocEntry in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PMCONFIG.Canceled">
-	<summary>
-There are no comments for Property Canceled in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PMCONFIG.Object">
-	<summary>
-There are no comments for Property Object in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PMCONFIG.LogInst">
-	<summary>
-There are no comments for Property LogInst in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PMCONFIG.UserSign">
-	<summary>
-There are no comments for Property UserSign in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PMCONFIG.Transfered">
-	<summary>
-There are no comments for Property Transfered in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PMCONFIG.CreateDate">
-	<summary>
-There are no comments for Property CreateDate in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PMCONFIG.CreateTime">
-	<summary>
-There are no comments for Property CreateTime in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PMCONFIG.UpdateDate">
-	<summary>
-There are no comments for Property UpdateDate in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PMCONFIG.UpdateTime">
-	<summary>
-There are no comments for Property UpdateTime in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PMCONFIG.DataSource">
-	<summary>
-There are no comments for Property DataSource in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PMCONFIG.U_OnOff">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_CONFIG.U_OnOff">
 	<summary>
 There are no comments for Property U_OnOff in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PMCONFIG.U_Value">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_CONFIG.U_Value">
 	<summary>
 There are no comments for Property U_Value in the schema.
 </summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PMCONFIG">
+</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.JC1_CONFIG">
 	<summary>
-There are no comments for SAPB1.K2P_PMCONFIG in the schema.
+There are no comments for SAPB1.JC1_CONFIG in the schema.
 </summary>
 	<KeyProperties>
 Code
 </KeyProperties>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PMCONFIGParams.Code">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_CONFIGParams.Code">
 	<summary>
 There are no comments for Property Code in the schema.
 </summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PMCONFIGParams">
+</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.JC1_CONFIGParams">
 	<summary>
-There are no comments for ComplexType SAPB1.K2P_PMCONFIGParams in the schema.
+There are no comments for ComplexType SAPB1.JC1_CONFIGParams in the schema.
 </summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY_OWNERS.CreateK2P_PROPERTY_OWNERS(System.String,System.Int32)">
+</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.JC1_LICENSE.CreateJC1_LICENSE(System.String,System.String)">
 	<summary>
-Create a new K2P_PROPERTY_OWNERS object.
+Create a new JC1_LICENSE object.
 </summary>
 	<param name="code">Initial value of Code.</param>
-	<param name="lineId">Initial value of LineId.</param>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY_OWNERS.Code">
+	<param name="name">Initial value of Name.</param>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_LICENSE.Code">
 	<summary>
 There are no comments for Property Code in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY_OWNERS.LineId">
-	<summary>
-There are no comments for Property LineId in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY_OWNERS.Object">
-	<summary>
-There are no comments for Property Object in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY_OWNERS.LogInst">
-	<summary>
-There are no comments for Property LogInst in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY_OWNERS.U_CardCode">
-	<summary>
-There are no comments for Property U_CardCode in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY_OWNERS.U_PctShare">
-	<summary>
-There are no comments for Property U_PctShare in the schema.
-</summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY_OWNERS">
-	<summary>
-There are no comments for ComplexType SAPB1.K2P_PROPERTY_OWNERS in the schema.
-</summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY_AT.CreateK2P_PROPERTY_AT(System.String,System.Int32)">
-	<summary>
-Create a new K2P_PROPERTY_AT object.
-</summary>
-	<param name="code">Initial value of Code.</param>
-	<param name="lineId">Initial value of LineId.</param>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY_AT.Code">
-	<summary>
-There are no comments for Property Code in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY_AT.LineId">
-	<summary>
-There are no comments for Property LineId in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY_AT.Object">
-	<summary>
-There are no comments for Property Object in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY_AT.LogInst">
-	<summary>
-There are no comments for Property LogInst in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY_AT.U_FPath">
-	<summary>
-There are no comments for Property U_FPath in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY_AT.U_Fname">
-	<summary>
-There are no comments for Property U_Fname in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY_AT.U_AttachDt">
-	<summary>
-There are no comments for Property U_AttachDt in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY_AT.U_Descr">
-	<summary>
-There are no comments for Property U_Descr in the schema.
-</summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY_AT">
-	<summary>
-There are no comments for ComplexType SAPB1.K2P_PROPERTY_AT in the schema.
-</summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.CreateK2P_PROPERTY(System.String,System.Int32)">
-	<summary>
-Create a new K2P_PROPERTY object.
-</summary>
-	<param name="code">Initial value of Code.</param>
-	<param name="docEntry">Initial value of DocEntry.</param>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.Code">
-	<summary>
-There are no comments for Property Code in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.Name">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_LICENSE.Name">
 	<summary>
 There are no comments for Property Name in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.DocEntry">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_LICENSE.U_LicenKey">
 	<summary>
-There are no comments for Property DocEntry in the schema.
+There are no comments for Property U_LicenKey in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.Canceled">
+</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.JC1_LICENSE">
 	<summary>
-There are no comments for Property Canceled in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.Object">
-	<summary>
-There are no comments for Property Object in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.LogInst">
-	<summary>
-There are no comments for Property LogInst in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.UserSign">
-	<summary>
-There are no comments for Property UserSign in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.Transfered">
-	<summary>
-There are no comments for Property Transfered in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.CreateDate">
-	<summary>
-There are no comments for Property CreateDate in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.CreateTime">
-	<summary>
-There are no comments for Property CreateTime in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.UpdateDate">
-	<summary>
-There are no comments for Property UpdateDate in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.UpdateTime">
-	<summary>
-There are no comments for Property UpdateTime in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.DataSource">
-	<summary>
-There are no comments for Property DataSource in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_TaxID">
-	<summary>
-There are no comments for Property U_TaxID in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_Descr">
-	<summary>
-There are no comments for Property U_Descr in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_Contact">
-	<summary>
-There are no comments for Property U_Contact in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_Email">
-	<summary>
-There are no comments for Property U_Email in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_Phone1">
-	<summary>
-There are no comments for Property U_Phone1 in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_Addr1">
-	<summary>
-There are no comments for Property U_Addr1 in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_Addr2">
-	<summary>
-There are no comments for Property U_Addr2 in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_City">
-	<summary>
-There are no comments for Property U_City in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_County">
-	<summary>
-There are no comments for Property U_County in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_State">
-	<summary>
-There are no comments for Property U_State in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_ZipCode">
-	<summary>
-There are no comments for Property U_ZipCode in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_Country">
-	<summary>
-There are no comments for Property U_Country in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_Area">
-	<summary>
-There are no comments for Property U_Area in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_AtcEntry">
-	<summary>
-There are no comments for Property U_AtcEntry in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_Attachment">
-	<summary>
-There are no comments for Property U_Attachment in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_ProjCode">
-	<summary>
-There are no comments for Property U_ProjCode in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_CostCode">
-	<summary>
-There are no comments for Property U_CostCode in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_Dim2">
-	<summary>
-There are no comments for Property U_Dim2 in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_Dim3">
-	<summary>
-There are no comments for Property U_Dim3 in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_Dim4">
-	<summary>
-There are no comments for Property U_Dim4 in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_Dim5">
-	<summary>
-There are no comments for Property U_Dim5 in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_PicPath">
-	<summary>
-There are no comments for Property U_PicPath in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_PicRatio">
-	<summary>
-There are no comments for Property U_PicRatio in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.U_Type">
-	<summary>
-There are no comments for Property U_Type in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.K2P_PROPERTY_OWNERSCollection">
-	<summary>
-There are no comments for Property K2P_PROPERTY_OWNERSCollection in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY.K2P_PROPERTY_ATCollection">
-	<summary>
-There are no comments for Property K2P_PROPERTY_ATCollection in the schema.
-</summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTY">
-	<summary>
-There are no comments for SAPB1.K2P_PROPERTY in the schema.
+There are no comments for SAPB1.JC1_LICENSE in the schema.
 </summary>
 	<KeyProperties>
 Code
 </KeyProperties>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTYParams.Code">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_LICENSEParams.Code">
 	<summary>
 There are no comments for Property Code in the schema.
 </summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_PROPERTYParams">
+</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.JC1_LICENSEParams">
 	<summary>
-There are no comments for ComplexType SAPB1.K2P_PROPERTYParams in the schema.
+There are no comments for ComplexType SAPB1.JC1_LICENSEParams in the schema.
 </summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.CreateK2P_TASKS(System.Int32)">
+</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.JC1_LOG.CreateJC1_LOG(System.String,System.String)">
 	<summary>
-Create a new K2P_TASKS object.
+Create a new JC1_LOG object.
 </summary>
-	<param name="docEntry">Initial value of DocEntry.</param>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.DocNum">
+	<param name="code">Initial value of Code.</param>
+	<param name="name">Initial value of Name.</param>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_LOG.Code">
 	<summary>
-There are no comments for Property DocNum in the schema.
+There are no comments for Property Code in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.Period">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_LOG.Name">
 	<summary>
-There are no comments for Property Period in the schema.
+There are no comments for Property Name in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.Instance">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_LOG.U_Created">
 	<summary>
-There are no comments for Property Instance in the schema.
+There are no comments for Property U_Created in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.Series">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_LOG.U_Oper">
 	<summary>
-There are no comments for Property Series in the schema.
+There are no comments for Property U_Oper in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.Handwrtten">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_LOG.U_Message">
 	<summary>
-There are no comments for Property Handwrtten in the schema.
+There are no comments for Property U_Message in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.Status">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_LOG.U_Data">
 	<summary>
-There are no comments for Property Status in the schema.
+There are no comments for Property U_Data in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.RequestStatus">
+</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.JC1_LOG">
 	<summary>
-There are no comments for Property RequestStatus in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.Creator">
-	<summary>
-There are no comments for Property Creator in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.Remark">
-	<summary>
-There are no comments for Property Remark in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.DocEntry">
-	<summary>
-There are no comments for Property DocEntry in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.Canceled">
-	<summary>
-There are no comments for Property Canceled in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.Object">
-	<summary>
-There are no comments for Property Object in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.LogInst">
-	<summary>
-There are no comments for Property LogInst in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.UserSign">
-	<summary>
-There are no comments for Property UserSign in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.Transfered">
-	<summary>
-There are no comments for Property Transfered in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.CreateDate">
-	<summary>
-There are no comments for Property CreateDate in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.CreateTime">
-	<summary>
-There are no comments for Property CreateTime in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.UpdateDate">
-	<summary>
-There are no comments for Property UpdateDate in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.UpdateTime">
-	<summary>
-There are no comments for Property UpdateTime in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.DataSource">
-	<summary>
-There are no comments for Property DataSource in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.U_Status">
-	<summary>
-There are no comments for Property U_Status in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.U_Project">
-	<summary>
-There are no comments for Property U_Project in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.U_Descr">
-	<summary>
-There are no comments for Property U_Descr in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.U_Detail">
-	<summary>
-There are no comments for Property U_Detail in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.U_Billable">
-	<summary>
-There are no comments for Property U_Billable in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.U_BillTo">
-	<summary>
-There are no comments for Property U_BillTo in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.U_EstHrs">
-	<summary>
-There are no comments for Property U_EstHrs in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.U_ActHrs">
-	<summary>
-There are no comments for Property U_ActHrs in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.U_Rate">
-	<summary>
-There are no comments for Property U_Rate in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.U_Estimate">
-	<summary>
-There are no comments for Property U_Estimate in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.U_Actual">
-	<summary>
-There are no comments for Property U_Actual in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.U_Category">
-	<summary>
-There are no comments for Property U_Category in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.U_External">
-	<summary>
-There are no comments for Property U_External in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.U_Client">
-	<summary>
-There are no comments for Property U_Client in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS.U_Resource">
-	<summary>
-There are no comments for Property U_Resource in the schema.
-</summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKS">
-	<summary>
-There are no comments for SAPB1.K2P_TASKS in the schema.
+There are no comments for SAPB1.JC1_LOG in the schema.
 </summary>
 	<KeyProperties>
-DocEntry
+Code
 </KeyProperties>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKSParams.DocEntry">
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_LOGParams.Code">
 	<summary>
-There are no comments for Property DocEntry in the schema.
+There are no comments for Property Code in the schema.
 </summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TASKSParams">
+</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.JC1_LOGParams">
 	<summary>
-There are no comments for ComplexType SAPB1.K2P_TASKSParams in the schema.
-</summary>
-</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.CreateK2P_TIME(System.Int32)">
-	<summary>
-Create a new K2P_TIME object.
-</summary>
-	<param name="docEntry">Initial value of DocEntry.</param>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.DocNum">
-	<summary>
-There are no comments for Property DocNum in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.Period">
-	<summary>
-There are no comments for Property Period in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.Instance">
-	<summary>
-There are no comments for Property Instance in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.Series">
-	<summary>
-There are no comments for Property Series in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.Handwrtten">
-	<summary>
-There are no comments for Property Handwrtten in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.Status">
-	<summary>
-There are no comments for Property Status in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.RequestStatus">
-	<summary>
-There are no comments for Property RequestStatus in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.Creator">
-	<summary>
-There are no comments for Property Creator in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.Remark">
-	<summary>
-There are no comments for Property Remark in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.DocEntry">
-	<summary>
-There are no comments for Property DocEntry in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.Canceled">
-	<summary>
-There are no comments for Property Canceled in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.Object">
-	<summary>
-There are no comments for Property Object in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.LogInst">
-	<summary>
-There are no comments for Property LogInst in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.UserSign">
-	<summary>
-There are no comments for Property UserSign in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.Transfered">
-	<summary>
-There are no comments for Property Transfered in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.CreateDate">
-	<summary>
-There are no comments for Property CreateDate in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.CreateTime">
-	<summary>
-There are no comments for Property CreateTime in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.UpdateDate">
-	<summary>
-There are no comments for Property UpdateDate in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.UpdateTime">
-	<summary>
-There are no comments for Property UpdateTime in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.DataSource">
-	<summary>
-There are no comments for Property DataSource in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.U_Project">
-	<summary>
-There are no comments for Property U_Project in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.U_TaskID">
-	<summary>
-There are no comments for Property U_TaskID in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.U_TaskDescr">
-	<summary>
-There are no comments for Property U_TaskDescr in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.U_SubTask">
-	<summary>
-There are no comments for Property U_SubTask in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.U_Billable">
-	<summary>
-There are no comments for Property U_Billable in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.U_Comments">
-	<summary>
-There are no comments for Property U_Comments in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.U_Date">
-	<summary>
-There are no comments for Property U_Date in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.U_Start">
-	<summary>
-There are no comments for Property U_Start in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.U_End">
-	<summary>
-There are no comments for Property U_End in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.U_Time">
-	<summary>
-There are no comments for Property U_Time in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.U_Cleared">
-	<summary>
-There are no comments for Property U_Cleared in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.U_InvDoc">
-	<summary>
-There are no comments for Property U_InvDoc in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.U_InvEntry">
-	<summary>
-There are no comments for Property U_InvEntry in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME.U_Resource">
-	<summary>
-There are no comments for Property U_Resource in the schema.
-</summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIME">
-	<summary>
-There are no comments for SAPB1.K2P_TIME in the schema.
-</summary>
-	<KeyProperties>
-DocEntry
-</KeyProperties>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIMEParams.DocEntry">
-	<summary>
-There are no comments for Property DocEntry in the schema.
-</summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.K2P_TIMEParams">
-	<summary>
-There are no comments for ComplexType SAPB1.K2P_TIMEParams in the schema.
+There are no comments for ComplexType SAPB1.JC1_LOGParams in the schema.
 </summary>
 </member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.B1Session.CreateB1Session(System.String)">
 	<summary>

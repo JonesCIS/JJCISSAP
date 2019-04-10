@@ -2,7 +2,16 @@ Imports System.Text
 Imports System.IO
 Imports System.Security.Cryptography
 Imports SAPbobsCOM
-
+Imports System.Collections.Generic
+Imports System.Linq
+Imports System.Runtime.Serialization
+Imports System.ComponentModel
+Imports System.Xml
+Imports System.Xml.Serialization
+Imports System.Collections
+Imports System.Diagnostics
+Imports System.Data
+Imports System.Net
 Public Class ClsB1CIS
 
     Public Shared sAttachmentPath As String
@@ -18,7 +27,6 @@ Public Class ClsB1CIS
     Public Shared sAltPrLst As String
     Public Shared bBomAnsDesc As Boolean
     Public Shared bSlsRepCk As Boolean
-
 
     Public Shared Function GetCIS_Configuration(oCompany As SAPbobsCOM.Company, sCID As String, ByRef oConfigResponse As CIS_API.clsGetProductListResponse) As CIS_API.CIS_API4
         Dim sStr As String
@@ -253,6 +261,81 @@ Public Class ClsB1CIS
         End Try
 
 
+
+    End Function
+    Public Shared Function Init_CIS_API_SL(oPerform As clsPerform) As CIS_API.CIS_API4
+        Dim sYN As String
+        Dim Msg As String = ""
+        Dim CISKey, CISUser, CISPwd, CIS_APIUrl As String
+        Dim creds As New CIS_API.UserCredentials
+        Dim CISUserEncrypted As String, CISPwdEncrypted As String
+        Dim oCompanyService As SAPbobsCOM.CompanyService
+        Dim oPathAdmin As SAPbobsCOM.PathAdmin, sValue As String
+
+        Try
+
+            oCompanyService = oCompany.GetCompanyService
+            oPathAdmin = oCompanyService.GetPathAdmin()
+            sAttachmentPath = oPathAdmin.AttachmentsFolderPath
+            sValue = ""
+            sYN = ""
+
+            'JC1_CCustPth, JC1_CVendPth
+            GetOneConfigRec("CCustPth", sCustomerConfirmation, sValue, oCompany)
+            GetOneConfigRec("CVendPth", sVendorConfirmation, sValue, oCompany)
+            GetOneConfigRec("Custom", sYN, sCompanyCustomized, oCompany)
+            GetOneConfigRec("LinkBP", sYN, sLinkBP, oCompany)
+            'Atlternate Price List
+            GetOneConfigRec("AltPrLst", sYN, sAltPrLst, oCompany)
+            If sYN = "Y" Then
+                bAltPrLst = True
+            Else
+                bAltPrLst = False
+            End If
+            'Smart Part Flag
+            GetOneConfigRec("BOMSmtPt", sYN, sValue, oCompany)
+            If sYN = "Y" Then
+                bBOMSmtPt = True
+            Else
+                bBOMSmtPt = False
+            End If
+            'Smart Part Flag
+            GetOneConfigRec("VndSmtPt", sYN, sValue, oCompany)
+            If sYN = "Y" Then
+                bVndSmtPt = True
+            Else
+                bVndSmtPt = False
+            End If
+
+            'BomAnsDesc
+            GetOneConfigRec("BomAnDsc", sYN, sValue, oCompany)
+            If sYN = "Y" Then
+                bBomAnsDesc = True
+            Else
+                bBomAnsDesc = False
+            End If
+
+            'CISKey, CISUser, CISPwd, CISUrl
+            GetOneConfigRec("CISAPIKey", sYN, CISKey, oCompany)
+            GetOneConfigRec("CISAPIUser", sYN, CISUser, oCompany)
+            GetOneConfigRec("CISAPIPwd", sYN, CISPwd, oCompany)
+            GetOneConfigRec("CISAPIUrl", sYN, CIS_APIUrl, oCompany)
+            CISUserEncrypted = Encrypt(CISKey, CISUser)
+            CISPwdEncrypted = Encrypt(CISKey, CISPwd)
+            creds.userName = CISUserEncrypted
+            creds.password = CISPwdEncrypted
+
+            oCIS_API = New CIS_API.CIS_API4
+            oCIS_API.Url = CIS_APIUrl
+            oCIS_API.UserCredentialsValue = creds
+
+
+            Return oCIS_API
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("Error in Init_CIS_API: " & ex.Message & " " & CIS_APIUrl)
+            Throw ex1
+        End Try
 
     End Function
     Public Shared Function Init_CIS_API(oCompany As SAPbobsCOM.Company) As CIS_API.CIS_API4
@@ -1866,7 +1949,7 @@ Next_For:
 
 
     End Function
-    Public Shared Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), Optional iDealerId As Integer = 1) As String
+    Public Shared Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, oContents As CISDLL.CIS_API.clsProductListQuestion(), ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), Optional iDealerId As Integer = 1) As String
         Dim oProductListQuestion As CIS_API.clsProductListQuestion
         Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
@@ -1896,7 +1979,7 @@ Next_For:
             DescriptionOverwrite = ""
 
             lPrices = New List(Of Double)
-            For Each oProductListItem In oProducListConfig.Contents
+            For Each oProductListItem In oContents 'oProducListConfig.Contents 'oContents
 
                 i = i + 1
                 j = 0
@@ -1906,7 +1989,9 @@ Next_For:
                     Case CIS_API.ProductListItemType.QUESTION_TYPE
 
                         oProductListQuestion = oProductListItem
-                        For Each oProductListItem2 In oProductListQuestion.Contents 'the item list for this question
+                        For Each oProductListItem2 In oProductListQuestion.Contents 'the item list for this question 
+
+
                             j = j + 1
                             sLineSeg = ""
 
@@ -2077,9 +2162,9 @@ next_item:
                 If ClsB1CIS.bBOMSmtPt = True Then
                     'Check if the product list has changed
                     If bVndSmtPt Then
-                        CheckSmartPartProductList(sSmartPartItemCode.Trim, sJC1BOM, oCompany, oProducListConfig, bIntegration, sIntegration, sBomType)
+                        CheckSmartPartProductList(sSmartPartItemCode.Trim, sJC1BOM, oCompany, oProducListConfig, oContents, bIntegration, sIntegration, sBomType)
                     Else
-                        CheckSmartPartProductList(oProducListConfig.SmartPart.Trim, sJC1BOM, oCompany, oProducListConfig, bIntegration, sIntegration, sBomType)
+                        CheckSmartPartProductList(oProducListConfig.SmartPart.Trim, sJC1BOM, oCompany, oProducListConfig, oContents, bIntegration, sIntegration, sBomType)
                     End If
 
                 End If
@@ -2119,7 +2204,7 @@ next_item:
                 rs.DoQuery(sSQL)
 
                 If rs.RecordCount < 1 Then
-                    CreateBOM(oProducListConfig, sBOM, oCompany, bIntegration, sIntegration, sBomType)
+                    CreateBOM(oProducListConfig, oContents, sBOM, oCompany, bIntegration, sIntegration, sBomType)
                     oItem = oCompany.GetBusinessObject(BoObjectTypes.oItems)
                 End If
             Else
@@ -2160,7 +2245,7 @@ next_item:
                 CreateBOMItem(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse)
 
                 'Create the BOM
-                CreateBOM(oProducListConfig, sBOM, oCompany, bIntegration, sIntegration, sBomType)
+                CreateBOM(oProducListConfig, oContents, sBOM, oCompany, bIntegration, sIntegration, sBomType)
             End If
 
             If bVndSmtPt Then
@@ -2394,7 +2479,7 @@ next_item:
 
 
     End Sub
-    Private Shared Sub CheckSmartPartProductList(sItemCode As String, sJC1BOM As String, oCompany As SAPbobsCOM.Company, oProducListConfig As CIS_API.clsProductListConfig, bIntegration As Boolean, sIntegration As String, sBOMType As String)
+    Private Shared Sub CheckSmartPartProductList(sItemCode As String, sJC1BOM As String, oCompany As SAPbobsCOM.Company, oProducListConfig As CIS_API.clsProductListConfig, oContents As CISDLL.CIS_API.clsProductListItem(), bIntegration As Boolean, sIntegration As String, sBOMType As String)
         Dim sSQL, sJC1BOMNew As String, rs As SAPbobsCOM.Recordset, oBOM As SAPbobsCOM.ProductTrees
         Dim iRet, ierr As Integer, sErr As String, bFound As Boolean, i As Integer
         Dim oOITM As SAPbobsCOM.Items
@@ -2427,7 +2512,7 @@ next_item:
                 oBOM.Items.Delete()
             Next
             'Handle the items
-            HandleBOMItems(oBOM, oProducListConfig, bIntegration, sIntegration, oCompany)
+            HandleBOMItems(oBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany)
 
             'Re-calc JC1BOM
 
@@ -2472,7 +2557,7 @@ next_item:
         End Try
 
     End Sub
-    Public Shared Sub HandleBOMItems(oBOM As SAPbobsCOM.ProductTrees, oProducListConfig As CIS_API.clsProductListConfig, bIntegration As Boolean, sIntegration As String, oCompany As SAPbobsCOM.Company)
+    Public Shared Sub HandleBOMItems(oBOM As SAPbobsCOM.ProductTrees, oProducListConfig As CIS_API.clsProductListConfig, oContents As CISDLL.CIS_API.clsProductListItem(), bIntegration As Boolean, sIntegration As String, oCompany As SAPbobsCOM.Company)
         Dim bOK As Boolean, iRet, iErr, i As Integer, sErr, spartnumber As String
         Dim bFirst, bFirstStage As Boolean, smsg As String
         Dim oProductListItem2 As CIS_API.clsProductListItem
@@ -2484,7 +2569,7 @@ next_item:
         bFirstStage = True
         iStage = 0
 
-        For Each oProductListItem In oProducListConfig.Contents
+        For Each oProductListItem In oContents 'oProducListConfig.Contents
 
             Select Case oProductListItem.Type
 
@@ -2624,7 +2709,7 @@ Next_Bom_Item:
         End If
 
     End Function
-    Public Shared Sub CreateBOM(oProducListConfig As CIS_API.clsProductListConfig, sBom As String, oCompany As SAPbobsCOM.Company, bIntegration As Boolean, sIntegration As String, sBomType As String)
+    Public Shared Sub CreateBOM(oProducListConfig As CIS_API.clsProductListConfig, oContents As CISDLL.CIS_API.clsProductListItem(), sBom As String, oCompany As SAPbobsCOM.Company, bIntegration As Boolean, sIntegration As String, sBomType As String)
         Dim bOK As Boolean, iRet, iErr, i As Integer, sErr, spartnumber As String
         Dim oBOM As SAPbobsCOM.ProductTrees, bFirst As Boolean, smsg As String
         Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
@@ -2653,7 +2738,7 @@ Next_Bom_Item:
             bFirst = True
 
 
-            HandleBOMItems(oBOM, oProducListConfig, bIntegration, sIntegration, oCompany)
+            HandleBOMItems(oBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany)
 
 
             iRet = oBOM.Add()

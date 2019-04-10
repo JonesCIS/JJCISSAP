@@ -85,7 +85,7 @@ Public Class Form1
                 TextBox1.Text = "{""parameters"":{""quoteid"":10162,""date"":""2013-06-13"",""jobtype"":""WH-HD-T1"",""pricelevel"":""NV-C-00011"",""jurisdiction"":""NVBFAI00-00000127""},""elements"":[{""type"":""answer"",""identifier"":""WH-HD-TK-I-0056"",""clientid"":""9_24""},{""type"":""question"",""identifier"":""Drip_Pan"",""clientid"":""11""},{""type"":""question"",""identifier"":""Exp_Device"",""clientid"":""12""}]}"
             Case "PLACEORDER"
                 '{""parameters"":""%7b%22quoteid%22%3a100016%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22CIS_API%2c1%22%7d"",""quoteid"":""100016"",""prodmode"":true,""debug"":false}
-                TextBox1.Text = "{""quoteid"":""40018"",""prodmode"":True}"
+                TextBox1.Text = "{""quoteid"":""40038"",""prodmode"":True}"
             Case "PLACEORDERTEST"
                 TextBox1.Text = "{""quoteid"":""100004"",""prodmode"":False}"
                 'TextBox1.Text = "{""quoteid"":""10055"",""prodmode"":False}"
@@ -114,8 +114,8 @@ Public Class Form1
         Dim source, data As String, bConnected As Boolean
         Dim oPerform As clsPerform, oCompany As SAPbobsCOM.Company, s, sSkipCompany As String
         Dim oValidateGEO As ClsValidateGEO, obj As Object
-        Dim w As New JsonTextWriter, bOK As Boolean
-        Dim sYN As String
+        Dim w As New Jayrock.Json.JsonTextWriter, bOK As Boolean
+        Dim sYN, sMsg As String
 
 
         Try
@@ -164,10 +164,10 @@ Public Class Form1
 
             If B1ServiceLayer.Trim <> "" Then
                 'Connect to service Layer
-                SAPDBName = System.Configuration.ConfigurationManager.AppSettings("SAPDBName")
-                SAPUser = System.Configuration.ConfigurationManager.AppSettings("SAPUser")
-                SAPPassword = System.Configuration.ConfigurationManager.AppSettings("SAPPassword")
-                bConnected = clsPerform.ConnectToB1ServiceLayer(SAPDBName, SAPUser, SAPPassword)
+
+
+
+                bConnected = clsPerform.ConnectToB1ServiceLayer(oPerform, True, sMsg)
 
 
             Else
@@ -197,8 +197,8 @@ Public Class Form1
 
 
     End Sub
-    Public Sub EmitErrorBlock(ByRef w As JsonTextWriter, ByVal msgText As String)
-        w = New JsonTextWriter
+    Public Sub EmitErrorBlock(ByRef w As Jayrock.Json.JsonTextWriter, ByVal msgText As String)
+        w = New Jayrock.Json.JsonTextWriter
         w.WriteStartObject()
         w.WriteMember("success")
         w.WriteBoolean(False)
@@ -207,6 +207,39 @@ Public Class Form1
         w.WriteString(msgText)
         w.WriteEndArray()
         w.WriteEndObject()
+
+    End Sub
+
+    Private Sub Button2_Click(sender As System.Object, e As System.EventArgs) Handles Button2.Click
+        Dim oPerform As New clsPerform, bConnected, bLogin As Boolean, sMsg As String
+
+
+
+        If Button2.Text = "Logout SL" Then
+
+            bLogin = False
+
+        Else
+
+            bLogin = True
+
+        End If
+
+        bConnected = clsPerform.ConnectToB1ServiceLayer(oPerform, bLogin, sMsg)
+
+
+        TextBox2.Text = sMsg
+
+        If bConnected Then
+            Button2.Text = "Logout SL"
+        Else
+
+            Button2.Text = "Login SL"
+
+        End If
+
+
+
 
     End Sub
 
