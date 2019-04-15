@@ -418,7 +418,30 @@ Public Class clsCISDLL_SL
         Public Function GetOrdersCount() As Integer
             Return currentServiceContainer.Orders.Count()
         End Function
+        Public Function GetBusinessShippingCode(sShipname As String) As String
+            Dim listCodes As ArrayList = New ArrayList()
+            Dim ShipCode, sFilter As String
 
+            sFilter = "Name eq '" & sShipname.Trim & "'"
+
+            Try
+                Dim interRsltCodes As DataServiceQuery(Of ShippingType) = currentServiceContainer.ShippingTypes
+                interRsltCodes = interRsltCodes.AddQueryOption("$select", "Code")
+                interRsltCodes = interRsltCodes.AddQueryOption("$filter", sFilter)
+                Dim rsltCodes As List(Of ShippingType) = interRsltCodes.ToList()
+
+                For Each st As ShippingType In rsltCodes
+                    listCodes.Add(st.Code)
+                Next
+
+                ShipCode = listCodes(0)
+
+            Catch ex As Exception
+                Throw ex
+            End Try
+
+            Return ShipCode
+        End Function
         Public Function GetBusinessPartnerCardCodeList() As ArrayList
             Dim listCardCodes As ArrayList = New ArrayList()
 
@@ -439,8 +462,38 @@ Public Class clsCISDLL_SL
 
             Return listCardCodes
         End Function
+        Public Function Get_Branch_BPLId(BPLName As String) As Integer
+            Dim listBranchItems As ArrayList = New ArrayList(), s As String
+            Dim interRsltBranch As DataServiceQuery(Of Branch)
+            Dim sFilter As String, iBPLId As Integer
+
+            sFilter = "BPLName eq '" & BPLName.Trim & "'"
+
+            Try
+                interRsltBranch = currentServiceContainer.Branches '
+                interRsltBranch = interRsltBranch.AddQueryOption("$select", "BPLId") 'This proccesses the call to SL?
+                interRsltBranch = interRsltBranch.AddQueryOption("$filter", sFilter)
+                currentDefaultPagingSizing = currentServiceContainer.Branches.Count()
+                Dim rsltBranch As List(Of Branch) = interRsltBranch.ToList()
 
 
+                Try
+                    'iBPLId = rsltBranch(0)
+
+                Catch ex As Exception
+
+                End Try
+
+
+
+            Catch ex As Exception
+                s = "Get_Branch_BPLId: " & ex.Message
+                Dim ex1 As New Exception(s)
+                Throw ex1
+            End Try
+
+
+        End Function
         Public Function Get_Branch_Items() As ArrayList
             Dim listBranchItems As ArrayList = New ArrayList(), s As String
             Dim interRsltBranch As DataServiceQuery(Of Branch)
@@ -716,7 +769,17 @@ Public Class clsCISDLL_SL
 
             Return ordersPage
         End Function
+        Public Function GetOrderWithQuoteNum(ByVal QuoteNum As String) As Document
+            Dim order As Document = Nothing
 
+            Try
+                order = currentServiceContainer.Orders.Where(Function(cursor) cursor.U_JC1_CIS_Num = QuoteNum).SingleOrDefault()
+            Catch ex As Exception
+                Throw ex
+            End Try
+
+            Return order
+        End Function
         Public Function GetOrderWithDocEntry(ByVal docEntry As Integer) As Document
             Dim order As Document = Nothing
 
@@ -775,7 +838,31 @@ Public Class clsCISDLL_SL
 
             Return newOrderDoc
         End Function
+        Public Sub UpdateOrderQuoteID(ByVal docUpdate As Document, ByVal semantics As UpdateSemantics)
+            'Dim docUpdate As Document = Nothing
 
+            Try
+                'docUpdate = CType(currentServiceContainer.Orders.Where(Function(cursor) cursor.DocEntry = docEntry).SingleOrDefault(), Document)
+                'If docUpdate Is Nothing Then Throw New Exception("No order with DocEntry=" & docEntry.ToString() & " can be found")
+
+                'If bUpdateComments Then
+                '    docUpdate.Comments = strDesc
+                'Else
+                '    newLine.DocEntry = docUpdate.DocEntry
+                '    docUpdate.DocumentLines.Add(newLine)
+                'End If
+
+                currentServiceContainer.UpdateObject(docUpdate)
+                Dim updateSemantics1 As SaveChangesOptions = SaveChangesOptions.ReplaceOnUpdate
+                If semantics = UpdateSemantics.PATCH Then updateSemantics1 = SaveChangesOptions.PatchOnUpdate
+                currentServiceContainer.SaveChanges(updateSemantics1)
+            Catch ex As Exception
+                'If docUpdate IsNot Nothing Then currentServiceContainer.Detach(docUpdate)
+                'Dim strAction As String = If((semantics = UpdateSemantics.PATCH), "Patch", "Update")
+                Dim ex1 As New Exception("Error UpdateOrderQuoteID: " & ex.Message)
+                Throw ex1
+            End Try
+        End Sub
         Public Sub UpdateOrder(ByVal docEntry As Integer, ByVal semantics As UpdateSemantics, ByVal bUpdateComments As Boolean, ByVal strDesc As String, ByVal newLine As DocumentLine)
             Dim docUpdate As Document = Nothing
 

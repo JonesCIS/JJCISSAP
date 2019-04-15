@@ -57,6 +57,7 @@
       <HintPath>bin\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="System" />
+    <Reference Include="System.configuration" />
     <Reference Include="System.Data" />
     <Reference Include="System.Data.Linq" />
     <Reference Include="System.EnterpriseServices" />
@@ -86,7 +87,9 @@
   <ItemGroup>
     <Compile Include="ClsB1CIS.vb" />
     <Compile Include="clsPerform.vb" />
+    <Compile Include="clsPPSOne.vb" />
     <Compile Include="clsServiceLayerService.vb" />
+    <Compile Include="ClsValidateGEO.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />
     <Compile Include="My Project\Application.Designer.vb">
       <AutoGen>True</AutoGen>

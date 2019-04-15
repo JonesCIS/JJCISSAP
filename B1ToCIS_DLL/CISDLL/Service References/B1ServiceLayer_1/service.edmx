@@ -4165,6 +4165,17 @@
         <Property Name="U_JC1_PrintJbF" Type="Edm.Int32" />
         <Property Name="U_JC1_Comm" Type="Edm.Double" />
         <Property Name="U_JC1_StartUp" Type="Edm.Double" />
+        <Property Name="U_JC1_Carton" Type="Edm.String" />
+        <Property Name="U_JC1_OrdType" Type="Edm.String" />
+        <Property Name="U_JC1_EndCust" Type="Edm.String" />
+        <Property Name="U_JC1_Factory" Type="Edm.String" />
+        <Property Name="U_JC1_UniqID" Type="Edm.String" />
+        <Property Name="U_CON_CartonShipdat" Type="Edm.DateTime" />
+        <Property Name="U_JC1_IntlDirect" Type="Edm.String" />
+        <Property Name="U_CON_OrdKeyer" Type="Edm.String" />
+        <Property Name="U_CON_ShippingNt" Type="Edm.String" />
+        <Property Name="U_CON_Stock" Type="Edm.String" />
+        <Property Name="U_fedexzone" Type="Edm.String" />
         <Property Name="Document_ApprovalRequests" Type="Collection(SAPB1.Document_ApprovalRequest)" />
         <Property Name="DocumentLines" Type="Collection(SAPB1.DocumentLine)" />
         <Property Name="EWayBillDetails" Type="SAPB1.EWayBillDetails" />
@@ -4404,6 +4415,9 @@
         <Property Name="U_JC1CfgID" Type="Edm.String" />
         <Property Name="U_JC1Answr" Type="Edm.String" />
         <Property Name="U_JC1_CIS_Id" Type="Edm.String" />
+        <Property Name="U_JC1_UniqID" Type="Edm.String" />
+        <Property Name="U_JC1_Carton" Type="Edm.String" />
+        <Property Name="U_JC1_EndCust" Type="Edm.String" />
         <Property Name="LineTaxJurisdictions" Type="Collection(SAPB1.LineTaxJurisdiction)" />
         <Property Name="GeneratedAssets" Type="Collection(SAPB1.GeneratedAsset)" />
         <Property Name="DocumentLineAdditionalExpenses" Type="Collection(SAPB1.DocumentLineAdditionalExpense)" />
@@ -5044,6 +5058,17 @@
         <Property Name="U_JC1_PrintJbF" Type="Edm.Int32" />
         <Property Name="U_JC1_Comm" Type="Edm.Double" />
         <Property Name="U_JC1_StartUp" Type="Edm.Double" />
+        <Property Name="U_JC1_Carton" Type="Edm.String" />
+        <Property Name="U_JC1_OrdType" Type="Edm.String" />
+        <Property Name="U_JC1_EndCust" Type="Edm.String" />
+        <Property Name="U_JC1_Factory" Type="Edm.String" />
+        <Property Name="U_JC1_UniqID" Type="Edm.String" />
+        <Property Name="U_CON_CartonShipdat" Type="Edm.DateTime" />
+        <Property Name="U_JC1_IntlDirect" Type="Edm.String" />
+        <Property Name="U_CON_OrdKeyer" Type="Edm.String" />
+        <Property Name="U_CON_ShippingNt" Type="Edm.String" />
+        <Property Name="U_CON_Stock" Type="Edm.String" />
+        <Property Name="U_fedexzone" Type="Edm.String" />
         <Property Name="StockTransfer_ApprovalRequests" Type="Collection(SAPB1.StockTransfer_ApprovalRequest)" />
         <Property Name="StockTransferLines" Type="Collection(SAPB1.StockTransferLine)" />
         <Property Name="StockTransferTaxExtension" Type="SAPB1.StockTransferTaxExtension" />
@@ -5106,6 +5131,9 @@
         <Property Name="U_JC1CfgID" Type="Edm.String" />
         <Property Name="U_JC1Answr" Type="Edm.String" />
         <Property Name="U_JC1_CIS_Id" Type="Edm.String" />
+        <Property Name="U_JC1_UniqID" Type="Edm.String" />
+        <Property Name="U_JC1_Carton" Type="Edm.String" />
+        <Property Name="U_JC1_EndCust" Type="Edm.String" />
         <Property Name="SerialNumbers" Type="Collection(SAPB1.SerialNumber)" />
         <Property Name="BatchNumbers" Type="Collection(SAPB1.BatchNumber)" />
         <Property Name="CCDNumbers" Type="Collection(SAPB1.CCDNumber)" />
@@ -9071,6 +9099,7 @@
         <Property Name="U_JC1_EmailConf" Type="Edm.String" />
         <Property Name="U_JC1_HidePrice" Type="Edm.String" />
         <Property Name="U_JC1_CISSynch" Type="Edm.String" />
+        <Property Name="U_CON_Cusreptm" Type="Edm.String" />
         <Property Name="BPAddresses" Type="Collection(SAPB1.BPAddress)" />
         <Property Name="ContactEmployees" Type="Collection(SAPB1.ContactEmployee)" />
         <Property Name="BPAccountReceivablePaybleCollection" Type="Collection(SAPB1.BPAccountReceivablePayble)" />
@@ -12088,6 +12117,7 @@
         <Property Name="U_JC1Answr" Type="Edm.String" />
         <Property Name="U_JC1_ItemType" Type="Edm.String" />
         <Property Name="U_JC1_CISCatg" Type="Edm.String" />
+        <Property Name="U_JC1_Density" Type="Edm.String" />
         <Property Name="ItemPrices" Type="Collection(SAPB1.ItemPrice)" />
         <Property Name="ItemWarehouseInfoCollection" Type="Collection(SAPB1.ItemWarehouseInfo)" />
         <Property Name="ItemPreferredVendors" Type="Collection(SAPB1.ItemPreferredVendor)" />
@@ -14177,6 +14207,17 @@
       </ComplexType>
       <ComplexType Name="InvokeParams">
         <Property Name="Value" Type="Edm.String" />
+      </ComplexType>
+      <EntityType Name="CON_CIS_CONFIRM">
+        <Key>
+          <PropertyRef Name="Code" />
+        </Key>
+        <Property Name="Code" Nullable="false" Type="Edm.String" />
+        <Property Name="Name" Nullable="false" Type="Edm.String" />
+        <Property Name="U_Seq_Nbr" Type="Edm.String" />
+      </EntityType>
+      <ComplexType Name="CON_CIS_CONFIRMParams">
+        <Property Name="Code" Type="Edm.String" />
       </ComplexType>
       <EntityType Name="JC1_CONFIG">
         <Key>
@@ -20436,6 +20477,7 @@
         <EntitySet EntityType="SAPB1.SalesOpportunityInterestSetup" Name="SalesOpportunityInterestsSetup" />
         <EntitySet EntityType="SAPB1.CON_CIS_CARTON" Name="U_CON_CIS_CARTON" />
         <EntitySet EntityType="SAPB1.CON_CIS_CARTON" Name="U_CON_CIS_CARTON2" />
+        <EntitySet EntityType="SAPB1.CON_CIS_CONFIRM" Name="U_CON_CIS_CONFIRM" />
         <EntitySet EntityType="SAPB1.JC1_CONFIG" Name="U_JC1_CONFIG" />
         <EntitySet EntityType="SAPB1.JC1_LICENSE" Name="U_JC1_LICENSE" />
         <EntitySet EntityType="SAPB1.JC1_LOG" Name="U_JC1_LOG" />

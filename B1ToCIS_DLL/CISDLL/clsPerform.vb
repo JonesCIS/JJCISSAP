@@ -50,6 +50,7 @@ Public Class clsPerform
     Private currentConnectionInfo As clsCISDLL_SL.SboCred = New clsCISDLL_SL.SboCred()
     Private currentOdataService As clsCISDLL_SL.ServiceLayerService = clsCISDLL_SL.ServiceLayerService.GetInstance()
     Private bConnected As Boolean = False
+    Public oCIS_API As CIS_API.CIS_API4
 
 
     'as clsCISDLL_SL.SboCred()
@@ -67,7 +68,18 @@ Public Class clsPerform
     Public bBranchHandling As Boolean
     Public sDfltBrch As String
     Public sMngSerBt As String
-
+    Public sCustomerConfirmation As String
+    Public sVendorConfirmation As String
+    Public bBOMSmtPt As Boolean
+    Public sAltPrLst As String
+    Public bAltPrLst As Boolean
+    Public bVndSmtPt As Boolean
+    Public bBomAnsDesc As Boolean
+    Public CISKey As String
+    Public CISUser As String
+    Public CISPwd As String
+    Public CIS_APIUrl As String
+    
 
     Private nbOrderPages As Double = -1
     Public Sub InitConstants(currentOdataService As clsCISDLL_SL.ServiceLayerService)
@@ -95,50 +107,13 @@ Public Class clsPerform
             listConfigItems = currentOdataService.Get_JC1_CONFIG_Items()
 
             For Each cfg As SAPB1.JC1_CONFIG In listConfigItems
-                Code = cfg.Code
-                sYN = cfg.U_OnOff
-                sValue = cfg.U_Value
-
-                Select Case cfg.Code
-                    Case "ItmGrp"
-                        sItemGroup = sValue
-                    Case "BOMWhse"
-                        sBomWhse = sValue
-                    Case "BOMType"
-                        sBomType = sValue
-                    Case "MngSerBt"
-                        sMngSerBt = sValue
-                    Case "LinkBP"
-                        sLinkBP = sValue
-                    Case "TaxExCde"
-                        sTaxExemptCode = sValue
-                    Case "Custom"
-                        sCompanyCustomized = sValue
-                    Case "BomPlan"
-                        sPlanningSystem = sValue
-                    Case "DfltBrch"
-                        If sValue.Trim <> "" Then
-                            'only overwrite the company default if not blank.
-                            sDfltBrch = sValue
-                        End If
-                    Case "BomTaxbl"
-                        bBomTaxable = SetTrueFalse(sYN)
-                    Case "InclQues"
-                        sAnswerSeparator = sValue
-                        bIncludeQuestion = SetTrueFalse(sYN)
-                        ClsB1CIS.SetQASeparator(sAnswerSeparator)
-                    Case "CISSynST"
-                        sUpdateShipTo = sYN
-                    Case "ProdIntg"
-                        sIntegration = sValue
-                        bIntegration = SetTrueFalse(sYN)
-                    Case "GnItmGrp"
-                        sGenericItemGroup = sValue
-                    Case "BOMSmtPt"
 
 
-                End Select
+                SetConfigValue(cfg.Code, cfg.U_Value, cfg.U_OnOff)
+
+
             Next
+
 
             'PPSOne not supported for Service Layer
             'If bIntegration = True And sIntegration = "PPSOne" Then
@@ -164,18 +139,93 @@ Public Class clsPerform
 
         Catch ex As Exception
 
-            Throw ex
+            Dim ex1 As New Exception("Error in InitContstants: " & ex.Message)
+
+            Throw ex1
 
         End Try
 
 
 
     End Sub
+    Private Sub SetConfigValue(sCode As String, sValue As String, sYN As String)
+
+        If sValue Is Nothing Then
+            sValue = String.Empty
+        End If
+        If sYN Is Nothing Then
+            sYN = "N"
+        End If
+
+        sValue = sValue.Trim
+        sYN = sYN.Trim
+        sCode = sCode.Trim
+
+        Select Case sCode
+            Case "ItmGrp"
+                sItemGroup = sValue
+            Case "BOMWhse"
+                sBomWhse = sValue
+            Case "BOMType"
+                sBomType = sValue
+            Case "MngSerBt"
+                sMngSerBt = sValue
+            Case "LinkBP"
+                sLinkBP = sValue
+            Case "TaxExCde"
+                sTaxExemptCode = sValue
+            Case "Custom"
+                sCompanyCustomized = sValue.ToString
+            Case "BomPlan"
+                sPlanningSystem = sValue
+            Case "DfltBrch"
+                If sValue.Trim <> "" Then
+                    'only overwrite the company default if not blank.
+                    sDfltBrch = sValue
+                End If
+            Case "BomTaxbl"
+                bBomTaxable = SetTrueFalse(sYN)
+            Case "InclQues"
+                sAnswerSeparator = sValue
+                bIncludeQuestion = SetTrueFalse(sYN)
+                ClsB1CIS.SetQASeparator(sAnswerSeparator)
+            Case "CISSynST"
+                sUpdateShipTo = sYN
+            Case "ProdIntg"
+                sIntegration = sValue
+                bIntegration = SetTrueFalse(sYN)
+            Case "GnItmGrp"
+                sGenericItemGroup = sValue
+            Case "CCustPth"
+                sCustomerConfirmation = sValue
+            Case "BOMSmtPt"
+                bBOMSmtPt = SetTrueFalse(sYN)
+            Case "VndSmtPt"
+                bVndSmtPt = SetTrueFalse(sYN)
+
+            Case "BomAnDsc"
+                bBomAnsDesc = SetTrueFalse(sYN)
+            Case "CVendPth"
+                sVendorConfirmation = sValue
+            Case "AltPrLst"
+                sAltPrLst = sValue
+                bAltPrLst = SetTrueFalse(sYN)
+            Case "CISAPIKey"
+                CISKey = sValue
+            Case "CISAPIUser"
+                CISUser = sValue
+            Case "CISAPIPwd"
+                CISPwd = sValue
+            Case "CISAPIUrl"
+                CIS_APIUrl = sValue
+        End Select
+
+    End Sub
     Private Function SetTrueFalse(sYN As String) As Boolean
 
         Dim bBool As Boolean
 
-        If sYN = "Y" Or sYN = "tYES" Then
+        If sYN = "Y" Or sYN = "tYES" Or sYN = "1" Then
             bBool = True
         Else
             bBool = False
@@ -185,7 +235,7 @@ Public Class clsPerform
 
     End Function
     Public Sub InitConstants(oCompany_ As SAPbobsCOM.Company)
-        Dim sYN, sValue, sSQL, sMngSerBt As String
+        Dim sCode, sYN, sValue, sSQL As String
         Dim oCompany_Service As SAPbobsCOM.CompanyService
         Dim rs As SAPbobsCOM.Recordset
         Dim oCompanyService As SAPbobsCOM.CompanyService
@@ -193,71 +243,87 @@ Public Class clsPerform
 
         oCompany = oCompany_
         rs = oCompany_.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-
-
-        ClsB1CIS.GetOneConfigRec("ItmGrp", sYN, sItemGroup, oCompany)
-        ClsB1CIS.GetOneConfigRec("BOMWhse", sYN, sBomWhse, oCompany)
-        ClsB1CIS.GetOneConfigRec("BOMType", sYN, sBomType, oCompany)
-        ClsB1CIS.GetOneConfigRec("MngSerBt", sYN, sMngSerBt, oCompany)
-        ClsB1CIS.GetOneConfigRec("LinkBP", sYN, sLinkBP, oCompany)
-        ClsB1CIS.GetOneConfigRec("TaxExCde", sYN, sTaxExemptCode, oCompany)
-        ClsB1CIS.GetOneConfigRec("Custom", sYN, sCompanyCustomized, oCompany)
-        ClsB1CIS.GetOneConfigRec("BomPlan", sYN, sPlanningSystem, oCompany)
-        Try
-            ClsB1CIS.GetOneConfigRec("GnItmGrp", sYN, sGenericItemGroup, oCompany)
-        Catch ex As Exception
-            If sCompanyCustomized = "ONRITE" Then
-                Throw ex
-            Else
-                'no problem if not ONRITE
-            End If
-        End Try
-
-        'Branch Handling
-        sSQL = "SELECT top 1 ""BPLId"" from OBPL"
+        sSQL = "Select ""Code"", ""U_Value"", ""U_OnOff"" from ""@JC1_CONFIG"""
         rs.DoQuery(sSQL)
-        If rs.RecordCount > 0 Then
-            bBranchHandling = True
-            ClsB1CIS.GetOneConfigRec("DfltBrch", sYN, sDfltBrch, oCompany)
-        Else
-            sDfltBrch = ""
-            bBranchHandling = False
-        End If
+        Do While Not rs.EoF
+
+            sCode = rs.Fields.Item(0).Value
+            sValue = rs.Fields.Item(1).Value
+            sYN = rs.Fields.Item(0).Value
+
+            SetConfigValue(sCode, sValue, sYN)
+
+            rs.MoveNext()
+        Loop
+
+        'ClsB1CIS.GetOneConfigRec("ItmGrp", sYN, sItemGroup, oCompany)
+        'ClsB1CIS.GetOneConfigRec("BOMWhse", sYN, sBomWhse, oCompany)
+        'ClsB1CIS.GetOneConfigRec("BOMType", sYN, sBomType, oCompany)
+        'ClsB1CIS.GetOneConfigRec("MngSerBt", sYN, sMngSerBt, oCompany)
+        'ClsB1CIS.GetOneConfigRec("LinkBP", sYN, sLinkBP, oCompany)
+        'ClsB1CIS.GetOneConfigRec("TaxExCde", sYN, sTaxExemptCode, oCompany)
+        'ClsB1CIS.GetOneConfigRec("Custom", sYN, sCompanyCustomized, oCompany)
+        'ClsB1CIS.GetOneConfigRec("BomPlan", sYN, sPlanningSystem, oCompany)
+        'Try
+        '    ClsB1CIS.GetOneConfigRec("GnItmGrp", sYN, sGenericItemGroup, oCompany)
+        'Catch ex As Exception
+        '    If sCompanyCustomized = "ONRITE" Then
+        '        Dim ex1 As New Exception("GnItmGrp required in B1 Configurator Setup")
+        '        Throw ex1
+        '    Else
+        '        'no problem if not ONRITE
+        '    End If
+        'End Try
+
+        ''Branch Handling
+        'sSQL = "SELECT top 1 ""BPLId"" from OBPL"
+        'rs.DoQuery(sSQL)
+        'If rs.RecordCount > 0 Then
+        '    bBranchHandling = True
+        '    ClsB1CIS.GetOneConfigRec("DfltBrch", sYN, sDfltBrch, oCompany)
+        'Else
+        '    sDfltBrch = ""
+        '    bBranchHandling = False
+        'End If
 
 
-        ClsB1CIS.GetOneConfigRec("BomTaxbl", sYN, sValue, oCompany)
-        If sYN = "Y" Then
-            bBomTaxable = True
-        Else
-            bBomTaxable = False
-        End If
+        'ClsB1CIS.GetOneConfigRec("BomTaxbl", sYN, sValue, oCompany)
+        'If sYN = "Y" Then
+        '    bBomTaxable = True
+        'Else
+        '    bBomTaxable = False
+        'End If
 
-        ClsB1CIS.GetOneConfigRec("InclQues", sYN, sAnswerSeparator, oCompany)
-        If sYN = "Y" Then
-            bIncludeQuestion = True
-        Else
-            bIncludeQuestion = False
-        End If
-        ClsB1CIS.SetQASeparator(sAnswerSeparator)
-        '
+        'ClsB1CIS.GetOneConfigRec("InclQues", sYN, sAnswerSeparator, oCompany)
+        'If sYN = "Y" Then
+        '    bIncludeQuestion = True
+        'Else
+        '    bIncludeQuestion = False
+        'End If
+        'ClsB1CIS.SetQASeparator(sAnswerSeparator)
+        ''
+
+
+        ''Set UpdateShipToFlag
+        'ClsB1CIS.GetOneConfigRec("CISSynST", sUpdateShipTo, sValue, oCompany)
+
+
+        'ClsB1CIS.GetOneConfigRec("ProdIntg", sYN, sIntegration, oCompany)
+        'If sYN = "Y" Then
+        '    bIntegration = True
+        'Else
+        '    bIntegration = False
+        'End If
+
+        'If bIntegration = True And sIntegration = "PPSOne" Then
+
+        '    oPPSOne = New clsPPSOne(oCompany, sItemGroup, ManageSerial, ManageBatch, sBomWhse)
+        '    'oPPSOne.PPSOneSetup() 'Handled in Addon
+        'End If
+
+
         SetBatchManagement(sMngSerBt)
 
-        'Set UpdateShipToFlag
-        ClsB1CIS.GetOneConfigRec("CISSynST", sUpdateShipTo, sValue, oCompany)
-
-
-        ClsB1CIS.GetOneConfigRec("ProdIntg", sYN, sIntegration, oCompany)
-        If sYN = "Y" Then
-            bIntegration = True
-        Else
-            bIntegration = False
-        End If
-
-        If bIntegration = True And sIntegration = "PPSOne" Then
-
-            oPPSOne = New clsPPSOne(oCompany, sItemGroup, ManageSerial, ManageBatch, sBomWhse)
-            'oPPSOne.PPSOneSetup() 'Handled in Addon
-        End If
 
         CreateAlState()
 
@@ -265,6 +331,11 @@ Public Class clsPerform
         oCompanyService = oCompany.GetCompanyService
         oPathAdmin = oCompanyService.GetPathAdmin()
         sAttachmentPath = oPathAdmin.AttachmentsFolderPath
+        Dim oAdmininfo As SAPbobsCOM.AdminInfo
+        oAdmininfo = oCompanyService.GetAdminInfo()
+        bBranchHandling = SetTrueFalse(oAdmininfo.EnableBranches)
+
+
 
 
     End Sub
@@ -484,7 +555,7 @@ Public Class clsPerform
             Case OP_VALIDATEADDRESS
                 ValidateAddress(source, w, obj)
             Case OP_ELEMENTSTATUS
-                GetElementStatus(source, w, obj)
+                'GetElementStatus(source, w, obj)
             Case OP_GETMARKETINFO
                 GetMarketInfo(source, w, obj)
             Case OP_GETCUSTOMERINFO
@@ -511,11 +582,11 @@ Public Class clsPerform
                 sXML = sr.ReadToEnd
                 UpdateOrder(source, w, obj, sXML)
             Case OP_COMPLETEORDER
-                CompleteOrder(source, w, obj)
+                'CompleteOrder(source, w, obj)
             Case "COMPLETEORDERTEST"
                 Dim sr As New StreamReader("OrderInfo2.xml")
                 sXML = sr.ReadToEnd
-                CompleteOrder(source, w, obj, sXML)
+                'CompleteOrder(source, w, obj, sXML)
             Case "TEST"
                 Trace.WriteLine("TEST")
                 Test(Operation, w, obj, source)
@@ -591,153 +662,153 @@ return_success:
         End Try
 
     End Sub
-    Private Sub CompleteOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject, Optional ByVal sTestData As String = "")
-        Dim oOrdr, oOINV, oCRME As SAPbobsCOM.Documents, bExists, bFirst As Boolean, sQuoteId As String, sDocentry As String
-        Dim i, iRet, ierr As Integer, serr, sDocnum As String, oBP As SAPbobsCOM.BusinessPartners, sState As String, w1 As Jayrock.Json.JsonTextWriter
-        Dim oDB_WebServ As CIS_DbServ.Db_Webserv, CISUserEncrypted As String, CISPwdEncrypted
-        Dim sData, s, ReferenceNumber As String, ds As DataSet, bOK, dFound As Boolean
-        Dim iQuoteID As Integer, dSalesPrice, dCMAmount As Double, sB1QuoteID As String
-        Dim sYN As String, sValue As String, sSQL As String, rs As SAPbobsCOM.Recordset
+    'Private Sub CompleteOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject, Optional ByVal sTestData As String = "")
+    '    Dim oOrdr, oOINV, oCRME As SAPbobsCOM.Documents, bExists, bFirst As Boolean, sQuoteId As String, sDocentry As String
+    '    Dim i, iRet, ierr As Integer, serr, sDocnum As String, oBP As SAPbobsCOM.BusinessPartners, sState As String, w1 As Jayrock.Json.JsonTextWriter
+    '    Dim oDB_WebServ As CIS_DbServ.Db_Webserv, CISUserEncrypted As String, CISPwdEncrypted
+    '    Dim sData, s, ReferenceNumber As String, ds As DataSet, bOK, dFound As Boolean
+    '    Dim iQuoteID As Integer, dSalesPrice, dCMAmount As Double, sB1QuoteID As String
+    '    Dim sYN As String, sValue As String, sSQL As String, rs As SAPbobsCOM.Recordset
 
-        Dim sTechnician, sCISId, sUserID As String
-        'This section only used by Delta
+    '    Dim sTechnician, sCISId, sUserID As String
+    '    'This section only used by Delta
 
-        ' data = {"quoteid":10008,"prodmode":True}
+    '    ' data = {"quoteid":10008,"prodmode":True}
 
-        Try
+    '    Try
 
-            iQuoteID = data("quoteid")
-            sQuoteId = iQuoteID.ToString
-
-
-            sTechnician = TechnicianLookup(sQuoteId, sDocnum, sDocentry, sUserID)
-
-            'w1 = w
-            'UpdateOrder(source, w1, data, "", True)
-
-            'If sTestData = "" Then
-            '    'ConnectCISWebServ(oDB_WebServ, CISUserEncrypted, CISPwdEncrypted)
-            '    sData = GetOrderData(sQuoteId, oDB_WebServ, CISUserEncrypted, CISPwdEncrypted)
-            '    ds = FromStringAsXML(sData)
-            '    s = ds.GetXml
-            'Else
-            '    ds = FromStringAsXML(sTestData)
-            '    s = ds.GetXml
-            'End If
-
-            'Try
-            '    ReferenceNumber = GetFieldValue(dtHeaderExt, "SqlName", "FieldValue", "POReference")
-            'Catch
-            '    ReferenceNumber = ""
-            'End Try
-
-            ''If ReferenceNumber.Trim = "" Then
-            '    Dim ex As New Exception("PO Number Required to Complete Quote " & sQuoteId)
-            '    Throw ex
-            'End If
-
-            'Get the order
-            oCompany.StartTransaction()
-            oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
+    '        iQuoteID = data("quoteid")
+    '        sQuoteId = iQuoteID.ToString
 
 
-            bExists = DoesOrderExist(sQuoteId.ToString, sDocentry, sB1QuoteID)
-            If bExists = False Then
-                Dim ex As New Exception("Error - order not found for quote: " & sQuoteId)
-                Throw ex
-            End If
+    '        sTechnician = TechnicianLookup(sQuoteId, sDocnum, sDocentry, sUserID)
 
-            bExists = oOrdr.GetByKey(sDocentry)
-            If bExists = False Then
-                Dim ex As New Exception("Error - order not found for quote: " & sQuoteId)
-                Throw ex
-            End If
+    '        'w1 = w
+    '        'UpdateOrder(source, w1, data, "", True)
 
-            If oOrdr.DocumentStatus <> SAPbobsCOM.BoStatus.bost_Open Then
-                Dim ex As New Exception("Order not open for quote: " & sQuoteId)
-                Throw ex
+    '        'If sTestData = "" Then
+    '        '    'ConnectCISWebServ(oDB_WebServ, CISUserEncrypted, CISPwdEncrypted)
+    '        '    sData = GetOrderData(sQuoteId, oDB_WebServ, CISUserEncrypted, CISPwdEncrypted)
+    '        '    ds = FromStringAsXML(sData)
+    '        '    s = ds.GetXml
+    '        'Else
+    '        '    ds = FromStringAsXML(sTestData)
+    '        '    s = ds.GetXml
+    '        'End If
 
-            End If
+    '        'Try
+    '        '    ReferenceNumber = GetFieldValue(dtHeaderExt, "SqlName", "FieldValue", "POReference")
+    '        'Catch
+    '        '    ReferenceNumber = ""
+    '        'End Try
 
-            oOINV = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oInvoices)
-            oOINV.CardCode = oOrdr.CardCode
-            oOINV.DocDate = Now.ToString("yyyy-MM-dd")
-            'oOINV.DocDueDate = Now.ToString("yyyy-MM-dd")
+    '        ''If ReferenceNumber.Trim = "" Then
+    '        '    Dim ex As New Exception("PO Number Required to Complete Quote " & sQuoteId)
+    '        '    Throw ex
+    '        'End If
 
-            bFirst = True
-            For i = 0 To oOrdr.Lines.Count - 1
-                If bFirst = True Then
-                    bFirst = False
-                Else
-                    oOINV.Lines.Add()
-                End If
-                oOrdr.Lines.SetCurrentLine(i)
-                oOINV.Lines.SetCurrentLine(i)
-                oOINV.Lines.BaseEntry = oOrdr.DocEntry
-                oOINV.Lines.BaseType = 17
-                oOINV.Lines.BaseLine = oOrdr.Lines.LineNum
-                oOINV.Lines.ItemCode = oOrdr.Lines.ItemCode
-                oOINV.Lines.WarehouseCode = oOrdr.Lines.WarehouseCode
-                oOINV.Lines.Quantity = oOrdr.Lines.RemainingOpenQuantity
-                oOINV.Lines.TaxCode = oOrdr.Lines.TaxCode
-                oOINV.Lines.UnitPrice = oOrdr.Lines.UnitPrice
-
-            Next
-
-            'add the invoice
-            iRet = oOINV.Add
-            If iRet <> 0 Then
-                oCompany.GetLastError(ierr, serr)
-                Dim ex As New Exception(serr)
-                Throw ex
-            Else
-
-            End If
+    '        'Get the order
+    '        oCompany.StartTransaction()
+    '        oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
 
 
-            oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_Commit)
+    '        bExists = DoesOrderExist(sQuoteId.ToString, sDocentry, sB1QuoteID)
+    '        If bExists = False Then
+    '            Dim ex As New Exception("Error - order not found for quote: " & sQuoteId)
+    '            Throw ex
+    '        End If
 
-            If (sQuoteId > 0) Then
-                w = New Jayrock.Json.JsonTextWriter
-                w.WriteStartObject()
-                w.WriteMember("success")
-                w.WriteBoolean(True)
-                w.WriteMember("results")
-                w.WriteStartObject()
-                w.WriteMember("orderid")
-                w.WriteString(sQuoteId.ToString) ' Just send the quote id back as the order number
-                w.WriteEndObject()
-                w.WriteEndObject()
-            Else
-                Dim ex1 As New Exception("Invalid Quote Id ")
-                Throw ex1
-            End If
+    '        bExists = oOrdr.GetByKey(sDocentry)
+    '        If bExists = False Then
+    '            Dim ex As New Exception("Error - order not found for quote: " & sQuoteId)
+    '            Throw ex
+    '        End If
 
-        Catch ex As Exception
-            Try
-                oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_RollBack)
-            Catch
-            End Try
-            Dim ex1 As New Exception("CompleteOrder: " & ex.Message)
-            Throw ex1
+    '        If oOrdr.DocumentStatus <> SAPbobsCOM.BoStatus.bost_Open Then
+    '            Dim ex As New Exception("Order not open for quote: " & sQuoteId)
+    '            Throw ex
 
-        Finally
-            Try
-                System.Runtime.InteropServices.Marshal.ReleaseComObject(oOrdr)
-                GC.Collect()
-            Catch
-            End Try
+    '        End If
 
-            Try
-                System.Runtime.InteropServices.Marshal.ReleaseComObject(oOINV)
-                GC.Collect()
-            Catch
-            End Try
+    '        oOINV = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oInvoices)
+    '        oOINV.CardCode = oOrdr.CardCode
+    '        oOINV.DocDate = Now.ToString("yyyy-MM-dd")
+    '        'oOINV.DocDueDate = Now.ToString("yyyy-MM-dd")
 
-        End Try
+    '        bFirst = True
+    '        For i = 0 To oOrdr.Lines.Count - 1
+    '            If bFirst = True Then
+    '                bFirst = False
+    '            Else
+    '                oOINV.Lines.Add()
+    '            End If
+    '            oOrdr.Lines.SetCurrentLine(i)
+    '            oOINV.Lines.SetCurrentLine(i)
+    '            oOINV.Lines.BaseEntry = oOrdr.DocEntry
+    '            oOINV.Lines.BaseType = 17
+    '            oOINV.Lines.BaseLine = oOrdr.Lines.LineNum
+    '            oOINV.Lines.ItemCode = oOrdr.Lines.ItemCode
+    '            oOINV.Lines.WarehouseCode = oOrdr.Lines.WarehouseCode
+    '            oOINV.Lines.Quantity = oOrdr.Lines.RemainingOpenQuantity
+    '            oOINV.Lines.TaxCode = oOrdr.Lines.TaxCode
+    '            oOINV.Lines.UnitPrice = oOrdr.Lines.UnitPrice
+
+    '        Next
+
+    '        'add the invoice
+    '        iRet = oOINV.Add
+    '        If iRet <> 0 Then
+    '            oCompany.GetLastError(ierr, serr)
+    '            Dim ex As New Exception(serr)
+    '            Throw ex
+    '        Else
+
+    '        End If
 
 
-    End Sub
+    '        oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_Commit)
+
+    '        If (sQuoteId > 0) Then
+    '            w = New Jayrock.Json.JsonTextWriter
+    '            w.WriteStartObject()
+    '            w.WriteMember("success")
+    '            w.WriteBoolean(True)
+    '            w.WriteMember("results")
+    '            w.WriteStartObject()
+    '            w.WriteMember("orderid")
+    '            w.WriteString(sQuoteId.ToString) ' Just send the quote id back as the order number
+    '            w.WriteEndObject()
+    '            w.WriteEndObject()
+    '        Else
+    '            Dim ex1 As New Exception("Invalid Quote Id ")
+    '            Throw ex1
+    '        End If
+
+    '    Catch ex As Exception
+    '        Try
+    '            oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_RollBack)
+    '        Catch
+    '        End Try
+    '        Dim ex1 As New Exception("CompleteOrder: " & ex.Message)
+    '        Throw ex1
+
+    '    Finally
+    '        Try
+    '            System.Runtime.InteropServices.Marshal.ReleaseComObject(oOrdr)
+    '            GC.Collect()
+    '        Catch
+    '        End Try
+
+    '        Try
+    '            System.Runtime.InteropServices.Marshal.ReleaseComObject(oOINV)
+    '            GC.Collect()
+    '        Catch
+    '        End Try
+
+    '    End Try
+
+
+    'End Sub
     Private Function TechnicianLookup(sCISId As String, sDocnum As String, ByRef sDocentry As String, ByRef sUserID As String) As String
         Dim sSQL As String, rs As SAPbobsCOM.Recordset, sTechnician, sCall, sCardCode, sOrderDate As String
 
@@ -789,7 +860,7 @@ return_success:
         '' data sample - TBD but below is suggestion
         ' data = {"quoteid":10008,"prodmode":True}
         Dim sQuoteID As String, bProdMode, bExists As Boolean, lQuoteId As Long
-        Dim oDB_WebServ As CIS_DbServ.Db_Webserv, CISUserEncrypted As String, CISPwdEncrypted
+        'Dim oDB_WebServ As CIS_DbServ.Db_Webserv, CISUserEncrypted As String, CISPwdEncrypted
         Dim sData As String, ds As DataSet, bOK, dFound As Boolean
         Dim dQuoteid As Double
         Dim sOrderId, sDocnum As String
@@ -833,7 +904,7 @@ return_success:
         Dim bQuoteChanged As Boolean
         Dim sCartonID, sQuoteCartonId, sConfigItemCode As String
         Dim dConfigTotalQty, dConfigTotalQtyOld As Double
-        Dim dDiscountPct As Double
+        Dim dDiscountPct As Double, oOrder As SAPB1.Document, bp As SAPB1.BusinessPartner
         'QIndex = Array.IndexOf(QuoteProductIds, "gg")
 
 
@@ -857,7 +928,7 @@ return_success:
                 bProdMode = data("prodmode")
 
                 'Get the order
-                bExists = DoesOrderExist(sQuoteID, sDocentry, sB1QuoteID)
+                bExists = DoesOrderExist(sQuoteID, sDocentry, oOrder, oOrdr)
                 If bExists = False Then
                     Dim ex As New Exception("Error - order not found for quote: " & sQuoteID)
                     Throw ex
@@ -882,9 +953,9 @@ return_success:
                 If bDetail Then Trace.WriteLine("Updating 1b" & sDocentry)
 
                 'First Get the Quote data by calling CIS API Web service here. 
-                oCIS_API = ClsB1CIS.GetCIS_Quote(oCompany, sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
+                ClsB1CIS.GetCIS_Quote(oCompany, sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
 
-                ValidateCISCustomer(oQuoteHeader, oOCRD, oCIS_API)
+                ValidateCISCustomer(oQuoteHeader, oOCRD, oCIS_API, bp)
 
                 bQuoteChanged = False
 
@@ -1137,7 +1208,7 @@ return_success:
         bOK = True
 
         Try
-            bexists = DoesOrderExist("999999", sDocentry, sB1QuoteID)
+            'bexists = DoesOrderExist("999999", sDocentry, sB1QuoteID)
         Catch ex As Exception
             bOK = False
         End Try
@@ -1171,7 +1242,8 @@ return_success:
         Dim oSVC As SAPbobsCOM.ServiceCalls, bPermit As Boolean, sArray() As String
         Dim sPhone, sFax, sContact As String, dtTable As DataTable
         Dim sSQL, sProdQuoteID, sStoreNbr As String, bExternal As Boolean
-        Dim oDB_WebServ As CIS_DbServ.Db_Webserv, CISUserEncrypted As String, CISPwdEncrypted As String
+        'Dim oDB_WebServ As CIS_DbServ.Db_Webserv
+        Dim CISUserEncrypted As String, CISPwdEncrypted As String
         Dim sVendor As String, sLastVendor, sTaxable, sPO, sDocentry As String, sRowJobType As String
         Dim oOPOR As SAPbobsCOM.Documents, oACT As SAPbobsCOM.Contacts
         Dim sVendorContact, sWhsCode As String, dSalesPrice, dTaxRate, dSalesTax, dUnitPrice As Double, bFirstLine As Boolean
@@ -1188,7 +1260,6 @@ return_success:
         Dim oQuoteHeader As CIS_API.clsQuote
         Dim oQuotePackage As CIS_API.clsQuotePackage
         Dim oQuoteProductList As CIS_API.clsProductList
-        Dim oCIS_API As CISDLL.CIS_API.CIS_API4
         Dim oQuoteResponse As CIS_API.clsGetQuoteResponse
         Dim oProducListItem As CIS_API.clsProductListItem
         Dim oProducListConfig As CIS_API.clsProductListConfig
@@ -1197,11 +1268,11 @@ return_success:
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
         Dim dTotprice, dCost As Double, sAnswerText, sBOM, sFactory As String
         Dim oOCRD As SAPbobsCOM.BusinessPartners, iContactCode As Integer
-        Dim bQuoteChanged As Boolean, sXML, sSalesItem, sB1QuoteID As String
+        Dim bQuoteChanged As Boolean, sXML, sSalesItem As String ', sB1QuoteID
         Dim sCartonID, sConfirmation, sConfirmationLine, sConfigParent, sConfigItemCode, sComments As String, dConfigTotalPrice, dConfigLineTotal, dConfigTotalQty As Double
         Dim arBytes() As Byte, bFound As Boolean
-        Dim dDiscountPct As Double, iBPLId As Integer
-        Dim tMsg As String = " t0"
+        Dim dDiscountPct As Double, iBPLId As Integer, oOrderSL As SAPB1.Document
+        Dim tMsg As String = " t0", bp As SAPB1.BusinessPartner
 
 
         sCRNL = Chr(13) & Chr(10)
@@ -1212,54 +1283,69 @@ return_success:
 
             sQuoteID = data("quoteid")
             bProdMode = data("prodmode")
+            oCIS_API = ClsB1CIS.Init_CIS_API_SL(Me)
 
             'First Get the Quote data by calling CIS API Web service here. 
-            oCIS_API = ClsB1CIS.GetCIS_Quote(oCompany, sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
 
+            ClsB1CIS.GetCIS_Quote_SL(Me, sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
 
             sQuoteNum = oQuoteHeader.QuoteNumberBase
 
-
             If bProdMode Then
-                bExists = DoesOrderExist(sQuoteNum, sDocentry, sB1QuoteID) 'sQuoteID
+                bExists = DoesOrderExist(sQuoteNum, sDocentry, oOrderSL, oOrdr) 'sQuoteID
             Else
                 bExists = False
             End If
 
             If bExists Then
                 'If this order already exists as an order then just update and return success to CIS 
-                'This will set status in CIS appropriately to "Active" (Ordered)
-                oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
-                bFound = oOrdr.GetByKey(sDocentry)
-                If bFound = False Then
-                    Dim ex1 As New Exception("Order not found for Quote: " & sQuoteID & " Docentry: " & sDocentry)
-                    Throw ex1
-                End If
 
-                If oOrdr.DocumentStatus = SAPbobsCOM.BoStatus.bost_Open Then
+
+                'This will set status in CIS appropriately to "Active" (Ordered)
+                'oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
+                'bFound = oOrdr.GetByKey(sDocentry)
+                'If bFound = False Then
+                '    Dim ex1 As New Exception("Order not found for Quote: " & sQuoteID & " Docentry: " & sDocentry)
+                '    Throw ex1
+                'End If
+
+
+                If oOrderSL.DocumentStatus = SAPbobsCOM.BoStatus.bost_Open.ToString Then
+                    'If oOrdr.DocumentStatus = SAPbobsCOM.BoStatus.bost_Open Then
+
                     'Check that the QuoteID has not changed
-                    If sQuoteID.Trim <> sB1QuoteID.Trim Then
-                        oOrdr.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sQuoteID
-                        'Trace.WriteLine(s)
-                        iret = oOrdr.Update
-                        If iret <> 0 Then
-                            oCompany.GetLastError(ierr, serr)
-                            s = "Error Ordr.Update QuoteId change : " & serr
-                            Try
-                                Trace.WriteLine(s)
-                            Catch
-                            End Try
-                            Dim ex As New Exception(s) '
-                            Throw ex
-                        End If
+                    If sQuoteID.Trim <> oOrderSL.U_JC1_CIS_Id.Trim Then 'sB1QuoteID.Trim
+
+                        ''Update the user field
+                        UpdateOrderQuoteID(oOrderSL, oOrdr, sQuoteID)
+
+                        'oOrdr.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sQuoteID
+                        ''Trace.WriteLine(s)
+                        'iret = oOrdr.Update
+                        'If iret <> 0 Then
+                        '    oCompany.GetLastError(ierr, serr)
+                        '    s = "Error Ordr.Update QuoteId change : " & serr
+                        '    Try
+                        '        Trace.WriteLine(s)
+                        '    Catch
+                        '    End Try
+                        '    Dim ex As New Exception(s) '
+                        '    Throw ex
+                        'End If
                     End If
+
+
                     If UCase(sCompanyCustomized) = "ONRITE" Then 'update the CISFields
-                        oCIS_API = ClsB1CIS.Init_CIS_API(oCompany)
-                        oCIS_API = ClsB1CIS.GetCIS_Quote(oCompany, sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
-                        ValidateCISCustomer(oQuoteHeader, oOCRD, oCIS_API)
-                        UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD)
+
+                        If bServiceLayer = False Then
+                            'Onrite only - not supported for Service Layer
+                            'ClsB1CIS.GetCIS_Quote_SL(Me, sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
+                            ValidateCISCustomer(oQuoteHeader, oOCRD, oCIS_API, bp)
+                            UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD)
+                        End If
+
                     End If
-                    sDocnum = oOrdr.DocNum
+                    sDocnum = oOrderSL.DocNum
                     GoTo return_success
 
                 Else
@@ -1273,33 +1359,28 @@ return_success:
             'oCIS_API = ClsB1CIS.GetCIS_Quote(oCompany, sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
 
 
-            If UCase(sCompanyCustomized) = "ONRITE" Then
+            If UCase(sCompanyCustomized) = "ONRITE" And Not bServiceLayer Then
                 oCompany.StartTransaction()
                 Trace.WriteLine("Transaction Started")
             End If
 
-            oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
 
-
-
-            ValidateCISCustomer(oQuoteHeader, oOCRD, oCIS_API)
+            ValidateCISCustomer(oQuoteHeader, oOCRD, oCIS_API, bp)
 
             bQuoteChanged = False
 
             'Place the Order
 
-            oOrdr.CardCode = oOCRD.CardCode
+            'If bBranchHandling Then
+            '    bOK = GetBPLId(sDfltBrch, iBPLId, oCompany)
+            '    If bOK Then
+            '        oOrdr.BPL_IDAssignedToInvoice = iBPLId
+            '    End If
+            'End If
 
-            If bBranchHandling Then
-                bOK = GetBPLId(sDfltBrch, iBPLId, oCompany)
-                If bOK Then
-                    oOrdr.BPL_IDAssignedToInvoice = iBPLId
-                End If
-            End If
-
-            '
-
-            OrdrCommonFields(oQuoteHeader, oOrdr, oOCRD, bQuoteChanged, True, dDiscountPct)
+            'oOrderSL As SAPB1.Document
+            OrdrCommonFieldsSL(oQuoteHeader, oOrderSL, bp, bQuoteChanged, True, dDiscountPct)
+            'OrdrCommonFields(oQuoteHeader, oOrdr, oOCRD, bQuoteChanged, True, dDiscountPct)
 
             sItemCodeCEC = ""
             bFirstLine = True
@@ -1465,8 +1546,40 @@ return_success:
         End Try
 
     End Sub
+    Private Sub UpdateOrderQuoteID(oOrderSL As SAPB1.Document, oOrdr As SAPbobsCOM.Documents, sQuoteID As String)
+        Dim iret, ierr As Integer, serr, s As String
+
+
+        If bServiceLayer Then
+            'Update B1 Order with QuoteID
+
+            oOrderSL.U_JC1_CIS_Id = sQuoteID
+            currentOdataService.UpdateOrderQuoteID(oOrderSL, clsCISDLL_SL.UpdateSemantics.PATCH)
+
+        Else
+
+            'Update the user field
+
+            oOrdr.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sQuoteID
+            'Trace.WriteLine(s)
+            iret = oOrdr.Update
+            If iret <> 0 Then
+                oCompany.GetLastError(ierr, serr)
+                s = "Error UpdateOrderQuoteID : " & serr
+                Try
+                    Trace.WriteLine(s)
+                Catch
+                End Try
+                Dim ex As New Exception(s) '
+                Throw ex
+            End If
+
+
+        End If
+    End Sub
     Private Function GetBPLId(sBranch As String, ByRef iBPLId As Integer, oCompany As SAPbobsCOM.Company) As Boolean
         Dim sSQL As String, rs As SAPbobsCOM.Recordset
+        'this returns Business Place not Branch.
 
         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
         sSQL = "Select ""BPLId"" from OBPL where ""BPLName"" = '" & sBranch.Trim & "'"
@@ -1982,6 +2095,218 @@ Next_line:
         ClsB1CIS.UpdateCISFields(sCartonID, sConfirmation, sQuoteID, sEmailFlag.ToString, oCIS_API)
 
     End Sub
+    Private Sub OrdrCommonFieldsSL(oQuoteHeader As CIS_API.clsQuote, oOrderSL As SAPB1.Document, bp As SAPB1.BusinessPartner, ByRef bQuoteChanged As Boolean, bAdd As Boolean, ByRef dDiscountPct As Double)
+        Dim oEntry As CIS_API.DictionaryEntry
+        Dim sShipType, sTranspCode, sOrderType, sIntlDirect, sCartonID As String, iContactCode As Integer, dDiscountAmt, dOrderTotal As Double
+        Dim arBytes As Byte(), sFileName As String, sFullPath, sReceivedDate As String, dtReceived As Date, sCurrency As String
+        Dim oClientFieldValues() As CIS_API.DictionaryEntry, oClientFieldValue As CIS_API.DictionaryEntry, sB1_UFieldName As String
+        Dim iSlsPerId As Integer
+
+
+        oClientFieldValues = oQuoteHeader.ClientFieldValues
+
+        Try
+
+            oOrderSL.CardCode = bp.CardCode
+
+            oOrderSL.U_JC1_CIS_Num = oQuoteHeader.QuoteNumberBase '
+            oOrderSL.U_JC1_CIS_Id = oQuoteHeader.QuoteId.ToString '
+            If UCase(sCompanyCustomized) = "ONRITE" Then
+                If bAdd Then
+                    oOrderSL.DocDate = Now.ToString("yyyy-MM-dd")
+                    oOrderSL.DocDueDate = oOrderSL.DocDate
+                    oOrderSL.U_JC1_CConfPrt = "N" '
+                    oOrderSL.U_JC1_FConfPrt = "N" '
+                End If
+            Else 'standard handling
+                oOrderSL.DocDate = Now.ToString("yyyy-MM-dd")
+                oOrderSL.DocDueDate = oQuoteHeader.DeliveryDueDate 'But Not for Onrite - see above
+                oOrderSL.Comments = Left(oQuoteHeader.Notes, 254)
+
+            End If
+
+
+
+            oOrderSL.U_JC1_QNOTES = oQuoteHeader.Notes1 '
+            oOrderSL.U_JC1_ShortDesc = Left(oQuoteHeader.ShortDescription, 254) '
+
+            oOrderSL.ShipToCode = oQuoteHeader.ShipName
+            oOrderSL.NumAtCard = oQuoteHeader.ReferenceNumber
+
+            If UCase(sCompanyCustomized) = "RAZ" And bServiceLayer = False Then
+                'RAZ Customization - not supprted
+                iSlsPerId = ClsB1CIS.GetSalesRep(oQuoteHeader.SalesrepUserId, oCompany)
+                If iSlsPerId > 0 Then
+                    oOrderSL.SalesPersonCode = iSlsPerId
+                End If
+            Else
+                'Handle logic here if CIS passes name instead of CIS User ID
+            End If
+
+            'Currency
+            sCurrency = CISDLL.ClsB1CIS.GetB1Currency(oQuoteHeader.CurrencyLocale, oCompany)
+            oOrderSL.DocCurrency = sCurrency
+
+            'set contact person to default
+            iContactCode = GetContactPersonCode(bp.CardCode, bp.ContactPerson, bp)
+            If iContactCode <> -1 Then
+                oOrderSL.ContactPersonCode = iContactCode
+            End If
+
+            sShipType = ""
+            sReceivedDate = ""
+            For Each oClientFieldValue In oQuoteHeader.ClientFieldValues 'oClientFieldValues
+
+                sB1_UFieldName = "U_" & oClientFieldValue.Key.ToString.Trim
+                Try
+                    CallByName(oOrderSL, sB1_UFieldName, CallType.Set, oClientFieldValue.Value)
+                    '    oOrdr.UserFields.Fields.Item(sB1_UFieldName).Value = oClientFieldValue.Value
+                Catch ex As Exception
+                End Try
+
+                Select Case oClientFieldValue.Key.ToString.Trim
+                    Case "shippingtype"
+                        sShipType = oEntry.Value
+                    Case "ordertype"
+                        sOrderType = oEntry.Value
+                    Case "IntlDirect"
+                        sIntlDirect = oEntry.Value
+                        'Case "cartonid"
+                        'sCartonID = oEntry.Value
+                    Case "receiveddate"
+                        sReceivedDate = oEntry.Value
+                End Select
+
+            Next
+
+
+            If 1 = 2 Then
+                sShipType = "Fedex"
+            End If
+
+            If sShipType <> "" Then
+                sTranspCode = GetTransportationCode(sShipType)
+                If sTranspCode.Trim <> "" Then
+                    oOrderSL.TransportationCode = sTranspCode
+                Else
+                    Dim ex As New Exception("Shipping Type Not Found in Business One")
+                    Throw ex
+                End If
+            End If
+
+
+            ''If sReceivedDate.Trim <> "" Then
+            ''    Try
+            ''        dtReceived = CDate(sReceivedDate)
+            ''        sReceivedDate = dtReceived.ToString("yyyy-MM-dd")
+            ''        oOrdr.UserFields.Fields.Item("U_JC1_RcvdDt").Value = sReceivedDate '
+            ''    Catch ex As Exception
+            ''        Dim ex1 As New Exception("Invalid Received Date on quote!")
+            ''        Throw ex1
+            ''    End Try
+
+            ''End If
+
+            ' ''                addField("ORDR", "JC1_CCustPth", "Customer Confirmation Path", db_Alpha, 254, st_None, "", "", "")
+            ' ''addField("ORDR", "JC1_CVendPth", "Vendor Confirmation Path", db_Alpha, 254, st_None, "", "", "")
+
+            ' ''
+            ' ''Dim bFound As Boolean
+            ' ''If UCase(ClsB1CIS.sCustomerConfirmation.Trim) = "Y" Then
+            ' ''    bFound = ClsB1CIS.GetQuoteReport(oQuoteHeader.QuoteId, "CUSTOMERCONFIRMATION", arBytes)
+            ' ''    If bFound Then
+            ' ''        sFileName = oQuoteHeader.QuoteId.ToString & "_CC.PDF"
+            ' ''        sFullPath = ClsB1CIS.sAttachmentPath & sFileName
+            ' ''        ClsB1CIS.WriteByteArrayToFile(arBytes, sFullPath)
+            ' ''        oOrdr.UserFields.Fields.Item("U_JC1_CCustPth").Value = sFullPath
+            ' ''    End If
+
+            ' ''End If
+
+            ' ''If UCase(ClsB1CIS.sVendorConfirmation.Trim) = "Y" Then
+            ' ''    bFound = ClsB1CIS.GetQuoteReport(oQuoteHeader.QuoteId, "FACTORYCONFIRMATION", arBytes)
+            ' ''    If bFound Then
+            ' ''        sFileName = oQuoteHeader.QuoteId.ToString & "_FC.PDF"
+            ' ''        sFullPath = ClsB1CIS.sAttachmentPath & sFileName
+            ' ''        ClsB1CIS.WriteByteArrayToFile(arBytes, sFullPath)
+            ' ''        oOrdr.UserFields.Fields.Item("U_JC1_CVendPth").Value = sFullPath
+            ' ''    End If
+            ' ''End If
+            ''dOrderTotal = oQuoteHeader.CustomerBasePriceNonTaxable + oQuoteHeader.CustomerBasePriceTaxable
+            ''dDiscountAmt = oQuoteHeader.PreTaxAdjustmentTotal * -1
+            ''If dDiscountAmt <> 0 Then
+            ''    dDiscountPct = dDiscountAmt / dOrderTotal
+            ''    dDiscountPct = Math.Round(dDiscountPct * 100, 3)
+
+            ''Else
+            ''    dDiscountPct = oQuoteHeader.CustomerDiscount - 100
+            ''    If dDiscountPct < 0 Then
+            ''        dDiscountPct = 0
+            ''    End If
+            ''    oOrdr.DiscountPercent = dDiscountPct
+            ''End If
+
+
+
+
+            ''If UCase(sCompanyCustomized) = "ONRITE" Then
+
+            ''    If bAdd = True Then
+            ''        oOrdr.UserFields.Fields.Item("U_JC1_UniqID").Value = GetUniqueID(sOrderType.Trim)
+            ''        oOrdr.UserFields.Fields.Item("U_JC1_OrdType").Value = sOrderType
+            ''        oOrdr.UserFields.Fields.Item("U_CON_OrdKeyer").Value = GetUserName(oQuoteHeader.QuoteCreatorUName)
+            ''        oOrdr.Confirmed = SAPbobsCOM.BoYesNoEnum.tNO
+            ''    End If
+
+
+            ''    If sShipType = "" Then
+
+            ''        Dim ex As New Exception("Shipping Type Required")
+            ''        Throw ex
+            ''    End If
+
+            ''    oOrdr.UserFields.Fields.Item("U_JC1_EndCust").Value = Left(oOrdr.UserFields.Fields.Item("U_JC1_ShortDesc").Value, 30)
+
+
+            ''    If Len(sIntlDirect) > 0 Then
+            ''        sIntlDirect = Left(sIntlDirect, 1)
+            ''    Else
+            ''        sIntlDirect = ""
+            ''    End If
+            ''    Try
+            ''        oOrdr.UserFields.Fields.Item("U_JC1_IntlDirect").Value = Left(sIntlDirect, 1)
+            ''    Catch ex As Exception
+
+            ''    End Try
+
+
+
+            ''    oOrdr.PickRemark = Left(oQuoteHeader.Notes, 254)
+
+            ''    oOrdr.UserFields.Fields.Item("U_CON_ShippingNt").Value = oQuoteHeader.Notes & "'" & oQuoteHeader.Notes1
+
+
+
+            ''    oOrdr.UserFields.Fields.Item("U_CON_Stock").Value = "N"
+
+            ''    If oOrdr.NumAtCard.Trim = "" Then
+            ''        oOrdr.NumAtCard = "CUSTOM"
+            ''    End If
+
+            ''    oOrdr.DiscountPercent = 0
+            ''Else
+
+            ''    oOrdr.DiscountPercent = dDiscountPct
+            ''End If
+
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("OrdrCommonFields: " & ex.Message)
+            Throw ex1
+
+        End Try
+
+    End Sub
     Private Sub OrdrCommonFields(oQuoteHeader As CIS_API.clsQuote, oOrdr As SAPbobsCOM.Documents, oOcrd As SAPbobsCOM.BusinessPartners, ByRef bQuoteChanged As Boolean, bAdd As Boolean, ByRef dDiscountPct As Double)
         Dim oEntry As CIS_API.DictionaryEntry
         Dim sShipType, sTranspCode, sOrderType, sIntlDirect, sCartonID As String, iContactCode As Integer, dDiscountAmt, dOrderTotal As Double
@@ -2293,22 +2618,27 @@ Next_line:
 
     End Function
     Private Function GetTransportationCode(sName As String) As String
-        Dim rs As SAPbobsCOM.Recordset, sSQL As String
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String, sCode As String
 
+        sCode = ""
         Try
 
-
-
-            rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-
-            sSQL = "Select ""TrnspCode"" from oshp where ""TrnspName"" = '" & sName & "'"
-            rs.DoQuery(sSQL)
-            If rs.RecordCount > 0 Then
-                Return rs.Fields.Item(0).Value
+            If bServiceLayer Then
+                sCode = currentOdataService.GetBusinessShippingCode(sName)
             Else
-                Return ""
+
+                rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+                sSQL = "Select ""TrnspCode"" from oshp where ""TrnspName"" = '" & sName & "'"
+                rs.DoQuery(sSQL)
+                If rs.RecordCount > 0 Then
+                    sCode = rs.Fields.Item(0).Value
+                End If
+
             End If
 
+
+            Return sCode.Trim
 
         Catch ex As Exception
 
@@ -3002,21 +3332,67 @@ Next_Expanded_Item:
         End If
 
     End Function
-    Private Function DoesOrderExist(ByVal ID As String, ByRef sDocentry As String, ByRef sB1QuoteID As String) As Boolean
+    Private Function DoesOrderExist(ByVal QuoteNum As String, ByRef sDocentry As String, ByRef oOrderSL As SAPB1.Document, ByRef oOrdr As SAPbobsCOM.Documents) As Boolean
+
+
         Dim rs As SAPbobsCOM.Recordset, sSQL As String
+        'Dim oOrdr As SAPbobsCOM.Documents
+        oOrderSL = New SAPB1.Document
+
+        sDocentry = ""
 
 
-        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-        sSQL = "Select ""DocEntry"", ""DocNum"", ""U_JC1_CIS_Id"" from ORDR where ""U_JC1_CIS_Num"" = '" & ID & "'"
-        'sSQL = "Select ""DocEntry"", ""DocNum"" from ORDR where ""U_JC1_CIS_Id"" = '" & ID & "'"
-        rs.DoQuery(sSQL)
-        If rs.RecordCount > 0 Then
-            sDocentry = rs.Fields.Item(0).Value
-            sB1QuoteID = rs.Fields.Item(2).Value
+        If Me.bServiceLayer = True Then
+
+            Try
+                oOrderSL = currentOdataService.GetOrderWithQuoteNum(QuoteNum)
+            Catch ex As Exception
+                Dim ex1 As New Exception("Error DoesOrderExist. Quote Number: " & QuoteNum)
+                Throw ex1
+                Return False
+            End Try
+
+            If oOrderSL Is Nothing Then
+                oOrderSL = New SAPB1.Document
+                Return False
+            End If
+
+            sDocentry = oOrderSL.DocEntry
+            If oOrderSL.U_JC1_CIS_Id Is Nothing Then
+                oOrderSL.U_JC1_CIS_Id = ""
+            End If
+
+
             Return True
+
         Else
-            Return False
+
+            'Use DIAPI
+            oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
+
+            rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+            sSQL = "Select ""DocEntry"", ""DocNum"", ""U_JC1_CIS_Id"" from ORDR where ""U_JC1_CIS_Num"" = '" & QuoteNum & "'"
+            'sSQL = "Select ""DocEntry"", ""DocNum"" from ORDR where ""U_JC1_CIS_Id"" = '" & ID & "'"
+            rs.DoQuery(sSQL)
+            If rs.RecordCount > 0 Then
+                oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
+                'sB1QuoteID = rs.Fields.Item(2).Value
+                oOrdr.Browser.Recordset = rs
+                oOrdr.Browser.MoveFirst()
+                oOrderSL = New SAPB1.Document
+                oOrderSL.DocumentStatus = oOrdr.DocumentStatus.ToString
+                oOrderSL.U_JC1_CIS_Num = oOrdr.UserFields.Fields.Item("U_JC1_CIS_Num").Value
+                oOrderSL.U_JC1_CIS_Id = oOrdr.UserFields.Fields.Item("U_JC1_CIS_Id").Value
+                oOrderSL.DocNum = oOrdr.DocNum
+
+                Return True
+            Else
+                Return False
+            End If
+
         End If
+
+
 
 
     End Function
@@ -3338,18 +3714,68 @@ Next_Expanded_Item:
 
 
     End Function
-    Private Function ValidateCISCustomer(oQuoteHeader As CIS_API.clsQuote, ByRef oOCRD As SAPbobsCOM.BusinessPartners, oCIS_API As CISDLL.CIS_API.CIS_API4) As Boolean
+    Private Function ValidateCISCustomer(oQuoteHeader As CIS_API.clsQuote, ByRef oOCRD As SAPbobsCOM.BusinessPartners, oCIS_API As CISDLL.CIS_API.CIS_API4, ByRef bp As SAPB1.BusinessPartner) As Boolean
 
-        Dim sCardCode As String, bFound, bFoundShipTo As Boolean, sAddressName As String, i As Integer
+        Dim sCardCode As String, bFound, bFoundShipTo As Boolean, sShipToName As String, i As Integer
         Dim rs As SAPbobsCOM.Recordset, sSQL As String, iRet, iErr As Integer, sErr As String
-        Dim IDList() As Integer, oDealer As CISDLL.CIS_API.clsDealer
+        Dim IDList() As Integer, oDealer As CISDLL.CIS_API.clsDealer, bShiptoFound As Boolean
 
 
         Try
 
-            rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-
+            'First determine whether this is a dealer or a regular customer and get the CardCode from CIS
             If oQuoteHeader.DealerId = 1 Then
+                sCardCode = oQuoteHeader.CustomerNumber.ToString.Trim
+            Else
+                bFound = CISDLL.ClsB1CIS.CISDealerQuery(oCIS_API, oQuoteHeader.DealerId.ToString, oDealer, IDList, CISDLL.CIS_API.LocationField.ID)
+                sCardCode = oDealer.AccountNumber.Trim
+                If bFound = False Then
+                    Dim ex1 As New Exception("Dealer Not found. ID: " & oQuoteHeader.DealerId.ToString)
+                    Throw ex1
+                End If
+            End If
+
+
+
+            If bServiceLayer = True Then
+
+                'Look up the Customer in the Service Layer
+                Try
+                    bp = currentOdataService.GetBP(sCardCode)
+                    If bp Is Nothing Then
+                        GoTo InvalidCustomer
+                    End If
+                Catch ex1 As Exception
+                    GoTo InvalidCustomer
+                End Try
+
+                'Validate the Shipto?
+                sShipToName = oQuoteHeader.ShipName.Trim
+                bShiptoFound = False
+                For Each oAddress In bp.BPAddresses
+                    If oAddress.AddressType = "bo_ShipTo" Then
+                        If sShipToName.Trim = oAddress.AddressName Then
+                            bShiptoFound = True
+                            Exit For
+                        End If
+                    End If
+                Next
+
+                If bShiptoFound = False Then
+                    Dim ex1 As New Exception(" Shipto Address not found: Customer: " & sCardCode & " Shipto: " & sShipToName)
+                    Throw ex1
+                End If
+
+
+
+
+            Else 'DIAPI
+
+                rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+                'This if code is probably obsolete as only CardCode is used now.
+                'sLinkBP.Trim = "CardCode" always
+                'Might still be used by Powertech
                 If sLinkBP.Trim = "Nbr" Then
                     sSQL = "select ""CardCode"" from OCRD where ""U_JC1_CIS_Num"" = '" & oQuoteHeader.CustomerNumber.ToString.Trim & "'"
                 ElseIf sLinkBP.Trim = "CardCode" Then
@@ -3358,71 +3784,54 @@ Next_Expanded_Item:
                     sSQL = "select ""CardCode"" from OCRD where ""U_JC1_CIS_Id"" = '" & oQuoteHeader.CustomerId.ToString.Trim & "'"
                 End If
 
+                rs.DoQuery(sSQL)
 
-            Else
-                bFound = CISDLL.ClsB1CIS.CISDealerQuery(oCIS_API, oQuoteHeader.DealerId.ToString, oDealer, IDList, CISDLL.CIS_API.LocationField.ID)
+                If rs.RecordCount > 0 Then
+                    sCardCode = rs.Fields.Item(0).Value
 
-                If bFound = False Then
-                    Dim ex As New Exception("Deale Not found. ID: " & oQuoteHeader.DealerId.ToString)
-                    Throw ex
+                    oOCRD = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oBusinessPartners)
+                    bFound = oOCRD.GetByKey(sCardCode)
+                    If bFound = False Then
+                       GoTo InvalidCustomer
+                    End If
 
+                    bFoundShipTo = FindOrCreateShipTo(oOCRD, oQuoteHeader)
+
+                    'If bFoundShipTo = True Then
+                    Return True
+                    'Else
+                    iRet = oOCRD.Update
+                    If iRet <> 0 Then
+                        oCompany.GetLastError(iErr, sErr)
+                        Dim ex1 As New Exception("Error updating Customer: " & sCardCode & " " & sErr)
+                        Throw ex1
+                    End If
+                    'End If
                 Else
-                    sSQL = "select ""CardCode"" from OCRD where ""CardCode"" = '" & oDealer.AccountNumber.Trim.Replace("'", "''") & "'"
+
+                    GoTo InvalidCustomer
 
                 End If
-
-
-
 
 
             End If
 
 
 
-            If 1 = 2 Then
-                sSQL = "select ""CardCode"" from OCRD where ""CardCode"" = '1000070'"
 
-            End If
-
-            rs.DoQuery(sSQL)
-
-            If rs.RecordCount > 0 Then
-                sCardCode = rs.Fields.Item(0).Value
-
-                oOCRD = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oBusinessPartners)
-                bFound = oOCRD.GetByKey(sCardCode)
-                If bFound = False Then
-                    Dim ex As New Exception("Customer Not found: " & sCardCode)
-                    Throw ex
-                End If
-
-                bFoundShipTo = FindOrCreateShipTo(oOCRD, oQuoteHeader)
-
-                'If bFoundShipTo = True Then
-                Return True
-                'Else
-                iRet = oOCRD.Update
-                If iRet <> 0 Then
-                    oCompany.GetLastError(iErr, sErr)
-                    Dim ex As New Exception("Error updating Customer: " & sCardCode & " " & sErr)
-                    Throw ex
-                End If
-                'End If
-            Else
-                'If Customer Creation from CIS allowed then Create Here else throw error
-
-                Dim ex As New Exception("Invalid Business One Customer. Quote:  " & oQuoteHeader.QuoteNumberBase & " Customer: " & oQuoteHeader.CustomerName.ToString)
-                Throw ex
-
-                sCardCode = ""
-                Return False
-            End If
 
 
             Return True
 
+
+InvalidCustomer:
+
+            'If Customer Creation from CIS is ever supported then Create Here else throw error
+            Dim ex As New Exception("Invalid Business One Customer. Quote:  " & oQuoteHeader.QuoteNumberBase & " Customer: " & oQuoteHeader.CustomerName.ToString)
+            Throw ex
+
         Catch ex As Exception
-            Dim ex1 As New Exception("ValidateCISCustomer " & ex.Message)
+            Dim ex1 As New Exception("ValidateCISCustomer: " & ex.Message)
             Throw ex1
 
         End Try
@@ -3536,68 +3945,68 @@ Next_Expanded_Item:
 
     End Function
 
-    Private Sub UpdateQuoteExtended(ByVal iQuoteID As Long, ByVal sValue As String, ByVal sSQLName As String, ByRef oDB_WebServ As CIS_DbServ.Db_Webserv, ByVal CISUserEncrypted As String, ByVal CISPwdEncrypted As String)
-        Dim sSQL, sMSG As String, bOK As Boolean, sRef As String, ds As DataSet, oRow As DataRow, dt As DataTable
-        Dim DataSetResponse As CIS_DbServ.clsDataSetResponse, NonQueryResponse As CIS_DbServ.clsNonQueryResponse
+    'Private Sub UpdateQuoteExtended(ByVal iQuoteID As Long, ByVal sValue As String, ByVal sSQLName As String, ByRef oDB_WebServ As CIS_DbServ.Db_Webserv, ByVal CISUserEncrypted As String, ByVal CISPwdEncrypted As String)
+    '    Dim sSQL, sMSG As String, bOK As Boolean, sRef As String, ds As DataSet, oRow As DataRow, dt As DataTable
+    '    Dim DataSetResponse As CIS_DbServ.clsDataSetResponse, NonQueryResponse As CIS_DbServ.clsNonQueryResponse
 
-        Try
-
-
-            sSQL = "Select ClientFieldId  from gen_ClientFields where SqlName = '" & sSQLName & "'"
-            Try
-                DataSetResponse = oDB_WebServ.getDataSet(CISUserEncrypted, CISPwdEncrypted, sSQL)
-                ds = DataSetResponse.result
-                dt = ds.Tables.Item("Table")
-                oRow = dt.Rows(0)
-                sRef = oRow("ClientFieldId").ToString
-            Catch ex As Exception
-                Throw ex
-            End Try
-
-            sSQL = SQLQuoteExtended(iQuoteID.ToString, sValue, sRef)
-            NonQueryResponse = oDB_WebServ.executeNonQuery(CISUserEncrypted, CISPwdEncrypted, sSQL)
-            If NonQueryResponse.success = False Then
-                sMSG = "UpdateQuoteExtended Failed. Quote: " & iQuoteID & " " & ToString()
-                Dim ex As New Exception(sMSG)
-                Throw ex
-            End If
-
-        Catch ex As Exception
-            Dim ex1 As New Exception("UpdateQuoteExtended Failed: " & ex.Message)
-            Throw ex1
-        End Try
-
-    End Sub
-    Private Function GetOrderData(ByVal sQuoteID As String, ByVal oDB_WebServ As CIS_DbServ.Db_Webserv, ByVal CISUserEncrypted As String, ByVal CISPwdEncrypted As String) As String
-        Dim Msg As String = ""
-        Dim sSQL, s As String
-        Dim dsDataset As DataSet, datasetresponse As CIS_DbServ.clsDataSetResponse
+    '    Try
 
 
-        Try
+    '        sSQL = "Select ClientFieldId  from gen_ClientFields where SqlName = '" & sSQLName & "'"
+    '        Try
+    '            DataSetResponse = oDB_WebServ.getDataSet(CISUserEncrypted, CISPwdEncrypted, sSQL)
+    '            ds = DataSetResponse.result
+    '            dt = ds.Tables.Item("Table")
+    '            oRow = dt.Rows(0)
+    '            sRef = oRow("ClientFieldId").ToString
+    '        Catch ex As Exception
+    '            Throw ex
+    '        End Try
 
-            sSQL = SQLGetQuote(sQuoteID)
-            Try
-                datasetresponse = oDB_WebServ.getDataSet(CISUserEncrypted, CISPwdEncrypted, sSQL)
-                dsDataset = datasetresponse.result
-            Catch
-                'Try again
-                datasetresponse = oDB_WebServ.getDataSet(CISUserEncrypted, CISPwdEncrypted, sSQL)
-                dsDataset = datasetresponse.result
-            End Try
+    '        sSQL = SQLQuoteExtended(iQuoteID.ToString, sValue, sRef)
+    '        NonQueryResponse = oDB_WebServ.executeNonQuery(CISUserEncrypted, CISPwdEncrypted, sSQL)
+    '        If NonQueryResponse.success = False Then
+    '            sMSG = "UpdateQuoteExtended Failed. Quote: " & iQuoteID & " " & ToString()
+    '            Dim ex As New Exception(sMSG)
+    '            Throw ex
+    '        End If
 
-            s = dsDataset.GetXml
+    '    Catch ex As Exception
+    '        Dim ex1 As New Exception("UpdateQuoteExtended Failed: " & ex.Message)
+    '        Throw ex1
+    '    End Try
 
-            Return s
+    'End Sub
+    'Private Function GetOrderData(ByVal sQuoteID As String, ByVal oDB_WebServ As CIS_DbServ.Db_Webserv, ByVal CISUserEncrypted As String, ByVal CISPwdEncrypted As String) As String
+    '    Dim Msg As String = ""
+    '    Dim sSQL, s As String
+    '    Dim dsDataset As DataSet, datasetresponse As CIS_DbServ.clsDataSetResponse
 
-        Catch ex As Exception
-            Dim ex1 As New Exception("Error in GetOrderData. Quote Id: " & sQuoteID)
-            Throw ex1
-        Finally
 
-        End Try
+    '    Try
 
-    End Function
+    '        sSQL = SQLGetQuote(sQuoteID)
+    '        Try
+    '            datasetresponse = oDB_WebServ.getDataSet(CISUserEncrypted, CISPwdEncrypted, sSQL)
+    '            dsDataset = datasetresponse.result
+    '        Catch
+    '            'Try again
+    '            datasetresponse = oDB_WebServ.getDataSet(CISUserEncrypted, CISPwdEncrypted, sSQL)
+    '            dsDataset = datasetresponse.result
+    '        End Try
+
+    '        s = dsDataset.GetXml
+
+    '        Return s
+
+    '    Catch ex As Exception
+    '        Dim ex1 As New Exception("Error in GetOrderData. Quote Id: " & sQuoteID)
+    '        Throw ex1
+    '    Finally
+
+    '    End Try
+
+    'End Function
     Private Function SQLGetQuote(ByVal sQuoteID As String) As String
         Dim ssQL As String
 
@@ -3869,29 +4278,42 @@ Next_Expanded_Item:
 
 
     End Sub
-    Private Function GetContactPersonCode(sCardCode As String, sContactName As String) As Integer
+    Private Function GetContactPersonCode(sCardCode As String, sContactName As String, Optional bp As SAPB1.BusinessPartner = Nothing) As Integer
         Dim sSQL As String, rs As SAPbobsCOM.Recordset, sErrorMsg As String, iCode As Integer, sName As String
+        Dim oContact As SAPB1.Contact
         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
         Try
 
+            iCode = -1
 
-            sName = sContactName.Replace("'", "''")
+            If bServiceLayer Then
 
+                For Each oContact In bp.Contacts
 
-            sSQL = "Select ""CntctCode"" from ocpr where ""CardCode"" = '" & sCardCode.Replace("'", "''") & "'"
-            sSQL &= "and ""Name"" = '" & sName & "'"
+                    If oContact.ContactPersonCode = sContactName Then
+                        iCode = oContact.ContactCode
+                    End If
+                Next
 
-            rs.DoQuery(sSQL)
-
-            If rs.RecordCount > 0 Then
-                iCode = rs.Fields.Item(0).Value
             Else
-                iCode = -1
+
+                sName = sContactName.Replace("'", "''")
+
+
+                sSQL = "Select ""CntctCode"" from ocpr where ""CardCode"" = '" & sCardCode.Replace("'", "''") & "'"
+                sSQL &= "and ""Name"" = '" & sName & "'"
+
+                rs.DoQuery(sSQL)
+
+                If rs.RecordCount > 0 Then
+                    iCode = rs.Fields.Item(0).Value
+                End If
+
             End If
 
-            Return iCode
 
+            Return iCode
 
 
         Catch ex As Exception
@@ -4118,61 +4540,61 @@ Next_Expanded_Item:
 
 
     End Function
-    Private Sub GetElementStatus(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject)
-        ' data sample
-        '{"parameters":{"quoteid":10002,"date":"2012-12-19","pricelevel":"HD-131","jurisdiction":"GA-ATL","jobtype":"HD Tank W/H"},"elements":[{"type":"question","identifier":"Exp_Device","clientid":"122"},{"type":"question","identifier":"WH_Stand_Gas","clientid":"123"},{"type":"question","identifier":"WH_Stand_Elec","clientid":"124"},{"type":"question","identifier":"Drip_Pan","clientid":"125"}]}
-        Dim clientid, sErrorMsg, quoteid, sStr, sTaxCode, type As String
-        Dim objItem, objParameters As JsonObject, sIdentifier, sClientId, sQuoteId As String
-        Dim iCount, i As Integer, EnUS As System.Globalization.CultureInfo
-        Dim bHide As Boolean, bSelect As Boolean, bRequired As Boolean, sErrorStr, sPriceLevel, sData As String, bOK As Boolean
-        Dim oDB_WebServ As CIS_DbServ.Db_Webserv, CISUserEncrypted As String, CISPwdEncrypted As String, ds As DataSet
-        Dim sShipCity As String, sShipState As String, dtShipTo As DataTable
+    'Private Sub GetElementStatus(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject)
+    '    ' data sample
+    '    '{"parameters":{"quoteid":10002,"date":"2012-12-19","pricelevel":"HD-131","jurisdiction":"GA-ATL","jobtype":"HD Tank W/H"},"elements":[{"type":"question","identifier":"Exp_Device","clientid":"122"},{"type":"question","identifier":"WH_Stand_Gas","clientid":"123"},{"type":"question","identifier":"WH_Stand_Elec","clientid":"124"},{"type":"question","identifier":"Drip_Pan","clientid":"125"}]}
+    '    Dim clientid, sErrorMsg, quoteid, sStr, sTaxCode, type As String
+    '    Dim objItem, objParameters As JsonObject, sIdentifier, sClientId, sQuoteId As String
+    '    Dim iCount, i As Integer, EnUS As System.Globalization.CultureInfo
+    '    Dim bHide As Boolean, bSelect As Boolean, bRequired As Boolean, sErrorStr, sPriceLevel, sData As String, bOK As Boolean
+    '    Dim oDB_WebServ As CIS_DbServ.Db_Webserv, CISUserEncrypted As String, CISPwdEncrypted As String, ds As DataSet
+    '    Dim sShipCity As String, sShipState As String, dtShipTo As DataTable
 
-        objParameters = data("parameters")
-        sTaxCode = objParameters("jurisdiction")
-        sPriceLevel = objParameters("pricelevel")
-        sQuoteId = objParameters("quoteid").ToString
+    '    objParameters = data("parameters")
+    '    sTaxCode = objParameters("jurisdiction")
+    '    sPriceLevel = objParameters("pricelevel")
+    '    sQuoteId = objParameters("quoteid").ToString
 
-        'ConnectCISWebServ(oDB_WebServ, CISUserEncrypted, CISPwdEncrypted)
-        'sData = GetOrderData(sQuoteId, oDB_WebServ, CISUserEncrypted, CISPwdEncrypted)
-        'ds = FromStringAsXML(sData)
-        'dtShipTo = ds.Tables.Item("Table5")
-        'sShipCity = dtShipTo.Rows(0).Item("ShipCity").ToString
-        'sShipState = dtShipTo.Rows(0).Item("ShipState").ToString
+    '    'ConnectCISWebServ(oDB_WebServ, CISUserEncrypted, CISPwdEncrypted)
+    '    'sData = GetOrderData(sQuoteId, oDB_WebServ, CISUserEncrypted, CISPwdEncrypted)
+    '    'ds = FromStringAsXML(sData)
+    '    'dtShipTo = ds.Tables.Item("Table5")
+    '    'sShipCity = dtShipTo.Rows(0).Item("ShipCity").ToString
+    '    'sShipState = dtShipTo.Rows(0).Item("ShipState").ToString
 
-        iCount = data("elements").length
-        w.WriteStartObject()
-        w.WriteMember("success")
-        w.WriteBoolean(True)
-        w.WriteMember("results")
-        w.WriteStartArray()
-        For i = 0 To iCount - 1
-            objItem = data("elements")(i)
-            type = objItem("type")
-            sIdentifier = objItem("identifier")
-            sClientId = objItem("clientid")
-            w.WriteStartObject()
-            w.WriteMember("type")
-            w.WriteString(type)
-            w.WriteMember("identifier")
-            w.WriteString(sIdentifier)
-            w.WriteMember("clientid")
-            w.WriteString(sClientId)
-            '
-            bOK = B1_Requirement(sTaxCode, sIdentifier, sPriceLevel, bHide, bSelect, bRequired, sErrorStr)
-            '
-            w.WriteMember("hidden")
-            w.WriteBoolean(bHide)
-            w.WriteMember("selected")
-            w.WriteBoolean(bSelect)
-            w.WriteMember("required")
-            w.WriteBoolean(bRequired)
-            w.WriteEndObject()
-        Next
+    '    iCount = data("elements").length
+    '    w.WriteStartObject()
+    '    w.WriteMember("success")
+    '    w.WriteBoolean(True)
+    '    w.WriteMember("results")
+    '    w.WriteStartArray()
+    '    For i = 0 To iCount - 1
+    '        objItem = data("elements")(i)
+    '        type = objItem("type")
+    '        sIdentifier = objItem("identifier")
+    '        sClientId = objItem("clientid")
+    '        w.WriteStartObject()
+    '        w.WriteMember("type")
+    '        w.WriteString(type)
+    '        w.WriteMember("identifier")
+    '        w.WriteString(sIdentifier)
+    '        w.WriteMember("clientid")
+    '        w.WriteString(sClientId)
+    '        '
+    '        bOK = B1_Requirement(sTaxCode, sIdentifier, sPriceLevel, bHide, bSelect, bRequired, sErrorStr)
+    '        '
+    '        w.WriteMember("hidden")
+    '        w.WriteBoolean(bHide)
+    '        w.WriteMember("selected")
+    '        w.WriteBoolean(bSelect)
+    '        w.WriteMember("required")
+    '        w.WriteBoolean(bRequired)
+    '        w.WriteEndObject()
+    '    Next
 
-        w.WriteEndArray()
-        w.WriteEndObject()
-    End Sub
+    '    w.WriteEndArray()
+    '    w.WriteEndObject()
+    'End Sub
     Private Function B1_Requirement(ByVal sTaxCode As String, ByVal sRequirement As String, ByVal sCardCode As String, ByRef bHide As Boolean, ByRef bSelect As Boolean, ByRef bRequired As Boolean, ByRef sErrorMsg As String) As Boolean
 
         Dim sSQL As String

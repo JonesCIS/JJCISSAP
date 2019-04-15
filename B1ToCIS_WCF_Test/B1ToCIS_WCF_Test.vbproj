@@ -92,7 +92,6 @@
     <Import Include="System.Xml.Linq" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="clsPPSOne.vb" />
     <Compile Include="ClsValidateGEO.vb" />
     <Compile Include="Form1.vb">
       <SubType>Form</SubType>

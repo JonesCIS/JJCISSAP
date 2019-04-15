@@ -217,17 +217,16 @@ Public Class ClsB1CIS
         End If
 
     End Function
-    Public Shared Function GetCIS_Quote(oCompany As SAPbobsCOM.Company, iQuote As Integer, ByRef oQuoteResponse As CIS_API.clsGetQuoteResponse, ByRef oQuotePackage As CIS_API.clsQuotePackage, ByRef oQuoteHeader As CIS_API.clsQuote, ByRef oQuoteProductList As CIS_API.clsProductList) As CIS_API.CIS_API4
+    Public Shared Function GetCIS_Quote_SL(oPerform As clsPerform, iQuote As Integer, ByRef oQuoteResponse As CIS_API.clsGetQuoteResponse, ByRef oQuotePackage As CIS_API.clsQuotePackage, ByRef oQuoteHeader As CIS_API.clsQuote, ByRef oQuoteProductList As CIS_API.clsProductList) As CIS_API.CIS_API4
         Dim sStr As String
         Dim Msg As String = ""
         Dim oCIS_API As CIS_API.CIS_API4
         'Dim oClientFieldValues() As CIS_API.DictionaryEntry
 
+        oCIS_API = oPerform.oCIS_API
 
         'Call the Web Service Here
         Try
-
-            oCIS_API = Init_CIS_API(oCompany)
 
             Try
                 oQuoteResponse = oCIS_API.GetQuote(iQuote, Nothing)
@@ -263,6 +262,52 @@ Public Class ClsB1CIS
 
 
     End Function
+    Public Shared Sub GetCIS_Quote(oCompany As SAPbobsCOM.Company, iQuote As Integer, ByRef oQuoteResponse As CIS_API.clsGetQuoteResponse, ByRef oQuotePackage As CIS_API.clsQuotePackage, ByRef oQuoteHeader As CIS_API.clsQuote, ByRef oQuoteProductList As CIS_API.clsProductList)
+        Dim sStr As String
+        Dim Msg As String = ""
+        Dim oCIS_API As CIS_API.CIS_API4
+        'Dim oClientFieldValues() As CIS_API.DictionaryEntry
+
+
+        'Call the Web Service Here
+        Try
+
+            oCIS_API = Init_CIS_API_SL(oCompany)
+
+            Try
+                oQuoteResponse = oCIS_API.GetQuote(iQuote, Nothing)
+                If oQuoteResponse.success = True Then
+                    oQuotePackage = oQuoteResponse.quotePackage
+                    oQuoteHeader = oQuotePackage.quote
+                    oQuoteProductList = oQuotePackage.productList
+                    'oClientFieldValues = oQuoteHeader.ClientFieldValues()
+
+                Else
+                    sStr = oQuoteResponse.message
+                    Dim ex1 As New Exception(sStr)
+                    Throw ex1
+                End If
+
+
+
+            Catch ex As Exception
+                sStr = ex.Message
+                Dim ex1 As New Exception(sStr)
+                Throw ex1
+            End Try
+
+
+
+        Catch ex As Exception
+            sStr = ex.Message
+            Dim ex1 As New Exception("GetCIS_Quote Error! " & sStr)
+            Throw ex1
+        End Try
+
+
+
+    End Sub
+
     Public Shared Function Init_CIS_API_SL(oPerform As clsPerform) As CIS_API.CIS_API4
         Dim sYN As String
         Dim Msg As String = ""
@@ -274,66 +319,83 @@ Public Class ClsB1CIS
 
         Try
 
-            oCompanyService = oCompany.GetCompanyService
-            oPathAdmin = oCompanyService.GetPathAdmin()
-            sAttachmentPath = oPathAdmin.AttachmentsFolderPath
+            '        oCompanyService = oCompany.GetCompanyService
+            '        oPathAdmin = oCompanyService.GetPathAdmin()
+            '        sAttachmentPath = oPathAdmin.AttachmentsFolderPath
+            sAttachmentPath = oPerform.sAttachmentPath
             sValue = ""
             sYN = ""
 
-            'JC1_CCustPth, JC1_CVendPth
-            GetOneConfigRec("CCustPth", sCustomerConfirmation, sValue, oCompany)
-            GetOneConfigRec("CVendPth", sVendorConfirmation, sValue, oCompany)
-            GetOneConfigRec("Custom", sYN, sCompanyCustomized, oCompany)
-            GetOneConfigRec("LinkBP", sYN, sLinkBP, oCompany)
-            'Atlternate Price List
-            GetOneConfigRec("AltPrLst", sYN, sAltPrLst, oCompany)
-            If sYN = "Y" Then
-                bAltPrLst = True
-            Else
-                bAltPrLst = False
-            End If
-            'Smart Part Flag
-            GetOneConfigRec("BOMSmtPt", sYN, sValue, oCompany)
-            If sYN = "Y" Then
-                bBOMSmtPt = True
-            Else
-                bBOMSmtPt = False
-            End If
-            'Smart Part Flag
-            GetOneConfigRec("VndSmtPt", sYN, sValue, oCompany)
-            If sYN = "Y" Then
-                bVndSmtPt = True
-            Else
-                bVndSmtPt = False
-            End If
+            '        'JC1_CCustPth, JC1_CVendPth
+            '        GetOneConfigRec("CCustPth", sCustomerConfirmation, sValue, oCompany)
+            sCustomerConfirmation = oPerform.sCustomerConfirmation
 
-            'BomAnsDesc
-            GetOneConfigRec("BomAnDsc", sYN, sValue, oCompany)
-            If sYN = "Y" Then
-                bBomAnsDesc = True
-            Else
-                bBomAnsDesc = False
-            End If
+            '        GetOneConfigRec("CVendPth", sVendorConfirmation, sValue, oCompany)
+            sVendorConfirmation = oPerform.sVendorConfirmation
 
-            'CISKey, CISUser, CISPwd, CISUrl
-            GetOneConfigRec("CISAPIKey", sYN, CISKey, oCompany)
-            GetOneConfigRec("CISAPIUser", sYN, CISUser, oCompany)
-            GetOneConfigRec("CISAPIPwd", sYN, CISPwd, oCompany)
-            GetOneConfigRec("CISAPIUrl", sYN, CIS_APIUrl, oCompany)
-            CISUserEncrypted = Encrypt(CISKey, CISUser)
-            CISPwdEncrypted = Encrypt(CISKey, CISPwd)
+            '        GetOneConfigRec("Custom", sYN, sCompanyCustomized, oCompany)
+            sCompanyCustomized = oPerform.sCompanyCustomized
+
+            '        GetOneConfigRec("LinkBP", sYN, sLinkBP, oCompany)
+
+
+            sLinkBP = oPerform.sLinkBP
+
+            '        'Atlternate Price List
+            '        GetOneConfigRec("AltPrLst", sYN, sAltPrLst, oCompany)
+            sAltPrLst = oPerform.sAltPrLst
+            bAltPrLst = oPerform.bAltPrLst
+            '        If sYN = "Y" Then
+            '            bAltPrLst = True
+            '        Else
+            '            bAltPrLst = False
+            '        End If
+            bBOMSmtPt = oPerform.bBOMSmtPt
+            '        'Smart Part Flag
+            '        GetOneConfigRec("BOMSmtPt", sYN, sValue, oCompany)
+            '        If sYN = "Y" Then
+            '            bBOMSmtPt = True
+            '        Else
+            '            bBOMSmtPt = False
+            '        End If
+            '        'Smart Part Flag
+
+            bVndSmtPt = oPerform.bVndSmtPt
+            '        GetOneConfigRec("VndSmtPt", sYN, sValue, oCompany)
+            '        If sYN = "Y" Then
+            '            bVndSmtPt = True
+            '        Else
+            '            bVndSmtPt = False
+            '        End If
+
+            bBomAnsDesc = oPerform.bBomAnsDesc
+            '        'BomAnsDesc
+            '        GetOneConfigRec("BomAnDsc", sYN, sValue, oCompany)
+            '        If sYN = "Y" Then
+            '            bBomAnsDesc = True
+            '        Else
+            '            bBomAnsDesc = False
+            '        End If
+
+            '        'CISKey, CISUser, CISPwd, CISUrl
+            '        GetOneConfigRec("CISAPIKey", sYN, CISKey, oCompany)
+            '        GetOneConfigRec("CISAPIUser", sYN, CISUser, oCompany)
+            '        GetOneConfigRec("CISAPIPwd", sYN, CISPwd, oCompany)
+            '        GetOneConfigRec("CISAPIUrl", sYN, CIS_APIUrl, oCompany)
+            CISUserEncrypted = Encrypt(oPerform.CISKey, oPerform.CISUser)
+            CISPwdEncrypted = Encrypt(oPerform.CISKey, oPerform.CISPwd)
             creds.userName = CISUserEncrypted
             creds.password = CISPwdEncrypted
 
             oCIS_API = New CIS_API.CIS_API4
-            oCIS_API.Url = CIS_APIUrl
+            oCIS_API.Url = oPerform.CIS_APIUrl
             oCIS_API.UserCredentialsValue = creds
 
 
             Return oCIS_API
 
         Catch ex As Exception
-            Dim ex1 As New Exception("Error in Init_CIS_API: " & ex.Message & " " & CIS_APIUrl)
+            Dim ex1 As New Exception("Error in Init_CIS_API: " & ex.Message & " " & oPerform.CIS_APIUrl)
             Throw ex1
         End Try
 
