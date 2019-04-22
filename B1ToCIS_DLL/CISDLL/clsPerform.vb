@@ -79,7 +79,7 @@ Public Class clsPerform
     Public CISUser As String
     Public CISPwd As String
     Public CIS_APIUrl As String
-    
+
 
     Private nbOrderPages As Double = -1
     Public Sub InitConstants(currentOdataService As clsCISDLL_SL.ServiceLayerService)
@@ -628,8 +628,9 @@ Public Class clsPerform
 
             ClsB1CIS.oCIS_API = ClsB1CIS.Init_CIS_API(oCompany)
 
-
+            Trace.WriteLine("Call CIS" & Now.ToString("yyyyMMdd:hh-mm:ss"))
             CISDLL.ClsB1CIS.HandleOneBP(sCardCode, sUpdateShipTo, oCompany, False)
+            Trace.WriteLine("Return CIS" & Now.ToString("yyyyMMdd:hh-mm:ss"))
 
 
 return_success:
@@ -1126,7 +1127,6 @@ return_success:
 
 
     End Function
-
     Private Sub CancelServiceCall(squoteid As String)
         Dim rs As SAPbobsCOM.Recordset, sSQL As String, sCancelledStatus As String
         Dim oSVC As SAPbobsCOM.ServiceCalls, iret, ierr As Integer, serr As String
@@ -1157,6 +1157,22 @@ return_success:
         End If
 
     End Sub
+    Private Function SetCurrentLineSL(ByVal oOrderSL As SAPB1.Document, ByVal sCIS_id As String, ByRef oThisLine As SAPB1.DocumentLine) As Boolean
+        Dim i As Integer, bFound As Boolean, s As String
+
+        For Each oThisLine In oOrderSL.DocumentLines
+
+            If sCIS_id.Trim = oThisLine.U_JC1_CIS_Id.Trim Then
+                Return True
+            End If
+
+        Next
+
+        oThisLine = New SAPB1.DocumentLine
+        Return False
+
+
+    End Function
     Private Function SetCurrentLine(ByVal oLines As SAPbobsCOM.Document_Lines, ByVal sCIS_id As String) As Boolean
         Dim i As Integer, bFound As Boolean, s As String
 
@@ -1275,6 +1291,7 @@ return_success:
         Dim tMsg As String = " t0", bp As SAPB1.BusinessPartner
 
 
+
         sCRNL = Chr(13) & Chr(10)
         sTAb = Chr(9)
         sCartonID = ""
@@ -1361,7 +1378,7 @@ return_success:
 
             If UCase(sCompanyCustomized) = "ONRITE" And Not bServiceLayer Then
                 oCompany.StartTransaction()
-                Trace.WriteLine("Transaction Started")
+                Trace.WriteLine("Transaction Started: " & Now.ToString("yyyyMMdd:hh-mm:ss"))
             End If
 
 
@@ -1371,16 +1388,18 @@ return_success:
 
             'Place the Order
 
-            'If bBranchHandling Then
-            '    bOK = GetBPLId(sDfltBrch, iBPLId, oCompany)
-            '    If bOK Then
-            '        oOrdr.BPL_IDAssignedToInvoice = iBPLId
-            '    End If
-            'End If
+            If bBranchHandling Then
+                bOK = GetBPLId(sDfltBrch, iBPLId, oCompany)
+                If bOK Then
+                    oOrdr.BPL_IDAssignedToInvoice = iBPLId
+                End If
+            End If
 
             'oOrderSL As SAPB1.Document
-            OrdrCommonFieldsSL(oQuoteHeader, oOrderSL, bp, bQuoteChanged, True, dDiscountPct)
-            'OrdrCommonFields(oQuoteHeader, oOrdr, oOCRD, bQuoteChanged, True, dDiscountPct)
+
+            OrdrCommonFields(oQuoteHeader, oOrdr, oOCRD, bQuoteChanged, True, dDiscountPct)
+
+            '''OrdrCommonFieldsSL(oQuoteHeader, oOrderSL, bp, bQuoteChanged, True, dDiscountPct)
 
             sItemCodeCEC = ""
             bFirstLine = True
@@ -1391,19 +1410,19 @@ return_success:
 
             ProcessOrderLines(oQuoteProductList, oOrdr, sConfigItemCode, dConfigTotalQty, "", "", 0, True, dDiscountPct, oQuoteHeader)
 
+            '''ProcessOrderLinesSL(
+
             tMsg = " t0.0"
 
             If UCase(sCompanyCustomized) = "ONRITE" Then 'update the carton id
                 'HandleOnRiteCarton(oOrdr, sConfigItemCode, dConfigTotalQty, sFactory, sCartonID, sSalesItem)
-
-
 
                 UpdateOnriteLines(oOrdr)
 
             End If
 
 
-            's = oOrdr.GetAsXML
+            sXML = oOrdr.GetAsXML
 
             tMsg = " t0.1"
 
@@ -1427,7 +1446,7 @@ return_success:
             'Trace.WriteLine(s)
             If iret <> 0 Then
                 oCompany.GetLastError(ierr, serr)
-                s = "Error Ordr.Add : " & serr
+                s = "Error Ordr.Add : " & serr & " | " & sXML
                 Try
                     Trace.WriteLine(s)
                 Catch
@@ -1443,14 +1462,10 @@ return_success:
                 Try
 
                     tMsg = " t0.3.1"
-
                     UpdateCarton(sCartonID)
-
-                    tMsg = " t0.3.2"
-
-                    UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD)
-
-                    tMsg = " t0.3.3"
+                    'tMsg = " t0.3.2"
+                    'UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD)
+                    'tMsg = " t0.3.3"
 
                 Catch ex As Exception
 
@@ -1458,7 +1473,6 @@ return_success:
                     Throw ex1
 
                 End Try
-
 
             End If
 
@@ -1482,7 +1496,14 @@ return_success:
                         Dim ex1 As New Exception("EndTransaction Failed: " & ex.Message)
                         Throw ex1
                     End Try
-                    Trace.WriteLine("End Transaction")
+
+                    Trace.WriteLine("End Transaction" & Now.ToString("yyyyMMdd:hh-mm:ss"))
+
+                    tMsg = " t0.3.2"
+                    UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD)
+                    tMsg = " t0.3.3"
+                    Trace.WriteLine("Onrite - CIS Updated")
+
                 End If
 
 
@@ -1616,6 +1637,289 @@ return_success:
 
         Next
     End Sub
+    Private Sub ProcessOrderLinesSL(oQuoteProductList As CIS_API.clsProductList, oOrderSL As SAPB1.Document, ByRef sConfigItemCode As String, ByRef dConfigTotalQty As Double, sTaxCode As String, sWarehouse As String, dAdjustment As Double, bAdd As Boolean, dHdrDiscountPct As Double, oQuoteHeader As CIS_API.clsQuote, Optional bp As SAPB1.BusinessPartner = Nothing)
+        Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate, bFirstLine As Boolean
+        Dim sCartonID, sConfirmation, sConfirmationLine, sConfigParent, sComments As String, dConfigTotalPrice, dConfigLineTotal As Double
+        Dim sAnswerText As String, oProducListConfig As CIS_API.clsProductListConfig, s, sFactory, sSalesItem, sBOM As String
+        Dim dPrice, dCost, dTotPrice As Double, oProducListItem As CIS_API.clsProductListItem, bTaxLiable As Boolean
+        Dim sOrdType, sQuoteNbr, sUniqueID As String, dQty, dLinePrice As Double, i As Integer, lPrices As List(Of Double)
+        Dim oContents As CISDLL.CIS_API.clsProductListPart(), newLine As SAPB1.DocumentLine
+        Dim oQuestions As CISDLL.CIS_API.clsProductListQuestion()
+
+
+        Try
+
+            bFirstLine = True
+            sFactory = ""
+            sConfigParent = ""
+            sConfigItemCode = ""
+            dConfigTotalQty = 0
+            s = ""
+            i = 0
+
+
+            ValidateShipTo(oOrderSL.CardCode, oOrderSL.ShipToCode, sTaxCode, bTaxLiable, bp)
+
+
+            For Each oProducListItem In oQuoteProductList.Contents
+
+                Try
+                    i += 1
+
+                    'Is it an item or a configuration?
+
+
+                    If oProducListItem.Type = CIS_API.ProductListItemType.AGGREGATE_TYPE Then
+
+                        oProductListPartAggregate = oProducListItem
+                        If sConfigParent.Trim <> "" Then
+                            If oProductListPartAggregate.IsExpandedSubItem = False Then
+                                'this is a new stand alone aggregate so finish up the config item
+                                AddOneLineSL(oOrderSL, newLine, bFirstLine, sConfigItemCode, "", dConfigTotalQty, 0, 0, "", "", 100, sAnswerText, False, dHdrDiscountPct, "", "", "", oQuoteHeader)
+                                newLine.LineTotal = Math.Round(dConfigTotalPrice, 2)
+                                sConfigParent = ""
+                                sConfigItemCode = ""
+                                dConfigLineTotal = 0
+                                dConfigTotalPrice = 0
+                                dConfigTotalQty = 0
+                                HandleOneLineAggregateSL(oOrderSL, newLine, oProducListItem, bFirstLine, "", "", dHdrDiscountPct, oQuoteHeader)
+                            Else
+                                'The expanded items on the configuration will be consolidated as one line on the sales order
+                                If oProductListPartAggregate.Category = sGenericItemGroup Then
+                                    sConfigItemCode = oProductListPartAggregate.ItemName
+                                End If
+
+                                'Tally the total config price
+                                Dim d1, d2 As Double, s1 As String
+                                d1 = oProductListPartAggregate.ItemAdjustmentAmount
+                                d2 = oProductListPartAggregate.ItemAdjustmentPercent
+                                s1 = oProductListPartAggregate.ItemAdjustmentMode.ToString
+
+                                d1 = oProductListPartAggregate.Quantity * Math.Round(oProductListPartAggregate.BaseCost, 2)
+                                dConfigTotalQty = oProducListConfig.Quantity 'oProductListPartAggregate.Quantity
+                                dConfigLineTotal = d1 + Math.Round(oProductListPartAggregate.ItemAdjustmentAmount, 2)
+                                dConfigTotalPrice = dConfigTotalPrice + dConfigLineTotal
+
+                                If IsNothing(oContents) Then
+                                    ReDim oContents(0)
+                                Else
+                                    ReDim Preserve oContents(oContents.Length)
+                                End If
+                                oContents(oContents.Length - 1) = oProducListItem
+
+                            End If
+
+                        Else
+                            ''A normal stand alone aggregate line item on the quote
+                            'If oProductListPartAggregate.IsExpandedSubItem = True Then
+                            '    Dim ex1 As New Exception("Error - Stand Alone Line item marked as IsExpandedSubItem. Item: " & oProductListPartAggregate.ItemName)
+                            '    Throw ex1
+                            'Else
+                            HandleOneLineAggregateSL(oOrderSL, newLine, oProducListItem, bFirstLine, "", "", 0, oQuoteHeader)
+                            'End If
+
+                        End If
+
+                    ElseIf oProducListItem.Type = CIS_API.ProductListItemType.CONFIG_TYPE Then
+
+                        oProducListConfig = oProducListItem
+
+
+                        If UCase(sCompanyCustomized) = "ONRITE" Then
+
+
+                            If sConfigParent.Trim <> "" Then
+
+                                'Close out the onrite config
+
+                                CloseOutOnriteConfigSL(oOrderSL, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable)
+
+                            End If
+
+
+                            'Set UP  Config type
+                            sConfigParent = oProducListConfig.QuoteProductId.ToString
+                            sConfigItemCode = ""
+                            dConfigLineTotal = 0
+                            dConfigTotalPrice = 0
+                            dConfigTotalQty = oProducListConfig.Quantity
+
+
+                            'ElseIf oProducListConfig.IsExpandedConfig = True Then
+                            'sConfigParent = oProducListConfig.QuoteProductId
+                            'End If
+
+
+                            'Handle the BOM or PPSOne Resource List Here
+                        ElseIf UCase(sBomType) = "NONE" Then 'And oProducListConfig.AutoExpandItems = False
+
+                            'CIS has not expanded the items but they should be expanded for B1
+                            ExpandItemsSL(oOrderSL, oProducListConfig, bFirstLine, "", "", sFactory, oQuoteHeader)
+
+                        Else
+
+                            If bIntegration = True Then
+
+
+                                Select Case sIntegration.Trim
+
+                                    Case "PPSOne"
+
+                                        sBOM = oPPSOne.GetOrCreateArticle(oProducListConfig, dPrice, dCost)
+                                        sAnswerText = oPPSOne.AnswerText
+                                        '''AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dPrice, 0, "", "", 100, sAnswerText, bBomTaxable, 0, "", "", "", oQuoteHeader)
+
+                                    Case "BXP"
+                                        sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oProducListConfig.Contents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
+
+                                        '''AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
+
+
+                                    Case Else
+
+                                        Dim ex1 As New Exception("Invalid Integration - Check ProdIntg in Configuration Table " & sIntegration)
+                                        Throw ex1
+
+                                End Select
+
+
+                            ElseIf oProducListConfig.AutoExpandItems = True Then  'UCase(sBomType) <> "NONE" - CONFIG Type
+
+                                'Create BOM by looping through oQuoteProductList.Contents that are children of this config
+                                'oProducListConfig.Contents.Count = 0 because the items are already expanded. 
+
+                                If sConfigParent.Trim = "" Then
+                                    'skip to setup
+                                ElseIf sConfigParent <> oProducListConfig.QuoteProductId.ToString Then 'will work If sConfigParent.Trim = "" also
+                                    'create the BOM here - this would only happen if there were more than one Bom
+                                    'CloseOutOnriteConfig(oOrdr, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable)
+                                    ReDim oQuestions(0)
+                                    Dim oQuestion As New CISDLL.CIS_API.clsProductListQuestion
+                                    oQuestion.Type = CIS_API.ProductListItemType.QUESTION_TYPE
+                                    oQuestion.Contents = oContents
+                                    oQuestions(0) = oQuestion
+
+
+                                    sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oQuestions, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
+
+                                    '''AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
+
+                                End If
+
+
+                                'Set UP  Config type
+                                sConfigParent = oProducListConfig.QuoteProductId.ToString
+                                sConfigItemCode = ""
+                                dConfigLineTotal = 0
+                                dConfigTotalPrice = 0
+                                dConfigTotalQty = oProducListConfig.Quantity
+                                oContents = Nothing
+                                sAnswerText = ""
+
+                            Else  'UCase(sBomType) <> "NONE" - CONFIG Type
+
+                                'Standard Bom
+                                'Create BOM by looping through oProducListConfig.Contents
+
+
+                                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oProducListConfig.Contents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
+
+                                '''AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
+
+
+                            End If
+
+                        End If
+
+
+                    ElseIf oProducListItem.Type = CIS_API.ProductListItemType.QUESTION_TYPE Then
+                        s = s
+
+                        If IsNothing(oContents) Then
+                            ReDim Preserve oContents(0)
+                        Else
+                            ReDim Preserve oContents(oContents.Length + 1)
+                        End If
+
+                        oContents(oContents.Length - 1) = oProducListItem
+                        'skip
+                    ElseIf oProducListItem.Type = CIS_API.ProductListItemType.QUESTIONPART_TYPE Then
+                        'skip
+                        s = s
+
+                        If IsNothing(oContents) Then
+                            ReDim Preserve oContents(0)
+                        Else
+                            ReDim Preserve oContents(oContents.Length + 1)
+                        End If
+
+                        oContents(oContents.Length - 1) = oProducListItem
+                    Else
+
+                        Dim ex As New Exception("Invalid ProductListItem.Type")
+                        Throw ex
+
+                    End If
+
+Next_line:
+
+                Catch ex As Exception
+                    s = ex.Message & " Item: " & i.ToString
+                    Dim ex1 As New Exception(s)
+                    Throw ex1
+
+                End Try
+
+            Next
+
+            If sConfigParent.Trim <> "" Then
+                If UCase(sCompanyCustomized) = "ONRITE" Then
+
+
+                    'Close out the config
+
+                    'Set Factory and Carton ID for first add only
+
+                    If bAdd = True Then
+                        '''HandleOnRiteCarton(oOrdr, sConfigItemCode, dConfigTotalQty, sFactory, sCartonID, sSalesItem)
+                        If sFactory.Trim = "" Then
+                            Dim ex As New Exception("Default Vendor not defined for Item: " & sConfigItemCode)
+                            Throw ex
+                        End If
+                    End If
+
+                    CloseOutOnriteConfigSL(oOrderSL, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable)
+
+                Else
+
+                    'Create the new BOM and add to order
+
+
+                    ReDim oQuestions(0)
+                    Dim oQuestion As New CISDLL.CIS_API.clsProductListQuestion
+                    oQuestion.Type = CIS_API.ProductListItemType.QUESTION_TYPE
+                    oQuestion.Contents = oContents
+                    oQuestions(0) = oQuestion
+
+
+                    sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oQuestions, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
+
+                    '''AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
+
+
+                End If
+
+            End If
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("ProcessOrderLines: " & ex.Message)
+            Throw ex1
+
+        End Try
+
+
+
+    End Sub
     Private Sub ProcessOrderLines(oQuoteProductList As CIS_API.clsProductList, oOrdr As SAPbobsCOM.Documents, ByRef sConfigItemCode As String, ByRef dConfigTotalQty As Double, sTaxCode As String, sWarehouse As String, dAdjustment As Double, bAdd As Boolean, dHdrDiscountPct As Double, oQuoteHeader As CIS_API.clsQuote)
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate, bFirstLine As Boolean
         Dim sCartonID, sConfirmation, sConfirmationLine, sConfigParent, sComments As String, dConfigTotalPrice, dConfigLineTotal As Double
@@ -1736,7 +2040,7 @@ return_success:
                         ElseIf UCase(sBomType) = "NONE" Then 'And oProducListConfig.AutoExpandItems = False
 
                             'CIS has not expanded the items but they should be expanded for B1
-                            ExpandItems(oOrdr, oProducListConfig, bFirstLine, "", "", sFactory, oQuoteHeader)
+                            ExpandItemsSL(oOrdr, oProducListConfig, bFirstLine, "", "", sFactory, oQuoteHeader)
 
                         Else
 
@@ -1902,6 +2206,94 @@ Next_line:
 
 
     End Sub
+    Private Sub CloseOutOnriteConfigSL(oOrderSL As SAPB1.Document, dConfigTotalQty As Double, dConfigTotalPrice As Double, sConfigItemCode As String, sConfigParent As String, sAnswerText As String, sTaxCode As String, sWarehouse As String, ByRef bFirstLine As Boolean, dHdrDiscPct As Double, bAdd As Boolean, oQuoteHeader As CIS_API.clsQuote, bTaxLiable As Boolean)
+        Dim dLinePrice As Double, sOrdType, sQuoteNbr, sUniqueID, s As String, i, iCount, iCount2, iNew, iExtra, j As Integer
+        Dim oLines As SAPbobsCOM.Document_Lines
+
+
+        ValidateShipTo(oOrderSL.CardCode, oOrderSL.ShipToCode, sTaxCode, bTaxLiable)
+
+
+
+        'split out quantity into lines of 1 and assign unique id
+        sOrdType = oOrderSL.U_JC1_OrdType
+        sQuoteNbr = oOrderSL.U_JC1_CIS_Num
+
+        'Close out the onrite config
+        dLinePrice = Math.Round(dConfigTotalPrice / dConfigTotalQty, 2)
+
+
+
+        iCount = 0
+        If bAdd Then
+            'First time so just add.
+            BreakOutQtySL(oOrderSL, dConfigTotalQty, dLinePrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscPct, bAdd, oQuoteHeader, bTaxLiable)
+
+        Else
+            ''' Handle UPDATEORDER ??? !!!!
+            '' ''See if CIS and B1 match - Count up qty in B1
+            ' ''oLines = oOrdr.Lines
+            ' ''For i = 0 To oLines.Count - 1
+
+            ' ''    oLines.SetCurrentLine(i)
+            ' ''    s = oLines.UserFields.Fields.Item("U_JC1_CIS_Id").Value.ToString.Trim
+            ' ''    If s = sConfigParent.Trim Then
+            ' ''        iCount += 1
+
+            ' ''    End If
+
+            ' ''Next
+
+            ' ''If iCount = Math.Round(dConfigTotalQty, 4) Then
+
+            ' ''    'Just update the existing lines
+            ' ''    UpdateExistingLines(oOrdr, 1, dLinePrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscPct, bAdd, oQuoteHeader, bTaxLiable)
+
+
+            ' ''ElseIf iCount > Math.Round(dConfigTotalQty, 4) Then
+
+            ' ''    'More lines in B1 than qty in CIS
+            ' ''    'Delete the extra lines
+            ' ''    iExtra = iCount - Math.Round(dConfigTotalQty, 4)
+            ' ''    For i = 1 To iExtra
+            ' ''        DeleteOneLastLine(oOrdr, sConfigParent)
+            ' ''    Next
+
+
+            ' ''    'Update the existing lines 
+            ' ''    UpdateExistingLines(oOrdr, 1, dLinePrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscPct, bAdd, oQuoteHeader, bTaxLiable)
+
+
+            ' ''ElseIf iCount < Math.Round(dConfigTotalQty, 4) Then
+
+            ' ''    'More qty in cis than lines in B1
+
+            ' ''    'Update the existing lines 
+            ' ''    UpdateExistingLines(oOrdr, 1, dLinePrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscPct, bAdd, oQuoteHeader, bTaxLiable)
+
+            ' ''    'Add new lines as needed
+            ' ''    iNew = Math.Round(dConfigTotalQty, 4) - iCount
+
+            ' ''    bFirstLine = False
+
+            ' ''    BreakOutQty(oOrdr, iNew, dLinePrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscPct, bAdd, oQuoteHeader, bTaxLiable)
+
+            ' ''End If
+
+
+
+        End If
+
+
+        'Do While oOrdr.Lines.Count > 1
+        '    oOrdr.Lines.SetCurrentLine(oOrdr.Lines.Count - 1)
+        '    oOrdr.Lines.Delete()
+        'Loop
+        'oOrdr.Lines.SetCurrentLine(0)
+        'oOrdr.Lines.Delete()
+
+
+    End Sub
     Private Sub CloseOutOnriteConfig(oOrdr As SAPbobsCOM.Documents, dConfigTotalQty As Double, dConfigTotalPrice As Double, sConfigItemCode As String, sConfigParent As String, sAnswerText As String, sTaxCode As String, sWarehouse As String, ByRef bFirstLine As Boolean, dHdrDiscPct As Double, bAdd As Boolean, oQuoteHeader As CIS_API.clsQuote, bTaxLiable As Boolean)
         Dim dLinePrice As Double, sOrdType, sQuoteNbr, sUniqueID, s As String, i, iCount, iCount2, iNew, iExtra, j As Integer
         Dim oLines As SAPbobsCOM.Document_Lines
@@ -2025,7 +2417,18 @@ Next_line:
 
 
     End Sub
+    Private Sub BreakOutQtySL(oOrderSL As SAPB1.Document, dQty As Double, dLinePrice As Double, sConfigItemCode As String, sConfigParent As String, sAnswerText As String, sTaxCode As String, sWarehouse As String, ByRef bFirstLine As Boolean, dHdrDiscPct As Double, bAdd As Boolean, oQuoteHeader As CIS_API.clsQuote, bTaxable As Boolean)
+        Dim sOrdType, sQuoteNbr, sUniqueID As String, i As Integer
+        Dim newline As SAPB1.DocumentLine
 
+
+        For i = 1 To dQty
+
+            AddOneLineSL(oOrderSL, newline, bFirstLine, sConfigItemCode, "", 1, dLinePrice, sConfigParent, sTaxCode, sWarehouse, 100, sAnswerText, bTaxable, dHdrDiscPct, "", "", "", oQuoteHeader)
+
+        Next
+
+    End Sub
     Private Sub BreakOutQty(oOrdr As SAPbobsCOM.Documents, dQty As Double, dLinePrice As Double, sConfigItemCode As String, sConfigParent As String, sAnswerText As String, sTaxCode As String, sWarehouse As String, ByRef bFirstLine As Boolean, dHdrDiscPct As Double, bAdd As Boolean, oQuoteHeader As CIS_API.clsQuote, bTaxable As Boolean)
         Dim sOrdType, sQuoteNbr, sUniqueID As String, i As Integer
 
@@ -2180,9 +2583,6 @@ Next_line:
             Next
 
 
-            If 1 = 2 Then
-                sShipType = "Fedex"
-            End If
 
             If sShipType <> "" Then
                 sTranspCode = GetTransportationCode(sShipType)
@@ -2195,109 +2595,83 @@ Next_line:
             End If
 
 
-            ''If sReceivedDate.Trim <> "" Then
-            ''    Try
-            ''        dtReceived = CDate(sReceivedDate)
-            ''        sReceivedDate = dtReceived.ToString("yyyy-MM-dd")
-            ''        oOrdr.UserFields.Fields.Item("U_JC1_RcvdDt").Value = sReceivedDate '
-            ''    Catch ex As Exception
-            ''        Dim ex1 As New Exception("Invalid Received Date on quote!")
-            ''        Throw ex1
-            ''    End Try
-
-            ''End If
-
-            ' ''                addField("ORDR", "JC1_CCustPth", "Customer Confirmation Path", db_Alpha, 254, st_None, "", "", "")
-            ' ''addField("ORDR", "JC1_CVendPth", "Vendor Confirmation Path", db_Alpha, 254, st_None, "", "", "")
-
-            ' ''
-            ' ''Dim bFound As Boolean
-            ' ''If UCase(ClsB1CIS.sCustomerConfirmation.Trim) = "Y" Then
-            ' ''    bFound = ClsB1CIS.GetQuoteReport(oQuoteHeader.QuoteId, "CUSTOMERCONFIRMATION", arBytes)
-            ' ''    If bFound Then
-            ' ''        sFileName = oQuoteHeader.QuoteId.ToString & "_CC.PDF"
-            ' ''        sFullPath = ClsB1CIS.sAttachmentPath & sFileName
-            ' ''        ClsB1CIS.WriteByteArrayToFile(arBytes, sFullPath)
-            ' ''        oOrdr.UserFields.Fields.Item("U_JC1_CCustPth").Value = sFullPath
-            ' ''    End If
-
-            ' ''End If
-
-            ' ''If UCase(ClsB1CIS.sVendorConfirmation.Trim) = "Y" Then
-            ' ''    bFound = ClsB1CIS.GetQuoteReport(oQuoteHeader.QuoteId, "FACTORYCONFIRMATION", arBytes)
-            ' ''    If bFound Then
-            ' ''        sFileName = oQuoteHeader.QuoteId.ToString & "_FC.PDF"
-            ' ''        sFullPath = ClsB1CIS.sAttachmentPath & sFileName
-            ' ''        ClsB1CIS.WriteByteArrayToFile(arBytes, sFullPath)
-            ' ''        oOrdr.UserFields.Fields.Item("U_JC1_CVendPth").Value = sFullPath
-            ' ''    End If
-            ' ''End If
-            ''dOrderTotal = oQuoteHeader.CustomerBasePriceNonTaxable + oQuoteHeader.CustomerBasePriceTaxable
-            ''dDiscountAmt = oQuoteHeader.PreTaxAdjustmentTotal * -1
-            ''If dDiscountAmt <> 0 Then
-            ''    dDiscountPct = dDiscountAmt / dOrderTotal
-            ''    dDiscountPct = Math.Round(dDiscountPct * 100, 3)
-
-            ''Else
-            ''    dDiscountPct = oQuoteHeader.CustomerDiscount - 100
-            ''    If dDiscountPct < 0 Then
-            ''        dDiscountPct = 0
-            ''    End If
-            ''    oOrdr.DiscountPercent = dDiscountPct
-            ''End If
+            If 1 = 2 Then
+                sReceivedDate = "2019-04-16"
+            End If
 
 
+            If sReceivedDate.Trim <> "" Then
+                Try
+                    dtReceived = CDate(sReceivedDate)
+                    sReceivedDate = dtReceived.ToString("yyyy-MM-dd")
+                    oOrderSL.U_JC1_RcvdDt = sReceivedDate '"
+                Catch ex As Exception
+                    Dim ex1 As New Exception("Invalid Received Date on quote!")
+                    Throw ex1
+                End Try
+            End If
 
 
-            ''If UCase(sCompanyCustomized) = "ONRITE" Then
+            dOrderTotal = oQuoteHeader.CustomerBasePriceNonTaxable + oQuoteHeader.CustomerBasePriceTaxable
+            dDiscountAmt = oQuoteHeader.PreTaxAdjustmentTotal * -1
+            If dDiscountAmt <> 0 Then
+                dDiscountPct = dDiscountAmt / dOrderTotal
+                dDiscountPct = Math.Round(dDiscountPct * 100, 3)
 
-            ''    If bAdd = True Then
-            ''        oOrdr.UserFields.Fields.Item("U_JC1_UniqID").Value = GetUniqueID(sOrderType.Trim)
-            ''        oOrdr.UserFields.Fields.Item("U_JC1_OrdType").Value = sOrderType
-            ''        oOrdr.UserFields.Fields.Item("U_CON_OrdKeyer").Value = GetUserName(oQuoteHeader.QuoteCreatorUName)
-            ''        oOrdr.Confirmed = SAPbobsCOM.BoYesNoEnum.tNO
-            ''    End If
-
-
-            ''    If sShipType = "" Then
-
-            ''        Dim ex As New Exception("Shipping Type Required")
-            ''        Throw ex
-            ''    End If
-
-            ''    oOrdr.UserFields.Fields.Item("U_JC1_EndCust").Value = Left(oOrdr.UserFields.Fields.Item("U_JC1_ShortDesc").Value, 30)
+            Else
+                dDiscountPct = oQuoteHeader.CustomerDiscount - 100
+                If dDiscountPct < 0 Then
+                    dDiscountPct = 0
+                End If
+                oOrderSL.DiscountPercent = dDiscountPct
+            End If
 
 
-            ''    If Len(sIntlDirect) > 0 Then
-            ''        sIntlDirect = Left(sIntlDirect, 1)
-            ''    Else
-            ''        sIntlDirect = ""
-            ''    End If
-            ''    Try
-            ''        oOrdr.UserFields.Fields.Item("U_JC1_IntlDirect").Value = Left(sIntlDirect, 1)
-            ''    Catch ex As Exception
+            If UCase(sCompanyCustomized) = "ONRITE" And bServiceLayer = False Then
 
-            ''    End Try
+                If bAdd = True Then
+                    oOrderSL.U_JC1_UniqID = GetUniqueID(sOrderType.Trim)
+                    oOrderSL.U_JC1_OrdType = sOrderType
+                    oOrderSL.U_CON_OrdKeyer = GetUserName(oQuoteHeader.QuoteCreatorUName)
+                    oOrderSL.Confirmed = SAPbobsCOM.BoYesNoEnum.tNO.ToString
+                End If
+
+
+                If sShipType = "" Then
+
+                    Dim ex As New Exception("Shipping Type Required")
+                    Throw ex
+                End If
+
+
+                oOrderSL.U_JC1_EndCust = Left(oOrderSL.U_JC1_ShortDesc, 30)
+
+
+                If Len(sIntlDirect) > 0 Then
+                    sIntlDirect = Left(sIntlDirect, 1)
+                Else
+                    sIntlDirect = ""
+                End If
+                Try
+                    oOrderSL.U_JC1_IntlDirect = Left(sIntlDirect, 1)
+                Catch ex As Exception
+
+                End Try
 
 
 
-            ''    oOrdr.PickRemark = Left(oQuoteHeader.Notes, 254)
+                oOrderSL.PickRemark = Left(oQuoteHeader.Notes, 254)
 
-            ''    oOrdr.UserFields.Fields.Item("U_CON_ShippingNt").Value = oQuoteHeader.Notes & "'" & oQuoteHeader.Notes1
+                oOrderSL.U_CON_ShippingNt = oQuoteHeader.Notes & "'" & oQuoteHeader.Notes1
 
+                oOrderSL.U_CON_Stock = "N"
 
+                If oOrderSL.NumAtCard.Trim = "" Then
+                    oOrderSL.NumAtCard = "CUSTOM"
+                End If
 
-            ''    oOrdr.UserFields.Fields.Item("U_CON_Stock").Value = "N"
-
-            ''    If oOrdr.NumAtCard.Trim = "" Then
-            ''        oOrdr.NumAtCard = "CUSTOM"
-            ''    End If
-
-            ''    oOrdr.DiscountPercent = 0
-            ''Else
-
-            ''    oOrdr.DiscountPercent = dDiscountPct
-            ''End If
+                oOrderSL.DiscountPercent = 0
+            End If
 
 
         Catch ex As Exception
@@ -2316,6 +2690,7 @@ Next_line:
 
 
         oClientFieldValues = oQuoteHeader.ClientFieldValues
+        oOrdr.CardCode = oOcrd.CardCode
 
         Try
 
@@ -2416,31 +2791,6 @@ Next_line:
 
             End If
 
-            '                addField("ORDR", "JC1_CCustPth", "Customer Confirmation Path", db_Alpha, 254, st_None, "", "", "")
-            'addField("ORDR", "JC1_CVendPth", "Vendor Confirmation Path", db_Alpha, 254, st_None, "", "", "")
-
-            '
-            'Dim bFound As Boolean
-            'If UCase(ClsB1CIS.sCustomerConfirmation.Trim) = "Y" Then
-            '    bFound = ClsB1CIS.GetQuoteReport(oQuoteHeader.QuoteId, "CUSTOMERCONFIRMATION", arBytes)
-            '    If bFound Then
-            '        sFileName = oQuoteHeader.QuoteId.ToString & "_CC.PDF"
-            '        sFullPath = ClsB1CIS.sAttachmentPath & sFileName
-            '        ClsB1CIS.WriteByteArrayToFile(arBytes, sFullPath)
-            '        oOrdr.UserFields.Fields.Item("U_JC1_CCustPth").Value = sFullPath
-            '    End If
-
-            'End If
-
-            'If UCase(ClsB1CIS.sVendorConfirmation.Trim) = "Y" Then
-            '    bFound = ClsB1CIS.GetQuoteReport(oQuoteHeader.QuoteId, "FACTORYCONFIRMATION", arBytes)
-            '    If bFound Then
-            '        sFileName = oQuoteHeader.QuoteId.ToString & "_FC.PDF"
-            '        sFullPath = ClsB1CIS.sAttachmentPath & sFileName
-            '        ClsB1CIS.WriteByteArrayToFile(arBytes, sFullPath)
-            '        oOrdr.UserFields.Fields.Item("U_JC1_CVendPth").Value = sFullPath
-            '    End If
-            'End If
             dOrderTotal = oQuoteHeader.CustomerBasePriceNonTaxable + oQuoteHeader.CustomerBasePriceTaxable
             dDiscountAmt = oQuoteHeader.PreTaxAdjustmentTotal * -1
             If dDiscountAmt <> 0 Then
@@ -2454,8 +2804,6 @@ Next_line:
                 End If
                 oOrdr.DiscountPercent = dDiscountPct
             End If
-
-
 
 
             If UCase(sCompanyCustomized) = "ONRITE" Then
@@ -2663,7 +3011,21 @@ Next_line:
         End If
 
     End Sub
+    Private Sub HandleOneLineAggregateSL(oOrderSL As SAPB1.Document, ByRef oThisLine As SAPB1.DocumentLine, oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef bFirstLine As Boolean, sTaxCode As String, sWarehouse As String, dHdrDiscPct As Double, oQuoteHeader As CIS_API.clsQuote)
+        Dim dAdjustment As Double, blinefound As Boolean
 
+        dAdjustment = oProductListPartAggregate.ItemAdjustmentPercent
+
+        blinefound = SetCurrentLineSL(oOrderSL, oProductListPartAggregate.QuoteProductId, oThisLine)
+
+        If blinefound Then
+            UpdateLineFieldsSL(oOrderSL, oThisLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader)
+        Else
+
+            AddOneLineSL(oOrderSL, oThisLine, bFirstLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader)
+        End If
+
+    End Sub
     Private Sub HandleOneLineAggregate(oOrdr As SAPbobsCOM.Documents, oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef bFirstLine As Boolean, sTaxCode As String, sWarehouse As String, dHdrDiscPct As Double, oQuoteHeader As CIS_API.clsQuote)
         Dim dAdjustment As Double, blinefound As Boolean
 
@@ -2676,6 +3038,128 @@ Next_line:
         Else
 
             AddOneLine(oOrdr, bFirstLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader)
+        End If
+
+    End Sub
+    Private Sub ExpandItemsSL(oOrderSL As SAPB1.Document, oProducListConfig As CIS_API.clsProductListConfig, ByRef bFirstLine As Boolean, sTaxCode As String, sWarehouse As String, ByRef sFactory As String, oQuoteHeader As CIS_API.clsQuote)
+
+        Dim dAdjustment, dUprice As Double, i As Integer, sb As StringBuilder
+        Dim dt As DataTable
+        Dim oCIS_API As CIS_API.CIS_API4, oConfigResponse As CIS_API.clsGetProductListResponse
+        '
+        Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
+        Dim oProducListAggregate As CIS_API.clsProductListPartAggregate
+        Dim oProducListCustomPart As CIS_API.clsProductListPartCustom
+        Dim oProducListQuestion As CIS_API.clsProductListQuestion
+        Dim oProducListQuestionPart As CIS_API.clsProductListPartQuestion, dPrice As Double
+        Dim oProductListPartQuestion As CIS_API.clsProductListPartQuestion
+        Dim oMaterial As clsPPSOne.clsMaterial, oCAnswerText As CIS_API.CAnswerText
+        Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
+        Dim sItemCode, s As String, dQuantity As Double
+        Dim newline As SAPB1.DocumentLine
+
+        Try
+
+            i = 0
+            For Each oProductListItem In oProducListConfig.Contents
+
+
+                Select Case oProductListItem.Type
+
+                    Case CIS_API.ProductListItemType.QUESTION_TYPE
+
+                        oProducListQuestion = oProductListItem
+                        For Each oProductListItem2 In oProducListQuestion.Contents 'the item list for this question
+
+
+                            Select Case oProductListItem2.Type
+
+                                Case CIS_API.ProductListItemType.AGGREGATE_TYPE
+
+                                    oProductListPartAggregate = oProductListItem2
+
+                                    If oProductListPartAggregate.AggregateType <> CIS_API.AggregateType.Item Then
+                                        GoTo Next_Expanded_Item
+                                    End If
+
+                                    sItemCode = oProductListPartAggregate.ItemName
+                                    dQuantity = oProductListPartAggregate.Quantity
+
+                                    If dQuantity = 0 Then
+                                        GoTo Next_Expanded_Item
+                                    End If
+
+                                    'Explode Lines to the order here
+
+                                    Try
+                                        i = i + 1
+                                        HandleOneExpandedLineSL(oOrderSL, oProductListPartAggregate, bFirstLine, sTaxCode, sWarehouse, oProducListConfig.Quantity, i, sFactory, 0, oQuoteHeader)
+
+
+                                    Catch ex As Exception
+                                        s = ex.Message
+                                        Throw ex
+
+                                    End Try
+
+
+
+                            End Select
+Next_Expanded_Item:
+
+
+
+
+                        Next
+
+
+                End Select
+
+            Next
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("Error in ExpandItems: " & ex.Message)
+            Throw ex1
+
+        End Try
+    End Sub
+    Private Sub HandleOneExpandedLineSL(oOrderSL As SAPB1.Document, oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef bFirstLine As Boolean, sTaxCode As String, sWarehouse As String, dQty As Decimal, iQuoteLine As Integer, ByRef sFactory As String, dHdrDiscPct As Double, oQuoteHeader As CIS_API.clsQuote)
+        Dim dAdjustment As Double, sComments As String, i As Integer, sUniqueID, sOrdType, sQuoteNbr, sCartonID, sSalesItem As String
+        Dim newline As SAPB1.DocumentLine
+
+        dAdjustment = oProductListPartAggregate.ItemAdjustmentPercent
+
+        'Special Handling for OnRite
+        If UCase(sCompanyCustomized) = "ONRITE" Then
+
+            If bFirstLine = True Then
+                ClsB1CIS.GetItemDesc(currentOdataService, oProductListPartAggregate.ItemName, sFactory, sSalesItem)
+                If sSalesItem.Trim <> "Y" Then
+                    'Skip this - onrite only needs the first item which is a sales item
+                    Exit Sub
+                End If
+
+
+                'If sFactory.Trim = "" Then
+                '    Dim ex As New Exception("Default Vendor not defined for Item: " & oProductListPartAggregate.ItemName)
+                '    Throw ex
+                'End If
+
+                'split out quantity into lines of 1 and assign unique id
+                sOrdType = oOrderSL.U_JC1_OrdType
+                sQuoteNbr = oOrderSL.U_JC1_CIS_Num
+                For i = 1 To dQty
+                    sUniqueID = sOrdType.Trim & "-" & sQuoteNbr.Trim & "-" & i.ToString("D3")
+                    AddOneLineSL(oOrderSL, newline, bFirstLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, 1, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, sUniqueID, sCartonID, "", oQuoteHeader)
+                Next
+            Else
+                'For OnRite only the first line of the quote gets put on the B1 Order. The rest are ommitted
+            End If
+
+        Else
+            'Regular Handling - all qty on one line
+            AddOneLineSL(oOrderSL, newline, bFirstLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader)
+
         End If
 
     End Sub
@@ -2944,6 +3428,41 @@ Next_Expanded_Item:
         Return icode.ToString("D8")
 
     End Function
+    Private Sub AddOneLineSL(oOrderSL As SAPB1.Document, ByRef newLine As SAPB1.DocumentLine, ByRef bFirstLine As Boolean, sItemCode As String, sItemDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dDiscountPct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote)
+
+        Try
+
+
+            If sItemCode.Trim = "" Then
+                Dim ex As New Exception("Blank Item Code!")
+                Throw ex
+            End If
+
+            newLine = New SAPB1.DocumentLine
+
+
+            'If bFirstLine = True Then
+            '    bFirstLine = False
+            'Else
+            '    oOrdr.Lines.Add()
+            'End If
+
+            'oOrdr.Lines.SetCurrentLine(oOrdr.Lines.Count - 1)
+
+            UpdateLineFieldsSL(oOrderSL, newLine, sItemCode, sItemDescription, dQty, dPrice, iQuoteProductID, sTaxCode, sWarehouse, dAdjustment, sAnswerText, bTaxable, dDiscountPct, sUniqueID, sCartonID, sSmartPart, oQuoteHeader)
+
+
+            oOrderSL.DocumentLines.Add(newLine)
+
+        Catch ex As Exception
+
+            Dim ex1 As New Exception("Error in AddOneLineSL: " & ex.Message & " " & sItemCode)
+            Throw ex
+
+        End Try
+
+
+    End Sub
     Private Sub AddOneLine(oOrdr As SAPbobsCOM.Documents, ByRef bFirstLine As Boolean, sItemCode As String, sItemDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dDiscountPct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote)
 
         Try
@@ -2972,6 +3491,94 @@ Next_Expanded_Item:
 
         End Try
 
+
+    End Sub
+    Private Sub UpdateLineFieldsSL(oOrderSL As SAPB1.Document, oThisLine As SAPB1.DocumentLine, sItemCode As String, sItemDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dHdrDiscpct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote)
+        Dim dDiscPct As Double, sEndCust, sPO As String, dtShip As Date
+
+        Try
+
+
+            dDiscPct = GetLineDiscount(dAdjustment)
+            oThisLine.DiscountPercent = dDiscPct + dHdrDiscpct
+
+            oThisLine.ItemCode = sItemCode
+            If sItemDescription.Trim <> "" Then
+                oThisLine.ItemDescription = Left(sItemDescription, 100)
+            End If
+            oThisLine.UnitPrice = dPrice
+            If sTaxCode.Trim <> "" Then
+                oThisLine.TaxCode = sTaxCode
+            End If
+            oThisLine.Quantity = dQty
+            If sWarehouse.Trim <> "" Then
+                oThisLine.WarehouseCode = sWarehouse
+            End If
+
+            If bTaxable = False Then
+                oThisLine.TaxCode = sTaxExemptCode
+            Else
+                If sTaxCode.Trim = "" Then
+                Else
+                    oThisLine.TaxCode = sTaxCode
+                End If
+            End If
+
+            If oOrderSL.TransportationCode = 0 Then
+                'do nothing
+            Else
+                oThisLine.ShippingMethod = oOrderSL.TransportationCode
+            End If
+
+
+            oThisLine.U_JC1_CIS_Id = iQuoteProductID.ToString '
+
+            oThisLine.U_JC1SMTPT = ""
+            Try
+                oThisLine.U_JC1SMTPT = sSmartPart
+            Catch
+                'Just skip if smartpart does not exist
+            End Try
+
+
+            If IsNothing(sAnswerText) Then
+                sAnswerText = ""
+            End If
+            oThisLine.U_JC1Answr = sAnswerText
+            '
+
+            If UCase(sCompanyCustomized) = "ONRITE" Then
+
+
+                oThisLine.U_JC1_UniqID = sUniqueID
+
+                sEndCust = oOrderSL.U_JC1_ShortDesc
+                sPO = oOrderSL.NumAtCard
+
+
+                If sPO.Trim = "CUSTOM" Then
+                    oThisLine.ItemDescription = sEndCust
+                Else
+                    oThisLine.ItemDescription = sEndCust & " " & sPO
+                End If
+
+                Try
+                    oThisLine.ShipDate = oQuoteHeader.DeliveryDueDate
+                Catch
+
+                End Try
+
+
+                'newline.UserFields.Fields.Item("U_JC1_Carton").Value = sCartonID
+            End If
+
+
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("UpdateLineFieldsSL: " & ex.Message)
+            Throw ex1
+
+        End Try
 
     End Sub
     Private Sub UpdateLineFields(oOrdr As SAPbobsCOM.Documents, sItemCode As String, sItemDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dHdrDiscpct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote)
@@ -3779,7 +4386,7 @@ Next_Expanded_Item:
                 If sLinkBP.Trim = "Nbr" Then
                     sSQL = "select ""CardCode"" from OCRD where ""U_JC1_CIS_Num"" = '" & oQuoteHeader.CustomerNumber.ToString.Trim & "'"
                 ElseIf sLinkBP.Trim = "CardCode" Then
-                    sSQL = "select ""CardCode"" from OCRD where ""CardCode"" = '" & oQuoteHeader.CustomerNumber.ToString.Trim.Replace("'", "''") & "'"
+                    sSQL = "select ""CardCode"" from OCRD where ""CardCode"" = '" & sCardCode & "'"
                 Else
                     sSQL = "select ""CardCode"" from OCRD where ""U_JC1_CIS_Id"" = '" & oQuoteHeader.CustomerId.ToString.Trim & "'"
                 End If
@@ -3792,7 +4399,7 @@ Next_Expanded_Item:
                     oOCRD = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oBusinessPartners)
                     bFound = oOCRD.GetByKey(sCardCode)
                     If bFound = False Then
-                       GoTo InvalidCustomer
+                        GoTo InvalidCustomer
                     End If
 
                     bFoundShipTo = FindOrCreateShipTo(oOCRD, oQuoteHeader)
@@ -3837,44 +4444,76 @@ InvalidCustomer:
         End Try
 
     End Function
-    Private Function ValidateShipTo(sCardCode As String, sShipAddress As String, ByRef sTaxCode As String, ByRef bTaxLiable As Boolean) As Boolean
+    Private Function ValidateShipTo(sCardCode As String, sShipAddress As String, ByRef sTaxCode As String, ByRef bTaxLiable As Boolean, Optional bp As SAPB1.BusinessPartner = Nothing) As Boolean
 
         Dim rs As SAPbobsCOM.Recordset, sSQL As String, bFound As Boolean, s As String
+        Dim ShipAddress As SAPB1.BPAddress
 
-        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+        Try
 
-        'Check the tax liability of the Customer
-        'Check the ShipAddress
-        sSQL = "Select ""VatStatus"" from ""OCRD"" where ""CardCode"" = '" & sCardCode.Trim.Replace("'", "''") & "'"
-        rs.DoQuery(sSQL)
-        If rs.RecordCount > 0 Then
-            s = rs.Fields.Item(0).Value
-            If s = "Y" Then
-                bTaxLiable = True
+
+            If bServiceLayer Then
+
+                bFound = False
+                bTaxLiable = bp.VatLiable
+                For Each ShipAddress In bp.BPAddresses
+                    If ShipAddress.TypeOfAddress = "S" Then
+                        bFound = True
+                        Exit For
+                    End If
+                Next
+
+
+                If bFound Then
+                    sTaxCode = ShipAddress.TaxCode.Trim
+                    Return True
+                Else
+                    sTaxCode = ""
+                    Return False
+                End If
+
             Else
-                bTaxLiable = False
+
+                rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+                'Check the tax liability of the Customer
+                sSQL = "Select ""VatStatus"" from ""OCRD"" where ""CardCode"" = '" & sCardCode.Trim.Replace("'", "''") & "'"
+                rs.DoQuery(sSQL)
+                If rs.RecordCount > 0 Then
+                    s = rs.Fields.Item(0).Value
+                    If s = "Y" Then
+                        bTaxLiable = True
+                    Else
+                        bTaxLiable = False
+                    End If
+                Else
+                    sTaxCode = ""
+                    bTaxLiable = False
+                    Return False
+                End If
+
+
+                'Check the ShipAddress
+                sSQL = "Select ""TaxCode"" from ""CRD1"" where ""AdresType"" = 'S' and ""CardCode"" = '" & sCardCode.Trim.Replace("'", "''") & "'"
+                sSQL &= " and ""Address"" = '" & sShipAddress.Trim.Replace("'", "''") & "'"
+                rs.DoQuery(sSQL)
+                If rs.RecordCount > 0 Then
+                    sTaxCode = rs.Fields.Item(0).Value
+                    sTaxCode = sTaxCode.Trim
+                    Return True
+                Else
+                    sTaxCode = ""
+                    Return False
+                End If
+
             End If
-        Else
-            sTaxCode = ""
-            bTaxLiable = False
-            Return False
-        End If
 
 
-        'Check the ShipAddress
-        sSQL = "Select ""TaxCode"" from ""CRD1"" where ""AdresType"" = 'S' and ""CardCode"" = '" & sCardCode.Trim.Replace("'", "''") & "'"
-        sSQL &= " and ""Address"" = '" & sShipAddress.Trim.Replace("'", "''") & "'"
-        rs.DoQuery(sSQL)
-        If rs.RecordCount > 0 Then
-            sTaxCode = rs.Fields.Item(0).Value
-            sTaxCode = sTaxCode.Trim
-            Return True
-        Else
-            sTaxCode = ""
-            Return False
-        End If
+        Catch ex As Exception
+            Dim ex1 As New Exception("ValidateShipTo Error: " & ex.Message)
+            Throw ex1
 
-
+        End Try
     End Function
 
     Private Function ValidateCustomer(ByVal sCardCode As String) As Boolean

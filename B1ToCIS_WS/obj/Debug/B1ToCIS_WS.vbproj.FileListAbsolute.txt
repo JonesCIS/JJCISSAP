@@ -138,7 +138,6 @@ E:\GitLocalRepo\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbprojResolveAssembl
 C:\Download\GitLocal\cis_source1\B1ToCIS_WS\bin\B1ToCIS_WS.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_WS\bin\B1ToCIS_WS.pdb
 C:\Download\GitLocal\cis_source1\B1ToCIS_WS\bin\B1ToCIS_WS.xml
-C:\Download\GitLocal\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbprojResolveAssemblyReference.cache
 C:\Download\GitLocal\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.Resources.resources
 C:\Download\GitLocal\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.GenerateResource.Cache
 C:\Download\GitLocal\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.dll

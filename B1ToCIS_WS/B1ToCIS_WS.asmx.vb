@@ -16,7 +16,6 @@ Imports System.Security.Cryptography
 <System.Web.Services.WebServiceBinding(ConformsTo:=WsiProfiles.BasicProfile1_1)> _
 <ToolboxItem(False)> _
 Public Class B1ToCIS_WS
-
     Inherits System.Web.Services.WebService
     '
     Private Const OP_GETCUSTOMERINFO As String = "GETCUSTOMERINFO"
@@ -1476,45 +1475,45 @@ Public Class B1ToCIS_WS
             Else
                 If bSPECIAL_PRICING Then
 
-                    Try
+                    ' ''Try
 
-                        w = New Jayrock.Json.JsonTextWriter
+                    ' ''    w = New Jayrock.Json.JsonTextWriter
 
-                        w.WriteStartObject()
-                        w.WriteMember("itemcode")
-                        w.WriteString(sItemCode.Trim)
-                        w.WriteMember("cardcode")
-                        w.WriteString(sCardCode)
-                        w.WriteMember("quantity")
-                        w.WriteNumber(quantity)
-                        w.WriteMember("date")
-                        w.WriteString(dtDate.ToString("yyyy-MM-dd"))
-                        w.WriteEndObject()
+                    ' ''    w.WriteStartObject()
+                    ' ''    w.WriteMember("itemcode")
+                    ' ''    w.WriteString(sItemCode.Trim)
+                    ' ''    w.WriteMember("cardcode")
+                    ' ''    w.WriteString(sCardCode)
+                    ' ''    w.WriteMember("quantity")
+                    ' ''    w.WriteNumber(quantity)
+                    ' ''    w.WriteMember("date")
+                    ' ''    w.WriteString(dtDate.ToString("yyyy-MM-dd"))
+                    ' ''    w.WriteEndObject()
 
-                        oB1ToCISAPI = New B1ToCISAPI_WCF.WCFServiceClient
-                        sReturn = oB1ToCISAPI.Perform(OP_SPECIALPRICING, w.ToString, "B1GetItemInfo")
+                    ' ''    oB1ToCISAPI = New B1ToCISAPI_WCF.WCFServiceClient
+                    ' ''    sReturn = oB1ToCISAPI.Perform(OP_SPECIALPRICING, w.ToString, "B1GetItemInfo")
 
-                        obj = CType(JsonConvert.Import(sReturn), JsonObject)
+                    ' ''    obj = CType(JsonConvert.Import(sReturn), JsonObject)
 
-                        price = obj("price").ToDouble
-
-
-                        '"{""itemcode"":""1/2 flt Washer"",""cardcode"":""C00001"",""quantity"":1, ""date"":""2019-02-27""}}"
-
-                        'Create JSon to call B1 service
-
-                        'Call service to get price
-
-                        'price = json result
+                    ' ''    price = obj("price").ToDouble
 
 
-                        Return True 'Done   ****************************************************************************
+                    ' ''    '"{""itemcode"":""1/2 flt Washer"",""cardcode"":""C00001"",""quantity"":1, ""date"":""2019-02-27""}}"
 
-                    Catch ex As Exception
-                        sErrorMsg = "B1_GetItemInfo. Special Pricing Error: '" & sItemCode.Trim & "' " & ex.Message
-                        Dim ex1 As New Exception(sErrorMsg)
-                        Throw ex1
-                    End Try
+                    ' ''    'Create JSon to call B1 service
+
+                    ' ''    'Call service to get price
+
+                    ' ''    'price = json result
+
+
+                    ' ''    Return True 'Done   ****************************************************************************
+
+                    ' ''Catch ex As Exception
+                    ' ''    sErrorMsg = "B1_GetItemInfo. Special Pricing Error: '" & sItemCode.Trim & "' " & ex.Message
+                    ' ''    Dim ex1 As New Exception(sErrorMsg)
+                    ' ''    Throw ex1
+                    ' ''End Try
 
                 Else
                     Currency = ""
@@ -1617,7 +1616,7 @@ Public Class B1ToCIS_WS
 
 
         Catch ex As Exception
-            sErrorMsg = "B1_GetItemInfo - Error GETITEMINFO " & ex.Message
+            sErrorMsg = "B1_GetItemInfo - Error GETITEMINFO " & ex.Message & " STACKTRACE: " & ex.StackTrace & " CardCode: " & sCardCode
             Dim ex1 As New Exception(sErrorMsg)
             Throw ex1
 
@@ -1696,7 +1695,7 @@ Public Class B1ToCIS_WS
                 Currency2 = ar(4)
             Else
 
-                Dim ex1 As New Exception("Price list not found. Item: " & sItemCode)
+                Dim ex1 As New Exception("Price list not found. sSQL: " & sSQL)
                 Throw ex1
             End If
 
@@ -2138,7 +2137,8 @@ Public Class B1ToCIS_WS
 
 
         Catch ex As Exception
-            Throw ex
+            Dim ex1 As New Exception("ExecuteReader - SQL: " & sSQL & " " & ex.Message)
+            Throw ex1
         Finally
             Try
                 ODBCReader.Close()

@@ -12,6 +12,7 @@ Imports System.Collections
 Imports System.Diagnostics
 Imports System.Data
 Imports System.Net
+Imports B1ServiceLayer_1
 Public Class ClsB1CIS
 
     Public Shared sAttachmentPath As String
@@ -60,6 +61,24 @@ Public Class ClsB1CIS
         Header
         Skip
     End Enum
+    Public Shared Function GetItemDesc(currentOdataService As clsCISDLL_SL.ServiceLayerService, sItemCode As String, ByRef sCardCode As String, ByRef sSalesItem As String) As String
+        Dim oItem As B1ServiceLayer_1.SAPB1.Item
+
+        oItem = currentOdataService.GetOneItem(sItemCode)
+
+        If Not IsNothing(oItem) Then
+
+            sCardCode = oItem.Mainsupplier
+            sSalesItem = oItem.SalesItem
+            Return oItem.ItemName
+        Else
+            sSalesItem = ""
+            sCardCode = ""
+            Return ""
+
+        End If
+
+    End Function
     Public Shared Function GetItemDesc(oCompany As SAPbobsCOM.Company, sItemCode As String, ByRef sCardCode As String, ByRef sSalesItem As String) As String
         Dim rs As SAPbobsCOM.Recordset, sSQL As String
 
@@ -2052,7 +2071,9 @@ Next_For:
 
                         oProductListQuestion = oProductListItem
                         For Each oProductListItem2 In oProductListQuestion.Contents 'the item list for this question 
-
+                            If oProductListItem2 Is Nothing Then
+                                GoTo next_item
+                            End If
 
                             j = j + 1
                             sLineSeg = ""
@@ -2319,9 +2340,11 @@ next_item:
 
 
         Catch ex As Exception
-            sMsg = ex.Message & " " & i.ToString & " " & j.ToString
-            Dim ex1 As New Exception("GetOrCreateBOM_API: " & sMsg & " " & sFieldName)
-
+            sMsg = "GetOrCreateBOM_API: " & ex.Message & " " & i.ToString & " " & j.ToString
+            Trace.WriteLine(sMsg)
+            Trace.WriteLine("Stacktrace: " & ex.StackTrace)
+            Trace.Flush()
+            Dim ex1 As New Exception(sMsg & " " & sFieldName)
             Throw ex1
 
         End Try
@@ -2640,7 +2663,9 @@ next_item:
                     oProducListQuestion = oProductListItem
                     For Each oProductListItem2 In oProducListQuestion.Contents 'the item list for this question
 
-
+                        If oProductListItem2 Is Nothing Then
+                            GoTo Next_Bom_Item
+                        End If
                         Select Case oProductListItem2.Type
 
                             Case CIS_API.ProductListItemType.AGGREGATE_TYPE

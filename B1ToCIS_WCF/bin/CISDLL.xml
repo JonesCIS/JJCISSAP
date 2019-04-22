@@ -1082,6 +1082,10 @@ There are no comments for U_CON_CIS_CARTON in the schema.
 	<summary>
 There are no comments for U_CON_CIS_CARTON2 in the schema.
 </summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.U_CON_CIS_CONFIRM">
+	<summary>
+There are no comments for U_CON_CIS_CONFIRM in the schema.
+</summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.U_JC1_CONFIG">
 	<summary>
 There are no comments for U_JC1_CONFIG in the schema.
@@ -2161,6 +2165,10 @@ There are no comments for U_CON_CIS_CARTON in the schema.
 </member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.AddToU_CON_CIS_CARTON2(CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CARTON)">
 	<summary>
 There are no comments for U_CON_CIS_CARTON2 in the schema.
+</summary>
+</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.AddToU_CON_CIS_CONFIRM(CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CONFIRM)">
+	<summary>
+There are no comments for U_CON_CIS_CONFIRM in the schema.
 </summary>
 </member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.AddToU_JC1_CONFIG(CISDLL.B1ServiceLayer_1.SAPB1.JC1_CONFIG)">
 	<summary>
@@ -6404,6 +6412,18 @@ There are no comments for Property U_JC1Answr in the schema.
 	<summary>
 There are no comments for Property U_JC1_CIS_Id in the schema.
 </summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.U_JC1_UniqID">
+	<summary>
+There are no comments for Property U_JC1_UniqID in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.U_JC1_Carton">
+	<summary>
+There are no comments for Property U_JC1_Carton in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.U_JC1_EndCust">
+	<summary>
+There are no comments for Property U_JC1_EndCust in the schema.
+</summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine.LineTaxJurisdictions">
 	<summary>
 There are no comments for Property LineTaxJurisdictions in the schema.
@@ -9435,6 +9455,50 @@ There are no comments for Property U_JC1_Comm in the schema.
 	<summary>
 There are no comments for Property U_JC1_StartUp in the schema.
 </summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_JC1_Carton">
+	<summary>
+There are no comments for Property U_JC1_Carton in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_JC1_OrdType">
+	<summary>
+There are no comments for Property U_JC1_OrdType in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_JC1_EndCust">
+	<summary>
+There are no comments for Property U_JC1_EndCust in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_JC1_Factory">
+	<summary>
+There are no comments for Property U_JC1_Factory in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_JC1_UniqID">
+	<summary>
+There are no comments for Property U_JC1_UniqID in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_CON_CartonShipdat">
+	<summary>
+There are no comments for Property U_CON_CartonShipdat in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_JC1_IntlDirect">
+	<summary>
+There are no comments for Property U_JC1_IntlDirect in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_CON_OrdKeyer">
+	<summary>
+There are no comments for Property U_CON_OrdKeyer in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_CON_ShippingNt">
+	<summary>
+There are no comments for Property U_CON_ShippingNt in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_CON_Stock">
+	<summary>
+There are no comments for Property U_CON_Stock in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.U_fedexzone">
+	<summary>
+There are no comments for Property U_fedexzone in the schema.
+</summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Document.Document_ApprovalRequests">
 	<summary>
 There are no comments for Property Document_ApprovalRequests in the schema.
@@ -10065,6 +10129,18 @@ There are no comments for Property U_JC1Answr in the schema.
 	<summary>
 There are no comments for Property U_JC1_CIS_Id in the schema.
 </summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.U_JC1_UniqID">
+	<summary>
+There are no comments for Property U_JC1_UniqID in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.U_JC1_Carton">
+	<summary>
+There are no comments for Property U_JC1_Carton in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.U_JC1_EndCust">
+	<summary>
+There are no comments for Property U_JC1_EndCust in the schema.
+</summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransferLine.SerialNumbers">
 	<summary>
 There are no comments for Property SerialNumbers in the schema.
@@ -10413,6 +10489,50 @@ There are no comments for Property U_JC1_Comm in the schema.
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_JC1_StartUp">
 	<summary>
 There are no comments for Property U_JC1_StartUp in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_JC1_Carton">
+	<summary>
+There are no comments for Property U_JC1_Carton in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_JC1_OrdType">
+	<summary>
+There are no comments for Property U_JC1_OrdType in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_JC1_EndCust">
+	<summary>
+There are no comments for Property U_JC1_EndCust in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_JC1_Factory">
+	<summary>
+There are no comments for Property U_JC1_Factory in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_JC1_UniqID">
+	<summary>
+There are no comments for Property U_JC1_UniqID in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_CON_CartonShipdat">
+	<summary>
+There are no comments for Property U_CON_CartonShipdat in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_JC1_IntlDirect">
+	<summary>
+There are no comments for Property U_JC1_IntlDirect in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_CON_OrdKeyer">
+	<summary>
+There are no comments for Property U_CON_OrdKeyer in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_CON_ShippingNt">
+	<summary>
+There are no comments for Property U_CON_ShippingNt in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_CON_Stock">
+	<summary>
+There are no comments for Property U_CON_Stock in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.U_fedexzone">
+	<summary>
+There are no comments for Property U_fedexzone in the schema.
 </summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.StockTransfer.StockTransfer_ApprovalRequests">
 	<summary>
@@ -17690,6 +17810,10 @@ There are no comments for Country in the schema.
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.GLAccountAdvancedRule.ChartOfAccount">
 	<summary>
 There are no comments for ChartOfAccount in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.GLAccountAdvancedRule.VatGroup">
+	<summary>
+There are no comments for VatGroup in the schema.
 </summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.GLAccountAdvancedRule.BusinessPartner">
 	<summary>
@@ -25938,6 +26062,10 @@ There are no comments for Property U_JC1_HidePrice in the schema.
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.BusinessPartner.U_JC1_CISSynch">
 	<summary>
 There are no comments for Property U_JC1_CISSynch in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.BusinessPartner.U_CON_Cusreptm">
+	<summary>
+There are no comments for Property U_CON_Cusreptm in the schema.
 </summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.BusinessPartner.BPAddresses">
 	<summary>
@@ -37827,6 +37955,10 @@ There are no comments for Property U_JC1_ItemType in the schema.
 	<summary>
 There are no comments for Property U_JC1_CISCatg in the schema.
 </summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Item.U_JC1_Density">
+	<summary>
+There are no comments for Property U_JC1_Density in the schema.
+</summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.Item.ItemPrices">
 	<summary>
 There are no comments for Property ItemPrices in the schema.
@@ -44501,6 +44633,39 @@ There are no comments for Property Value in the schema.
 </member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.InvokeParams">
 	<summary>
 There are no comments for ComplexType SAPB1.InvokeParams in the schema.
+</summary>
+</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CONFIRM.CreateCON_CIS_CONFIRM(System.String,System.String)">
+	<summary>
+Create a new CON_CIS_CONFIRM object.
+</summary>
+	<param name="code">Initial value of Code.</param>
+	<param name="name">Initial value of Name.</param>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CONFIRM.Code">
+	<summary>
+There are no comments for Property Code in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CONFIRM.Name">
+	<summary>
+There are no comments for Property Name in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CONFIRM.U_Seq_Nbr">
+	<summary>
+There are no comments for Property U_Seq_Nbr in the schema.
+</summary>
+</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CONFIRM">
+	<summary>
+There are no comments for SAPB1.CON_CIS_CONFIRM in the schema.
+</summary>
+	<KeyProperties>
+Code
+</KeyProperties>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CONFIRMParams.Code">
+	<summary>
+There are no comments for Property Code in the schema.
+</summary>
+</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CONFIRMParams">
+	<summary>
+There are no comments for ComplexType SAPB1.CON_CIS_CONFIRMParams in the schema.
 </summary>
 </member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.JC1_CONFIG.CreateJC1_CONFIG(System.String,System.String)">
 	<summary>

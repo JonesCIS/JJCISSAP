@@ -116,7 +116,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "13.07"
+            sVersion = "13.08"
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
@@ -3957,7 +3957,7 @@ Next_Field:
         Dim oDBDS, oDBDS2 As SAPbouiCOM.DBDataSource
         Dim bOK As Boolean, rs As SAPbobsCOM.Recordset, sSQL, s As String
         Dim sExtUrl, sExtKey, sParameters, sParametersEncrypted, sData, sHandshake, sResult, sJSON As String, oB1ToCIS_WS As B1ToCIS_WS
-        Dim sb As StringBuilder
+        Dim sb As StringBuilder, sSynch As String
 
         Try
 
@@ -3978,6 +3978,12 @@ Next_Field:
             oDBDS2 = oForm.DataSources.DBDataSources.Item("CRD1")
 
             sCardCode = oDBDS.GetValue("CardCode", 0)
+            sSynch = oDBDS.GetValue("U_JC1_CISSynch", 0)
+            If s = "N" Then
+                'Do Nothing - not in CIS
+                Exit Sub
+            End If
+
 
             If sCompanyCustomized = "ONRITE" Then
                 'Use the web service to update the customer
@@ -4027,8 +4033,8 @@ Next_Field:
                     Throw ex
                 End If
 
-                s = oDBDS.GetValue("U_JC1_CISSynch", 0)
-                If s = "D" Then
+
+                If sSynch = "D" Then
                     CISDLL.ClsB1CIS.HandleOneDealer(sCardCode, sShipTo, oCompany)
                 Else
                     CISDLL.ClsB1CIS.HandleOneBP(sCardCode, sShipTo, oCompany, bSlsRepCk)
@@ -5019,7 +5025,7 @@ Next_Field:
         Dim oCell As SAPbouiCOM.Cell, oBtn As SAPbouiCOM.Button
         Dim s As String
         Dim o, o2 As Object, lPrices As List(Of Double)
-        Dim dLprice As Double, iRow As Integer
+        Dim dLprice As Double, iRow As Integer, oContents As CISDLL.CIS_API.clsProductListQuestion()
 
         Try
 
@@ -5060,14 +5066,15 @@ Next_Field:
             If bVndSmtPt = True Then
 
                 'sBOM = oProducListConfig.SmartPart
-                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
+                'Public Shared Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, oContents As CISDLL.CIS_API.clsProductListQuestion(), ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), Optional iDealerId As Integer = 1) As String
+                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oContents, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
 
             Else
 
                 'Standard B1 Bom
 
 
-                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
+                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oContents, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
 
             End If
 

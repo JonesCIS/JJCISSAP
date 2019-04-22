@@ -561,7 +561,29 @@ Public Class clsCISDLL_SL
 
             Return listConfigItems
         End Function
+        Public Function GetOneItem(sItemCode As String) As SAPB1.Item
 
+            Dim listItemCodes As ArrayList = New ArrayList(), sFilter
+            Dim oItem As SAPB1.Item
+            Try
+
+                sFilter = "ItemCode eq '" & sItemCode.Trim & "'"
+
+
+                Dim interRsltItems As DataServiceQuery(Of Item) = currentServiceContainer.Items
+                interRsltItems = interRsltItems.AddQueryOption("$filter", sFilter)
+                'currentDefaultPagingSizing = currentServiceContainer.Items.Count()
+                Dim rsltItems As List(Of Item) = interRsltItems.ToList()
+
+                oItem = rsltItems(0)
+
+            Catch ex As Exception
+                Dim ex1 As New Exception("GetOneItem: " & ex.Message)
+                Throw ex1
+            End Try
+
+            Return oItem
+        End Function
         Public Function GetItemsItemCodeList() As ArrayList
             Dim listItemCodes As ArrayList = New ArrayList()
 

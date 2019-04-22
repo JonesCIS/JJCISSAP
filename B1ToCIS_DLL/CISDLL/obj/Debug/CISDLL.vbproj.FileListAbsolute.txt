@@ -116,6 +116,7 @@ C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.dll.config
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.pdb
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\CISDLL.xml
+C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\Jayrock.Json.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\Microsoft.Data.Edm.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\Microsoft.Data.OData.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\Microsoft.Data.Services.Client.dll
@@ -162,7 +163,6 @@ C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\ru\System.Spatial.
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\zh-Hans\System.Spatial.resources.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\zh-Hant\System.Spatial.resources.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\Interop.SAPbobsCOM.dll
-C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.vbprojResolveAssemblyReference.cache
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\Interop.SAPbobsCOM.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.vbproj.ResolveComReference.cache
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.Resources.resources
@@ -170,4 +170,3 @@ C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.vbproj.Gene
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.xml
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.pdb
-C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\bin\Debug\Jayrock.Json.dll
