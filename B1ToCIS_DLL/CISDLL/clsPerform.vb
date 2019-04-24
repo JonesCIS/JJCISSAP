@@ -1252,7 +1252,7 @@ return_success:
         Dim EnUS As System.Globalization.CultureInfo, sDate As String, OrderDate As Date
         Dim sAddr1 As String, sCity As String, sState As String, sZip As String, sCountry As String, sDiscountPct, sCustNumber As String
         Dim sShipName As String, sShipCompany As String, sShipAddr1 As String, sShipCity As String, sShipState As String, sShipZip As String, sShipJurisdiction As String
-        Dim oOrdr As SAPbobsCOM.Documents, iret, ierr As Integer, serr, s As String, sItemCode As String, dQty As Double, dDeltaCut, dCommission, dPrice, dPermitCost, dPermitPrice As Double
+        Dim oOrdr As SAPbobsCOM.Documents, iret, ierr As Integer, serr, s, s2 As String, sItemCode As String, dQty As Double, dDeltaCut, dCommission, dPrice, dPermitCost, dPermitPrice As Double
         Dim xsw As System.Xml.XmlWriter, sr As StreamWriter, i, j As Integer, sPriceList, sQuoteProductID As String, bExists As Boolean, sTestQuoteID As String
         Dim oCEC As SAPbobsCOM.CustomerEquipmentCards, sItemCodeCEC, sFirstItemCodeCEC, sStoreCode As String, bProdMode As Boolean
         Dim oSVC As SAPbobsCOM.ServiceCalls, bPermit As Boolean, sArray() As String
@@ -1351,7 +1351,6 @@ return_success:
                         'End If
                     End If
 
-
                     If UCase(sCompanyCustomized) = "ONRITE" Then 'update the CISFields
 
                         If bServiceLayer = False Then
@@ -1422,17 +1421,18 @@ return_success:
             End If
 
 
-            sXML = oOrdr.GetAsXML
-
             tMsg = " t0.1"
 
-
+            sXML = oOrdr.GetAsXML
 
             tMsg = " t0.2"
 
 
+            oOrdr.appr()
+
             Try
                 iret = oOrdr.Add
+
             Catch ex As Exception
                 sDocnum = GetDocnumByQuoteId(sQuoteID)
                 s = "Error Ordr.Add Check Stored Procedure SBO_SP_PostTransactionNotice: " & ex.Message
@@ -1441,17 +1441,18 @@ return_success:
                 Throw ex1
             End Try
 
-            tMsg = " t0.2"
+            tMsg = " t0.2.1"
 
             'Trace.WriteLine(s)
             If iret <> 0 Then
                 oCompany.GetLastError(ierr, serr)
-                s = "Error Ordr.Add : " & serr & " | " & sXML
+                s = "Error: Ordr.Add : " & serr
                 Try
-                    Trace.WriteLine(s)
+                    s2 = s & " XML: " & sXML
+                    Trace.WriteLine(s2)
                 Catch
                 End Try
-                Dim ex As New Exception("Error Ordr.Add Return: " & serr) ' & " Check Warehouse " & sWhsCode
+                Dim ex As New Exception("Return: " & s) ' & " Check Warehouse " & sWhsCode
                 Throw ex
             End If
 
@@ -2040,7 +2041,7 @@ Next_line:
                         ElseIf UCase(sBomType) = "NONE" Then 'And oProducListConfig.AutoExpandItems = False
 
                             'CIS has not expanded the items but they should be expanded for B1
-                            ExpandItemsSL(oOrdr, oProducListConfig, bFirstLine, "", "", sFactory, oQuoteHeader)
+                            ExpandItems(oOrdr, oProducListConfig, bFirstLine, "", "", sFactory, oQuoteHeader)
 
                         Else
 
@@ -2534,6 +2535,7 @@ Next_line:
             oOrderSL.U_JC1_ShortDesc = Left(oQuoteHeader.ShortDescription, 254) '
 
             oOrderSL.ShipToCode = oQuoteHeader.ShipName
+            'oOrderSL.ShipToCode = oQuoteHeader.ShipCompany
             oOrderSL.NumAtCard = oQuoteHeader.ReferenceNumber
 
             If UCase(sCompanyCustomized) = "RAZ" And bServiceLayer = False Then
@@ -2739,10 +2741,9 @@ Next_line:
 
             'Currency
             sCurrency = CISDLL.ClsB1CIS.GetB1Currency(oQuoteHeader.CurrencyLocale, oCompany)
-            oOrdr.DocCurrency = sCurrency
-
-
-
+            If sCurrency.Trim <> "" Then
+                oOrdr.DocCurrency = sCurrency
+            End If
 
             'set contact person to default
             iContactCode = GetContactPersonCode(oOcrd.CardCode, oOcrd.ContactPerson)
@@ -3994,6 +3995,7 @@ Next_Expanded_Item:
 
                 Return True
             Else
+                oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
                 Return False
             End If
 
@@ -4193,6 +4195,8 @@ Next_Expanded_Item:
         Try
 
             sAddressName = oQuoteHeader.ShipName.Trim
+            'sAddressName = oQuoteHeader.ShipCompany
+
 
             bAdd = True
             iCount = oOCRD.Addresses.Count
@@ -4343,6 +4347,12 @@ Next_Expanded_Item:
             End If
 
 
+            If 1 = 2 Then
+
+                sCardCode = "C01318"
+            End If
+
+
 
             If bServiceLayer = True Then
 
@@ -4434,7 +4444,7 @@ Next_Expanded_Item:
 InvalidCustomer:
 
             'If Customer Creation from CIS is ever supported then Create Here else throw error
-            Dim ex As New Exception("Invalid Business One Customer. Quote:  " & oQuoteHeader.QuoteNumberBase & " Customer: " & oQuoteHeader.CustomerName.ToString)
+            Dim ex As New Exception("Invalid Business One Customer. Quote:  " & oQuoteHeader.QuoteNumberBase & " Customer: " & oQuoteHeader.CustomerName.ToString & " CardCode: " & sCardCode)
             Throw ex
 
         Catch ex As Exception

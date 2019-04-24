@@ -960,6 +960,9 @@ Public Class ClsB1CIS
 
         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
+
+        sCurrency = "$"
+
         Select Case sCurrencyLocale
 
             Case "en-IE"
