@@ -53,6 +53,7 @@ Public Class clsPerform
     Public oCIS_API As CIS_API.CIS_API4
 
 
+
     'as clsCISDLL_SL.SboCred()
 
     Private oPPSOne As clsPPSOne
@@ -1427,9 +1428,6 @@ return_success:
 
             tMsg = " t0.2"
 
-
-            oOrdr.appr()
-
             Try
                 iret = oOrdr.Add
 
@@ -1538,6 +1536,7 @@ return_success:
             Dim ex1 As New Exception(s)
             Try
                 Trace.WriteLine(s)
+                Trace.WriteLine(ex.StackTrace)
             Catch
             End Try
             Throw ex1
@@ -1638,297 +1637,298 @@ return_success:
 
         Next
     End Sub
-    Private Sub ProcessOrderLinesSL(oQuoteProductList As CIS_API.clsProductList, oOrderSL As SAPB1.Document, ByRef sConfigItemCode As String, ByRef dConfigTotalQty As Double, sTaxCode As String, sWarehouse As String, dAdjustment As Double, bAdd As Boolean, dHdrDiscountPct As Double, oQuoteHeader As CIS_API.clsQuote, Optional bp As SAPB1.BusinessPartner = Nothing)
+    '    Private Sub ProcessOrderLinesSL(oQuoteProductList As CIS_API.clsProductList, oOrderSL As SAPB1.Document, ByRef sConfigItemCode As String, ByRef dConfigTotalQty As Double, sTaxCode As String, sWarehouse As String, dAdjustment As Double, bAdd As Boolean, dHdrDiscountPct As Double, oQuoteHeader As CIS_API.clsQuote, Optional bp As SAPB1.BusinessPartner = Nothing)
+    '        Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate, bFirstLine As Boolean
+    '        Dim sCartonID, sConfirmation, sConfirmationLine, sConfigParent, sComments As String, dConfigTotalPrice, dConfigLineTotal As Double
+    '        Dim sAnswerText As String, oProducListConfig As CIS_API.clsProductListConfig, s, sFactory, sSalesItem, sBOM As String
+    '        Dim dPrice, dCost, dTotPrice As Double, oProducListItem As CIS_API.clsProductListItem, bTaxLiable As Boolean
+    '        Dim sOrdType, sQuoteNbr, sUniqueID As String, dQty, dLinePrice As Double, i As Integer, lPrices As List(Of Double)
+    '        Dim oContents As CISDLL.CIS_API.clsProductListPart(), newLine As SAPB1.DocumentLine
+    '        Dim oQuestions As CISDLL.CIS_API.clsProductListQuestion()
+
+
+    '        Try
+
+    '            bFirstLine = True
+    '            sFactory = ""
+    '            sConfigParent = ""
+    '            sConfigItemCode = ""
+    '            dConfigTotalQty = 0
+    '            s = ""
+    '            i = 0
+
+
+    '            ValidateShipTo(oOrderSL.CardCode, oOrderSL.ShipToCode, sTaxCode, bTaxLiable, bp)
+
+
+    '            For Each oProducListItem In oQuoteProductList.Contents
+
+    '                Try
+    '                    i += 1
+
+    '                    'Is it an item or a configuration?
+
+
+    '                    If oProducListItem.Type = CIS_API.ProductListItemType.AGGREGATE_TYPE Then
+
+    '                        oProductListPartAggregate = oProducListItem
+    '                        If sConfigParent.Trim <> "" Then
+    '                            If oProductListPartAggregate.IsExpandedSubItem = False Then
+    '                                'this is a new stand alone aggregate so finish up the config item
+    '                                AddOneLineSL(oOrderSL, newLine, bFirstLine, sConfigItemCode, "", dConfigTotalQty, 0, 0, "", "", 100, sAnswerText, False, dHdrDiscountPct, "", "", "", oQuoteHeader)
+    '                                newLine.LineTotal = Math.Round(dConfigTotalPrice, 2)
+    '                                sConfigParent = ""
+    '                                sConfigItemCode = ""
+    '                                dConfigLineTotal = 0
+    '                                dConfigTotalPrice = 0
+    '                                dConfigTotalQty = 0
+    '                                HandleOneLineAggregateSL(oOrderSL, newLine, oProducListItem, bFirstLine, "", "", dHdrDiscountPct, oQuoteHeader)
+    '                            Else
+    '                                'The expanded items on the configuration will be consolidated as one line on the sales order
+    '                                If oProductListPartAggregate.Category = sGenericItemGroup Then
+    '                                    sConfigItemCode = oProductListPartAggregate.ItemName
+    '                                End If
+
+    '                                'Tally the total config price
+    '                                Dim d1, d2 As Double, s1 As String
+    '                                d1 = oProductListPartAggregate.ItemAdjustmentAmount
+    '                                d2 = oProductListPartAggregate.ItemAdjustmentPercent
+    '                                s1 = oProductListPartAggregate.ItemAdjustmentMode.ToString
+
+    '                                d1 = oProductListPartAggregate.Quantity * Math.Round(oProductListPartAggregate.BaseCost, 2)
+    '                                dConfigTotalQty = oProducListConfig.Quantity 'oProductListPartAggregate.Quantity
+    '                                dConfigLineTotal = d1 + Math.Round(oProductListPartAggregate.ItemAdjustmentAmount, 2)
+    '                                dConfigTotalPrice = dConfigTotalPrice + dConfigLineTotal
+
+    '                                If IsNothing(oContents) Then
+    '                                    ReDim oContents(0)
+    '                                Else
+    '                                    ReDim Preserve oContents(oContents.Length)
+    '                                End If
+    '                                oContents(oContents.Length - 1) = oProducListItem
+
+    '                            End If
+
+    '                        Else
+    '                            ''A normal stand alone aggregate line item on the quote
+    '                            'If oProductListPartAggregate.IsExpandedSubItem = True Then
+    '                            '    Dim ex1 As New Exception("Error - Stand Alone Line item marked as IsExpandedSubItem. Item: " & oProductListPartAggregate.ItemName)
+    '                            '    Throw ex1
+    '                            'Else
+    '                            HandleOneLineAggregateSL(oOrderSL, newLine, oProducListItem, bFirstLine, "", "", 0, oQuoteHeader)
+    '                            'End If
+
+    '                        End If
+
+    '                    ElseIf oProducListItem.Type = CIS_API.ProductListItemType.CONFIG_TYPE Then
+
+    '                        oProducListConfig = oProducListItem
+
+
+    '                        If UCase(sCompanyCustomized) = "ONRITE" Then
+
+
+    '                            If sConfigParent.Trim <> "" Then
+
+    '                                'Close out the onrite config
+
+    '                                CloseOutOnriteConfigSL(oOrderSL, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable)
+
+    '                            End If
+
+
+    '                            'Set UP  Config type
+    '                            sConfigParent = oProducListConfig.QuoteProductId.ToString
+    '                            sConfigItemCode = ""
+    '                            dConfigLineTotal = 0
+    '                            dConfigTotalPrice = 0
+    '                            dConfigTotalQty = oProducListConfig.Quantity
+
+
+    '                            'ElseIf oProducListConfig.IsExpandedConfig = True Then
+    '                            'sConfigParent = oProducListConfig.QuoteProductId
+    '                            'End If
+
+
+    '                            'Handle the BOM or PPSOne Resource List Here
+    '                        ElseIf UCase(sBomType) = "NONE" Then 'And oProducListConfig.AutoExpandItems = False
+
+    '                            'CIS has not expanded the items but they should be expanded for B1
+    '                            ExpandItemsSL(oOrderSL, oProducListConfig, bFirstLine, "", "", sFactory, oQuoteHeader)
+
+    '                        Else
+
+    '                            If bIntegration = True Then
+
+
+    '                                Select Case sIntegration.Trim
+
+    '                                    Case "PPSOne"
+
+    '                                        sBOM = oPPSOne.GetOrCreateArticle(oProducListConfig, dPrice, dCost)
+    '                                        sAnswerText = oPPSOne.AnswerText
+    '                                        '''AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dPrice, 0, "", "", 100, sAnswerText, bBomTaxable, 0, "", "", "", oQuoteHeader)
+
+    '                                    Case "BXP"
+    '                                        sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oBomContents(0).Contents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
+
+    '                                        '''AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
+
+
+    '                                    Case Else
+
+    '                                        Dim ex1 As New Exception("Invalid Integration - Check ProdIntg in Configuration Table " & sIntegration)
+    '                                        Throw ex1
+
+    '                                End Select
+
+
+    '                            ElseIf oProducListConfig.AutoExpandItems = True Then  'UCase(sBomType) <> "NONE" - CONFIG Type
+
+    '                                'Create BOM by looping through oQuoteProductList.Contents that are children of this config
+    '                                'oProducListConfig.Contents.Count = 0 because the items are already expanded. 
+
+    '                                If sConfigParent.Trim = "" Then
+    '                                    'skip to setup
+    '                                ElseIf sConfigParent <> oProducListConfig.QuoteProductId.ToString Then 'will work If sConfigParent.Trim = "" also
+    '                                    'create the BOM here - this would only happen if there were more than one Bom
+    '                                    'CloseOutOnriteConfig(oOrdr, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable)
+    '                                    ReDim oQuestions(0)
+    '                                    Dim oQuestion As New CISDLL.CIS_API.clsProductListQuestion
+    '                                    oQuestion.Type = CIS_API.ProductListItemType.QUESTION_TYPE
+    '                                    oQuestion.Contents = oContents
+    '                                    oQuestions(0) = oQuestion
+
+
+    '                                    sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oContents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
+
+    '                                    '''AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
+
+    '                                End If
+
+
+    '                                'Set UP  Config type
+    '                                sConfigParent = oProducListConfig.QuoteProductId.ToString
+    '                                sConfigItemCode = ""
+    '                                dConfigLineTotal = 0
+    '                                dConfigTotalPrice = 0
+    '                                dConfigTotalQty = oProducListConfig.Quantity
+    '                                oContents = Nothing
+    '                                sAnswerText = ""
+
+    '                            Else  'UCase(sBomType) <> "NONE" - CONFIG Type
+
+    '                                'Standard Bom
+    '                                'Create BOM by looping through oProducListConfig.Contents
+
+
+    '                                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oContents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
+
+    '                                '''AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
+
+
+    '                            End If
+
+    '                        End If
+
+
+    '                    ElseIf oProducListItem.Type = CIS_API.ProductListItemType.QUESTION_TYPE Then
+    '                        s = s
+
+    '                        If IsNothing(oContents) Then
+    '                            ReDim Preserve oContents(0)
+    '                        Else
+    '                            ReDim Preserve oContents(oContents.Length + 1)
+    '                        End If
+
+    '                        oContents(oContents.Length - 1) = oProducListItem
+    '                        'skip
+    '                    ElseIf oProducListItem.Type = CIS_API.ProductListItemType.QUESTIONPART_TYPE Then
+    '                        'skip
+    '                        s = s
+
+    '                        If IsNothing(oContents) Then
+    '                            ReDim Preserve oContents(0)
+    '                        Else
+    '                            ReDim Preserve oContents(oContents.Length + 1)
+    '                        End If
+
+    '                        oContents(oContents.Length - 1) = oProducListItem
+    '                    Else
+
+    '                        Dim ex As New Exception("Invalid ProductListItem.Type")
+    '                        Throw ex
+
+    '                    End If
+
+    'Next_line:
+
+    '                Catch ex As Exception
+    '                    s = ex.Message & " Item: " & i.ToString
+    '                    Dim ex1 As New Exception(s)
+    '                    Throw ex1
+
+    '                End Try
+
+    '            Next
+
+    '            If sConfigParent.Trim <> "" Then
+    '                If UCase(sCompanyCustomized) = "ONRITE" Then
+
+
+    '                    'Close out the config
+
+    '                    'Set Factory and Carton ID for first add only
+
+    '                    If bAdd = True Then
+    '                        '''HandleOnRiteCarton(oOrdr, sConfigItemCode, dConfigTotalQty, sFactory, sCartonID, sSalesItem)
+    '                        If sFactory.Trim = "" Then
+    '                            Dim ex As New Exception("Default Vendor not defined for Item: " & sConfigItemCode)
+    '                            Throw ex
+    '                        End If
+    '                    End If
+
+    '                    CloseOutOnriteConfigSL(oOrderSL, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable)
+
+    '                Else
+
+    '                    'Create the new BOM and add to order
+
+
+    '                    ReDim oQuestions(0)
+    '                    Dim oQuestion As New CISDLL.CIS_API.clsProductListQuestion
+    '                    oQuestion.Type = CIS_API.ProductListItemType.QUESTION_TYPE
+    '                    oQuestion.Contents = oContents
+    '                    oQuestions(0) = oQuestion
+
+
+    '                    sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oContents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
+
+    '                    '''AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
+
+
+    '                End If
+
+    '            End If
+
+    '        Catch ex As Exception
+    '            Dim ex1 As New Exception("ProcessOrderLines: " & ex.Message)
+    '            Throw ex1
+
+    '        End Try
+
+
+
+    '    End Sub
+    Private Sub ProcessOrderLines(oQuoteProductList As CIS_API.clsProductList, oOrdr As SAPbobsCOM.Documents, ByRef sConfigItemCode As String, ByRef dConfigTotalQty As Double, sTaxCode As String, sWarehouse As String, dAdjustment As Double, bAdd As Boolean, dHdrDiscountPct As Double, oQuoteHeader As CISDLL.CIS_API.clsQuote)
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate, bFirstLine As Boolean
         Dim sCartonID, sConfirmation, sConfirmationLine, sConfigParent, sComments As String, dConfigTotalPrice, dConfigLineTotal As Double
         Dim sAnswerText As String, oProducListConfig As CIS_API.clsProductListConfig, s, sFactory, sSalesItem, sBOM As String
         Dim dPrice, dCost, dTotPrice As Double, oProducListItem As CIS_API.clsProductListItem, bTaxLiable As Boolean
         Dim sOrdType, sQuoteNbr, sUniqueID As String, dQty, dLinePrice As Double, i As Integer, lPrices As List(Of Double)
-        Dim oContents As CISDLL.CIS_API.clsProductListPart(), newLine As SAPB1.DocumentLine
+        Dim oBomContents As CISDLL.CIS_API.clsProductListQuestion()
         Dim oQuestions As CISDLL.CIS_API.clsProductListQuestion()
-
-
-        Try
-
-            bFirstLine = True
-            sFactory = ""
-            sConfigParent = ""
-            sConfigItemCode = ""
-            dConfigTotalQty = 0
-            s = ""
-            i = 0
-
-
-            ValidateShipTo(oOrderSL.CardCode, oOrderSL.ShipToCode, sTaxCode, bTaxLiable, bp)
-
-
-            For Each oProducListItem In oQuoteProductList.Contents
-
-                Try
-                    i += 1
-
-                    'Is it an item or a configuration?
-
-
-                    If oProducListItem.Type = CIS_API.ProductListItemType.AGGREGATE_TYPE Then
-
-                        oProductListPartAggregate = oProducListItem
-                        If sConfigParent.Trim <> "" Then
-                            If oProductListPartAggregate.IsExpandedSubItem = False Then
-                                'this is a new stand alone aggregate so finish up the config item
-                                AddOneLineSL(oOrderSL, newLine, bFirstLine, sConfigItemCode, "", dConfigTotalQty, 0, 0, "", "", 100, sAnswerText, False, dHdrDiscountPct, "", "", "", oQuoteHeader)
-                                newLine.LineTotal = Math.Round(dConfigTotalPrice, 2)
-                                sConfigParent = ""
-                                sConfigItemCode = ""
-                                dConfigLineTotal = 0
-                                dConfigTotalPrice = 0
-                                dConfigTotalQty = 0
-                                HandleOneLineAggregateSL(oOrderSL, newLine, oProducListItem, bFirstLine, "", "", dHdrDiscountPct, oQuoteHeader)
-                            Else
-                                'The expanded items on the configuration will be consolidated as one line on the sales order
-                                If oProductListPartAggregate.Category = sGenericItemGroup Then
-                                    sConfigItemCode = oProductListPartAggregate.ItemName
-                                End If
-
-                                'Tally the total config price
-                                Dim d1, d2 As Double, s1 As String
-                                d1 = oProductListPartAggregate.ItemAdjustmentAmount
-                                d2 = oProductListPartAggregate.ItemAdjustmentPercent
-                                s1 = oProductListPartAggregate.ItemAdjustmentMode.ToString
-
-                                d1 = oProductListPartAggregate.Quantity * Math.Round(oProductListPartAggregate.BaseCost, 2)
-                                dConfigTotalQty = oProducListConfig.Quantity 'oProductListPartAggregate.Quantity
-                                dConfigLineTotal = d1 + Math.Round(oProductListPartAggregate.ItemAdjustmentAmount, 2)
-                                dConfigTotalPrice = dConfigTotalPrice + dConfigLineTotal
-
-                                If IsNothing(oContents) Then
-                                    ReDim oContents(0)
-                                Else
-                                    ReDim Preserve oContents(oContents.Length)
-                                End If
-                                oContents(oContents.Length - 1) = oProducListItem
-
-                            End If
-
-                        Else
-                            ''A normal stand alone aggregate line item on the quote
-                            'If oProductListPartAggregate.IsExpandedSubItem = True Then
-                            '    Dim ex1 As New Exception("Error - Stand Alone Line item marked as IsExpandedSubItem. Item: " & oProductListPartAggregate.ItemName)
-                            '    Throw ex1
-                            'Else
-                            HandleOneLineAggregateSL(oOrderSL, newLine, oProducListItem, bFirstLine, "", "", 0, oQuoteHeader)
-                            'End If
-
-                        End If
-
-                    ElseIf oProducListItem.Type = CIS_API.ProductListItemType.CONFIG_TYPE Then
-
-                        oProducListConfig = oProducListItem
-
-
-                        If UCase(sCompanyCustomized) = "ONRITE" Then
-
-
-                            If sConfigParent.Trim <> "" Then
-
-                                'Close out the onrite config
-
-                                CloseOutOnriteConfigSL(oOrderSL, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable)
-
-                            End If
-
-
-                            'Set UP  Config type
-                            sConfigParent = oProducListConfig.QuoteProductId.ToString
-                            sConfigItemCode = ""
-                            dConfigLineTotal = 0
-                            dConfigTotalPrice = 0
-                            dConfigTotalQty = oProducListConfig.Quantity
-
-
-                            'ElseIf oProducListConfig.IsExpandedConfig = True Then
-                            'sConfigParent = oProducListConfig.QuoteProductId
-                            'End If
-
-
-                            'Handle the BOM or PPSOne Resource List Here
-                        ElseIf UCase(sBomType) = "NONE" Then 'And oProducListConfig.AutoExpandItems = False
-
-                            'CIS has not expanded the items but they should be expanded for B1
-                            ExpandItemsSL(oOrderSL, oProducListConfig, bFirstLine, "", "", sFactory, oQuoteHeader)
-
-                        Else
-
-                            If bIntegration = True Then
-
-
-                                Select Case sIntegration.Trim
-
-                                    Case "PPSOne"
-
-                                        sBOM = oPPSOne.GetOrCreateArticle(oProducListConfig, dPrice, dCost)
-                                        sAnswerText = oPPSOne.AnswerText
-                                        '''AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dPrice, 0, "", "", 100, sAnswerText, bBomTaxable, 0, "", "", "", oQuoteHeader)
-
-                                    Case "BXP"
-                                        sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oProducListConfig.Contents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
-
-                                        '''AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
-
-
-                                    Case Else
-
-                                        Dim ex1 As New Exception("Invalid Integration - Check ProdIntg in Configuration Table " & sIntegration)
-                                        Throw ex1
-
-                                End Select
-
-
-                            ElseIf oProducListConfig.AutoExpandItems = True Then  'UCase(sBomType) <> "NONE" - CONFIG Type
-
-                                'Create BOM by looping through oQuoteProductList.Contents that are children of this config
-                                'oProducListConfig.Contents.Count = 0 because the items are already expanded. 
-
-                                If sConfigParent.Trim = "" Then
-                                    'skip to setup
-                                ElseIf sConfigParent <> oProducListConfig.QuoteProductId.ToString Then 'will work If sConfigParent.Trim = "" also
-                                    'create the BOM here - this would only happen if there were more than one Bom
-                                    'CloseOutOnriteConfig(oOrdr, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable)
-                                    ReDim oQuestions(0)
-                                    Dim oQuestion As New CISDLL.CIS_API.clsProductListQuestion
-                                    oQuestion.Type = CIS_API.ProductListItemType.QUESTION_TYPE
-                                    oQuestion.Contents = oContents
-                                    oQuestions(0) = oQuestion
-
-
-                                    sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oQuestions, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
-
-                                    '''AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
-
-                                End If
-
-
-                                'Set UP  Config type
-                                sConfigParent = oProducListConfig.QuoteProductId.ToString
-                                sConfigItemCode = ""
-                                dConfigLineTotal = 0
-                                dConfigTotalPrice = 0
-                                dConfigTotalQty = oProducListConfig.Quantity
-                                oContents = Nothing
-                                sAnswerText = ""
-
-                            Else  'UCase(sBomType) <> "NONE" - CONFIG Type
-
-                                'Standard Bom
-                                'Create BOM by looping through oProducListConfig.Contents
-
-
-                                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oProducListConfig.Contents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
-
-                                '''AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
-
-
-                            End If
-
-                        End If
-
-
-                    ElseIf oProducListItem.Type = CIS_API.ProductListItemType.QUESTION_TYPE Then
-                        s = s
-
-                        If IsNothing(oContents) Then
-                            ReDim Preserve oContents(0)
-                        Else
-                            ReDim Preserve oContents(oContents.Length + 1)
-                        End If
-
-                        oContents(oContents.Length - 1) = oProducListItem
-                        'skip
-                    ElseIf oProducListItem.Type = CIS_API.ProductListItemType.QUESTIONPART_TYPE Then
-                        'skip
-                        s = s
-
-                        If IsNothing(oContents) Then
-                            ReDim Preserve oContents(0)
-                        Else
-                            ReDim Preserve oContents(oContents.Length + 1)
-                        End If
-
-                        oContents(oContents.Length - 1) = oProducListItem
-                    Else
-
-                        Dim ex As New Exception("Invalid ProductListItem.Type")
-                        Throw ex
-
-                    End If
-
-Next_line:
-
-                Catch ex As Exception
-                    s = ex.Message & " Item: " & i.ToString
-                    Dim ex1 As New Exception(s)
-                    Throw ex1
-
-                End Try
-
-            Next
-
-            If sConfigParent.Trim <> "" Then
-                If UCase(sCompanyCustomized) = "ONRITE" Then
-
-
-                    'Close out the config
-
-                    'Set Factory and Carton ID for first add only
-
-                    If bAdd = True Then
-                        '''HandleOnRiteCarton(oOrdr, sConfigItemCode, dConfigTotalQty, sFactory, sCartonID, sSalesItem)
-                        If sFactory.Trim = "" Then
-                            Dim ex As New Exception("Default Vendor not defined for Item: " & sConfigItemCode)
-                            Throw ex
-                        End If
-                    End If
-
-                    CloseOutOnriteConfigSL(oOrderSL, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable)
-
-                Else
-
-                    'Create the new BOM and add to order
-
-
-                    ReDim oQuestions(0)
-                    Dim oQuestion As New CISDLL.CIS_API.clsProductListQuestion
-                    oQuestion.Type = CIS_API.ProductListItemType.QUESTION_TYPE
-                    oQuestion.Contents = oContents
-                    oQuestions(0) = oQuestion
-
-
-                    sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oQuestions, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
-
-                    '''AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
-
-
-                End If
-
-            End If
-
-        Catch ex As Exception
-            Dim ex1 As New Exception("ProcessOrderLines: " & ex.Message)
-            Throw ex1
-
-        End Try
-
-
-
-    End Sub
-    Private Sub ProcessOrderLines(oQuoteProductList As CIS_API.clsProductList, oOrdr As SAPbobsCOM.Documents, ByRef sConfigItemCode As String, ByRef dConfigTotalQty As Double, sTaxCode As String, sWarehouse As String, dAdjustment As Double, bAdd As Boolean, dHdrDiscountPct As Double, oQuoteHeader As CIS_API.clsQuote)
-        Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate, bFirstLine As Boolean
-        Dim sCartonID, sConfirmation, sConfirmationLine, sConfigParent, sComments As String, dConfigTotalPrice, dConfigLineTotal As Double
-        Dim sAnswerText As String, oProducListConfig As CIS_API.clsProductListConfig, s, sFactory, sSalesItem, sBOM As String
-        Dim dPrice, dCost, dTotPrice As Double, oProducListItem As CIS_API.clsProductListItem, bTaxLiable As Boolean
-        Dim sOrdType, sQuoteNbr, sUniqueID As String, dQty, dLinePrice As Double, i As Integer, lPrices As List(Of Double)
-        Dim oContents As CISDLL.CIS_API.clsProductListPart()
-        Dim oQuestions As CISDLL.CIS_API.clsProductListQuestion()
+        Dim oQuestionPart As CISDLL.CIS_API.clsProductListPartQuestion
 
 
         Try
@@ -1945,9 +1945,6 @@ Next_line:
             ValidateShipTo(oOrdr.CardCode, oOrdr.ShipToCode, sTaxCode, bTaxLiable)
 
 
-
-
-
             For Each oProducListItem In oQuoteProductList.Contents
 
                 Try
@@ -1956,23 +1953,46 @@ Next_line:
                     'Is it an item or a configuration?
 
 
+
                     If oProducListItem.Type = CIS_API.ProductListItemType.AGGREGATE_TYPE Then
 
                         oProductListPartAggregate = oProducListItem
+
+                        If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Segment Then
+                            GoTo Next_line 'Segments used in CIS only so skip
+                        End If
+
                         If sConfigParent.Trim <> "" Then
                             If oProductListPartAggregate.IsExpandedSubItem = False Then
-                                'this is a new stand alone aggregate so finish up the config item
-                                AddOneLine(oOrdr, bFirstLine, sConfigItemCode, "", dConfigTotalQty, 0, 0, "", "", 100, sAnswerText, False, dHdrDiscountPct, "", "", "", oQuoteHeader)
-                                oOrdr.Lines.LineTotal = Math.Round(dConfigTotalPrice, 2)
-                                sConfigParent = ""
-                                sConfigItemCode = ""
-                                dConfigLineTotal = 0
-                                dConfigTotalPrice = 0
-                                dConfigTotalQty = 0
+
+
+
+                                If UCase(sBomType) <> "NONE" Then
+                                    CreateNewBomAndAddToOrder(sBOM, oProducListConfig, oBomContents, dTotPrice, dCost, sAnswerText, lPrices, oQuoteHeader, oOrdr, bFirstLine, sTaxCode)
+
+                                    'this is a new stand alone aggregate so finish up the config item
+                                    'AddOneLine(oOrdr, bFirstLine, sConfigItemCode, "", dConfigTotalQty, 0, 0, "", "", 100, sAnswerText, False, dHdrDiscountPct, "", "", "", oQuoteHeader)
+                                    oOrdr.Lines.LineTotal = Math.Round(dConfigTotalPrice, 2)
+
+                                Else
+                                    '
+
+                                End If
+
                                 HandleOneLineAggregate(oOrdr, oProducListItem, bFirstLine, "", "", dHdrDiscountPct, oQuoteHeader)
-                            Else
+
+                                InitializeItemContents(sConfigParent, sConfigItemCode, dConfigLineTotal, dConfigTotalPrice, dConfigTotalQty, oBomContents)
+
+
+                            Else ' UCase(sBomType) = "NONE", Autoexpand = true
+
+
                                 'The expanded items on the configuration will be consolidated as one line on the sales order
+
+
+
                                 If oProductListPartAggregate.Category = sGenericItemGroup Then
+                                    'This is for the OnRite Generic Item
                                     sConfigItemCode = oProductListPartAggregate.ItemName
                                 End If
 
@@ -1987,12 +2007,13 @@ Next_line:
                                 dConfigLineTotal = d1 + Math.Round(oProductListPartAggregate.ItemAdjustmentAmount, 2)
                                 dConfigTotalPrice = dConfigTotalPrice + dConfigLineTotal
 
-                                If IsNothing(oContents) Then
-                                    ReDim oContents(0)
+                                If IsNothing(oBomContents(0).Contents) Then
+                                    ReDim oBomContents(0).Contents(0)
                                 Else
-                                    ReDim Preserve oContents(oContents.Length)
+                                    ReDim Preserve oBomContents(0).Contents(oBomContents(0).Contents.Length)
                                 End If
-                                oContents(oContents.Length - 1) = oProducListItem
+                                oBomContents(0).Contents(oBomContents(0).Contents.Length - 1) = oProducListItem
+
 
                             End If
 
@@ -2024,12 +2045,13 @@ Next_line:
                             End If
 
 
-                            'Set UP  Config type
+
+                            'Set up this config item
+                            InitializeItemContents(sConfigParent, sConfigItemCode, dConfigLineTotal, dConfigTotalPrice, dConfigTotalQty, oBomContents)
                             sConfigParent = oProducListConfig.QuoteProductId.ToString
-                            sConfigItemCode = ""
-                            dConfigLineTotal = 0
-                            dConfigTotalPrice = 0
                             dConfigTotalQty = oProducListConfig.Quantity
+
+
 
 
                             'ElseIf oProducListConfig.IsExpandedConfig = True Then
@@ -2038,10 +2060,17 @@ Next_line:
 
 
                             'Handle the BOM or PPSOne Resource List Here
-                        ElseIf UCase(sBomType) = "NONE" Then 'And oProducListConfig.AutoExpandItems = False
+                        ElseIf UCase(sBomType) = "NONE" Then 'And oProducListConfig.AutoExpandItems = False??
 
-                            'CIS has not expanded the items but they should be expanded for B1
-                            ExpandItems(oOrdr, oProducListConfig, bFirstLine, "", "", sFactory, oQuoteHeader)
+                            If oProducListConfig.AutoExpandItems = True Then
+                                AddOneTextLine(oOrdr, oOrdr.Lines.Count, oProducListConfig.ModelName, bFirstLine)
+                            Else
+
+                                'CIS has not expanded the items but they should be expanded for B1
+                                ExpandItems(oOrdr, oProducListConfig, bFirstLine, "", "", sFactory, oQuoteHeader)
+
+                            End If
+
 
                         Else
 
@@ -2057,7 +2086,7 @@ Next_line:
                                         AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dPrice, 0, "", "", 100, sAnswerText, bBomTaxable, 0, "", "", "", oQuoteHeader)
 
                                     Case "BXP"
-                                        sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oProducListConfig.Contents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
+                                        sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
 
                                         AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
 
@@ -2080,27 +2109,26 @@ Next_line:
                                 ElseIf sConfigParent <> oProducListConfig.QuoteProductId.ToString Then 'will work If sConfigParent.Trim = "" also
                                     'create the BOM here - this would only happen if there were more than one Bom
                                     'CloseOutOnriteConfig(oOrdr, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable)
-                                    ReDim oQuestions(0)
-                                    Dim oQuestion As New CISDLL.CIS_API.clsProductListQuestion
-                                    oQuestion.Type = CIS_API.ProductListItemType.QUESTION_TYPE
-                                    oQuestion.Contents = oContents
-                                    oQuestions(0) = oQuestion
+                                    'ReDim oQuestions(0)
+                                    'Dim oQuestion As New CISDLL.CIS_API.clsProductListQuestion
+                                    'oQuestion.Type = CIS_API.ProductListItemType.QUESTION_TYPE
+                                    'oQuestion.Contents = oBomContents
+                                    'oQuestions(0) = oQuestion
 
 
-                                    sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oQuestions, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
+
+                                    sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oBomContents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
 
                                     AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
 
                                 End If
 
 
-                                'Set UP  Config type
+                                'Initialize Configuration
+                                InitializeItemContents(sConfigParent, sConfigItemCode, dConfigLineTotal, dConfigTotalPrice, dConfigTotalQty, oBomContents)
                                 sConfigParent = oProducListConfig.QuoteProductId.ToString
-                                sConfigItemCode = ""
-                                dConfigLineTotal = 0
-                                dConfigTotalPrice = 0
                                 dConfigTotalQty = oProducListConfig.Quantity
-                                oContents = Nothing
+
                                 sAnswerText = ""
 
                             Else  'UCase(sBomType) <> "NONE" - CONFIG Type
@@ -2109,7 +2137,7 @@ Next_line:
                                 'Create BOM by looping through oProducListConfig.Contents
 
 
-                                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oProducListConfig.Contents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
+                                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
 
                                 AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
 
@@ -2122,31 +2150,39 @@ Next_line:
                     ElseIf oProducListItem.Type = CIS_API.ProductListItemType.QUESTION_TYPE Then
                         s = s
 
-                        If IsNothing(oContents) Then
-                            ReDim Preserve oContents(0)
+                        If IsNothing(oBomContents(0).Contents) Then
+                            ReDim Preserve oBomContents(0).Contents(0)
                         Else
-                            ReDim Preserve oContents(oContents.Length + 1)
+                            ReDim Preserve oBomContents(0).Contents(oBomContents(0).Contents.Length + 1)
                         End If
 
-                        oContents(oContents.Length - 1) = oProducListItem
+                        oBomContents(0).Contents(oBomContents(0).Contents.Length - 1) = oProducListItem
                         'skip
                     ElseIf oProducListItem.Type = CIS_API.ProductListItemType.QUESTIONPART_TYPE Then
                         'skip
                         s = s
+                        oQuestionPart = oProducListItem
 
-                        If IsNothing(oContents) Then
-                            ReDim Preserve oContents(0)
-                        Else
-                            ReDim Preserve oContents(oContents.Length + 1)
+                        'If IsNothing(oBomContents) Then
+                        '    ReDim Preserve oContents(0)
+                        'Else
+                        '    ReDim Preserve oContents(oContents.Length + 1)
+                        'End If
+
+                        'oContents(oContents.Length - 1) = oProducListItem
+
+
+                        If UCase(sBomType) = "NONE" And oProducListConfig.AutoExpandItems = True Then
+                            'AddOneTextLine(oOrdr, oOrdr.Lines.Count, oQuestionPart.Text, bFirstLine)
+
                         End If
-
-                        oContents(oContents.Length - 1) = oProducListItem
                     Else
 
-                        Dim ex As New Exception("Invalid ProductListItem.Type")
+                        Dim ex As New Exception("Invalid ProductListItem.Type" & oProducListItem.Type.ToString)
                         Throw ex
 
                     End If
+
 
 Next_line:
 
@@ -2181,17 +2217,19 @@ Next_line:
 
                     'Create the new BOM and add to order
 
-
-                    ReDim oQuestions(0)
-                    Dim oQuestion As New CISDLL.CIS_API.clsProductListQuestion
-                    oQuestion.Type = CIS_API.ProductListItemType.QUESTION_TYPE
-                    oQuestion.Contents = oContents
-                    oQuestions(0) = oQuestion
+                    CreateNewBomAndAddToOrder(sBOM, oProducListConfig, oBomContents, dTotPrice, dCost, sAnswerText, lPrices, oQuoteHeader, oOrdr, bFirstLine, sTaxCode)
 
 
-                    sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oQuestions, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
+                    ' ''ReDim oQuestions(0)
+                    ' ''Dim oQuestion As New CISDLL.CIS_API.clsProductListQuestion
+                    ' ''oQuestion.Type = CIS_API.ProductListItemType.QUESTION_TYPE
+                    ' ''oQuestion.Contents = oContents
+                    ' ''oQuestions(0) = oQuestion
 
-                    AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
+
+                    ' ''sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oQuestions, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
+
+                    ' ''AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
 
 
                 End If
@@ -2207,6 +2245,43 @@ Next_line:
 
 
     End Sub
+    Private Sub InitializeItemContents(ByRef sConfigParent As String, ByRef sConfigItemCode As String, ByRef dConfigLineTotal As Double, ByRef dConfigTotalPrice As Double, ByRef dConfigTotalQty As Double, ByRef oBomContents As CISDLL.CIS_API.clsProductListQuestion())
+        Dim oQuestion As New CISDLL.CIS_API.clsProductListQuestion
+        'oBomContents(0) is an array of 
+
+        sConfigParent = ""
+        sConfigItemCode = ""
+        dConfigLineTotal = 0
+        dConfigTotalPrice = 0
+        dConfigTotalQty = 0
+
+        ReDim oBomContents(0)
+        oQuestion.Type = CIS_API.ProductListItemType.QUESTION_TYPE
+        oBomContents(0) = oQuestion
+
+
+    End Sub
+    Private Sub CreateNewBomAndAddToOrder(ByRef sBOM As String, oProducListConfig As CISDLL.CIS_API.clsProductListConfig, oContents As CISDLL.CIS_API.clsProductListQuestion(), _
+                                          ByRef dTotPrice As Double, ByRef dCost As Double, ByRef sAnswerText As String, lPrices As List(Of Double), oQuoteHeader As CISDLL.CIS_API.clsQuote, _
+                                          oOrdr As SAPbobsCOM.Documents, ByRef bFirstLine As Boolean, sTaxCode As String)
+        'Dim oQuestions As CISDLL.CIS_API.clsProductListQuestion()
+
+        'ReDim oQuestions(0)
+        'Dim oQuestion As New CISDLL.CIS_API.clsProductListQuestion
+        'oQuestion.Type = CIS_API.ProductListItemType.QUESTION_TYPE
+        'oQuestion.Contents = oContents
+        'oQuestions(0) = oQuestion
+
+
+
+        sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oContents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
+
+        AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
+
+
+
+    End Sub
+
     Private Sub CloseOutOnriteConfigSL(oOrderSL As SAPB1.Document, dConfigTotalQty As Double, dConfigTotalPrice As Double, sConfigItemCode As String, sConfigParent As String, sAnswerText As String, sTaxCode As String, sWarehouse As String, ByRef bFirstLine As Boolean, dHdrDiscPct As Double, bAdd As Boolean, oQuoteHeader As CIS_API.clsQuote, bTaxLiable As Boolean)
         Dim dLinePrice As Double, sOrdType, sQuoteNbr, sUniqueID, s As String, i, iCount, iCount2, iNew, iExtra, j As Integer
         Dim oLines As SAPbobsCOM.Document_Lines
@@ -2495,6 +2570,15 @@ Next_line:
         Else
             sEmailFlag = "no"
         End If
+
+        If 1 = 2 Then
+
+            sCartonID = "V0714-2019-088"
+            sConfirmation = "PC189368"
+
+        End If
+
+
 
         ClsB1CIS.UpdateCISFields(sCartonID, sConfirmation, sQuoteID, sEmailFlag.ToString, oCIS_API)
 
@@ -3464,7 +3548,34 @@ Next_Expanded_Item:
 
 
     End Sub
-    Private Sub AddOneLine(oOrdr As SAPbobsCOM.Documents, ByRef bFirstLine As Boolean, sItemCode As String, sItemDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dDiscountPct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote)
+    Private Sub AddOneTextLine(oOrdr As SAPbobsCOM.Documents, iLineAfter As Integer, sText As String, bfirst As Boolean)
+        Dim oTextLine As SAPbobsCOM.Document_SpecialLines
+
+        'oTextLine = New SAPbobsCOM.Document_SpecialLines
+
+
+
+        If oOrdr.SpecialLines.Count = 1 And (oOrdr.SpecialLines.LineText.Trim = "") Then
+            'This is the first line so use it
+        Else
+            'add a line
+
+            oOrdr.SpecialLines.Add()
+        End If
+
+        If bfirst Then
+            iLineAfter = 0
+        Else
+            iLineAfter = oOrdr.Lines.Count
+        End If
+
+        oOrdr.SpecialLines.AfterLineNumber = iLineAfter - 1
+        oOrdr.SpecialLines.LineText = sText
+        oOrdr.SpecialLines.LineType = SAPbobsCOM.BoDocSpecialLineType.dslt_Text
+
+
+    End Sub
+    Private Sub AddOneLine(oOrdr As SAPbobsCOM.Documents, ByRef bFirstLine As Boolean, sItemCode As String, sItemDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dDiscountPct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote, Optional sText As String = "")
 
         Try
 
@@ -3912,7 +4023,7 @@ Next_Expanded_Item:
         Dim rs As SAPbobsCOM.Recordset, sSQL As String, sDocnum As String
 
         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-        sSQL = "select ""DocNum"", ""DocEntry"" from ORDR  where  ""U_JC1_CIS_Id"" =  '" & sQuoteId & "'"
+        sSQL = "select ""DocNum"", ""DocEntry"" from ORDR  where  ""U_JC1_CIS_Id"" =  '" & sQuoteId & "' Order By ""DocEntry"" DESC"
         rs.DoQuery(sSQL)
         If rs.RecordCount > 0 Then
             sDocnum = rs.Fields.Item(0).Value

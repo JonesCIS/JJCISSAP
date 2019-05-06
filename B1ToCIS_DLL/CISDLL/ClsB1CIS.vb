@@ -2033,7 +2033,7 @@ Next_For:
 
 
     End Function
-    Public Shared Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, oContents As CISDLL.CIS_API.clsProductListQuestion(), ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), Optional iDealerId As Integer = 1) As String
+    Public Shared Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, oBomContents As CISDLL.CIS_API.clsProductListQuestion(), ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), Optional iDealerId As Integer = 1) As String
         Dim oProductListQuestion As CIS_API.clsProductListQuestion
         Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
@@ -2049,8 +2049,23 @@ Next_For:
         Dim oItem As SAPbobsCOM.Items, sDescription, sSmartPartItemCode As String
         Dim CRLF As String, bCreate, bFound As Boolean
         Dim ar() As String, DescriptionOverwrite As String
-
+        Dim oProducListConfigContents() As CISDLL.CIS_API.clsProductListQuestion
+        Dim oQuestion As New CISDLL.CIS_API.clsProductListQuestion
+        Dim oQuestions() As CISDLL.CIS_API.clsProductListQuestion
         CRLF = Chr(13) & Chr(10)
+
+
+        If oBomContents Is Nothing Then
+            'Question array from unexpanded product list
+            oProducListConfigContents = oProducListConfig.Contents
+        Else
+            oProducListConfigContents = oBomContents
+        End If
+
+
+        'Loop through the "Contents" of the productlist to get the items in the BOM
+        'If the item is a question get the Question contents.
+
 
         Try
 
@@ -2063,7 +2078,7 @@ Next_For:
             DescriptionOverwrite = ""
 
             lPrices = New List(Of Double)
-            For Each oProductListItem In oContents 'oProducListConfig.Contents 'oContents
+            For Each oProductListItem In oProducListConfigContents 'oProducListConfig.Contents 'oContents
 
                 i = i + 1
                 j = 0
@@ -2248,9 +2263,9 @@ next_item:
                 If ClsB1CIS.bBOMSmtPt = True Then
                     'Check if the product list has changed
                     If bVndSmtPt Then
-                        CheckSmartPartProductList(sSmartPartItemCode.Trim, sJC1BOM, oCompany, oProducListConfig, oContents, bIntegration, sIntegration, sBomType)
+                        CheckSmartPartProductList(sSmartPartItemCode.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType)
                     Else
-                        CheckSmartPartProductList(oProducListConfig.SmartPart.Trim, sJC1BOM, oCompany, oProducListConfig, oContents, bIntegration, sIntegration, sBomType)
+                        CheckSmartPartProductList(oProducListConfig.SmartPart.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType)
                     End If
 
                 End If
@@ -2290,7 +2305,7 @@ next_item:
                 rs.DoQuery(sSQL)
 
                 If rs.RecordCount < 1 Then
-                    CreateBOM(oProducListConfig, oContents, sBOM, oCompany, bIntegration, sIntegration, sBomType)
+                    CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType)
                     oItem = oCompany.GetBusinessObject(BoObjectTypes.oItems)
                 End If
             Else
@@ -2331,7 +2346,7 @@ next_item:
                 CreateBOMItem(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse)
 
                 'Create the BOM
-                CreateBOM(oProducListConfig, oContents, sBOM, oCompany, bIntegration, sIntegration, sBomType)
+                CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType)
             End If
 
             If bVndSmtPt Then
@@ -2343,7 +2358,7 @@ next_item:
 
 
         Catch ex As Exception
-            sMsg = "GetOrCreateBOM_API: " & ex.Message & " " & i.ToString & " " & j.ToString
+            sMsg = "GetOrCreateBOM_API: " & ex.Message & " "
             Trace.WriteLine(sMsg)
             Trace.WriteLine("Stacktrace: " & ex.StackTrace)
             Trace.Flush()
@@ -2567,7 +2582,7 @@ next_item:
 
 
     End Sub
-    Private Shared Sub CheckSmartPartProductList(sItemCode As String, sJC1BOM As String, oCompany As SAPbobsCOM.Company, oProducListConfig As CIS_API.clsProductListConfig, oContents As CISDLL.CIS_API.clsProductListItem(), bIntegration As Boolean, sIntegration As String, sBOMType As String)
+    Private Shared Sub CheckSmartPartProductList(sItemCode As String, sJC1BOM As String, oCompany As SAPbobsCOM.Company, oProducListConfig As CIS_API.clsProductListConfig, oContents As CISDLL.CIS_API.clsProductListQuestion(), bIntegration As Boolean, sIntegration As String, sBOMType As String)
         Dim sSQL, sJC1BOMNew As String, rs As SAPbobsCOM.Recordset, oBOM As SAPbobsCOM.ProductTrees
         Dim iRet, ierr As Integer, sErr As String, bFound As Boolean, i As Integer
         Dim oOITM As SAPbobsCOM.Items
@@ -2645,7 +2660,7 @@ next_item:
         End Try
 
     End Sub
-    Public Shared Sub HandleBOMItems(oBOM As SAPbobsCOM.ProductTrees, oProducListConfig As CIS_API.clsProductListConfig, oContents As CISDLL.CIS_API.clsProductListItem(), bIntegration As Boolean, sIntegration As String, oCompany As SAPbobsCOM.Company)
+    Public Shared Sub HandleBOMItems(oBOM As SAPbobsCOM.ProductTrees, oProducListConfig As CIS_API.clsProductListConfig, oContents As CISDLL.CIS_API.clsProductListQuestion(), bIntegration As Boolean, sIntegration As String, oCompany As SAPbobsCOM.Company)
         Dim bOK As Boolean, iRet, iErr, i As Integer, sErr, spartnumber As String
         Dim bFirst, bFirstStage As Boolean, smsg As String
         Dim oProductListItem2 As CIS_API.clsProductListItem
@@ -2656,8 +2671,28 @@ next_item:
         bFirst = True
         bFirstStage = True
         iStage = 0
+        'Dim oProducListConfigContents() As CISDLL.CIS_API.clsProductListQuestion
+        'Dim oQuestion As New CISDLL.CIS_API.clsProductListQuestion
+        'Dim oQuestions() As CISDLL.CIS_API.clsProductListQuestion
 
-        For Each oProductListItem In oContents 'oProducListConfig.Contents
+        Dim oProducListConfigContents() As CISDLL.CIS_API.clsProductListQuestion
+        Dim oQuestion As New CISDLL.CIS_API.clsProductListQuestion
+        Dim oQuestions() As CISDLL.CIS_API.clsProductListQuestion
+
+
+        If oContents Is Nothing Then
+            'Question array from unexpanded product list
+            oProducListConfigContents = oProducListConfig.Contents
+        Else
+            ''Question array from expanded product list - just one question in the array - already consolidated
+            'ReDim oQuestions(0)
+            'oQuestion.Type = CIS_API.ProductListItemType.QUESTION_TYPE
+            'oQuestion.Contents = oContents
+            'oQuestions(0) = oQuestion
+            oProducListConfigContents = oContents
+        End If
+
+        For Each oProductListItem In oProducListConfigContents 'oProducListConfig.Contents
 
             Select Case oProductListItem.Type
 
@@ -2782,6 +2817,7 @@ Next_Bom_Item:
             Return r
         Else
             Dim ex As New Exception("GetStageEntry: Stage Not Found: " & sCode)
+            Throw ex
         End If
 
     End Function
@@ -2799,7 +2835,7 @@ Next_Bom_Item:
         End If
 
     End Function
-    Public Shared Sub CreateBOM(oProducListConfig As CIS_API.clsProductListConfig, oContents As CISDLL.CIS_API.clsProductListItem(), sBom As String, oCompany As SAPbobsCOM.Company, bIntegration As Boolean, sIntegration As String, sBomType As String)
+    Public Shared Sub CreateBOM(oProducListConfig As CIS_API.clsProductListConfig, oContents As CISDLL.CIS_API.clsProductListQuestion(), sBom As String, oCompany As SAPbobsCOM.Company, bIntegration As Boolean, sIntegration As String, sBomType As String)
         Dim bOK As Boolean, iRet, iErr, i As Integer, sErr, spartnumber As String
         Dim oBOM As SAPbobsCOM.ProductTrees, bFirst As Boolean, smsg As String
         Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
@@ -2831,6 +2867,8 @@ Next_Bom_Item:
             HandleBOMItems(oBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany)
 
 
+            s = oBOM.GetAsXML
+
             iRet = oBOM.Add()
             If iRet <> 0 Then
                 oCompany.GetLastError(iErr, sErr)
@@ -2842,6 +2880,7 @@ Next_Bom_Item:
                     Dim ex As New Exception(sErr)
                     Throw ex
                 End If
+                Trace.WriteLine(" BOM XML:" & s)
             End If
 
 

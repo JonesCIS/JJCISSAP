@@ -53,9 +53,41 @@ Public Class B1ToCIS_WS
         'Dim sw As System.IO.StreamWriter '"C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\LogFile.txt")
         Dim obj As JsonObject = Nothing, sConfig As String, sMsg As String
         Dim objParameters As JsonObject, companyparam, sqllogon, sqluser, sqlpassword, sqlarray(), sql As String
-        Dim sb As StringBuilder, parameters, ar(), customdata As String
+        Dim sb As StringBuilder, parameters, ar(), customdata As String, FileName As String
+
+
 
         Try
+
+
+            Try
+                sConfig = System.Configuration.ConfigurationManager.AppSettings("DetailForceFile")
+                If sConfig Is Nothing Then
+                    sConfig = ""
+
+                End If
+
+                ar = sConfig.Split(";")
+
+                If UCase(ar(0)) = "TRUE" Then
+
+                    FileName = ar(1).Trim & Now.ToString("yyyyMMddhhmmssfff") & ".txt"
+
+                    Dim sw As New System.IO.StreamWriter(FileName, True)
+                    sw.WriteLine(operation & " " & data)
+                    sw.Flush()
+                    sw.Close()
+
+                End If
+
+
+
+            Catch ex As Exception
+
+                Throw ex
+
+            End Try
+
 
             Try
                 sConfig = System.Configuration.ConfigurationManager.AppSettings("DetailForce")
@@ -1695,15 +1727,21 @@ Public Class B1ToCIS_WS
                 Currency2 = ar(4)
             Else
 
-                Dim ex1 As New Exception("Price list not found. sSQL: " & sSQL)
-                Throw ex1
+                Price = 0
+                AddPrice1 = 0
+                Currency1 = ""
+                AddPrice2 = 0
+                Currency2 = ""
+
+                'Dim ex1 As New Exception("Price list not found. sSQL: " & sSQL)
+                'Throw ex1
             End If
 
             Return Price
 
         Catch ex As Exception
 
-            Dim ex1 As New Exception("GetPrimaryPrice " & ex.Message)
+            Dim ex1 As New Exception("GetPrimaryPrice: " & ex.Message & " SQL: " & sSQL)
             Throw ex1
 
         End Try

@@ -116,7 +116,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "13.08"
+            sVersion = "13.10"
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
@@ -5518,7 +5518,16 @@ Next_Field:
 
             oProducListConfig = oProductList.Contents(0)
 
-            bAutoExpandItems = oProducListConfig.AutoExpandItems()
+            'bAutoExpandItems = oProducListConfig.AutoExpandItems()
+
+            Dim sYN As String, sValue As String
+            GetOneConfigRec("BOMType", sYN, sValue)
+
+            If UCase(sValue) = "NONE" Then
+                bAutoExpandItems = True
+            Else
+                bAutoExpandItems = False
+            End If
 
 
             If bAutoExpandItems = True Then
@@ -5559,14 +5568,14 @@ Next_Field:
                 ElseIf bVndSmtPt = True Then
 
                     'sBOM = oProducListConfig.SmartPart
-                    sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
+                    sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
 
                 Else
 
                     'Standard B1 Bom
 
 
-                    sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
+                    sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
 
                 End If
 

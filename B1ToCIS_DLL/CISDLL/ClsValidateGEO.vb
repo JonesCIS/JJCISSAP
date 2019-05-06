@@ -5,7 +5,6 @@ Imports System.Text
 Imports Jayrock
 Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
-
 Public Class ClsValidateGEO
     Public Function HandleUSGeoCoder(ByVal source As String, ByRef w As JsonTextWriter, ByVal data As JsonObject) As Boolean
         Dim USGURl, USGAuthKey, sUrl, sResponse As String
