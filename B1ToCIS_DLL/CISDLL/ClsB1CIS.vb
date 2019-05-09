@@ -12,7 +12,7 @@ Imports System.Collections
 Imports System.Diagnostics
 Imports System.Data
 Imports System.Net
-Imports B1ServiceLayer_1
+'Imports B1ServiceLayer_1
 Public Class ClsB1CIS
 
     Public Shared sAttachmentPath As String
@@ -28,6 +28,8 @@ Public Class ClsB1CIS
     Public Shared sAltPrLst As String
     Public Shared bBomAnsDesc As Boolean
     Public Shared bSlsRepCk As Boolean
+    Public Shared currentOdataService As clsCISDLL_SL.ServiceLayerService
+    Public Shared bServiceLayer As Boolean = False
 
     Public Shared Function GetCIS_Configuration(oCompany As SAPbobsCOM.Company, sCID As String, ByRef oConfigResponse As CIS_API.clsGetProductListResponse) As CIS_API.CIS_API4
         Dim sStr As String
@@ -955,10 +957,8 @@ Public Class ClsB1CIS
 
     End Sub
     Public Shared Function GetB1Currency(sCurrencyLocale As String, oCompany As SAPbobsCOM.Company) As String
-        Dim sCurrency, sCurrName As String
+        Dim sCurrency, sCurrName As String, sfilter As String
         Dim sSQL As String, rs As SAPbobsCOM.Recordset
-
-        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
 
         sCurrency = "$"
@@ -985,10 +985,12 @@ Public Class ClsB1CIS
 
         If sCurrency = "EUR" Then
             sSQL = " Select ""CurrCode"" from OCRN where ""CurrName"" = 'EURO'"
-            rs.DoQuery(sSQL)
-            If rs.RecordCount > 0 Then
-                sCurrency = rs.Fields.Item(0).Value
-            End If
+            'rs.DoQuery(sSQL)
+            'If rs.RecordCount > 0 Then
+            '    sCurrency = rs.Fields.Item(0).Value
+            'End If
+            sfilter = "Name eq 'EURO'"
+            sCurrency = FetchB1Currency(oCompany, sfilter, sSQL, "Euro")  '"Euro"
         Else
             Select Case sCurrency
                 Case "USD"
@@ -1007,11 +1009,16 @@ Public Class ClsB1CIS
                 'Do Nothing
             Else
                 sSQL = " Select ""CurrCode"" from OCRN where Substring(""CurrName"", 1, 2) = '" & sCurrName & "'"
-                rs.DoQuery(sSQL)
-                If rs.RecordCount > 0 Then
-                    sCurrency = rs.Fields.Item(0).Value
-                End If
+                'rs.DoQuery(sSQL)
+                'If rs.RecordCount > 0 Then
+                '    sCurrency = rs.Fields.Item(0).Value
+                'End If
+
+                '"startwith(CurrName,'US')"
+                sfilter = "startswith(Name,'" & sCurrName.Trim & "')"
+                sCurrency = FetchB1Currency(oCompany, sfilter, sSQL, sCurrName.Trim)
             End If
+
 
         End If
 
@@ -1020,6 +1027,29 @@ Public Class ClsB1CIS
 
 
     End Function
+    Public Shared Function FetchB1Currency(oCompany As SAPbobsCOM.Company, sFilter As String, sSQL As String, sCurrName As String)
+        Dim sCurrency As String = ""
+        Dim rs As SAPbobsCOM.Recordset
+
+        If ClsB1CIS.bServiceLayer = True Then
+            sCurrency = currentOdataService.GetCurrencyCode(sFilter, sCurrName)
+        Else
+
+            rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+            'sSQL = " Select ""CurrCode"" from OCRN where ""CurrName"" = '" & CurrName & "'"
+            rs.DoQuery(sSQL)
+            If rs.RecordCount > 0 Then
+                sCurrency = rs.Fields.Item(0).Value
+            End If
+
+        End If
+
+
+        Return sCurrency
+
+    End Function
+
     Public Shared Function GetCISCurrency(oCompany As SAPbobsCOM.Company, sCurrency As String) As String
         Dim sSQL As String, rs As SAPbobsCOM.Recordset
 

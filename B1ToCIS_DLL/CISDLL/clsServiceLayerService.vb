@@ -390,7 +390,8 @@ Public Class clsCISDLL_SL
 
             Catch ex As Exception
                 strCurrentSessionGUID = String.Empty
-                Throw ex
+                Dim ex1 As New Exception("LoginServer: Verify Case Sensitive B1 Credentials - " & ex.Message)
+                Throw ex1
             End Try
 
             Return session
@@ -560,6 +561,42 @@ Public Class clsCISDLL_SL
             End Try
 
             Return listConfigItems
+        End Function
+        Public Function GetCurrencyCode(sFilter As String, sCurrName As String) As String
+
+            Dim sSelect, sCode As String
+            Dim oCurrency As SAPB1.Currency
+            Dim interRsltCurrency As DataServiceQuery(Of Currency)
+
+            Try
+
+
+                sSelect = "Code,Name"
+
+
+                'interRsltCurrency = interRsltCurrency.AddQueryOption("$select", sSelect)
+                interRsltCurrency = currentServiceContainer.Currencies()
+                interRsltCurrency = interRsltCurrency.AddQueryOption("$select", sSelect)
+                interRsltCurrency = interRsltCurrency.AddQueryOption("$filter", sFilter)
+                'currentDefaultPagingSizing = currentServiceContainer.Items.Count()
+                Dim rsltCurrency As List(Of Currency) = interRsltCurrency.ToList()
+
+                Try
+                    oCurrency = rsltCurrency(0)
+                    sCode = oCurrency.Code
+                Catch ex As Exception
+                    sCode = ""
+                End Try
+
+                Return sCode
+
+
+            Catch ex As Exception
+                Dim ex1 As New Exception("GetCurrencyCode: " & ex.Message)
+                Throw ex1
+            End Try
+
+
         End Function
         Public Function GetOneItem(sItemCode As String) As SAPB1.Item
 

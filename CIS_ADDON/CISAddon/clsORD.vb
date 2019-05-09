@@ -312,6 +312,7 @@ Public Class clsORD
 
                     AddOneConfigRecord("LinkBP", "Link BP by ID, Nbr, CardCode", "Y", sTname, "CardCode")
                     AddOneConfigRecord("TaxExCde", "Tax Exempt Code", "Y", sTname, "EX")
+                    AddOneConfigRecord("TextLine", "Add Text Lines from Config", "N", sTname, "")
                     AddOneConfigRecord("InclQues", "Include Question with Answers", "Y", sTname, "")
                     AddOneConfigRecord("InclAnQu", "Include All Expanded Questions", "Y", sTname, "N")
                     AddOneConfigRecord("CCustPth", "Customer Confirmation PDF", "N", sTname, "")
@@ -5357,7 +5358,6 @@ Next_Field:
 
 
     End Sub
-
     Private Function GetNewCID(oForm As SAPbouiCOM.Form, sItem As String) As String
         Dim sUserSig, sNowDate, sOrder, sCID As String, oItem As SAPbouiCOM.Item, oEdit As SAPbouiCOM.EditText
 

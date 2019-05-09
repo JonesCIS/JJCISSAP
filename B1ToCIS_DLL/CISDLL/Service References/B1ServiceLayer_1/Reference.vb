@@ -13,7 +13,7 @@ Option Explicit On
 
 
 'Original file name:
-'Generation date: 4/15/2019 3:55:44 PM
+'Generation date: 5/8/2019 2:25:04 PM
 Namespace B1ServiceLayer_1.SAPB1
     '''<summary>
     '''There are no comments for ServiceLayer in the schema.
@@ -95912,8 +95912,8 @@ Namespace B1ServiceLayer_1.SAPB1
         Partial Private Sub OnBusinessPartnerTypeChanged()
         End Sub
         '''<summary>
-        ' '''There are no comments for Property VATGroup in the schema.
-        ' '''</summary>
+        '''There are no comments for Property VATGroup in the schema.
+        '''</summary>
         '<Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Services.Design", "1.0.0")>  _
         'Public Overloads Property VATGroup() As String
         '    Get
@@ -95926,12 +95926,12 @@ Namespace B1ServiceLayer_1.SAPB1
         '        Me.OnPropertyChanged("VATGroup")
         '    End Set
         'End Property
-        '<Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Services.Design", "1.0.0")>  _
-        'Private _VATGroup As String
-        'Partial Private Sub OnVATGroupChanging(ByVal value As String)
-        'End Sub
-        'Partial Private Sub OnVATGroupChanged()
-        'End Sub
+        <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Services.Design", "1.0.0")>  _
+        Private _VATGroup As String
+        Partial Private Sub OnVATGroupChanging(ByVal value As String)
+        End Sub
+        Partial Private Sub OnVATGroupChanged()
+        End Sub
         '''<summary>
         '''There are no comments for Property BPCode in the schema.
         '''</summary>
@@ -96172,18 +96172,18 @@ Namespace B1ServiceLayer_1.SAPB1
         '''<summary>
         '''There are no comments for VatGroup in the schema.
         '''</summary>
-        <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Services.Design", "1.0.0")>  _
-        Public Overloads Property VatGroup() As VatGroup
-            Get
-                Return Me._VatGroup
-            End Get
-            Set
-                Me._VatGroup = value
-                Me.OnPropertyChanged("VatGroup")
-            End Set
-        End Property
-        <Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Services.Design", "1.0.0")>  _
-        Private _VatGroup As VatGroup
+        '<Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Services.Design", "1.0.0")>  _
+        'Public Overloads Property VatGroup() As VatGroup
+        '    Get
+        '        Return Me._VatGroup
+        '    End Get
+        '    Set
+        '        Me._VatGroup = value
+        '        Me.OnPropertyChanged("VatGroup")
+        '    End Set
+        'End Property
+        '<Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Services.Design", "1.0.0")>  _
+        'Private _VatGroup As VatGroup
         '''<summary>
         '''There are no comments for BusinessPartner in the schema.
         '''</summary>

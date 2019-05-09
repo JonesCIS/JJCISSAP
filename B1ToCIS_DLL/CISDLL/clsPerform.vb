@@ -39,6 +39,7 @@ Public Class clsPerform
     Public sIntegration As String
     Public sUpdateShipTo As String
     Public sBomType As String
+    Public bAddTextLine As Boolean
     Public sPlanningSystem As String
     Public sLinkBP As String
     Public sTaxExemptCode As String
@@ -47,8 +48,8 @@ Public Class clsPerform
     Private oCompany As SAPbobsCOM.Company
     Private strCurrentServiceURL As String = String.Empty
     Private bServiceLayer As Boolean = False
-    Private currentConnectionInfo As clsCISDLL_SL.SboCred = New clsCISDLL_SL.SboCred()
     Private currentOdataService As clsCISDLL_SL.ServiceLayerService = clsCISDLL_SL.ServiceLayerService.GetInstance()
+    Private currentConnectionInfo As clsCISDLL_SL.SboCred = New clsCISDLL_SL.SboCred()
     Private bConnected As Boolean = False
     Public oCIS_API As CIS_API.CIS_API4
 
@@ -169,6 +170,8 @@ Public Class clsPerform
                 sBomWhse = sValue
             Case "BOMType"
                 sBomType = sValue
+            Case "TextLine"
+                bAddTextLine = SetTrueFalse(sYN)
             Case "MngSerBt"
                 sMngSerBt = sValue
             Case "LinkBP"
@@ -1007,7 +1010,7 @@ return_success:
 
                 '
 
-                ProcessOrderLines(oQuoteProductList, oOrdr, sConfigItemCode, dConfigTotalQty, "", "", 0, False, dDiscountPct, oQuoteHeader)
+                ProcessOrderLinesSL(oQuoteProductList, oOrdr, sConfigItemCode, dConfigTotalQty, "", "", 0, False, dDiscountPct, oQuoteHeader)
 
 
 
@@ -1397,7 +1400,8 @@ return_success:
 
             'oOrderSL As SAPB1.Document
 
-            OrdrCommonFields(oQuoteHeader, oOrdr, oOCRD, bQuoteChanged, True, dDiscountPct)
+            'OrdrCommonFields(oQuoteHeader, oOrdr, oOCRD, bQuoteChanged, True, dDiscountPct)
+            OrdrCommonFieldsSL(oQuoteHeader, oOrderSL, bp, bQuoteChanged, True, dDiscountPct)
 
             '''OrdrCommonFieldsSL(oQuoteHeader, oOrderSL, bp, bQuoteChanged, True, dDiscountPct)
 
@@ -1408,7 +1412,7 @@ return_success:
 
             'Process the lines
 
-            ProcessOrderLines(oQuoteProductList, oOrdr, sConfigItemCode, dConfigTotalQty, "", "", 0, True, dDiscountPct, oQuoteHeader)
+            ProcessOrderLinesSL(oQuoteProductList, oOrdr, sConfigItemCode, dConfigTotalQty, "", "", 0, True, dDiscountPct, oQuoteHeader)
 
             '''ProcessOrderLinesSL(
 
@@ -1920,7 +1924,7 @@ return_success:
 
 
     '    End Sub
-    Private Sub ProcessOrderLines(oQuoteProductList As CIS_API.clsProductList, oOrdr As SAPbobsCOM.Documents, ByRef sConfigItemCode As String, ByRef dConfigTotalQty As Double, sTaxCode As String, sWarehouse As String, dAdjustment As Double, bAdd As Boolean, dHdrDiscountPct As Double, oQuoteHeader As CISDLL.CIS_API.clsQuote)
+    Private Sub ProcessOrderLinesSL(oQuoteProductList As CIS_API.clsProductList, oOrderSL As SAPB1.Document,, ByRef sConfigItemCode As String, ByRef dConfigTotalQty As Double, sTaxCode As String, sWarehouse As String, dAdjustment As Double, bAdd As Boolean, dHdrDiscountPct As Double, oQuoteHeader As CISDLL.CIS_API.clsQuote)
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate, bFirstLine As Boolean
         Dim sCartonID, sConfirmation, sConfirmationLine, sConfigParent, sComments As String, dConfigTotalPrice, dConfigLineTotal As Double
         Dim sAnswerText As String, oProducListConfig As CIS_API.clsProductListConfig, s, sFactory, sSalesItem, sBOM As String
@@ -1942,7 +1946,7 @@ return_success:
             i = 0
 
 
-            ValidateShipTo(oOrdr.CardCode, oOrdr.ShipToCode, sTaxCode, bTaxLiable)
+            ValidateShipTo(oOrderSL.CardCode, oOrderSL.ShipToCode, sTaxCode, bTaxLiable)
 
 
             For Each oProducListItem In oQuoteProductList.Contents
@@ -1972,14 +1976,14 @@ return_success:
 
                                     'this is a new stand alone aggregate so finish up the config item
                                     'AddOneLine(oOrdr, bFirstLine, sConfigItemCode, "", dConfigTotalQty, 0, 0, "", "", 100, sAnswerText, False, dHdrDiscountPct, "", "", "", oQuoteHeader)
-                                    oOrdr.Lines.LineTotal = Math.Round(dConfigTotalPrice, 2)
+                                    oOrderSL.DocumentLines(oOrderSL.DocumentLines.Count - 1).LineTotal = Math.Round(dConfigTotalPrice, 2)
 
                                 Else
                                     '
 
                                 End If
 
-                                HandleOneLineAggregate(oOrdr, oProducListItem, bFirstLine, "", "", dHdrDiscountPct, oQuoteHeader)
+                                HandleOneLineAggregate(oOrderSL, oProducListItem, bFirstLine, "", "", dHdrDiscountPct, oQuoteHeader)
 
                                 InitializeItemContents(sConfigParent, sConfigItemCode, dConfigLineTotal, dConfigTotalPrice, dConfigTotalQty, oBomContents)
 
@@ -2667,6 +2671,10 @@ Next_line:
                 End Select
 
             Next
+
+            If 1 = 2 Then
+                sShipType = "Fedex"
+            End If
 
 
 
@@ -3550,6 +3558,11 @@ Next_Expanded_Item:
     End Sub
     Private Sub AddOneTextLine(oOrdr As SAPbobsCOM.Documents, iLineAfter As Integer, sText As String, bfirst As Boolean)
         Dim oTextLine As SAPbobsCOM.Document_SpecialLines
+
+
+        If bAddTextLine = False Then
+            Exit Sub
+        End If
 
         'oTextLine = New SAPbobsCOM.Document_SpecialLines
 
@@ -4458,13 +4471,6 @@ Next_Expanded_Item:
             End If
 
 
-            If 1 = 2 Then
-
-                sCardCode = "C01318"
-            End If
-
-
-
             If bServiceLayer = True Then
 
                 'Look up the Customer in the Service Layer
@@ -5041,22 +5047,26 @@ InvalidCustomer:
     Private Function GetContactPersonCode(sCardCode As String, sContactName As String, Optional bp As SAPB1.BusinessPartner = Nothing) As Integer
         Dim sSQL As String, rs As SAPbobsCOM.Recordset, sErrorMsg As String, iCode As Integer, sName As String
         Dim oContact As SAPB1.Contact
-        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
 
         Try
 
             iCode = -1
 
             If bServiceLayer Then
+                If bp.Contacts.Count > 0 Then
 
-                For Each oContact In bp.Contacts
+                    For Each oContact In bp.Contacts
 
-                    If oContact.ContactPersonCode = sContactName Then
-                        iCode = oContact.ContactCode
-                    End If
-                Next
+                        If oContact.ContactPersonCode = sContactName Then
+                            iCode = oContact.ContactCode
+                        End If
+                    Next
+
+                End If
 
             Else
+                rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
                 sName = sContactName.Replace("'", "''")
 
@@ -6167,11 +6177,6 @@ InvalidCustomer:
 
         Try
 
-
-
-
-
-
             oPerform.strCurrentServiceURL = System.Configuration.ConfigurationManager.AppSettings("B1ServiceLayer")
 
             oPerform.bServiceLayer = True
@@ -6181,13 +6186,18 @@ InvalidCustomer:
             oPerform.currentConnectionInfo.Password = System.Configuration.ConfigurationManager.AppSettings("SAPPassword")
 
 
-            oPerform.LoginLogoutAction(bLogin, sMsg)
+            If oPerform.LoginLogoutAction(bLogin, sMsg) = False Then
+                Dim ex1 As New Exception(sMsg)
+                Throw ex1
+            End If
 
 
             oPerform.InitConstants(oPerform.currentOdataService)
 
 
             'oPerform.GetOrderPages()
+            ClsB1CIS.currentOdataService = oPerform.currentOdataService
+            ClsB1CIS.bServiceLayer = oPerform.bServiceLayer
 
 
             Return True
