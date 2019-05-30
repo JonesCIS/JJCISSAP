@@ -25,7 +25,8 @@ Public Class WCFService
     Private Shared logfile As TextWriterTraceListener
 
     Public Sub New()
-        Dim bOK As Boolean, sLogFilePath, sLogFileName, sFullPath, sEventLogTrace, sSkipCompany As String
+        Dim bConnected As Boolean, sLogFilePath, sLogFileName, sFullPath, sEventLogTrace, sSkipCompany As String
+        Dim B1ServiceLayer, sMsg As String
 
         sLogFilePath = System.Configuration.ConfigurationManager.AppSettings("logfilepath")
         sLogFileName = "Log_" & Now.ToString("yyyyMMddhhmmss") & ".txt"
@@ -45,6 +46,11 @@ Public Class WCFService
 
         Trace.Listeners.Add(logfile)
         Trace.AutoFlush = True
+
+        B1ServiceLayer = System.Configuration.ConfigurationManager.AppSettings("B1ServiceLayer")
+        If IsNothing(B1ServiceLayer) Then
+            B1ServiceLayer = ""
+        End If
 
         Try
 
@@ -70,34 +76,53 @@ Public Class WCFService
 
             Trace.WriteLine("Starting to Connect to B1 " & Now.ToString("yyyyMMdd-hh:mm:ss"))
 
+            If B1ServiceLayer.Trim <> "" Then
+                'Connect to service Layer
 
-            If sSkipCompany = "True" Then
+                bConnected = clsPerform.ConnectToB1ServiceLayer(oPerform, True, sMsg)
+                If bConnected = False Then
+                    Trace.WriteLine("Error Connecting to Service Layer " & sMsg & " " & Now.ToString("yyyyMMdd:hh-mm:ss"))
+                    End
+                End If
 
-                Trace.WriteLine("Windows Service Started without B1 Connection! " & Now.ToString("yyyyMMdd:hh-mm:ss"))
-                Exit Sub
+                Trace.WriteLine("Service Layer Connected " & Now.ToString("yyyyMMdd:hh-mm:ss"))
+
 
             Else
-                Try
-                    oCompany = New SAPbobsCOM.Company
-                Catch ex As Exception
-                    Trace.WriteLine(ex.Message & Now.ToString("yyyyMMdd-hh:mm:ss"))
-                    Throw ex
-                End Try
 
-                Trace.WriteLine("Company instantiated " & Now.ToString("yyyyMMdd:hh-mm:ss"))
+
+                If sSkipCompany = "True" Then
+
+                    Trace.WriteLine("Windows Service Started without B1 Connection! " & Now.ToString("yyyyMMdd:hh-mm:ss"))
+                    Exit Sub
+
+                Else
+
+                    Try
+                        oCompany = New SAPbobsCOM.Company
+                    Catch ex As Exception
+                        Trace.WriteLine(ex.Message & Now.ToString("yyyyMMdd-hh:mm:ss"))
+                        Throw ex
+                    End Try
+
+                    Trace.WriteLine("Company instantiated " & Now.ToString("yyyyMMdd:hh-mm:ss"))
+
+                End If
+
+
+                bConnected = clsPerform.ConnectToB1(oCompany)
+
 
             End If
 
 
-            bOK = clsPerform.ConnectToB1(oCompany)
-
-            If bOK = True Then
+            If bConnected = True Then
 
                 oPerform.InitConstants(oCompany)
 
 
 
-            Else 'bOK = False
+            Else 'bConnected = False
 
                 Trace.WriteLine("Connection to B1 Failed! " & Now.ToString("yyyyMMdd:hh-mm:ss"))
                 Dim ex As New Exception("Connection to B1 Failed! ")
@@ -105,6 +130,7 @@ Public Class WCFService
 
             End If
 
+            Trace.WriteLine("Constants Initialized " & Now.ToString("yyyyMMdd:hh-mm:ss"))
 
         Catch ex As Exception
             Trace.WriteLine("Exception " & Now.ToString("yyyyMMdd:hh-mm:ss") & " " & ex.Message)

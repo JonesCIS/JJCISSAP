@@ -31,12 +31,12 @@ Public Class B1ToCIS_WS
     Private Const OP_UPDATECUSTOMER As String = "UPDATECUSTOMER"
     Private Const OP_SHIPTOINFO As String = "SHIPTOINFO"
     Private Const OP_SYNCITEMS As String = "SYNCITEMS"
-    Private Const OP_SPECIALPRICING = "SPECIALPRICING"
+    'Private Const OP_SPECIALPRICING = "SPECIALPRICING"
     Private ConnectionString_B1 As String
     Private company As String
     Private bHANA As Boolean
     Private sPriceList, sPriceWH, sCostWH, sCostType, sCostList As String
-    Private bDetailLog As Boolean
+    Private bDetailLog, bSERVICE_LAYER As Boolean
     Private bSPECIAL_PRICING As Boolean
     Private bAHI_PRICING As Boolean
     Private iAHI_PRICELIST As Integer
@@ -58,6 +58,22 @@ Public Class B1ToCIS_WS
 
 
         Try
+
+
+            Try
+                bSERVICE_LAYER = False
+                sConfig = System.Configuration.ConfigurationManager.AppSettings("SERVICE_LAYER")
+                If sConfig Is Nothing Then
+                    sConfig = ""
+                End If
+
+                If UCase(sConfig.Trim) = "TRUE" Then
+                    bSERVICE_LAYER = True
+
+                End If
+            Catch ex As Exception
+                Throw ex
+            End Try
 
 
             Try
@@ -108,6 +124,8 @@ Public Class B1ToCIS_WS
             Catch ex As Exception
                 Throw ex
             End Try
+
+
 
 
 
@@ -189,13 +207,13 @@ Public Class B1ToCIS_WS
                 bDetailLog = False
             End If
 
-            '
-            sConfig = System.Configuration.ConfigurationManager.AppSettings("SPECIAL_PRICING")
-            If UCase(sConfig) = "TRUE" Then
-                bSPECIAL_PRICING = True
-            Else
-                bSPECIAL_PRICING = False
-            End If
+            ''
+            'sConfig = System.Configuration.ConfigurationManager.AppSettings("SPECIAL_PRICING")
+            'If UCase(sConfig) = "TRUE" Then
+            '    bSPECIAL_PRICING = True
+            'Else
+            '    bSPECIAL_PRICING = False
+            'End If
 
             sConfig = System.Configuration.ConfigurationManager.AppSettings("AHI_PRICING")
             If UCase(sConfig) = "TRUE" Then
@@ -294,11 +312,14 @@ Public Class B1ToCIS_WS
                 s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C00004%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-02-28%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""1/2 Blk Nyl Washer"",""quantity"":1},{""clientid"":""1"",""itemid"":""1/2 flt Washer"",""quantity"":1},{""clientid"":""1"",""itemid"":""P0301"",""quantity"":1}]}"
 
                 s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C00002%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-03-11%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1}]}"
-                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C00316%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-03-11%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1}]}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C00292%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-03-11%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1},{""clientid"":""1"",""itemid"":""Z405"",""quantity"":1}]}"
+
+                's = HttpUtility.UrlDecode(s)
+
 
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
-                objParameters = ExtractParameters(obj, "")
+                'objParameters = ExtractParameters(obj, "")
 
                 operation = OP_GETCUSTOMERINFO
                 s = "{""customerid"":""53""}"
@@ -533,6 +554,10 @@ Public Class B1ToCIS_WS
         Dim sqllogon, sqlarray(), sqluser, sqlpassword, sqlserver, sCode, sValue As String
         Dim sb As StringBuilder, al As ArrayList, HANA As String
         Dim ar() As String, s As String
+
+        If bSERVICE_LAYER = True Then
+            Exit Sub
+        End If
 
         Try
 
@@ -1261,11 +1286,13 @@ Public Class B1ToCIS_WS
         Dim quantity, price, commission, deltacut, deltapct, discount, dCost As Double, icustomerid As Integer
         Dim clientid, sErrorMsg, quoteid, sStr As String, bPermits, sTaxable As String
         Dim objItem, objItems As JsonObject, ar() As String, sCustomerTaxable, spricelist, dealerid, dealeraccountnumber As String
-        Dim iCount, i As Integer, EnUS As System.Globalization.CultureInfo, dealerprice As Double, s As String
+        Dim iCount, i As Integer, EnUS As System.Globalization.CultureInfo, dealerprice As Double, s As String, newdata As JsonObject
 
         EnUS = System.Globalization.CultureInfo.CreateSpecificCulture("en-US")
         PriceListToUse = ""
         dCost = 0
+
+
 
         Try
             quoteid = objParameters("quoteid").ToString
@@ -1305,26 +1332,7 @@ Public Class B1ToCIS_WS
             spricelist = ""
         End Try
 
-        icustomerid = 0
-        If CardCode.Trim = "" Then
-            'Try to look up by CIS ID
-            Try
-                customerid = objParameters("customerid").ToString
-            Catch ex As Exception
-                customerid = ""
-            End Try
-            If customerid <> "" Then
-                CardCode = GetCardCodebyCISID(customerid, sCustomerTaxable, company, bHANA)
-            End If
-        Else
-            s = GetCardCode(CardCode, sCustomerTaxable)
-            If s.Trim = "" Then
-                Dim ex1 As New Exception("Customer not Found! " & CardCode)
-                Throw ex1
-            End If
 
-
-        End If
 
 
         Try
@@ -1349,47 +1357,98 @@ Public Class B1ToCIS_WS
         End If
 
 
-        w.WriteStartObject()
-        w.WriteMember("success")
-        w.WriteBoolean(True)
-        w.WriteMember("results")
-        w.WriteStartArray()
+
 
         iCount = data("items").length
 
-        For i = 0 To iCount - 1
-            objItem = data("items")(i)
-            itemid = objItem("itemid")
-            clientid = objItem("clientid").ToString
-            quantity = objItem("quantity").ToDouble
+        If bSERVICE_LAYER Then
+
+
+            s = "{""parameters"":" & objParameters.ToString & ",""items"":" & data("items").ToString & "}"
+
+
+            oB1ToCISAPI = New B1ToCISAPI_WCF.WCFServiceClient
+
+            s = oB1ToCISAPI.Perform(OP_GETITEMINFO, data.ToString, source)
+
+            w = JsonConvert.Import(s)
 
 
 
 
+            'Dim ex1 As New Exception("Invalid Operation!")
+            'Throw ex1
 
-            ', dealerid, dealeraccountnumber, dealerprice
-            If dealerid = 1 Then 'Normal Handling
-                B1_GetItemInfo(CardCode, itemid, quantity, price, dtDate, description, PriceListToUse, dCost, sTaxable, discount)
-                dealerprice = price
-            Else 'Dealer Handling
-                PriceListToUse = ""
-                B1_GetItemInfo(dealeraccountnumber, itemid, quantity, price, dtDate, description, PriceListToUse, dCost, sTaxable, discount)
-                dealerprice = price
-                price = GetPriceByListNum("", itemid, iMSRP_PRICELIST)
+        Else
+
+            icustomerid = 0
+            If CardCode.Trim = "" Then
+                'Try to look up by CIS ID
+                Try
+                    customerid = objParameters("customerid").ToString
+                Catch ex As Exception
+                    customerid = ""
+                End Try
+                If customerid <> "" Then
+                    CardCode = GetCardCodebyCISID(customerid, sCustomerTaxable, company, bHANA)
+                End If
+            Else
+                s = GetCardCode(CardCode, sCustomerTaxable)
+                If s.Trim = "" Then
+                    Dim ex1 As New Exception("Customer not Found! " & CardCode)
+                    Throw ex1
+                End If
+
 
             End If
 
 
-            If sCustomerTaxable <> "Y" Then
-                sTaxable = "N" 'If customer is tax exempt then items will have no tax.
-            End If
-            sTaxable = GetTaxable(sTaxable)
+            w.WriteStartObject()
+            w.WriteMember("success")
+            w.WriteBoolean(True)
+            w.WriteMember("results")
+            w.WriteStartArray()
 
-            WriteOneItem(w, clientid, itemid, False, quantity, description, price, dCost, sTaxable, dealerprice)
+            For i = 0 To iCount - 1
+                objItem = data("items")(i)
+                itemid = objItem("itemid")
+                clientid = objItem("clientid").ToString
+                quantity = objItem("quantity").ToDouble
 
-        Next
-        w.WriteEndArray() ' Array of Items
-        w.WriteEndObject() ' results
+
+                ', dealerid, dealeraccountnumber, dealerprice
+                If dealerid = 1 Then 'Normal Pricing
+                    'User Customers price or PriceListToUse overrride
+                    B1_GetItemInfo(CardCode, itemid, quantity, price, dtDate, description, PriceListToUse, dCost, sTaxable, discount)
+                    dealerprice = price
+                Else 'Dealer Handling
+                    'Get the dealer's price and use MSRP for customer price
+                    PriceListToUse = ""
+                    B1_GetItemInfo(dealeraccountnumber, itemid, quantity, price, dtDate, description, PriceListToUse, dCost, sTaxable, discount)
+                    dealerprice = price
+                    price = GetPriceByListNum("", itemid, iMSRP_PRICELIST)
+
+                End If
+
+
+                If sCustomerTaxable <> "Y" Then
+                    sTaxable = "N" 'If customer is tax exempt then items will have no tax.
+                End If
+                sTaxable = GetTaxable(sTaxable)
+
+                WriteOneItem(w, clientid, itemid, False, quantity, description, price, dCost, sTaxable, dealerprice)
+
+            Next
+
+
+            w.WriteEndArray() ' Array of Items
+            w.WriteEndObject() ' results
+        End If
+
+
+
+
+
 
         Return w.ToString
     End Function
@@ -1455,7 +1514,7 @@ Public Class B1ToCIS_WS
                         sSQL = "select ""AvgPrice"" from oitw where ""ItemCode"" = '" & sItemCode.Trim & "'"
                         sSQL &= " and WhsCode = '" & sCostWH.Trim & "'"
                     Else
-                        sSQL = "Select top 1 ""AvgPrice"" from OITW where ""ItemCode"" = 'avgitem'"
+                        sSQL = "Select top 1 ""AvgPrice"" from OITW where ""ItemCode"" = 'avgitem'" '?????????What is avgitem?????
                         sSQL &= " and ""AvgPrice"" <> 0 "
                         sSQL &= " Order by ""AvgPrice"" desc"
                     End If

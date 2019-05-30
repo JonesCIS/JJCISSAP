@@ -17811,10 +17811,6 @@ There are no comments for Country in the schema.
 	<summary>
 There are no comments for ChartOfAccount in the schema.
 </summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.GLAccountAdvancedRule.VatGroup">
-	<summary>
-There are no comments for VatGroup in the schema.
-</summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.GLAccountAdvancedRule.BusinessPartner">
 	<summary>
 There are no comments for BusinessPartner in the schema.

@@ -324,6 +324,7 @@ Public Class clsORD
                     AddOneConfigRecord("AltPrLst", "Alternate Price Lists", "N", sTname, "")
                     AddOneConfigRecord("SpeclPrc", "Special Pricing", "N", sTname, "")
                     AddOneConfigRecord("SlsRepCk", "Validate Default Sales Rep in CIS", "N", sTname, "")
+                    AddOneConfigRecord("MsrpPriceList", "Msrp Price List", "N", sTname, "")
 
                     Msg$ = "Class_New.0.5 User Field Data"
                     'oApplication.StatusBar.SetText("SC1 Addon Initializing ", SAPbouiCOM.BoMessageTime.bmt_Long, SAPbouiCOM.BoStatusBarMessageType.smt_None)
@@ -5097,7 +5098,6 @@ Next_Field:
 
 
     End Sub
-
     Private Sub ConfiguratorButton(ByVal oForm As SAPbouiCOM.Form)
 
         Dim sOrder, sNowDate, sDate, sURL As String

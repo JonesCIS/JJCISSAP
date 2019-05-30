@@ -1788,39 +1788,39 @@ Next_For:
             arSmartPart = SmartPart.Split("-")
             sSeries = arSmartPart(0)
 
+            If bServiceLayer Then
 
-            sSQL = "  Select t2.""ItmsGrpCod"" from ""@JC1_VENDOR_ID_MAST"" T0"
-            sSQL &= " inner join ""@JC1_VENDOR_ID_ROW"" t1 on t1.""Code"" = t0.""Code"""
-            sSQL &= " inner join ""OITM"" T2 on T2.""ItemCode"" = t1.""U_ItemCode"" "
-            sSQL &= " WHERE T0.""U_MName"" = '" & ModelCode.Trim & "'"
-            sSQL &= " and T1.""U_Type"" = 'Segment'"
-            sSQL &= " and T1.""U_Cat"" = 'Series'"
-            sSQL &= " and t1.""U_SString"" = '" & sSeries.Trim & "'"
-            rs.DoQuery(sSQL)
-            If rs.RecordCount < 1 Then
-                ErrMsg = " Smartpart Not Found! Model:" & ModelCode & " & Smartpart: " & SmartPart
-                Dim ex1 As New Exception(ErrMsg)
-                Throw ex1
+
+
+
+
+            Else
+
+
+
+
+                sSQL = "  Select t2.""ItmsGrpCod"" from ""@JC1_VENDOR_ID_MAST"" T0"
+                sSQL &= " inner join ""@JC1_VENDOR_ID_ROW"" t1 on t1.""Code"" = t0.""Code"""
+                sSQL &= " inner join ""OITM"" T2 on T2.""ItemCode"" = t1.""U_ItemCode"" "
+                sSQL &= " WHERE T0.""U_MName"" = '" & ModelCode.Trim & "'"
+                sSQL &= " and T1.""U_Type"" = 'Segment'"
+                sSQL &= " and T1.""U_Cat"" = 'Series'"
+                sSQL &= " and t1.""U_SString"" = '" & sSeries.Trim & "'"
+                rs.DoQuery(sSQL)
+                If rs.RecordCount < 1 Then
+                    ErrMsg = " Smartpart Not Found! Model:" & ModelCode & " & Smartpart: " & SmartPart
+                    Dim ex1 As New Exception(ErrMsg)
+                    Throw ex1
+                End If
+
+                iItmsGrpCod = rs.Fields.Item(0).Value
+                Return iItmsGrpCod
+
+
             End If
 
-            iItmsGrpCod = rs.Fields.Item(0).Value
+
             Return iItmsGrpCod
-
-            'sSQL = "Select ""U_SMT"" from ""@JC1_VENDOR_ID_MAST"" WHERE """
-            'sSQL &= " Where ""U_MName"" = '" & ModelCode.Trim & "'"
-            'rs.DoQuery(sSQL)
-            'If rs.RecordCount < 1 Then
-            '    ErrMsg = " Smartpart Not Found! Model:" & ModelCode & " & Smartpart: " & SmartPart
-            '    Dim ex1 As New Exception(ErrMsg)
-            '    Throw ex1
-            'End If
-
-            'sSegments = rs.Fields.Item(0).Value
-            'sSegments = sSegments.Replace("{", "")
-            'arSegments = sSegments.Split("}")
-            'For i = 0 To arSegments.Length - 1
-
-            'Next
 
         Catch ex As Exception
             ErrMsg = "GetGroupFromSmartPart: " & ex.Message
@@ -2076,12 +2076,14 @@ Next_For:
         Dim sJC1BOM As String, sSeg, sLineSeg As String, dPrice, dCost, dQty, dLineTot As Double
         Dim sSQL, sBOM, sResult As String, rs As SAPbobsCOM.Recordset
         Dim iErr, iRet As Integer, serr, description As String
-        Dim oItem As SAPbobsCOM.Items, sDescription, sSmartPartItemCode As String
+        'Dim oItem As SAPbobsCOM.Items
+        Dim sDescription, sSmartPartItemCode As String
         Dim CRLF As String, bCreate, bFound As Boolean
         Dim ar() As String, DescriptionOverwrite As String
         Dim oProducListConfigContents() As CISDLL.CIS_API.clsProductListQuestion
         Dim oQuestion As New CISDLL.CIS_API.clsProductListQuestion
         Dim oQuestions() As CISDLL.CIS_API.clsProductListQuestion
+        Dim bBomFound, bBomExists As Boolean
         CRLF = Chr(13) & Chr(10)
 
 
@@ -2099,7 +2101,10 @@ Next_For:
 
         Try
 
-            rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+            If bServiceLayer = False Then
+                rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+            End If
+
             sJC1BOM = ""
             sSeg = ""
 
@@ -2267,6 +2272,12 @@ next_item:
 
 
             If bBOMSmtPt = True Then
+                If 1 = 2 Then
+                    sSmartPartItemCode = "CBM1000002"
+                    sBOM = "CBM1000008"
+                    sJC1BOM = "ItemId:Z300;Quantity:1;ItemId:Z405;Quantity:1;ItemId:Z506T;Quantity:1;ItemId:Z7MFX12;Quantity:1"
+                End If
+
                 If bVndSmtPt Then
                     sSmartPartItemCode = ""
                     ar = oProducListConfig.SmartPart.Trim.Split("-")
@@ -2278,17 +2289,18 @@ next_item:
                             sSmartPartItemCode = sSmartPartItemCode & ar(i)
                         End If
                     Next
-                    sSQL = "Select ""ItemCode"", ""U_JC1BOM"" from OITM where ""ItemCode"" = '" & sSmartPartItemCode.Trim & "'"
+                    ''''
+
+                    bBomFound = ClsB1CIS.GetItemByItemCode(oCompany, sSmartPartItemCode.Trim, sBOM)
                 Else
-                    sSQL = "Select ""ItemCode"", ""U_JC1BOM"" from OITM where ""ItemCode"" = '" & oProducListConfig.SmartPart.Trim & "'"
+                    bBomFound = ClsB1CIS.GetItemByItemCode(oCompany, oProducListConfig.SmartPart.Trim, sBOM)
                 End If
             Else
-                sSQL = "Select ""ItemCode"", ""U_JC1BOM"" from OITM where cast(""U_JC1BOM"" as nvarchar(4000)) = cast('" & sJC1BOM & "' as nvarchar(4000)) "
+                bBomFound = ClsB1CIS.GetItemByJC1BOM(oCompany, sJC1BOM, sBOM)
             End If
-            rs.DoQuery(sSQL)
 
-            If rs.RecordCount > 0 Then
-                sBOM = rs.Fields.Item(0).Value
+
+            If bBomFound = True Then
 
                 If ClsB1CIS.bBOMSmtPt = True Then
                     'Check if the product list has changed
@@ -2301,43 +2313,44 @@ next_item:
                 End If
                 bCreate = False
             Else 'not found
-                'If ClsB1CIS.bBOMSmtPt = True Then
-                '    Dim bOK As Boolean, ErrMsg As String
-
-                '    'if the smart part already exists with a different BOM Configuration. Overwrite it!
-                '    bOK = ClsB1CIS.UpdateSmartPart(oCompany, oProducListConfig.SmartPart.Trim, sJC1BOM, bCreate, ErrMsg)
-                '    If bOK = False Then
-                '        Dim ex1 As New Exception("UpdateSmartPart: " & ErrMsg)
-                '        Throw ex1
-                '    End If
-
-                'Else
-                '    bCreate = True
-                'End If
-
                 bCreate = True
             End If
             '
             If bVndSmtPt Then
-                'Do nothing - not a B1 BOM
+                'Do nothing - not a B1 BOM - not supported for Service Layer
                 sBOM = oProducListConfig.SmartPart.Trim
                 sDescription = oProducListConfig.ModelName & " - " & sBOM
                 sItemGroup = ClsB1CIS.GetGroupFromSmartPart(oCompany, oProducListConfig.ModelName, sSmartPartItemCode)
                 If bCreate = True Then
-                    CreateBOMItem(oCompany, sSmartPartItemCode.Trim, sBOM, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse)
+                    CreateBOM_OITM(oCompany, sSmartPartItemCode.Trim, sBOM, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse)
                 End If
 
             ElseIf bCreate = False Then
                 'BOM could exist but if not then create it
                 'sSQL = "select * from oitt where  Code = '" & sBOM & "'"
 
-                sSQL = "select * from oitt where  ""Code"" = '" & sBOM & "'"
-                rs.DoQuery(sSQL)
+                ''''Not sure this section would ever be executed
 
-                If rs.RecordCount < 1 Then
-                    CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType)
-                    oItem = oCompany.GetBusinessObject(BoObjectTypes.oItems)
+                If bServiceLayer Then
+                    bBomExists = True
+                    Try
+                        currentOdataService.GetOneBOM(sBOM, "TreeCode")
+                    Catch ex As Exception
+                        bBomExists = False
+                    End Try
+                Else
+                    sSQL = "select * from oitt where  ""Code"" = '" & sBOM & "'"
+                    rs.DoQuery(sSQL)
+
+                    If rs.RecordCount > 0 Then
+                        bBomExists = True
+                    End If
                 End If
+
+                If bBomExists = False Then
+                    CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType)
+                End If
+
             Else
                 If ClsB1CIS.bBOMSmtPt = True Then
                     sBOM = oProducListConfig.SmartPart.Trim
@@ -2354,26 +2367,20 @@ next_item:
                     End If
                 Else
                     'Create 50 Character or less BOM ID.
-                    sSQL = "Select isnull(MAX(""ItemCode""),'CBM1000000') from OITM where len(""ItemCode"") = 10 and (""ItemCode"" > 'CBM1000000') and (""ItemCode"" < 'CBM9999999')"
-                    sSQL = SQLHANA(sSQL, oCompany)
-                    rs.DoQuery(sSQL)
-                    sResult = rs.Fields.Item(0).Value
-                    iSuffix = sResult.Substring(3)
-                    iSuffix += 1
-                    sBOM = "CBM" & iSuffix.ToString
+
+                    sBOM = CreateBOM_Id(oCompany)
 
                 End If
 
 
                 'Create the BOM item
-
                 If DescriptionOverwrite = "" And bBomAnsDesc = False Then
                     sDescription = oProducListConfig.ModelName & " - " & sBOM
                 Else
                     sDescription = DescriptionOverwrite
                 End If
 
-                CreateBOMItem(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse)
+                CreateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse)
 
                 'Create the BOM
                 CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType)
@@ -2398,6 +2405,162 @@ next_item:
         End Try
 
 
+    End Function
+    Public Shared Function CreateBOM_Id(oCompany As SAPbobsCOM.Company) As String
+        Dim sSQL, iSuffix As Integer, rs As SAPbobsCOM.Recordset, sResult, sBOM, sMaxBOM As String, rsltItems As List(Of B1ServiceLayer_1.SAPB1.Item)
+        Dim sFilter, sSelect, sApply As String, slItem As B1ServiceLayer_1.SAPB1.Item
+
+        Try
+
+            If bServiceLayer Then
+
+                sResult = currentOdataService.GetNextBOMID_SL()
+                If sResult.Trim = "" Then
+                    sResult = "CBM1000000"
+                End If
+
+            Else
+
+                rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+                'Create 50 Character or less BOM ID.
+                sSQL = "Select isnull(MAX(""ItemCode""),'CBM1000000') from OITM where len(""ItemCode"") = 10 and (""ItemCode"" > 'CBM1000000') and (""ItemCode"" < 'CBM9999999')"
+                sSQL = SQLHANA(sSQL, oCompany)
+                rs.DoQuery(sSQL)
+                sResult = rs.Fields.Item(0).Value
+
+            End If
+
+
+            iSuffix = sResult.Substring(3)
+            iSuffix += 1
+            sBOM = "CBM" & iSuffix.ToString
+            Return sBOM
+
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("CreateBOM_Id: " & ex.Message)
+            Throw ex1
+
+        End Try
+
+
+    End Function
+    Public Shared Function CreateBomItemIfMissing(sBOM As String)
+
+        ''''???????
+
+        Dim sSQL, sResult As String, rs As SAPbobsCOM.Recordset
+
+        sSQL = "select * from oitt where  ""Code"" = '" & sBOM & "'"
+        rs.DoQuery(sSQL)
+
+        'If rs.RecordCount < 1 Then
+        '    CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType)
+        '    oItem = oCompany.GetBusinessObject(BoObjectTypes.oItems)
+        'End If
+
+    End Function
+    Public Shared Function GetItemByJC1BOM(oCompany As SAPbobsCOM.Company, sJC1BOM As String, ByRef sBOM As String, Optional sItemCode As String = "") As Boolean
+        Dim sSQL, sResult As String, rs As SAPbobsCOM.Recordset
+        Dim sFilter, sSelect As String
+
+        If bServiceLayer = True Then
+
+            Dim oItem As B1ServiceLayer_1.SAPB1.Item
+            Dim rsltItems As List(Of B1ServiceLayer_1.SAPB1.Item)
+
+
+            sFilter = "startswith(U_JC1BOM,'ItemId:Z300;Quantity:1;ItemId:Z405;Quantity:1;ItemId:Z506T;Quantity:1;ItemId:Z7MFX12;Quantity:1')"
+
+            '" startswith(U_JC1BOM,'ItemId:Z300;Quantity:1;ItemId:Z405;Quantity:1;ItemId:Z506T;Quantity:1;ItemId:Z7MFX12;Quantity:1') and ItemCode eq 'CBM1000008'"
+
+            sFilter = "startswith(U_JC1BOM,'" & sJC1BOM.Trim & "')"
+            If sItemCode.Trim <> "" Then
+                sFilter &= " and ItemCode eq '" & sItemCode.Trim & "'"
+            End If
+            sSelect = "ItemCode"
+
+
+            rsltItems = currentOdataService.GetItemsByFilter(sFilter, sSelect)
+
+
+            If rsltItems Is Nothing Then
+                sBOM = ""
+                Return False
+
+            ElseIf rsltItems.Count = 0 Then
+                sBOM = ""
+                Return False
+
+
+            Else
+                sBOM = rsltItems(0).ItemCode
+                Return True
+            End If
+
+
+        Else
+            rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+
+            sSQL = "Select ""ItemCode"", ""U_JC1BOM"" from OITM where cast(""U_JC1BOM"" as nvarchar(4000)) = cast('" & sJC1BOM & "' as nvarchar(4000)) "
+            If sItemCode.Trim <> "" Then
+
+                sSQL &= " and  ""ItemCode"" = '" & sItemCode.Trim & "'"
+            End If
+            rs.DoQuery(sSQL)
+
+            If rs.RecordCount > 0 Then
+                sBOM = rs.Fields.Item(0).Value
+                sBOM = sBOM.Trim
+                Return True
+            Else
+                sBOM = ""
+                Return False
+            End If
+
+
+        End If
+    End Function
+    Public Shared Function GetItemByItemCode(oCompany As SAPbobsCOM.Company, sItemCode As String, ByRef sBOM As String) As Boolean
+        Dim sSQL, sResult As String, rs As SAPbobsCOM.Recordset
+
+
+
+
+        If bServiceLayer = True Then
+
+            Dim oItem As B1ServiceLayer_1.SAPB1.Item
+
+            oItem = currentOdataService.GetOneItem(sItemCode, "ItemCode")
+
+            If Not IsNothing(oItem) Then
+
+                sBOM = oItem.ItemCode
+                Return True
+            Else
+                sBOM = ""
+                Return False
+            End If
+
+        Else
+            rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+
+            sSQL = "Select ""ItemCode"", ""U_JC1BOM"" from OITM where ""ItemCode"" = '" & sItemCode.Trim & "'"
+
+
+            rs.DoQuery(sSQL)
+
+            If rs.RecordCount > 0 Then
+                sBOM = rs.Fields.Item(0).Value
+                sBOM = sBOM.Trim
+                Return True
+            Else
+                sBOM = ""
+                Return False
+            End If
+
+
+        End If
     End Function
     Public Shared Function UpdateSmartPart(oCompany As SAPbobsCOM.Company, sSmartPart As String, sItemList As String, ByRef bCreate As Boolean, ByRef ErrMsg As String) As Boolean
         Dim oItem As SAPbobsCOM.Items, bFound As Boolean
@@ -2529,158 +2692,297 @@ next_item:
         End If
 
     End Function
-    Public Shared Sub CreateBOMItem(oCompany As SAPbobsCOM.Company, sItemCode As String, sSmartPart As String, sDescription As String, sItemGroup As String, sPlanningSystem As String, _
+    Public Shared Sub CreateBOM_OITM(oCompany As SAPbobsCOM.Company, sItemCode As String, sSmartPart As String, sDescription As String, sItemGroup As String, sPlanningSystem As String, _
                              ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, sJC1BOM As String, bIntegration As Boolean, sIntegration As String, sBOMType As String, sBOMWhse As String)
-        Dim oItem As SAPbobsCOM.Items, iRet, iErr As Integer, sErr As String
-
+        Dim oItem_SL As B1ServiceLayer_1.SAPB1.Item
 
         'Create the BOM item
-        oItem = oCompany.GetBusinessObject(BoObjectTypes.oItems)
-        oItem.ItemCode = sItemCode
-        If IsNumeric(sItemGroup) Then
-            oItem.ItemsGroupCode = sItemGroup
-        End If
 
-        'description = oProducListConfig.ModelName & " - " & sItem as string
-        oItem.ItemName = sDescription
-        oItem.ProcurementMethod = SAPbobsCOM.BoProcurementMethod.bom_Make
-        oItem.PlanningSystem = sPlanningSystem.Trim
-        oItem.ManageSerialNumbers = ManageSerial
-        oItem.ManageBatchNumbers = ManageBatch
-        oItem.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
-        oItem.UserFields.Fields.Item("U_JC1Synch").Value = "N"
-        oItem.UserFields.Fields.Item("U_JC1SMTPT").Value = sSmartPart
-        If bIntegration = True And sIntegration = "BXP" Then
+        If bServiceLayer Then
+
+
+            oItem_SL = B1ServiceLayer_1.SAPB1.Item.CreateItem(sItemCode)
+            'Create the BOM item
+
+            If IsNumeric(sItemGroup) Then
+                oItem_SL.ItemsGroupCode = sItemGroup
+            End If
+
+            'description = oProducListConfig.ModelName & " - " & sItem as string
+            oItem_SL.ItemName = sDescription
+            oItem_SL.ProcurementMethod = SAPbobsCOM.BoProcurementMethod.bom_Make.ToString
+            If sPlanningSystem.Trim = "0" Then
+                oItem_SL.PlanningSystem = SAPbobsCOM.BoPlanningSystem.bop_MRP.ToString
+            Else
+                oItem_SL.PlanningSystem = SAPbobsCOM.BoPlanningSystem.bop_None.ToString
+            End If
+            'sPlanningSystem.Trim
+            oItem_SL.ManageSerialNumbers = ManageSerial
+            oItem_SL.ManageBatchNumbers = ManageBatch
+            oItem_SL.U_JC1BOM = sJC1BOM
+            oItem_SL.U_JC1Synch = "N"
+            oItem_SL.U_JC1SMTPT = sSmartPart
+            If bIntegration = True And sIntegration = "BXP" Then
+                Try
+                    ''''oItem_SL.U_BXPMTOPl = "Y"
+                Catch ex As Exception
+                End Try
+            End If
+            'For SED/Valogix integration
             Try
-                oItem.UserFields.Fields.Item("U_BXPMTOPl").Value = "Y"
-            Catch ex As Exception
+                ''''oItem_SL.U_VLGX_VIV = "N"
+            Catch
+                'Just Skip
             End Try
-        End If
-        'For SED/Valogix integration
-        Try
-            oItem.UserFields.Fields.Item("U_VLGX_VIV").Value = "N"
-        Catch
-            'Just Skip
-        End Try
 
-        'oItem.
-        oItem.InventoryUOM = "EA"
-        oItem.PurchaseUnit = "EA"
-        oItem.SalesUnit = "EA"
-        If sBOMWhse.Trim <> "" Then
-            oItem.DefaultWarehouse = sBOMWhse
-        End If
-        oItem.SalesItem = BoYesNoEnum.tYES
-        Select Case sBOMType
-            Case "Sales", "Assembly", "Template"
-                oItem.InventoryItem = BoYesNoEnum.tNO
-                oItem.PurchaseItem = BoYesNoEnum.tNO
-                oItem.ManageSerialNumbers = BoYesNoEnum.tNO
-                oItem.ManageBatchNumbers = BoYesNoEnum.tNO
-            Case "None"
-                oItem.InventoryItem = BoYesNoEnum.tNO
+            'oItem.
+            oItem_SL.InventoryUOM = "EA"
+            oItem_SL.PurchaseUnit = "EA"
+            oItem_SL.SalesUnit = "EA"
+            If sBOMWhse.Trim <> "" Then
+                oItem_SL.DefaultWarehouse = sBOMWhse
+            End If
+            oItem_SL.SalesItem = BoYesNoEnum.tYES.ToString
+            oItem_SL.ManageSerialNumbers = BoYesNoEnum.tNO.ToString
+            oItem_SL.ManageBatchNumbers = BoYesNoEnum.tNO.ToString
+            Select Case sBOMType
+                Case "Sales", "Assembly", "Template"
+                    oItem_SL.InventoryItem = BoYesNoEnum.tNO.ToString
+                    oItem_SL.PurchaseItem = BoYesNoEnum.tNO.ToString
+                Case "None"
+                    oItem_SL.InventoryItem = BoYesNoEnum.tNO.ToString
+                    oItem_SL.PurchaseItem = BoYesNoEnum.tYES.ToString
+                Case "SmartPart"
+                    oItem_SL.InventoryItem = BoYesNoEnum.tYES.ToString
+                    oItem_SL.PurchaseItem = BoYesNoEnum.tYES.ToString
+                Case Else 'Production
+                    oItem_SL.InventoryItem = BoYesNoEnum.tYES.ToString
+                    oItem_SL.PurchaseItem = BoYesNoEnum.tNO.ToString
+            End Select
+
+            oItem_SL.PurchaseItem = BoYesNoEnum.tNO.ToString
+            If bIntegration And sIntegration = "PPSONE" Then
+                oItem_SL.PurchaseItem = BoYesNoEnum.tYES.ToString
+            End If
+
+            If UCase(sCompanyCustomized) = "VISION33" Then
+                oItem_SL.WarrantyTemplate = "Bronze Warranty"
+                oItem_SL.PurchaseItem = BoYesNoEnum.tYES.ToString
+            End If
+
+
+            Try
+                currentOdataService.AddNewItem(oItem_SL)
+            Catch ex As Exception
+                Dim ex1 As New Exception("CreateBOMItem" & ex.Message)
+                Throw ex1
+            End Try
+
+
+
+
+
+        Else
+            Dim oItem As SAPbobsCOM.Items, iRet, iErr As Integer, sErr As String
+
+
+            oItem = oCompany.GetBusinessObject(BoObjectTypes.oItems)
+            oItem.ItemCode = sItemCode
+            If IsNumeric(sItemGroup) Then
+                oItem.ItemsGroupCode = sItemGroup
+            End If
+
+            'description = oProducListConfig.ModelName & " - " & sItem as string
+            oItem.ItemName = sDescription
+            oItem.ProcurementMethod = SAPbobsCOM.BoProcurementMethod.bom_Make
+            oItem.PlanningSystem = sPlanningSystem.Trim
+            oItem.ManageSerialNumbers = ManageSerial
+            oItem.ManageBatchNumbers = ManageBatch
+            oItem.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
+            oItem.UserFields.Fields.Item("U_JC1Synch").Value = "N"
+            oItem.UserFields.Fields.Item("U_JC1SMTPT").Value = sSmartPart
+            If bIntegration = True And sIntegration = "BXP" Then
+                Try
+                    oItem.UserFields.Fields.Item("U_BXPMTOPl").Value = "Y"
+                Catch ex As Exception
+                End Try
+            End If
+            'For SED/Valogix integration
+            Try
+                oItem.UserFields.Fields.Item("U_VLGX_VIV").Value = "N"
+            Catch
+                'Just Skip
+            End Try
+
+            'oItem.
+            oItem.InventoryUOM = "EA"
+            oItem.PurchaseUnit = "EA"
+            oItem.SalesUnit = "EA"
+            If sBOMWhse.Trim <> "" Then
+                oItem.DefaultWarehouse = sBOMWhse
+            End If
+            oItem.SalesItem = BoYesNoEnum.tYES
+            Select Case sBOMType
+                Case "Sales", "Assembly", "Template"
+                    oItem.InventoryItem = BoYesNoEnum.tNO
+                    oItem.PurchaseItem = BoYesNoEnum.tNO
+                    oItem.ManageSerialNumbers = BoYesNoEnum.tNO
+                    oItem.ManageBatchNumbers = BoYesNoEnum.tNO
+                Case "None"
+                    oItem.InventoryItem = BoYesNoEnum.tNO
+                    oItem.PurchaseItem = BoYesNoEnum.tYES
+                    oItem.ManageSerialNumbers = BoYesNoEnum.tNO
+                    oItem.ManageBatchNumbers = BoYesNoEnum.tNO
+                Case "SmartPart"
+                    oItem.InventoryItem = BoYesNoEnum.tYES
+                    oItem.PurchaseItem = BoYesNoEnum.tYES
+                Case Else 'Production
+                    oItem.InventoryItem = BoYesNoEnum.tYES
+                    oItem.PurchaseItem = BoYesNoEnum.tNO
+            End Select
+
+            If bIntegration And sIntegration = "PPSONE" Then
                 oItem.PurchaseItem = BoYesNoEnum.tYES
-                oItem.ManageSerialNumbers = BoYesNoEnum.tNO
-                oItem.ManageBatchNumbers = BoYesNoEnum.tNO
-            Case "SmartPart"
-                oItem.InventoryItem = BoYesNoEnum.tYES
+            End If
+
+            If UCase(sCompanyCustomized) = "VISION33" Then
+                oItem.WarrantyTemplate = "Bronze Warranty"
                 oItem.PurchaseItem = BoYesNoEnum.tYES
-            Case Else 'Production
-                oItem.InventoryItem = BoYesNoEnum.tYES
-                oItem.PurchaseItem = BoYesNoEnum.tNO
-        End Select
+            End If
 
-        If bIntegration And sIntegration = "PPSONE" Then
-            oItem.PurchaseItem = BoYesNoEnum.tYES
+            'oItem.PriceList.Price = dTotPrice.ToString
+            iRet = oItem.Add
+            If iRet <> 0 Then
+                oCompany.GetLastError(iErr, sErr)
+                Dim ex As New Exception(sErr)
+                Throw ex
+            End If
         End If
 
-        If UCase(sCompanyCustomized) = "VISION33" Then
-            oItem.WarrantyTemplate = "Bronze Warranty"
-            oItem.PurchaseItem = BoYesNoEnum.tYES
-        End If
-
-
-        'JC1Synch
-        'oItem.PriceList.Price = dTotPrice.ToString
-        iRet = oItem.Add
-        If iRet <> 0 Then
-            oCompany.GetLastError(iErr, sErr)
-            Dim ex As New Exception(sErr)
-            Throw ex
-        End If
 
 
 
     End Sub
     Private Shared Sub CheckSmartPartProductList(sItemCode As String, sJC1BOM As String, oCompany As SAPbobsCOM.Company, oProducListConfig As CIS_API.clsProductListConfig, oContents As CISDLL.CIS_API.clsProductListQuestion(), bIntegration As Boolean, sIntegration As String, sBOMType As String)
-        Dim sSQL, sJC1BOMNew As String, rs As SAPbobsCOM.Recordset, oBOM As SAPbobsCOM.ProductTrees
+        Dim sSQL, sJC1BOMNew As String, rs As SAPbobsCOM.Recordset, sBOM
         Dim iRet, ierr As Integer, sErr As String, bFound As Boolean, i As Integer
-        Dim oOITM As SAPbobsCOM.Items
+        Dim bBOM_OK As Boolean, sBody As String
+        Dim oOITM As SAPbobsCOM.Items, oBOM As SAPbobsCOM.ProductTrees
+        Dim oBOM_SL As B1ServiceLayer_1.SAPB1.ProductTree
+        Dim oOITM_SL As B1ServiceLayer_1.SAPB1.Item
 
         Try
             If sBOMType = "None" Then
                 Exit Sub
             End If
 
-            oBOM = oCompany.GetBusinessObject(BoObjectTypes.oProductTrees)
-            oOITM = oCompany.GetBusinessObject(BoObjectTypes.oItems)
-            rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
-            sJC1BOMNew = ""
-
-            sSQL = "Select ""ItemCode"", ""U_JC1BOM"" from OITM where cast(""U_JC1BOM"" as nvarchar(4000)) = cast('" & sJC1BOM & "' as nvarchar(4000))  and ""ItemCode"" = '" & sItemCode.Trim & "'"
-            rs.DoQuery(sSQL)
-            If rs.RecordCount = 1 Then
-                'No need to update BOM it is OK
+            bBOM_OK = GetItemByJC1BOM(oCompany, sJC1BOM, sBOM, sItemCode)
+            If bBOM_OK Then
                 Exit Sub
             End If
 
-            ' Get The BOM and clear the items
-            bFound = oBOM.GetByKey(sItemCode.Trim)
-            If bFound = False Then
-                Dim ex As New Exception(" BOM Not Found: " & sItemCode.Trim & " ")
-                Throw ex
-            End If
-            For i = 0 To oBOM.Items.Count - 1
-                oBOM.Items.SetCurrentLine(0)
-                oBOM.Items.Delete()
-            Next
-            'Handle the items
-            HandleBOMItems(oBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany)
 
-            'Re-calc JC1BOM
 
+            sJC1BOMNew = ""
+
+            oBOM_SL = GetOneBOM(oCompany, sItemCode, oBOM)
+
+            HandleBOMItemsSL(oBOM_SL, oProducListConfig, oContents, bIntegration, sIntegration, oCompany)
+
+            Dim ProductTreeLine As B1ServiceLayer_1.SAPB1.ProductTreeLine
             Dim sSeg As String
 
-            For i = 0 To oBOM.Items.Count - 1
-                oBOM.Items.SetCurrentLine(i)
-                sSeg = ";ItemId:" & oBOM.Items.ItemCode.Trim
-                sJC1BOMNew &= sSeg
-                sSeg = ";Quantity:" & oBOM.Items.Quantity.ToString
-                sJC1BOMNew &= sSeg
+            'Re-calc JC1BOM
+            For Each ProductTreeLine In oBOM_SL.ProductTreeLines
+                If ProductTreeLine.ItemType = ProductionItemType.pit_Item.ToString Then
+                    sSeg = ";ItemId:" & ProductTreeLine.ItemCode.Trim
+                    sJC1BOMNew &= sSeg
+                    sSeg = ";Quantity:" & ProductTreeLine.Quantity.ToString
+                    sJC1BOMNew &= sSeg
+                End If
             Next
 
-            'Update the BOM
-            iRet = oBOM.Update
-            If iRet <> 0 Then
-                oCompany.GetLastError(ierr, sErr)
-                Dim ex As New Exception(sErr)
-                Throw ex
+
+            '
+            If bServiceLayer Then
+
+                'PUT the new BOM for overwrite
+                currentOdataService.UpdateBOM_PUT(oBOM_SL)
+                '''Update the Item
+                oOITM_SL = currentOdataService.GetOneItem(oBOM_SL.TreeCode, "ItemCode, U_JC1BOM")
+                oOITM_SL.ItemCode = oBOM_SL.TreeCode
+                oOITM_SL.U_JC1BOM = sJC1BOMNew
+                currentOdataService.UpdateItem(oOITM_SL)
+
+            Else
+
+                ''''Copy the lines to the Bom
+                For Each ProductTreeStage In oBOM_SL.ProductTreeStages
+
+                    oBOM.Stages.Add()
+                    oBOM.Stages.SetCurrentLine(oBOM.Stages.Count - 1)
+                    oBOM.Stages.StageEntry = ProductTreeStage.StageEntry
+
+                Next
+
+                For Each ProductTreeLine In oBOM_SL.ProductTreeLines
+
+
+                    If ProductTreeLine.ItemType = ProductionItemType.pit_Item.ToString Then
+
+                        oBOM.Items.Add()
+                        oBOM.Items.SetCurrentLine(oBOM.Items.Count - 1)
+                        oBOM.Items.ItemCode = ProductTreeLine.ItemCode
+                        oBOM.Items.Quantity = ProductTreeLine.Quantity
+                        oBOM.Items.StageID = ProductTreeLine.StageID
+                        oBOM.Items.ItemType = ProductionItemType.pit_Item
+
+                    ElseIf ProductTreeLine.ItemType = ProductionItemType.pit_Resource.ToString Then
+
+                        oBOM.Items.Add()
+                        oBOM.Items.SetCurrentLine(oBOM.Items.Count - 1)
+                        oBOM.Items.ItemCode = ProductTreeLine.ItemCode
+                        oBOM.Items.Quantity = ProductTreeLine.Quantity
+                        oBOM.Items.StageID = ProductTreeLine.StageID
+                        oBOM.Items.ItemType = ProductionItemType.pit_Resource
+
+                    ElseIf ProductTreeLine.ItemType = ProductionItemType.pit_Text.ToString Then
+
+                        oBOM.Items.Add()
+                        oBOM.Items.SetCurrentLine(oBOM.Items.Count - 1)
+                        oBOM.Items.ItemType = ProductionItemType.pit_Text
+                        oBOM.Items.LineText = ProductTreeLine.LineText
+
+                    End If
+
+                Next
+
+
+                'Update the BOM
+                iRet = oBOM.Update
+                If iRet <> 0 Then
+                    oCompany.GetLastError(ierr, sErr)
+                    Dim ex As New Exception(sErr)
+                    Throw ex
+                End If
+
+                bFound = oOITM.GetByKey(sItemCode.Trim)
+                If bFound = False Then
+                    Dim ex As New Exception(" Item Not Found: " & sItemCode.Trim & " ")
+                    Throw ex
+                End If
+
+                'Update the Item
+                oOITM.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOMNew.Trim
+                iRet = oOITM.Update
+                If iRet <> 0 Then
+                    oCompany.GetLastError(ierr, sErr)
+                    Dim ex As New Exception(sErr)
+                    Throw ex
+                End If
+
             End If
 
-            bFound = oOITM.GetByKey(sItemCode.Trim)
-            If bFound = False Then
-                Dim ex As New Exception(" Item Not Found: " & sItemCode.Trim & " ")
-                Throw ex
-            End If
-
-            'Update the Item
-            oOITM.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOMNew.Trim
-            iRet = oOITM.Update
-            If iRet <> 0 Then
-                oCompany.GetLastError(ierr, sErr)
-                Dim ex As New Exception(sErr)
-                Throw ex
-            End If
 
 
         Catch ex As Exception
@@ -2688,6 +2990,274 @@ next_item:
             Throw ex1
 
         End Try
+
+    End Sub
+    Public Shared Function UpdateBOM(oCompany As SAPbobsCOM.Company, oBOM_SL As B1ServiceLayer_1.SAPB1.ProductTree, oBOM As SAPbobsCOM.ProductTrees) As Boolean
+        Dim bFound As Boolean, oOITM As SAPbobsCOM.Items, sSeg As String, sJC1BOMNew As String
+
+        Dim ProductTreeLine As B1ServiceLayer_1.SAPB1.ProductTreeLine
+
+
+        For Each ProductTreeLine In oBOM_SL.ProductTreeLines
+            sSeg = ";ItemId:" & ProductTreeLine.ItemCode.Trim
+            sJC1BOMNew &= sSeg
+            sSeg = ";Quantity:" & ProductTreeLine.Quantity.ToString
+            sJC1BOMNew &= sSeg
+        Next
+
+
+
+        If bServiceLayer = True Then
+            'Update the BOM
+            'Update the item
+
+        Else
+            Dim iret, ierr As Integer, serr As String
+
+            iret = oBOM.Update
+            If iret <> 0 Then
+                oCompany.GetLastError(ierr, serr)
+                Dim ex As New Exception(serr)
+                Throw ex
+            End If
+
+            bFound = oOITM.GetByKey(oBOM_SL.TreeCode.Trim.Trim)
+            If bFound = False Then
+                Dim ex As New Exception(" Item Not Found: " & oBOM_SL.TreeCode.Trim & " ")
+                Throw ex
+            End If
+
+            'Add the new lines
+
+            For Each ProductTreeLine In oBOM_SL.ProductTreeLines
+
+
+
+            Next
+
+
+            'Update the Item
+            oOITM.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOMNew.Trim
+            iret = oOITM.Update
+            If iret <> 0 Then
+                oCompany.GetLastError(ierr, serr)
+                Dim ex As New Exception(serr)
+                Throw ex
+            End If
+
+
+
+        End If
+
+    End Function
+    Public Shared Function GetOneBOM(oCompany As SAPbobsCOM.Company, sBOM As String, ByRef oBOM As SAPbobsCOM.ProductTrees) As B1ServiceLayer_1.SAPB1.ProductTree
+        Dim oOITM As SAPbobsCOM.Items, rs As SAPbobsCOM.Recordset
+        Dim oBOM_SL As B1ServiceLayer_1.SAPB1.ProductTree, bFound As Boolean
+
+        If bServiceLayer = True Then
+            oBOM_SL = currentOdataService.GetOneBOM(sBOM, "TreeCode,ProductTreeLines,ProductTreeStages") '"TreeCode, ProductTreeLines"
+            oBOM_SL.ProductTreeStages = New System.Collections.ObjectModel.ObservableCollection(Of B1ServiceLayer_1.SAPB1.ProductTreeStage)
+            oBOM_SL.ProductTreeLines = New System.Collections.ObjectModel.ObservableCollection(Of B1ServiceLayer_1.SAPB1.ProductTreeLine)
+
+        Else
+            oBOM = oCompany.GetBusinessObject(BoObjectTypes.oProductTrees)
+            oOITM = oCompany.GetBusinessObject(BoObjectTypes.oItems)
+            rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+
+            '' Get The BOM and clear the items
+            bFound = oBOM.GetByKey(sBOM.Trim)
+            If bFound = False Then
+                Dim ex As New Exception(" BOM Not Found: " & sBOM.Trim & " ")
+                Throw ex
+            End If
+            For i = 0 To oBOM.Items.Count - 1
+                oBOM.Items.SetCurrentLine(0)
+                oBOM.Items.Delete()
+            Next
+
+
+            oBOM_SL = New B1ServiceLayer_1.SAPB1.ProductTree
+            oBOM_SL.TreeCode = oBOM.TreeCode
+            oBOM_SL.ProductDescription = oBOM.ProductDescription
+            'Other fields as needed
+        End If
+
+        Return oBOM_SL
+
+
+    End Function
+    Public Shared Sub HandleBOMItemsSL(ByRef oBOM_SL As B1ServiceLayer_1.SAPB1.ProductTree, oProducListConfig As CIS_API.clsProductListConfig, oContents As CISDLL.CIS_API.clsProductListQuestion(), bIntegration As Boolean, sIntegration As String, oCompany As SAPbobsCOM.Company)
+        Dim bOK As Boolean, iRet, iErr, i As Integer, sErr, spartnumber As String
+        Dim bFirst, bFirstStage As Boolean, smsg As String
+        Dim oProductListItem2 As CIS_API.clsProductListItem
+        Dim oProducListQuestion As CIS_API.clsProductListQuestion
+        Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
+        Dim sItemCode, sCategory, s As String, dQuantity As Double
+        Dim oProductListItem As CIS_API.clsProductListItem, sItemType As String, n, iStage, iStageEntry As Integer
+        Dim ProductTreeStage As B1ServiceLayer_1.SAPB1.ProductTreeStage
+        Dim ProductTreeLine As B1ServiceLayer_1.SAPB1.ProductTreeLine
+        Dim ProductResource As B1ServiceLayer_1.SAPB1.Resource
+        bFirst = True
+        bFirstStage = True
+        iStage = 0
+        'Dim oProducListConfigContents() As CISDLL.CIS_API.clsProductListQuestion
+        'Dim oQuestion As New CISDLL.CIS_API.clsProductListQuestion
+        'Dim oQuestions() As CISDLL.CIS_API.clsProductListQuestion
+
+
+        Dim oProducListConfigContents() As CISDLL.CIS_API.clsProductListQuestion
+        Dim oQuestion As New CISDLL.CIS_API.clsProductListQuestion
+        Dim oQuestions() As CISDLL.CIS_API.clsProductListQuestion
+
+
+        If oContents Is Nothing Then
+            'Question array from unexpanded product list
+            oProducListConfigContents = oProducListConfig.Contents
+        Else
+            ''Question array from expanded product list - just one question in the array - already consolidated
+            'ReDim oQuestions(0)
+            'oQuestion.Type = CIS_API.ProductListItemType.QUESTION_TYPE
+            'oQuestion.Contents = oContents
+            'oQuestions(0) = oQuestion
+            oProducListConfigContents = oContents
+        End If
+
+        For Each oProductListItem In oProducListConfigContents 'oProducListConfig.Contents
+
+            Select Case oProductListItem.Type
+
+                Case CIS_API.ProductListItemType.QUESTION_TYPE
+
+                    oProducListQuestion = oProductListItem
+                    For Each oProductListItem2 In oProducListQuestion.Contents 'the item list for this question
+
+                        If oProductListItem2 Is Nothing Then
+                            GoTo Next_Bom_Item
+                        End If
+                        Select Case oProductListItem2.Type
+
+                            Case CIS_API.ProductListItemType.AGGREGATE_TYPE
+
+                                oProductListPartAggregate = oProductListItem2
+                                sItemCode = oProductListPartAggregate.ItemName
+                                dQuantity = oProductListPartAggregate.Quantity
+
+                                sCategory = oProductListPartAggregate.Category
+
+                                Try
+
+
+                                    If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Stage Then
+                                        If 1 = 2 Then
+                                            sItemCode = "2"
+                                        End If
+                                        iStageEntry = GetStageEntry(sItemCode, oCompany)
+
+                                        ProductTreeStage = New B1ServiceLayer_1.SAPB1.ProductTreeStage
+                                        ProductTreeStage.StageEntry = iStageEntry
+                                        oBOM_SL.ProductTreeStages.Add(ProductTreeStage)
+                                        iStage += 1
+
+
+                                        'n = oBOM_SL.ProductTreeStages.Count
+                                        'If n = 0 Then
+                                        '    iStage = 1
+                                        'Else
+                                        '    iStage += 1
+                                        'End If
+                                        'If bFirstStage Then
+                                        '    bFirstStage = False
+                                        '    iStage = 1
+                                        'Else
+                                        '    ProductTreeStage = New B1ServiceLayer_1.SAPB1.ProductTreeStage
+                                        '    oBOM_SL.ProductTreeStages.Add(ProductTreeStage)
+                                        '    iStage += 1
+                                        'End If
+                                        'oBOM_SL.ProductTreeStages(iStage).StageEntry = iStageEntry
+
+                                    ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Item Then
+
+                                        If dQuantity = 0 Then
+                                            GoTo Next_BOM_Item
+                                        End If
+
+                                        If sItemCode.Trim <> "" Then
+                                            ProductTreeLine = New B1ServiceLayer_1.SAPB1.ProductTreeLine
+                                            ProductTreeLine.ItemCode = sItemCode.Trim
+                                            ProductTreeLine.Quantity = dQuantity
+                                            If bIntegration = True Then
+                                                If sIntegration = "ProductionOne" Then
+                                                    ''''ProductTreeLine.U_NBS_MatlQty = dQuantity
+                                                End If
+                                            End If
+                                            If iStage <> 0 Then
+                                                ProductTreeLine.StageID = iStage
+                                            End If
+                                            ProductTreeLine.PriceList = -2
+                                            If sCategory.Trim = "B1_Resources" Then 'This is for backwards compatibility - some customers may still be using this.
+                                                ProductTreeLine.ItemType = ProductionItemType.pit_Resource.ToString
+                                            Else
+                                                ProductTreeLine.ItemType = ProductionItemType.pit_Item.ToString
+                                            End If
+                                            oBOM_SL.ProductTreeLines.Add(ProductTreeLine)
+
+                                        End If
+
+
+                                    ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Resource Then
+
+                                        If sItemCode.Trim <> "" Then
+
+
+                                            Dim ProductTreeResource As B1ServiceLayer_1.SAPB1.Resource
+
+                                            ProductTreeLine = New B1ServiceLayer_1.SAPB1.ProductTreeLine
+
+                                            ProductTreeLine.ItemCode = sItemCode
+                                            ProductTreeLine.ItemType = ProductionItemType.pit_Resource.ToString
+                                            ProductTreeLine.Quantity = dQuantity
+                                            If iStage <> 0 Then
+                                                ProductTreeLine.StageID = iStage
+                                            End If
+                                            oBOM_SL.ProductTreeLines.Add(ProductTreeLine)
+
+                                            'If bFirst = True Then
+                                            '    bFirst = False
+                                            'Else
+                                            '    oBOM.Items.Add()
+                                            'End If
+                                            'oBOM.Items.ItemCode = sItemCode.Trim
+                                            'oBOM.Items.Quantity = dQuantity
+                                            'oBOM.Items.ItemType = ProductionItemType.pit_Resource
+                                            'If iStage <> 0 Then
+                                            '    oBOM.Items.StageID = iStage
+                                            'End If
+
+                                        End If
+                                    Else
+                                        GoTo Next_BOM_Item
+                                    End If
+
+
+                                Catch ex As Exception
+                                    s = ex.Message
+                                    Throw ex
+                                End Try
+
+
+                        End Select
+Next_Bom_Item:
+
+                    Next
+
+
+            End Select
+
+        Next
+
+
+
+
 
     End Sub
     Public Shared Sub HandleBOMItems(oBOM As SAPbobsCOM.ProductTrees, oProducListConfig As CIS_API.clsProductListConfig, oContents As CISDLL.CIS_API.clsProductListQuestion(), bIntegration As Boolean, sIntegration As String, oCompany As SAPbobsCOM.Company)
@@ -2837,18 +3407,29 @@ Next_Bom_Item:
 
     End Sub
     Public Shared Function GetStageEntry(sCode As String, oCompany As SAPbobsCOM.Company) As Integer
-        Dim rs As SAPbobsCOM.Recordset, sSQL As String, r As Integer
-        rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+        Dim iStageEntry As Integer
 
-        sSQL = "Select ""AbsEntry"" from ORST Where ""Code"" = '" & sCode.Trim & "'"
-        rs.DoQuery(sSQL)
-        If rs.RecordCount > 0 Then
-            r = rs.Fields.Item(0).Value
-            Return r
+        If bServiceLayer = True Then
+
+            iStageEntry = currentOdataService.GetStageID(sCode)
+
         Else
-            Dim ex As New Exception("GetStageEntry: Stage Not Found: " & sCode)
-            Throw ex
+
+            Dim rs As SAPbobsCOM.Recordset, sSQL As String
+            rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+
+            sSQL = "Select ""AbsEntry"" from ORST Where ""Code"" = '" & sCode.Trim & "'"
+            rs.DoQuery(sSQL)
+            If rs.RecordCount > 0 Then
+                iStageEntry = rs.Fields.Item(0).Value
+                Return iStageEntry
+            Else
+                Dim ex As New Exception("GetStageEntry: Stage Not Found: " & sCode)
+                Throw ex
+            End If
+
         End If
+
 
     End Function
     Public Shared Function SQLHANA(sSQL As String, oCompany As SAPbobsCOM.Company) As String
@@ -2872,48 +3453,73 @@ Next_Bom_Item:
         Dim oProducListQuestion As CIS_API.clsProductListQuestion
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
         Dim sItemCode, sCategory, s As String, dQuantity As Double
+        Dim oBOM_SL As B1ServiceLayer_1.SAPB1.ProductTree
 
         Try
 
-            oBOM = oCompany.GetBusinessObject(BoObjectTypes.oProductTrees)
-            oBOM.Quantity = 1
-            oBOM.TreeCode = sBom
-            oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
+
+            oBOM_SL = B1ServiceLayer_1.SAPB1.ProductTree.CreateProductTree(sBom)
+            oBOM_SL.Quantity = 1
+            oBOM_SL.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree.ToString
 
             Select Case sBomType
                 Case "Sales"
-                    oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iSalesTree
+                    oBOM_SL.TreeType = SAPbobsCOM.BoItemTreeTypes.iSalesTree.ToString
                 Case "Assembly"
-                    oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iAssemblyTree
+                    oBOM_SL.TreeType = SAPbobsCOM.BoItemTreeTypes.iAssemblyTree.ToString
                 Case "Template"
-                    oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iTemplateTree
+                    oBOM_SL.TreeType = SAPbobsCOM.BoItemTreeTypes.iTemplateTree.ToString
                 Case Else 'Production
-                    oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
+                    oBOM_SL.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree.ToString
+
             End Select
 
-            bFirst = True
+            HandleBOMItemsSL(oBOM_SL, oProducListConfig, oContents, bIntegration, sIntegration, oCompany)
+
+            If bServiceLayer Then
+
+                currentOdataService.AddNewBom(oBOM_SL)
+            Else
+
+                oBOM = oCompany.GetBusinessObject(BoObjectTypes.oProductTrees)
+                oBOM.Quantity = 1
+                oBOM.TreeCode = sBom
+                oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
+
+                Select Case sBomType
+                    Case "Sales"
+                        oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iSalesTree
+                    Case "Assembly"
+                        oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iAssemblyTree
+                    Case "Template"
+                        oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iTemplateTree
+                    Case Else 'Production
+                        oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
+                End Select
+
+                bFirst = True
 
 
-            HandleBOMItems(oBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany)
+                HandleBOMItems(oBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany)
 
 
-            s = oBOM.GetAsXML
+                s = oBOM.GetAsXML
 
-            iRet = oBOM.Add()
-            If iRet <> 0 Then
-                oCompany.GetLastError(iErr, sErr)
-                If iErr = -2028 Then
-                    smsg = CheckForInvalidPartNumber(oBOM, oCompany)
-                    Dim ex As New Exception(smsg)
-                    Throw ex
-                Else
-                    Dim ex As New Exception(sErr)
-                    Throw ex
+                iRet = oBOM.Add()
+                If iRet <> 0 Then
+                    oCompany.GetLastError(iErr, sErr)
+                    If iErr = -2028 Then
+                        smsg = CheckForInvalidPartNumber(oBOM, oCompany)
+                        Dim ex As New Exception(smsg)
+                        Throw ex
+                    Else
+                        Dim ex As New Exception(sErr)
+                        Throw ex
+                    End If
+                    Trace.WriteLine(" BOM XML:" & s)
                 End If
-                Trace.WriteLine(" BOM XML:" & s)
+
             End If
-
-
 
         Catch ex As Exception
 

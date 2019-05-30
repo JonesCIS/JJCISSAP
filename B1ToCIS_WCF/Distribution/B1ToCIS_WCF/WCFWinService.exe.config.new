@@ -67,6 +67,7 @@
     <!--options for PriceList are LastEval or nothing-->
     <!--<add key="PriceList" value="LastEval" />-->
     <!--PriceWH only needed for LastEval
+    <!--<add key="B1ServiceLayer" value="https://hanaserver:50000/b1s/v1/" />-->
     <add key="PriceWH" value="01" />-->
     <add key="ServiceName" value="B1ToCIS_WCF" />
     <add key="ServerName" value="MyServerUrl" />

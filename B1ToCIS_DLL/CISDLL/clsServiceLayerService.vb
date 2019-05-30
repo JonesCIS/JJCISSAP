@@ -302,14 +302,33 @@ Public Class clsCISDLL_SL
         End Function
 
         Private Sub BuildResponseStringContent(ByVal response As IODataResponseMessage)
-            sbHttpResponseHeaders.Clear()
+            Try
 
-            If response IsNot Nothing Then
-                sbHttpResponseHeaders.Append(CreateHeaderItem("StatusCode", response.StatusCode.ToString()))
-                If response.GetHeader("DataServiceVersion") <> "" Then sbHttpResponseHeaders.Append(CreateHeaderItem("DataServiceVersion", response.GetHeader("DataServiceVersion")))
-                If response.GetHeader("Date") <> "" Then sbHttpResponseHeaders.Append(CreateHeaderItem("Date", response.GetHeader("Date")))
-                sbHttpResponseHeaders.Append(vbLf & vbLf)
-            End If
+
+                sbHttpResponseHeaders.Clear()
+
+                If response IsNot Nothing Then
+                    sbHttpResponseHeaders.Append(CreateHeaderItem("StatusCode", response.StatusCode.ToString()))
+                    If response.GetHeader("DataServiceVersion") <> "" Then sbHttpResponseHeaders.Append(CreateHeaderItem("DataServiceVersion", response.GetHeader("DataServiceVersion")))
+                    If response.GetHeader("Date") <> "" Then sbHttpResponseHeaders.Append(CreateHeaderItem("Date", response.GetHeader("Date")))
+                    sbHttpResponseHeaders.Append(vbLf & vbLf)
+                End If
+
+
+                Dim s As String = response.StatusCode
+                If s = "502" Or s = "500" Or s = "400" Then
+                    Dim ex As New Exception("BuildResponseStringContent status: " & response.StatusCode)
+                    Throw ex
+
+                End If
+
+
+            Catch ex As Exception
+
+                Throw ex
+
+            End Try
+
         End Sub
 
         Private Sub BuildRequestStringContent(ByVal request As HttpWebRequest)
@@ -329,6 +348,10 @@ Public Class clsCISDLL_SL
                 sbHttpRequestHeaders.Append(CreateHeaderItem("Cookie", request.Headers("Cookie")))
                 sbHttpRequestHeaders.Append(CreateHeaderItem("Prefer", request.Headers("Prefer")))
                 sbHttpRequestHeaders.Append(vbLf & vbLf)
+                Dim uri As System.Uri
+                uri = request.Address
+
+
             End If
         End Sub
 
@@ -341,6 +364,7 @@ Public Class clsCISDLL_SL
         End Function
         Private Sub currentServiceContainer_SendingRequest(ByVal sender As Object, ByVal e As System.Data.Services.Client.SendingRequestEventArgs)
             Dim request As HttpWebRequest = CType(e.Request, HttpWebRequest)
+            Dim s As String
 
             If request IsNot Nothing Then
                 request.Accept = "application/json;odata=minimalmetadata"
@@ -358,6 +382,7 @@ Public Class clsCISDLL_SL
 
                 e.RequestHeaders.Add("Prefer", "odata.maxpagesize=" & currentDefaultPagingSizing.ToString())
                 BuildRequestStringContent(request)
+
             Else
                 Throw New Exception("Failed to intercept the sending request")
             End If
@@ -562,6 +587,43 @@ Public Class clsCISDLL_SL
 
             Return listConfigItems
         End Function
+        Public Function GetStageID(sCode As String) As String
+
+            Dim sSelect, StageID As String, sFilter As String
+            Dim oStage As SAPB1.RouteStage
+            Dim interRsltStage As DataServiceQuery(Of RouteStage)
+
+            Try
+
+
+                sSelect = "InternalNumber"
+                sFilter = "Code eq '" & sCode.Trim & "'"
+
+
+                'interRsltStage = interRsltStage.AddQueryOption("$select", sSelect)
+                interRsltStage = currentServiceContainer.RouteStages()
+                interRsltStage = interRsltStage.AddQueryOption("$select", sSelect)
+                interRsltStage = interRsltStage.AddQueryOption("$filter", sFilter)
+                'currentDefaultPagingSizing = currentServiceContainer.Items.Count()
+                Dim rsltStage As List(Of RouteStage) = interRsltStage.ToList()
+
+                Try
+                    oStage = rsltStage(0)
+                    StageID = oStage.Code
+                Catch ex As Exception
+                    StageID = ""
+                End Try
+
+                Return StageID
+
+
+            Catch ex As Exception
+                Dim ex1 As New Exception("GetStageID: " & ex.Message)
+                Throw ex1
+            End Try
+
+
+        End Function
         Public Function GetCurrencyCode(sFilter As String, sCurrName As String) As String
 
             Dim sSelect, sCode As String
@@ -598,9 +660,208 @@ Public Class clsCISDLL_SL
 
 
         End Function
-        Public Function GetOneItem(sItemCode As String) As SAPB1.Item
+        Public Function GetNextBOMID_SL() As String
+
+            Dim oItem As SAPB1.Item, sMaxBOM As String
+            Dim rsltItems As List(Of Item)
+            Dim sFilter, sSelect, sOrderby, Top As String
+
+            Try
+
+                sFilter = "startswith(ItemCode, 'CBM')"
+                sSelect = "ItemCode"
+                sOrderby = "ItemCode desc"
+                Top = "1"
+
+
+                Dim interRsltItems As DataServiceQuery(Of Item) = currentServiceContainer.Items
+
+                interRsltItems = interRsltItems.AddQueryOption("$filter", sFilter)
+                interRsltItems = interRsltItems.AddQueryOption("$select", sSelect)
+                interRsltItems = interRsltItems.AddQueryOption("$orderby", sOrderby)
+                interRsltItems = interRsltItems.AddQueryOption("$top", Top)
+
+                'currentDefaultPagingSizing = currentServiceContainer.Items.Count()
+
+                rsltItems = interRsltItems.ToList()
+                If interRsltItems.Count = 0 Then
+                    rsltItems = Nothing
+                    sMaxBOM = ""
+                Else
+                    rsltItems = interRsltItems.ToList()
+                    sMaxBOM = rsltItems(0).ItemCode
+                End If
+
+                Return sMaxBOM
+
+            Catch ex As Exception
+                Dim ex1 As New Exception("GetNextBOMID_SL: " & ex.Message)
+                Throw ex1
+            End Try
+
+
+        End Function
+        Public Function GetItemsByAggregate(sFilter As String, sApply As String) As String
+
+            Dim oItem As SAPB1.Item, sMaxBOM As String
+            Dim rsltItems As List(Of Item)
+
+            ''''Couldn't get this to work. 
+            ''''interRsltItems = interRsltItems.AddQueryOption("$apply", sApply) FAILS!!!!
+            ''''The following works in Postman
+            ''''https://hanab1vm2:50000/b1s/v1/Items?$apply=aggregate(ItemCode with max as MaxItemCode)&$filter=startswith(ItemCode,'CBM')
+
+
+            Try
+
+                'sFilter = "ItemCode eq '" & sItemCode.Trim & "'"
+                'sSelect = "ItemCode" 
+
+
+                Dim interRsltItems As DataServiceQuery(Of Item) = currentServiceContainer.Items
+                If sApply <> "" Then
+                    'interRsltItems = interRsltItems.AddQueryOption("$apply", sApply)
+                End If
+                'If sSelect.Trim <> "" Then
+                '    interRsltItems = interRsltItems.AddQueryOption("$select", sSelect)
+                'End If
+                If sFilter.Trim <> "" Then
+                    interRsltItems = interRsltItems.AddQueryOption("$filter", sFilter)
+                End If
+
+                'currentDefaultPagingSizing = currentServiceContainer.Items.Count()
+
+
+                Try
+                    rsltItems = interRsltItems.ToList()
+                    If interRsltItems.Count = 0 Then
+                        rsltItems = Nothing
+                        sMaxBOM = ""
+                    Else
+                        rsltItems = interRsltItems.ToList()
+                        sMaxBOM = ""
+
+                    End If
+                Catch ex As Exception
+                    Return ""
+                End Try
+
+                Return sMaxBOM
+
+            Catch ex As Exception
+                Dim ex1 As New Exception("GetItemsByFilter: " & ex.Message)
+                Throw ex1
+            End Try
+
+
+        End Function
+        Public Function GetItemsByFilter(sFilter As String, sSelect As String, Optional sApply As String = "") As List(Of Item)
+
+            Dim oItem As SAPB1.Item
+            Dim rsltItems As List(Of Item)
+
+            Try
+
+                'sFilter = "ItemCode eq '" & sItemCode.Trim & "'"
+                'sSelect = "ItemCode" 
+
+
+                Dim interRsltItems As DataServiceQuery(Of Item) = currentServiceContainer.Items
+                If sSelect.Trim <> "" Then
+                    interRsltItems = interRsltItems.AddQueryOption("$select", sSelect)
+                End If
+                If sFilter.Trim <> "" Then
+                    interRsltItems = interRsltItems.AddQueryOption("$filter", sFilter)
+                End If
+                If sApply <> "" Then
+                    interRsltItems = interRsltItems.AddQueryOption("$apply", sApply)
+                End If
+                'currentDefaultPagingSizing = currentServiceContainer.Items.Count()
+
+
+
+                If interRsltItems.Count = 0 Then
+                    rsltItems = Nothing
+                Else
+                    rsltItems = interRsltItems.ToList()
+                End If
+
+                Return rsltItems
+
+
+
+            Catch ex As Exception
+                Dim ex1 As New Exception("GetItemsByFilter: " & ex.Message)
+                Throw ex1
+            End Try
+
+
+        End Function
+        Public Function GetOneBOM(sBOM As String, Optional sSelect As String = "") As SAPB1.ProductTree
+            Dim sFilter As String
+            Dim oBOM As SAPB1.ProductTree
+            Try
+
+                sFilter = "TreeCode eq '" & sBOM.Trim & "'"
+
+
+                Dim interRsltItems As DataServiceQuery(Of ProductTree) = currentServiceContainer.ProductTrees
+                If sSelect.Trim <> "" Then
+                    interRsltItems = interRsltItems.AddQueryOption("$select", sSelect)
+                End If
+                interRsltItems = interRsltItems.AddQueryOption("$filter", sFilter)
+                'currentDefaultPagingSizing = currentServiceContainer.Items.Count()
+                Dim rsltItems As List(Of ProductTree) = interRsltItems.ToList
+
+                If rsltItems.Count = 0 Then
+                    Dim ex1 As New Exception("GetOneBOM: BOM not found - " & sBOM)
+                    Throw ex1
+
+                Else
+                    oBOM = rsltItems(0)
+                End If
+
+            Catch ex As Exception
+                Dim ex1 As New Exception("GetOneBOM: " & ex.Message)
+                Throw ex1
+            End Try
+
+            Return oBOM
+        End Function
+        Public Function GetOneBP(sCardCode As String, Optional sSelect As String = "") As SAPB1.BusinessPartner
 
             Dim listItemCodes As ArrayList = New ArrayList(), sFilter
+            Dim oBP As SAPB1.BusinessPartner
+            Try
+
+                sFilter = "CardCode eq '" & sCardCode.Trim & "'"
+
+
+                Dim interRsltItems As DataServiceQuery(Of BusinessPartner) = currentServiceContainer.BusinessPartners
+                If sSelect.Trim <> "" Then
+                    interRsltItems = interRsltItems.AddQueryOption("$select", sSelect)
+                End If
+                interRsltItems = interRsltItems.AddQueryOption("$filter", sFilter)
+                'currentDefaultPagingSizing = currentServiceContainer.Items.Count()
+                Dim rsltItems As List(Of BusinessPartner) = interRsltItems.ToList()
+
+                If rsltItems.Count > 0 Then
+                    oBP = rsltItems(0)
+                Else
+                    oBP = Nothing
+                End If
+
+
+            Catch ex As Exception
+                Dim ex1 As New Exception("GetOneItem: " & ex.Message)
+                Throw ex1
+            End Try
+
+            Return oBP
+        End Function
+        Public Function GetOneItem(sItemCode As String, Optional sSelect As String = "") As SAPB1.Item
+
+            Dim sFilter As String
             Dim oItem As SAPB1.Item
             Try
 
@@ -608,11 +869,19 @@ Public Class clsCISDLL_SL
 
 
                 Dim interRsltItems As DataServiceQuery(Of Item) = currentServiceContainer.Items
+                If sSelect.Trim <> "" Then
+                    interRsltItems = interRsltItems.AddQueryOption("$select", sSelect)
+                End If
                 interRsltItems = interRsltItems.AddQueryOption("$filter", sFilter)
                 'currentDefaultPagingSizing = currentServiceContainer.Items.Count()
                 Dim rsltItems As List(Of Item) = interRsltItems.ToList()
 
-                oItem = rsltItems(0)
+                If rsltItems.Count > 0 Then
+                    oItem = rsltItems(0)
+                Else
+                    oItem = Nothing
+                End If
+
 
             Catch ex As Exception
                 Dim ex1 As New Exception("GetOneItem: " & ex.Message)
@@ -640,7 +909,6 @@ Public Class clsCISDLL_SL
 
             Return listItemCodes
         End Function
-
         Public Function GetTaxCodeList() As ArrayList
             Dim listTaxCodes As ArrayList = New ArrayList()
 
@@ -694,6 +962,53 @@ Public Class clsCISDLL_SL
 
             Catch ex As Exception
                 s = "Get_Admininfo: " & ex.Message
+                Dim ex1 As New Exception(s)
+                Throw ex1
+            End Try
+
+
+        End Function
+        Public Function GetItemPrice(ItemPriceParams As SAPB1.ItemPriceParams) As CISDLL.B1ServiceLayer_1.SAPB1.ItemPriceReturnParams
+            Dim listAdmininfo As ArrayList = New ArrayList(), s As String
+            'Dim interRsltAdmininfo As DataServiceQuery(Of AdminInfo)
+            Dim response As CISDLL.B1ServiceLayer_1.SAPB1.ItemPriceReturnParams
+
+
+            Try
+
+                If Not String.IsNullOrEmpty(strCurrentSessionGUID) Then
+
+                    Try
+                        Dim strRequstCmd As String = strCurrentServerURL & "CompanyService_GetItemPrice"
+                        Dim cmdQuery As Uri = New Uri(strRequstCmd)
+
+                        Dim body As BodyOperationParameter() = New BodyOperationParameter(0) {}
+                        body(0) = New BodyOperationParameter("ItemPriceParams", ItemPriceParams)
+
+                        Dim strCommandType As String = "POST"
+                        'Dim queryOptions As UriOperationParameter() '= Nothing
+                        response = currentServiceContainer.Execute(Of ItemPriceReturnParams)(cmdQuery, strCommandType, True, body).SingleOrDefault
+                        'strCurrentSessionGUID = String.Empty
+                    Catch ex As Exception
+
+                        s = "GetItemPrice - Execute: " & ex.Message & " " & ex.InnerException.Message
+                        Dim ex1 As New Exception(s)
+                        Throw ex1
+                    End Try
+
+                Else
+
+                    s = "Get_Admininfo: No B1 Session!"
+                    Dim ex1 As New Exception(s)
+                    Throw ex1
+
+                End If
+
+                Return response
+
+
+            Catch ex As Exception
+                s = "Get_Admininfo: " & ex.Message & " " & ex.InnerException.Message
                 Dim ex1 As New Exception(s)
                 Throw ex1
             End Try
@@ -873,7 +1188,31 @@ Public Class clsCISDLL_SL
 
             Return Nothing
         End Function
+        Public Function AddNewItem(ByVal item As Item) As Item
+            Dim newItem As Item = Nothing
 
+            Try
+                currentServiceContainer.AddToItems(item)
+                Dim response As DataServiceResponse = currentServiceContainer.SaveChanges()
+
+                If response IsNot Nothing Then
+                    Dim opRes As ChangeOperationResponse = CType(response.SingleOrDefault(), ChangeOperationResponse)
+                    Dim retDoc As Object = (CType((opRes.Descriptor), System.Data.Services.Client.EntityDescriptor)).Entity
+
+                    If retDoc IsNot Nothing Then
+                        newItem = CType(retDoc, Item)
+                    End If
+                End If
+
+            Catch ex As Exception
+                currentServiceContainer.Detach(item)
+                Dim ex1 As New Exception("AddNewItem " & ex.Message & " " & ex.InnerException.ToString) '"AddNewItem " & ex.Message & " " & ex.InnerException
+                Throw ex1
+
+            End Try
+
+            Return newItem
+        End Function
         Public Function AddNewOrder(ByVal order As Document) As Document
             Dim newOrderDoc As Document = Nothing
 
@@ -892,7 +1231,8 @@ Public Class clsCISDLL_SL
 
             Catch ex As Exception
                 currentServiceContainer.Detach(order)
-                Throw ex
+                Dim ex1 As New Exception("" & ex.Message & " " & ex.InnerException.Message)
+                Throw ex1
             End Try
 
             Return newOrderDoc
@@ -963,7 +1303,6 @@ Public Class clsCISDLL_SL
                 Throw ex
             End Try
         End Sub
-
         Private Sub ExecuteCommand(ByVal action As DocActiontType, Optional ByVal docEntry As Integer = -1)
             Try
                 Dim strFormat As String = "{0}/{1}({2})/{3}"
@@ -1123,7 +1462,6 @@ Public Class clsCISDLL_SL
 
             Return newField
         End Function
-
         Public Function GetBP(ByVal cardCode As String) As BusinessPartner
             Dim bp As BusinessPartner = currentServiceContainer.BusinessPartners.Where(Function(cursor) cursor.CardCode = cardCode).SingleOrDefault()
             Return bp
@@ -1152,6 +1490,68 @@ Public Class clsCISDLL_SL
 
             Return newBP
         End Function
+        Public Sub UpdateItem(oOITM_SL As B1ServiceLayer_1.SAPB1.Item)
+            Try
+                currentServiceContainer.UpdateObject(oOITM_SL)
+                Dim updateSemantics As SaveChangesOptions = SaveChangesOptions.ReplaceOnUpdate
+                updateSemantics = SaveChangesOptions.PatchOnUpdate
+                currentServiceContainer.SaveChanges(updateSemantics)
+            Catch ex As Exception
+                If oOITM_SL IsNot Nothing Then currentServiceContainer.Detach(oOITM_SL)
+                Dim strAction As String = "Patch"
+                Throw ex
+            End Try
+        End Sub
+        Public Function AddNewBom(ByVal bom As ProductTree) As ProductTree
+            Dim newBom As ProductTree = Nothing
+
+            Try
+                currentServiceContainer.AddToProductTrees(bom)
+                Dim response As DataServiceResponse = currentServiceContainer.SaveChanges()
+
+                If response IsNot Nothing Then
+                    Dim opRes As ChangeOperationResponse = CType(response.SingleOrDefault(), ChangeOperationResponse)
+                    Dim retDoc As Object = (CType((opRes.Descriptor), System.Data.Services.Client.EntityDescriptor)).Entity
+
+                    If retDoc IsNot Nothing Then
+                        newBom = CType(retDoc, ProductTree)
+                    End If
+                End If
+
+            Catch ex As Exception
+                currentServiceContainer.Detach(bom)
+                Dim ex1 As New Exception("AddNewBom " & ex.Message & " " & ex.InnerException.Message)
+                Throw ex1
+            End Try
+
+            Return newBom
+        End Function
+
+        Public Sub InsertBOM(ByVal BOM_SL As ProductTree)
+            Try
+                currentServiceContainer.UpdateObject(BOM_SL)
+                Dim updateSemantics As SaveChangesOptions = SaveChangesOptions.ReplaceOnUpdate
+                updateSemantics = SaveChangesOptions.ReplaceOnUpdate
+                currentServiceContainer.SaveChanges(updateSemantics)
+            Catch ex As Exception
+                If BOM_SL IsNot Nothing Then currentServiceContainer.Detach(BOM_SL)
+                Dim ex1 As New Exception("UpdateBOM: Error - 'PUT' changed BOM")
+                Throw ex
+            End Try
+        End Sub
+
+        Public Sub UpdateBOM_PUT(ByVal BOM_SL As ProductTree)
+            Try
+                currentServiceContainer.UpdateObject(BOM_SL)
+                Dim updateSemantics As SaveChangesOptions = SaveChangesOptions.ReplaceOnUpdate
+                updateSemantics = SaveChangesOptions.ReplaceOnUpdate
+                currentServiceContainer.SaveChanges(updateSemantics)
+            Catch ex As Exception
+                If BOM_SL IsNot Nothing Then currentServiceContainer.Detach(BOM_SL)
+                Dim ex1 As New Exception("UpdateBOM: Error - 'PUT' changed BOM")
+                Throw ex
+            End Try
+        End Sub
 
         Public Sub UpdateBP(ByVal bpUpdate As BusinessPartner)
             Try
