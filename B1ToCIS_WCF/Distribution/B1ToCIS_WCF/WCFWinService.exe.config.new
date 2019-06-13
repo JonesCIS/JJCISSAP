@@ -72,7 +72,7 @@
     <add key="ServiceName" value="B1ToCIS_WCF" />
     <add key="ServerName" value="MyServerUrl" />
     <add key="LicenseServer" value="MyLicenseServerUrl" />
-    <add key="SQLVersion" value="2012" />  <!--"HANADB" for HANA-->
+    <add key="SQLVersion" value="2016" />  <!--"HANADB" for HANA-->
     <add key="DBUser" value="MyDBUser" />
     <add key="DBPassword" value="MyDBPassword" />
     <add key="SAPDBName" value="MyCompanyDB" />
@@ -84,6 +84,8 @@
     <add key="USGauthkey" value="" />
     <add key="ClientSettingsProvider.ServiceUri" value="" />
     <add key="SkipCompany" value="False" />
+    <!--must match "ExternalWebServiceKey" in CIS web configs -->
+    <!--<add key="ExternalWebServiceKey" value=""/>-->
   </appSettings>
   <startup>
     <supportedRuntime version="v4.0" sku=".NETFramework,Version=v4.0" />

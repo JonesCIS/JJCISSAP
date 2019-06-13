@@ -1074,6 +1074,10 @@ There are no comments for SalesOpportunities in the schema.
 	<summary>
 There are no comments for SalesOpportunityInterestsSetup in the schema.
 </summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.JC1_VENDOR_ID_MAST">
+	<summary>
+There are no comments for JC1_VENDOR_ID_MAST in the schema.
+</summary>
 </member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.U_CON_CIS_CARTON">
 	<summary>
 There are no comments for U_CON_CIS_CARTON in the schema.
@@ -2157,6 +2161,10 @@ There are no comments for SalesOpportunities in the schema.
 </member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.AddToSalesOpportunityInterestsSetup(CISDLL.B1ServiceLayer_1.SAPB1.SalesOpportunityInterestSetup)">
 	<summary>
 There are no comments for SalesOpportunityInterestsSetup in the schema.
+</summary>
+</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.AddToJC1_VENDOR_ID_MAST(CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MAST)">
+	<summary>
+There are no comments for JC1_VENDOR_ID_MAST in the schema.
 </summary>
 </member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.ServiceLayer.AddToU_CON_CIS_CARTON(CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CARTON)">
 	<summary>
@@ -44561,6 +44569,161 @@ There are no comments for Property Description in the schema.
 	<summary>
 There are no comments for ComplexType SAPB1.SalesOpportunityInterestSetupParams in the schema.
 </summary>
+</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_ROW.CreateJC1_VENDOR_ID_ROW(System.String,System.Int32)">
+	<summary>
+Create a new JC1_VENDOR_ID_ROW object.
+</summary>
+	<param name="code">Initial value of Code.</param>
+	<param name="lineId">Initial value of LineId.</param>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_ROW.Code">
+	<summary>
+There are no comments for Property Code in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_ROW.LineId">
+	<summary>
+There are no comments for Property LineId in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_ROW.Object">
+	<summary>
+There are no comments for Property Object in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_ROW.LogInst">
+	<summary>
+There are no comments for Property LogInst in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_ROW.U_ItemCode">
+	<summary>
+There are no comments for Property U_ItemCode in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_ROW.U_SString">
+	<summary>
+There are no comments for Property U_SString in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_ROW.U_VSS">
+	<summary>
+There are no comments for Property U_VSS in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_ROW.U_Cat">
+	<summary>
+There are no comments for Property U_Cat in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_ROW.U_Type">
+	<summary>
+There are no comments for Property U_Type in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_ROW.U_Cost">
+	<summary>
+There are no comments for Property U_Cost in the schema.
+</summary>
+</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_ROW">
+	<summary>
+There are no comments for ComplexType SAPB1.JC1_VENDOR_ID_ROW in the schema.
+</summary>
+</member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MAST.CreateJC1_VENDOR_ID_MAST(System.String,System.Int32)">
+	<summary>
+Create a new JC1_VENDOR_ID_MAST object.
+</summary>
+	<param name="code">Initial value of Code.</param>
+	<param name="docEntry">Initial value of DocEntry.</param>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MAST.Code">
+	<summary>
+There are no comments for Property Code in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MAST.Name">
+	<summary>
+There are no comments for Property Name in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MAST.DocEntry">
+	<summary>
+There are no comments for Property DocEntry in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MAST.Canceled">
+	<summary>
+There are no comments for Property Canceled in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MAST.Object">
+	<summary>
+There are no comments for Property Object in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MAST.LogInst">
+	<summary>
+There are no comments for Property LogInst in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MAST.UserSign">
+	<summary>
+There are no comments for Property UserSign in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MAST.Transfered">
+	<summary>
+There are no comments for Property Transfered in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MAST.CreateDate">
+	<summary>
+There are no comments for Property CreateDate in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MAST.CreateTime">
+	<summary>
+There are no comments for Property CreateTime in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MAST.UpdateDate">
+	<summary>
+There are no comments for Property UpdateDate in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MAST.UpdateTime">
+	<summary>
+There are no comments for Property UpdateTime in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MAST.DataSource">
+	<summary>
+There are no comments for Property DataSource in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MAST.U_VCODE">
+	<summary>
+There are no comments for Property U_VCODE in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MAST.U_VName">
+	<summary>
+There are no comments for Property U_VName in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MAST.U_SPT">
+	<summary>
+There are no comments for Property U_SPT in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MAST.U_SMT">
+	<summary>
+There are no comments for Property U_SMT in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MAST.U_MName">
+	<summary>
+There are no comments for Property U_MName in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MAST.JC1_VENDOR_ID_ROWCollection">
+	<summary>
+There are no comments for Property JC1_VENDOR_ID_ROWCollection in the schema.
+</summary>
+</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MAST">
+	<summary>
+There are no comments for SAPB1.JC1_VENDOR_ID_MAST in the schema.
+</summary>
+	<KeyProperties>
+Code
+</KeyProperties>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MASTParams.Code">
+	<summary>
+There are no comments for Property Code in the schema.
+</summary>
+</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.JC1_VENDOR_ID_MASTParams">
+	<summary>
+There are no comments for ComplexType SAPB1.JC1_VENDOR_ID_MASTParams in the schema.
+</summary>
+</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.InvokeParams.Value">
+	<summary>
+There are no comments for Property Value in the schema.
+</summary>
+</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.InvokeParams">
+	<summary>
+There are no comments for ComplexType SAPB1.InvokeParams in the schema.
+</summary>
 </member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CARTON.CreateCON_CIS_CARTON(System.String,System.String)">
 	<summary>
 Create a new CON_CIS_CARTON object.
@@ -44621,14 +44784,6 @@ There are no comments for Property Code in the schema.
 </member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CARTONParams">
 	<summary>
 There are no comments for ComplexType SAPB1.CON_CIS_CARTONParams in the schema.
-</summary>
-</member><member name="P:CISDLL.B1ServiceLayer_1.SAPB1.InvokeParams.Value">
-	<summary>
-There are no comments for Property Value in the schema.
-</summary>
-</member><member name="T:CISDLL.B1ServiceLayer_1.SAPB1.InvokeParams">
-	<summary>
-There are no comments for ComplexType SAPB1.InvokeParams in the schema.
 </summary>
 </member><member name="M:CISDLL.B1ServiceLayer_1.SAPB1.CON_CIS_CONFIRM.CreateCON_CIS_CONFIRM(System.String,System.String)">
 	<summary>

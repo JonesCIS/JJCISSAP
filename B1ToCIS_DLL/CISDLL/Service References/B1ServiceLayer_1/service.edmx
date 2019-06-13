@@ -14187,6 +14187,48 @@
         <Property Name="SequenceNo" Type="Edm.Int32" />
         <Property Name="Description" Type="Edm.String" />
       </ComplexType>
+      <EntityType Name="JC1_VENDOR_ID_MAST">
+        <Key>
+          <PropertyRef Name="Code" />
+        </Key>
+        <Property Name="Code" Nullable="false" Type="Edm.String" />
+        <Property Name="Name" Type="Edm.String" />
+        <Property Name="DocEntry" Nullable="false" Type="Edm.Int32" />
+        <Property Name="Canceled" Type="Edm.String" />
+        <Property Name="Object" Type="Edm.String" />
+        <Property Name="LogInst" Type="Edm.Int32" />
+        <Property Name="UserSign" Type="Edm.Int32" />
+        <Property Name="Transfered" Type="Edm.String" />
+        <Property Name="CreateDate" Type="Edm.DateTime" />
+        <Property Name="CreateTime" Type="Edm.DateTime" />
+        <Property Name="UpdateDate" Type="Edm.DateTime" />
+        <Property Name="UpdateTime" Type="Edm.DateTime" />
+        <Property Name="DataSource" Type="Edm.String" />
+        <Property Name="U_VCODE" Type="Edm.String" />
+        <Property Name="U_VName" Type="Edm.String" />
+        <Property Name="U_SPT" Type="Edm.String" />
+        <Property Name="U_SMT" Type="Edm.String" />
+        <Property Name="U_MName" Type="Edm.String" />
+        <Property Name="JC1_VENDOR_ID_ROWCollection" Type="Collection(SAPB1.JC1_VENDOR_ID_ROW)" />
+      </EntityType>
+      <ComplexType Name="JC1_VENDOR_ID_ROW">
+        <Property Name="Code" Nullable="false" Type="Edm.String" />
+        <Property Name="LineId" Nullable="false" Type="Edm.Int32" />
+        <Property Name="Object" Type="Edm.String" />
+        <Property Name="LogInst" Type="Edm.Int32" />
+        <Property Name="U_ItemCode" Type="Edm.String" />
+        <Property Name="U_SString" Type="Edm.String" />
+        <Property Name="U_VSS" Type="Edm.String" />
+        <Property Name="U_Cat" Type="Edm.String" />
+        <Property Name="U_Type" Type="Edm.String" />
+        <Property Name="U_Cost" Type="Edm.Double" />
+      </ComplexType>
+      <ComplexType Name="JC1_VENDOR_ID_MASTParams">
+        <Property Name="Code" Type="Edm.String" />
+      </ComplexType>
+      <ComplexType Name="InvokeParams">
+        <Property Name="Value" Type="Edm.String" />
+      </ComplexType>
       <EntityType Name="CON_CIS_CARTON">
         <Key>
           <PropertyRef Name="Code" />
@@ -14204,9 +14246,6 @@
       </EntityType>
       <ComplexType Name="CON_CIS_CARTONParams">
         <Property Name="Code" Type="Edm.String" />
-      </ComplexType>
-      <ComplexType Name="InvokeParams">
-        <Property Name="Value" Type="Edm.String" />
       </ComplexType>
       <EntityType Name="CON_CIS_CONFIRM">
         <Key>
@@ -20475,6 +20514,7 @@
         <EntitySet EntityType="SAPB1.UserDefaultGroup" Name="UserDefaultGroups" />
         <EntitySet EntityType="SAPB1.SalesOpportunities" Name="SalesOpportunities" />
         <EntitySet EntityType="SAPB1.SalesOpportunityInterestSetup" Name="SalesOpportunityInterestsSetup" />
+        <EntitySet EntityType="SAPB1.JC1_VENDOR_ID_MAST" Name="JC1_VENDOR_ID_MAST" />
         <EntitySet EntityType="SAPB1.CON_CIS_CARTON" Name="U_CON_CIS_CARTON" />
         <EntitySet EntityType="SAPB1.CON_CIS_CARTON" Name="U_CON_CIS_CARTON2" />
         <EntitySet EntityType="SAPB1.CON_CIS_CONFIRM" Name="U_CON_CIS_CONFIRM" />

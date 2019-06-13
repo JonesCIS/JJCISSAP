@@ -32,6 +32,7 @@ Public Class clsPerform
     Private Const OP_UPDATEORDER As String = "UPDATEORDER"
     Private Const OP_COMPLETEORDER As String = "COMPLETEORDER"
     Private Const OP_UPDATECUSTOMER As String = "UPDATECUSTOMER"
+    Private Const OP_SHIPTOINFO As String = "SHIPTOINFO"
     'Private Const OP_SPECIALPRICING = "SPECIALPRICING"
     Private Const OP_B1Test As String = "TEST"
     Public bIntegration As Boolean
@@ -83,6 +84,7 @@ Public Class clsPerform
     Public CISUser As String
     Public CISPwd As String
     Public CIS_APIUrl As String
+    Public sExtKey As String
 
 
     Private nbOrderPages As Double = -1
@@ -415,14 +417,17 @@ Public Class clsPerform
     End Function
     Public Function HandleOneCall(ByVal operation As String, ByVal data_in As String, ByVal source As String, ByRef oCompanyIn As SAPbobsCOM.Company) As String
         Dim w As New Jayrock.Json.JsonTextWriter, s As String, bOK As Boolean, sXML, sSkipCompany As String
-        Dim obj As JsonObject = Nothing, xr As XmlReader, data As String
+        Dim obj As JsonObject = Nothing, objparameters As JsonObject = Nothing, xr As XmlReader, data As String
+        Dim ExternalWebServiceKey As String, bConnected As Boolean
+        Dim company, sapdbname, customdata, ar() As String
+        Dim sMSG
 
 
         Try
 
             'data = HttpUtility.UrlDecode(data_in)
 
-            Trace.WriteLine(operation & "|" & data)
+            'Trace.WriteLine(operation & "|" & data)
 
 
 
@@ -437,6 +442,9 @@ Public Class clsPerform
                 EmitErrorBlock(w, "Invalid JSON Data")
                 Return w.ToString
             End If
+
+
+
 
 
             If strCurrentServiceURL.Trim = "" Then
@@ -494,10 +502,77 @@ Public Class clsPerform
 
 
             Else
+
                 'Service Layer
+
+
+                If operation = OP_B1Test Then
+
+
+                End If
+
+
+                If operation = OP_B1Test Then
+                    PerformOne(source, w, obj, operation)
+                    Return w.ToString
+                End If
+
                 '1. Check for company mismatch
+                ExternalWebServiceKey = System.Configuration.ConfigurationManager.AppSettings("ExternalWebServiceKey")
+                objparameters = ExtractParameters(obj, sExtKey)
+                Try
+                    company = objparameters("company").ToString
+                Catch ex As Exception
+                    Try
+                        customdata = objparameters("customdata").ToString
+                        ar = customdata.Split(",")
+                        company = ar(0)
+
+                    Catch ex1 As Exception
+                        Dim ex2 As New Exception("Company must be set up in Data Field in CIS System Options.")
+                        Throw ex2
+                    End Try
+                End Try
+
+                If company.Trim = "" Then
+                    Dim ex As New Exception("CIS - Invalid company parameter - blank!")
+                    Throw ex
+                End If
+                sapdbname = System.Configuration.ConfigurationManager.AppSettings("SAPDBName").Trim
+
+                If UCase(sapdbname.Trim) <> UCase(company.Trim) Then
+                    Dim ex As New Exception("CIS - Company Mismatch! " & sapdbname & " <> " & company)
+                    Throw ex
+                End If
+
                 '2. Check that Service Layer is connected
-                '3. Try to connect if not.
+
+                If 1 = 2 Then
+                    currentOdataService.LogoutServer()
+                End If
+
+
+                bConnected = currentOdataService.TestConnection()
+
+
+                If bConnected = False Then
+                    '3. Try to connect if not.
+                    Try
+                        If LoginLogoutAction(True, sMSG) = False Then
+                            Dim ex As New Exception(sMSG)
+                            Throw ex
+                        End If
+                    Catch ex As Exception
+                        Dim ex1 As New Exception("Service Layer Connection Failed! " & sMSG)
+                        Throw ex1
+                    End Try
+
+
+                End If
+
+    
+                
+
 
             End If
 
@@ -569,6 +644,9 @@ Public Class clsPerform
                 GetItemInfo(source, w, obj)
                 'Case OP_SPECIALPRICING
                 '    SpecialPricing(source, w, obj)
+
+            Case OP_SHIPTOINFO
+                GetShipToInfo(source, w, obj)
             Case OP_VALIDATEADDRESS
                 ValidateAddress(source, w, obj)
             Case OP_ELEMENTSTATUS
@@ -1675,8 +1753,11 @@ return_success:
 
                 oOrdr.Lines.DiscountPercent = DocumentLine.DiscountPercent
                 oOrdr.Lines.ItemCode = DocumentLine.ItemCode
-                If DocumentLine.ItemDescription.Trim <> "" Then
-                    oOrdr.Lines.ItemDescription = DocumentLine.ItemDescription
+
+                If Not IsNothing(DocumentLine.ItemDescription) Then
+                    If DocumentLine.ItemDescription.Trim <> "" Then
+                        oOrdr.Lines.ItemDescription = DocumentLine.ItemDescription
+                    End If
                 End If
 
                 oOrdr.Lines.UnitPrice = DocumentLine.UnitPrice
@@ -2099,10 +2180,10 @@ return_success:
     Private Sub ProcessOrderLinesSL(oQuoteProductList As CIS_API.clsProductList, oOrderSL As SAPB1.Document, ByRef sConfigItemCode As String, ByRef dConfigTotalQty As Double, sTaxCode As String, sWarehouse As String, dAdjustment As Double, bAdd As Boolean, dHdrDiscountPct As Double, oQuoteHeader As CISDLL.CIS_API.clsQuote, bp As SAPB1.BusinessPartner)
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate, bFirstLine As Boolean
         Dim sCartonID, sConfirmation, sConfirmationLine, sConfigParent, sComments As String, dConfigTotalPrice, dConfigLineTotal As Double
-        Dim sAnswerText As String, oProducListConfig As CIS_API.clsProductListConfig, s, sFactory, sSalesItem, sBOM As String
+        Dim sAnswerText, sLineDescription As String, oProducListConfig As CIS_API.clsProductListConfig, s, sFactory, sSalesItem, sBOM As String
         Dim dPrice, dCost, dTotPrice As Double, oProducListItem As CIS_API.clsProductListItem, bTaxLiable As Boolean
         Dim sOrdType, sQuoteNbr, sUniqueID As String, dQty, dLinePrice As Double, i As Integer, lPrices As List(Of Double)
-        Dim oBomContents As CISDLL.CIS_API.clsProductListQuestion()
+        Dim oBomContents As CISDLL.CIS_API.clsProductListQuestion(), DescriptionOverwrite As String
         Dim oQuestions As CISDLL.CIS_API.clsProductListQuestion()
         Dim oQuestionPart As CISDLL.CIS_API.clsProductListPartQuestion
         Dim oThisLine As SAPB1.DocumentLine
@@ -2145,7 +2226,7 @@ return_success:
 
 
                                 If UCase(sBomType) <> "NONE" Then
-                                    CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig, oBomContents, dTotPrice, dCost, sAnswerText, lPrices, oQuoteHeader, oOrderSL, bFirstLine, sTaxCode)
+                                    CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderSL, bFirstLine, sTaxCode)
 
                                     'this is a new stand alone aggregate so finish up the config item
                                     'AddOneLine(oOrdr, bFirstLine, sConfigItemCode, "", dConfigTotalQty, 0, 0, "", "", 100, sAnswerText, False, dHdrDiscountPct, "", "", "", oQuoteHeader)
@@ -2243,14 +2324,22 @@ return_success:
 
                         ElseIf UCase(sBomType) = "NONE" Then 'And oProducListConfig.AutoExpandItems = False??
 
+
+                            'AddOneTextLineSL(oOrderSL, oProducListConfig.ModelName)
+
                             If oProducListConfig.AutoExpandItems = True Then
 
                             Else
-                                AddOneTextLineSL(oOrderSL, oProducListConfig.ModelName)
+
                                 'CIS has not expanded the items but they should be expanded for B1
-                                ''''ExpandItems(oOrdr, oProducListConfig, bFirstLine, "", "", sFactory, oQuoteHeader)
+
+                                AddOneTextLineSL(oOrderSL, oProducListConfig.ModelName)
+                                ExpandItemsSL(oOrderSL, oProducListConfig, bFirstLine, "", "", sFactory, oQuoteHeader)
 
                             End If
+
+
+
 
 
                         Else
@@ -2267,7 +2356,7 @@ return_success:
                                         'AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dPrice, 0, "", "", 100, sAnswerText, bBomTaxable, 0, "", "", "", oQuoteHeader)
 
                                     Case "BXP"
-                                        sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices)
+                                        sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, DescriptionOverwrite)
 
                                         'AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
 
@@ -2298,9 +2387,21 @@ return_success:
 
 
 
-                                    sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oBomContents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
+                                    CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderSL, bFirstLine, sTaxCode)
 
-                                    AddOneLineSL(oOrderSL, oThisLine, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
+
+                                    'sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oBomContents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
+
+                                    'Dim sLineDesc As String
+
+                                    'If sLineDescription <> "" Then
+                                    '    sLineDesc = sLineDescription
+                                    'Else
+                                    '    sLineDesc = ""
+                                    'End If
+
+
+                                    'AddOneLineSL(oOrderSL, oThisLine, bFirstLine, sBOM, sLineDesc, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
 
                                 End If
 
@@ -2310,7 +2411,8 @@ return_success:
                                 sConfigParent = oProducListConfig.QuoteProductId.ToString
                                 dConfigTotalQty = oProducListConfig.Quantity
 
-                                sAnswerText = ""
+
+
 
                             Else  'UCase(sBomType) <> "NONE" - CONFIG Type
 
@@ -2320,9 +2422,9 @@ return_success:
 
                                 'Create BOM by looping through oProducListConfig.Contents
 
-                                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
+                                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite)
 
-                                AddOneLineSL(oOrderSL, oThisLine, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
+                                AddOneLineSL(oOrderSL, oThisLine, bFirstLine, sBOM, DescriptionOverwrite, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
 
 
 
@@ -2360,11 +2462,20 @@ return_success:
                         If UCase(sBomType) = "NONE" Then 'And oProducListConfig.AutoExpandItems = True
                             AddOneTextLineSL(oOrderSL, oQuestionPart.Text)
 
+                        Else 'UCase(sBomType) <> "NONE"
+                            'oQuestionPart = oProducListItem
+                            If oQuestionPart.QuestionIDTag = "NAME" Then
+
+                                sLineDescription = oQuestionPart.Answers(0).Description
+
+
+                            End If
                         End If
+
                     Else
 
-                        Dim ex As New Exception("Invalid ProductListItem.Type" & oProducListItem.Type.ToString)
-                        Throw ex
+                            Dim ex As New Exception("Invalid ProductListItem.Type" & oProducListItem.Type.ToString)
+                            Throw ex
 
                     End If
 
@@ -2403,7 +2514,7 @@ Next_line:
                     'Create the new BOM and add to order
 
 
-                    CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig, oBomContents, dTotPrice, dCost, sAnswerText, lPrices, oQuoteHeader, oOrderSL, bFirstLine, sTaxCode)
+                    CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderSL, bFirstLine, sTaxCode)
 
 
                     ' ''ReDim oQuestions(0)
@@ -2448,23 +2559,24 @@ Next_line:
 
     End Sub
     Private Sub CreateNewBomAndAddToOrderSL(ByRef sBOM As String, oProducListConfig As CISDLL.CIS_API.clsProductListConfig, oContents As CISDLL.CIS_API.clsProductListQuestion(), _
-                                          ByRef dTotPrice As Double, ByRef dCost As Double, ByRef sAnswerText As String, lPrices As List(Of Double), oQuoteHeader As CISDLL.CIS_API.clsQuote, _
+                                          ByRef dTotPrice As Double, ByRef dCost As Double, ByRef sLineDescription As String, lPrices As List(Of Double), oQuoteHeader As CISDLL.CIS_API.clsQuote, _
                                           oOrderSL As SAPB1.Document, ByRef bFirstLine As Boolean, sTaxCode As String)
-        Dim thisLine As CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine
+        Dim thisLine As CISDLL.B1ServiceLayer_1.SAPB1.DocumentLine, sAnswerText, DescriptionOverwrite As String
 
 
-        sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oContents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
+        sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oContents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite)
 
-        AddOneLineSL(oOrderSL, thisLine, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
+        AddOneLineSL(oOrderSL, thisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
 
 
     End Sub
     Private Sub CreateNewBomAndAddToOrder(ByRef sBOM As String, oProducListConfig As CISDLL.CIS_API.clsProductListConfig, oContents As CISDLL.CIS_API.clsProductListQuestion(), _
                                           ByRef dTotPrice As Double, ByRef dCost As Double, ByRef sAnswerText As String, lPrices As List(Of Double), oQuoteHeader As CISDLL.CIS_API.clsQuote, _
                                           oOrdr As SAPbobsCOM.Documents, ByRef bFirstLine As Boolean, sTaxCode As String)
+        Dim DescriptionOverwrite As String
 
 
-        sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oContents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
+        sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oContents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite)
 
         AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
 
@@ -3342,6 +3454,7 @@ Next_line:
         Dim sItemCode, s As String, dQuantity As Double
         Dim newline As SAPB1.DocumentLine
 
+
         Try
 
             i = 0
@@ -3385,6 +3498,17 @@ Next_line:
                                         Throw ex
 
                                     End Try
+                                Case CIS_API.ProductListItemType.QUESTIONPART_TYPE
+
+                                    oProducListQuestionPart = oProductListItem2
+                                    If oProducListQuestionPart.QuestionIDTag = "NAME" Then
+
+                                        s = oProducListQuestionPart.Answers(0).Description
+
+                                        AddOneTextLineSL(oOrderSL, s)
+
+
+                                    End If
 
 
 
@@ -3712,7 +3836,7 @@ Next_Expanded_Item:
         Return icode.ToString("D8")
 
     End Function
-    Private Sub AddOneLineSL(oOrderSL As SAPB1.Document, ByRef newLine As SAPB1.DocumentLine, ByRef bFirstLine As Boolean, sItemCode As String, sItemDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dDiscountPct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote)
+    Private Sub AddOneLineSL(oOrderSL As SAPB1.Document, ByRef newLine As SAPB1.DocumentLine, ByRef bFirstLine As Boolean, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dDiscountPct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote)
 
         Try
 
@@ -3733,7 +3857,7 @@ Next_Expanded_Item:
 
             'oOrdr.Lines.SetCurrentLine(oOrdr.Lines.Count - 1)
 
-            UpdateLineFieldsSL(oOrderSL, newLine, sItemCode, sItemDescription, dQty, dPrice, iQuoteProductID, sTaxCode, sWarehouse, dAdjustment, sAnswerText, bTaxable, dDiscountPct, sUniqueID, sCartonID, sSmartPart, oQuoteHeader)
+            UpdateLineFieldsSL(oOrderSL, newLine, sItemCode, sLineDescription, dQty, dPrice, iQuoteProductID, sTaxCode, sWarehouse, dAdjustment, sAnswerText, bTaxable, dDiscountPct, sUniqueID, sCartonID, sSmartPart, oQuoteHeader)
 
 
             oOrderSL.DocumentLines.Add(newLine)
@@ -3831,7 +3955,7 @@ Next_Expanded_Item:
 
 
     End Sub
-    Private Sub UpdateLineFieldsSL(oOrderSL As SAPB1.Document, oThisLine As SAPB1.DocumentLine, sItemCode As String, sItemDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dHdrDiscpct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote)
+    Private Sub UpdateLineFieldsSL(oOrderSL As SAPB1.Document, oThisLine As SAPB1.DocumentLine, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dHdrDiscpct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote)
         Dim dDiscPct As Double, sEndCust, sPO As String, dtShip As Date
 
         Try
@@ -3841,8 +3965,11 @@ Next_Expanded_Item:
             oThisLine.DiscountPercent = dDiscPct + dHdrDiscpct
 
             oThisLine.ItemCode = sItemCode
-            If sItemDescription.Trim <> "" Then
-                oThisLine.ItemDescription = Left(sItemDescription, 100)
+            If IsNothing(sLineDescription) Then
+                sLineDescription = ""
+            End If
+            If sLineDescription.Trim <> "" Then
+                oThisLine.ItemDescription = Left(sLineDescription, 100)
             End If
             oThisLine.UnitPrice = dPrice
             If sTaxCode.Trim <> "" Then
@@ -5681,6 +5808,61 @@ InvalidCustomer:
         End Try
 
     End Function
+    Private Function GetShipToInfo(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As JsonObject)
+        '{"parameters":"%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22raz_sandbox2%2c26%22%7d", "customerid":270,"customernumber":"C00292","shiptoid":100,"shiptoname":"Harrington Surgical"}
+
+        ' data = {"parameters":{}, "customerid":10008,"shiptoid":100,"shiptoname":"Default"}
+        Dim dTaxRate As Double
+        Dim shipToId As Integer
+        Dim shipToName As String
+        Dim customernumber As String
+        Dim objparameters, objItem As JsonObject
+
+        Try
+
+            'objparameters = obj("parameters")
+
+            Try
+
+                shipToId = obj("shiptoid").ToInt32
+
+                shipToName = obj("shiptoname")
+
+                customernumber = obj("customernumber")
+            Catch ex As Exception
+                Dim ex1 As New Exception("Error in JSON parameters.")
+            End Try
+
+            dTaxRate = currentOdataService.GetShipToTaxRate(customernumber, shipToName)
+
+            w.WriteStartObject()
+
+            w.WriteMember("success")
+
+            w.WriteBoolean(True)
+
+            w.WriteMember("results")
+
+            w.WriteStartObject()
+
+            w.WriteMember("taxrate")
+
+            w.WriteNumber(dTaxRate)
+
+            w.WriteEndObject()
+
+            w.WriteEndObject()
+
+            Return w.ToString
+
+        Catch ex As Exception
+
+            Dim ex1 As New Exception("GetShipToInfo: " & ex.Message)
+            Throw ex1
+
+        End Try
+
+    End Function
     Private Function GetItemInfo(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As JsonObject)
         Dim dPrice As Double, s, itemcode, cardcode As String, dDate As Date, currency As String, sData As String
         Dim objparameters, objItem As JsonObject, iCount As Integer, objitems As JsonArray, dB1Price As Double
@@ -5698,11 +5880,21 @@ InvalidCustomer:
         '{"success":true,"results":[{"clientid":"1","itemid":"Z300","description":"","replacement":false,"quantity":"1","taxable":"1","fields":{"Price":2291.77,"Item Cost":0,"DealerPrice":2291.77,"RubberPrice":2291.77}},{"clientid":"2","itemid":"Z405","description":"","replacement":false,"quantity":"1","taxable":"1","fields":{"Price":10,"Item Cost":0,"DealerPrice":10,"RubberPrice":10}}]}
 
 
-        objparameters = obj("parameters")
+        objparameters = ExtractParameters(obj, sExtKey)
+
 
         cardcode = objparameters("customernumber").ToString
-        dealerid = objparameters("dealerid").ToString
-        dealeraccount = objparameters("dealeraccount").ToString
+        Try
+            dealerid = objparameters("dealerid").ToString
+        Catch ex As Exception
+            dealerid = "1"
+        End Try
+        Try
+            dealeraccount = objparameters("dealeraccount").ToString
+        Catch ex As Exception
+            dealeraccount = String.Empty
+        End Try
+
         dDate = CDate(objparameters("date"))
         currency = objparameters("currencycode")
 
@@ -5807,6 +5999,50 @@ InvalidCustomer:
         w.WriteEndObject() ' results
 
 
+    End Function
+    Function ExtractParameters(ByRef data As JsonObject, skey As String) As JsonObject
+        Dim sParametersJson As String = String.Empty, sParametersDecoded As String = String.Empty, s As String
+        Try
+            If (Not String.IsNullOrEmpty(skey)) Then
+                sParametersJson = data("parameters")
+                sParametersJson = Decrypt(skey, sParametersJson)
+            Else
+                sParametersJson = Jayrock.Json.Conversion.JsonConvert.ExportToString(data("parameters"))
+                If sParametersJson.Substring(0, 1) = "[" Or sParametersJson.Substring(0, 1) = "'" Then
+                    sParametersJson = sParametersJson.Substring(2, sParametersJson.Length - 4)
+                End If
+                If sParametersJson.Substring(0, 3) = "%22" Then
+                    sParametersJson = sParametersJson.Substring(3, sParametersJson.Length - 6)
+                End If
+
+            End If
+            sParametersDecoded = HttpUtility.UrlDecode(sParametersJson)
+
+
+            Return CType(Jayrock.Json.Conversion.JsonConvert.Import(sParametersDecoded), JsonObject)
+        Catch ex As Exception
+            s = ex.Message
+            Dim ex1 As New Exception("Error in ExtractParameters: " & s)
+            Throw ex1
+            Return Nothing
+        End Try
+    End Function
+    Public Function Decrypt(ByVal sKey As String, ByVal pstrText As String) As String
+
+        pstrText = pstrText.Replace(" ", "+")
+        Dim pstrDecrKey As String = Left(sKey & "********", 8)
+        Dim byKey() As Byte = {}
+        Dim IV() As Byte = {18, 52, 86, 120, 144, 171, 205, 239}
+        Dim inputByteArray(pstrText.Length) As Byte
+        byKey = System.Text.Encoding.UTF8.GetBytes(pstrDecrKey.Substring(0, 8))
+        Dim des As New DESCryptoServiceProvider()
+        inputByteArray = Convert.FromBase64String(pstrText)
+        Dim ms As New MemoryStream()
+        Dim cs As New CryptoStream(ms, des.CreateDecryptor(byKey, IV), CryptoStreamMode.Write)
+        cs.Write(inputByteArray, 0, inputByteArray.Length)
+        cs.FlushFinalBlock()
+        Dim encoding As New System.Text.UTF8Encoding
+        Return encoding.GetString(ms.ToArray())
     End Function
     Private Sub WriteOneItem(ByRef w As Jayrock.Json.JsonTextWriter, ByVal clientid As String, ByVal itemid As String, ByVal replacement As Boolean, ByVal quantity As String, description As String, Price As Double, dCost As Double, sTaxable As String, dealerprice As Double)
         Dim iTaxable As Integer

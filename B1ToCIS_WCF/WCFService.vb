@@ -23,7 +23,6 @@ Public Class WCFService
     Private oCompany As SAPbobsCOM.Company
     Private oPerform As New clsPerform
     Private Shared logfile As TextWriterTraceListener
-
     Public Sub New()
         Dim bConnected As Boolean, sLogFilePath, sLogFileName, sFullPath, sEventLogTrace, sSkipCompany As String
         Dim B1ServiceLayer, sMsg As String
@@ -49,7 +48,12 @@ Public Class WCFService
 
         B1ServiceLayer = System.Configuration.ConfigurationManager.AppSettings("B1ServiceLayer")
         If IsNothing(B1ServiceLayer) Then
-            B1ServiceLayer = ""
+            B1ServiceLayer = String.Empty
+        End If
+
+        oPerform.sExtKey = System.Configuration.ConfigurationManager.AppSettings("ExternalWebServiceKey")
+        If IsNothing(oPerform.sExtKey) Then
+            oPerform.sExtKey = String.Empty
         End If
 
         Try
@@ -118,7 +122,13 @@ Public Class WCFService
 
             If bConnected = True Then
 
-                oPerform.InitConstants(oCompany)
+                If B1ServiceLayer.Trim <> "" Then
+
+                Else
+                    oPerform.InitConstants(oCompany)
+                End If
+
+
 
 
 
@@ -133,7 +143,7 @@ Public Class WCFService
             Trace.WriteLine("Constants Initialized " & Now.ToString("yyyyMMdd:hh-mm:ss"))
 
         Catch ex As Exception
-            Trace.WriteLine("Exception " & Now.ToString("yyyyMMdd:hh-mm:ss") & " " & ex.Message)
+            Trace.WriteLine("Exception " & Now.ToString("yyyyMMdd:hh-mm:ss") & " " & ex.Message & " " & ex.StackTrace)
 
             Throw ex
         End Try

@@ -2063,7 +2063,7 @@ Next_For:
 
 
     End Function
-    Public Shared Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, oBomContents As CISDLL.CIS_API.clsProductListQuestion(), ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), Optional iDealerId As Integer = 1) As String
+    Public Shared Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, oBomContents As CISDLL.CIS_API.clsProductListQuestion(), ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), iDealerId As Integer, ByRef DescriptionOverwrite As String) As String
         Dim oProductListQuestion As CIS_API.clsProductListQuestion
         Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
@@ -2079,7 +2079,7 @@ Next_For:
         'Dim oItem As SAPbobsCOM.Items
         Dim sDescription, sSmartPartItemCode As String
         Dim CRLF As String, bCreate, bFound As Boolean
-        Dim ar() As String, DescriptionOverwrite As String
+        Dim ar() As String
         Dim oProducListConfigContents() As CISDLL.CIS_API.clsProductListQuestion
         Dim oQuestion As New CISDLL.CIS_API.clsProductListQuestion
         Dim oQuestions() As CISDLL.CIS_API.clsProductListQuestion
@@ -2235,7 +2235,7 @@ Next_For:
                                     oProductListPartQuestion = oProductListItem2
 
                                     If bBomAnsDesc = True Then
-                                        If UCase(oProductListPartQuestion.QuestionIDTag.Trim) = "NAME" Then
+                                        If Left(UCase(oProductListPartQuestion.QuestionIDTag.Trim), 4) = "NAME" Then
                                             DescriptionOverwrite = ""
                                             For Each oCAnswerText In oProductListPartQuestion.Answers
                                                 If DescriptionOverwrite = "" Then
@@ -2374,11 +2374,13 @@ next_item:
 
 
                 'Create the BOM item
-                If DescriptionOverwrite = "" And bBomAnsDesc = False Then
-                    sDescription = oProducListConfig.ModelName & " - " & sBOM
-                Else
-                    sDescription = DescriptionOverwrite
-                End If
+                'If DescriptionOverwrite = "" And bBomAnsDesc = False Then
+                '    sDescription = oProducListConfig.ModelName & " - " & sBOM
+                'Else
+                '    sDescription = sAnswerText
+                'End If
+
+                sDescription = oProducListConfig.ModelName & " - " & sBOM
 
                 CreateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse)
 
@@ -2407,7 +2409,7 @@ next_item:
 
     End Function
     Public Shared Function CreateBOM_Id(oCompany As SAPbobsCOM.Company) As String
-        Dim sSQL, iSuffix As Integer, rs As SAPbobsCOM.Recordset, sResult, sBOM, sMaxBOM As String, rsltItems As List(Of B1ServiceLayer_1.SAPB1.Item)
+        Dim sSQL As String, iSuffix As Integer, rs As SAPbobsCOM.Recordset, sResult, sBOM, sMaxBOM As String, rsltItems As List(Of B1ServiceLayer_1.SAPB1.Item)
         Dim sFilter, sSelect, sApply As String, slItem As B1ServiceLayer_1.SAPB1.Item
 
         Try
@@ -2423,10 +2425,16 @@ next_item:
 
                 rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
                 'Create 50 Character or less BOM ID.
-                sSQL = "Select isnull(MAX(""ItemCode""),'CBM1000000') from OITM where len(""ItemCode"") = 10 and (""ItemCode"" > 'CBM1000000') and (""ItemCode"" < 'CBM9999999')"
-                sSQL = SQLHANA(sSQL, oCompany)
-                rs.DoQuery(sSQL)
-                sResult = rs.Fields.Item(0).Value
+
+                If oCompany.DbServerType = BoDataServerTypes.dst_HANADB Then
+                    sSQL = "Select ifnull(MAX(""ItemCode""),'CBM1000000') from OITM where length(""ItemCode"") = 10 and (""ItemCode"" > 'CBM1000000') and (""ItemCode"" < 'CBM9999999')"
+                Else
+                    sSQL = "Select isnull(MAX(""ItemCode""),'CBM1000000') from OITM where len(""ItemCode"") = 10 and (""ItemCode"" > 'CBM1000000') and (""ItemCode"" < 'CBM9999999')"
+                End If
+
+                'sSQL = SQLHANA(sSQL, oCompany)
+            rs.DoQuery(sSQL)
+            sResult = rs.Fields.Item(0).Value
 
             End If
 

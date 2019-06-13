@@ -50,17 +50,27 @@ Public Class clsCISDLL_SL
         Public Function GetJsonString() As String
             Return JsonConvert.SerializeObject(Me, Formatting.Indented)
         End Function
-
         Public UserName As String = String.Empty
         Public Password As String = String.Empty
         Public CompanyDB As String = String.Empty
     End Class
+    Class CIS_SHIPTO
+        Public Sub New()
+        End Sub
+        Public value() As CIS_SHIPTO_ITEM
 
+    End Class
+    Class CIS_SHIPTO_ITEM
+        Public CardCode As String = String.Empty
+        Public Address As String = String.Empty
+        Public TaxCode As String = String.Empty
+        Public Rate As Double
+        Public id_ As Integer
+    End Class
     Enum DocActiontType
         Close = 1
         Cancel = 2
     End Enum
-
     Enum PropertyType
         SimpleEdmx = 0
         ComplexType = 1
@@ -92,7 +102,24 @@ Public Class clsCISDLL_SL
             Return s_Instance
         End Function
 
+        Private _clientCertificate As X509Certificate = Nothing
+        Public Property ClientCertificate As X509Certificate
+            Get
+                Return _clientCertificate
+            End Get
+            Set(value As X509Certificate)
+                If value Is Nothing Then
+
+                    _clientCertificate = X509Certificate.CreateFromCertFile("C:\Download\GitLocal\cis_source1\B1ToCIS_WCF\bin\server.crt")
+                Else
+                    _clientCertificate = value
+
+                End If
+            End Set
+        End Property
         Private Sub New()
+
+            'ClientCertificate = X509Certificate.CreateFromCertFile("C:\Download\GitLocal\cis_source1\B1ToCIS_WCF\bin\server.crt")
         End Sub
 
         Private Shared s_Instance As ServiceLayerService = Nothing
@@ -105,6 +132,7 @@ Public Class clsCISDLL_SL
         Private sbHttpResponseHeaders As StringBuilder = New StringBuilder()
         Private currentPage As Integer = -1
         Private pageLinksList As Hashtable = New Hashtable()
+
 
         Public Function GetCurrentPagingSize() As Integer
             Return currentDefaultPagingSizing
@@ -127,7 +155,6 @@ Public Class clsCISDLL_SL
 
             Return retType
         End Function
-
         Private Function RebuildComplexValue(ByVal source As ODataComplexValue) As ODataComplexValue
             Dim newVal As ODataComplexValue = New ODataComplexValue()
             newVal.TypeName = source.TypeName
@@ -233,11 +260,34 @@ Public Class clsCISDLL_SL
 
             Return listResults
         End Function
+        Public Function TestConnection() As Boolean
+            Dim oAdminfo As AdminInfo, bConnected As Boolean
 
-        Private Shared Function RemoteSSLTLSCertificateValidate(ByVal sender As Object, ByVal cert As X509Certificate, ByVal chain As X509Chain, ByVal ssl As SslPolicyErrors) As Boolean
-            Return True
+            If currentServiceContainer Is Nothing Then
+                Return False
+            Else
+                'Test Connection here
+
+                Try
+                    oAdminfo = Get_Admininfo()
+                    If IsNothing(oAdminfo) Then
+                        bConnected = False
+                    Else
+                        bConnected = True
+                    End If
+                Catch ex As Exception
+                    bConnected = False
+                End Try
+
+
+                Return bConnected
+            End If
+
         End Function
+
         Public Sub InitServiceContainer(ByVal strServerURL As String)
+
+
             If strServerURL.EndsWith("/") Then
                 strCurrentServerURL = strServerURL
             Else
@@ -271,6 +321,17 @@ Public Class clsCISDLL_SL
                     'SSL, TLS certificate
                     'AddHandler ServicePointManager.ServerCertificateValidationCallback, AddressOf RemoteSSLTLSCertificateValidate
                     ServicePointManager.ServerCertificateValidationCallback = AddressOf RemoteSSLTLSCertificateValidate
+
+
+
+
+                    'ServicePointManager.SecurityProtocol = ServicePointManager.SecurityProtocol Or SecurityProtocolType.Tls 'Or SecurityProtocolType.Tls11 Or SecurityProtocolType.Tls12
+                    'ServicePointManager.ServerCertificateValidationCallback = New RemoteCertificateValidationCallback(AddressOf RemoteSSLTLSCertificateValidate) 'AddressOf AllwaysGoodCertificate
+                    'ServicePointManager.Expect100Continue = False 'default is true
+
+
+
+
                 End If
             End If
         End Sub
@@ -348,8 +409,6 @@ Public Class clsCISDLL_SL
                 sbHttpRequestHeaders.Append(CreateHeaderItem("Cookie", request.Headers("Cookie")))
                 sbHttpRequestHeaders.Append(CreateHeaderItem("Prefer", request.Headers("Prefer")))
                 sbHttpRequestHeaders.Append(vbLf & vbLf)
-                Dim uri As System.Uri
-                uri = request.Address
 
 
             End If
@@ -366,28 +425,42 @@ Public Class clsCISDLL_SL
             Dim request As HttpWebRequest = CType(e.Request, HttpWebRequest)
             Dim s As String
 
-            If request IsNot Nothing Then
-                request.Accept = "application/json;odata=minimalmetadata"
-                request.KeepAlive = True
-                request.ServicePoint.Expect100Continue = False
-                request.AllowAutoRedirect = True
-                request.ContentType = "application/json;odata=minimalmetadata;charset=utf8"
-                request.Timeout = 10000000
+            Try
 
-                If False = String.IsNullOrEmpty(strCurrentSessionGUID) Then
-                    Dim strB1Session As String = "B1SESSION=" & strCurrentSessionGUID
-                    If Not String.IsNullOrEmpty(strCurrentRouteIDString) Then strB1Session += "; " & strCurrentRouteIDString
-                    e.RequestHeaders.Add("Cookie", strB1Session)
+
+                If request IsNot Nothing Then
+                    request.Accept = "application/json;odata=minimalmetadata"
+                    request.KeepAlive = True
+                    request.ServicePoint.Expect100Continue = False
+                    request.AllowAutoRedirect = True
+                    request.ContentType = "application/json;odata=minimalmetadata;charset=utf8"
+                    request.Timeout = 10000000
+
+                    If False = String.IsNullOrEmpty(strCurrentSessionGUID) Then
+                        Dim strB1Session As String = "B1SESSION=" & strCurrentSessionGUID
+                        If Not String.IsNullOrEmpty(strCurrentRouteIDString) Then strB1Session += "; " & strCurrentRouteIDString
+                        e.RequestHeaders.Add("Cookie", strB1Session)
+                    End If
+
+                    e.RequestHeaders.Add("Prefer", "odata.maxpagesize=" & currentDefaultPagingSizing.ToString())
+                    BuildRequestStringContent(request)
+
+                Else
+                    Throw New Exception("Failed to intercept the sending request")
                 End If
 
-                e.RequestHeaders.Add("Prefer", "odata.maxpagesize=" & currentDefaultPagingSizing.ToString())
-                BuildRequestStringContent(request)
 
-            Else
-                Throw New Exception("Failed to intercept the sending request")
-            End If
+            Catch ex As Exception
+                s = "currentServiceContainer_SendingRequest" & ex.Message & " " & ex.StackTrace
+                Trace.WriteLine(s)
+                Dim ex1 As New Exception(s)
+
+            End Try
         End Sub
+        Private Shared Function RemoteSSLTLSCertificateValidate(ByVal sender As Object, ByVal cert As X509Certificate, ByVal chain As X509Chain, ByVal ssl As SslPolicyErrors) As Boolean
 
+            Return True
+        End Function
         Public Sub ReinitPages()
             currentPage = -1
             pageLinksList = New Hashtable()
@@ -398,24 +471,34 @@ Public Class clsCISDLL_SL
         End Function
 
         Public Function LoginServer(ByVal cred As SboCred) As B1Session
-            Dim session As B1Session = Nothing
+            Dim session As B1Session = Nothing, s As String
 
             Try
+                s = " - before session"
+
                 strCurrentSessionGUID = String.Empty
                 Dim login As Uri = New Uri(strCurrentServerURL & "Login")
                 Dim body As BodyOperationParameter() = New BodyOperationParameter(2) {}
                 body(0) = New BodyOperationParameter("UserName", cred.UserName)
                 body(1) = New BodyOperationParameter("Password", cred.Password)
                 body(2) = New BodyOperationParameter("CompanyDB", cred.CompanyDB)
-                session = CType(currentServiceContainer.Execute(Of B1Session)(login, "POST", True, body).SingleOrDefault(), B1Session)
+                Try
+
+                    s = "session: " & cred.UserName & " " & cred.CompanyDB & " " & login.ToString
+                    session = CType(currentServiceContainer.Execute(Of B1Session)(login, "POST", True, body).SingleOrDefault(), B1Session)
+                Catch ex As Exception
+                    Dim ex1 As New Exception(s & " " & ex.Message & " " & ex.StackTrace)
+                    Throw ex1
+                End Try
+
 
                 If session IsNot Nothing Then
                     strCurrentSessionGUID = session.SessionId
                 End If
 
             Catch ex As Exception
-                strCurrentSessionGUID = String.Empty
-                Dim ex1 As New Exception("LoginServer: Verify Case Sensitive B1 Credentials - " & ex.Message)
+                'strCurrentSessionGUID = String.Empty
+                Dim ex1 As New Exception("LoginServer: Verify Case Sensitive B1 Credentials - " & ex.Message & " " & ex.StackTrace)
                 Throw ex1
             End Try
 
@@ -443,6 +526,75 @@ Public Class clsCISDLL_SL
 
         Public Function GetOrdersCount() As Integer
             Return currentServiceContainer.Orders.Count()
+        End Function
+        Public Function GetShipToTaxRate(CardCode As String, Address As String) As Double
+            Dim listCodes As ArrayList = New ArrayList()
+            Dim ShipCode, sFilter, s, taxcode As String, response As Object, taxrate As Double = 0
+            Dim bp As BusinessPartner, BPAddress As BPAddress
+
+            sFilter = "?$filter=CardCode eq '" & CardCode.Trim & "' and Address eq '" & Address & "'"
+
+
+            If Not String.IsNullOrEmpty(strCurrentSessionGUID) Then
+
+                Try
+
+                    bp = GetBP(CardCode)
+                    taxcode = String.Empty
+                    For Each BPAddress In bp.BPAddresses
+                        If BPAddress.AddressType = "bo_ShipTo" Then
+                            If BPAddress.AddressName = Address Then
+                                If IsNothing(BPAddress.TaxCode) Then
+                                    'Do Nothing
+                                Else
+                                    taxcode = BPAddress.TaxCode
+                                    Exit For
+                                End If
+                            End If
+                        End If
+                    Next
+
+                    If taxcode = String.Empty Then
+                        taxrate = 0
+                        Return taxrate
+                    End If
+
+                    taxrate = GetSalesTaxRate(taxcode)
+                    Return taxrate
+
+
+                    'Dim strRequstCmd As String = strCurrentServerURL & "sml.svc/CIS_SHIPTO" & sFilter
+                    'Dim cmdQuery As Uri = New Uri(strRequstCmd)
+
+                    'Dim strCommandType As String = "GET"
+                    ''Dim queryOptions As UriOperationParameter() '= Nothing
+
+                    ''response = currentServiceContainer.Execute(Of CIS_SHIPTO)(cmdQuery, strCommandType, True)
+                    'currentServiceContainer.Execute(Of CIS_SHIPTO)(cmdQuery, strCommandType, False)
+
+                    ''taxrate = response.Rate
+                    ''strCurrentSessionGUID = String.Empty
+
+                Catch ex As Exception
+
+
+                    'Return taxrate
+
+                    s = "GetShipToTaxRate - Execute: " & ex.Message & " " & ex.InnerException.Message
+                    Dim ex1 As New Exception(s)
+                    Throw ex1
+                End Try
+
+            Else
+
+                s = "GetShipToTaxRate: No B1 Session!"
+                Dim ex1 As New Exception(s)
+                Throw ex1
+
+            End If
+
+
+            Return taxrate
         End Function
         Public Function GetBusinessShippingCode(sShipname As String) As String
             Dim listCodes As ArrayList = New ArrayList()
@@ -624,6 +776,43 @@ Public Class clsCISDLL_SL
 
 
         End Function
+        Public Function GetSalesTaxRate(sTaxCode As String) As Double
+
+            Dim sSelect As String, taxrate As Double, sFilter As String
+            Dim oSalesTaxCode As SAPB1.SalesTaxCode
+            Dim interRsltSalesTaxCode As DataServiceQuery(Of SalesTaxCode)
+
+            Try
+                sSelect = "Code,Rate"
+                sFilter = "Code eq '" & sTaxCode & "'"
+
+
+                'interRsltSalesTaxCode = interRsltSalesTaxCode.AddQueryOption("$select", sSelect)
+                interRsltSalesTaxCode = currentServiceContainer.SalesTaxCodes()
+                interRsltSalesTaxCode = interRsltSalesTaxCode.AddQueryOption("$select", sSelect)
+                interRsltSalesTaxCode = interRsltSalesTaxCode.AddQueryOption("$filter", sFilter)
+                'currentDefaultPagingSizing = currentServiceContainer.Items.Count()
+                Dim rsltSalesTaxCode As List(Of SalesTaxCode) = interRsltSalesTaxCode.ToList()
+
+                Try
+                    oSalesTaxCode = rsltSalesTaxCode(0)
+                    taxrate = oSalesTaxCode.Rate
+                Catch ex As Exception
+                    taxrate = 0
+                End Try
+
+                Return taxrate
+
+
+            Catch ex As Exception
+                Dim ex1 As New Exception("GetSalesTaxRate: " & ex.Message)
+                Throw ex1
+            End Try
+
+
+        End Function
+
+
         Public Function GetCurrencyCode(sFilter As String, sCurrName As String) As String
 
             Dim sSelect, sCode As String
@@ -1019,9 +1208,12 @@ Public Class clsCISDLL_SL
             Dim listAdmininfo As ArrayList = New ArrayList(), s As String
             'Dim interRsltAdmininfo As DataServiceQuery(Of AdminInfo)
             Dim response As QueryOperationResponse(Of AdminInfo) = Nothing
+            Dim queryOptions As UriOperationParameter() = Nothing
+            Dim queryOption As UriOperationParameter
 
 
             Try
+
 
                 If Not String.IsNullOrEmpty(strCurrentSessionGUID) Then
 
@@ -1029,7 +1221,7 @@ Public Class clsCISDLL_SL
                         Dim strRequstCmd As String = strCurrentServerURL & "CompanyService_GetAdminInfo"
                         Dim cmdQuery As Uri = New Uri(strRequstCmd)
                         Dim strCommandType As String = "POST"
-                        Dim queryOptions As UriOperationParameter() = Nothing
+
                         response = currentServiceContainer.Execute(Of AdminInfo)(cmdQuery, strCommandType, True, queryOptions)
                         'strCurrentSessionGUID = String.Empty
                     Catch ex As Exception

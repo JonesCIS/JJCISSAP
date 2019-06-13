@@ -4,16 +4,16 @@
     <!--Detailforce - Change blank after Company ; to Y for HANA -->
     <!--<add key="Detailforce" value= "user id=sa;password=duffy;server=MyServer;MyCompany;"/>
     <add key="DetailLog" value="FALSE" />-->
+    <add key ="SERVICE_LAYER" value="FALSE"/>    
+    <add key="SQLVersion"  value="2016" /><!--HANADB for HANA--> 
     <!--SQL Key Format -->
-       <add key="SQLVersion"  value="2016" /> 
-       <!--<add key="B1CompanyDBName" value="user id=SQL_User;password=SQLUser;server=MyServer" />-->
+    <!--<add key="B1CompanyDBName" value="user id=SQL_User;password=SQLUser;server=MyServer" />-->
     
     <!-- HANA key format Use 64 bit ODBC Source and Driver--> 
-    	<!--<add key="B1CompanyDBName" value="UID_HANA_User;PWD=HANA_PWD;DSN=HANADSN;Driver={HDBODBC};HANA" />-->  
+    <!--<add key="B1CompanyDBName" value="UID_HANA_User;PWD=HANA_PWD;DSN=HANADSN;Driver={HDBODBC};HANA" />-->  
     
     <add key="handshake" value="" />      <!--must match "handshake" in CIS Admin Options -->
     <add key="ExternalWebServiceKey" value=""/> <!--must match "ExternalWebServiceKey" in CIS web configs -->
-    <add key ="SPECIAL_PRICING" value="FALSE"/>
 </appSettings>
   <connectionStrings/>
   <system.web>

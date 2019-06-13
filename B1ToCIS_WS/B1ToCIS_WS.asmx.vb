@@ -312,10 +312,7 @@ Public Class B1ToCIS_WS
                 s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C00004%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-02-28%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""1/2 Blk Nyl Washer"",""quantity"":1},{""clientid"":""1"",""itemid"":""1/2 flt Washer"",""quantity"":1},{""clientid"":""1"",""itemid"":""P0301"",""quantity"":1}]}"
 
                 s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C00002%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-03-11%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1}]}"
-                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C00292%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-03-11%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1},{""clientid"":""1"",""itemid"":""Z405"",""quantity"":1}]}"
-
-                's = HttpUtility.UrlDecode(s)
-
+                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C00292%22%2c%22dealerid%22%3a1%2c%22dealeraccount%22%3a%22C00007%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-03-11%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1},{""clientid"":""1"",""itemid"":""Z405"",""quantity"":1}]}"
 
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
@@ -353,6 +350,11 @@ Public Class B1ToCIS_WS
                 operation = OP_SHIPTOINFO
                 s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdveoc8iPBVTbZNjKQJ78eerLLhpXK/ySHrsqkRpBxsUzyXqpVHYIEgsx52YuPimNDcVhDkN/hU2xALYytyc8VdETsfJqfET7gU1Hel9qjJOx4DoW1P/xMbXU4kjHEXy9Dl3OzreEmOi75M1Ay/lteCuBba8PLOQxNpOfUa4JhttDlJFuBnWWQm7+QNHfxQ+DaKQfrRQX7CAjUBA/j8hwBiDJrkpb/gEYpwTXGP9Sx0po7viwRpNDUTO3qsg97Zh/AQ6yfO709OJ1RBp3KAyS/nafy7XzzcBRPQXAwc07EIYTQz/1ZvqV1RldMxmLsjtnpMlOPDCUTpkwn32MCSeg2HXKi00AERDbe3h9dMaT2xXDY6ebynLHHJqjJS6pzuANah2SQuhevrRQTU9Etx5VtPpyKqaNgajsy6mq5BtzTnc7SuYNLLk7sMSxtmSb6uDyTdfXSnYHdtrKYIIEFVvKC6qjysR7VAbURlSm5BB4eFi0E"", ""customerid"":270,""customernumber"":""1130641"",""shiptoid"":100,""shiptoname"":""Dennis Hair Styling""}"
                 s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22ONRITE_TEST_09%2c26%22%7d"", ""customerid"":270,""customernumber"":""1130641"",""shiptoid"":100,""shiptoname"":""Dennis Hair Styling""}"
+
+
+                s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22raz_sandbox2%2c26%22%7d"", ""customerid"":270,""customernumber"":""C00292"",""shiptoid"":100,""shiptoname"":""Harrington Surgical""}"
+
+                '%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c
                 obj = CType(JsonConvert.Import(s), JsonObject)
                 data = s
 
@@ -1110,6 +1112,8 @@ Public Class B1ToCIS_WS
         Dim bOK As Boolean, ar() As String
 
 
+
+
         'JobClass and Originator
         sSQL = "Select case when (charindex('-', PrcCode) - 1)> 0 then"
         sSQL &= " Substring(PrcCode, 1, (charindex('-', PrcCode) - 1)) "
@@ -1363,21 +1367,8 @@ Public Class B1ToCIS_WS
 
         If bSERVICE_LAYER Then
 
-
-            s = "{""parameters"":" & objParameters.ToString & ",""items"":" & data("items").ToString & "}"
-
-
-            oB1ToCISAPI = New B1ToCISAPI_WCF.WCFServiceClient
-
-            s = oB1ToCISAPI.Perform(OP_GETITEMINFO, data.ToString, source)
-
-            w = JsonConvert.Import(s)
-
-
-
-
-            'Dim ex1 As New Exception("Invalid Operation!")
-            'Throw ex1
+            Dim ex1 As New Exception("Not Service Layer!")
+            Throw ex1
 
         Else
 
@@ -1564,143 +1555,102 @@ Public Class B1ToCIS_WS
                 sSQL = "select ""Price"" from itm1 where ""PriceList"" = " & sPriceList.Trim & " and ""ItemCode"" = '" & sItemCode.Trim & "'"
 
             Else
-                If bSPECIAL_PRICING Then
 
-                    ' ''Try
-
-                    ' ''    w = New Jayrock.Json.JsonTextWriter
-
-                    ' ''    w.WriteStartObject()
-                    ' ''    w.WriteMember("itemcode")
-                    ' ''    w.WriteString(sItemCode.Trim)
-                    ' ''    w.WriteMember("cardcode")
-                    ' ''    w.WriteString(sCardCode)
-                    ' ''    w.WriteMember("quantity")
-                    ' ''    w.WriteNumber(quantity)
-                    ' ''    w.WriteMember("date")
-                    ' ''    w.WriteString(dtDate.ToString("yyyy-MM-dd"))
-                    ' ''    w.WriteEndObject()
-
-                    ' ''    oB1ToCISAPI = New B1ToCISAPI_WCF.WCFServiceClient
-                    ' ''    sReturn = oB1ToCISAPI.Perform(OP_SPECIALPRICING, w.ToString, "B1GetItemInfo")
-
-                    ' ''    obj = CType(JsonConvert.Import(sReturn), JsonObject)
-
-                    ' ''    price = obj("price").ToDouble
+                Currency = ""
+                If PricelistToUse = "" Then
 
 
-                    ' ''    '"{""itemcode"":""1/2 flt Washer"",""cardcode"":""C00001"",""quantity"":1, ""date"":""2019-02-27""}}"
+                    'Get Pricelist for Customer
+                    sSQL = "Select ""ListNum"", ""GroupCode"", ""Currency"" from ocrd where ""CardCode"" = '" & sCardCode & "'"
+                    bOK = ExecuteReader(sSQL, ar, 3)
+                    If bOK Then
+                        PricelistToUse = ar(0)
+                        GroupCode = ar(1)
+                        Currency = ar(2)
 
-                    ' ''    'Create JSon to call B1 service
-
-                    ' ''    'Call service to get price
-
-                    ' ''    'price = json result
-
-
-                    ' ''    Return True 'Done   ****************************************************************************
-
-                    ' ''Catch ex As Exception
-                    ' ''    sErrorMsg = "B1_GetItemInfo. Special Pricing Error: '" & sItemCode.Trim & "' " & ex.Message
-                    ' ''    Dim ex1 As New Exception(sErrorMsg)
-                    ' ''    Throw ex1
-                    ' ''End Try
-
-                Else
-                    Currency = ""
-                    If PricelistToUse = "" Then
-
-
-                        'Get Pricelist for Customer
-                        sSQL = "Select ""ListNum"", ""GroupCode"", ""Currency"" from ocrd where ""CardCode"" = '" & sCardCode & "'"
-                        bOK = ExecuteReader(sSQL, ar, 3)
-                        If bOK Then
-                            PricelistToUse = ar(0)
-                            GroupCode = ar(1)
-                            Currency = ar(2)
-
-                        Else
-                            sErrorMsg = "B1_GetItemInfo. Business Partner not found: " & sCardCode
-                            Dim ex As New Exception(sErrorMsg)
-                            Throw ex
-                        End If
-
-                        'Look up the exchange Rate
-                        xrate = GetExchangeRate(Currency, dtDate)
-                        PrimaryPrice = GetPrimaryPrice(PricelistToUse, sItemCode, AddPrice1, Currency1, AddPrice2, Currency2)
-
-                        'Check for Special Pricing
-                        sSQL = " Select ""Price"", ""Discount"" from OSPP where (""ListNum"" = 0 or ""ListNum"" = " & PricelistToUse.Trim
-                        sSQL &= ") and (""ItemCode"" = '" & sItemCode.Trim & "'"
-                        sSQL &= " and ""CardCode"" =  '" & sCardCode & "'"
-                        sSQL &= ") order by ""ListNum"""
-                        bOK = ExecuteReader(sSQL, ar, 2)
-                        If bOK Then ' A Special override price has been found so use it
-                            'SpecialPrice = ar(0) 'Discounted - do not use - price in ospp may not be up to date
-                            discount = ar(1)
-                            SpecialPrice = PrimaryPrice * ((100 - discount) / 100)
-                            price = SpecialPrice / xrate
-                            price = Math.Round(price, 2)
-                            Return True
-                        Else 'Check for a discount customer group override - or use default price from itm1
-
-                            sSQL = " Select ""MainCurncy"" from OADM "
-                            bOK = ExecuteReader(sSQL, ar, 1)
-                            MainCurncy = ar(0).Trim
-
-                            'Specific Customer -Item Group
-                            If MainCurncy = Currency Then
-                                DiscGroupPrice = PrimaryPrice
-                                DiscGroupXrate = 1
-                            ElseIf Currency = Currency1 Then
-                                DiscGroupPrice = AddPrice1
-                                DiscGroupXrate = 1
-                            ElseIf Currency = Currency2 Then
-                                DiscGroupPrice = AddPrice2
-                                DiscGroupXrate = 1
-                            Else
-                                DiscGroupPrice = PrimaryPrice
-                                DiscGroupXrate = xrate 'use the system price and convert by rate.
-                            End If
-
-
-                            bOK = GetEDG1_Discount(sCardCode.Trim, GroupCode.Trim, sItemCode.Trim, ItmsGrpCod.Trim, DiscGroupPrice, DiscGroupXrate, price)
-                            If bOK Then Return True 'bOK will always return true - either normal or discounted price
-
-                        End If
+                    Else
+                        sErrorMsg = "B1_GetItemInfo. Business Partner not found: " & sCardCode
+                        Dim ex As New Exception(sErrorMsg)
+                        Throw ex
                     End If
 
-                    '        'code to handle additional currencies if no special pricing
-                    '        sSQL = " Select "
-                    '        sSQL &= " case '" & Currency.Trim & "'"
-                    '        sSQL &= "   when t1.""MainCurncy"" then t0.""Price"" "
-                    '        sSQL &= "   when  t0.""Currency1"" then t0.""AddPrice1"" "
-                    '        sSQL &= " 	when t0.""Currency2"" then t0.""AddPrice2"" "
-                    '        sSQL &= " 	else t0.""Price"""
-                    '        sSQL &= " End"
-                    '        sSQL &= " from ITM1 T0"
-                    '        sSQL &= " inner join ""OADM"" t1 on 1 = 1 "
-                    '        sSQL &= " where t0.""ItemCode"" = '" & sItemCode.Trim & "'"
-                    '        sSQL &= " and t0.""PriceList"" = " & PricelistToUse.Trim
+                    'Look up the exchange Rate
+                    xrate = GetExchangeRate(Currency, dtDate)
+                    PrimaryPrice = GetPrimaryPrice(PricelistToUse, sItemCode, AddPrice1, Currency1, AddPrice2, Currency2)
+
+                    'Check for Special Pricing
+                    sSQL = " Select ""Price"", ""Discount"" from OSPP where (""ListNum"" = 0 or ""ListNum"" = " & PricelistToUse.Trim
+                    sSQL &= ") and (""ItemCode"" = '" & sItemCode.Trim & "'"
+                    sSQL &= " and ""CardCode"" =  '" & sCardCode & "'"
+                    sSQL &= ") order by ""ListNum"""
+                    bOK = ExecuteReader(sSQL, ar, 2)
+                    If bOK Then ' A Special override price has been found so use it
+                        'SpecialPrice = ar(0) 'Discounted - do not use - price in ospp may not be up to date
+                        discount = ar(1)
+                        SpecialPrice = PrimaryPrice * ((100 - discount) / 100)
+                        price = SpecialPrice / xrate
+                        price = Math.Round(price, 2)
+                        Return True
+                    Else 'Check for a discount customer group override - or use default price from itm1
+
+                        sSQL = " Select ""MainCurncy"" from OADM "
+                        bOK = ExecuteReader(sSQL, ar, 1)
+                        MainCurncy = ar(0).Trim
+
+                        'Specific Customer -Item Group
+                        If MainCurncy = Currency Then
+                            DiscGroupPrice = PrimaryPrice
+                            DiscGroupXrate = 1
+                        ElseIf Currency = Currency1 Then
+                            DiscGroupPrice = AddPrice1
+                            DiscGroupXrate = 1
+                        ElseIf Currency = Currency2 Then
+                            DiscGroupPrice = AddPrice2
+                            DiscGroupXrate = 1
+                        Else
+                            DiscGroupPrice = PrimaryPrice
+                            DiscGroupXrate = xrate 'use the system price and convert by rate.
+                        End If
 
 
+                        bOK = GetEDG1_Discount(sCardCode.Trim, GroupCode.Trim, sItemCode.Trim, ItmsGrpCod.Trim, DiscGroupPrice, DiscGroupXrate, price)
+                        If bOK Then Return True 'bOK will always return true - either normal or discounted price
 
-                    'bOK = ExecuteReader(sSQL, ar, 1)
-                    'If bOK Then
-                    '    price = ar(0)
-                    '    price = Math.Round(price, 2)
-                    '    Return True
-
-                    'Else
-
-                    '    sErrorMsg = "Price Data Not Found. Business Partner: " & sCardCode & " Item Code: " & sItemCode
-                    '    Dim ex As New Exception(sErrorMsg)
-                    '    Throw ex
-
-                    'End If
-
+                    End If
                 End If
 
+                '        'code to handle additional currencies if no special pricing
+                '        sSQL = " Select "
+                '        sSQL &= " case '" & Currency.Trim & "'"
+                '        sSQL &= "   when t1.""MainCurncy"" then t0.""Price"" "
+                '        sSQL &= "   when  t0.""Currency1"" then t0.""AddPrice1"" "
+                '        sSQL &= " 	when t0.""Currency2"" then t0.""AddPrice2"" "
+                '        sSQL &= " 	else t0.""Price"""
+                '        sSQL &= " End"
+                '        sSQL &= " from ITM1 T0"
+                '        sSQL &= " inner join ""OADM"" t1 on 1 = 1 "
+                '        sSQL &= " where t0.""ItemCode"" = '" & sItemCode.Trim & "'"
+                '        sSQL &= " and t0.""PriceList"" = " & PricelistToUse.Trim
+
+
+
+               
+
+
+            End If
+
+
+            bOK = ExecuteReader(sSQL, ar, 1)
+            If bOK Then
+                price = ar(0)
+                price = Math.Round(price, 2)
+                Return True
+
+            Else
+
+                sErrorMsg = "Price Data Not Found. Business Partner: " & sCardCode & " Item Code: " & sItemCode
+                Dim ex As New Exception(sErrorMsg)
+                Throw ex
 
             End If
 

@@ -14,12 +14,12 @@ Public Class Form1
         ComboBox1.Items.Add("PLACEORDER")
         ComboBox1.Items.Add("UPDATEORDER")
         ComboBox1.Items.Add("GETITEMINFO")
+        ComboBox1.Items.Add("SHIPTOINFO")
         ComboBox1.Items.Add("SPECIALPRICING")
 
         ComboBox1.Items.Add("GETCUSTOMERINFO")
         ComboBox1.Items.Add("VALIDATEADDRESS")
         ComboBox1.Items.Add("GETMARKETINFO")
-        ComboBox1.Items.Add("GETITEMINFO")
         ComboBox1.Items.Add("GETELEMENTSTATUS")
 
         ComboBox1.Items.Add("PLACEORDERTEST")
@@ -74,8 +74,6 @@ Public Class Form1
             Case "GETMARKETINFO"
                 TextBox1.Text = "{""jobsubclass"":""WH-HD"",""jurisdiction"":""NVBFAQ-00000085"",""postalcode"":""89109""}"
 
-
-
             Case "GETITEMINFO"
                 'dealer
                 's = "{""parameters"":{""quoteid"":150860,""customerid"":48,""customernumber"":""C00292"",""dealerid"":15,""dealeraccount"":""C00007"",""pricelist"":"""",""msrppricelist"":""1"",""date"":""2019-03-11"",""preferred shipping method"":"""",""default shipping notes"":"""",""hide prices in reports"":""N"",""customdata"":""raz_sandbox2,1"",""ordertype"":""C"",""currencycode"":""USD""},""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1},{""clientid"":""2"",""itemid"":""Z405"",""quantity"":1}]}"
@@ -84,9 +82,20 @@ Public Class Form1
                 's = "{""parameters"":{""quoteid"":150860,""customerid"":48,""customernumber"":""C00292"",""dealerid"":1,""dealeraccount"":"""",""pricelist"":"""",""msrppricelist"":""1"",""date"":""2019-03-11"",""preferred shipping method"":"""",""default shipping notes"":"""",""hide prices in reports"":""N"",""customdata"":""raz_sandbox2,1"",""ordertype"":""C"",""currencycode"":""USD""},""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1},{""clientid"":""2"",""itemid"":""Z405"",""quantity"":1}]}"
 
                 'price list override
-                s = "{""parameters"":{""quoteid"":150860,""customerid"":48,""customernumber"":""C00292"",""dealerid"":1,""dealeraccount"":"""",""pricelist"":"""",""msrppricelist"":""1"",""costlist"":""5"",""date"":""2019-03-11"",""preferred shipping method"":"""",""default shipping notes"":"""",""hide prices in reports"":""N"",""customdata"":""raz_sandbox2,1"",""ordertype"":""C"",""currencycode"":""USD""},""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1},{""clientid"":""2"",""itemid"":""Z405"",""quantity"":1}]}"
+                's = "{""parameters"":{""quoteid"":150860,""customerid"":48,""customernumber"":""C00292"",""dealerid"":1,""dealeraccount"":"""",""pricelist"":"""",""msrppricelist"":""1"",""costlist"":""5"",""date"":""2019-03-11"",""preferred shipping method"":"""",""default shipping notes"":"""",""hide prices in reports"":""N"",""customdata"":""raz_sandbox2,1"",""ordertype"":""C"",""currencycode"":""USD""},""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1},{""clientid"":""2"",""itemid"":""Z405"",""quantity"":1}]}"
+
+                s = "{""parameters"":{""quoteid"":150860,""customerid"":48,""customernumber"":""C00292"",""dealerid"":1,""dealeraccount"":""C00007"",""pricelist"":"""",""date"":""2019-03-11"",""preferred shipping method"":"""",""default shipping notes"":"""",""hide prices in reports"":""N"",""customdata"":""raz_sandbox2,1"",""ordertype"":""C"",""currencycode"":""USD"",""msrppricelist"":""1""},""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1},{""clientid"":""2"",""itemid"":""Z405"",""quantity"":1}]}"
+
+                s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdvYSkdWUUn2ypYBWdBi08K3mXxyAAzqUdsyde7jovqWyusQgQYPrgHEV15sDo5/5LXTlraniblJV4XSCktHVwP8eF6UUo4mg0QC7QKvI1AqwtbLZtrKfWJZxZXDJ18xG6CRUI/rzPRS2qx4URAhncS8Mxu4oONfn8eDrtpxxO3wO+324v1UYO2uFsBGLUVIPR9f/y3Ndl9Y3ypIiV6YNQRMPLt84hnLASLSF1wS8lph/7bCTJO2c70rctVtfHRnmwJ3VAXPMXkbtnAoYNjxJE91pctD6GBlj+5dgH6odQVfWCpG8XXmk7zz1Z8Dg2o2loKiNoIIyobiiVUG/LdJB6Y99ukLWPnc4YnLS2FMzGMIo6CU1t0bAkN4NCm5EltyZHZFbe23MygiUZZYOYHCBci3Cz3oE0Dv7X0vGQUfCftvI+cYiKhnFWGLd1SNYDax0P9lRtA2XaZrKb5C4ztbHaVrMMdEPW+FgirybqzZdVBFzRKy0Ac072K/k="",""items"":[{""clientid"":""1"",""itemid"":""Z7MFX12"",""quantity"":1}]}"
+                TextBox1.Text = s
+
+                '    Private Const OP_SHIPTOINFO As String = "SHIPTOINFO"
+            Case "SHIPTOINFO"
+
+                s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22raz_sandbox2%2c26%22%7d"", ""customerid"":270,""customernumber"":""C00292"",""shiptoid"":100,""shiptoname"":""Harrington Surgical""}"
 
                 TextBox1.Text = s
+
 
             Case "GETELEMENTSTATUS"
                 'TextBox1.Text = "{""parameters"":{""quoteid"":10059,""date"":""2013-02-19"",""pricelevel"":""GA-C-00001"",""jurisdiction"":""GAANDX00"",""jobtype"":""WH-HD-TK""},""elements"":[{""type"":""answer"",""identifier"":""WH-HD-TK-I-0056"",""clientid"":""121""},{""type"":""question"",""identifier"":""Exp_Device"",""clientid"":""122""},{""type"":""question"",""identifier"":""WH_Stand_Gas"",""clientid"":""123""},{""type"":""question"",""identifier"":""WH_Stand_Elec"",""clientid"":""124""},{""type"":""question"",""identifier"":""Drip_Pan1"",""clientid"":""125""}]}"
@@ -95,7 +104,7 @@ Public Class Form1
                 TextBox1.Text = "{""parameters"":{""quoteid"":10162,""date"":""2013-06-13"",""jobtype"":""WH-HD-T1"",""pricelevel"":""NV-C-00011"",""jurisdiction"":""NVBFAI00-00000127""},""elements"":[{""type"":""answer"",""identifier"":""WH-HD-TK-I-0056"",""clientid"":""9_24""},{""type"":""question"",""identifier"":""Drip_Pan"",""clientid"":""11""},{""type"":""question"",""identifier"":""Exp_Device"",""clientid"":""12""}]}"
             Case "PLACEORDER"
                 '{""parameters"":""%7b%22quoteid%22%3a100016%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22CIS_API%2c1%22%7d"",""quoteid"":""100016"",""prodmode"":true,""debug"":false}
-                TextBox1.Text = "{""quoteid"":""40039"",""prodmode"":True}"
+                TextBox1.Text = "{""quoteid"":""40043"",""prodmode"":True}"
             Case "PLACEORDERTEST"
                 TextBox1.Text = "{""quoteid"":""100004"",""prodmode"":False}"
                 'TextBox1.Text = "{""quoteid"":""10055"",""prodmode"":False}"
@@ -112,7 +121,7 @@ Public Class Form1
             Case "COMPLETEORDERTEST"
                 TextBox1.Text = "{""quoteid"":""10073"",""prodmode"":False}"
             Case "TEST"
-                TextBox1.Text = "{""database"":""ONRITE_TEST"",""prodmode"":False}"
+                TextBox1.Text = "{""database"":""RAZ_SANDBOX2"",""prodmode"":False}"
             Case "TESTCISAPI"
                 TextBox1.Text = "{""database"":""ONRITE_TEST"",""prodmode"":False}"
         End Select
@@ -171,6 +180,10 @@ Public Class Form1
 
 
             oPerform = New clsPerform
+            oPerform.sExtKey = System.Configuration.ConfigurationManager.AppSettings("ExternalWebServiceKey")
+            If IsNothing(oPerform.sExtKey) Then
+                oPerform.sExtKey = String.Empty
+            End If
 
             If B1ServiceLayer.Trim <> "" Then
                 'Connect to service Layer
