@@ -12,6 +12,7 @@ Imports System.Data.Services
 Imports System.Data.Services.Common
 Imports System.Data.Services.ClientfGUID
 Imports System.Net
+Imports System.Net.Http
 Imports System.Net.Security
 Imports System.Net.Cache
 Imports System.Web
@@ -30,6 +31,7 @@ Imports Newtonsoft.Json
 Imports Newtonsoft.Json.Linq
 Imports CISDLL.B1ServiceLayer_1
 Imports CISDLL.B1ServiceLayer_1.SAPB1
+
 
 'Namespace CISDLL_SL
 Public Class clsCISDLL_SL
@@ -55,6 +57,11 @@ Public Class clsCISDLL_SL
         Public CompanyDB As String = String.Empty
     End Class
     Class CIS_SHIPTO
+        Public CardCode As String = String.Empty
+        Public Address As String = String.Empty
+        Public TaxCode As String = String.Empty
+        Public Rate As Double
+        Public id_ As Integer
         Public Sub New()
         End Sub
         Public value() As CIS_SHIPTO_ITEM
@@ -261,7 +268,7 @@ Public Class clsCISDLL_SL
             Return listResults
         End Function
         Public Function TestConnection() As Boolean
-            Dim oAdminfo As AdminInfo, bConnected As Boolean
+            Dim oAdminfo As Jayrock.Json.JsonObject, bConnected As Boolean
 
             If currentServiceContainer Is Nothing Then
                 Return False
@@ -269,7 +276,7 @@ Public Class clsCISDLL_SL
                 'Test Connection here
 
                 Try
-                    oAdminfo = Get_Admininfo()
+                    oAdminfo = Get_PostJson("")
                     If IsNothing(oAdminfo) Then
                         bConnected = False
                     Else
@@ -539,41 +546,41 @@ Public Class clsCISDLL_SL
 
                 Try
 
-                    bp = GetBP(CardCode)
-                    taxcode = String.Empty
-                    For Each BPAddress In bp.BPAddresses
-                        If BPAddress.AddressType = "bo_ShipTo" Then
-                            If BPAddress.AddressName = Address Then
-                                If IsNothing(BPAddress.TaxCode) Then
-                                    'Do Nothing
-                                Else
-                                    taxcode = BPAddress.TaxCode
-                                    Exit For
-                                End If
-                            End If
-                        End If
-                    Next
+                    'bp = GetBP(CardCode)
+                    'taxcode = String.Empty
+                    'For Each BPAddress In bp.BPAddresses
+                    '    If BPAddress.AddressType = "bo_ShipTo" Then
+                    '        If BPAddress.AddressName = Address Then
+                    '            If IsNothing(BPAddress.TaxCode) Then
+                    '                'Do Nothing
+                    '            Else
+                    '                taxcode = BPAddress.TaxCode
+                    '                Exit For
+                    '            End If
+                    '        End If
+                    '    End If
+                    'Next
 
-                    If taxcode = String.Empty Then
-                        taxrate = 0
-                        Return taxrate
-                    End If
+                    'If taxcode = String.Empty Then
+                    '    taxrate = 0
+                    '    Return taxrate
+                    'End If
 
-                    taxrate = GetSalesTaxRate(taxcode)
-                    Return taxrate
+                    'taxrate = GetSalesTaxRate(taxcode)
+                    'Return taxrate
 
 
-                    'Dim strRequstCmd As String = strCurrentServerURL & "sml.svc/CIS_SHIPTO" & sFilter
-                    'Dim cmdQuery As Uri = New Uri(strRequstCmd)
+                    Dim strRequstCmd As String = strCurrentServerURL & "sml.svc/CIS_SHIPTO" & sFilter
+                    Dim cmdQuery As Uri = New Uri(strRequstCmd)
 
-                    'Dim strCommandType As String = "GET"
-                    ''Dim queryOptions As UriOperationParameter() '= Nothing
+                    Dim strCommandType As String = "GET"
+                    'Dim queryOptions As UriOperationParameter() '= Nothing
 
-                    ''response = currentServiceContainer.Execute(Of CIS_SHIPTO)(cmdQuery, strCommandType, True)
-                    'currentServiceContainer.Execute(Of CIS_SHIPTO)(cmdQuery, strCommandType, False)
+                    'response = currentServiceContainer.Execute(Of CIS_SHIPTO)(cmdQuery, strCommandType, True)
+                    currentServiceContainer.Execute(Of CIS_SHIPTO)(cmdQuery, strCommandType, False)
 
-                    ''taxrate = response.Rate
-                    ''strCurrentSessionGUID = String.Empty
+                    'taxrate = response.Rate
+                    'strCurrentSessionGUID = String.Empty
 
                 Catch ex As Exception
 
@@ -1204,25 +1211,69 @@ Public Class clsCISDLL_SL
 
 
         End Function
-        Public Function Get_Admininfo() As CISDLL.B1ServiceLayer_1.SAPB1.AdminInfo
+        Public Function Get_PostJson(sMethod As String) As Jayrock.Json.JsonObject
             Dim listAdmininfo As ArrayList = New ArrayList(), s As String
             'Dim interRsltAdmininfo As DataServiceQuery(Of AdminInfo)
             Dim response As QueryOperationResponse(Of AdminInfo) = Nothing
             Dim queryOptions As UriOperationParameter() = Nothing
             Dim queryOption As UriOperationParameter
+            Dim responseStream As Stream, streamRdr As StreamReader
+            Dim strB1Session, data_in As String, Admininfo As Jayrock.Json.JsonObject
 
+
+
+            Dim request As HttpWebRequest
+            Dim httpResponse As HttpWebResponse
+            Dim webResponse As WebResponse
 
             Try
-
 
                 If Not String.IsNullOrEmpty(strCurrentSessionGUID) Then
 
                     Try
-                        Dim strRequstCmd As String = strCurrentServerURL & "CompanyService_GetAdminInfo"
+                        Dim strRequstCmd As String = strCurrentServerURL & sMethod
                         Dim cmdQuery As Uri = New Uri(strRequstCmd)
                         Dim strCommandType As String = "POST"
 
-                        response = currentServiceContainer.Execute(Of AdminInfo)(cmdQuery, strCommandType, True, queryOptions)
+                        request = DirectCast(WebRequest.Create(cmdQuery), HttpWebRequest)
+                        request.Method = "POST"
+                        request.ContentType = "application/json;odata=minimalmetadata;charset=utf8"
+                        request.ContentLength = 0
+                        request.Accept = "application/json;odata=minimalmetadata"
+                        request.KeepAlive = True
+                        request.ServicePoint.Expect100Continue = False
+                        request.AllowAutoRedirect = True
+                        strB1Session = "B1SESSION=" & strCurrentSessionGUID
+                        If Not String.IsNullOrEmpty(strCurrentRouteIDString) Then strB1Session += "; " & strCurrentRouteIDString
+
+                        request.Headers.Add("Cookie", strB1Session)
+
+                        request.Timeout = 10000000
+
+                        webResponse = request.GetResponse()
+                        httpResponse = DirectCast(webResponse, HttpWebResponse)
+
+                        responseStream = httpResponse.GetResponseStream()
+
+                        streamRdr = New StreamReader(responseStream)
+                        data_in = streamRdr.ReadToEnd
+
+
+
+                        Try
+                            Admininfo = CType(Jayrock.Json.Conversion.JsonConvert.Import(data_in), Jayrock.Json.JsonObject)
+                        Catch ex As Exception
+                            Dim ex1 As New Exception(" Get_Admininfo - Invalid JSON Data")
+
+                            Throw ex
+                        End Try
+
+
+                        'webClient.BaseAddress = strCurrentServerURL & "CompanyService_GetAdminInfo"
+
+
+
+                        'response = currentServiceContainer.Execute(Of AdminInfo)(cmdQuery, strCommandType, True, queryOptions)
                         'strCurrentSessionGUID = String.Empty
                     Catch ex As Exception
 
@@ -1239,7 +1290,7 @@ Public Class clsCISDLL_SL
 
                 End If
 
-                Return response.Single
+                Return Admininfo
 
 
             Catch ex As Exception

@@ -13,7 +13,7 @@ Option Explicit On
 
 
 'Original file name:
-'Generation date: 6/7/2019 1:57:14 PM
+'Generation date: 6/24/2019 5:45:06 PM
 Namespace B1ServiceLayer_1.SAPB1
     '''<summary>
     '''There are no comments for ServiceLayer in the schema.
@@ -96225,7 +96225,7 @@ Namespace B1ServiceLayer_1.SAPB1
         '        Me.OnPropertyChanged("VatGroup")
         '    End Set
         'End Property
-        '<Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Services.Design", "1.0.0")>  _
+        '<Global.System.CodeDom.Compiler.GeneratedCodeAttribute("System.Data.Services.Design", "1.0.0")> _
         'Private _VatGroup As VatGroup
         '''<summary>
         '''There are no comments for BusinessPartner in the schema.

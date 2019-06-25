@@ -91,23 +91,27 @@ Public Class clsPerform
     Public Sub InitConstants(currentOdataService As clsCISDLL_SL.ServiceLayerService)
         'Retrieve the B1 Configurator Setup table.
         Dim listConfigItems, listBatchItems As ArrayList, Code As String, sYN, s, sValue As String, o As Object
-        Dim Admininfo As CISDLL.B1ServiceLayer_1.SAPB1.AdminInfo
-        Dim PathAdmin As CISDLL.B1ServiceLayer_1.SAPB1.PathAdmin
+        Dim Admininfo As Jayrock.Json.JsonObject
+        Dim PathAdmin As Jayrock.Json.JsonObject
 
         Try
 
             sGenericItemGroup = ""
             sDfltBrch = ""
 
-            Admininfo = currentOdataService.Get_Admininfo()
-            bBranchHandling = SetTrueFalse(Admininfo.EnableBranches)
-            sDfltBrch = Admininfo.DefaultBranch
+            Admininfo = currentOdataService.Get_PostJson("CompanyService_GetAdminInfo")
+            sGenericItemGroup = ""
+            sDfltBrch = ""
+
+            sYN = Admininfo("EnableBranches")
+            bBranchHandling = SetTrueFalse(sYN)
+            sDfltBrch = Admininfo("DefaultBranch")
             If sDfltBrch Is Nothing Then
                 sDfltBrch = ""
             End If
 
-            PathAdmin = currentOdataService.Get_PathAdmin()
-            sAttachmentPath = PathAdmin.AttachmentsFolderPath
+            PathAdmin = currentOdataService.Get_PostJson("CompanyService_GetPathAdmin")
+            sAttachmentPath = PathAdmin("AttachmentsFolderPath")
 
 
             listConfigItems = currentOdataService.Get_JC1_CONFIG_Items()

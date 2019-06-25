@@ -86,7 +86,13 @@ Public Class Form1
 
                 s = "{""parameters"":{""quoteid"":150860,""customerid"":48,""customernumber"":""C00292"",""dealerid"":1,""dealeraccount"":""C00007"",""pricelist"":"""",""date"":""2019-03-11"",""preferred shipping method"":"""",""default shipping notes"":"""",""hide prices in reports"":""N"",""customdata"":""raz_sandbox2,1"",""ordertype"":""C"",""currencycode"":""USD"",""msrppricelist"":""1""},""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1},{""clientid"":""2"",""itemid"":""Z405"",""quantity"":1}]}"
 
+                'BOGEN
+                s = "{""parameters"":{""quoteid"":150860,""customerid"":48,""customernumber"":""C0000001"",""dealerid"":1,""dealeraccount"":"""",""pricelist"":"""",""date"":""2019-03-11"",""preferred shipping method"":"""",""default shipping notes"":"""",""hide prices in reports"":""N"",""customdata"":""BOGEN_DEV1,1"",""ordertype"":""C"",""currencycode"":""USD"",""msrppricelist"":""1""},""items"":[{""clientid"":""1"",""itemid"":""02-0047"",""quantity"":1},{""clientid"":""2"",""itemid"":""02-8000-01"",""quantity"":1}]}"
+
                 s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdvYSkdWUUn2ypYBWdBi08K3mXxyAAzqUdsyde7jovqWyusQgQYPrgHEV15sDo5/5LXTlraniblJV4XSCktHVwP8eF6UUo4mg0QC7QKvI1AqwtbLZtrKfWJZxZXDJ18xG6CRUI/rzPRS2qx4URAhncS8Mxu4oONfn8eDrtpxxO3wO+324v1UYO2uFsBGLUVIPR9f/y3Ndl9Y3ypIiV6YNQRMPLt84hnLASLSF1wS8lph/7bCTJO2c70rctVtfHRnmwJ3VAXPMXkbtnAoYNjxJE91pctD6GBlj+5dgH6odQVfWCpG8XXmk7zz1Z8Dg2o2loKiNoIIyobiiVUG/LdJB6Y99ukLWPnc4YnLS2FMzGMIo6CU1t0bAkN4NCm5EltyZHZFbe23MygiUZZYOYHCBci3Cz3oE0Dv7X0vGQUfCftvI+cYiKhnFWGLd1SNYDax0P9lRtA2XaZrKb5C4ztbHaVrMMdEPW+FgirybqzZdVBFzRKy0Ac072K/k="",""items"":[{""clientid"":""1"",""itemid"":""Z7MFX12"",""quantity"":1}]}"
+
+
+
                 TextBox1.Text = s
 
                 '    Private Const OP_SHIPTOINFO As String = "SHIPTOINFO"

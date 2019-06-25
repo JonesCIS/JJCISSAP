@@ -217,3 +217,4 @@ C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.vbproj.Gene
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.xml
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.pdb
+C:\Download\GitLocal\cis_source1\B1ToCIS_DLL\CISDLL\obj\Debug\CISDLL.vbprojResolveAssemblyReference.cache

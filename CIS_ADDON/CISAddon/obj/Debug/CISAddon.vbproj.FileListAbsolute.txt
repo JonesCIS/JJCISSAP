@@ -596,12 +596,6 @@ E:\GitLocalRepo\cis_source1\CIS_ADDON\CISAddon\bin\ko\System.Spatial.resources.d
 E:\GitLocalRepo\cis_source1\CIS_ADDON\CISAddon\bin\ru\System.Spatial.resources.dll
 E:\GitLocalRepo\cis_source1\CIS_ADDON\CISAddon\bin\zh-Hans\System.Spatial.resources.dll
 E:\GitLocalRepo\cis_source1\CIS_ADDON\CISAddon\bin\zh-Hant\System.Spatial.resources.dll
-C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.vbprojResolveAssemblyReference.cache
-C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\obj\Debug\Interop.SAPbobsCOM.dll
-C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\obj\Debug\Interop.SAPbouiCOM.dll
-C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.vbproj.ResolveComReference.cache
-C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.Resources.resources
-C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.vbproj.GenerateResource.Cache
 C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\bin\CISAddon.exe.config
 C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\bin\CISAddon.exe
 C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\bin\CISAddon.pdb
@@ -657,6 +651,12 @@ C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\bin\ru\System.Spatial.resour
 C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\bin\zh-Hans\System.Spatial.resources.dll
 C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\bin\zh-Hant\System.Spatial.resources.dll
 C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\bin\Interop.SAPbouiCOM.dll
+C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.vbprojResolveAssemblyReference.cache
+C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\obj\Debug\Interop.SAPbobsCOM.dll
+C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\obj\Debug\Interop.SAPbouiCOM.dll
+C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.vbproj.ResolveComReference.cache
+C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.Resources.resources
+C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.vbproj.GenerateResource.Cache
 C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.exe
 C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.xml
 C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.pdb
