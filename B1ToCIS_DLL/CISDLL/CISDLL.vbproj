@@ -266,10 +266,10 @@
     </COMReference>
   </ItemGroup>
   <ItemGroup>
-    <WebReferenceUrl Include="http://customorder2test.onrite.com/WebServices/cis_api4.asmx">
+    <WebReferenceUrl Include="http://sapb1qb.cisuat2.com/WebServices/cis_api4.asmx">
       <UrlBehavior>Dynamic</UrlBehavior>
       <RelPath>Web References\CIS_API\</RelPath>
-      <UpdateFromURL>http://customorder2test.onrite.com/WebServices/cis_api4.asmx</UpdateFromURL>
+      <UpdateFromURL>http://sapb1qb.cisuat2.com/WebServices/cis_api4.asmx</UpdateFromURL>
       <ServiceLocationURL>
       </ServiceLocationURL>
       <CachedDynamicPropName>

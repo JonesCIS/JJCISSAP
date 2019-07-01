@@ -116,7 +116,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "14.01"
+            sVersion = "14.02"
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
@@ -766,7 +766,7 @@ Public Class clsORD
 
         Catch ex As Exception
             s = ex.StackTrace
-            oApplication.SetStatusBarMessage("CIS Initialization Error. " & Msg$ & " " & ex.Message, SAPbouiCOM.BoMessageTime.bmt_Short, True)
+            oApplication.SetStatusBarMessage("CIS Initialization Error. " & Msg$ & " " & ex.Message & " " & s, SAPbouiCOM.BoMessageTime.bmt_Short, True)
             End
 
         End Try
@@ -3981,7 +3981,7 @@ Next_Field:
 
             sCardCode = oDBDS.GetValue("CardCode", 0)
             sSynch = oDBDS.GetValue("U_JC1_CISSynch", 0)
-            If s = "N" Then
+            If sSynch = "N" Then
                 'Do Nothing - not in CIS
                 Exit Sub
             End If

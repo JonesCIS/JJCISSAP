@@ -7,6 +7,7 @@ Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 Imports System.Xml.Serialization
 Imports System.Security.Cryptography
+Imports CISDLL
 'Imports SAPbobsCOM.BoDocumentTypes
 'Imports B1ToCIS_WS
 
@@ -44,6 +45,10 @@ Public Class B1ToCIS_WS
     Private bUSECOST As Boolean
     Private sExtKey As String
     Private oB1ToCISAPI As B1ToCISAPI_WCF.WCFServiceClient
+    Private sw As System.IO.StreamWriter
+    Private bDetailForceFile As Boolean
+    Private oPerform As clsPerform
+
     'Private Shared logfile As New TextWriterTraceListener("C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\LogFile.txt")
 
     <WebMethod(Description:="Perform Operation")> _
@@ -77,6 +82,7 @@ Public Class B1ToCIS_WS
 
 
             Try
+                bDetailForceFile = False
                 sConfig = System.Configuration.ConfigurationManager.AppSettings("DetailForceFile")
                 If sConfig Is Nothing Then
                     sConfig = ""
@@ -86,13 +92,14 @@ Public Class B1ToCIS_WS
                 ar = sConfig.Split(";")
 
                 If UCase(ar(0)) = "TRUE" Then
+                    bDetailForceFile = True
 
                     FileName = ar(1).Trim & Now.ToString("yyyyMMddhhmmssfff") & ".txt"
 
-                    Dim sw As New System.IO.StreamWriter(FileName, True)
+                    sw = New System.IO.StreamWriter(FileName, True)
                     sw.WriteLine(operation & " " & data)
                     sw.Flush()
-                    sw.Close()
+                    'sw.Close()
 
                 End If
 
@@ -388,12 +395,68 @@ Public Class B1ToCIS_WS
                 Throw ex
             End If
 
-            SetConnectionData()
-
-            InsertJC1Log(operation, data, "SUBMIT")
+           
 
 
-            If operation = OP_GETITEMINFO Then
+            If bSERVICE_LAYER = False Then
+
+                SetConnectionData()
+
+                InsertJC1Log(operation, data, "SUBMIT")
+
+                If operation = OP_GETITEMINFO = False Then
+
+                    s = GetItemInfo(source, w, obj, objParameters, company, bHANA)
+
+                    'ElseIf operation = OP_GETCUSTOMERINFO  Then
+                    '    s = GetCustomerInfo(source, w, obj)
+
+                    'ElseIf operation = OP_GETMARKETINFO   Then
+                    '    s = GetMarketInfo(source, w, obj)
+
+                    'ElseIf operation = OP_ELEMENTSTATUS Then
+                    '    s = GetElementStatus(source, w, obj)
+                    'Else
+                    '    oB1ToCIS_WCF = New B1ToCIS_WCF.WCFServiceClient
+                    '    s = oB1ToCIS_WCF.Perform(operation, data, source)
+                ElseIf operation = OP_SHIPTOINFO Then
+
+                    s = GetShipToInfo(source, w, obj, objParameters, company, bHANA)
+
+                Else
+                    If operation = "REVERTSTATUS" Then
+                        Dim ex1 As New Exception("Illegal Status - REVERTSTATUS not supported!")
+                        Throw ex1
+                    Else
+
+                        oB1ToCISAPI = New B1ToCISAPI_WCF.WCFServiceClient
+                        s = oB1ToCISAPI.Perform(operation, data, source)
+
+
+                        'Dim ex1 As New Exception("Invalid Operation!")
+                        'Throw ex1
+                    End If
+
+                End If
+
+            Else 'Service Layer = True
+
+                ' Login
+
+
+
+
+                ' Make the Call
+                'Logout
+                'return
+
+
+
+
+            End If
+
+
+            If operation = OP_GETITEMINFO And bSERVICE_LAYER = False Then
 
                 s = GetItemInfo(source, w, obj, objParameters, company, bHANA)
 
@@ -408,7 +471,7 @@ Public Class B1ToCIS_WS
                 'Else
                 '    oB1ToCIS_WCF = New B1ToCIS_WCF.WCFServiceClient
                 '    s = oB1ToCIS_WCF.Perform(operation, data, source)
-            ElseIf operation = OP_SHIPTOINFO Then
+            ElseIf operation = OP_SHIPTOINFO And bSERVICE_LAYER = False Then
 
                 s = GetShipToInfo(source, w, obj, objParameters, company, bHANA)
 
@@ -436,18 +499,64 @@ Public Class B1ToCIS_WS
 
         Catch ex As Exception
             EmitErrorBlock(w, ex.Message)
+
             Try
+                If bDetailForceFile Then
+                    sw.WriteLine(operation & " " & data & " " & ex.Message & ex.StackTrace)
+                    sw.Flush()
+                End If
                 InsertJC1Log(operation, ex.Message, "ERROR")
                 Return w.ToString
             Catch ex1 As Exception
                 EmitErrorBlock(w, ex1.Message)
                 Return w.ToString
-            End Try
 
+            End Try
+        Finally
+            Try
+                sw.Close()
+            Catch ex As Exception
+
+            End Try
 
         End Try
 
     End Function
+    Private Sub LogInServiceLayer(ByVal operation As String, ByRef w As JsonTextWriter, ByVal data As JsonObject, ByVal objParameters As JsonObject)
+        Dim bConnected As Boolean, sMsg As String
+
+
+        Try
+
+
+
+            oPerform = New clsPerform
+            'oPerform.sExtKey = System.Configuration.ConfigurationManager.AppSettings("ExternalWebServiceKey")
+            'If IsNothing(oPerform.sExtKey) Then
+            '    oPerform.sExtKey = String.Empty
+            'End If
+
+            'login to service layer
+            bConnected = clsPerform.ConnectToB1ServiceLayer(oPerform, True, sMsg)
+            If bConnected = False Then
+                Dim ex As New Exception(sMsg)
+                Throw ex
+            End If
+
+
+        Catch ex As Exception
+
+            Dim ex1 As New Exception("LogInServiceLayer" & ex.Message & " " & ex.InnerException.Message)
+            Throw ex1
+
+
+        End Try
+
+
+
+
+
+    End Sub
     Private Function GetShipToInfo(ByVal source As String, ByRef w As JsonTextWriter, ByVal data As JsonObject, ByVal objParameters As JsonObject, company As String, bHANA As Boolean) As String
 
         ' data = {"parameters":{}, "customerid":10008,"shiptoid":100,"shiptoname":"Default"}

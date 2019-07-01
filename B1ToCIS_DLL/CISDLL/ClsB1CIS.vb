@@ -843,7 +843,7 @@ Public Class ClsB1CIS
         Dim oCustomer As CISDLL.CIS_API.clsCustomer, iErr, iRet As Integer, sCISCustId, sCISEntityID, sErr As String
         Dim bfound As Boolean, oBP As SAPbobsCOM.BusinessPartners, bOK As Boolean
         Dim IDList() As Integer
-        Dim sYN, CISKey, CISPwd, CIS_APIUrl, CISUser, sMSG As String, sCurrency As String
+        Dim sYN, CISKey, CISPwd, CIS_APIUrl, CISUser, CIS_Synch, sMSG As String, sCurrency As String
 
         Try
 
@@ -858,6 +858,12 @@ Public Class ClsB1CIS
             If bOK = False Then
                 Dim ex As New Exception("HandleOneBP. BP not found: " & sCardCode)
                 Throw ex
+            End If
+
+
+            CIS_Synch = oBP.UserFields.Fields.Item("U_JC1_CISSynch").Value
+            If UCase(CIS_Synch.Trim) = "N" Then
+                Exit Sub
             End If
 
             If oBP.CardType <> SAPbobsCOM.BoCardTypes.cCustomer Then

@@ -9,6 +9,7 @@ Imports System.Xml
 Imports System.Xml.Serialization
 Imports System.Collections
 Imports System.Web
+Imports System.Web.Script.Serialization
 Imports Jayrock
 Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
@@ -99,7 +100,7 @@ Public Class clsPerform
             sGenericItemGroup = ""
             sDfltBrch = ""
 
-            Admininfo = currentOdataService.Get_PostJson("CompanyService_GetAdminInfo")
+            Admininfo = currentOdataService.Get_PostJson("POST", "CompanyService_GetAdminInfo")
             sGenericItemGroup = ""
             sDfltBrch = ""
 
@@ -110,7 +111,7 @@ Public Class clsPerform
                 sDfltBrch = ""
             End If
 
-            PathAdmin = currentOdataService.Get_PostJson("CompanyService_GetPathAdmin")
+            PathAdmin = currentOdataService.Get_PostJson("POST", "CompanyService_GetPathAdmin")
             sAttachmentPath = PathAdmin("AttachmentsFolderPath")
 
 
@@ -149,7 +150,7 @@ Public Class clsPerform
 
         Catch ex As Exception
 
-            Dim ex1 As New Exception("Error in InitContstants: " & ex.Message)
+            Dim ex1 As New Exception("Error in InitContstants: " & ex.Message & " " & ex.StackTrace)
 
             Throw ex1
 
@@ -373,9 +374,19 @@ Public Class clsPerform
 
     End Sub
     Private Sub CreateAlState(currentOdataService As clsCISDLL_SL.ServiceLayerService)
+        Dim stateList, oneState As Jayrock.Json.JsonObject, arStateList As Jayrock.Json.JsonArray
+
         alState = New ArrayList
 
-        alState = currentOdataService.Get_States()
+        stateList = currentOdataService.Get_PostJson("POST", "StatesService_GetStateList")
+        arStateList = stateList("StatesParams")
+
+
+
+        For Each oneState In arStateList
+            alState.Add(oneState("Code"))
+        Next
+
 
     End Sub
     Private Sub CreateAlState()
@@ -508,12 +519,6 @@ Public Class clsPerform
             Else
 
                 'Service Layer
-
-
-                If operation = OP_B1Test Then
-
-
-                End If
 
 
                 If operation = OP_B1Test Then
@@ -1407,13 +1412,6 @@ return_success:
             End If
 
 
-            If 1 = 2 Then
-
-                currentOdataService.GetOneBP("C00292", "CardCode, VatLiable")
-
-
-            End If
-
             sQuoteID = data("quoteid")
             bProdMode = data("prodmode")
             oCIS_API = ClsB1CIS.Init_CIS_API_SL(Me)
@@ -1421,6 +1419,7 @@ return_success:
             'First Get the Quote data by calling CIS API Web service here. 
 
             ClsB1CIS.GetCIS_Quote_SL(Me, sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
+
 
             sQuoteNum = oQuoteHeader.QuoteNumberBase
 
@@ -2333,6 +2332,8 @@ return_success:
 
                             If oProducListConfig.AutoExpandItems = True Then
 
+                                'CIS has already expanded the items
+
                             Else
 
                                 'CIS has not expanded the items but they should be expanded for B1
@@ -2476,10 +2477,13 @@ return_success:
                             End If
                         End If
 
+                    ElseIf oProducListItem.Type = CIS_API.ProductListItemType.CUSTOMPART_TYPE Then
+                        s = "Handle Custom Part Here"
+
                     Else
 
-                            Dim ex As New Exception("Invalid ProductListItem.Type" & oProducListItem.Type.ToString)
-                            Throw ex
+                        Dim ex As New Exception("Invalid ProductListItem.Type" & oProducListItem.Type.ToString)
+                        Throw ex
 
                     End If
 
@@ -5874,7 +5878,9 @@ InvalidCustomer:
         Dim description, PricelistToUse, sCustomerTaxable As String, dCost As Double, sTaxable, taxable As String, discount, dealerprice As Double
         Dim bp As CISDLL.B1ServiceLayer_1.SAPB1.BusinessPartner, customdata, ar(), cardcodeToUse As String
         Dim oItem As CISDLL.B1ServiceLayer_1.SAPB1.Item
-        Dim EvalSystem, VATLiable As String, LstEvlPric, AvgPrice As Double
+        Dim EvalSystem, VATLiable As String, LstEvlPric, AvgPrice As Double, oJsonReturn As Jayrock.Json.JsonObject
+        Dim ItemPriceParams As SAPB1.ItemPriceParams 'Jayrock.Json.JsonObject
+        Dim ItemPriceReturnParams As New Jayrock.Json.JsonObject, sB1Currency As String
 
         '{""parameters"":{""quoteid"":150860,""customerid"":48,""customernumber"":""C00292"",""dealerid"":1,""dealeraccount"":""C00007"",""pricelist"":"""",""date"":""2019-03-11"",
         '""preferred shipping method"":"""",""default shipping notes"":"""",""hide prices in reports"":""N"",""customdata"":""raz_sandbox2,1"",""ordertype"":""C"",""currencycode"":""USD"",""msrppricelist"":"1"},
@@ -5955,20 +5961,68 @@ InvalidCustomer:
             sTaxable = GetTaxable(oItem.VatLiable)
             EvalSystem = oItem.CostAccountingMethod.ToString
 
+            Dim ItemParamObject = New Jayrock.Json.JsonObject
+            Dim ItemParams = New Jayrock.Json.JsonObject
 
-            dPrice = GetOneItemPrice(itemid, cardcodeToUse, quantity, dDate, currency, PricelistToUse)
+
+
+            sB1Currency = ClsB1CIS.GetB1Currency(currency, oCompany)
+
+            ItemParams("ItemCode") = itemid
+            ItemParams("CardCode") = cardcode
+            ItemParams("Date") = dDate.ToString("yyyyMMdd")
+            ItemParams("Currency") = sB1Currency
+            'ItemPriceParams.UoMEntry = "" 'if different from Inventory UOM and available
+            ItemParams("UoMQuantity") = quantity 'This will discount by the quantity/price break if any
+            'ItemPriceParams.InventoryQuantity = Quantity this bill cause quantity to be muliplied by price
+            ItemParams("PriceList") = "0" 'non-zero price list will overwrite customer default price list
+            ItemParamObject("ItemPriceParams") = ItemParams
+
+            ''ItemPriceParams.ItemCode = itemid
+            ''ItemPriceParams.CardCode = cardcode
+            ''ItemPriceParams.Date = dDate.ToString("yyyy-MM-dd")
+            ''ItemPriceParams.Currency = sB1Currency
+            ' ''ItemPriceParams.UoMEntry = "" 'if different from Inventory UOM and available
+            ''ItemPriceParams.UoMQuantity = quantity 'This will discount by the quantity/price break if any
+            ' ''ItemPriceParams.InventoryQuantity = Quantity this bill cause quantity to be muliplied by price
+            ''ItemPriceParams.PriceList = "0" 'non-zero price list will overwrite customer default price list
+
+            'Dim serializer As New JavaScriptSerializer, body As Jayrock.Json.JsonObject
+            'Dim params As String = serializer.Serialize(ItemParamObject)
+            'params = params.Replace("sDate", "Date")
+
+            'dPrice = GetOneItemPrice(itemid, cardcodeToUse, quantity, dDate, currency, PricelistToUse)
+
+            'body = New Jayrock.Json.JsonObject
+            'body.Add("ItemPriceParams", params)
+
+            ItemPriceReturnParams = currentOdataService.Get_PostJson("POST", "CompanyService_GetItemPrice", ItemParamObject.ToString)
+            dPrice = CDbl(ItemPriceReturnParams("Price").ToString)
 
             dealerprice = dPrice
             If dealerid <> 1 Then
-                dPrice = GetOneItemPrice(itemid, "", quantity, dDate, currency, sMsrpPriceList)
+                ItemParams("CardCode") = ""
+                If Not IsNumeric(sMsrpPriceList) Then
+                    sMsrpPriceList = "0"
+                End If
+                ItemParams("PriceList") = CInt(sMsrpPriceList)
+                ItemParamObject("ItemPriceParams") = ItemParams
+
+                ItemPriceReturnParams = currentOdataService.Get_PostJson("POST", "CompanyService_GetItemPrice", ItemParamObject.ToString)
+                dPrice = CDbl(ItemPriceReturnParams("Price").ToString)
+                'dPrice = GetOneItemPrice(itemid, "", quantity, dDate, currency, sMsrpPriceList)
             End If
 
 
 
             'Get the cost
-            If sCostList.Trim <> "" Then
+            If IsNumeric(sCostList) Then
                 'use the configured cost list in all cases
-                dCost = GetOneItemPrice(itemid, "", quantity, dDate, currency, sCostList)
+                ItemParams("CardCode") = ""
+                ItemParams("PriceList") = CInt(sCostList)
+                ItemParamObject("ItemPriceParams") = ItemParams
+                ItemPriceReturnParams = currentOdataService.Get_PostJson("POST", "CompanyService_GetItemPrice", ItemParamObject.ToString)
+                dCost = CDbl(ItemPriceReturnParams("Price").ToString)
             Else
                 'Just use the average or standard in OITM
                 'This is then same lookup again but keeps the data in the return batch consistent.
@@ -5978,17 +6032,6 @@ InvalidCustomer:
             End If
 
 
-            '', dealerid, dealeraccountnumber, dealerprice
-            'If dealerid = 1 Then 'Normal Handling
-            '    B1_GetItemInfo(cardcode, itemid, quantity, price, dtDate, description, PricelistToUse, dCost, sTaxable, discount)
-            '    dealerprice = price
-            'Else 'Dealer Handling
-            '    PricelistToUse = ""
-            '    B1_GetItemInfo(dealeraccountnumber, itemid, quantity, price, dtDate, description, PricelistToUse, dCost, sTaxable, discount)
-            '    dealerprice = price
-            '    price = GetPriceByListNum("", itemid, iMSRP_PRICELIST)
-
-            'End If
 
 
             WriteOneItem(w, clientid, itemid, False, quantity, description, dPrice, dCost, sTaxable, dealerprice)
@@ -6104,22 +6147,31 @@ InvalidCustomer:
             sB1Currency = ClsB1CIS.GetB1Currency(currency, oCompany)
 
             If bServiceLayer Then
-                Dim ItemPriceParams As New SAPB1.ItemPriceParams
-                Dim ItemPriceReturnParams As CISDLL.B1ServiceLayer_1.SAPB1.ItemPriceReturnParams
+                Dim ItemPriceParams As Jayrock.Json.JsonObject
+                Dim ItemPriceReturnParams As New Jayrock.Json.JsonObject
 
 
-                ItemPriceParams.ItemCode = ItemCode
-                ItemPriceParams.CardCode = CardCode
-                ItemPriceParams.Date = dDate.ToString("yyyy-MM-dd")
-                ItemPriceParams.Currency = sB1Currency
-                'ItemPriceParams.UoMEntry = "" 'if different from Inventory UOM and available
-                ItemPriceParams.UoMQuantity = Quantity 'This will discount by the quantity/price break if any
-                'ItemPriceParams.InventoryQuantity = Quantity this bill cause quantity to be muliplied by price
-                ItemPriceParams.PriceList = pricelist 'non-zero price list will overwrite customer default price list
+                ItemPriceParams.Add("CardCode", CardCode)
+                ItemPriceParams.Add("ItemCode", ItemCode)
+                ItemPriceParams.Add("Currency", sB1Currency)
+                ItemPriceParams.Add("Date", dDate.ToString("yyyy-MM-dd"))
+                ItemPriceParams.Add("UoMQuantity", Quantity)
+                ItemPriceParams.Add("InventoryQuantity", 0)
+                ItemPriceParams.Add("PriceList", "0")
 
-                ItemPriceReturnParams = currentOdataService.GetItemPrice(ItemPriceParams)
 
-                dPrice = ItemPriceReturnParams.Price
+                'ItemPriceParams.ItemCode = ItemCode
+                'ItemPriceParams.CardCode = CardCode
+                'ItemPriceParams.Date = dDate.ToString("yyyy-MM-dd")
+                'ItemPriceParams.Currency = sB1Currency
+                ''ItemPriceParams.UoMEntry = "" 'if different from Inventory UOM and available
+                'ItemPriceParams.UoMQuantity = Quantity 'This will discount by the quantity/price break if any
+                ''ItemPriceParams.InventoryQuantity = Quantity this bill cause quantity to be muliplied by price
+                'ItemPriceParams.PriceList = pricelist 'non-zero price list will overwrite customer default price list
+
+                'ItemPriceReturnParams = currentOdataService.GetItemPrice(ItemPriceParams)
+
+                dPrice = 0
 
 
 
