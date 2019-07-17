@@ -23,7 +23,7 @@
     <OutputPath>bin\Debug\</OutputPath>
     <DocumentationFile>CISDLL.xml</DocumentationFile>
     <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022</NoWarn>
-    <PlatformTarget>x86</PlatformTarget>
+    <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -180,6 +180,9 @@
     <None Include="Web References\CIS_API\clsGetProductListResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
+    <None Include="Web References\CIS_API\clsGetQuoteAttachmentResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
     <None Include="Web References\CIS_API\clsGetQuoteExtResponse1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
@@ -266,10 +269,10 @@
     </COMReference>
   </ItemGroup>
   <ItemGroup>
-    <WebReferenceUrl Include="http://sapb1qb.cisuat2.com/WebServices/cis_api4.asmx">
+    <WebReferenceUrl Include="http://bogenqb.cisuat2.com/WebServices/cis_api4.asmx">
       <UrlBehavior>Dynamic</UrlBehavior>
       <RelPath>Web References\CIS_API\</RelPath>
-      <UpdateFromURL>http://sapb1qb.cisuat2.com/WebServices/cis_api4.asmx</UpdateFromURL>
+      <UpdateFromURL>http://bogenqb.cisuat2.com/WebServices/cis_api4.asmx</UpdateFromURL>
       <ServiceLocationURL>
       </ServiceLocationURL>
       <CachedDynamicPropName>

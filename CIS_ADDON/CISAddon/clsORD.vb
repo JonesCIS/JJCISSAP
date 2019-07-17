@@ -116,7 +116,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "14.02"
+            sVersion = "14.04"
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
@@ -343,6 +343,7 @@ Public Class clsORD
                     AddAlphaField("OCRD", "JC1_EmailConf", "Email Confirmation", 1, "Y,N", "Yes, No", "N")
                     AddAlphaField("OCRD", "JC1_HidePrice", "Hide Prices", 1, "Y,N", "Yes, No", "N")
                     AddAlphaField("OCRD", "JC1_CISSynch", "CIS Synchronization", 1, "N,C,D", "Not Synched, Customer, Dealer", "C")
+
                     '
                     addField("CRD1", "JC1_CIS_ID", "CIS Shipto ID", db_Alpha, 30, st_None, "", "", "")
                     addField("CRD1", "JC1_CIS_ZN", "Shipping Zone", db_Alpha, 254, st_None, "", "", "")
@@ -633,6 +634,26 @@ Public Class clsORD
                 sTname = "@" & sTname
                 addField(sTname, "Seq_Nbr", "Sequence Number", db_Alpha, 30, st_None, "", "", "")
 
+            ElseIf UCase(sCompanyCustomized.Trim) = "BOGEN" Then
+
+
+                sTname = "ORDR"
+                addField(sTname, "V33_CUST_REF", "Customer Reference", db_Alpha, 254, st_None, "", "", "")
+                addField(sTname, "BGN_ORD_SCH_ID", "School ID", db_Alpha, 50, st_None, "", "", "")
+                addField(sTname, "BGN_ORD_SCH_NM", "School Name", db_Alpha, 50, st_None, "", "", "")
+                addField(sTname, "BGN_ORD_SCH_STID", "State School ID", db_Alpha, 50, st_None, "", "", "")
+                addField(sTname, "BGN_ORD_SCH_ADDR1", "School Address 1", db_Alpha, 100, st_None, "", "", "")
+                addField(sTname, "BGN_ORD_SCH_ADDR2", "School Address 2", db_Alpha, 100, st_None, "", "", "")
+                addField(sTname, "BGN_ORD_SCH_CTY", "School City", db_Alpha, 50, st_None, "", "", "")
+                addField(sTname, "BGN_ORD_SCH_ST", "School State", db_Alpha, 50, st_None, "", "", "")
+                addField(sTname, "BGN_ORD_SCH_ZIPCD", "School ZipCode", db_Alpha, 10, st_None, "", "", "")
+                addField(sTname, "BGN_ORD_SCH_CTY", "School City", db_Alpha, 50, st_None, "", "", "")
+                addField(sTname, "BGN_ORD_SCH_CNTY", "School County", db_Alpha, 50, st_None, "", "", "")
+                addField(sTname, "BGN_ORD_SCH_CNTRY", "School Country", db_Alpha, 50, st_None, "", "", "")
+                addField(sTname, "BGN_ORD_SCH_PHN_NUM", "School Phone Number", db_Alpha, 50, st_None, "", "", "")
+                AddAlphaField("OCRD", "JC1_PORequired", "PO Required in QB", 1, "Y,N", "Yes, No", "Y")
+
+
 
             End If
 
@@ -700,12 +721,7 @@ Public Class clsORD
                 bFound = ClsB1CIS.GetQuoteReport(413772, "CUSTOMERCONFIRMATION", arBytes)
                 nLength = arBytes.Length
 
-
-
             End If
-
-
-
 
             Msg$ = "Class_New.0.9 - Sync Inventory"
             GetOneConfigRec("CISSynch", sYN, sLastUpdate)

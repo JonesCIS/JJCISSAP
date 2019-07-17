@@ -20,6 +20,7 @@ Public Class ClsB1CIS
     Public Shared sVendorConfirmation As String
     Public Shared oCIS_API As CIS_API.CIS_API4
     Public Shared sCompanyCustomized As String
+    Public Shared sPORequired As String
     Public Shared sLinkBP As String
     Public Shared sQASeparator As String
     Public Shared bBOMSmtPt As Boolean
@@ -106,6 +107,9 @@ Public Class ClsB1CIS
         oFileStream = New System.IO.FileStream(sFullPath, System.IO.FileMode.Create)
         oFileStream.Write(arBytes, 0, arBytes.Length)
         oFileStream.Close()
+
+
+        Return True
 
 
     End Function
@@ -1439,6 +1443,20 @@ Next_For:
             ExternalReference2 = GetPaymentTerms(iPayterms, oCompany)
 
             ExternalReference3 = ""
+            Try
+                ExternalReference3 = oBP.UserFields.Fields.Item("U_JC1_PORequired").Value
+            Catch
+            End Try
+
+            If UCase(sCompanyCustomized) = "BOGEN" Then
+
+                If ExternalReference3 <> "N" Then
+                    ExternalReference3 = "Y"
+                End If
+
+            End If
+
+
         End If
 
         CardName = oBP.CardName
@@ -1484,8 +1502,8 @@ Next_For:
 
     End Function
     Public Shared Function GetSalesRep(sCISKey As String, oCompany As SAPbobsCOM.Company) As Integer
-        Dim rs As SAPbobsCOM.Recordset, sSQL As String, SlpCode As Integer, sSlpName As String
-        rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String, SlpCode As Integer, sSlpName, sCommand As String
+        Dim objJson As Jayrock.Json.JsonObject, arJson As Jayrock.Json.JsonArray
 
         If IsNumeric(sCISKey) Then
             'get the name
@@ -1494,17 +1512,35 @@ Next_For:
                 Return -1
             Else
                 'Get the Sales Rep Name
-                sSQL = "Select ""SlpCode"" from OSLP where ""SlpName"" = '" & sSlpName & "'"
-                rs.DoQuery(sSQL)
-                If rs.RecordCount > 0 Then
-                    'Try to look up default sales rep in CIS by Name
-                    SlpCode = rs.Fields.Item(0).Value
-                    Return SlpCode
-                Else
-                    Return -1
-                End If
-            End If
+                If bServiceLayer = True Then
 
+                    sCommand = "SalesPersons()?$filter=SalesEmployeeName eq '" & sSlpName.Trim & "'&$select=SalesEmployeeCode"
+                    objJson = currentOdataService.Get_PostJson(sCommand, "GET")
+                    arJson = objJson("value")
+                    If arJson.Count < 1 Then
+                        Return -1
+                    Else
+                        Return CInt(arJson(0))
+                    End If
+
+
+                Else
+                    'Get the Sales Rep Name
+                    rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+                    sSQL = "Select ""SlpCode"" from OSLP where ""SlpName"" = '" & sSlpName & "'"
+                    rs.DoQuery(sSQL)
+                    If rs.RecordCount > 0 Then
+                        'Try to look up default sales rep in CIS by Name
+                        SlpCode = rs.Fields.Item(0).Value
+                        Return SlpCode
+                    Else
+                        Return -1
+                    End If
+
+                End If
+
+
+            End If
 
         Else
             Return -1
@@ -1748,7 +1784,7 @@ Next_For:
         oCustomer.Reference = ReferenceDetails '?
 
 
-        If UCase(sCompanyCustomized) = "RAZ" Then
+        If UCase(sCompanyCustomized) = "RAZ" Or UCase(sCompanyCustomized) = "BOGEN" Then
             CISUser = HandleSalesRep(SalesPersonCode, oCompany)
             oCustomer.SalesRepId = CISUser
         End If
@@ -2484,7 +2520,7 @@ next_item:
             Dim rsltItems As List(Of B1ServiceLayer_1.SAPB1.Item)
 
 
-            sFilter = "startswith(U_JC1BOM,'ItemId:Z300;Quantity:1;ItemId:Z405;Quantity:1;ItemId:Z506T;Quantity:1;ItemId:Z7MFX12;Quantity:1')"
+            'sFilter = "startswith(U_JC1BOM,'ItemId:Z300;Quantity:1;ItemId:Z405;Quantity:1;ItemId:Z506T;Quantity:1;ItemId:Z7MFX12;Quantity:1')"
 
             '" startswith(U_JC1BOM,'ItemId:Z300;Quantity:1;ItemId:Z405;Quantity:1;ItemId:Z506T;Quantity:1;ItemId:Z7MFX12;Quantity:1') and ItemCode eq 'CBM1000008'"
 

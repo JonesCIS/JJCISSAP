@@ -50176,6 +50176,8 @@ There are no comments for ComplexType SAPB1.UserDefaultGroupParams in the schema
 	<remarks/>
 </member><member name="E:CISDLL.CIS_API.CIS_API4.UpdateQuoteStatusCompleted">
 	<remarks/>
+</member><member name="E:CISDLL.CIS_API.CIS_API4.GetQuoteAttachmentCompleted">
+	<remarks/>
 </member><member name="E:CISDLL.CIS_API.CIS_API4.UpdateQuoteDataCompleted">
 	<remarks/>
 </member><member name="E:CISDLL.CIS_API.CIS_API4.GetAggregateCompleted">
@@ -50301,6 +50303,12 @@ There are no comments for ComplexType SAPB1.UserDefaultGroupParams in the schema
 </member><member name="M:CISDLL.CIS_API.CIS_API4.UpdateQuoteStatusAsync(System.Int32,CISDLL.CIS_API.QuoteStatus,CISDLL.CIS_API.clsQuotePlaceOrderInputs,System.String[])">
 	<remarks/>
 </member><member name="M:CISDLL.CIS_API.CIS_API4.UpdateQuoteStatusAsync(System.Int32,CISDLL.CIS_API.QuoteStatus,CISDLL.CIS_API.clsQuotePlaceOrderInputs,System.String[],System.Object)">
+	<remarks/>
+</member><member name="M:CISDLL.CIS_API.CIS_API4.GetQuoteAttachment(System.Int32,System.Int32,System.String[])">
+	<remarks/>
+</member><member name="M:CISDLL.CIS_API.CIS_API4.GetQuoteAttachmentAsync(System.Int32,System.Int32,System.String[])">
+	<remarks/>
+</member><member name="M:CISDLL.CIS_API.CIS_API4.GetQuoteAttachmentAsync(System.Int32,System.Int32,System.String[],System.Object)">
 	<remarks/>
 </member><member name="M:CISDLL.CIS_API.CIS_API4.UpdateQuoteData(System.Int32,CISDLL.CIS_API.clsQuoteUpdateDataInputs,System.String[])">
 	<remarks/>
@@ -50844,6 +50852,26 @@ There are no comments for ComplexType SAPB1.UserDefaultGroupParams in the schema
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.LocationField">
 	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsAttachmentRecord.AttachmentId">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsAttachmentRecord.AttachTitle">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsAttachmentRecord.SubType">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsAttachmentRecord.Comments">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsAttachmentRecord.FileSize">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsAttachmentRecord.MimeType">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsAttachmentRecord.FileExtension">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsAttachmentRecord.CreatedBy">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsAttachmentRecord.DateCreated">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.clsAttachmentRecord">
+	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsCompositeImageList.baseImages">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsCompositeImageList.overlayImages">
@@ -50905,6 +50933,16 @@ There are no comments for ComplexType SAPB1.UserDefaultGroupParams in the schema
 </member><member name="F:CISDLL.CIS_API.ProductStatusCode.COMPLETE">
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.ProductStatusCode">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsProductListQuestion.QuestionId">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsProductListQuestion.PathIndex">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsProductListQuestion.Contents">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsProductListQuestion.OptionalContents">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.clsProductListQuestion">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsProductListPart.QuoteProductId">
 	<remarks/>
@@ -51008,16 +51046,6 @@ There are no comments for ComplexType SAPB1.UserDefaultGroupParams in the schema
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsProductListPartCustom">
 	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsProductListQuestion.QuestionId">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsProductListQuestion.PathIndex">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsProductListQuestion.Contents">
-	<remarks/>
-</member><member name="P:CISDLL.CIS_API.clsProductListQuestion.OptionalContents">
-	<remarks/>
-</member><member name="T:CISDLL.CIS_API.clsProductListQuestion">
-	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsProductListConfig.QuoteProductId">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsProductListConfig.ConfigId">
@@ -51091,6 +51119,8 @@ There are no comments for ComplexType SAPB1.UserDefaultGroupParams in the schema
 </member><member name="P:CISDLL.CIS_API.clsQuotePackage.productList">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsQuotePackage.compositeImages">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsQuotePackage.attachments">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsQuotePackage.valid">
 	<remarks/>
@@ -51337,6 +51367,10 @@ There are no comments for ComplexType SAPB1.UserDefaultGroupParams in the schema
 </member><member name="F:CISDLL.CIS_API.LoadOptions.ExternalRequest">
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.LoadOptions">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.clsCISApplicationBase">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.clsSearchableBase">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsQuotePackageExt.quoteExt">
 	<remarks/>
@@ -51654,6 +51688,20 @@ There are no comments for ComplexType SAPB1.UserDefaultGroupParams in the schema
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.clsUpdateQuoteDataResponse">
 	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsGetQuoteAttachmentResponse.attachmentId">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsGetQuoteAttachmentResponse.Attachment">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsGetQuoteAttachmentResponse.Title">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsGetQuoteAttachmentResponse.FileExtension">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsGetQuoteAttachmentResponse.MimeType">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.clsGetQuoteAttachmentResponse.ByteCount">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.clsGetQuoteAttachmentResponse">
+	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsUpdateQuoteStatusResponse.orderNumber">
 	<remarks/>
 </member><member name="P:CISDLL.CIS_API.clsUpdateQuoteStatusResponse.revisedQuoteId">
@@ -51793,6 +51841,12 @@ There are no comments for ComplexType SAPB1.UserDefaultGroupParams in the schema
 </member><member name="P:CISDLL.CIS_API.UpdateQuoteStatusCompletedEventArgs.Result">
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.UpdateQuoteStatusCompletedEventArgs">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.GetQuoteAttachmentCompletedEventHandler">
+	<remarks/>
+</member><member name="P:CISDLL.CIS_API.GetQuoteAttachmentCompletedEventArgs.Result">
+	<remarks/>
+</member><member name="T:CISDLL.CIS_API.GetQuoteAttachmentCompletedEventArgs">
 	<remarks/>
 </member><member name="T:CISDLL.CIS_API.UpdateQuoteDataCompletedEventHandler">
 	<remarks/>

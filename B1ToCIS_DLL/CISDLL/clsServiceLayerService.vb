@@ -488,16 +488,50 @@ Public Class clsCISDLL_SL
         Public Function GetCurrentPage() As Integer
             Return currentPage
         End Function
+        Public Function LoginServer_1(ByVal cred As SboCred) As B1Session
+            Dim session As B1Session = Nothing, s As String, obj, objBody As Jayrock.Json.JsonObject
 
+            Try
+                s = " - before session"
+
+                strCurrentSessionGUID = String.Empty
+                Dim login As Uri = New Uri(strCurrentServerURL & "Login")
+
+                objBody = New Jayrock.Json.JsonObject
+                objBody.Add("UserName", cred.UserName)
+                objBody.Add("Password", cred.Password)
+                objBody.Add("CompanyDB", cred.CompanyDB)
+
+                Try
+
+                    s = "session: " & cred.UserName & " " & cred.CompanyDB & " " & login.ToString
+
+                    obj = POST_Login("POST", strCurrentServerURL & "Login", objBody.ToString)
+
+
+                Catch ex As Exception
+                    Dim ex1 As New Exception(s & " " & ex.Message & " " & ex.StackTrace)
+                    Throw ex1
+                End Try
+
+
+                If session IsNot Nothing Then
+                    strCurrentSessionGUID = obj("SessionId")
+                End If
+
+            Catch ex As Exception
+                'strCurrentSessionGUID = String.Empty
+                Dim ex1 As New Exception("LoginServer: Verify Case Sensitive B1 Credentials - " & ex.Message & " " & ex.StackTrace)
+                Throw ex1
+            End Try
+
+            Return session
+        End Function
         Public Function LoginServer(ByVal cred As SboCred) As B1Session
             Dim session As B1Session = Nothing, s As String, obj, objBody As Jayrock.Json.JsonObject
 
             Try
                 s = " - before session"
-                objBody = New Jayrock.Json.JsonObject
-                objBody.Add("UserName", cred.UserName)
-                objBody.Add("Password", cred.Password)
-                objBody.Add("CompanyDB", cred.CompanyDB)
 
                 strCurrentSessionGUID = String.Empty
                 Dim login As Uri = New Uri(strCurrentServerURL & "Login")
@@ -511,10 +545,6 @@ Public Class clsCISDLL_SL
 
                     session = CType(currentServiceContainer.Execute(Of B1Session)(login, "POST", True, body).SingleOrDefault(), B1Session)
 
-
-                    session = New B1Session
-
-                    session.SessionId = obj("SessionId")
 
                 Catch ex As Exception
                     Dim ex1 As New Exception(s & " " & ex.Message & " " & ex.StackTrace)
@@ -1234,7 +1264,7 @@ Public Class clsCISDLL_SL
 
 
         End Function
-        Public Function Get_PostJson(strCommandType As String, sMethod As String, Optional body As String = Nothing) As Jayrock.Json.JsonObject
+        Public Function POST_Login(strCommandType As String, sMethod As String, Optional body As String = Nothing) As Jayrock.Json.JsonObject
             Dim listAdmininfo As ArrayList = New ArrayList(), s As String
             'Dim interRsltAdmininfo As DataServiceQuery(Of AdminInfo)
             Dim response As QueryOperationResponse(Of AdminInfo) = Nothing
@@ -1252,6 +1282,103 @@ Public Class clsCISDLL_SL
 
             Try
 
+
+
+                Try
+                    Dim strRequstCmd As String = sMethod
+                    Dim cmdQuery As Uri = New Uri(strRequstCmd)
+
+                    request = DirectCast(WebRequest.Create(cmdQuery), HttpWebRequest)
+                    request.Method = strCommandType
+                    request.ContentType = "application/json;odata=minimalmetadata;charset=utf8"
+                    request.ContentLength = lenBody
+                    request.Accept = "application/json;odata=minimalmetadata"
+                    request.KeepAlive = True
+                    request.ServicePoint.Expect100Continue = False
+                    request.AllowAutoRedirect = True
+                    strB1Session = "B1SESSION=" & strCurrentSessionGUID
+                    request.Timeout = 10000000
+
+                    If Not String.IsNullOrEmpty(strCurrentRouteIDString) Then strB1Session += "; " & strCurrentRouteIDString
+                    request.Headers.Add("Cookie", strB1Session)
+
+                    'Add the body content
+                    If Not IsNothing(body) Then
+                        Dim requestWriter As New StreamWriter(request.GetRequestStream())
+                        requestWriter.Write(body)
+                        requestWriter.Close()
+                    End If
+
+
+
+                    webResponse = request.GetResponse()
+
+
+                    httpResponse = DirectCast(webResponse, HttpWebResponse)
+
+                    responseStream = httpResponse.GetResponseStream()
+
+                    streamRdr = New StreamReader(responseStream)
+                    data_in = streamRdr.ReadToEnd
+
+                    streamRdr.Close()
+                    httpResponse.Close()
+
+
+
+                    Try
+                        oJsonReturn = CType(Jayrock.Json.Conversion.JsonConvert.Import(data_in), Jayrock.Json.JsonObject)
+                    Catch ex As Exception
+                        Dim ex1 As New Exception(" POST_Login - Invalid JSON Data")
+
+                        Throw ex
+                    End Try
+
+
+                    'webClient.BaseAddress = strCurrentServerURL & "CompanyService_GetAdminInfo"
+
+
+
+                    'response = currentServiceContainer.Execute(Of AdminInfo)(cmdQuery, strCommandType, True, queryOptions)
+                    'strCurrentSessionGUID = String.Empty
+                Catch ex As Exception
+
+                    s = "POST_Login - Execute: " & ex.Message
+                    Dim ex1 As New Exception(s)
+                    Throw ex1
+                End Try
+
+
+                Return oJsonReturn
+
+
+            Catch ex As Exception
+                s = "POST_Login: " & ex.Message & " " & sMethod
+                Dim ex1 As New Exception(s)
+                Throw ex1
+            End Try
+
+
+        End Function
+        Public Function Get_PostJson(strCommandType As String, sMethod As String, Optional body As String = Nothing, Optional ContentType As String = "") As Jayrock.Json.JsonObject
+            Dim listAdmininfo As ArrayList = New ArrayList(), s, strError As String
+            'Dim interRsltAdmininfo As DataServiceQuery(Of AdminInfo)
+            Dim response As QueryOperationResponse(Of AdminInfo) = Nothing
+            Dim queryOptions As UriOperationParameter() = Nothing
+            Dim queryOption As UriOperationParameter, lenBody As Integer = 0
+            Dim responseStream As Stream, streamRdr As StreamReader
+            Dim strB1Session, data_in As String, oJsonReturn As Jayrock.Json.JsonObject
+            Dim request As HttpWebRequest
+            Dim httpResponse As HttpWebResponse
+            Dim webResponse As WebResponse
+            Dim dfltContenType As String = "application/json;odata=minimalmetadata;charset=utf8"
+
+            If Not IsNothing(body) Then
+                lenBody = body.Length
+            End If
+
+            Try
+
                 If Not String.IsNullOrEmpty(strCurrentSessionGUID) Then
 
                     Try
@@ -1260,7 +1387,11 @@ Public Class clsCISDLL_SL
 
                         request = DirectCast(WebRequest.Create(cmdQuery), HttpWebRequest)
                         request.Method = strCommandType
-                        request.ContentType = "application/json;odata=minimalmetadata;charset=utf8"
+                        If ContentType.Trim = String.Empty Then
+                            request.ContentType = dfltContenType
+                        Else
+                            request.ContentType = ContentType
+                        End If
                         request.ContentLength = lenBody
                         request.Accept = "application/json;odata=minimalmetadata"
                         request.KeepAlive = True
@@ -1294,15 +1425,23 @@ Public Class clsCISDLL_SL
                         streamRdr.Close()
                         httpResponse.Close()
 
+                        If dfltContenType = request.ContentType Then
+                            Try
+                                oJsonReturn = CType(Jayrock.Json.Conversion.JsonConvert.Import(data_in), Jayrock.Json.JsonObject)
+                            Catch ex As Exception
+                                Dim ex1 As New Exception(" Get_Admininfo - Invalid JSON Data")
 
+                                Throw ex1
+                            End Try
+                        Else 'multipart/mixed;boundary=batch_36522ad7-fc75-4b56-8c71-56071383e77c
+                            'Parse out batch response here
+                            Dim ex1 As New Exception(" Get_Admininfo - Parse batch response")
 
-                        Try
-                            oJsonReturn = CType(Jayrock.Json.Conversion.JsonConvert.Import(data_in), Jayrock.Json.JsonObject)
-                        Catch ex As Exception
-                            Dim ex1 As New Exception(" Get_Admininfo - Invalid JSON Data")
+                            Throw ex1
 
-                            Throw ex
-                        End Try
+                        End If
+
+                       
 
 
                         'webClient.BaseAddress = strCurrentServerURL & "CompanyService_GetAdminInfo"
@@ -1312,8 +1451,17 @@ Public Class clsCISDLL_SL
                         'response = currentServiceContainer.Execute(Of AdminInfo)(cmdQuery, strCommandType, True, queryOptions)
                         'strCurrentSessionGUID = String.Empty
                     Catch ex As Exception
+                        Try
+                            Dim exWeb As System.Net.WebException = DirectCast(ex, System.Net.WebException)
+                            streamRdr = New StreamReader(exWeb.Response.GetResponseStream)
+                            strError = streamRdr.ReadToEnd
+                            streamRdr.Close()
+                        Catch ex2 As Exception
+                            Throw ex2
+                        End Try
 
-                        s = "Get_PostJson - Execute: " & ex.Message
+
+                        s = "Get_PostJson - Execute: " & ex.Message & " " & strError
                         Dim ex1 As New Exception(s)
                         Throw ex1
                     End Try
@@ -1422,8 +1570,9 @@ Public Class clsCISDLL_SL
 
             Return ordersPage
         End Function
-        Public Function GetOrderWithQuoteNum(ByVal QuoteNum As String) As Document
-            Dim order As Document = Nothing
+        Public Function GetOrderWithQuoteNum(ByVal QuoteNum As String) As Jayrock.Json.JsonObject
+            Dim order As Document = Nothing, oOrderJS As Jayrock.Json.JsonObject, data_In As String
+
 
             Try
                 order = currentServiceContainer.Orders.Where(Function(cursor) cursor.U_JC1_CIS_Num = QuoteNum).SingleOrDefault()
@@ -1431,7 +1580,12 @@ Public Class clsCISDLL_SL
                 Throw ex
             End Try
 
-            Return order
+            'convert order to string
+            data_In = JsonConvert.SerializeObject(order, Formatting.Indented)
+
+            oOrderJS = CType(Jayrock.Json.Conversion.JsonConvert.Import(data_In), Jayrock.Json.JsonObject)
+
+            Return oOrderJS
         End Function
         Public Function GetOrderWithDocEntry(ByVal docEntry As Integer) As Document
             Dim order As Document = Nothing
@@ -1491,6 +1645,35 @@ Public Class clsCISDLL_SL
             End Try
 
             Return newItem
+        End Function
+        Public Function AddNewOrder_1(ByVal oOrderJS As Jayrock.Json.JsonObject) As String
+            Dim oJsonOrder As Jayrock.Json.JsonObject, sBody, sDocNum As String
+            Dim objOrder As Jayrock.Json.JsonObject, oMember As Jayrock.Json.JsonMember, sKey As String
+            Dim aList As New ArrayList, oArray As Jayrock.Json.JsonArray
+
+
+            Try
+
+
+                'Serialize the object to a string
+                sBody = JsonConvert.SerializeObject(oOrderJS, Formatting.Indented)
+
+
+
+                oJsonOrder = Get_PostJson("POST", "Orders", sBody)
+
+                sDocNum = oJsonOrder("DocNum").ToString
+
+
+                Return sDocNum
+
+
+            Catch ex As Exception
+                Dim ex1 As New Exception("AddNewOrder_1 " & ex.Message)
+                Throw ex1
+
+            End Try
+
         End Function
         Public Function AddNewOrder(ByVal order As Document) As Document
             Dim newOrderDoc As Document = Nothing
@@ -1848,7 +2031,14 @@ Public Class clsCISDLL_SL
 
 
     End Class
+    Public Class NewOrder
 
+
+
+
+
+
+    End Class
 
 
 

@@ -30,6 +30,7 @@ Namespace CIS_API
      System.Web.Services.WebServiceBindingAttribute(Name:="CIS_API4", [Namespace]:="http://CISBuilder/CIS_API4"),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsApiResponse1)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsQuoteAdjustment)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsSearchableBase)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsApiResponse))>  _
     Partial Public Class CIS_API4
         Inherits System.Web.Services.Protocols.SoapHttpClientProtocol
@@ -59,6 +60,8 @@ Namespace CIS_API
         Private QueryQuoteIdsOperationCompleted As System.Threading.SendOrPostCallback
         
         Private UpdateQuoteStatusOperationCompleted As System.Threading.SendOrPostCallback
+        
+        Private GetQuoteAttachmentOperationCompleted As System.Threading.SendOrPostCallback
         
         Private UpdateQuoteDataOperationCompleted As System.Threading.SendOrPostCallback
         
@@ -196,6 +199,9 @@ Namespace CIS_API
         
         '''<remarks/>
         Public Event UpdateQuoteStatusCompleted As UpdateQuoteStatusCompletedEventHandler
+        
+        '''<remarks/>
+        Public Event GetQuoteAttachmentCompleted As GetQuoteAttachmentCompletedEventHandler
         
         '''<remarks/>
         Public Event UpdateQuoteDataCompleted As UpdateQuoteDataCompletedEventHandler
@@ -612,6 +618,34 @@ Namespace CIS_API
             If (Not (Me.UpdateQuoteStatusCompletedEvent) Is Nothing) Then
                 Dim invokeArgs As System.Web.Services.Protocols.InvokeCompletedEventArgs = CType(arg,System.Web.Services.Protocols.InvokeCompletedEventArgs)
                 RaiseEvent UpdateQuoteStatusCompleted(Me, New UpdateQuoteStatusCompletedEventArgs(invokeArgs.Results, invokeArgs.Error, invokeArgs.Cancelled, invokeArgs.UserState))
+            End If
+        End Sub
+        
+        '''<remarks/>
+        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetQuoteAttachment", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        Public Function GetQuoteAttachment(ByVal iQuote As Integer, ByVal iAttachmentId As Integer, ByVal optionList() As String) As clsGetQuoteAttachmentResponse
+            Dim results() As Object = Me.Invoke("GetQuoteAttachment", New Object() {iQuote, iAttachmentId, optionList})
+            Return CType(results(0),clsGetQuoteAttachmentResponse)
+        End Function
+        
+        '''<remarks/>
+        Public Overloads Sub GetQuoteAttachmentAsync(ByVal iQuote As Integer, ByVal iAttachmentId As Integer, ByVal optionList() As String)
+            Me.GetQuoteAttachmentAsync(iQuote, iAttachmentId, optionList, Nothing)
+        End Sub
+        
+        '''<remarks/>
+        Public Overloads Sub GetQuoteAttachmentAsync(ByVal iQuote As Integer, ByVal iAttachmentId As Integer, ByVal optionList() As String, ByVal userState As Object)
+            If (Me.GetQuoteAttachmentOperationCompleted Is Nothing) Then
+                Me.GetQuoteAttachmentOperationCompleted = AddressOf Me.OnGetQuoteAttachmentOperationCompleted
+            End If
+            Me.InvokeAsync("GetQuoteAttachment", New Object() {iQuote, iAttachmentId, optionList}, Me.GetQuoteAttachmentOperationCompleted, userState)
+        End Sub
+        
+        Private Sub OnGetQuoteAttachmentOperationCompleted(ByVal arg As Object)
+            If (Not (Me.GetQuoteAttachmentCompletedEvent) Is Nothing) Then
+                Dim invokeArgs As System.Web.Services.Protocols.InvokeCompletedEventArgs = CType(arg,System.Web.Services.Protocols.InvokeCompletedEventArgs)
+                RaiseEvent GetQuoteAttachmentCompleted(Me, New GetQuoteAttachmentCompletedEventArgs(invokeArgs.Results, invokeArgs.Error, invokeArgs.Cancelled, invokeArgs.UserState))
             End If
         End Sub
         
@@ -2784,6 +2818,123 @@ Namespace CIS_API
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+    Partial Public Class clsAttachmentRecord
+        
+        Private attachmentIdField As Integer
+        
+        Private attachTitleField As String
+        
+        Private subTypeField As String
+        
+        Private commentsField As String
+        
+        Private fileSizeField As Integer
+        
+        Private mimeTypeField As String
+        
+        Private fileExtensionField As String
+        
+        Private createdByField As Integer
+        
+        Private dateCreatedField As String
+        
+        '''<remarks/>
+        Public Property AttachmentId() As Integer
+            Get
+                Return Me.attachmentIdField
+            End Get
+            Set
+                Me.attachmentIdField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property AttachTitle() As String
+            Get
+                Return Me.attachTitleField
+            End Get
+            Set
+                Me.attachTitleField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property SubType() As String
+            Get
+                Return Me.subTypeField
+            End Get
+            Set
+                Me.subTypeField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property Comments() As String
+            Get
+                Return Me.commentsField
+            End Get
+            Set
+                Me.commentsField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property FileSize() As Integer
+            Get
+                Return Me.fileSizeField
+            End Get
+            Set
+                Me.fileSizeField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property MimeType() As String
+            Get
+                Return Me.mimeTypeField
+            End Get
+            Set
+                Me.mimeTypeField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property FileExtension() As String
+            Get
+                Return Me.fileExtensionField
+            End Get
+            Set
+                Me.fileExtensionField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property CreatedBy() As Integer
+            Get
+                Return Me.createdByField
+            End Get
+            Set
+                Me.createdByField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property DateCreated() As String
+            Get
+                Return Me.dateCreatedField
+            End Get
+            Set
+                Me.dateCreatedField = value
+            End Set
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.3062.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
     Partial Public Class clsCompositeImageList
         
         Private baseImagesField() As String
@@ -2950,12 +3101,12 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPart)),  _
+    <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListQuestion)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListConfig)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPart)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartQuestion)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartAggregate)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartCustom)),  _
-     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListQuestion)),  _
-     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListConfig)),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.3062.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
@@ -3061,6 +3212,64 @@ Namespace CIS_API
         '''<remarks/>
         COMPLETE
     End Enum
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.3062.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+    Partial Public Class clsProductListQuestion
+        Inherits clsProductListItem
+        
+        Private questionIdField As Integer
+        
+        Private pathIndexField As Integer
+        
+        Private contentsField() As clsProductListPart
+        
+        Private optionalContentsField() As clsProductListPart
+        
+        '''<remarks/>
+        Public Property QuestionId() As Integer
+            Get
+                Return Me.questionIdField
+            End Get
+            Set
+                Me.questionIdField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property PathIndex() As Integer
+            Get
+                Return Me.pathIndexField
+            End Get
+            Set
+                Me.pathIndexField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property Contents() As clsProductListPart()
+            Get
+                Return Me.contentsField
+            End Get
+            Set
+                Me.contentsField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property OptionalContents() As clsProductListPart()
+            Get
+                Return Me.optionalContentsField
+            End Get
+            Set
+                Me.optionalContentsField = value
+            End Set
+        End Property
+    End Class
     
     '''<remarks/>
     <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartQuestion)),  _
@@ -3593,64 +3802,6 @@ Namespace CIS_API
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
-    Partial Public Class clsProductListQuestion
-        Inherits clsProductListItem
-        
-        Private questionIdField As Integer
-        
-        Private pathIndexField As Integer
-        
-        Private contentsField() As clsProductListPart
-        
-        Private optionalContentsField() As clsProductListPart
-        
-        '''<remarks/>
-        Public Property QuestionId() As Integer
-            Get
-                Return Me.questionIdField
-            End Get
-            Set
-                Me.questionIdField = value
-            End Set
-        End Property
-        
-        '''<remarks/>
-        Public Property PathIndex() As Integer
-            Get
-                Return Me.pathIndexField
-            End Get
-            Set
-                Me.pathIndexField = value
-            End Set
-        End Property
-        
-        '''<remarks/>
-        Public Property Contents() As clsProductListPart()
-            Get
-                Return Me.contentsField
-            End Get
-            Set
-                Me.contentsField = value
-            End Set
-        End Property
-        
-        '''<remarks/>
-        Public Property OptionalContents() As clsProductListPart()
-            Get
-                Return Me.optionalContentsField
-            End Get
-            Set
-                Me.optionalContentsField = value
-            End Set
-        End Property
-    End Class
-    
-    '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.3062.0"),  _
-     System.SerializableAttribute(),  _
-     System.Diagnostics.DebuggerStepThroughAttribute(),  _
-     System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
     Partial Public Class clsProductListConfig
         Inherits clsProductListItem
         
@@ -4063,6 +4214,8 @@ Namespace CIS_API
         
         Private compositeImagesField() As clsCompositeImageList
         
+        Private attachmentsField() As clsAttachmentRecord
+        
         Private validField As Boolean
         
         Private loadErrorField As String
@@ -4098,6 +4251,16 @@ Namespace CIS_API
         End Property
         
         '''<remarks/>
+        Public Property attachments() As clsAttachmentRecord()
+            Get
+                Return Me.attachmentsField
+            End Get
+            Set
+                Me.attachmentsField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
         Public Property valid() As Boolean
             Get
                 Return Me.validField
@@ -4125,6 +4288,7 @@ Namespace CIS_API
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
     Partial Public Class clsQuote
+        Inherits clsCISApplicationBase
         
         Private quoteIdField As Integer
         
@@ -5400,6 +5564,28 @@ Namespace CIS_API
     End Enum
     
     '''<remarks/>
+    <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsQuote)),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.3062.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+    Partial Public MustInherit Class clsCISApplicationBase
+        Inherits clsSearchableBase
+    End Class
+    
+    '''<remarks/>
+    <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsCISApplicationBase)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsQuote)),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.3062.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+    Partial Public MustInherit Class clsSearchableBase
+    End Class
+    
+    '''<remarks/>
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.3062.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
@@ -6650,6 +6836,7 @@ Namespace CIS_API
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsCreateAggregateResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetAggregateResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsUpdateQuoteDataResponse)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetQuoteAttachmentResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsUpdateQuoteStatusResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsQueryQuoteIdsResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetQuoteIdsResponse)),  _
@@ -7261,6 +7448,88 @@ Namespace CIS_API
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
     Partial Public Class clsUpdateQuoteDataResponse
         Inherits clsApiResponse
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.7.3062.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+    Partial Public Class clsGetQuoteAttachmentResponse
+        Inherits clsApiResponse
+        
+        Private attachmentIdField As Integer
+        
+        Private attachmentField As String
+        
+        Private titleField As String
+        
+        Private fileExtensionField As String
+        
+        Private mimeTypeField As String
+        
+        Private byteCountField As Integer
+        
+        '''<remarks/>
+        Public Property attachmentId() As Integer
+            Get
+                Return Me.attachmentIdField
+            End Get
+            Set
+                Me.attachmentIdField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property Attachment() As String
+            Get
+                Return Me.attachmentField
+            End Get
+            Set
+                Me.attachmentField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property Title() As String
+            Get
+                Return Me.titleField
+            End Get
+            Set
+                Me.titleField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property FileExtension() As String
+            Get
+                Return Me.fileExtensionField
+            End Get
+            Set
+                Me.fileExtensionField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property MimeType() As String
+            Get
+                Return Me.mimeTypeField
+            End Get
+            Set
+                Me.mimeTypeField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property ByteCount() As Integer
+            Get
+                Return Me.byteCountField
+            End Get
+            Set
+                Me.byteCountField = value
+            End Set
+        End Property
     End Class
     
     '''<remarks/>
@@ -7906,6 +8175,33 @@ Namespace CIS_API
             Get
                 Me.RaiseExceptionIfNecessary
                 Return CType(Me.results(0),clsUpdateQuoteStatusResponse)
+            End Get
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.3062.0")>  _
+    Public Delegate Sub GetQuoteAttachmentCompletedEventHandler(ByVal sender As Object, ByVal e As GetQuoteAttachmentCompletedEventArgs)
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.7.3062.0"),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code")>  _
+    Partial Public Class GetQuoteAttachmentCompletedEventArgs
+        Inherits System.ComponentModel.AsyncCompletedEventArgs
+        
+        Private results() As Object
+        
+        Friend Sub New(ByVal results() As Object, ByVal exception As System.Exception, ByVal cancelled As Boolean, ByVal userState As Object)
+            MyBase.New(exception, cancelled, userState)
+            Me.results = results
+        End Sub
+        
+        '''<remarks/>
+        Public ReadOnly Property Result() As clsGetQuoteAttachmentResponse
+            Get
+                Me.RaiseExceptionIfNecessary
+                Return CType(Me.results(0),clsGetQuoteAttachmentResponse)
             End Get
         End Property
     End Class

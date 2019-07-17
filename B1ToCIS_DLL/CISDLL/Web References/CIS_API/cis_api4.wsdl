@@ -88,101 +88,111 @@
         </s:complexContent>
       </s:complexType>
       <s:complexType name="clsQuote">
-        <s:sequence>
-          <s:element minOccurs="1" maxOccurs="1" name="QuoteId" type="s:int" />
-          <s:element minOccurs="1" maxOccurs="1" name="CustomerId" type="s:int" />
-          <s:element minOccurs="1" maxOccurs="1" name="ShipToId" type="s:int" />
-          <s:element minOccurs="1" maxOccurs="1" name="Status" type="tns:QuoteStatus" />
-          <s:element minOccurs="1" maxOccurs="1" name="DeliveryDueDate" type="s:dateTime" />
-          <s:element minOccurs="1" maxOccurs="1" name="ValidUntilDate" type="s:dateTime" />
-          <s:element minOccurs="1" maxOccurs="1" name="CustomerDiscount" type="s:decimal" />
-          <s:element minOccurs="1" maxOccurs="1" name="DealerDiscount" type="s:decimal" />
-          <s:element minOccurs="1" maxOccurs="1" name="UserDiscount" type="s:decimal" />
-          <s:element minOccurs="1" maxOccurs="1" name="TaxRate" type="s:decimal" />
-          <s:element minOccurs="0" maxOccurs="1" name="ReferenceNumber" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="ShortDescription" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="Notes" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="Notes1" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="Notes2" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="CurrencyLocale" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="PriceList" type="s:string" />
-          <s:element minOccurs="1" maxOccurs="1" name="PreTaxAdjustmentTotal" type="s:decimal" />
-          <s:element minOccurs="0" maxOccurs="1" name="PreTaxAdjustments" type="tns:ArrayOfQuoteAdjustment" />
-          <s:element minOccurs="1" maxOccurs="1" name="PostTaxAdjustmentTotal" type="s:decimal" />
-          <s:element minOccurs="0" maxOccurs="1" name="PostTaxAdjustments" type="tns:ArrayOfQuoteAdjustment" />
-          <s:element minOccurs="1" maxOccurs="1" name="PostTotalAdjustmentTotal" type="s:decimal" />
-          <s:element minOccurs="0" maxOccurs="1" name="PostTotalAdjustments" type="tns:ArrayOfQuoteAdjustment" />
-          <s:element minOccurs="1" maxOccurs="1" name="PresetNoteReferenceId" type="s:int" />
-          <s:element minOccurs="0" maxOccurs="1" name="QuoteNumberBase" type="s:string" />
-          <s:element minOccurs="1" maxOccurs="1" name="QuoteRevision" type="s:int" />
-          <s:element minOccurs="1" maxOccurs="1" name="CachedCostTaxable" type="s:decimal" />
-          <s:element minOccurs="1" maxOccurs="1" name="CachedCostNonTaxable" type="s:decimal" />
-          <s:element minOccurs="1" maxOccurs="1" name="StandardBasePriceTaxable" type="s:decimal" />
-          <s:element minOccurs="1" maxOccurs="1" name="StandardBasePriceNonTaxable" type="s:decimal" />
-          <s:element minOccurs="1" maxOccurs="1" name="CustomerBasePriceTaxable" type="s:decimal" />
-          <s:element minOccurs="1" maxOccurs="1" name="CustomerBasePriceNonTaxable" type="s:decimal" />
-          <s:element minOccurs="1" maxOccurs="1" name="DealerBasePrice" type="s:decimal" />
-          <s:element minOccurs="0" maxOccurs="1" name="OrderNumber" type="s:string" />
-          <s:element minOccurs="1" maxOccurs="1" name="OrderDate" type="s:dateTime" />
-          <s:element minOccurs="0" maxOccurs="1" name="CustomerName" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="CustomerNumber" type="s:string" />
-          <s:element minOccurs="1" maxOccurs="1" name="QuoteCreatedDate" type="s:dateTime" />
-          <s:element minOccurs="1" maxOccurs="1" name="QuoteChangedDate" type="s:dateTime" />
-          <s:element minOccurs="1" maxOccurs="1" name="QuoteCreatorId" type="s:int" />
-          <s:element minOccurs="0" maxOccurs="1" name="QuoteCreator" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="QuoteCreatorUName" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="QuoteCreatorPhone" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="QuoteCreatorEmail" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="QuoteChanger" type="s:string" />
-          <s:element minOccurs="1" maxOccurs="1" name="QuoteChangerId" type="s:int" />
-          <s:element minOccurs="0" maxOccurs="1" name="QuoteChangerUName" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="QuoteChangerPhone" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="QuoteChangerEmail" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="BillName" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="BillContact" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="BillAddress1" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="BillAddress2" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="BillCity" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="BillState" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="BillZipCode" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="BillCountry" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="BillCountryName" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="BillPhone" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="BillFax" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="BillEmail" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="ShipName" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="ShipCompany" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="ShipContact" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="ShipAddress1" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="ShipAddress2" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="ShipCity" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="ShipState" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="ShipZipCode" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="ShipCountry" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="ShipCountryName" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="ShipPhone" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="ShipFax" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="ShipEmail" type="s:string" />
-          <s:element minOccurs="1" maxOccurs="1" name="DealerId" type="s:int" />
-          <s:element minOccurs="0" maxOccurs="1" name="DealerName" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="FormattedBillAddr" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="FormattedBillAddrHTML" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="FormattedShipAddr" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="FormattedShipAddrHTML" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="ClientFieldValues" type="tns:ArrayOfDictionaryEntry" />
-          <s:element minOccurs="0" maxOccurs="1" name="ClientFieldTexts" type="tns:ArrayOfDictionaryEntry" />
-          <s:element minOccurs="1" maxOccurs="1" name="SalesrepUserId" type="s:int" />
-          <s:element minOccurs="1" maxOccurs="1" name="CSRUserId" type="s:int" />
-          <s:element minOccurs="0" maxOccurs="1" name="SalesrepName" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="SalesrepEmail" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="SalesrepPhone" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="CSRName" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="CSREmail" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="CSRPhone" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="RequestedBy" type="s:string" />
-          <s:element minOccurs="0" maxOccurs="1" name="LoadedOptions" type="tns:ArrayOfLoadOptions" />
-        </s:sequence>
+        <s:complexContent mixed="false">
+          <s:extension base="tns:clsCISApplicationBase">
+            <s:sequence>
+              <s:element minOccurs="1" maxOccurs="1" name="QuoteId" type="s:int" />
+              <s:element minOccurs="1" maxOccurs="1" name="CustomerId" type="s:int" />
+              <s:element minOccurs="1" maxOccurs="1" name="ShipToId" type="s:int" />
+              <s:element minOccurs="1" maxOccurs="1" name="Status" type="tns:QuoteStatus" />
+              <s:element minOccurs="1" maxOccurs="1" name="DeliveryDueDate" type="s:dateTime" />
+              <s:element minOccurs="1" maxOccurs="1" name="ValidUntilDate" type="s:dateTime" />
+              <s:element minOccurs="1" maxOccurs="1" name="CustomerDiscount" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="DealerDiscount" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="UserDiscount" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="TaxRate" type="s:decimal" />
+              <s:element minOccurs="0" maxOccurs="1" name="ReferenceNumber" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ShortDescription" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="Notes" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="Notes1" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="Notes2" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="CurrencyLocale" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="PriceList" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="PreTaxAdjustmentTotal" type="s:decimal" />
+              <s:element minOccurs="0" maxOccurs="1" name="PreTaxAdjustments" type="tns:ArrayOfQuoteAdjustment" />
+              <s:element minOccurs="1" maxOccurs="1" name="PostTaxAdjustmentTotal" type="s:decimal" />
+              <s:element minOccurs="0" maxOccurs="1" name="PostTaxAdjustments" type="tns:ArrayOfQuoteAdjustment" />
+              <s:element minOccurs="1" maxOccurs="1" name="PostTotalAdjustmentTotal" type="s:decimal" />
+              <s:element minOccurs="0" maxOccurs="1" name="PostTotalAdjustments" type="tns:ArrayOfQuoteAdjustment" />
+              <s:element minOccurs="1" maxOccurs="1" name="PresetNoteReferenceId" type="s:int" />
+              <s:element minOccurs="0" maxOccurs="1" name="QuoteNumberBase" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="QuoteRevision" type="s:int" />
+              <s:element minOccurs="1" maxOccurs="1" name="CachedCostTaxable" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="CachedCostNonTaxable" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="StandardBasePriceTaxable" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="StandardBasePriceNonTaxable" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="CustomerBasePriceTaxable" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="CustomerBasePriceNonTaxable" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="DealerBasePrice" type="s:decimal" />
+              <s:element minOccurs="0" maxOccurs="1" name="OrderNumber" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="OrderDate" type="s:dateTime" />
+              <s:element minOccurs="0" maxOccurs="1" name="CustomerName" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="CustomerNumber" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="QuoteCreatedDate" type="s:dateTime" />
+              <s:element minOccurs="1" maxOccurs="1" name="QuoteChangedDate" type="s:dateTime" />
+              <s:element minOccurs="1" maxOccurs="1" name="QuoteCreatorId" type="s:int" />
+              <s:element minOccurs="0" maxOccurs="1" name="QuoteCreator" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="QuoteCreatorUName" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="QuoteCreatorPhone" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="QuoteCreatorEmail" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="QuoteChanger" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="QuoteChangerId" type="s:int" />
+              <s:element minOccurs="0" maxOccurs="1" name="QuoteChangerUName" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="QuoteChangerPhone" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="QuoteChangerEmail" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="BillName" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="BillContact" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="BillAddress1" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="BillAddress2" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="BillCity" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="BillState" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="BillZipCode" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="BillCountry" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="BillCountryName" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="BillPhone" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="BillFax" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="BillEmail" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ShipName" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ShipCompany" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ShipContact" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ShipAddress1" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ShipAddress2" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ShipCity" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ShipState" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ShipZipCode" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ShipCountry" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ShipCountryName" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ShipPhone" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ShipFax" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ShipEmail" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="DealerId" type="s:int" />
+              <s:element minOccurs="0" maxOccurs="1" name="DealerName" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="FormattedBillAddr" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="FormattedBillAddrHTML" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="FormattedShipAddr" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="FormattedShipAddrHTML" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ClientFieldValues" type="tns:ArrayOfDictionaryEntry" />
+              <s:element minOccurs="0" maxOccurs="1" name="ClientFieldTexts" type="tns:ArrayOfDictionaryEntry" />
+              <s:element minOccurs="1" maxOccurs="1" name="SalesrepUserId" type="s:int" />
+              <s:element minOccurs="1" maxOccurs="1" name="CSRUserId" type="s:int" />
+              <s:element minOccurs="0" maxOccurs="1" name="SalesrepName" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="SalesrepEmail" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="SalesrepPhone" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="CSRName" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="CSREmail" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="CSRPhone" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="RequestedBy" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="LoadedOptions" type="tns:ArrayOfLoadOptions" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
       </s:complexType>
+      <s:complexType name="clsCISApplicationBase" abstract="true">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:clsSearchableBase" />
+        </s:complexContent>
+      </s:complexType>
+      <s:complexType name="clsSearchableBase" abstract="true" />
       <s:simpleType name="QuoteStatus">
         <s:restriction base="s:string">
           <s:enumeration value="CREATE" />
@@ -555,6 +565,7 @@
           <s:element minOccurs="0" maxOccurs="1" name="quote" type="tns:clsQuote" />
           <s:element minOccurs="0" maxOccurs="1" name="productList" type="tns:clsProductList" />
           <s:element minOccurs="0" maxOccurs="1" name="compositeImages" type="tns:ArrayOfClsCompositeImageList" />
+          <s:element minOccurs="0" maxOccurs="1" name="attachments" type="tns:ArrayOfClsAttachmentRecord" />
           <s:element minOccurs="1" maxOccurs="1" name="valid" type="s:boolean" />
           <s:element minOccurs="0" maxOccurs="1" name="loadError" type="s:string" />
         </s:sequence>
@@ -598,69 +609,6 @@
           <s:enumeration value="COMPLETE" />
         </s:restriction>
       </s:simpleType>
-      <s:complexType name="clsProductListConfig">
-        <s:complexContent mixed="false">
-          <s:extension base="tns:clsProductListItem">
-            <s:sequence>
-              <s:element minOccurs="1" maxOccurs="1" name="QuoteProductId" type="s:int" />
-              <s:element minOccurs="0" maxOccurs="1" name="ConfigId" type="s:string" />
-              <s:element minOccurs="0" maxOccurs="1" name="ModelId" type="s:string" />
-              <s:element minOccurs="0" maxOccurs="1" name="ModelName" type="s:string" />
-              <s:element minOccurs="0" maxOccurs="1" name="ModelDescription" type="s:string" />
-              <s:element minOccurs="1" maxOccurs="1" name="ModelRevision" type="s:int" />
-              <s:element minOccurs="1" maxOccurs="1" name="Quantity" type="s:decimal" />
-              <s:element minOccurs="1" maxOccurs="1" name="ItemAdjustmentMode" type="tns:ItemAdjustmentMode" />
-              <s:element minOccurs="1" maxOccurs="1" name="AdjustmentPercentNoRoundoff" type="s:decimal" />
-              <s:element minOccurs="1" maxOccurs="1" name="ItemAdjustmentPercent" type="s:decimal" />
-              <s:element minOccurs="1" maxOccurs="1" name="ItemAdjustmentAmount" type="s:decimal" />
-              <s:element minOccurs="0" maxOccurs="1" name="ItemComment" type="s:string" />
-              <s:element minOccurs="0" maxOccurs="1" name="Contents" type="tns:ArrayOfClsProductListQuestion" />
-              <s:element minOccurs="0" maxOccurs="1" name="SmartPart" type="s:string" />
-              <s:element minOccurs="1" maxOccurs="1" name="ProductType" type="s:int" />
-              <s:element minOccurs="1" maxOccurs="1" name="PriceStatus" type="s:int" />
-              <s:element minOccurs="1" maxOccurs="1" name="DisplayType" type="tns:DisplayType" />
-              <s:element minOccurs="1" maxOccurs="1" name="Taxable" type="s:boolean" />
-              <s:element minOccurs="1" maxOccurs="1" name="RollupValues" type="s:boolean" />
-              <s:element minOccurs="0" maxOccurs="1" name="ExternalParameters" type="s:string" />
-              <s:element minOccurs="1" maxOccurs="1" name="AutoExpandItems" type="s:boolean" />
-              <s:element minOccurs="1" maxOccurs="1" name="IsExpandedConfig" type="s:boolean" />
-              <s:element minOccurs="1" maxOccurs="1" name="VolumeDiscountPercent" type="s:decimal" />
-              <s:element minOccurs="1" maxOccurs="1" name="VolumeDiscountAmount" type="s:decimal" />
-              <s:element minOccurs="1" maxOccurs="1" name="IsVolumeDiscountApplied" type="s:boolean" />
-              <s:element minOccurs="1" maxOccurs="1" name="EntityDiscountPercent" type="s:decimal" />
-              <s:element minOccurs="1" maxOccurs="1" name="UserDiscountPercent" type="s:decimal" />
-            </s:sequence>
-          </s:extension>
-        </s:complexContent>
-      </s:complexType>
-      <s:simpleType name="ItemAdjustmentMode">
-        <s:restriction base="s:string">
-          <s:enumeration value="PERCENT" />
-          <s:enumeration value="FIXED" />
-        </s:restriction>
-      </s:simpleType>
-      <s:complexType name="ArrayOfClsProductListQuestion">
-        <s:sequence>
-          <s:element minOccurs="0" maxOccurs="unbounded" name="clsProductListQuestion" nillable="true" type="tns:clsProductListQuestion" />
-        </s:sequence>
-      </s:complexType>
-      <s:complexType name="clsProductListQuestion">
-        <s:complexContent mixed="false">
-          <s:extension base="tns:clsProductListItem">
-            <s:sequence>
-              <s:element minOccurs="1" maxOccurs="1" name="QuestionId" type="s:int" />
-              <s:element minOccurs="1" maxOccurs="1" name="PathIndex" type="s:int" />
-              <s:element minOccurs="0" maxOccurs="1" name="Contents" type="tns:ArrayOfClsProductListPart" />
-              <s:element minOccurs="0" maxOccurs="1" name="OptionalContents" type="tns:ArrayOfClsProductListPart" />
-            </s:sequence>
-          </s:extension>
-        </s:complexContent>
-      </s:complexType>
-      <s:complexType name="ArrayOfClsProductListPart">
-        <s:sequence>
-          <s:element minOccurs="0" maxOccurs="unbounded" name="clsProductListPart" nillable="true" type="tns:clsProductListPart" />
-        </s:sequence>
-      </s:complexType>
       <s:complexType name="clsProductListPart" abstract="true">
         <s:complexContent mixed="false">
           <s:extension base="tns:clsProductListItem">
@@ -696,6 +644,12 @@
           </s:extension>
         </s:complexContent>
       </s:complexType>
+      <s:simpleType name="ItemAdjustmentMode">
+        <s:restriction base="s:string">
+          <s:enumeration value="PERCENT" />
+          <s:enumeration value="FIXED" />
+        </s:restriction>
+      </s:simpleType>
       <s:simpleType name="QuoteProductType">
         <s:restriction base="s:string">
           <s:enumeration value="UNDEFINED" />
@@ -750,6 +704,63 @@
           <s:element minOccurs="0" maxOccurs="1" name="AnswerIDTag" type="s:string" />
         </s:sequence>
       </s:complexType>
+      <s:complexType name="clsProductListConfig">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:clsProductListItem">
+            <s:sequence>
+              <s:element minOccurs="1" maxOccurs="1" name="QuoteProductId" type="s:int" />
+              <s:element minOccurs="0" maxOccurs="1" name="ConfigId" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ModelId" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ModelName" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ModelDescription" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="ModelRevision" type="s:int" />
+              <s:element minOccurs="1" maxOccurs="1" name="Quantity" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="ItemAdjustmentMode" type="tns:ItemAdjustmentMode" />
+              <s:element minOccurs="1" maxOccurs="1" name="AdjustmentPercentNoRoundoff" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="ItemAdjustmentPercent" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="ItemAdjustmentAmount" type="s:decimal" />
+              <s:element minOccurs="0" maxOccurs="1" name="ItemComment" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="Contents" type="tns:ArrayOfClsProductListQuestion" />
+              <s:element minOccurs="0" maxOccurs="1" name="SmartPart" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="ProductType" type="s:int" />
+              <s:element minOccurs="1" maxOccurs="1" name="PriceStatus" type="s:int" />
+              <s:element minOccurs="1" maxOccurs="1" name="DisplayType" type="tns:DisplayType" />
+              <s:element minOccurs="1" maxOccurs="1" name="Taxable" type="s:boolean" />
+              <s:element minOccurs="1" maxOccurs="1" name="RollupValues" type="s:boolean" />
+              <s:element minOccurs="0" maxOccurs="1" name="ExternalParameters" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="AutoExpandItems" type="s:boolean" />
+              <s:element minOccurs="1" maxOccurs="1" name="IsExpandedConfig" type="s:boolean" />
+              <s:element minOccurs="1" maxOccurs="1" name="VolumeDiscountPercent" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="VolumeDiscountAmount" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="IsVolumeDiscountApplied" type="s:boolean" />
+              <s:element minOccurs="1" maxOccurs="1" name="EntityDiscountPercent" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="UserDiscountPercent" type="s:decimal" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:complexType name="ArrayOfClsProductListQuestion">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="clsProductListQuestion" nillable="true" type="tns:clsProductListQuestion" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="clsProductListQuestion">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:clsProductListItem">
+            <s:sequence>
+              <s:element minOccurs="1" maxOccurs="1" name="QuestionId" type="s:int" />
+              <s:element minOccurs="1" maxOccurs="1" name="PathIndex" type="s:int" />
+              <s:element minOccurs="0" maxOccurs="1" name="Contents" type="tns:ArrayOfClsProductListPart" />
+              <s:element minOccurs="0" maxOccurs="1" name="OptionalContents" type="tns:ArrayOfClsProductListPart" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:complexType name="ArrayOfClsProductListPart">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="clsProductListPart" nillable="true" type="tns:clsProductListPart" />
+        </s:sequence>
+      </s:complexType>
       <s:complexType name="ArrayOfResolvedPriceValue">
         <s:sequence>
           <s:element minOccurs="0" maxOccurs="unbounded" name="ResolvedPriceValue" nillable="true" type="tns:ResolvedPriceValue" />
@@ -774,6 +785,24 @@
           <s:element minOccurs="0" maxOccurs="1" name="ConfigurationId" type="s:string" />
           <s:element minOccurs="1" maxOccurs="1" name="QuoteId" type="s:int" />
           <s:element minOccurs="1" maxOccurs="1" name="QuoteProductId" type="s:int" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ArrayOfClsAttachmentRecord">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="clsAttachmentRecord" nillable="true" type="tns:clsAttachmentRecord" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="clsAttachmentRecord">
+        <s:sequence>
+          <s:element minOccurs="1" maxOccurs="1" name="AttachmentId" type="s:int" />
+          <s:element minOccurs="0" maxOccurs="1" name="AttachTitle" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="SubType" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Comments" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="FileSize" type="s:int" />
+          <s:element minOccurs="0" maxOccurs="1" name="MimeType" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="FileExtension" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="CreatedBy" type="s:int" />
+          <s:element minOccurs="0" maxOccurs="1" name="DateCreated" type="s:string" />
         </s:sequence>
       </s:complexType>
       <s:complexType name="clsQuotePackageExt">
@@ -1045,6 +1074,36 @@
             <s:sequence>
               <s:element minOccurs="0" maxOccurs="1" name="orderNumber" type="s:string" />
               <s:element minOccurs="1" maxOccurs="1" name="revisedQuoteId" type="s:int" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:element name="GetQuoteAttachment">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="iQuote" type="s:int" />
+            <s:element minOccurs="1" maxOccurs="1" name="iAttachmentId" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="optionList" type="tns:ArrayOfString" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetQuoteAttachmentResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetQuoteAttachmentResult" type="tns:clsGetQuoteAttachmentResponse" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="clsGetQuoteAttachmentResponse">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:clsApiResponse">
+            <s:sequence>
+              <s:element minOccurs="1" maxOccurs="1" name="attachmentId" type="s:int" />
+              <s:element minOccurs="0" maxOccurs="1" name="Attachment" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="Title" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="FileExtension" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="MimeType" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="ByteCount" type="s:int" />
             </s:sequence>
           </s:extension>
         </s:complexContent>
@@ -1890,6 +1949,15 @@
   <wsdl:message name="UpdateQuoteStatusUserCredentials">
     <wsdl:part name="UserCredentials" element="tns:UserCredentials" />
   </wsdl:message>
+  <wsdl:message name="GetQuoteAttachmentSoapIn">
+    <wsdl:part name="parameters" element="tns:GetQuoteAttachment" />
+  </wsdl:message>
+  <wsdl:message name="GetQuoteAttachmentSoapOut">
+    <wsdl:part name="parameters" element="tns:GetQuoteAttachmentResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetQuoteAttachmentUserCredentials">
+    <wsdl:part name="UserCredentials" element="tns:UserCredentials" />
+  </wsdl:message>
   <wsdl:message name="UpdateQuoteDataSoapIn">
     <wsdl:part name="parameters" element="tns:UpdateQuoteData" />
   </wsdl:message>
@@ -2182,6 +2250,10 @@
       <wsdl:input message="tns:UpdateQuoteStatusSoapIn" />
       <wsdl:output message="tns:UpdateQuoteStatusSoapOut" />
     </wsdl:operation>
+    <wsdl:operation name="GetQuoteAttachment">
+      <wsdl:input message="tns:GetQuoteAttachmentSoapIn" />
+      <wsdl:output message="tns:GetQuoteAttachmentSoapOut" />
+    </wsdl:operation>
     <wsdl:operation name="UpdateQuoteData">
       <wsdl:input message="tns:UpdateQuoteDataSoapIn" />
       <wsdl:output message="tns:UpdateQuoteDataSoapOut" />
@@ -2408,6 +2480,16 @@
       <wsdl:input>
         <soap:body use="literal" />
         <soap:header message="tns:UpdateQuoteStatusUserCredentials" part="UserCredentials" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetQuoteAttachment">
+      <soap:operation soapAction="http://CISBuilder/CIS_API4/GetQuoteAttachment" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+        <soap:header message="tns:GetQuoteAttachmentUserCredentials" part="UserCredentials" use="literal" />
       </wsdl:input>
       <wsdl:output>
         <soap:body use="literal" />
@@ -2806,6 +2888,16 @@
         <soap12:body use="literal" />
       </wsdl:output>
     </wsdl:operation>
+    <wsdl:operation name="GetQuoteAttachment">
+      <soap12:operation soapAction="http://CISBuilder/CIS_API4/GetQuoteAttachment" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+        <soap12:header message="tns:GetQuoteAttachmentUserCredentials" part="UserCredentials" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
     <wsdl:operation name="UpdateQuoteData">
       <soap12:operation soapAction="http://CISBuilder/CIS_API4/UpdateQuoteData" style="document" />
       <wsdl:input>
@@ -3079,10 +3171,10 @@
   </wsdl:binding>
   <wsdl:service name="CIS_API4">
     <wsdl:port name="CIS_API4" binding="tns:CIS_API4">
-      <soap:address location="http://sapb1qb.cisuat2.com/WebServices/cis_api4.asmx" />
+      <soap:address location="http://bogenqb.cisuat2.com/WebServices/cis_api4.asmx" />
     </wsdl:port>
     <wsdl:port name="CIS_API41" binding="tns:CIS_API41">
-      <soap12:address location="http://sapb1qb.cisuat2.com/WebServices/cis_api4.asmx" />
+      <soap12:address location="http://bogenqb.cisuat2.com/WebServices/cis_api4.asmx" />
     </wsdl:port>
   </wsdl:service>
 </wsdl:definitions>

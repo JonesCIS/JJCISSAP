@@ -344,8 +344,9 @@ Public Class B1ToCIS_WS
 
 
                 operation = OP_PLACEORDER
-                s = "{""parameters"":""%7b%22quoteid%22%3a100016%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22CIS_API%2c1%22%7d"",""quoteid"":""100016"",""prodmode"":true,""debug"":false}"
                 s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdvWdrm21Z+BW44EwCnzZIT/fUey6XJNVpkgt8i1KijvJua8duGo4LttUaTiXpGCBOnHkUnc97nt9UDOjotnHK4XJw9UdEjoLxl3h/RhoYZaKuuOOYBcGeFMk69AqqbFneQChAk80oQnSs+2KIoiXqHzF27u5Nw2HjVNFS8KO/QIpdPvlB+AU/XtXPXJS2mFJNEGnb3sUpTwZnq8ALCSBbDNRDDWMcSIK4Kqsy/51FjjVO2nIMCli9ar3zVlgpe9mVaIYVleO/mUUhk/6/+Ie1wtw="",""quoteid"":""10003"",""prodmode"":true,""debug"":false}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a10002%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""10002"",""prodmode"":true,""debug"":false}"
+
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
 
@@ -395,7 +396,10 @@ Public Class B1ToCIS_WS
                 Throw ex
             End If
 
-           
+            If operation = "REVERTSTATUS" Then
+                Dim ex1 As New Exception("Illegal Status - REVERTSTATUS not supported!")
+                Throw ex1
+            End If
 
 
             If bSERVICE_LAYER = False Then
@@ -404,9 +408,10 @@ Public Class B1ToCIS_WS
 
                 InsertJC1Log(operation, data, "SUBMIT")
 
-                If operation = OP_GETITEMINFO = False Then
+                If operation = OP_GETITEMINFO Then
 
                     s = GetItemInfo(source, w, obj, objParameters, company, bHANA)
+
 
                     'ElseIf operation = OP_GETCUSTOMERINFO  Then
                     '    s = GetCustomerInfo(source, w, obj)
@@ -424,18 +429,9 @@ Public Class B1ToCIS_WS
                     s = GetShipToInfo(source, w, obj, objParameters, company, bHANA)
 
                 Else
-                    If operation = "REVERTSTATUS" Then
-                        Dim ex1 As New Exception("Illegal Status - REVERTSTATUS not supported!")
-                        Throw ex1
-                    Else
 
-                        oB1ToCISAPI = New B1ToCISAPI_WCF.WCFServiceClient
-                        s = oB1ToCISAPI.Perform(operation, data, source)
-
-
-                        'Dim ex1 As New Exception("Invalid Operation!")
-                        'Throw ex1
-                    End If
+                    oB1ToCISAPI = New B1ToCISAPI_WCF.WCFServiceClient
+                    s = oB1ToCISAPI.Perform(operation, data, source)
 
                 End If
 
@@ -443,6 +439,8 @@ Public Class B1ToCIS_WS
 
                 ' Login
 
+                oB1ToCISAPI = New B1ToCISAPI_WCF.WCFServiceClient
+                s = oB1ToCISAPI.Perform(operation, data, source)
 
 
 
@@ -455,41 +453,6 @@ Public Class B1ToCIS_WS
 
             End If
 
-
-            If operation = OP_GETITEMINFO And bSERVICE_LAYER = False Then
-
-                s = GetItemInfo(source, w, obj, objParameters, company, bHANA)
-
-                'ElseIf operation = OP_GETCUSTOMERINFO  Then
-                '    s = GetCustomerInfo(source, w, obj)
-
-                'ElseIf operation = OP_GETMARKETINFO   Then
-                '    s = GetMarketInfo(source, w, obj)
-
-                'ElseIf operation = OP_ELEMENTSTATUS Then
-                '    s = GetElementStatus(source, w, obj)
-                'Else
-                '    oB1ToCIS_WCF = New B1ToCIS_WCF.WCFServiceClient
-                '    s = oB1ToCIS_WCF.Perform(operation, data, source)
-            ElseIf operation = OP_SHIPTOINFO And bSERVICE_LAYER = False Then
-
-                s = GetShipToInfo(source, w, obj, objParameters, company, bHANA)
-
-            Else
-                If operation = "REVERTSTATUS" Then
-                    Dim ex1 As New Exception("Illegal Status - REVERTSTATUS not supported!")
-                    Throw ex1
-                Else
-
-                    oB1ToCISAPI = New B1ToCISAPI_WCF.WCFServiceClient
-                    s = oB1ToCISAPI.Perform(operation, data, source)
-
-
-                    'Dim ex1 As New Exception("Invalid Operation!")
-                    'Throw ex1
-                End If
-
-            End If
 
             If bDetailLog Then
                 InsertJC1Log(operation, s, "RESULT")
@@ -1837,22 +1800,29 @@ Public Class B1ToCIS_WS
 
             bOK = ExecuteReader(sSQL, ar, 5)
 
+            Price = 0
+            AddPrice1 = 0
+            Currency1 = ""
+            AddPrice2 = 0
+            Currency2 = ""
+
             If bOK Then
                 Price = ar(0)
-                AddPrice1 = ar(1)
+                Try
+                    Price = ar(0)
+                Catch
+                End Try
+                Try
+                    AddPrice1 = ar(1)
+                Catch
+                End Try
                 Currency1 = ar(2)
-                AddPrice2 = ar(3)
+                Try
+                    AddPrice2 = ar(3)
+                Catch
+                End Try
+
                 Currency2 = ar(4)
-            Else
-
-                Price = 0
-                AddPrice1 = 0
-                Currency1 = ""
-                AddPrice2 = 0
-                Currency2 = ""
-
-                'Dim ex1 As New Exception("Price list not found. sSQL: " & sSQL)
-                'Throw ex1
             End If
 
             Return Price
