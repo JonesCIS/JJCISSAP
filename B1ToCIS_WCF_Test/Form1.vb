@@ -86,8 +86,6 @@ Public Class Form1
 
                 s = "{""parameters"":{""quoteid"":150860,""customerid"":48,""customernumber"":""C00292"",""dealerid"":1,""dealeraccount"":""C00007"",""pricelist"":"""",""date"":""2019-03-11"",""preferred shipping method"":"""",""default shipping notes"":"""",""hide prices in reports"":""N"",""customdata"":""raz_sandbox2,1"",""ordertype"":""C"",""currencycode"":""USD"",""msrppricelist"":""1""},""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1},{""clientid"":""2"",""itemid"":""Z405"",""quantity"":1}]}"
 
-                'SBOTESTUS
-                s = "{""parameters"":{""quoteid"":150860,""customerid"":48,""customernumber"":""C20000"",""dealerid"":1,""dealeraccount"":"""",""pricelist"":"""",""date"":""2019-03-11"",""preferred shipping method"":"""",""default shipping notes"":"""",""hide prices in reports"":""N"",""customdata"":""SBOTESTUS,1"",""ordertype"":""C"",""currencycode"":""USD"",""msrppricelist"":""1""},""items"":[{""clientid"":""1"",""itemid"":""A00001"",""quantity"":1},{""clientid"":""2"",""itemid"":""Z00002"",""quantity"":1}]}"
 
                 'BOGEN
                 s = "{""parameters"":{""quoteid"":150860,""customerid"":48,""customernumber"":""C0000001"",""dealerid"":1,""dealeraccount"":"""",""pricelist"":"""",""date"":""2019-03-11"",""preferred shipping method"":"""",""default shipping notes"":"""",""hide prices in reports"":""N"",""customdata"":""BOGEN_DEV1,1"",""ordertype"":""C"",""currencycode"":""USD"",""msrppricelist"":""1""},""items"":[{""clientid"":""1"",""itemid"":""02-0047"",""quantity"":1},{""clientid"":""2"",""itemid"":""02-8000-01"",""quantity"":1}]}"
@@ -100,8 +98,9 @@ Public Class Form1
                 s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdvbPxrLBrWDfNs7Vhgc3ndTuFioje15qQnaFIroMIZsuXth5l11kyiu9FdV6LHabyIla8Qcm8lMIrHrCQuKCayxW9xtzB+51XpMpmAQl+T4G3IWunGrZ0IuTR2msL2SoqKyWpNjvpjD5+jS0U4lfo2jpDjJKUcZXvqQEj0HpiGjeNTVRi284kFoxwYxUnDTs/AzLez2UnEtNQvQ2FLorqIyf8ZM63DTVknVjdqCohJkw4/8zKDHr83DDkFlnDbRVljilQOC0MNojXEBmdfx+MJtpAlAdFPxKiZ4Ka98dqV6bYt9cS2Oe8z1vWfs7QJzvQGJhov0RfFX7Ol7PPuM7QsY7ELSojpR+Kc01rKgGGaVLGZUpbeiRXfV4CXnqGvCEnFCkFIgCmbD09HFK4zMXYQqMXj3QhW9UKAA=="",""items"":[{""clientid"":""1"",""itemid"":""NQ-SYSCTRL"",""quantity"":1}]}"
 
 
-                s = ""
-
+                'SBOTESTUS
+                's = "{""parameters"":{""quoteid"":150860,""customerid"":48,""customernumber"":""C20000"",""dealerid"":1,""dealeraccount"":"""",""pricelist"":"""",""date"":""2019-03-11"",""preferred shipping method"":"""",""default shipping notes"":"""",""hide prices in reports"":""N"",""customdata"":""SBOTESTUS,1"",""ordertype"":""C"",""currencycode"":""USD"",""msrppricelist"":""1""},""items"":[{""clientid"":""1"",""itemid"":""A00001"",""quantity"":1},{""clientid"":""2"",""itemid"":""Z00002"",""quantity"":1}]}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a10005%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22C20000%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-07-24%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""0"",""itemid"":""A00002"",""quantity"":1}]}"
 
 
 
@@ -118,11 +117,12 @@ Public Class Form1
                 s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%22C20000%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22C5252580_MEETING_61%2c26%22%7d"", ""customerid"":270,""customernumber"":""C20000"",""shiptoid"":100,""shiptoname"":""Ship to""}"
 
 
+                'BOGEN
+                s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22BOGEN_DEV1%2c26%22%7d"", ""customerid"":270,""customernumber"":""C0009101"",""shiptoid"":100,""shiptoname"":""TELCOM OF SC""}"
+
                 'SBOTESTUS
                 s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%22C20000%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22SBOTESTUS%2c26%22%7d"", ""customerid"":270,""customernumber"":""C20000"",""shiptoid"":100,""shiptoname"":""Ship to""}"
 
-                'BOGEN
-                s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22BOGEN_DEV1%2c26%22%7d"", ""customerid"":270,""customernumber"":""C0009101"",""shiptoid"":100,""shiptoname"":""TELCOM OF SC""}"
 
                 TextBox1.Text = s
 
@@ -136,15 +136,14 @@ Public Class Form1
                 '{""parameters"":""%7b%22quoteid%22%3a10006%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22CIS_API%2c1%22%7d"",""quoteid"":""100016"",""prodmode"":true,""debug"":false}
                 s = "{""quoteid"":""10011"",""prodmode"":True}"
 
-                'B1UAT
-                s = "{""parameters"":""%7b%22quoteid%22%3a10002%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""10004"",""prodmode"":true,""debug"":false}"
 
                 'Bogen
                 s = "{""parameters"":""%7b%22quoteid%22%3a10011%2c%22customerid%22%3a7%2c%22date%22%3a%222019-06-26%22%2c%22customdata%22%3a%22BOGEN_DEV1%2c1%22%7d"",""quoteid"":""10011"",""prodmode"":true,""debug"":false}"
 
                 s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdvZUk9hLo/I/Bv6mS75vObxFKtKTguVvgnOM36CnMWc8AWibV1Fy54w+MsnY1mNLAzqzCCW/T9LaRlginLSh3MzX6RJymkmh8jANmmRKGZY4Y/XjKgr+GkIKUatoS+wWygLON4AJpy3RY29PpnNuAK7y70DDX+fmUvtZYruUbvf4dzXWMBAItBRrtblwkwjaZTwX8/L/iB0Uf+BQ5StDZU2VgL1HQ32tzvt13kMvTQut8G6Nmbuojx8XmHbtiXBCXTz3UURSdiuQMhp1a+67+BdKAtvSzoG+8VeuFIkYCGlqH5KOv3jCsC/ZQycTrVz4I9ittMX+oZVjZHY+8vaVTkvTjWBOE+5FDsdxJIN0j30Mu1uSKYB39tSR6bhHKJXhrnuZ4ZctK2GbIs2PnQzQQPRwPZvBqXfLE1g=="",""quoteid"":""10055"",""prodmode"":true,""debug"":false}"
 
-
+                'B1UAT
+                s = "{""parameters"":""%7b%22quoteid%22%3a10005%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""10005"",""prodmode"":true,""debug"":false}"
 
 
                 TextBox1.Text = s

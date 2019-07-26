@@ -1480,7 +1480,6 @@ Next_For:
         rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
         iCISUser = 0
 
-        If UCase(sCompanyCustomized) = "RAZ" Then
             'Get the Sales Rep Name
             sSQL = "Select ""SlpName"" from OSLP where ""SlpCode"" = " & iSalesRepId.ToString
             rs.DoQuery(sSQL)
@@ -1495,7 +1494,6 @@ Next_For:
 
 
             'else - handle standard sales rep logic
-        End If
 
         Return 0
 

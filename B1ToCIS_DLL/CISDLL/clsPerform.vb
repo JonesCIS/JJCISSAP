@@ -380,7 +380,7 @@ Public Class clsPerform
             alState = New ArrayList
 
             stateList = currentOdataService.Get_PostJson("POST", "StatesService_GetStateList")
-            arStateList = stateList("StatesParams")
+            arStateList = stateList("value")
 
             For Each oneState In arStateList
                 alState.Add(oneState("Code"))
@@ -7210,6 +7210,9 @@ InvalidCustomer:
             Trace.WriteLine("Connecting to Service Layer: " & oPerform.currentConnectionInfo.CompanyDB.Trim & " User: " & oPerform.currentConnectionInfo.UserName & " " & Now.ToString("yyyyMMdd:hh-mm:ss"))
 
 
+
+
+
             If oPerform.LoginLogoutAction(bLogin, sMsg) = False Then
                 Dim ex1 As New Exception(sMsg)
                 Throw ex1
@@ -7238,11 +7241,20 @@ InvalidCustomer:
 
     End Function
     Public Function LoginLogoutAction(blogin As Boolean, ByRef sMsg As String) As Boolean
-        Dim oB1session As B1ServiceLayer_1.SAPB1.B1Session
+        Dim oB1session As B1ServiceLayer_1.SAPB1.B1Session, oJson As Jayrock.Json.JsonObject, sBody As String
 
         Try
 
             If blogin Then
+
+                'currentOdataService.InitServiceContainer(strCurrentServiceURL)
+
+                'sBody = "{""CompanyDB"":""C5252580_MEETING_61"",""UserName"":""sapaddonuser5"", ""Password"":""SAPUser061""}"
+                'oJson = currentOdataService.Get_PostJson("Login", "POST", sBody)
+
+                'oJson = currentOdataService.POST_Login("POST", "Login", sBody)
+
+
                 'SetResultMessage("Please wait while login...")
                 'ReadUserInput()
                 currentOdataService.InitServiceContainer(strCurrentServiceURL)
@@ -7252,6 +7264,10 @@ InvalidCustomer:
                     'Dim ex As New Exception(sMsg)
                     Return False
                 End If
+
+
+
+
 
                 'oB1session = currentOdataService.LoginServer_1(currentConnectionInfo) 'B1Session
                 oB1session = currentOdataService.LoginServer(currentConnectionInfo) 'B1Session

@@ -528,7 +528,7 @@ Public Class clsCISDLL_SL
             Return session
         End Function
         Public Function LoginServer(ByVal cred As SboCred) As B1Session
-            Dim session As B1Session = Nothing, s As String, obj, objBody As Jayrock.Json.JsonObject
+            Dim session As B1Session = Nothing, s As String, obj, objBody As Jayrock.Json.JsonObject, o As Object
 
             Try
                 s = " - before session"
@@ -544,6 +544,7 @@ Public Class clsCISDLL_SL
                     s = "session: " & cred.UserName & " " & cred.CompanyDB & " " & login.ToString
 
                     session = CType(currentServiceContainer.Execute(Of B1Session)(login, "POST", True, body).SingleOrDefault(), B1Session)
+
 
 
                 Catch ex As Exception
@@ -1264,7 +1265,7 @@ Public Class clsCISDLL_SL
 
 
         End Function
-        Public Function POST_Login(strCommandType As String, sMethod As String, Optional body As String = Nothing) As Jayrock.Json.JsonObject
+        Public Function POST_Login(sMethod As String, strCommandType As String, Optional body As String = Nothing) As Jayrock.Json.JsonObject
             Dim listAdmininfo As ArrayList = New ArrayList(), s As String
             'Dim interRsltAdmininfo As DataServiceQuery(Of AdminInfo)
             Dim response As QueryOperationResponse(Of AdminInfo) = Nothing
@@ -1274,7 +1275,7 @@ Public Class clsCISDLL_SL
             Dim strB1Session, data_in As String, oJsonReturn As Jayrock.Json.JsonObject
             Dim request As HttpWebRequest
             Dim httpResponse As HttpWebResponse
-            Dim webResponse As WebResponse
+            Dim webResponse As WebResponse, strmBody As System.IO.Stream
 
             If Not IsNothing(body) Then
                 lenBody = body.Length
@@ -1285,25 +1286,26 @@ Public Class clsCISDLL_SL
 
 
                 Try
-                    Dim strRequstCmd As String = sMethod
-                    Dim cmdQuery As Uri = New Uri(strRequstCmd)
-
+                    Dim cmdQuery As Uri = New Uri(strCurrentServerURL & strCommandType)
                     request = DirectCast(WebRequest.Create(cmdQuery), HttpWebRequest)
-                    request.Method = strCommandType
+                    request.Method = sMethod
                     request.ContentType = "application/json;odata=minimalmetadata;charset=utf8"
                     request.ContentLength = lenBody
                     request.Accept = "application/json;odata=minimalmetadata"
                     request.KeepAlive = True
                     request.ServicePoint.Expect100Continue = False
                     request.AllowAutoRedirect = True
-                    strB1Session = "B1SESSION=" & strCurrentSessionGUID
+                    'strB1Session = "B1SESSION=" & strCurrentSessionGUID
                     request.Timeout = 10000000
 
                     If Not String.IsNullOrEmpty(strCurrentRouteIDString) Then strB1Session += "; " & strCurrentRouteIDString
                     request.Headers.Add("Cookie", strB1Session)
 
+
+
                     'Add the body content
                     If Not IsNothing(body) Then
+                        strmBody = request.GetRequestStream()
                         Dim requestWriter As New StreamWriter(request.GetRequestStream())
                         requestWriter.Write(body)
                         requestWriter.Close()
