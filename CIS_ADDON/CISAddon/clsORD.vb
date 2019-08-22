@@ -1012,6 +1012,7 @@ Public Class clsORD
                 End If
             ElseIf bAllDealer Then
                 'Set them all to "D"
+                sSQL &= "  ORDER BY ""CardCode"" desc"
             Else
                 'Only Customers that are explicitly marked as CIS Customers
                 sSQL &= " and ""U_JC1_CISSynch"" = 'C'"
