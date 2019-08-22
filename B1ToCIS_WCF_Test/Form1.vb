@@ -136,7 +136,6 @@ Public Class Form1
                 '{""parameters"":""%7b%22quoteid%22%3a10006%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22CIS_API%2c1%22%7d"",""quoteid"":""100016"",""prodmode"":true,""debug"":false}
                 s = "{""quoteid"":""10011"",""prodmode"":True}"
 
-
                 'Bogen
                 s = "{""parameters"":""%7b%22quoteid%22%3a10011%2c%22customerid%22%3a7%2c%22date%22%3a%222019-06-26%22%2c%22customdata%22%3a%22BOGEN_DEV1%2c1%22%7d"",""quoteid"":""10011"",""prodmode"":true,""debug"":false}"
 

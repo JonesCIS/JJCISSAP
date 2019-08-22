@@ -31,7 +31,7 @@
     <OutputPath>bin\</OutputPath>
     <DocumentationFile>B1ToCIS_WS.xml</DocumentationFile>
     <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022,42353,42354,42355</NoWarn>
-    <PlatformTarget>x86</PlatformTarget>
+    <PlatformTarget>x64</PlatformTarget>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
@@ -171,9 +171,9 @@
     <WCFMetadataStorage Include="Service References\B1ToCISAPI_WCF\" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\B1ToCIS_DLL\CISDLL\CISDLL.vbproj">
-      <Project>{22EBDE41-B55A-4ADD-83E0-6424BFDCD1E7}</Project>
-      <Name>CISDLL</Name>
+    <ProjectReference Include="..\B1ToCIS_DLL2\CISDLL2.vbproj">
+      <Project>{EE714637-7D94-4622-BE05-121DEE90E513}</Project>
+      <Name>CISDLL2</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.VisualBasic.targets" />
@@ -190,7 +190,7 @@
       <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
         <WebProjectProperties>
           <UseIIS>False</UseIIS>
-          <AutoAssignPort>True</AutoAssignPort>
+          <AutoAssignPort>False</AutoAssignPort>
           <DevelopmentServerPort>56181</DevelopmentServerPort>
           <DevelopmentServerVPath>/</DevelopmentServerVPath>
           <IISUrl>

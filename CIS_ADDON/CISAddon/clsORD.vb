@@ -116,7 +116,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "14.05"
+            sVersion = "14.06"
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
@@ -389,6 +389,7 @@ Public Class clsORD
                 Catch ex As Exception
                     s = ex.Message
                     s2 = ex.StackTrace
+                    Throw ex
                 End Try
             Else
                 bUpdate = False
@@ -639,6 +640,12 @@ Public Class clsORD
 
                 sTname = "ORDR"
                 addField(sTname, "V33_CUST_REF", "Customer Reference", db_Alpha, 254, st_None, "", "", "")
+
+                addField(sTname, "V33_ORDR_TAKER", "Order Taker", db_Alpha, 254, st_None, "", "", "")
+                AddAlphaField(sTname, "V33_CSR_HOLD2", "Hold2", 10, "Y,N", "Yes, No", "Y")
+                AddAlphaField(sTname, "V33_SO_TYPE", "Hold2", 254, "", "", "") '"Finished Goods"
+                AddAlphaField(sTname, "BGN_SO_CNTCT_TYPE", "Hold2", 30, "", "", "") '"CIS"
+                AddAlphaField(sTname, "BGN_ORD_SCH_CONTACT", "Hold2", 254, "", "", "") '"CIS"
                 addField(sTname, "BGN_ORD_SCH_ID", "School ID", db_Alpha, 50, st_None, "", "", "")
                 addField(sTname, "BGN_ORD_SCH_NM", "School Name", db_Alpha, 50, st_None, "", "", "")
                 addField(sTname, "BGN_ORD_SCH_STID", "State School ID", db_Alpha, 50, st_None, "", "", "")
@@ -651,6 +658,8 @@ Public Class clsORD
                 addField(sTname, "BGN_ORD_SCH_CNTY", "School County", db_Alpha, 50, st_None, "", "", "")
                 addField(sTname, "BGN_ORD_SCH_CNTRY", "School Country", db_Alpha, 50, st_None, "", "", "")
                 addField(sTname, "BGN_ORD_SCH_PHN_NUM", "School Phone Number", db_Alpha, 50, st_None, "", "", "")
+
+                '
                 AddAlphaField("OCRD", "JC1_PORequired", "PO Required in QB", 1, "Y,N", "Yes, No", "Y")
 
 
@@ -789,8 +798,6 @@ Public Class clsORD
 
 
     End Sub
-
-
     Private Sub ReTypeJC1Config()
         Dim Msg As String, oUT As SAPbobsCOM.UserTable, ierr, iret As Integer
         Dim serr As String, sCode, sName, sOnOff, sValue As String
@@ -934,14 +941,16 @@ Public Class clsORD
         Dim l As Long
         Try
 
+
             rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
             'Insert or update the Business Partners in CIS
             sSQL = "  Select ""CardCode"" from OCRD Where ""CardType"" = 'C' and ""U_JC1_CISSynch"" = 'D'"
-            If sUpdateDate <> "" Then
-                If UCase(sUpdateDate.Trim) <> "ALL" Then
-                    sSQL &= " and ((""UpdateDate"" >= '" & sUpdateDate & "') or (""UpdateDate"" is null and ""CreateDate"" >= '" & sUpdateDate & "'))"
-                End If
+
+            If IsDate(sUpdateDate.Trim) Then
+                sSQL &= " and ((""UpdateDate"" >= '" & sUpdateDate & "') or (""UpdateDate"" is null and ""CreateDate"" >= '" & sUpdateDate & "'))"
+            ElseIf UCase(sUpdateDate).Trim = "ALL_DEALER" Then
+                Exit Sub
             End If
             rs.DoQuery(sSQL)
 
@@ -961,7 +970,7 @@ Public Class clsORD
 
 
         Catch ex As Exception
-            sMSG = "Error in SyncBP " & ex.Message & " " & Now.ToString("yyy-MM-dd HH:mm:ss") & " CardCode: " & sCardCode
+            sMSG = "Error in SyncDealers " & ex.Message & " " & Now.ToString("yyy-MM-dd HH:mm:ss") & " CardCode: " & sCardCode
             Dim ex1 As New Exception(sMSG)
             Throw ex1
         End Try
@@ -970,7 +979,7 @@ Public Class clsORD
     Private Sub SyncBP(sUpdateDate As String, sUpdateShipTo As String)
         Dim rs As SAPbobsCOM.Recordset, sSQL, sCardCode, sMSG As String
         Dim Command1 As New System.Data.SqlClient.SqlCommand
-        Dim l As Long, bAll As Boolean, sSynchFlag As String, oOCRD As SAPbobsCOM.BusinessPartners
+        Dim l As Long, bAll, bAllDealer As Boolean, sSynchFlag As String, oOCRD As SAPbobsCOM.BusinessPartners
         Dim iRet, iErr As Integer, sErr As String, bFound As String
 
         Try
@@ -985,24 +994,31 @@ Public Class clsORD
                 bAll = False
             End If
 
+            If UCase(sUpdateDate).Trim = "ALL_DEALER" Then
+                sUpdateDate = ""
+                bAllDealer = True
+            Else
+                bAllDealer = False
+            End If
+
             'Insert or update the Business Partners in CIS
-            sSQL = "  Select ""CardCode"", ""U_JC1_CISSynch"" from OCRD  Where ""CardType"" = 'C' "
+            sSQL = "  Select ""CardCode"", ""U_JC1_CISSynch"" from OCRD  Where ""CardType"" = 'C'  and ""validFor"" = 'Y' "
             If bAll Then
                 'All Customers that are not explicitly exlcuded
                 If bHANA Then
-                    sSQL &= " and IFNULL(""U_JC1_CISSynch"",'') <> 'N'  and IFNULL(""U_JC1_CISSynch"",'') <> 'D' "
+                    sSQL &= " and (IFNULL(""U_JC1_CISSynch"",'') <> 'N'  and IFNULL(""U_JC1_CISSynch"",'') <> 'D') "
                 Else
-                    sSQL &= " and ISNULL(""U_JC1_CISSynch"",'') <> 'N'  and ISNULL(""U_JC1_CISSynch"",'') <> 'D' "
+                    sSQL &= " and (ISNULL(""U_JC1_CISSynch"",'') <> 'N'  and ISNULL(""U_JC1_CISSynch"",'') <> 'D') "
                 End If
-
-
+            ElseIf bAllDealer Then
+                'Set them all to "D"
             Else
                 'Only Customers that are explicitly marked as CIS Customers
                 sSQL &= " and ""U_JC1_CISSynch"" = 'C'"
             End If
 
 
-            If sUpdateDate <> "" Then
+            If IsDate(sUpdateDate) Then
                 sSQL &= " and ((""UpdateDate"" >= '" & sUpdateDate & "') or (""UpdateDate"" is null and ""CreateDate"" >= '" & sUpdateDate & "'))"
             End If
             rs.DoQuery(sSQL)
@@ -1010,8 +1026,10 @@ Public Class clsORD
                 sCardCode = rs.Fields.Item(0).Value
                 sSynchFlag = rs.Fields.Item(1).Value
                 Try
-                    l += 1
-                    CISDLL.ClsB1CIS.HandleOneBP(sCardCode, sUpdateShipTo, oCompany, bSlsRepCk)
+                    If bAllDealer = False Then
+                        l += 1
+                        CISDLL.ClsB1CIS.HandleOneBP(sCardCode, sUpdateShipTo, oCompany, bSlsRepCk)
+                    End If
                 Catch ex As Exception
                     sMSG = "Error in HandleOneBP " & sCardCode & " " & l.ToString & " " & ex.Message & " " & Now.ToString("yyy-MM-dd HH:mm:ss")
                     oApplication.SetStatusBarMessage(sMSG, SAPbouiCOM.BoMessageTime.bmt_Short, True)
@@ -1035,6 +1053,20 @@ Public Class clsORD
                             oApplication.SetStatusBarMessage("Error in SyncBP. " & sCardCode & " " & sErr, SAPbouiCOM.BoMessageTime.bmt_Short, True)
                         End If
                     End If
+                ElseIf bAllDealer Then
+                    oOCRD = oCompany.GetBusinessObject(oBusinessPartners)
+                    bFound = oOCRD.GetByKey(sCardCode)
+                    If bFound = False Then
+                        oApplication.SetStatusBarMessage("Error in SyncBP Not Found. " & sCardCode, SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                    End If
+
+                    oOCRD.UserFields.Fields.Item("U_JC1_CISSynch").Value = "D"
+                    iRet = oOCRD.Update()
+                    If iRet <> 0 Then
+                        oCompany.GetLastError(iErr, sErr)
+                        oApplication.SetStatusBarMessage("Error in SyncBP. " & sCardCode & " " & sErr, SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                    End If
+
                 End If
 MoveNext:
                 rs.MoveNext()
@@ -2581,6 +2613,12 @@ Next_i:
         Dim IDList(0) As CISDLL.CIS_API.clsAggIdentifier
 
         Try
+
+            If oItemSAP.Valid = SAPbobsCOM.BoYesNoEnum.tNO Then
+                'skip but return true
+                Exit Function
+
+            End If
 
             bFound = CISItemQuery(oCIS_API, oItemSAP.ItemCode, oAggregates, IDList, CISDLL.CIS_API.AggFilterType.Name, "NAME")
 
@@ -6764,7 +6802,7 @@ Next_Expanded_Item:
                 iret = objUserFieldMD.Add()
 
                 If (iret <> 0) Then
-                    If iret = -5002 Then
+                    If iret = -5002 Or iret = -2035 Then
                         'already exists so skip
                     Else
                         updateLastErrorDetails(-104)

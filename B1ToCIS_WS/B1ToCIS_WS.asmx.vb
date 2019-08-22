@@ -7,7 +7,8 @@ Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 Imports System.Xml.Serialization
 Imports System.Security.Cryptography
-Imports CISDLL
+Imports CISDLL2
+'Imports CISDLL
 'Imports SAPbobsCOM.BoDocumentTypes
 'Imports B1ToCIS_WS
 
@@ -17,6 +18,7 @@ Imports CISDLL
 <System.Web.Services.WebServiceBinding(ConformsTo:=WsiProfiles.BasicProfile1_1)> _
 <ToolboxItem(False)> _
 Public Class B1ToCIS_WS
+
     Inherits System.Web.Services.WebService
     '
     Private Const OP_GETCUSTOMERINFO As String = "GETCUSTOMERINFO"
@@ -47,7 +49,7 @@ Public Class B1ToCIS_WS
     Private oB1ToCISAPI As B1ToCISAPI_WCF.WCFServiceClient
     Private sw As System.IO.StreamWriter
     Private bDetailForceFile As Boolean
-    Private oPerform As clsPerform
+    'Private oPerform As clsPerform
 
     'Private Shared logfile As New TextWriterTraceListener("C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\LogFile.txt")
 
@@ -59,26 +61,14 @@ Public Class B1ToCIS_WS
         Dim obj As JsonObject = Nothing, sConfig As String, sMsg As String
         Dim objParameters As JsonObject, companyparam, sqllogon, sqluser, sqlpassword, sqlarray(), sql As String
         Dim sb As StringBuilder, parameters, ar(), customdata As String, FileName As String
+        Dim oBody As Jayrock.Json.JsonObject
+        Dim oCISDLL2 As clsCISDLL2
+
+
 
 
 
         Try
-
-
-            Try
-                bSERVICE_LAYER = False
-                sConfig = System.Configuration.ConfigurationManager.AppSettings("SERVICE_LAYER")
-                If sConfig Is Nothing Then
-                    sConfig = ""
-                End If
-
-                If UCase(sConfig.Trim) = "TRUE" Then
-                    bSERVICE_LAYER = True
-
-                End If
-            Catch ex As Exception
-                Throw ex
-            End Try
 
 
             Try
@@ -110,6 +100,24 @@ Public Class B1ToCIS_WS
                 Throw ex
 
             End Try
+
+
+
+            Try
+                bSERVICE_LAYER = False
+                sConfig = System.Configuration.ConfigurationManager.AppSettings("SERVICE_LAYER")
+                If sConfig Is Nothing Then
+                    sConfig = ""
+                End If
+
+                If UCase(sConfig.Trim) = "TRUE" Then
+                    bSERVICE_LAYER = True
+
+                End If
+            Catch ex As Exception
+                Throw ex
+            End Try
+
 
 
             Try
@@ -198,8 +206,6 @@ Public Class B1ToCIS_WS
                     Return w.ToString
 
                 End Try
-
-
 
 
             End If
@@ -321,6 +327,15 @@ Public Class B1ToCIS_WS
                 s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C00002%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-03-11%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1}]}"
                 s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C00292%22%2c%22dealerid%22%3a1%2c%22dealeraccount%22%3a%22C00007%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-03-11%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1},{""clientid"":""1"",""itemid"":""Z405"",""quantity"":1}]}"
 
+                s = "{""parameters"":""%7b%22quoteid%22%3a10005%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22C20000%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-07-24%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""0"",""itemid"":""A00002"",""quantity"":1}]}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a10005%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22C20000%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-07-24%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""0"",""itemid"":""A00001"",""quantity"":1},{""clientid"":""1"",""itemid"":""A00002"",""quantity"":2}]}"
+
+                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C0008727%22%2c%22dealerid%22%3a1%2c%22dealeraccount%22%3a%22C00007%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-03-11%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22BOGEN_DEV1%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""NQ- B48CU"",""quantity"":1}]}"
+
+                s = "{""parameters"":""%7b%22quoteid%22%3a10005%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22C20000%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-07-24%22%2c%22customdata%22%3a%22C5252580_MEETING_61%2c1%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""0"",""itemid"":""A00001"",""quantity"":1},{""clientid"":""1"",""itemid"":""A00002"",""quantity"":2}]}"
+
+                s = "{""parameters"":""%7b%22quoteid%22%3a10005%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22C20000%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-07-24%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""0"",""itemid"":""A00001"",""quantity"":1},{""clientid"":""1"",""itemid"":""A00002"",""quantity"":2}]}"
+
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
                 'objParameters = ExtractParameters(obj, "")
@@ -345,10 +360,11 @@ Public Class B1ToCIS_WS
 
                 operation = OP_PLACEORDER
                 s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdvWdrm21Z+BW44EwCnzZIT/fUey6XJNVpkgt8i1KijvJua8duGo4LttUaTiXpGCBOnHkUnc97nt9UDOjotnHK4XJw9UdEjoLxl3h/RhoYZaKuuOOYBcGeFMk69AqqbFneQChAk80oQnSs+2KIoiXqHzF27u5Nw2HjVNFS8KO/QIpdPvlB+AU/XtXPXJS2mFJNEGnb3sUpTwZnq8ALCSBbDNRDDWMcSIK4Kqsy/51FjjVO2nIMCli9ar3zVlgpe9mVaIYVleO/mUUhk/6/+Ie1wtw="",""quoteid"":""10003"",""prodmode"":true,""debug"":false}"
-                s = "{""parameters"":""%7b%22quoteid%22%3a10002%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""10002"",""prodmode"":true,""debug"":false}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a10006%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""10003"",""prodmode"":true,""debug"":false}"
 
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
+                GoTo process
 
                 operation = OP_UPDATECUSTOMER
                 s = "{""parameters"":{""customdata"":""ONRITE_TEST_09,1""} ,""cardcode"":""1130641""}"
@@ -362,15 +378,18 @@ Public Class B1ToCIS_WS
 
                 s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22raz_sandbox2%2c26%22%7d"", ""customerid"":270,""customernumber"":""C00292"",""shiptoid"":100,""shiptoname"":""Harrington Surgical""}"
 
+                s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%22C20000%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22SBOTESTUS%2c26%22%7d"", ""customerid"":270,""customernumber"":""C20000"",""shiptoid"":100,""shiptoname"":""Ship to""}"
+
+
                 '%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c
                 obj = CType(JsonConvert.Import(s), JsonObject)
                 data = s
 
-
+                GoTo process
 
             End If
 
-
+process:
 
             sExtKey = System.Configuration.ConfigurationManager.AppSettings("ExternalWebServiceKey")
 
@@ -397,7 +416,7 @@ Public Class B1ToCIS_WS
             End If
 
             If operation = "REVERTSTATUS" Then
-                Dim ex1 As New Exception("Illegal Status - REVERTSTATUS not supported!")
+                Dim ex1 As New Exception("Illegal operation - REVERTSTATUS not supported!")
                 Throw ex1
             End If
 
@@ -412,18 +431,6 @@ Public Class B1ToCIS_WS
 
                     s = GetItemInfo(source, w, obj, objParameters, company, bHANA)
 
-
-                    'ElseIf operation = OP_GETCUSTOMERINFO  Then
-                    '    s = GetCustomerInfo(source, w, obj)
-
-                    'ElseIf operation = OP_GETMARKETINFO   Then
-                    '    s = GetMarketInfo(source, w, obj)
-
-                    'ElseIf operation = OP_ELEMENTSTATUS Then
-                    '    s = GetElementStatus(source, w, obj)
-                    'Else
-                    '    oB1ToCIS_WCF = New B1ToCIS_WCF.WCFServiceClient
-                    '    s = oB1ToCIS_WCF.Perform(operation, data, source)
                 ElseIf operation = OP_SHIPTOINFO Then
 
                     s = GetShipToInfo(source, w, obj, objParameters, company, bHANA)
@@ -437,25 +444,60 @@ Public Class B1ToCIS_WS
 
             Else 'Service Layer = True
 
-                ' Login
+                'Login
+                oCISDLL2 = New clsCISDLL2(System.Configuration.ConfigurationManager.AppSettings("B1ServiceLayer"), sExtKey)
+                oBody = New Jayrock.Json.JsonObject
+                oBody.Add("UserName", System.Configuration.ConfigurationManager.AppSettings("SAPUser"))
+                oBody.Add("Password", System.Configuration.ConfigurationManager.AppSettings("SAPPassword"))
+                oBody.Add("CompanyDB", System.Configuration.ConfigurationManager.AppSettings("SAPDBName"))
+                oCISDLL2.strCompanyDB = oBody("CompanyDB")
+                oCISDLL2.POST_LogInOut("POST", "Login", oBody.ToString)
 
-                oB1ToCISAPI = New B1ToCISAPI_WCF.WCFServiceClient
-                s = oB1ToCISAPI.Perform(operation, data, source)
+
+
+                'oB1ToCISAPI = New B1ToCISAPI_WCF.WCFServiceClient
+                's = oB1ToCISAPI.Perform(operation, data, source)
 
 
 
                 ' Make the Call
+
+                If operation = OP_GETITEMINFO Then
+
+                    s = oCISDLL2.GetItemInfo(source, w, obj)
+
+                ElseIf operation = OP_SHIPTOINFO Then
+
+                    s = oCISDLL2.GetShipToInfo(source, w, obj)
+
+                ElseIf operation = OP_PLACEORDER Then
+
+                    s = oCISDLL2.PlaceOrder(source, w, obj)
+
+
+                Else
+
+                    Dim ex1 As New Exception("Illegal operation: " & operation)
+                    Throw ex1
+
+                End If
+
+
                 'Logout
-                'return
 
 
-
+                oCISDLL2.POST_LogInOut("POST", "Logout")
 
             End If
 
 
             If bDetailLog Then
                 InsertJC1Log(operation, s, "RESULT")
+            End If
+
+            If bDetailForceFile Then
+                sw.WriteLine(s)
+                sw.Flush()
             End If
 
             Return s
@@ -465,10 +507,10 @@ Public Class B1ToCIS_WS
 
             Try
                 If bDetailForceFile Then
-                    sw.WriteLine(operation & " " & data & " " & ex.Message & ex.StackTrace)
+                    sw.WriteLine(ex.Message & " " & ex.StackTrace)
                     sw.Flush()
                 End If
-                InsertJC1Log(operation, ex.Message, "ERROR")
+                'InsertJC1Log(operation, ex.Message, "ERROR")
                 Return w.ToString
             Catch ex1 As Exception
                 EmitErrorBlock(w, ex1.Message)
@@ -485,46 +527,10 @@ Public Class B1ToCIS_WS
         End Try
 
     End Function
-    Private Sub LogInServiceLayer(ByVal operation As String, ByRef w As JsonTextWriter, ByVal data As JsonObject, ByVal objParameters As JsonObject)
-        Dim bConnected As Boolean, sMsg As String
-
-
-        Try
-
-
-
-            oPerform = New clsPerform
-            'oPerform.sExtKey = System.Configuration.ConfigurationManager.AppSettings("ExternalWebServiceKey")
-            'If IsNothing(oPerform.sExtKey) Then
-            '    oPerform.sExtKey = String.Empty
-            'End If
-
-            'login to service layer
-            bConnected = clsPerform.ConnectToB1ServiceLayer(oPerform, True, sMsg)
-            If bConnected = False Then
-                Dim ex As New Exception(sMsg)
-                Throw ex
-            End If
-
-
-        Catch ex As Exception
-
-            Dim ex1 As New Exception("LogInServiceLayer" & ex.Message & " " & ex.InnerException.Message)
-            Throw ex1
-
-
-        End Try
-
-
-
-
-
-    End Sub
     Private Function GetShipToInfo(ByVal source As String, ByRef w As JsonTextWriter, ByVal data As JsonObject, ByVal objParameters As JsonObject, company As String, bHANA As Boolean) As String
 
         ' data = {"parameters":{}, "customerid":10008,"shiptoid":100,"shiptoname":"Default"}
         Dim dTaxRate As Double
-        Dim customerId As Integer
         Dim shipToId As Integer
         Dim shipToName As String
         Dim customernumber As String
@@ -532,8 +538,6 @@ Public Class B1ToCIS_WS
         Try
 
             Try
-                customerId = data("customerid").ToInt32()
-
                 shipToId = data("shiptoid").ToInt32
 
                 shipToName = data("shiptoname")
@@ -1706,7 +1710,7 @@ Public Class B1ToCIS_WS
 
 
 
-               
+
 
 
             End If

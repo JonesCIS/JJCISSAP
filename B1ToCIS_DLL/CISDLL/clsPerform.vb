@@ -3066,15 +3066,6 @@ Next_line:
             sEmailFlag = "no"
         End If
 
-        If 1 = 2 Then
-
-            sCartonID = "V0714-2019-088"
-            sConfirmation = "PC189368"
-
-        End If
-
-
-
         ClsB1CIS.UpdateCISFields(sCartonID, sConfirmation, sQuoteID, sEmailFlag.ToString, oCIS_API)
 
     End Sub
@@ -3111,7 +3102,12 @@ Next_line:
             End If
 
             oOrderJS.Add("TransportationCode", "0")
-            oOrderJS.Add("Confirmed", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
+            If sCompanyCustomized = "BOGEN" Then
+                oOrderJS.Add("Confirmed", SAPbobsCOM.BoYesNoEnum.tNO.ToString)
+            Else
+                oOrderJS.Add("Confirmed", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
+            End If
+
 
 
             oOrderJS.Add("U_JC1_QNOTES", oQuoteHeader.Notes1) '
@@ -3241,12 +3237,19 @@ Next_line:
                             oOrderJS.Add("U_BGN_ORD_SCH_CNTRY", oClientFieldValue.Value)
                         Case "SchoolPhone"
                             oOrderJS.Add("U_BGN_ORD_SCH_PHN_NUM", oClientFieldValue.Value)
+                        Case "SchoolContact"
+                            oOrderJS.Add("U_BGN_ORD_SCH_CONTACT", oClientFieldValue.Value)
 
                     End Select
 
 
-
                 Next
+
+
+                oOrderJS.Add("U_V33_ORDR_TAKER", "CIS")
+                oOrderJS.Add("U_V33_CSR_HOLD2", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
+                oOrderJS.Add("U_BGN_SO_CNTCT_TYPE", "CIS")
+                oOrderJS.Add("U_V33_SO_TYPE", "Finished Goods")
 
                 'oOrderJS("DiscountPercent") - SHOULD ALREADY BE CORRECT
 
@@ -5100,13 +5103,7 @@ Next_Expanded_Item:
                 End If
 
 
-
-
-            Else 'DIAPI
-
-
-
-
+            Else 'DIAP
 
                 rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
@@ -5160,11 +5157,6 @@ Next_Expanded_Item:
 
 
             End If
-
-
-
-
-
 
             Return True
 

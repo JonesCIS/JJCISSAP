@@ -14,7 +14,6 @@ Imports System.Data
 Imports System.Net
 'Imports B1ServiceLayer_1
 Public Class ClsB1CIS
-
     Public Shared sAttachmentPath As String
     Public Shared sCustomerConfirmation As String
     Public Shared sVendorConfirmation As String
@@ -31,6 +30,8 @@ Public Class ClsB1CIS
     Public Shared bSlsRepCk As Boolean
     Public Shared currentOdataService As clsCISDLL_SL.ServiceLayerService
     Public Shared bServiceLayer As Boolean = False
+    Public Shared strCurrentServiceURL As String
+    Public Shared strB1Session, strCurrentRouteIDString As String
 
     Public Shared Function GetCIS_Configuration(oCompany As SAPbobsCOM.Company, sCID As String, ByRef oConfigResponse As CIS_API.clsGetProductListResponse) As CIS_API.CIS_API4
         Dim sStr As String
@@ -82,6 +83,7 @@ Public Class ClsB1CIS
         End If
 
     End Function
+    
     Public Shared Function GetItemDesc(oCompany As SAPbobsCOM.Company, sItemCode As String, ByRef sCardCode As String, ByRef sSalesItem As String) As String
         Dim rs As SAPbobsCOM.Recordset, sSQL As String
 
@@ -729,8 +731,13 @@ Public Class ClsB1CIS
                 Throw ex
             End If
 
+
             If oBP.CardType <> SAPbobsCOM.BoCardTypes.cCustomer Then
                 Exit Sub 'Sync customers only
+            End If
+
+            If oBP.Valid = BoYesNoEnum.tNO Then
+                Exit Sub
             End If
 
             'sCISDealerId = oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value.ToString.Trim 'oBP.CardCode.Trim
@@ -821,6 +828,14 @@ Public Class ClsB1CIS
             End If
 
 
+            If sCompanyCustomized = "BOGEN" Then
+
+                HandleOneBP(sCardCode, sUpdateShipTo, oCompany, bSlsRepCk)
+
+
+            End If
+
+
         Catch ex As Exception
 
             ClsB1CIS.GetOneConfigRec("CISAPIKey", sYN, CISKey, oCompany)
@@ -858,6 +873,11 @@ Public Class ClsB1CIS
 
             oBP = oCompany.GetBusinessObject(BoObjectTypes.oBusinessPartners)
             bOK = oBP.GetByKey(sCardCode)
+
+
+            If oBP.Valid = BoYesNoEnum.tNO Then
+                Exit Sub
+            End If
 
             If bOK = False Then
                 Dim ex As New Exception("HandleOneBP. BP not found: " & sCardCode)
@@ -3721,6 +3741,107 @@ Next_Bom_Item:
 
 
 
+
+
+    End Function
+    Public Shared Function POST_Login(sMethod As String, strCommandType As String, Optional body As String = Nothing) As Jayrock.Json.JsonObject
+        Dim listAdmininfo As ArrayList = New ArrayList(), s As String
+        'Dim interRsltAdmininfo As DataServiceQuery(Of AdminInfo)
+        'Dim response As QueryOperationResponse(Of AdminInfo) = Nothing
+        'Dim queryOptions As UriOperationParameter() = Nothing
+        'Dim queryOption As UriOperationParameter, 
+        Dim lenBody As Integer = 0
+        Dim responseStream As Stream, streamRdr As StreamReader
+        Dim strB1Session, data_in As String, oJsonReturn As Jayrock.Json.JsonObject
+        Dim request As HttpWebRequest
+        Dim httpResponse As HttpWebResponse
+        Dim webResponse As WebResponse, strmBody As System.IO.Stream
+
+        If Not IsNothing(body) Then
+            lenBody = body.Length
+        End If
+
+        Try
+
+
+
+            Try
+                Dim cmdQuery As Uri = New Uri(strCurrentServiceURL & strCommandType)
+                request = DirectCast(WebRequest.Create(cmdQuery), HttpWebRequest)
+                request.Method = sMethod
+                request.ContentType = "application/json;odata=minimalmetadata;charset=utf8"
+                request.ContentLength = lenBody
+                request.Accept = "application/json;odata=minimalmetadata"
+                request.KeepAlive = True
+                request.ServicePoint.Expect100Continue = False
+                request.AllowAutoRedirect = True
+
+                request.Timeout = 10000000
+
+                'strB1Session = "B1SESSION=" & strCurrentSessionGUID
+                'If Not String.IsNullOrEmpty(strCurrentRouteIDString) Then strB1Session += "; " & strCurrentRouteIDString
+                'request.Headers.Add("Cookie", strB1Session)
+
+
+
+                'Add the body content
+                If Not IsNothing(body) Then
+                    strmBody = request.GetRequestStream()
+                    Dim requestWriter As New StreamWriter(request.GetRequestStream())
+                    requestWriter.Write(body)
+                    requestWriter.Close()
+                End If
+
+
+
+                webResponse = request.GetResponse()
+
+
+                httpResponse = DirectCast(webResponse, HttpWebResponse)
+
+                responseStream = httpResponse.GetResponseStream()
+
+                streamRdr = New StreamReader(responseStream)
+                data_in = streamRdr.ReadToEnd
+
+                streamRdr.Close()
+                httpResponse.Close()
+
+
+
+                Try
+                    oJsonReturn = CType(Jayrock.Json.Conversion.JsonConvert.Import(data_in), Jayrock.Json.JsonObject)
+                Catch ex As Exception
+                    Dim ex1 As New Exception(" POST_Login - Invalid JSON Data")
+
+                    Throw ex
+                End Try
+
+
+                strB1Session = oJsonReturn("SessionId")
+
+                'webClient.BaseAddress = strCurrentServerURL & "CompanyService_GetAdminInfo"
+
+
+
+                'response = currentServiceContainer.Execute(Of AdminInfo)(cmdQuery, strCommandType, True, queryOptions)
+                'strCurrentSessionGUID = String.Empty
+            Catch ex As Exception
+
+                s = "POST_Login - Execute: " & ex.Message
+                Dim ex1 As New Exception(s)
+                Throw ex1
+            End Try
+
+
+            Return oJsonReturn
+
+
+        Catch ex As Exception
+            s = "POST_Login: " & ex.Message & " " & sMethod
+            Dim ex1 As New Exception(s)
+            Throw ex1
+        End Try
 
 
     End Function
