@@ -110,7 +110,6 @@
     <Compile Include="clsGenObj.vb" />
     <Compile Include="clsLicense.vb" />
     <Compile Include="clsORD.vb" />
-    <Compile Include="clsPPSOne.vb" />
     <Compile Include="clsPrintConf.vb" />
     <Compile Include="clsRawPrinterHelper.vb" />
     <Compile Include="clsScrSecurity.vb" />
@@ -198,12 +197,6 @@
     <WCFMetadata Include="Service References\" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\B1ToCIS_DLL\CISDLL\CISDLL.vbproj">
-      <Project>{22EBDE41-B55A-4ADD-83E0-6424BFDCD1E7}</Project>
-      <Name>CISDLL</Name>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
     <COMReference Include="SAPbobsCOM">
       <Guid>{FC8030BE-F5D2-4B8E-8F92-44228FE30090}</Guid>
       <VersionMajor>9</VersionMajor>
@@ -222,6 +215,12 @@
       <Isolated>False</Isolated>
       <EmbedInteropTypes>False</EmbedInteropTypes>
     </COMReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\B1ToCIS_DLL2\CISDLL2.vbproj">
+      <Project>{EE714637-7D94-4622-BE05-121DEE90E513}</Project>
+      <Name>CISDLL2</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.VisualBasic.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

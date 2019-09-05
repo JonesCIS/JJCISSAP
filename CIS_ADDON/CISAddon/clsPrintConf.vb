@@ -20,6 +20,8 @@ Public Class clsPrintConf
     Public oApplication As SAPbouiCOM.Application
     Private bCustomerConfirmation As Boolean
     Private bDateSort As Boolean = False
+    Private oCISDLL2 As CISDLL2.clsCISDLL2
+
     Public Function SBO_ItemEvent(ByVal oForm As SAPbouiCOM.Form, ByRef pVal As SAPbouiCOM.ItemEvent, ByRef BubbleEvent As Boolean)
         Dim uds As SAPbouiCOM.UserDataSource
         Dim oChk As SAPbouiCOM.CheckBox
@@ -103,7 +105,7 @@ Public Class clsPrintConf
         oCombo = oForm.Items.Item("cmbPrinter").Specific
 
         PopulateInstalledPrintersCombo(oForm)
-        ClsB1CIS.GetOneConfigRec("DfltPrtr", sYN, sValue, oCompany)
+        oCISDLL2.GetOneConfigRec("DfltPrtr", sYN, sValue, oCompany)
 
         If sValue.Trim <> "" Then
             Try
@@ -211,7 +213,7 @@ Public Class clsPrintConf
 
             'Get the next print job number
             oCompany.StartTransaction()
-            ClsB1CIS.GetOneConfigRec("LstPrtJb", sYN, sValue, oCompany)
+            oCISDLL2.GetOneConfigRec("LstPrtJb", sYN, sValue, oCompany)
             Try
                 iPrintJob = CInt(sValue)
                 iPrintJob = iPrintJob + 1
@@ -384,7 +386,7 @@ Public Class clsPrintConf
             End If
 
 
-            bFound = ClsB1CIS.GetQuoteReport(iQuoteId, sDocType, arBytes)
+            bFound = oCISDLL2.GetQuoteReport(iQuoteId, sDocType, arBytes)
             nLength = arBytes.Length
             pUnmanagedBytes = New IntPtr
             pUnmanagedBytes = System.Runtime.InteropServices.Marshal.AllocCoTaskMem(nLength)
@@ -447,10 +449,11 @@ Public Class clsPrintConf
     End Sub
 
 
-    Public Sub New(oCompany_ As SAPbobsCOM.Company, oApplication_ As SAPbouiCOM.Application)
+    Public Sub New(oCompany_ As SAPbobsCOM.Company, oApplication_ As SAPbouiCOM.Application, oCISDLL2_IN As CISDLL2.clsCISDLL2)
 
         oCompany = oCompany_
         oApplication = oApplication_
+        oCISDLL2 = oCISDLL2_IN
 
     End Sub
 End Class

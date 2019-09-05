@@ -10,7 +10,7 @@ Imports SAPbobsCOM.BoFieldTypes
 Imports SAPbobsCOM.BoFldSubTypes
 Imports SAPbouiCOM.BoAutoFormMode
 Imports SAPbobsCOM.BoDocumentTypes
-Imports CISDLL
+Imports CISDLL2
 
 Public Class clsPPSOne
 

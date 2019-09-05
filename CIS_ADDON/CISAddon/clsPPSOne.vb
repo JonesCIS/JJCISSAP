@@ -33,7 +33,7 @@ Public Class clsPPSOne
     Private ModelName As String
     Private ModelDescription As String
     Public AutoExpandItems As Boolean
-    Public HeaderFields As CISDLL.ClsB1CIS.HeaderFields
+    Public HeaderFields As clsHeaderFields
     Private sItemGroup, ManageSerial, ManageBatch, sBomWhse As String
 
 
@@ -48,7 +48,7 @@ Public Class clsPPSOne
         sBomWhse = sBomWhse_
 
 
-        HeaderFields = New CISDLL.ClsB1CIS.HeaderFields
+        HeaderFields = New clsHeaderFields
 
     End Sub
 
@@ -74,7 +74,7 @@ Public Class clsPPSOne
 
             description = SmarPart.Trim & " " & ModelName
             description = Left(description, 100)
-            CISDLL.ClsB1CIS.CreateItem(oCompany, Me.ItemId, description, ManageSerial, ManageBatch, sJC1BOM, SmarPart.Trim, sBomWhse, HeaderFields, ModelDescription, AnswerText, SAPbobsCOM.BoYesNoEnum.tYES)
+            CreateItem(oCompany, Me.ItemId, description, ManageSerial, ManageBatch, sJC1BOM, SmarPart.Trim, sBomWhse, HeaderFields, ModelDescription, AnswerText, SAPbobsCOM.BoYesNoEnum.tYES)
 
             ''Create the BOM item
             'oItem = oCompany.GetBusinessObject(oItems)
@@ -165,7 +165,7 @@ Public Class clsPPSOne
         End Try
 
     End Sub
-    Public Function GetOrCreateArticle(oProducListConfig As CISDLL.CIS_API.clsProductListConfig, ByRef dPrice As Double, ByRef dCost As Double) As String
+    Public Function GetOrCreateArticle(oProducListConfig As clsProductListConfig, ByRef dPrice As Double, ByRef dCost As Double) As String
         Dim rs As SAPbobsCOM.Recordset, sSQL As String, sItemCode As String, iSuffix As Integer, sResult As String, bCreateNewBom As Boolean
 
         Try
@@ -239,13 +239,13 @@ Public Class clsPPSOne
         End Try
 
     End Function
-    Private Sub CreatePPSOneArticle(oProducListConfig As CISDLL.CIS_API.clsProductListConfig)
-        Dim oProductListQuestion As CISDLL.CIS_API.clsProductListQuestion
-        Dim oProductListItem, oProductListItem2 As CISDLL.CIS_API.clsProductListItem
-        Dim oProductListPartAggregate As CISDLL.CIS_API.clsProductListPartAggregate
-        Dim oProductListPartQuestion As CISDLL.CIS_API.clsProductListPartQuestion
-        Dim oCAnswerText As CISDLL.CIS_API.CAnswerText
-        Dim OneExtraField As CISDLL.CIS_API.T_FIELDDATA, sFieldName As String, sFieldValue As String
+    Private Sub CreatePPSOneArticle(oProducListConfig As CIS_API.clsProductListConfig)
+        Dim oProductListQuestion As CIS_API.clsProductListQuestion
+        Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
+        Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
+        Dim oProductListPartQuestion As CIS_API.clsProductListPartQuestion
+        Dim oCAnswerText As CIS_API.CAnswerText
+        Dim OneExtraField As CIS_API.T_FIELDDATA, sFieldName As String, sFieldValue As String
         Dim dPrice, dCost, dLineTot, dQty, dFieldValueQuantity As Double
         Dim oMaterial As clsMaterial, oOperation As clsOperation, sMsg, sSeg, sLineSeq As String
         Dim iFieldValue As Integer, dFieldValue As Double
@@ -1149,6 +1149,24 @@ next_item:
 
     End Class
 
+    Public Class clsHeaderFields
+
+        Public HDUniqueCBM As String
+        Public HDItemGroup As String
+        Public HDUoM As String
+        Public HDLeadTime As Integer
+
+
+        Public Sub New()
+
+            HDUniqueCBM = ""
+            HDItemGroup = ""
+            HDUoM = ""
+            HDLeadTime = 0
+
+        End Sub
+
+    End Class
 
 End Class
 

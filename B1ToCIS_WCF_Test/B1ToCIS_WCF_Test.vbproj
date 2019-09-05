@@ -205,9 +205,9 @@
     </WebReferenceUrl>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\B1ToCIS_DLL\CISDLL\CISDLL.vbproj">
-      <Project>{22EBDE41-B55A-4ADD-83E0-6424BFDCD1E7}</Project>
-      <Name>CISDLL</Name>
+    <ProjectReference Include="..\B1ToCIS_DLL2\CISDLL2.vbproj">
+      <Project>{EE714637-7D94-4622-BE05-121DEE90E513}</Project>
+      <Name>CISDLL2</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

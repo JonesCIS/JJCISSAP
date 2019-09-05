@@ -2,12 +2,14 @@
 Imports Jayrock
 Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
-Imports CISDLL
+Imports CISDLL2
 Public Class Form1
 
     Private operation As String
     Private Shared logfile As TextWriterTraceListener
     Private SAPDBName, SAPUser, SAPPassword, B1ServiceLayer As String
+    Private oCISDLL2 As clsCISDLL2
+
     Private Sub Form1_Load(sender As System.Object, e As System.EventArgs) Handles MyBase.Load
         Dim slogfilepath As String
 
@@ -30,6 +32,9 @@ Public Class Form1
         ComboBox1.Items.Add("TEST")
         ComboBox1.Items.Add("TESTCISAPI")
         ComboBox1.Items.Add("USGEOCoder")
+
+        ComboBox1.SelectedIndex = 0
+
 
         slogfilepath = System.Configuration.ConfigurationManager.AppSettings("logfilepath")
 
@@ -142,7 +147,7 @@ Public Class Form1
                 s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdvZUk9hLo/I/Bv6mS75vObxFKtKTguVvgnOM36CnMWc8AWibV1Fy54w+MsnY1mNLAzqzCCW/T9LaRlginLSh3MzX6RJymkmh8jANmmRKGZY4Y/XjKgr+GkIKUatoS+wWygLON4AJpy3RY29PpnNuAK7y70DDX+fmUvtZYruUbvf4dzXWMBAItBRrtblwkwjaZTwX8/L/iB0Uf+BQ5StDZU2VgL1HQ32tzvt13kMvTQut8G6Nmbuojx8XmHbtiXBCXTz3UURSdiuQMhp1a+67+BdKAtvSzoG+8VeuFIkYCGlqH5KOv3jCsC/ZQycTrVz4I9ittMX+oZVjZHY+8vaVTkvTjWBOE+5FDsdxJIN0j30Mu1uSKYB39tSR6bhHKJXhrnuZ4ZctK2GbIs2PnQzQQPRwPZvBqXfLE1g=="",""quoteid"":""10055"",""prodmode"":true,""debug"":false}"
 
                 'B1UAT
-                s = "{""parameters"":""%7b%22quoteid%22%3a10005%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""10005"",""prodmode"":true,""debug"":false}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a10014%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""10014"",""prodmode"":true,""debug"":false}"
 
 
                 TextBox1.Text = s
@@ -172,10 +177,12 @@ Public Class Form1
     End Sub
     Private Sub Button1_Click(sender As System.Object, e As System.EventArgs) Handles Button1.Click
         Dim source, data As String, bConnected As Boolean
-        Dim oPerform As clsPerform, oCompany As SAPbobsCOM.Company, s, sSkipCompany As String
+        Dim oCompany As SAPbobsCOM.Company, s, sSkipCompany As String
         Dim oValidateGEO As ClsValidateGEO, obj As Object
         Dim w As New Jayrock.Json.JsonTextWriter, bOK As Boolean
         Dim sYN, sMsg As String
+
+
 
 
         Try
@@ -187,6 +194,7 @@ Public Class Form1
         Try
 
             TextBox2.Text = ""
+            sMsg = ""
             source = "B1ToCIS_WCF_Test"
             data = TextBox1.Text
 
@@ -220,34 +228,37 @@ Public Class Form1
             End If
 
 
-            oPerform = New clsPerform
-            oPerform.sExtKey = System.Configuration.ConfigurationManager.AppSettings("ExternalWebServiceKey")
-            If IsNothing(oPerform.sExtKey) Then
-                oPerform.sExtKey = String.Empty
+            oCISDLL2 = New clsCISDLL2(B1ServiceLayer)
+
+
+            oCISDLL2.sExtKey = System.Configuration.ConfigurationManager.AppSettings("ExternalWebServiceKey")
+            If IsNothing(oCISDLL2.sExtKey) Then
+                oCISDLL2.sExtKey = String.Empty
             End If
 
-            If B1ServiceLayer.Trim <> "" Then
-                'Connect to service Layer
+            'If B1ServiceLayer.Trim <> "" Then
+            '    'Connect to service Layer
 
-                bConnected = clsPerform.ConnectToB1ServiceLayer(oPerform, True, sMsg)
-                If bConnected = False Then
-                    TextBox2.Text = sMsg
-                    Exit Sub
-                End If
+            '    bConnected = clsPerform.ConnectToB1ServiceLayer(oCISDLL2, True, sMsg)
+            '    If bConnected = False Then
+            '        TextBox2.Text = sMsg
+            '        Exit Sub
+            '    End If
 
 
-            Else
-                'Connect to DIAPI
-                oCompany = New SAPbobsCOM.Company
-                bConnected = clsPerform.ConnectToB1(oCompany)
-                oPerform.InitConstants(oCompany)
+            'Else
+            'Connect to DIAPI
+            oCompany = New SAPbobsCOM.Company
+            bConnected = oCISDLL2.ConnectToB1(oCompany)
+            oCISDLL2.oCompany = oCompany
+            oCISDLL2.InitConstants()
 
-            End If
+            'End If
 
 
             If bConnected = True Then
 
-                s = oPerform.HandleOneCall(operation, data, source, oCompany)
+                s = oCISDLL2.HandleOneCall(operation, data, source)
                 TextBox2.Text = s
             Else
 
@@ -279,33 +290,8 @@ Public Class Form1
 
     End Sub
 
-    Private Sub Button2_Click(sender As System.Object, e As System.EventArgs) Handles Button2.Click
-        Dim oPerform As New clsPerform, bConnected, bLogin As Boolean, sMsg As String
+    Private Sub Button2_Click(sender As System.Object, e As System.EventArgs)
 
-
-
-        If Button2.Text = "Logout SL" Then
-
-            bLogin = False
-
-        Else
-
-            bLogin = True
-
-        End If
-
-        bConnected = clsPerform.ConnectToB1ServiceLayer(oPerform, bLogin, sMsg)
-
-
-        TextBox2.Text = sMsg
-
-        If bConnected Then
-            Button2.Text = "Logout SL"
-        Else
-
-            Button2.Text = "Login SL"
-
-        End If
 
 
 

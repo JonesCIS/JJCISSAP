@@ -445,13 +445,15 @@ process:
             Else 'Service Layer = True
 
                 'Login
-                oCISDLL2 = New clsCISDLL2(System.Configuration.ConfigurationManager.AppSettings("B1ServiceLayer"), sExtKey)
+                oCISDLL2 = New clsCISDLL2(System.Configuration.ConfigurationManager.AppSettings("B1ServiceLayer"))
+                oCISDLL2.sExtKey = sExtKey
                 oBody = New Jayrock.Json.JsonObject
                 oBody.Add("UserName", System.Configuration.ConfigurationManager.AppSettings("SAPUser"))
                 oBody.Add("Password", System.Configuration.ConfigurationManager.AppSettings("SAPPassword"))
                 oBody.Add("CompanyDB", System.Configuration.ConfigurationManager.AppSettings("SAPDBName"))
                 oCISDLL2.strCompanyDB = oBody("CompanyDB")
                 oCISDLL2.POST_LogInOut("POST", "Login", oBody.ToString)
+                oCISDLL2.InitConstantsSL()
 
 
 
@@ -655,27 +657,9 @@ process:
                 HANA = ""
             End Try
 
-            'If HANA.Trim <> "" Then
-            '    bHANA = True
-            'Else
-            '    bHANA = False
-            'End If
-
             ''"server=;initial catalog=;user id=;password=;Connect Timeout=3600; persist security info=True;packet size=4096;max pool size=1000;"
-            'sb = New StringBuilder(sqlserver)
-            'If bHANA Then
-            '    sb.Append(";")
-            '    sb.Append(HANA)
-            'End If
-            'sb.Append(";initial catalog=")
-            'sb.Append(company)
-            'sb.Append(";")
-            'sb.Append(sqluser)
-            'sb.Append(";")
-            'sb.Append(sqlpassword)
-            'If bHANA = False Then
-            '    sb.Append(";Connect Timeout=3600; persist security info=True;packet size=4096;max pool size=1000;")
-            'End If
+            sb = New StringBuilder(sqlserver)
+
 
 
             ConnectionString_B1 = BuildConnectionString(sqluser, sqlpassword, sqlserver, company, HANA)
@@ -1493,7 +1477,13 @@ process:
                     PriceListToUse = ""
                     B1_GetItemInfo(dealeraccountnumber, itemid, quantity, price, dtDate, description, PriceListToUse, dCost, sTaxable, discount)
                     dealerprice = price
-                    price = GetPriceByListNum("", itemid, iMSRP_PRICELIST)
+
+                    If iMSRP_PRICELIST > 0 Then
+                        price = GetPriceByListNum("", itemid, iMSRP_PRICELIST)
+                    Else
+                        'do nothing - dealer price and MSRP are the same
+                    End If
+
 
                 End If
 
@@ -1905,9 +1895,11 @@ process:
 
         Else
 
-            sErrorMsg = "Price Data Not Found. List: " & ilistnum.ToString & " Item Code: " & sItemCode
-            Dim ex As New Exception(sErrorMsg)
-            Throw ex
+            Return 0
+
+            'sErrorMsg = "Price Data Not Found. SQL: " & sSQL
+            'Dim ex As New Exception(sErrorMsg)
+            'Throw ex
 
         End If
 

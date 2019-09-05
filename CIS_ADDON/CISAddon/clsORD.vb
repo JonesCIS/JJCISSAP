@@ -20,6 +20,7 @@ Imports System.Text
 Imports System.Threading
 Imports System.Web
 Imports CISDLL
+Imports CISDLL2
 Public Class clsORD
     Public WithEvents oApplication As SAPbouiCOM.Application
     Public oCompany As New SAPbobsCOM.Company
@@ -70,7 +71,7 @@ Public Class clsORD
     Public bVndSmtPt As Boolean
     Public sVndSmtPt As String
     Public sCompanyCustomized As String
-    Private oCIS_API As CISDLL.CIS_API.CIS_API4
+    Private oCIS_API As CIS_API.CIS_API4
     Private objCarton As clsCarton
     Private objSmartPart As clsSmartPart
     Private objPrintConf As clsPrintConf
@@ -86,6 +87,8 @@ Public Class clsORD
     Public bHANA As Boolean
     Public sVersion As String
     Private objLicense As clsLicense
+    Private oCISDLL2 As clsCISDLL2
+
     Public Enum PPSTranType
         Material
         Operation
@@ -103,7 +106,7 @@ Public Class clsORD
         Dim ds As DataSet, sSQL, sVersion As String
         Dim oPPSOne As clsPPSOne
         Dim bOK As Boolean
-        Dim oVersionResponse As CISDLL.CIS_API.clsGetVersionResponse
+        Dim oVersionResponse As CISDLL2.CIS_API.clsGetVersionResponse
         Dim arBytes As Byte(), sLastUpdate As String, i As Integer
         Dim oMenu, oMenuItem As SAPbouiCOM.MenuItem, oUTMD As SAPbobsCOM.UserTablesMD, oUT As SAPbobsCOM.UserTable
         Dim al As New ArrayList, sTemp As String, iResult As Microsoft.VisualBasic.MsgBoxResult
@@ -112,11 +115,24 @@ Public Class clsORD
         Dim ar(), s, s2 As String, bUpdate As Boolean, j As Integer
         Dim VendorSmartPart As String, ErrMsg, sItemCode As String, dQty As Double
 
+
         '*************************************************************
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "14.06"
+            sVersion = "14.10"
+
+            If 1 = 2 Then
+                Dim aName(), sKey, sName As String
+                sKey = "House"
+
+                aName = sKey.Split(" ")
+                sName = aName(0)
+
+            End If
+
+
+
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
@@ -132,31 +148,14 @@ Public Class clsORD
 
             sDollarCurrency = GetCurrency()
 
+            oCISDLL2 = New clsCISDLL2("")
+            GetOneConfigRec("ExtKey", sYN, sExtKey)
+            oCISDLL2.sExtKey = sExtKey
+
+            objPrintConf = New clsPrintConf(oCompany, oApplication, oCISDLL2)
             objCarton = New clsCarton(oCompany, oApplication)
-            objPrintConf = New clsPrintConf(oCompany, oApplication)
             objSmartPart = New clsSmartPart(oCompany, oApplication)
 
-            If 1 = 2 Then
-
-                s = "RL from rev4 xl doc (copy)"
-                s2 = "RL-AC-R-U-WH-US"
-                j = ClsB1CIS.GetGroupFromSmartPart(oCompany, s, s2)
-
-
-                s = ";ItemId:SIG110 X630;Quantity:1;ItemId:SIG201 X630;Quantity:1;ItemId:TL0625 X630;Quantity:1"
-                s = ";ItemId:ITEM: RL_SERIES;Quantity:1;ItemId:ITEM: RL_OP_USA-US;Quantity:1"
-                ar = s.Split(";")
-
-                For j = 1 To ar.Length - 1 Step 2
-                    ClsB1CIS.ParseItemList(ar, j, sItemCode, dQty)
-
-                Next
-
-                ClsB1CIS.GetVendorSmartPart(oCompany, "V1000", "RL from rev4 xl doc (copy)", "RL-AC-$-R-U-WH-$-$-US", "", VendorSmartPart, dVendCost, ErrMsg)
-
-                Msg$ = ErrMsg
-                Msg = VendorSmartPart
-            End If
 
             'If 1 = 2 Then
             '    sPath = "CISConfigValues_" & Now.ToString("yyyyMMddmmss" & ".Txt")
@@ -286,8 +285,8 @@ Public Class clsORD
                     AddOneConfigRecord("VndSmtPt", "Vendor SmartPart", "N", sTname)
                     AddOneConfigRecord("BomAnDsc", "Use Name Answer for Description", "N", sTname, "")
                     '
-                    AddOneConfigRecord("SalesOrd", "Enable Sales Order", "Y", sTname)
-                    AddOneConfigRecord("Quote", "Enable Quote", "Y", sTname)
+                    AddOneConfigRecord("SalesOrd", "Enable Sales Order", "N", sTname)
+                    AddOneConfigRecord("Quote", "Enable Quote", "N", sTname)
                     AddOneConfigRecord("Invoice", "Enable AR Invoice", "N", sTname)
                     AddOneConfigRecord("ProdWO", "Enable Production Order", "N", sTname)
                     AddOneConfigRecord("BOMConf", "Enable BOM Configuration", "N", sTname)
@@ -550,13 +549,16 @@ Public Class clsORD
             End If
 
 
+
+
+
             GetOneConfigRec("InclQues", sYN, sAnswerSeparator)
             If sYN = "Y" Then
                 bIncludeQuestion = True
             Else
                 bIncludeQuestion = False
             End If
-            ClsB1CIS.SetQASeparator(sAnswerSeparator)
+            oCISDLL2.SetQASeparator(sAnswerSeparator)
 
 
             GetOneConfigRec("InclAnQu", sYN, sValue)
@@ -567,7 +569,7 @@ Public Class clsORD
             End If
 
             GetOneConfigRec("LinkBP", sYN, sLinkBP)
-            CISDLL.ClsB1CIS.sLinkBP = sLinkBP
+            oCISDLL2.sLinkBP = sLinkBP
             If sYN = "Y" Then
                 bLinkBP = True
             Else
@@ -582,212 +584,216 @@ Public Class clsORD
                 bBOMSlsPr = False
             End If
 
-            CISDLL.ClsB1CIS.sCompanyCustomized = sCompanyCustomized
-            If UCase(sCompanyCustomized) = "ONRITE" Then
-                Msg$ = "Class_New.6.5 Onrite Custom"
+            oCISDLL2.sCompanyCustomized = sCompanyCustomized
 
-                For i = 0 To 1
-                    If i = 0 Then
-                        sTname = "CON_CIS_CARTON"
-                    Else
-                        sTname = "CON_CIS_CARTON2"
-                    End If
+            If bUpdate = True Then
 
-                    CreateTable(sTname, "CARTON ID", SAPbobsCOM.BoUTBTableType.bott_NoObject)
+
+
+                If UCase(sCompanyCustomized) = "ONRITE" Then
+                    Msg$ = "Class_New.6.5 Onrite Custom"
+
+                    For i = 0 To 1
+                        If i = 0 Then
+                            sTname = "CON_CIS_CARTON"
+                        Else
+                            sTname = "CON_CIS_CARTON2"
+                        End If
+
+                        CreateTable(sTname, "CARTON ID", SAPbobsCOM.BoUTBTableType.bott_NoObject)
+                        sTname = "@" & sTname
+                        addField(sTname, "CON_DATE", "Date", db_Date, 14, st_None, "", "", "")
+                        AddAlphaField(sTname, "CON_Factory", "Factory", 5)
+                        addField(sTname, "CON_Year", "Year", db_Numeric, 4, st_None, "", "", "")
+                        addField(sTname, "CON_Week", "Week", db_Numeric, 4, st_None, "", "", "")
+                        addField(sTname, "CON_Number", "Number", db_Numeric, 8, st_None, "", "", "")
+                        addField(sTname, "CON_Notes", "Notes", db_Alpha, 254, st_None, "", "", "")
+                        addField(sTname, "CON_Orders", "Orders", db_Numeric, 3, st_None, "", "", "")
+                        addField(sTname, "CON_Units", "Units", db_Numeric, 3, st_None, "", "", "")
+
+                        'CON_CartonShipdat
+
+                    Next
+
+                    addField("ORDR", "JC1_Carton", "Carton ID", db_Alpha, 30, st_None, "", "", "")
+                    addField("ORDR", "JC1_OrdType", "Order Type", db_Alpha, 30, st_None, "", "", "")
+                    addField("ORDR", "JC1_EndCust", "End Customer", db_Alpha, 30, st_None, "", "", "")
+                    addField("ORDR", "JC1_Factory", "Factory", db_Alpha, 30, st_None, "", "", "")
+                    addField("ORDR", "JC1_UniqID", "Unique ID", db_Alpha, 30, st_None, "", "", "")
+                    addField("ORDR", "CON_CartonShipdat", "Carton Ship Date", db_Date, 14, st_None, "", "", "")
+                    AddAlphaField("ORDR", "JC1_IntlDirect", "International Direct", 1, "Y,N", "Yes, No", "Y")
+                    AddAlphaField("ORDR", "CON_OrdKeyer", "Order Keyer", 20)
+                    addField("ORDR", "CON_ShippingNt", "Carton ID", db_Memo, 9000, st_None, "", "", "")
+                    AddAlphaField("ORDR", "CON_Stock", "Stock Order", 1, "Y,N", "Yes, No", "Y")
+
+
+                    addField("RDR1", "JC1_UniqID", "Unique ID", db_Alpha, 30, st_None, "", "", "")
+                    addField("RDR1", "JC1_Carton", "Carton ID", db_Alpha, 30, st_None, "", "", "")
+                    addField("RDR1", "JC1_EndCust", "End Customer", db_Alpha, 30, st_None, "", "", "")
+
+                    addField("OITM", "JC1_Density", "Density String", db_Alpha, 254, st_None, "", "", "")
+                    AddAlphaField("OCRD", "CON_Cusreptm", "Customer Rep Team", 30)
+
+                    Msg$ = "Class_New.6.6 Onrite Confirmation Number(Unique Id)"
+                    sTname = "CON_CIS_Confirm"
+                    CreateTable(sTname, "Confirmation Number", SAPbobsCOM.BoUTBTableType.bott_NoObject)
                     sTname = "@" & sTname
-                    addField(sTname, "CON_DATE", "Date", db_Date, 14, st_None, "", "", "")
-                    AddAlphaField(sTname, "CON_Factory", "Factory", 5)
-                    addField(sTname, "CON_Year", "Year", db_Numeric, 4, st_None, "", "", "")
-                    addField(sTname, "CON_Week", "Week", db_Numeric, 4, st_None, "", "", "")
-                    addField(sTname, "CON_Number", "Number", db_Numeric, 8, st_None, "", "", "")
-                    addField(sTname, "CON_Notes", "Notes", db_Alpha, 254, st_None, "", "", "")
-                    addField(sTname, "CON_Orders", "Orders", db_Numeric, 3, st_None, "", "", "")
-                    addField(sTname, "CON_Units", "Units", db_Numeric, 3, st_None, "", "", "")
+                    addField(sTname, "Seq_Nbr", "Sequence Number", db_Alpha, 30, st_None, "", "", "")
 
-                    'CON_CartonShipdat
-
-                Next
+                ElseIf UCase(sCompanyCustomized.Trim) = "BOGEN" Then
 
 
+                    sTname = "ORDR"
+                    addField(sTname, "V33_CUST_REF", "Customer Reference", db_Alpha, 254, st_None, "", "", "")
 
-                addField("ORDR", "JC1_Carton", "Carton ID", db_Alpha, 30, st_None, "", "", "")
-                addField("ORDR", "JC1_OrdType", "Order Type", db_Alpha, 30, st_None, "", "", "")
-                addField("ORDR", "JC1_EndCust", "End Customer", db_Alpha, 30, st_None, "", "", "")
-                addField("ORDR", "JC1_Factory", "Factory", db_Alpha, 30, st_None, "", "", "")
-                addField("ORDR", "JC1_UniqID", "Unique ID", db_Alpha, 30, st_None, "", "", "")
-                addField("ORDR", "CON_CartonShipdat", "Carton Ship Date", db_Date, 14, st_None, "", "", "")
-                AddAlphaField("ORDR", "JC1_IntlDirect", "International Direct", 1, "Y,N", "Yes, No", "Y")
-                AddAlphaField("ORDR", "CON_OrdKeyer", "Order Keyer", 20)
-                addField("ORDR", "CON_ShippingNt", "Carton ID", db_Memo, 9000, st_None, "", "", "")
-                AddAlphaField("ORDR", "CON_Stock", "Stock Order", 1, "Y,N", "Yes, No", "Y")
+                    addField(sTname, "V33_ORDR_TAKER", "Order Taker", db_Alpha, 254, st_None, "", "", "")
+                    AddAlphaField(sTname, "V33_CSR_HOLD2", "Hold2", 10, "Y,N", "Yes, No", "Y")
+                    AddAlphaField(sTname, "V33_SO_TYPE", "Hold2", 254, "", "", "") '"Finished Goods"
+                    AddAlphaField(sTname, "BGN_SO_CNTCT_TYPE", "Hold2", 30, "", "", "") '"CIS"
+                    AddAlphaField(sTname, "BGN_ORD_SCH_CONTACT", "Hold2", 254, "", "", "") '"CIS"
+                    addField(sTname, "BGN_ORD_SCH_ID", "School ID", db_Alpha, 50, st_None, "", "", "")
+                    addField(sTname, "BGN_ORD_SCH_NM", "School Name", db_Alpha, 50, st_None, "", "", "")
+                    addField(sTname, "BGN_ORD_SCH_STID", "State School ID", db_Alpha, 50, st_None, "", "", "")
+                    addField(sTname, "BGN_ORD_SCH_ADDR1", "School Address 1", db_Alpha, 100, st_None, "", "", "")
+                    addField(sTname, "BGN_ORD_SCH_ADDR2", "School Address 2", db_Alpha, 100, st_None, "", "", "")
+                    addField(sTname, "BGN_ORD_SCH_CTY", "School City", db_Alpha, 50, st_None, "", "", "")
+                    addField(sTname, "BGN_ORD_SCH_ST", "School State", db_Alpha, 50, st_None, "", "", "")
+                    addField(sTname, "BGN_ORD_SCH_ZIPCD", "School ZipCode", db_Alpha, 10, st_None, "", "", "")
+                    addField(sTname, "BGN_ORD_SCH_CTY", "School City", db_Alpha, 50, st_None, "", "", "")
+                    addField(sTname, "BGN_ORD_SCH_CNTY", "School County", db_Alpha, 50, st_None, "", "", "")
+                    addField(sTname, "BGN_ORD_SCH_CNTRY", "School Country", db_Alpha, 50, st_None, "", "", "")
+                    addField(sTname, "BGN_ORD_SCH_PHN_NUM", "School Phone Number", db_Alpha, 50, st_None, "", "", "")
 
+                    '
+                    AddAlphaField("OCRD", "JC1_PORequired", "PO Required in QB", 1, "Y,N", "Yes, No", "Y")
 
-                addField("RDR1", "JC1_UniqID", "Unique ID", db_Alpha, 30, st_None, "", "", "")
-                addField("RDR1", "JC1_Carton", "Carton ID", db_Alpha, 30, st_None, "", "", "")
-                addField("RDR1", "JC1_EndCust", "End Customer", db_Alpha, 30, st_None, "", "", "")
+                End If
 
-                addField("OITM", "JC1_Density", "Density String", db_Alpha, 254, st_None, "", "", "")
-                AddAlphaField("OCRD", "CON_Cusreptm", "Customer Rep Team", 30)
+            End If
 
-                Msg$ = "Class_New.6.6 Onrite Confirmation Number(Unique Id)"
-                sTname = "CON_CIS_Confirm"
-                CreateTable(sTname, "Confirmation Number", SAPbobsCOM.BoUTBTableType.bott_NoObject)
-                sTname = "@" & sTname
-                addField(sTname, "Seq_Nbr", "Sequence Number", db_Alpha, 30, st_None, "", "", "")
+                LoadMenu("Menus.xml")
 
-            ElseIf UCase(sCompanyCustomized.Trim) = "BOGEN" Then
+                Msg$ = "Class_New.0.6a"
+                If UCase(sCompanyCustomized) = "ONRITE" Then
+                    'Do nothing
+                Else
+                    'Turn off OnRite Menus
+                    Try
 
+                        oMenu = oApplication.Menus.Item("43525")
+                        oMenuItem = oMenu.SubMenus.Item("JC1_CIS_02")
+                        oMenuItem.Enabled = False
+                        oMenuItem = oMenu.SubMenus.Item("JC1_CIS_03")
+                        oMenuItem.Enabled = False
+                        oMenuItem = oMenu.SubMenus.Item("JC1_CIS_04")
+                        oMenuItem.Enabled = False
+                    Catch ex As Exception
 
-                sTname = "ORDR"
-                addField(sTname, "V33_CUST_REF", "Customer Reference", db_Alpha, 254, st_None, "", "", "")
+                    End Try
+                End If
 
-                addField(sTname, "V33_ORDR_TAKER", "Order Taker", db_Alpha, 254, st_None, "", "", "")
-                AddAlphaField(sTname, "V33_CSR_HOLD2", "Hold2", 10, "Y,N", "Yes, No", "Y")
-                AddAlphaField(sTname, "V33_SO_TYPE", "Hold2", 254, "", "", "") '"Finished Goods"
-                AddAlphaField(sTname, "BGN_SO_CNTCT_TYPE", "Hold2", 30, "", "", "") '"CIS"
-                AddAlphaField(sTname, "BGN_ORD_SCH_CONTACT", "Hold2", 254, "", "", "") '"CIS"
-                addField(sTname, "BGN_ORD_SCH_ID", "School ID", db_Alpha, 50, st_None, "", "", "")
-                addField(sTname, "BGN_ORD_SCH_NM", "School Name", db_Alpha, 50, st_None, "", "", "")
-                addField(sTname, "BGN_ORD_SCH_STID", "State School ID", db_Alpha, 50, st_None, "", "", "")
-                addField(sTname, "BGN_ORD_SCH_ADDR1", "School Address 1", db_Alpha, 100, st_None, "", "", "")
-                addField(sTname, "BGN_ORD_SCH_ADDR2", "School Address 2", db_Alpha, 100, st_None, "", "", "")
-                addField(sTname, "BGN_ORD_SCH_CTY", "School City", db_Alpha, 50, st_None, "", "", "")
-                addField(sTname, "BGN_ORD_SCH_ST", "School State", db_Alpha, 50, st_None, "", "", "")
-                addField(sTname, "BGN_ORD_SCH_ZIPCD", "School ZipCode", db_Alpha, 10, st_None, "", "", "")
-                addField(sTname, "BGN_ORD_SCH_CTY", "School City", db_Alpha, 50, st_None, "", "", "")
-                addField(sTname, "BGN_ORD_SCH_CNTY", "School County", db_Alpha, 50, st_None, "", "", "")
-                addField(sTname, "BGN_ORD_SCH_CNTRY", "School Country", db_Alpha, 50, st_None, "", "", "")
-                addField(sTname, "BGN_ORD_SCH_PHN_NUM", "School Phone Number", db_Alpha, 50, st_None, "", "", "")
+                If bVndSmtPt = False Then
+                    Try
+                        oMenu = oApplication.Menus.Item("2048")
+                        oMenuItem = oMenu.SubMenus.Item("JC1_CIS_08")
+                        oMenuItem.Enabled = False
+                    Catch ex As Exception
+
+                    End Try
+                End If
 
                 '
-                AddAlphaField("OCRD", "JC1_PORequired", "PO Required in QB", 1, "Y,N", "Yes, No", "Y")
-
-
-
-            End If
-
-            LoadMenu("Menus.xml")
-
-            Msg$ = "Class_New.0.6a"
-            If UCase(sCompanyCustomized) = "ONRITE" Then
-                'Do nothing
-            Else
-                'Turn off OnRite Menus
-                Try
-
-                    oMenu = oApplication.Menus.Item("43525")
-                    oMenuItem = oMenu.SubMenus.Item("JC1_CIS_02")
-                    oMenuItem.Enabled = False
-                    oMenuItem = oMenu.SubMenus.Item("JC1_CIS_03")
-                    oMenuItem.Enabled = False
-                    oMenuItem = oMenu.SubMenus.Item("JC1_CIS_04")
-                    oMenuItem.Enabled = False
-                Catch ex As Exception
-
-                End Try
-            End If
-
-            If bVndSmtPt = False Then
-                Try
-                    oMenu = oApplication.Menus.Item("2048")
-                    oMenuItem = oMenu.SubMenus.Item("JC1_CIS_08")
-                    oMenuItem.Enabled = False
-                Catch ex As Exception
-
-                End Try
-            End If
-
-            '
-            GetOneConfigRec("MngSerBt", sYN, sValue)
-            ManageSerial = SAPbobsCOM.BoYesNoEnum.tNO
-            ManageBatch = SAPbobsCOM.BoYesNoEnum.tNO
-            If UCase(sValue.Trim) = "NONE" Then
-                'Do nothing - neither serial or batch
-            ElseIf UCase(sValue.Trim) = "SERIAL" Or sValue.Trim = "" Then
-                ManageSerial = SAPbobsCOM.BoYesNoEnum.tYES
-            ElseIf UCase(sValue.Trim) = "BATCH" Then
-                ManageBatch = SAPbobsCOM.BoYesNoEnum.tYES
-            End If
-
-            Msg$ = "Class_New.0.7"
-
-            clsORD.oOrd = Me
-
-
-            Msg$ = "Class_New.0.8 - Testing CIS_API"
-            oCIS_API = CISDLL.ClsB1CIS.Init_CIS_API(oCompany)
-
-            oVersionResponse = oCIS_API.GetVersion()
-
-            If oVersionResponse.success = False Then
-                Dim ex As New Exception("CIS_API Connection failure. " & oVersionResponse.message)
-                Throw ex
-            End If
-
-            If 1 = 2 Then
-                Dim bFound As Boolean, nLength As Integer
-
-                bFound = ClsB1CIS.GetQuoteReport(413772, "CUSTOMERCONFIRMATION", arBytes)
-                nLength = arBytes.Length
-
-            End If
-
-            Msg$ = "Class_New.0.9 - Sync Inventory"
-            GetOneConfigRec("CISSynch", sYN, sLastUpdate)
-            If sYN = "Y" Then
-                oApplication.SetStatusBarMessage("CIS Connector Synchronizing Items", SAPbouiCOM.BoMessageTime.bmt_Long, False)
-                SyncItemMaster(sLastUpdate)
-                SyncResources(sLastUpdate)
-                SyncStages(sLastUpdate)
-
-
-                If sLastUpdate.Trim = "" Or UCase(sLastUpdate.Trim) = "ALL" Then
-                    sYN = "N"
-                Else
-                    sYN = ""
+                GetOneConfigRec("MngSerBt", sYN, sValue)
+                ManageSerial = SAPbobsCOM.BoYesNoEnum.tNO
+                ManageBatch = SAPbobsCOM.BoYesNoEnum.tNO
+                If UCase(sValue.Trim) = "NONE" Then
+                    'Do nothing - neither serial or batch
+                ElseIf UCase(sValue.Trim) = "SERIAL" Or sValue.Trim = "" Then
+                    ManageSerial = SAPbobsCOM.BoYesNoEnum.tYES
+                ElseIf UCase(sValue.Trim) = "BATCH" Then
+                    ManageBatch = SAPbobsCOM.BoYesNoEnum.tYES
                 End If
-                UpdateOneConfigRec("CISSynch", Now.ToString("yyyy-MM-dd"), sYN)
-            End If
 
-            Msg$ = "Class_New.0.10 - Configure Menu"
-            '
-            'ConfigureMenu()
+                Msg$ = "Class_New.0.7"
 
-            Msg$ = "Class_New.0.11 - Sync BP's"
-            GetOneConfigRec("CISSynBP", sYN, sLastUpdate)
-            If sYN = "Y" Then
-
-                GetOneConfigRec("CISSynST", sYN, sValue)
-
-                Msg$ = "Class_New.0.11.1 - Sync Dealers's"
-                oApplication.SetStatusBarMessage("CIS Connector Synchronizing Dealers", SAPbouiCOM.BoMessageTime.bmt_Long, False)
-                SyncDealers(sLastUpdate, sYN)
+                clsORD.oOrd = Me
 
 
-                oApplication.SetStatusBarMessage("CIS Connector Synchronizing Customers", SAPbouiCOM.BoMessageTime.bmt_Long, False)
-                SyncBP(sLastUpdate, sYN)
-              
-                If sLastUpdate.Trim = "" Or UCase(sLastUpdate.Trim) = "ALL" Then
-                    sYN = "N"
-                Else
-                    sYN = ""
+                Msg$ = "Class_New.0.8 - Testing CIS_API"
+                oCIS_API = oCISDLL2.Init_CIS_API(oCompany)
+
+                oVersionResponse = oCIS_API.GetVersion()
+
+                If oVersionResponse.success = False Then
+                    Dim ex As New Exception("CIS_API Connection failure. " & oVersionResponse.message)
+                    Throw ex
                 End If
-                UpdateOneConfigRec("CISSynBP", Now.ToString("yyyy-MM-dd"), sYN)
-            End If
 
-            Msg$ = "Class_New.0.12"
+                If 1 = 2 Then
+                    Dim bFound As Boolean, nLength As Integer
 
-            'BomDescr
-            'GetOneConfigRec("BomDescr", sYN, sValue)
-            'If sYN = "Y" Then
-            '    UpdateJC1BOM("%", sValue)
-            'End If
+                    bFound = oCISDLL2.GetQuoteReport(413772, "CUSTOMERCONFIRMATION", arBytes)
+                    nLength = arBytes.Length
 
-            B1Synch()
+                End If
+
+                Msg$ = "Class_New.0.9 - Sync Inventory"
+                GetOneConfigRec("CISSynch", sYN, sLastUpdate)
+                If sYN = "Y" Then
+                    oApplication.SetStatusBarMessage("CIS Connector Synchronizing Items", SAPbouiCOM.BoMessageTime.bmt_Long, False)
+                    SyncItemMaster(sLastUpdate)
+                    SyncResources(sLastUpdate)
+                    SyncStages(sLastUpdate)
+
+
+                    If sLastUpdate.Trim = "" Or UCase(sLastUpdate.Trim) = "ALL" Then
+                        sYN = "N"
+                    Else
+                        sYN = ""
+                    End If
+                    UpdateOneConfigRec("CISSynch", Now.ToString("yyyy-MM-dd"), sYN)
+                End If
+
+                Msg$ = "Class_New.0.10 - Configure Menu"
+                '
+                'ConfigureMenu()
+
+                Msg$ = "Class_New.0.11 - Sync BP's"
+                GetOneConfigRec("CISSynBP", sYN, sLastUpdate)
+                If sYN = "Y" Then
+
+                    GetOneConfigRec("CISSynST", sYN, sValue)
+
+                    Msg$ = "Class_New.0.11.1 - Sync Dealers's"
+                    oApplication.SetStatusBarMessage("CIS Connector Synchronizing Dealers", SAPbouiCOM.BoMessageTime.bmt_Long, False)
+                    SyncDealers(sLastUpdate, sYN)
+
+
+                    oApplication.SetStatusBarMessage("CIS Connector Synchronizing Customers", SAPbouiCOM.BoMessageTime.bmt_Long, False)
+                    SyncBP(sLastUpdate, sYN)
+
+                    'If sLastUpdate.Trim = "" Or UCase(sLastUpdate.Trim) = "ALL" Then
+                    '    sYN = "N"
+                    'Else
+                    '    sYN = ""
+                    'End If
+                    sYN = "N"
+                    UpdateOneConfigRec("CISSynBP", Now.ToString("yyyy-MM-dd"), sYN)
+                End If
+
+                Msg$ = "Class_New.0.12"
+
+                'BomDescr
+                'GetOneConfigRec("BomDescr", sYN, sValue)
+                'If sYN = "Y" Then
+                '    UpdateJC1BOM("%", sValue)
+                'End If
+
+                B1Synch()
 
 
 
-            oApplication.SetStatusBarMessage("CIS Connector Initialized ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+                oApplication.SetStatusBarMessage("CIS Connector Initialized ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
         Catch ex As Exception
             s = ex.StackTrace
@@ -958,7 +964,7 @@ Public Class clsORD
                 sCardCode = rs.Fields.Item(0).Value
                 Try
                     l += 1
-                    CISDLL.ClsB1CIS.HandleOneDealer(sCardCode, sUpdateShipTo, oCompany)
+                    oCISDLL2.HandleOneDealer(sCardCode, sUpdateShipTo, oCompany)
                 Catch ex As Exception
                     sMSG = "Error in HandleOneDealer " & sCardCode & " " & l.ToString & " " & ex.Message & " " & Now.ToString("yyy-MM-dd HH:mm:ss")
                     oApplication.SetStatusBarMessage(sMSG, SAPbouiCOM.BoMessageTime.bmt_Short, True)
@@ -1029,7 +1035,7 @@ Public Class clsORD
                 Try
                     If bAllDealer = False Then
                         l += 1
-                        CISDLL.ClsB1CIS.HandleOneBP(sCardCode, sUpdateShipTo, oCompany, bSlsRepCk)
+                        oCISDLL2.HandleOneBP(sCardCode, sUpdateShipTo, oCompany, bSlsRepCk)
                     End If
                 Catch ex As Exception
                     sMSG = "Error in HandleOneBP " & sCardCode & " " & l.ToString & " " & ex.Message & " " & Now.ToString("yyy-MM-dd HH:mm:ss")
@@ -1082,16 +1088,16 @@ MoveNext:
         End Try
 
     End Sub
-    Private Function CISItemQuery(oCIS_API As CISDLL.CIS_API.CIS_API4, sKey As String, ByRef oAggregates() As CISDLL.CIS_API.clsAggregate, ByRef IDList() As CISDLL.CIS_API.clsAggIdentifier, Optional FilterType As CIS_API.AggFilterType = CIS_API.AggFilterType.Name, Optional sColumn As String = "NAME") As Boolean
-        Dim qryInput As New CISDLL.CIS_API.clsAggQueryInput
-        Dim FilterList(0) As CISDLL.CIS_API.clsAggFilter
-        Dim oqryResponse As CISDLL.CIS_API.clsAggQueryResponse
-        Dim oAggregate As New CISDLL.CIS_API.clsAggregate
+    Private Function CISItemQuery(oCIS_API As CIS_API.CIS_API4, sKey As String, ByRef oAggregates() As CIS_API.clsAggregate, ByRef IDList() As CIS_API.clsAggIdentifier, Optional FilterType As CIS_API.AggFilterType = CIS_API.AggFilterType.Name, Optional sColumn As String = "NAME") As Boolean
+        Dim qryInput As New CIS_API.clsAggQueryInput
+        Dim FilterList(0) As CIS_API.clsAggFilter
+        Dim oqryResponse As CIS_API.clsAggQueryResponse
+        Dim oAggregate As New CIS_API.clsAggregate
 
         ReDim oAggregates(0)
         oAggregates(0) = oAggregate
 
-        FilterList(0) = New CISDLL.CIS_API.clsAggFilter
+        FilterList(0) = New CIS_API.clsAggFilter
         FilterList(0).FilterType = FilterType
         FilterList(0).Oper = CIS_API.AggQueryOp.EQ
         FilterList(0).Column = sColumn
@@ -1115,17 +1121,17 @@ MoveNext:
         End If
 
     End Function
-    Private Function CISCustomerQuery(oCIS_API As CISDLL.CIS_API.CIS_API4, sCustID As String, ByRef oCustomer As CISDLL.CIS_API.clsCustomer) As Boolean
-        Dim qryInput As New CISDLL.CIS_API.clsLocationQueryInput
-        Dim FilterList(0) As CISDLL.CIS_API.clsLocationFilter
+    Private Function CISCustomerQuery(oCIS_API As CIS_API.CIS_API4, sCustID As String, ByRef oCustomer As CIS_API.clsCustomer) As Boolean
+        Dim qryInput As New CIS_API.clsLocationQueryInput
+        Dim FilterList(0) As CIS_API.clsLocationFilter
         Dim s As String
-        Dim oqryResponse As CISDLL.CIS_API.clsCustomerQueryResponse
+        Dim oqryResponse As CIS_API.clsCustomerQueryResponse
 
 
         Try
 
 
-            FilterList(0) = New CISDLL.CIS_API.clsLocationFilter
+            FilterList(0) = New CIS_API.clsLocationFilter
             FilterList(0).Field = CIS_API.LocationField.CUSTNUMBER
             FilterList(0).PredValue = sCustID
             FilterList(0).Relation = CIS_API.QueryRelation.EQ
@@ -1154,10 +1160,10 @@ MoveNext:
 
     End Function
     Private Sub HandleShipToRecordSet(oDBDS As SAPbouiCOM.DBDataSource, oDBDS2 As SAPbouiCOM.DBDataSource, sCardCode As String, sCISCustid As String)
-        Dim i As Integer, oShipTo As CISDLL.CIS_API.clsShipTo
-        Dim oCreateShipToResponse As CISDLL.CIS_API.clsCreateShipToResponse
-        Dim oGetShipToResponse As CISDLL.CIS_API.clsGetShipToResponse
-        Dim sShipToID As String, oUpdateShipToResponse As CISDLL.CIS_API.clsUpdateShipToResponse
+        Dim i As Integer, oShipTo As CIS_API.clsShipTo
+        Dim oCreateShipToResponse As CIS_API.clsCreateShipToResponse
+        Dim oGetShipToResponse As CIS_API.clsGetShipToResponse
+        Dim sShipToID As String, oUpdateShipToResponse As CIS_API.clsUpdateShipToResponse
         Dim iErr, iRet As Integer, sErr, s, sAdresType
         Dim sSQL, sAddressName As String
 
@@ -1192,7 +1198,7 @@ MoveNext:
                     Else
 
                         'AddNew
-                        oShipTo = New CISDLL.CIS_API.clsShipTo
+                        oShipTo = New CIS_API.clsShipTo
                         CISShipToFieldsRecordset(oShipTo, oDBDS, oDBDS2, sCISCustid, i)
                         oCreateShipToResponse = oCIS_API.CreateShipTo(oShipTo, Nothing)
                         If oCreateShipToResponse.success = True Then
@@ -1238,7 +1244,7 @@ MoveNext:
 
             '    Else
             '        'AddNew
-            '        oShipTo = New CISDLL.CIS_API.clsShipTo
+            '        oShipTo = New CIS_API.clsShipTo
             '        CISShipToFieldsRecordset(oShipTo, rs, rsBP, sCISCustid)
             '        oCreateShipToResponse = oCIS_API.CreateShipTo(oShipTo)
             '        If oCreateShipToResponse.success = True Then
@@ -1271,10 +1277,10 @@ MoveNext:
 
     End Sub
     Private Sub HandleShipTo(oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String)
-        Dim i As Integer, oShipTo As CISDLL.CIS_API.clsShipTo
-        Dim oCreateShipToResponse As CISDLL.CIS_API.clsCreateShipToResponse
-        Dim oGetShipToResponse As CISDLL.CIS_API.clsGetShipToResponse
-        Dim sShipToID As String, oUpdateShipToResponse As CISDLL.CIS_API.clsUpdateShipToResponse
+        Dim i As Integer, oShipTo As CIS_API.clsShipTo
+        Dim oCreateShipToResponse As CIS_API.clsCreateShipToResponse
+        Dim oGetShipToResponse As CIS_API.clsGetShipToResponse
+        Dim sShipToID As String, oUpdateShipToResponse As CIS_API.clsUpdateShipToResponse
         Dim iErr, iRet As Integer, sErr, s, sMSG As String
 
         Try
@@ -1308,7 +1314,7 @@ MoveNext:
 
                     Else
                         'AddNew
-                        oShipTo = New CISDLL.CIS_API.clsShipTo
+                        oShipTo = New CIS_API.clsShipTo
                         CISShipToFields(oShipTo, oBP, sCISCustId)
                         oCreateShipToResponse = oCIS_API.CreateShipTo(oShipTo, Nothing)
                         If oCreateShipToResponse.success = True Then
@@ -1342,19 +1348,19 @@ Next_For:
 
     End Sub
 
-    Private Function CISShipToQuery(oCIS_API As CISDLL.CIS_API.CIS_API4, sCISCustId As String, sShipTo As String) As String
-        Dim qryInput As New CISDLL.CIS_API.clsLocationQueryInput
-        Dim FilterList(1) As CISDLL.CIS_API.clsLocationFilter
+    Private Function CISShipToQuery(oCIS_API As CIS_API.CIS_API4, sCISCustId As String, sShipTo As String) As String
+        Dim qryInput As New CIS_API.clsLocationQueryInput
+        Dim FilterList(1) As CIS_API.clsLocationFilter
         Dim s As String
-        Dim oqryResponse As CISDLL.CIS_API.clsShipToQueryResponse, oShipTo As CISDLL.CIS_API.clsShipTo
+        Dim oqryResponse As CIS_API.clsShipToQueryResponse, oShipTo As CIS_API.clsShipTo
 
-        FilterList(0) = New CISDLL.CIS_API.clsLocationFilter
+        FilterList(0) = New CIS_API.clsLocationFilter
 
         FilterList(0).Field = CIS_API.LocationField.ENTITYID
         FilterList(0).PredValue = sCISCustId
         FilterList(0).Relation = CIS_API.QueryRelation.EQ
 
-        FilterList(1) = New CISDLL.CIS_API.clsLocationFilter
+        FilterList(1) = New CIS_API.clsLocationFilter
         FilterList(1).Field = CIS_API.LocationField.NAME
         FilterList(1).PredValue = sShipTo
         FilterList(1).Relation = CIS_API.QueryRelation.EQ
@@ -1374,7 +1380,7 @@ Next_For:
 
         Return s
     End Function
-    Private Sub CISShipToFieldsRecordset(oShipTo As CISDLL.CIS_API.clsShipTo, oDBDSBP As SAPbouiCOM.DBDataSource, oDBDS2 As SAPbouiCOM.DBDataSource, sCISCustId As String, i As Integer)
+    Private Sub CISShipToFieldsRecordset(oShipTo As CIS_API.clsShipTo, oDBDSBP As SAPbouiCOM.DBDataSource, oDBDS2 As SAPbouiCOM.DBDataSource, sCISCustId As String, i As Integer)
 
         oShipTo.EntityId = sCISCustId
         oShipTo.IsActive = True
@@ -1404,7 +1410,7 @@ Next_For:
 
 
     End Sub
-    Private Sub CISShipToFields(oShipTo As CISDLL.CIS_API.clsShipTo, oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String)
+    Private Sub CISShipToFields(oShipTo As CIS_API.clsShipTo, oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String)
 
         oShipTo.EntityId = sCISCustId
         oShipTo.IsActive = True
@@ -1443,7 +1449,7 @@ Next_For:
         End If
 
     End Function
-    'Private Sub CISCustomerFieldsForm(ByRef oCustomer As CISDLL.CIS_API.clsCustomer, oForm As SAPbouiCOM.Form)
+    'Private Sub CISCustomerFieldsForm(ByRef oCustomer As CIS_API.clsCustomer, oForm As SAPbouiCOM.Form)
     '    Dim s As String, Frozen As SAPbobsCOM.BoYesNoEnum, bFirstBillTo As Boolean
     '    Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
     '                                 ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, sFrozen As String, CardName As String, _
@@ -1557,7 +1563,7 @@ Next_For:
 
 
     'End Sub
-    Private Sub CISCustomerFieldsRecordSet(ByRef oCustomer As CISDLL.CIS_API.clsCustomer, oDBDS As SAPbouiCOM.DBDataSource)
+    Private Sub CISCustomerFieldsRecordSet(ByRef oCustomer As CIS_API.clsCustomer, oDBDS As SAPbouiCOM.DBDataSource)
         Dim s As String, Frozen As SAPbobsCOM.BoYesNoEnum
         Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
                                      ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, sFrozen As String, CardName As String, _
@@ -1619,7 +1625,7 @@ Next_For:
 
 
     End Sub
-    Private Sub CISCustomerFields(ByRef oCustomer As CISDLL.CIS_API.clsCustomer, oBP As SAPbobsCOM.BusinessPartners)
+    Private Sub CISCustomerFields(ByRef oCustomer As CIS_API.clsCustomer, oBP As SAPbobsCOM.BusinessPartners)
         Dim s As String
         Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
                                      ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, _
@@ -1665,7 +1671,7 @@ Next_For:
         'oCustomer.Phone = oBP.Phone1
         'oCustomer.Reference = oBP.ReferenceDetails '?
         'oCustomer.SalesRepId = oBP.SalesPersonCode
-        'oCustomer.ExternalReference1 = ClsB1CIS.GetShipName(oCompany, oBP.ShippingType)
+        'oCustomer.ExternalReference1 = oCISDLL2.GetShipName(oCompany, oBP.ShippingType)
 
 
 
@@ -1673,7 +1679,7 @@ Next_For:
 
 
     End Sub
-    Private Sub CISCustomerFieldsUpdate(ByRef oCustomer As CISDLL.CIS_API.clsCustomer, Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
+    Private Sub CISCustomerFieldsUpdate(ByRef oCustomer As CIS_API.clsCustomer, Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
                                      ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, _
                                      SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2 As String, ExternalReference3 As String, sCurrency As String)
         Dim s As String
@@ -1706,7 +1712,7 @@ Next_For:
         oCustomer.Phone = Phone1
         oCustomer.Reference = ReferenceDetails '?
         oCustomer.SalesRepId = SalesPersonCode
-        oCustomer.ExternalReference1 = ClsB1CIS.GetShipName(oCompany, ShippingType)
+        oCustomer.ExternalReference1 = oCISDLL2.GetShipName(oCompany, ShippingType)
         If sCurrency = "$" Then
             sCurrency = sDollarCurrency.Trim
         End If
@@ -1905,7 +1911,7 @@ Next_For:
         Dim bFound As Boolean
         Dim sCardCode, sCardName, sErr, sCategory As String, i, iRet, iErr As Integer, oOCRD As SAPbobsCOM.BusinessPartners
         Dim IDList(), IDList2() As Integer, sKey As String
-        Dim oCustomer As CISDLL.CIS_API.clsCustomer
+        Dim oCustomer As CIS_API.clsCustomer
 
 
         Try
@@ -1915,14 +1921,14 @@ Next_For:
             'bFound = CISItemQuery(oCIS_API, "0", oAggregates, IDList, CIS_API.AggFilterType.Type, "Type")
 
             sKey = "1" '
-            bFound = CISDLL.ClsB1CIS.CISCustomerQuery(oCIS_API, sKey, oCustomer, IDList, CIS_API.LocationField.ISACTIVE)
+            bFound = oCISDLL2.CISCustomerQuery(oCIS_API, sKey, oCustomer, IDList, CIS_API.LocationField.ISACTIVE)
 
             If bFound = True Then
 
 
                 For i = 0 To IDList.Length - 1
 
-                    bFound = CISDLL.ClsB1CIS.CISCustomerQuery(oCIS_API, IDList(i), oCustomer, IDList2, CIS_API.LocationField.ID)
+                    bFound = oCISDLL2.CISCustomerQuery(oCIS_API, IDList(i), oCustomer, IDList2, CIS_API.LocationField.ID)
                     If bFound = False Then
                         Dim ex As New Exception("Customer Not Found in CIS: " & IDList(i).ToString)
                         Throw ex
@@ -1981,14 +1987,14 @@ Next_i:
     End Sub
     Private Sub CISSyncShipTos(oOCRD As SAPbobsCOM.BusinessPartners, iCustId As Integer)
 
-        Dim qryInput As New CISDLL.CIS_API.clsLocationQueryInput
-        Dim FilterList(0) As CISDLL.CIS_API.clsLocationFilter
+        Dim qryInput As New CIS_API.clsLocationQueryInput
+        Dim FilterList(0) As CIS_API.clsLocationFilter
         Dim s, sShipToName As String, i, j As Integer
-        Dim oqryResponse As CISDLL.CIS_API.clsShipToQueryResponse
-        Dim oShipTo As CISDLL.CIS_API.clsShipTo, bFound As Boolean
+        Dim oqryResponse As CIS_API.clsShipToQueryResponse
+        Dim oShipTo As CIS_API.clsShipTo, bFound As Boolean
 
         Try
-            FilterList(0) = New CISDLL.CIS_API.clsLocationFilter
+            FilterList(0) = New CIS_API.clsLocationFilter
             FilterList(0).Field = CIS_API.LocationField.ENTITYID
             FilterList(0).PredValue = iCustId.ToString
             FilterList(0).Relation = CIS_API.QueryRelation.EQ
@@ -2064,11 +2070,11 @@ Next_i:
         Return bFound
 
     End Function
-    Private Sub CISSyncOneShipTo(oShipTo As CISDLL.CIS_API.clsShipTo)
+    Private Sub CISSyncOneShipTo(oShipTo As CIS_API.clsShipTo)
         Dim sCardCode, sShipToID As String
-        Dim oCustomer As CISDLL.CIS_API.clsCustomer
+        Dim oCustomer As CIS_API.clsCustomer
 
-        'CISDLL.CIS_API.
+        'CIS_API.
 
 
 
@@ -2080,8 +2086,8 @@ Next_i:
 
     End Sub
     Private Sub SynchAllItems()
-        Dim oAggregates() As CISDLL.CIS_API.clsAggregate, oAggregate As CISDLL.CIS_API.clsAggregate, bFound As Boolean
-        Dim sItemCode, sDescr, sErr, sCategory As String, i, iRet, iErr As Integer, oItem As SAPbobsCOM.Items, IDList() As CISDLL.CIS_API.clsAggIdentifier
+        Dim oAggregates() As CIS_API.clsAggregate, oAggregate As CIS_API.clsAggregate, bFound As Boolean
+        Dim sItemCode, sDescr, sErr, sCategory As String, i, iRet, iErr As Integer, oItem As SAPbobsCOM.Items, IDList() As CIS_API.clsAggIdentifier
 
         oApplication.SetStatusBarMessage("Synchronizing CIS Items to B1", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
@@ -2096,9 +2102,9 @@ Next_i:
         End If
 
     End Sub
-    Private Sub CISSynchItems(ByRef IDList() As CISDLL.CIS_API.clsAggIdentifier, ByRef oAggregates() As CISDLL.CIS_API.clsAggregate)
-        Dim oAggregate As CISDLL.CIS_API.clsAggregate, bFound As Boolean
-        Dim sItemCode, sDescr, sErr, sCategory As String, i, iRet, iErr As Integer, oItem As SAPbobsCOM.Items, IDList2() As CISDLL.CIS_API.clsAggIdentifier
+    Private Sub CISSynchItems(ByRef IDList() As CIS_API.clsAggIdentifier, ByRef oAggregates() As CIS_API.clsAggregate)
+        Dim oAggregate As CIS_API.clsAggregate, bFound As Boolean
+        Dim sItemCode, sDescr, sErr, sCategory As String, i, iRet, iErr As Integer, oItem As SAPbobsCOM.Items, IDList2() As CIS_API.clsAggIdentifier
 
 
         'oAggregate.Type = 
@@ -2317,7 +2323,7 @@ Next_i:
         Dim rs As SAPbobsCOM.Recordset, sSQL As String
         Dim Command1 As New System.Data.SqlClient.SqlCommand
         Dim oOITM As SAPbobsCOM.Items, sItemCode, sMSG As String
-        Dim FieldList As CISDLL.CIS_API.clsGetAggregateFieldsResponse
+        Dim FieldList As CIS_API.clsGetAggregateFieldsResponse
         Dim bAll As Boolean, iRet, iErr As Integer, sErr As String
 
 
@@ -2503,13 +2509,13 @@ Next_i:
 
     End Sub
     Private Sub HandleOneBP(oBP As SAPbobsCOM.BusinessPartners, sUpdateShipTo As String)
-        Dim qryInput As New CISDLL.CIS_API.clsLocationQueryInput
-        Dim FilterList(0) As CISDLL.CIS_API.clsLocationFilter
-        Dim oqryResponse As CISDLL.CIS_API.clsCustomerQueryResponse
-        Dim oCreateCustomerResponse As CISDLL.CIS_API.clsCreateCustomerResponse
-        Dim oUpdateCustomerResponse As CISDLL.CIS_API.clsUpdateCustomerResponse
-        Dim oResponse As CISDLL.CIS_API.clsGetCustomerResponse
-        Dim oCustomer As CISDLL.CIS_API.clsCustomer, iErr, iRet As Integer, sCISCustId, sCISEntityID, sErr As String
+        Dim qryInput As New CIS_API.clsLocationQueryInput
+        Dim FilterList(0) As CIS_API.clsLocationFilter
+        Dim oqryResponse As CIS_API.clsCustomerQueryResponse
+        Dim oCreateCustomerResponse As CIS_API.clsCreateCustomerResponse
+        Dim oUpdateCustomerResponse As CIS_API.clsUpdateCustomerResponse
+        Dim oResponse As CIS_API.clsGetCustomerResponse
+        Dim oCustomer As CIS_API.clsCustomer, iErr, iRet As Integer, sCISCustId, sCISEntityID, sErr As String
         Dim bfound As Boolean
 
         Try
@@ -2562,7 +2568,7 @@ Next_i:
             Else
 
                 'Create New
-                oCustomer = New CISDLL.CIS_API.clsCustomer
+                oCustomer = New CIS_API.clsCustomer
                 CISCustomerFields(oCustomer, oBP)
                 oCustomer.CustomerNumber = oBP.CardCode
                 '
@@ -2605,13 +2611,13 @@ Next_i:
         End Try
 
     End Sub
-    Private Function HandleOneItem(oItemSAP As SAPbobsCOM.Items, FieldList As CISDLL.CIS_API.clsGetAggregateFieldsResponse) As Boolean
+    Private Function HandleOneItem(oItemSAP As SAPbobsCOM.Items, FieldList As CIS_API.clsGetAggregateFieldsResponse) As Boolean
         Dim bFound As Boolean
-        Dim oAggregate, oAggregates() As CISDLL.CIS_API.clsAggregate
-        Dim oCreateAggregateResponse As CISDLL.CIS_API.clsCreateAggregateResponse
-        Dim oUpdateAggregateResponse As CISDLL.CIS_API.clsUpdateAggregateResponse
-        Dim oUpdateAggregateInput As CISDLL.CIS_API.clsUpdateAggregateInput
-        Dim IDList(0) As CISDLL.CIS_API.clsAggIdentifier
+        Dim oAggregate, oAggregates() As CIS_API.clsAggregate
+        Dim oCreateAggregateResponse As CIS_API.clsCreateAggregateResponse
+        Dim oUpdateAggregateResponse As CIS_API.clsUpdateAggregateResponse
+        Dim oUpdateAggregateInput As CIS_API.clsUpdateAggregateInput
+        Dim IDList(0) As CIS_API.clsAggIdentifier
 
         Try
 
@@ -2621,7 +2627,7 @@ Next_i:
 
             End If
 
-            bFound = CISItemQuery(oCIS_API, oItemSAP.ItemCode, oAggregates, IDList, CISDLL.CIS_API.AggFilterType.Name, "NAME")
+            bFound = CISItemQuery(oCIS_API, oItemSAP.ItemCode, oAggregates, IDList, CIS_API.AggFilterType.Name, "NAME")
 
             If bFound = True Then
                 'Update
@@ -2631,7 +2637,7 @@ Next_i:
                     Throw ex
                 End If
                 CISItemFields(oAggregate, oItemSAP, FieldList, False)
-                oUpdateAggregateInput = New CISDLL.CIS_API.clsUpdateAggregateInput
+                oUpdateAggregateInput = New CIS_API.clsUpdateAggregateInput
                 oUpdateAggregateInput.Agg = oAggregate
                 'oUpdateAggregateInput.ReplaceAll = False
                 oUpdateAggregateResponse = oCIS_API.UpdateAggregate(oUpdateAggregateInput, Nothing)
@@ -2643,7 +2649,7 @@ Next_i:
                 End If
             Else
                 'Add
-                oAggregate = New CISDLL.CIS_API.clsAggregate
+                oAggregate = New CIS_API.clsAggregate
                 CISItemFields(oAggregate, oItemSAP, FieldList, True)
                 'oAggregate.Type = CIS_API.AggregateType.Item
                 oCreateAggregateResponse = oCIS_API.CreateAggregate(oAggregate, Nothing)
@@ -2665,12 +2671,12 @@ Next_i:
         End Try
 
     End Function
-    Private Sub CISItemFields(oAggregate As CISDLL.CIS_API.clsAggregate, oItemSAP As SAPbobsCOM.Items, FieldList As CISDLL.CIS_API.clsGetAggregateFieldsResponse, bAdd As Boolean) '
+    Private Sub CISItemFields(oAggregate As CIS_API.clsAggregate, oItemSAP As SAPbobsCOM.Items, FieldList As CIS_API.clsGetAggregateFieldsResponse, bAdd As Boolean) '
         Dim oItemsGroup As SAPbobsCOM.ItemGroups, ierr, iRet As Integer, serr As String, bFound As Boolean
         Dim sYN, sFieldName, sFieldNameB1, sValue As String
-        Dim OneAggField As CISDLL.CIS_API.clsAggField
+        Dim OneAggField As CIS_API.clsAggField
         Dim oFIELDDATA() As CIS_API.T_FIELDDATA
-        Dim OneExtraField As CISDLL.CIS_API.T_FIELDDATA, iItemType As Integer
+        Dim OneExtraField As CIS_API.T_FIELDDATA, iItemType As Integer
 
         Try
 
@@ -2687,7 +2693,7 @@ Next_i:
             Else
                 oAggregate.Description = oItemSAP.ItemName
             End If
-            oAggregate.Type = CISDLL.CIS_API.AggregateType.Item
+            oAggregate.Type = CIS_API.AggregateType.Item
 
 
             'Handle Item Type - Always 1 unless 2 (segment)
@@ -2741,7 +2747,7 @@ Next_i:
                     GoTo Next_Field
                 End Try
 
-                OneExtraField = New CISDLL.CIS_API.T_FIELDDATA
+                OneExtraField = New CIS_API.T_FIELDDATA
                 OneExtraField.Name = sFieldName
                 OneExtraField.Value = sValue
                 If oFIELDDATA Is Nothing Then
@@ -2766,11 +2772,11 @@ Next_Field:
     End Sub
     Private Function HandleOneResourceStage(sItemCode As String, sItemName As String, AggType As CIS_API.AggregateType) As Boolean
         Dim bFound As Boolean, sGroup As String
-        Dim oAggregate, oAggregates() As CISDLL.CIS_API.clsAggregate
-        Dim oCreateAggregateResponse As CISDLL.CIS_API.clsCreateAggregateResponse
-        Dim oUpdateAggregateResponse As CISDLL.CIS_API.clsUpdateAggregateResponse
-        Dim oUpdateAggregateInput As CISDLL.CIS_API.clsUpdateAggregateInput
-        Dim IDList() As CISDLL.CIS_API.clsAggIdentifier
+        Dim oAggregate, oAggregates() As CIS_API.clsAggregate
+        Dim oCreateAggregateResponse As CIS_API.clsCreateAggregateResponse
+        Dim oUpdateAggregateResponse As CIS_API.clsUpdateAggregateResponse
+        Dim oUpdateAggregateInput As CIS_API.clsUpdateAggregateInput
+        Dim IDList() As CIS_API.clsAggIdentifier
 
         Try
 
@@ -2790,7 +2796,7 @@ Next_Field:
                     Throw ex
                 End If
                 CISResourceStageFields(oAggregate, sItemCode, sItemName, sGroup, AggType)
-                oUpdateAggregateInput = New CISDLL.CIS_API.clsUpdateAggregateInput
+                oUpdateAggregateInput = New CIS_API.clsUpdateAggregateInput
                 oUpdateAggregateInput.Agg = oAggregate
                 oUpdateAggregateResponse = oCIS_API.UpdateAggregate(oUpdateAggregateInput, Nothing)
                 If oUpdateAggregateResponse.success = True Then
@@ -2801,7 +2807,7 @@ Next_Field:
                 End If
             Else
                 'Add
-                oAggregate = New CISDLL.CIS_API.clsAggregate
+                oAggregate = New CIS_API.clsAggregate
                 CISResourceStageFields(oAggregate, sItemCode, sItemName, sGroup, AggType)
                 oCreateAggregateResponse = oCIS_API.CreateAggregate(oAggregate, Nothing)
                 If oCreateAggregateResponse.success = True Then
@@ -2822,7 +2828,7 @@ Next_Field:
         End Try
 
     End Function
-    Private Sub CISResourceStageFields(oAggregate As CISDLL.CIS_API.clsAggregate, sItemCode As String, sItemName As String, sGroup As String, AggType As CIS_API.AggregateType) '
+    Private Sub CISResourceStageFields(oAggregate As CIS_API.clsAggregate, sItemCode As String, sItemName As String, sGroup As String, AggType As CIS_API.AggregateType) '
         Dim oItemsGroup As SAPbobsCOM.ItemGroups, ierr, iRet As Integer, serr As String, bFound As Boolean
         Dim oFIELDDATA(0) As CIS_API.T_FIELDDATA, sYN As String
 
@@ -3004,9 +3010,22 @@ Next_Field:
         Return strReturn
 
     End Function
+    Private Sub GetOneConfigRec(ByVal sCode As String, ByRef sYN As String, ByRef sValue As String, oCompany As SAPbobsCOM.Company)
+
+
+        Try
+
+        Catch ex As Exception
+
+        End Try
+
+        oCISDLL2.GetOneConfigRec(sCode, sYN, sValue, oCompany)
+
+
+    End Sub
     Private Sub GetOneConfigRec(ByVal sCode As String, ByRef sYN As String, ByRef sValue As String)
 
-        ClsB1CIS.GetOneConfigRec(sCode, sYN, sValue, oCompany)
+        oCISDLL2.GetOneConfigRec(sCode, sYN, sValue, oCompany)
 
 
     End Sub
@@ -4034,6 +4053,13 @@ Next_Field:
             oDBDS = oForm.DataSources.DBDataSources.Item("OCRD")
             oDBDS2 = oForm.DataSources.DBDataSources.Item("CRD1")
 
+            sCardType = oDBDS.GetValue("CardType", 0)
+
+            If sCardType.trim <> "C" Then
+                'May have to include leads later
+                Exit Sub
+            End If
+
             sCardCode = oDBDS.GetValue("CardCode", 0)
             sSynch = oDBDS.GetValue("U_JC1_CISSynch", 0)
             If sSynch = "N" Then
@@ -4060,7 +4086,7 @@ Next_Field:
                 If sExtKey.Trim = "" Then
                     sData = "{""parameters"":" & sParameters & " ,""cardcode"":""" & sCardCode & """}"
                 Else
-                    sParametersEncrypted = CISDLL.ClsB1CIS.Encrypt(sExtKey, sParameters)
+                    sParametersEncrypted = oCISDLL2.Encrypt(sExtKey, sParameters)
                     sData = "{""parameters"":""" & sParametersEncrypted & """ ,""cardcode"":""" & sCardCode & """}"
                 End If
 
@@ -4092,9 +4118,9 @@ Next_Field:
 
 
                 If sSynch = "D" Then
-                    CISDLL.ClsB1CIS.HandleOneDealer(sCardCode, sShipTo, oCompany)
+                    oCISDLL2.HandleOneDealer(sCardCode, sShipTo, oCompany)
                 Else
-                    CISDLL.ClsB1CIS.HandleOneBP(sCardCode, sShipTo, oCompany, bSlsRepCk)
+                    oCISDLL2.HandleOneBP(sCardCode, sShipTo, oCompany, bSlsRepCk)
                 End If
 
 
@@ -4116,13 +4142,13 @@ Next_Field:
 
     End Sub
     Private Sub HandleOneBPForm(oDBDS As SAPbouiCOM.DBDataSource, oDBDS2 As SAPbouiCOM.DBDataSource, sUpdateShipTo As String)
-        Dim qryInput As New CISDLL.CIS_API.clsLocationQueryInput
-        Dim FilterList(0) As CISDLL.CIS_API.clsLocationFilter
-        Dim oqryResponse As CISDLL.CIS_API.clsCustomerQueryResponse
-        Dim oCreateCustomerResponse As CISDLL.CIS_API.clsCreateCustomerResponse
-        Dim oUpdateCustomerResponse As CISDLL.CIS_API.clsUpdateCustomerResponse
-        Dim oResponse As CISDLL.CIS_API.clsGetCustomerResponse
-        Dim oCustomer As CISDLL.CIS_API.clsCustomer, iErr, iRet As Integer, sCISCustId, sCISEntityID, sErr, sMSG As String
+        Dim qryInput As New CIS_API.clsLocationQueryInput
+        Dim FilterList(0) As CIS_API.clsLocationFilter
+        Dim oqryResponse As CIS_API.clsCustomerQueryResponse
+        Dim oCreateCustomerResponse As CIS_API.clsCreateCustomerResponse
+        Dim oUpdateCustomerResponse As CIS_API.clsUpdateCustomerResponse
+        Dim oResponse As CIS_API.clsGetCustomerResponse
+        Dim oCustomer As CIS_API.clsCustomer, iErr, iRet As Integer, sCISCustId, sCISEntityID, sErr, sMSG As String
         Dim bfound As Boolean, sCardCode, sCardType As String, oCombo As SAPbouiCOM.ComboBox
 
 
@@ -4171,7 +4197,7 @@ Next_Field:
             Else
 
                 'Create New
-                oCustomer = New CISDLL.CIS_API.clsCustomer
+                oCustomer = New CIS_API.clsCustomer
                 'CISCustomerFieldsForm(oCustomer, oForm)
                 CISCustomerFieldsRecordSet(oCustomer, oDBDS)
                 oCustomer.CustomerNumber = sCardCode
@@ -4217,13 +4243,13 @@ Next_Field:
 
     End Sub
     Private Sub HandleOneBPRecordset(oForm As SAPbouiCOM.Form, sUpdateShipTo As String)
-        Dim qryInput As New CISDLL.CIS_API.clsLocationQueryInput
-        Dim FilterList(0) As CISDLL.CIS_API.clsLocationFilter
-        Dim oqryResponse As CISDLL.CIS_API.clsCustomerQueryResponse
-        Dim oCreateCustomerResponse As CISDLL.CIS_API.clsCreateCustomerResponse
-        Dim oUpdateCustomerResponse As CISDLL.CIS_API.clsUpdateCustomerResponse
-        Dim oResponse As CISDLL.CIS_API.clsGetCustomerResponse
-        Dim oCustomer As CISDLL.CIS_API.clsCustomer, iErr, iRet As Integer, sCISCustId, sCISEntityID, sErr, sMSG As String
+        Dim qryInput As New CIS_API.clsLocationQueryInput
+        Dim FilterList(0) As CIS_API.clsLocationFilter
+        Dim oqryResponse As CIS_API.clsCustomerQueryResponse
+        Dim oCreateCustomerResponse As CIS_API.clsCreateCustomerResponse
+        Dim oUpdateCustomerResponse As CIS_API.clsUpdateCustomerResponse
+        Dim oResponse As CIS_API.clsGetCustomerResponse
+        Dim oCustomer As CIS_API.clsCustomer, iErr, iRet As Integer, sCISCustId, sCISEntityID, sErr, sMSG As String
         Dim bfound As Boolean, oDBDS, oDBDS2 As SAPbouiCOM.DBDataSource, sCardCode As String
 
         Try
@@ -4267,7 +4293,7 @@ Next_Field:
             Else
 
                 'Create New
-                oCustomer = New CISDLL.CIS_API.clsCustomer
+                oCustomer = New CIS_API.clsCustomer
                 CISCustomerFieldsRecordSet(oCustomer, oDBDS)
                 oCustomer.CustomerNumber = sCardCode
                 '
@@ -4312,7 +4338,7 @@ Next_Field:
     Private Sub SyncOneItem(oForm As SAPbouiCOM.Form)
         Dim sItemCode As String, oItemObject As SAPbobsCOM.Items
         Dim bOK As Boolean, sYN As String
-        Dim FieldList As CISDLL.CIS_API.clsGetAggregateFieldsResponse
+        Dim FieldList As CIS_API.clsGetAggregateFieldsResponse
         Dim sSync As String, oDBDS As SAPbouiCOM.DBDataSource
 
 
@@ -4353,7 +4379,7 @@ Next_Field:
 
         GetOneConfigRec("CISSyncz", sYN, sValue)
         If sYN = "Y" Then
-            HandleOneResourceStage(sItemCode, sItemName, CISDLL.CIS_API.AggregateType.Resource)
+            HandleOneResourceStage(sItemCode, sItemName, CIS_API.AggregateType.Resource)
         End If
 
     End Sub
@@ -4594,7 +4620,7 @@ Next_Field:
                         PopulateComboBox(oForm.UniqueID, "JC1CPrcLst", "Select ""ListNum"", ""ListName"" from OPLN")
                     End If
 
-                    If ClsB1CIS.sCustomerConfirmation.Trim = "Y" Then
+                    If oCISDLL2.sCustomerConfirmation.Trim = "Y" Then
                         oItem = oForm.Items.Add("btnCustCnf", it_BUTTON)
                         oBtn = oItem.Specific
                         oBtn.Caption = "Customer Confirmation"
@@ -4612,7 +4638,7 @@ Next_Field:
                         oItem.Visible = True
                     End If
 
-                    If ClsB1CIS.sVendorConfirmation.Trim = "Y" Then
+                    If oCISDLL2.sVendorConfirmation.Trim = "Y" Then
                         oItem = oForm.Items.Add("btnVendCnf", it_BUTTON)
                         oBtn = oItem.Specific
                         oBtn.Caption = "Vendor Confirmation"
@@ -4730,7 +4756,7 @@ Next_Field:
                 sItemList = ";ItemId:ITEM: RL_SERIES;Quantity:1;ItemId:ITEM: RL_OP_USA-US;Quantity:1"
             End If
 
-            bOK = ClsB1CIS.GetAlternatePriceTotals(oCompany, sItemList, dTotal1, dTotal2, dTotal3, ErrMsg)
+            bOK = oCISDLL2.GetAlternatePriceTotals(oCompany, sItemList, dTotal1, dTotal2, dTotal3, ErrMsg)
             If bOK = False Then
                 Dim ex1 As New Exception("GetAlternatePriceTotals: " & ErrMsg)
                 Throw ex1
@@ -4802,7 +4828,7 @@ Next_Field:
         sItemList = rs.Fields.Item(0).Value
         '";SIG110 X630,1;SIG201 X630,2;TL0725 X630,3"
 
-        bOK = CISDLL.ClsB1CIS.GetVendorSmartPart(oCompany, sVendor, sModel, sSmtPart, sItemList.Trim, sVndSmtPart, dVendCost, sErr)
+        bOK = oCISDLL2.GetVendorSmartPart(oCompany, sVendor, sModel, sSmtPart, sItemList.Trim, sVndSmtPart, dVendCost, sErr)
 
         If bOK = False Then
             oApplication.MessageBox(sErr)
@@ -4908,11 +4934,11 @@ Next_Field:
                 sSuffix = "_FC.PDF"
             End If
 
-            bFound = ClsB1CIS.GetQuoteReport(iQuoteId, sType, arBytes)
+            bFound = oCISDLL2.GetQuoteReport(iQuoteId, sType, arBytes)
             If bFound Then
                 sFileName = iQuoteId.ToString & sSuffix
-                sFullPath = ClsB1CIS.sAttachmentPath & sFileName
-                ClsB1CIS.WriteByteArrayToFile(arBytes, sFullPath)
+                sFullPath = oCISDLL2.sAttachmentPath & sFileName
+                oCISDLL2.WriteByteArrayToFile(arBytes, sFullPath)
                 OpenFile(sFullPath, oApplication)
 
             Else
@@ -5066,15 +5092,15 @@ Next_Field:
         Dim dt As DataTable, tblresponse 'As com.decisiondesign.cisb1uat_dbserv.clsDataTableResponse
         Dim oColXML, oCol As SAPbouiCOM.Column, oMatrix As SAPbouiCOM.Matrix, oEdit As SAPbouiCOM.EditText
         Dim dMarkup, dUprice As Double, iid, iCurrentRow As Integer
-        Dim oCIS_API As CISDLL.CIS_API.CIS_API4, oConfigResponse As CISDLL.CIS_API.clsGetProductListResponse
+        Dim oCIS_API As CIS_API.CIS_API4, oConfigResponse As CIS_API.clsGetProductListResponse
         Dim bFirstAdd As Boolean
         Dim oPPSOne As clsPPSOne
-        Dim oProductList As CISDLL.CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
+        Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oProducListAggregate As CIS_API.clsProductListPartAggregate
         Dim oProducListCustomPart As CIS_API.clsProductListPartCustom
         Dim oProducListQuestion As CIS_API.clsProductListQuestion
         Dim oProducListQuestionPart As CIS_API.clsProductListPartQuestion, dPrice, dCost As Double
-        Dim oProducListConfig As CISDLL.CIS_API.clsProductListConfig
+        Dim oProducListConfig As CIS_API.clsProductListConfig
         Dim bAutoExpandItems As Boolean, oProductListPartQuestion As CIS_API.clsProductListPartQuestion
         Dim oMaterial As clsPPSOne.clsMaterial
         Dim oCAnswerText As CIS_API.CAnswerText
@@ -5082,7 +5108,7 @@ Next_Field:
         Dim oCell As SAPbouiCOM.Cell, oBtn As SAPbouiCOM.Button
         Dim s As String
         Dim o, o2 As Object, lPrices As List(Of Double)
-        Dim dLprice As Double, iRow As Integer, oContents As CISDLL.CIS_API.clsProductListQuestion()
+        Dim dLprice As Double, iRow As Integer, oContents As CIS_API.clsProductListQuestion()
 
         Try
 
@@ -5110,7 +5136,7 @@ Next_Field:
             sCID = oFormUser.Items.Item("U_JC1CfgID").Specific.value
 
 
-            oCIS_API = ClsB1CIS.GetCIS_Configuration(oCompany, sCID, oConfigResponse)
+            oCIS_API = oCISDLL2.GetCIS_Configuration(oCompany, sCID, oConfigResponse)
 
             oProductList = oConfigResponse.productList
 
@@ -5123,15 +5149,15 @@ Next_Field:
             If bVndSmtPt = True Then
 
                 'sBOM = oProducListConfig.SmartPart
-                'Public Shared Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, oContents As CISDLL.CIS_API.clsProductListQuestion(), ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), Optional iDealerId As Integer = 1) As String
-                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oContents, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "")
+                'Public Shared Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), Optional iDealerId As Integer = 1) As String
+                sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, oContents, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "")
 
             Else
 
                 'Standard B1 Bom
 
 
-                sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oContents, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "")
+                sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, oContents, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "")
 
             End If
 
@@ -5524,16 +5550,16 @@ Next_Field:
         Dim dMarkup, dUprice As Double, iid, iCurrentRow As Integer, sb As StringBuilder
         Dim dt As DataTable, tblresponse 'As com.decisiondesign.cisb1uat_dbserv.clsDataTableResponse
         Dim AnswerLineText As String
-        Dim oCIS_API As CISDLL.CIS_API.CIS_API4, oConfigResponse As CISDLL.CIS_API.clsGetProductListResponse
+        Dim oCIS_API As CIS_API.CIS_API4, oConfigResponse As CIS_API.clsGetProductListResponse
         Dim bFirstAdd As Boolean
         Dim oPPSOne As clsPPSOne
         '
-        Dim oProductList As CISDLL.CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
+        Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oProducListAggregate As CIS_API.clsProductListPartAggregate
         Dim oProducListCustomPart As CIS_API.clsProductListPartCustom
         Dim oProducListQuestion As CIS_API.clsProductListQuestion
         Dim oProducListQuestionPart As CIS_API.clsProductListPartQuestion, dPrice, dCost As Double
-        Dim oProducListConfig As CISDLL.CIS_API.clsProductListConfig
+        Dim oProducListConfig As CIS_API.clsProductListConfig
         Dim bAutoExpandItems As Boolean, oProductListPartQuestion As CIS_API.clsProductListPartQuestion
         Dim oMaterial As clsPPSOne.clsMaterial
         Dim oCAnswerText As CIS_API.CAnswerText
@@ -5567,7 +5593,7 @@ Next_Field:
 
             'Get the configuration from CIS_API
 
-            oCIS_API = ClsB1CIS.GetCIS_Configuration(oCompany, sCID, oConfigResponse)
+            oCIS_API = oCISDLL2.GetCIS_Configuration(oCompany, sCID, oConfigResponse)
 
             oProductList = oConfigResponse.productList
 
@@ -5623,21 +5649,21 @@ Next_Field:
                 ElseIf bVndSmtPt = True Then
 
                     'sBOM = oProducListConfig.SmartPart
-                    sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "")
+                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "")
 
                 Else
 
                     'Standard B1 Bom
 
 
-                    sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "")
+                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "")
 
                 End If
 
 
 
-                ClsB1CIS.UpdateItemPrice(sBOM, sBOMPriceList, dPrice, oCompany)
-                ClsB1CIS.UpdateItemPrice(sBOM, sBOMCostList, dCost, oCompany)
+                oCISDLL2.UpdateItemPrice(sBOM, sBOMPriceList, dPrice, oCompany)
+                oCISDLL2.UpdateItemPrice(sBOM, sBOMCostList, dCost, oCompany)
 
 
                 oCol = oMatrix.Columns.Item("1")
@@ -5911,21 +5937,21 @@ Next_Field:
 
 
     End Sub
-    Private Sub ExpandItems(oProducListConfig As CISDLL.CIS_API.clsProductListConfig, oForm As SAPbouiCOM.Form, ByRef bFirstAdd As Boolean, ByRef iCurrentRow As Integer, ByRef sAnswerText As String)
+    Private Sub ExpandItems(oProducListConfig As CIS_API.clsProductListConfig, oForm As SAPbouiCOM.Form, ByRef bFirstAdd As Boolean, ByRef iCurrentRow As Integer, ByRef sAnswerText As String)
 
         Dim oCol As SAPbouiCOM.Column, oEdit As SAPbouiCOM.EditText
         Dim dMarkup, dUprice As Double, iid, sb As StringBuilder
-        Dim oCIS_API As CISDLL.CIS_API.CIS_API4, oConfigResponse As CIS_API.clsGetProductListResponse
+        Dim oCIS_API As CIS_API.CIS_API4, oConfigResponse As CIS_API.clsGetProductListResponse
         '
-        Dim oProductList As CISDLL.CIS_API.clsProductList, oProductListItem, oProductListItem2 As CISDLL.CIS_API.clsProductListItem
-        Dim oProducListAggregate As CISDLL.CIS_API.clsProductListPartAggregate
-        Dim oProducListCustomPart As CISDLL.CIS_API.clsProductListPartCustom
-        Dim oProducListQuestion As CISDLL.CIS_API.clsProductListQuestion
-        Dim oProducListQuestionPart As CISDLL.CIS_API.clsProductListPartQuestion, dPrice As Double
-        Dim oProductListPartQuestion As CISDLL.CIS_API.clsProductListPartQuestion
+        Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
+        Dim oProducListAggregate As CIS_API.clsProductListPartAggregate
+        Dim oProducListCustomPart As CIS_API.clsProductListPartCustom
+        Dim oProducListQuestion As CIS_API.clsProductListQuestion
+        Dim oProducListQuestionPart As CIS_API.clsProductListPartQuestion, dPrice As Double
+        Dim oProductListPartQuestion As CIS_API.clsProductListPartQuestion
         Dim oMaterial As clsPPSOne.clsMaterial
         Dim oCAnswerText As CIS_API.CAnswerText
-        Dim oProductListPartAggregate As CISDLL.CIS_API.clsProductListPartAggregate
+        Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
         Dim sItemCode As String, dQuantity As Double
         Dim s As String, oMatrix As SAPbouiCOM.Matrix
         Dim CRLF As String
@@ -6007,7 +6033,7 @@ Next_Field:
                                         oProductListPartQuestion = oProductListItem2
 
                                         If bIncludeQuestion = True Then
-                                            sAnswerText = " " & sAnswerText & oProductListPartQuestion.Label & ClsB1CIS.sQASeparator & " "
+                                            sAnswerText = " " & sAnswerText & oProductListPartQuestion.Label & oCISDLL2.sQASeparator & " "
                                         End If
 
                                         For Each oCAnswerText In oProductListPartQuestion.Answers
