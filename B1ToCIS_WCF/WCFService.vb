@@ -15,13 +15,13 @@ Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 Imports System.Diagnostics
 Imports System.Data
-Imports CISDLL
-
+Imports CISDLL2
+Imports SAPbobsCOM
 <ServiceBehavior(ConcurrencyMode:=ConcurrencyMode.[Single], InstanceContextMode:=InstanceContextMode.[Single])> _
 Public Class WCFService
     Implements IWCFService
     Private oCompany As SAPbobsCOM.Company
-    Private oPerform As New clsPerform
+    Private oCISDLL2 As clsCISDLL2
     Private Shared logfile As TextWriterTraceListener
     Public Sub New()
         Dim bConnected As Boolean, sLogFilePath, sLogFileName, sFullPath, sEventLogTrace, sSkipCompany As String
@@ -44,16 +44,20 @@ Public Class WCFService
         End Try
 
         Trace.Listeners.Add(logfile)
+        Trace.WriteLine("Trace File 1 " & Now.ToString("yyyyMMdd:hh-mm:ss"))
         Trace.AutoFlush = True
+        B1ServiceLayer = String.Empty
+        'B1ServiceLayer = System.Configuration.ConfigurationManager.AppSettings("B1ServiceLayer")
+        'If IsNothing(B1ServiceLayer) Then
+        '    B1ServiceLayer = String.Empty
+        'End If
 
-        B1ServiceLayer = System.Configuration.ConfigurationManager.AppSettings("B1ServiceLayer")
-        If IsNothing(B1ServiceLayer) Then
-            B1ServiceLayer = String.Empty
-        End If
+        oCISDLL2 = New clsCISDLL2(System.Configuration.ConfigurationManager.AppSettings("B1ServiceLayer"))
 
-        oPerform.sExtKey = System.Configuration.ConfigurationManager.AppSettings("ExternalWebServiceKey")
-        If IsNothing(oPerform.sExtKey) Then
-            oPerform.sExtKey = String.Empty
+
+        oCISDLL2.sExtKey = System.Configuration.ConfigurationManager.AppSettings("ExternalWebServiceKey")
+        If IsNothing(oCISDLL2.sExtKey) Then
+            oCISDLL2.sExtKey = String.Empty
         End If
 
         Try
@@ -62,9 +66,9 @@ Public Class WCFService
 
             sEventLogTrace = System.Configuration.ConfigurationManager.AppSettings("EventLogTrace")
             If UCase(sEventLogTrace) = "TRUE" Then
-                oPerform.bEventlogTrace = True
+                oCISDLL2.bEventlogTrace = True
             Else
-                oPerform.bEventlogTrace = False
+                oCISDLL2.bEventlogTrace = False
             End If
 
             Trace.WriteLine("Trace File 2 " & Now.ToString("yyyyMMdd:hh-mm:ss"))
@@ -72,52 +76,53 @@ Public Class WCFService
             '"DetailTrace"
             sEventLogTrace = System.Configuration.ConfigurationManager.AppSettings("DetailTrace")
             If UCase(sEventLogTrace) = "TRUE" Then
-                oPerform.bDetail = True
+                oCISDLL2.bDetail = True
             Else
-                oPerform.bDetail = False
+                oCISDLL2.bDetail = False
             End If
 
 
             Trace.WriteLine("Starting to Connect to B1 " & Now.ToString("yyyyMMdd-hh:mm:ss"))
 
-            If B1ServiceLayer.Trim <> "" Then
-                'Connect to service Layer
+            'If B1ServiceLayer.Trim <> "" Then
+            '    'Connect to service Layer
 
-                bConnected = clsPerform.ConnectToB1ServiceLayer(oPerform, True, sMsg)
-                If bConnected = False Then
-                    Trace.WriteLine("Error Connecting to Service Layer " & sMsg & " " & Now.ToString("yyyyMMdd:hh-mm:ss"))
-                    End
-                End If
+            '    bConnected = oCISDLL2.ConnectToB1ServiceLayer(True, sMsg)
+            '    If bConnected = False Then
+            '        Trace.WriteLine("Error Connecting to Service Layer " & sMsg & " " & Now.ToString("yyyyMMdd:hh-mm:ss"))
+            '        End
+            '    End If
 
-                Trace.WriteLine("Service Layer Connected " & Now.ToString("yyyyMMdd:hh-mm:ss"))
+            '    Trace.WriteLine("Service Layer Connected " & Now.ToString("yyyyMMdd:hh-mm:ss"))
 
+
+            'Else
+
+
+            If sSkipCompany = "True" Then
+
+                Trace.WriteLine("Windows Service Started without B1 Connection! " & Now.ToString("yyyyMMdd:hh-mm:ss"))
+                Exit Sub
 
             Else
 
+                Try
+                    oCompany = New SAPbobsCOM.Company
+                Catch ex As Exception
+                    Trace.WriteLine(ex.Message & Now.ToString("yyyyMMdd-hh:mm:ss"))
+                    Throw ex
+                End Try
 
-                If sSkipCompany = "True" Then
-
-                    Trace.WriteLine("Windows Service Started without B1 Connection! " & Now.ToString("yyyyMMdd:hh-mm:ss"))
-                    Exit Sub
-
-                Else
-
-                    Try
-                        oCompany = New SAPbobsCOM.Company
-                    Catch ex As Exception
-                        Trace.WriteLine(ex.Message & Now.ToString("yyyyMMdd-hh:mm:ss"))
-                        Throw ex
-                    End Try
-
-                    Trace.WriteLine("Company instantiated " & Now.ToString("yyyyMMdd:hh-mm:ss"))
-
-                End If
-
-
-                bConnected = clsPerform.ConnectToB1(oCompany)
-
+                Trace.WriteLine("Company instantiated " & Now.ToString("yyyyMMdd:hh-mm:ss"))
 
             End If
+
+
+            bConnected = oCISDLL2.ConnectToB1(oCompany)
+            oCISDLL2.oCompany = oCompany
+
+
+            'End If
 
 
             If bConnected = True Then
@@ -125,7 +130,7 @@ Public Class WCFService
                 If B1ServiceLayer.Trim <> "" Then
 
                 Else
-                    oPerform.InitConstants(oCompany)
+                    oCISDLL2.InitConstants()
                 End If
 
 
@@ -160,7 +165,7 @@ Public Class WCFService
             If oCompany.Connected = True Then
                 Return True
             Else
-                Return clsPerform.ConnectToB1(oCompany)
+                Return oCISDLL2.ConnectToB1(oCompany)
 
             End If
 
@@ -177,18 +182,18 @@ Public Class WCFService
 
         Try
 
-
-            s = oPerform.HandleOneCall(operation, data, source, oCompany)
+            s = oCISDLL2.HandleOneCall(operation, data, source)
             Return s
 
         Catch ex As Exception
 
             s = "Perform - " & ex.Message
 
-            oPerform.EmitErrorBlock(w, s)
+            oCISDLL2.EmitErrorBlock(w, s)
             Return w.ToString
 
         End Try
     End Function
-  
+
+
 End Class

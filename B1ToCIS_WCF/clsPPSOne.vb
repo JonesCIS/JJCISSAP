@@ -10,7 +10,7 @@ Imports SAPbobsCOM.BoFieldTypes
 Imports SAPbobsCOM.BoFldSubTypes
 Imports SAPbouiCOM.BoAutoFormMode
 Imports SAPbobsCOM.BoDocumentTypes
-Imports CISDLL
+Imports CISDLL2
 
 Public Class clsPPSOne
 
@@ -32,7 +32,7 @@ Public Class clsPPSOne
     Private ModelName As String
     Private ModelDescription As String
     Public AutoExpandItems As Boolean
-    Public HeaderFields As CISDLL.ClsB1CIS.HeaderFields
+    Public HeaderFields As CISDLL2.clsPPSOne.clsHeaderFields
     Private sItemGroup, ManageSerial, ManageBatch, sBomWhse As String
 
 
@@ -47,7 +47,7 @@ Public Class clsPPSOne
         sBomWhse = sBomWhse_
 
 
-        HeaderFields = New CISDLL.ClsB1CIS.HeaderFields
+        HeaderFields = New CISDLL2.clsPPSOne.clsHeaderFields
 
     End Sub
 
@@ -73,7 +73,7 @@ Public Class clsPPSOne
 
             description = SmarPart.Trim & " " & ModelName
             description = Left(description, 100)
-            ClsB1CIS.CreateItem(oCompany, Me.ItemId, description, ManageSerial, ManageBatch, sJC1BOM, SmarPart.Trim, sBomWhse, HeaderFields, ModelDescription, AnswerText, SAPbobsCOM.BoYesNoEnum.tYES)
+            clsPPSOne.CreateItem(oCompany, Me.ItemId, description, ManageSerial, ManageBatch, sJC1BOM, SmarPart.Trim, sBomWhse, HeaderFields, ModelDescription, AnswerText, SAPbobsCOM.BoYesNoEnum.tYES)
 
             ''Create the BOM item
             'oItem = oCompany.GetBusinessObject(oItems)
@@ -1147,6 +1147,8 @@ next_item:
         End Sub
 
     End Class
+
+
 
 
 End Class

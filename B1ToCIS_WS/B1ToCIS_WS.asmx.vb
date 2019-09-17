@@ -49,6 +49,8 @@ Public Class B1ToCIS_WS
     Private oB1ToCISAPI As B1ToCISAPI_WCF.WCFServiceClient
     Private sw As System.IO.StreamWriter
     Private bDetailForceFile As Boolean
+    Private sSessionCookie As String
+    Private oCISDLL2 As clsCISDLL2
     'Private oPerform As clsPerform
 
     'Private Shared logfile As New TextWriterTraceListener("C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\LogFile.txt")
@@ -62,7 +64,9 @@ Public Class B1ToCIS_WS
         Dim objParameters As JsonObject, companyparam, sqllogon, sqluser, sqlpassword, sqlarray(), sql As String
         Dim sb As StringBuilder, parameters, ar(), customdata As String, FileName As String
         Dim oBody As Jayrock.Json.JsonObject
-        Dim oCISDLL2 As clsCISDLL2
+        'Dim oCISDLL2 As clsCISDLL2
+        Dim dtCallStart
+        dtCallStart = Now
 
 
 
@@ -444,15 +448,46 @@ process:
 
             Else 'Service Layer = True
 
+
+
+                Dim sSession, sDBName As String
+                sDBName = System.Configuration.ConfigurationManager.AppSettings("SAPDBName")
+
+                Try
+                    sSession = HttpContext.Current.Application(sDBName)
+                Catch ex As Exception
+                    sSession = ""
+                End Try
+                If sSession Is Nothing Then
+                    sSession = ""
+                End If
+
                 'Login
                 oCISDLL2 = New clsCISDLL2(System.Configuration.ConfigurationManager.AppSettings("B1ServiceLayer"))
+                oCISDLL2.dtCallStart = dtCallStart
                 oCISDLL2.sExtKey = sExtKey
                 oBody = New Jayrock.Json.JsonObject
                 oBody.Add("UserName", System.Configuration.ConfigurationManager.AppSettings("SAPUser"))
                 oBody.Add("Password", System.Configuration.ConfigurationManager.AppSettings("SAPPassword"))
-                oBody.Add("CompanyDB", System.Configuration.ConfigurationManager.AppSettings("SAPDBName"))
+                oBody.Add("CompanyDB", sDBName)
                 oCISDLL2.strCompanyDB = oBody("CompanyDB")
-                oCISDLL2.POST_LogInOut("POST", "Login", oBody.ToString)
+
+                
+                If sSession = "" Then
+                    oCISDLL2.POST_LogInOut("POST", "Login", oBody.ToString)
+                Else
+                    'test session here
+                    Try
+                        Dim Admininfo As Json.JsonObject = oCISDLL2.Get_PostJson("POST", "CompanyService_GetAdminInfo")
+                    Catch ex As Exception
+                        're-init if needed
+                        oCISDLL2.POST_LogInOut("POST", "Login", oBody.ToString)
+                    End Try
+                End If
+
+
+
+
                 oCISDLL2.InitConstantsSL()
 
 
@@ -487,8 +522,10 @@ process:
 
                 'Logout
 
+                If 1 = 2 Then
+                    oCISDLL2.POST_LogInOut("POST", "Logout")
+                End If
 
-                oCISDLL2.POST_LogInOut("POST", "Logout")
 
             End If
 

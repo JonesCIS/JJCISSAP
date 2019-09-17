@@ -141,14 +141,14 @@ Public Class Form1
                 '{""parameters"":""%7b%22quoteid%22%3a10006%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22CIS_API%2c1%22%7d"",""quoteid"":""100016"",""prodmode"":true,""debug"":false}
                 s = "{""quoteid"":""10011"",""prodmode"":True}"
 
-                'Bogen
-                s = "{""parameters"":""%7b%22quoteid%22%3a10011%2c%22customerid%22%3a7%2c%22date%22%3a%222019-06-26%22%2c%22customdata%22%3a%22BOGEN_DEV1%2c1%22%7d"",""quoteid"":""10011"",""prodmode"":true,""debug"":false}"
-
-                s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdvZUk9hLo/I/Bv6mS75vObxFKtKTguVvgnOM36CnMWc8AWibV1Fy54w+MsnY1mNLAzqzCCW/T9LaRlginLSh3MzX6RJymkmh8jANmmRKGZY4Y/XjKgr+GkIKUatoS+wWygLON4AJpy3RY29PpnNuAK7y70DDX+fmUvtZYruUbvf4dzXWMBAItBRrtblwkwjaZTwX8/L/iB0Uf+BQ5StDZU2VgL1HQ32tzvt13kMvTQut8G6Nmbuojx8XmHbtiXBCXTz3UURSdiuQMhp1a+67+BdKAtvSzoG+8VeuFIkYCGlqH5KOv3jCsC/ZQycTrVz4I9ittMX+oZVjZHY+8vaVTkvTjWBOE+5FDsdxJIN0j30Mu1uSKYB39tSR6bhHKJXhrnuZ4ZctK2GbIs2PnQzQQPRwPZvBqXfLE1g=="",""quoteid"":""10055"",""prodmode"":true,""debug"":false}"
 
                 'B1UAT
                 s = "{""parameters"":""%7b%22quoteid%22%3a10014%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""10014"",""prodmode"":true,""debug"":false}"
 
+                'Bogen
+                s = "{""parameters"":""%7b%22quoteid%22%3a10011%2c%22customerid%22%3a7%2c%22date%22%3a%222019-06-26%22%2c%22customdata%22%3a%22BOGEN_DEV1%2c1%22%7d"",""quoteid"":""20066"",""prodmode"":true,""debug"":false}"
+
+                s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdvZUk9hLo/I/Bv6mS75vObxFKtKTguVvgnOM36CnMWc8AWibV1Fy54w+MsnY1mNLAzqzCCW/T9LaRlginLSh3MzX6RJymkmh8jANmmRKGZY4Y/XjKgr+GkIKUatoS+wWygLON4AJpy3RY29PpnNuAK7y70DDX+fmUvtZYruUbvf4dzXWMBAItBRrtblwkwjaZTwX8/L/iB0Uf+BQ5StDZU2VgL1HQ32tzvt13kMvTQut8G6Nmbuojx8XmHbtiXBCXTz3UURSdiuQMhp1a+67+BdKAtvSzoG+8VeuFIkYCGlqH5KOv3jCsC/ZQycTrVz4I9ittMX+oZVjZHY+8vaVTkvTjWBOE+5FDsdxJIN0j30Mu1uSKYB39tSR6bhHKJXhrnuZ4ZctK2GbIs2PnQzQQPRwPZvBqXfLE1g=="",""quoteid"":""10055"",""prodmode"":true,""debug"":false}"
 
                 TextBox1.Text = s
             Case "PLACEORDERTEST"

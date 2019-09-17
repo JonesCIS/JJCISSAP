@@ -19,8 +19,6 @@ Imports Jayrock
 Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 Imports SAPbobsCOM
-
-
 Public Class clsCISDLL2
     Public strCurrentServiceURL, strB1Session As String
     Public SetCookieStr As String
@@ -66,6 +64,7 @@ Public Class clsCISDLL2
     Public oCIS_API As CIS_API.CIS_API4
     Public oPPSOne As clsPPSOne
     Private Const OP_PLACEORDER As String = "PLACEORDER"
+    Public dtCallStart As Date
 
     Public Enum PPSTranType
         Material
@@ -221,8 +220,7 @@ Public Class clsCISDLL2
 
 
     End Function
-
-    Public Function POST_LogInOut(sMethod As String, strCommandType As String, Optional body As String = Nothing) As Jayrock.Json.JsonObject
+    Public Function POST_LogInOut(sMethod As String, strCommandType As String, Optional body As String = Nothing, Optional sDB As String = "") As Jayrock.Json.JsonObject
         Dim listAdmininfo As ArrayList = New ArrayList(), s As String
         Dim lenBody As Integer = 0, thisSession, strError As String
         Dim responseStream As Stream, streamRdr As StreamReader
@@ -307,13 +305,14 @@ Public Class clsCISDLL2
 
                     Headers = httpResponse.Headers
                     SetCookieStr = httpResponse.Headers("Set-Cookie")
+                    HttpContext.Current.Application(strCompanyDB) = SetCookieStr
 
 
                 Else  'Logout
                     oJsonReturn = New Jayrock.Json.JsonObject
                     strB1Session = ""
                     SetCookieStr = ""
-
+                    HttpContext.Current.Application("LoginCookie") = ""
                 End If
 
 
@@ -369,7 +368,7 @@ Public Class clsCISDLL2
         Dim EvalSystem, VATLiable As String, LstEvlPric, AvgPrice As Double, oJsonReturn As Jayrock.Json.JsonObject
         Dim ItemPriceReturnParams As New Jayrock.Json.JsonObject, sB1Currency As String, sb As StringBuilder
         Dim jsBP, jsObj, jsOITM As JsonObject, sCommand As String
-        Dim dtstart, dtend, dtdiff As Date
+        Dim dtstart, dtend As Date
         dtstart = Now
 
         Try
@@ -558,13 +557,17 @@ Public Class clsCISDLL2
             w.WriteEndArray() ' Array of Items
 
             dtend = Now
-            Dim dDiff As Double
-            Dim lDiff As Long = dtend.Ticks - dtstart.Ticks
+            Dim dDiff As Double, lDiff As Long
+            lDiff = dtend.Ticks - dtstart.Ticks
             dDiff = lDiff / 10000000
             dDiff = Math.Round(dDiff, 2)
-            w.WriteMember("seconds")
-            w.WriteNumber(dDiff) ' Return the B1 Order Docnum
-
+            w.WriteMember("sl_secs")
+            w.WriteNumber(dDiff) ' 
+            lDiff = dtend.Ticks - dtCallStart.Ticks
+            dDiff = lDiff / 10000000
+            dDiff = Math.Round(dDiff, 2)
+            w.WriteMember("tot_secs")
+            w.WriteNumber(dDiff) ' 
             w.WriteEndObject() ' results
 
 
@@ -798,6 +801,8 @@ Public Class clsCISDLL2
         Dim shipToName As String
         Dim customernumber As String
         Dim objparameters, objItem As JsonObject
+        Dim dtstart, dtend, dtdiff As Date
+        dtstart = Now
 
         Try
 
@@ -832,7 +837,19 @@ Public Class clsCISDLL2
 
             w.WriteEndObject()
 
-            w.WriteEndObject()
+            dtend = Now
+            Dim dDiff As Double, lDiff As Long
+            lDiff = dtend.Ticks - dtstart.Ticks
+            dDiff = lDiff / 10000000
+            dDiff = Math.Round(dDiff, 2)
+            w.WriteMember("sl_secs")
+            w.WriteNumber(dDiff) ' 
+            lDiff = dtend.Ticks - dtCallStart.Ticks
+            dDiff = lDiff / 10000000
+            dDiff = Math.Round(dDiff, 2)
+            w.WriteMember("tot_secs")
+            w.WriteNumber(dDiff) ' 
+            w.WriteEndObject() ' results
 
             Return w.ToString
 
@@ -851,7 +868,7 @@ Public Class clsCISDLL2
         Dim jsBPs, jsBP, jsObj, jsAddr As JsonObject, jsBPAddresses As JsonArray, sCommand As String, jsBPArray As JsonArray
 
 
-        If Not String.IsNullOrEmpty(strB1Session) Then
+        If Not String.IsNullOrEmpty(SetCookieStr) Then
 
             Try
                 sCommand = "BusinessPartners('" & CardCode & "')"
@@ -944,7 +961,7 @@ Public Class clsCISDLL2
 
         Try
 
-            If Not String.IsNullOrEmpty(strB1Session) Then
+            If Not String.IsNullOrEmpty(SetCookieStr) Then
 
                 Try
                     Dim strRequstCmd As String = strCurrentServiceURL & strCommandType
@@ -1380,7 +1397,6 @@ Public Class clsCISDLL2
                 Throw ex
         End Select
     End Sub
-
     Public Sub InitConstantsSL()
         'Retrieve the B1 Configurator Setup table.
         Dim listConfigItems, listBatchItems As ArrayList, Code As String, sYN, s, sValue As String, o As Object
@@ -1901,11 +1917,7 @@ Public Class clsCISDLL2
 
             tMsg = " t3"
 return_success:
-            dtend = Now
-            Dim dDiff As Double
-            Dim lDiff As Long = dtend.Ticks - dtstart.Ticks
-            dDiff = lDiff / 10000000
-            dDiff = Math.Round(dDiff, 2)
+            
             '
             w = New Jayrock.Json.JsonTextWriter
             w.WriteStartObject()
@@ -1915,10 +1927,22 @@ return_success:
             w.WriteStartObject()
             w.WriteMember("orderid")
             w.WriteString(sDocnum) ' Return the B1 Order Docnum
-            w.WriteMember("seconds")
-            w.WriteNumber(dDiff) ' Return the B1 Order Docnum
+
+            dtend = Now
+            Dim dDiff As Double, lDiff As Long
+            lDiff = dtend.Ticks - dtstart.Ticks
+            dDiff = lDiff / 10000000
+            dDiff = Math.Round(dDiff, 2)
+            w.WriteMember("sl_secs")
+            w.WriteNumber(dDiff) ' 
+            lDiff = dtend.Ticks - dtCallStart.Ticks
+            dDiff = lDiff / 10000000
+            dDiff = Math.Round(dDiff, 2)
+            w.WriteMember("tot_secs")
+            w.WriteNumber(dDiff) ' 
             w.WriteEndObject()
             w.WriteEndObject()
+
             tMsg = " t4"
             Return w.ToString
         Catch ex As Exception
@@ -2254,7 +2278,7 @@ return_success:
 
         Try
 
-            sCommand = "Orders?$filter=U_JC1_CIS_Num eq '" & QuoteNum.Trim & "'&$select=DocEntry,DocumentStatus,U_JC1_CIS_Id"
+            sCommand = "Orders?$filter=U_JC1_CIS_Num eq '" & QuoteNum.Trim & "'&$select=DocEntry,DocNum,DocumentStatus,U_JC1_CIS_Id"
             jsObj = Get_PostJson("GET", sCommand)
             jsArr = jsObj("value")
             Try
@@ -6579,6 +6603,8 @@ Next_Bom_Item:
                 oOrdr.Lines.UnitPrice = DocumentLine("UnitPrice")
                 If Not String.IsNullOrEmpty(DocumentLine("TaxCode")) Then
                     oOrdr.Lines.TaxCode = DocumentLine("TaxCode")
+                ElseIf sTaxExemptCode.Trim <> "" Then
+                    oOrdr.Lines.TaxCode = sTaxExemptCode.Trim
                 End If
 
                 Try
@@ -6590,6 +6616,8 @@ Next_Bom_Item:
                     oOrdr.Lines.ShipDate = DocumentLine("ShipDate")
                 Catch ex As Exception
                 End Try
+
+                oOrdr.Lines.Quantity = DocumentLine("Quantity")
 
 
 
@@ -7514,6 +7542,6 @@ Next_Expanded_Item:
         'Trace.Flush()
 
     End Sub
-
+ 
 
 End Class
