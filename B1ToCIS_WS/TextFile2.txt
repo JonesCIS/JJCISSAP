@@ -1,0 +1,29 @@
+﻿--batchresponse_xG5auIAq-DbFs-N4wf-png8-BdDtGhZ2LT25
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+
+HTTP/1.1 200 OK
+Content-Type: application/json;odata=minimalmetadata;charset=utf-8
+Content-Length: 156
+
+{
+   "odata.metadata" : "https://hanab1vm2:50000/b1s/v1/$metadata#SAPB1.ItemPriceReturnParams",
+   "Price" : 0.0,
+   "Currency" : "",
+   "Discount" : 0.0
+}
+--batchresponse_xG5auIAq-DbFs-N4wf-png8-BdDtGhZ2LT25
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+
+HTTP/1.1 200 OK
+Content-Type: application/json;odata=minimalmetadata;charset=utf-8
+Content-Length: 208
+
+{
+   "odata.metadata" : "https://hanab1vm2:50000/b1s/v1/$metadata#Items/@Element",
+   "ItemCode" : "A00001",
+   "VatLiable" : "tYES",
+   "AvgStdPrice" : 0.0,
+   "CostAccountingMethod" : "bis_MovingAverage"
+}

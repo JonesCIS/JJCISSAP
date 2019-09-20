@@ -44,15 +44,20 @@ Public Class WCFService
         End Try
 
         Trace.Listeners.Add(logfile)
-        Trace.WriteLine("Trace File 1 " & Now.ToString("yyyyMMdd:hh-mm:ss"))
         Trace.AutoFlush = True
-        B1ServiceLayer = String.Empty
-        'B1ServiceLayer = System.Configuration.ConfigurationManager.AppSettings("B1ServiceLayer")
-        'If IsNothing(B1ServiceLayer) Then
-        '    B1ServiceLayer = String.Empty
-        'End If
+        Trace.WriteLine("Trace File 0 " & Now.ToString("yyyyMMdd:hh-mm:ss"))
 
-        oCISDLL2 = New clsCISDLL2(System.Configuration.ConfigurationManager.AppSettings("B1ServiceLayer"))
+        B1ServiceLayer = String.Empty
+        Try
+            B1ServiceLayer = System.Configuration.ConfigurationManager.AppSettings("B1ServiceLayer")
+        Catch ex As Exception
+        End Try
+
+        If IsNothing(B1ServiceLayer) Then
+            B1ServiceLayer = String.Empty
+        End If
+
+        oCISDLL2 = New clsCISDLL2(B1ServiceLayer)
 
 
         oCISDLL2.sExtKey = System.Configuration.ConfigurationManager.AppSettings("ExternalWebServiceKey")

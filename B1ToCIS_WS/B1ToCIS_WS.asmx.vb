@@ -486,11 +486,7 @@ process:
                 End If
 
 
-
-
                 oCISDLL2.InitConstantsSL()
-
-
 
                 'oB1ToCISAPI = New B1ToCISAPI_WCF.WCFServiceClient
                 's = oB1ToCISAPI.Perform(operation, data, source)
@@ -501,7 +497,8 @@ process:
 
                 If operation = OP_GETITEMINFO Then
 
-                    s = oCISDLL2.GetItemInfo(source, w, obj)
+
+                    s = oCISDLL2.GetItemInfo(source, w, obj, iMSRP_PRICELIST)
 
                 ElseIf operation = OP_SHIPTOINFO Then
 
@@ -1457,9 +1454,6 @@ process:
             End Try
         End If
 
-
-
-
         iCount = data("items").length
 
         If bSERVICE_LAYER Then
@@ -1530,7 +1524,7 @@ process:
                 End If
                 sTaxable = GetTaxable(sTaxable)
 
-                WriteOneItem(w, clientid, itemid, False, quantity, description, price, dCost, sTaxable, dealerprice)
+                oCISDLL2.WriteOneItem(w, clientid, itemid, False, quantity, description, price, dCost, sTaxable, dealerprice)
 
             Next
 

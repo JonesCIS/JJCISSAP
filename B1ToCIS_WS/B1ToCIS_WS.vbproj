@@ -31,7 +31,7 @@
     <OutputPath>bin\</OutputPath>
     <DocumentationFile>B1ToCIS_WS.xml</DocumentationFile>
     <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022,42353,42354,42355</NoWarn>
-    <PlatformTarget>x64</PlatformTarget>
+    <PlatformTarget>x86</PlatformTarget>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
@@ -100,6 +100,7 @@
       <LastGenOutput>Reference.vb</LastGenOutput>
     </None>
     <Content Include="TextFile1.txt" />
+    <Content Include="TextFile2.txt" />
     <Content Include="Web.config">
       <SubType>Designer</SubType>
     </Content>
