@@ -23,7 +23,7 @@
     <OutputPath>bin\Debug\</OutputPath>
     <DocumentationFile>CISDLL2.xml</DocumentationFile>
     <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022</NoWarn>
-    <PlatformTarget>x86</PlatformTarget>
+    <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -50,6 +50,7 @@
     <Reference Include="Jayrock.Json">
       <HintPath>bin\Jayrock.Json.dll</HintPath>
     </Reference>
+    <Reference Include="System" />
     <Reference Include="System.configuration" />
     <Reference Include="System.Data" />
     <Reference Include="System.EnterpriseServices" />
@@ -119,7 +120,13 @@
     <None Include="Web References\CIS_API\clsAggQueryResponse.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
+    <None Include="Web References\CIS_API\clsContactQueryResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
     <None Include="Web References\CIS_API\clsCreateAggregateResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CIS_API\clsCreateContactResponse.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
     <None Include="Web References\CIS_API\clsCreateCustomerResponse.datasource">
@@ -147,6 +154,9 @@
       <DependentUpon>Reference.map</DependentUpon>
     </None>
     <None Include="Web References\CIS_API\clsGetAggregateResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CIS_API\clsGetContactResponse.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
     <None Include="Web References\CIS_API\clsGetCustomerResponse.datasource">
@@ -207,6 +217,9 @@
       <DependentUpon>Reference.map</DependentUpon>
     </None>
     <None Include="Web References\CIS_API\clsUpdateAggregateResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CIS_API\clsUpdateContactResponse.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
     <None Include="Web References\CIS_API\clsUpdateCustomerResponse.datasource">

@@ -22,7 +22,7 @@ Imports SAPbobsCOM
 Public Class clsCISDLL2
     Public strCurrentServiceURL, strB1Session As String
     Public SetCookieStr As String
-    Public strCurrentRouteID, sExtKey, strCompanyDB As String
+    Public strCurrentRouteID, sExtKey, strCompanyDB, strCompanyKey As String
     Private sItemGroup, sBomWhse, ManageSerial, ManageBatch As String
     Private sPriceList, sCostList, sMsrpPriceList
     Private Shared logfile As TextWriterTraceListener
@@ -305,13 +305,14 @@ Public Class clsCISDLL2
 
                     Headers = httpResponse.Headers
                     SetCookieStr = httpResponse.Headers("Set-Cookie")
-                    HttpContext.Current.Application(strCompanyDB) = SetCookieStr
+                    HttpContext.Current.Application(strCompanyKey) = SetCookieStr
 
 
                 Else  'Logout
                     oJsonReturn = New Jayrock.Json.JsonObject
                     strB1Session = ""
                     SetCookieStr = ""
+                    strCompanyKey = ""
                     HttpContext.Current.Application("LoginCookie") = ""
                 End If
 
@@ -364,10 +365,11 @@ Public Class clsCISDLL2
         Dim objparameters, objItem As JsonObject, iCount As Integer, objitems As JsonArray, dB1Price As Double
         Dim quoteid, customerid, customernumber, dealeraccount, currencycode, itemid, dealerid, clientid As String, quantity As Double, sQuantity As String
         Dim description, PricelistToUse, sCustomerTaxable As String, dCost As Double, sTaxable, taxable As String, discount, dealerprice As Double
-        Dim customdata, ar(), cardcodeToUse As String
+        Dim customdata, ar() As String
         Dim EvalSystem, VATLiable As String, LstEvlPric, AvgPrice As Double, oJsonReturn As Jayrock.Json.JsonObject
         Dim ItemPriceReturnParams As New Jayrock.Json.JsonObject, sB1Currency As String, sb As StringBuilder
         Dim jsBP, jsObj, jsOITM As JsonObject, sCommand, sBatch, sBatchID, sContentType As String
+        Dim spricelistlocal As String
         Dim arParse(), firstLine, oneResponse, sVatLiable As String, sr As StringReader, j, k, iStart, iEnd, ilength As Integer, price, AvgStdPrice As Double, jsResponse As JsonObject
         Dim dtstart, dtend As Date
         dtstart = Now
@@ -396,49 +398,85 @@ Public Class clsCISDLL2
             Catch ex As Exception
                 dealeraccount = String.Empty
             End Try
+            If 1 = 2 Then
+                dealerid = "2"
+                dealeraccount = "C0003148"
+            End If
 
             dDate = CDate(objparameters("date"))
             currency = objparameters("currencycode")
 
-            objitems = obj("items")
-
-            iCount = objitems.Count
 
             sCustomerTaxable = "N"
-            sCommand = "BusinessPartners('" & cardcode & "')"
-            jsBP = Get_PostJson("GET", sCommand)
-            If jsBP("VatLiable") = "vLiable" Then
-                sCustomerTaxable = "Y"
+            If cardcode.Trim <> "" Then
+                sCommand = "BusinessPartners('" & cardcode & "')"
+                jsBP = Get_PostJson("GET", sCommand)
+                If jsBP("VatLiable") = "vLiable" Then
+                    sCustomerTaxable = "Y"
+                End If
             End If
 
 
-            sCommand = "U_JC1_CONFIG('PriceLst')"
-            jsObj = Get_PostJson("GET", sCommand)
-            sPriceList = jsObj("U_Value")
+            'Price list logic priority
+            '1. If CIS passes a pricelist parameter use that
+            PricelistToUse = ""
+            spricelistlocal = objparameters("pricelist")
+            If Not IsNumeric(spricelistlocal) Then
+                spricelistlocal = "0"
+            End If
+            If CInt(spricelistlocal) <> 0 Then
+                PricelistToUse = spricelistlocal
+            End If
 
-            If sPriceList.Trim <> "" Then
-                PricelistToUse = sPriceList.Trim
-            ElseIf cardcode.Trim = "" Then
+            '2. If dealerid <> 1 and MSRP not blank then use MSRP
+            If dealerid <> 1 Then 'Check for MSRP
+                'The B1 config table entry will overwrite the web.config for iMSRP_PRICELIST
+                If IsNumeric(sMsrpPriceList) Then
+                    iMSRP_PRICELIST = sMsrpPriceList
+                End If
 
-                customdata = objparameters("customdata").ToString
-                ar = customdata.Split(",")
-                Try
-                    PricelistToUse = ar(1)
-                Catch ex As Exception
-                    Dim ex1 As New Exception("Default price list must be set up in Data Field in CIS System Options for Business One Integration.")
-                    Throw ex1
-                End Try
+                If iMSRP_PRICELIST > 0 Then
+                    PricelistToUse = iMSRP_PRICELIST.ToString
+                End If
+            End If
+
+            '3. If B1 config PriceLst <> "" then use it - Global override from config table
+            If IsNumeric(sPriceList) Then
+                If CInt(sPriceList) > 0 Then
+                    PricelistToUse = sPriceList
+                End If
             End If
 
 
-            If dealerid = 1 Then 'Normal Handling
-                cardcodeToUse = cardcode
+            '4. Else use the default pr list for the customer - leave the B1 parameter blank
+            If cardcode.Trim = "" Then
+                'CIS is calling without a price list or a customer
+                'from configurator or modelbuilder
+                If IsNumeric(PricelistToUse) Then
+                    If CInt(PricelistToUse) > 0 Then
+                        'no problem - a valid price lsit
+                    Else
+                        PricelistToUse = "1"
+                    End If
+                Else
+                    customdata = objparameters("customdata").ToString
+                    ar = customdata.Split(",")
+                    Try
+                        PricelistToUse = ar(1)
+                    Catch ex As Exception
+                        'just default 1 which is ususally the base price list
+                        PricelistToUse = "1"
+                    End Try
+                End If
+
             Else
-                cardcodeToUse = dealeraccount
+                'if the cardcode is not blank then no problem - customer price list will be used if PriceListToUse is blank or zero
             End If
 
 
             sB1Currency = GetB1Currency(currency, oCompany)
+            objitems = obj("items")
+            iCount = objitems.Count
 
             sBatchID = "batch_36522ad7-fc75-4b56-8c71-56071383e77c"
             sBatch = "--" & sBatchID
@@ -474,13 +512,7 @@ Public Class clsCISDLL2
                 Dim ItemParamObject = New Jayrock.Json.JsonObject
                 Dim ItemParams = New Jayrock.Json.JsonObject
                 ItemParams("ItemCode") = itemid
-                If dealerid = "1" Then
-                    ItemParams("CardCode") = cardcode
-                Else
-                    ItemParams("CardCode") = dealeraccount
-                    PricelistToUse = "0"
-                End If
-
+                ItemParams("CardCode") = cardcode
                 ItemParams("Date") = dDate.ToString("yyyyMMdd")
                 ItemParams("Currency") = sB1Currency
                 'ItemPriceParams.UoMEntry = "" 'if different from Inventory UOM and available
@@ -580,20 +612,15 @@ Public Class clsCISDLL2
                 sb.AppendLine(sBatch)
                 sb.AppendLine()
 
-                '4. Get the msrp                
+                '4. Get the Dealer Price                
                 ItemParams("ItemCode") = itemid
-                ItemParams("CardCode") = cardcode
+                ItemParams("CardCode") = dealeraccount
                 ItemParams("Date") = dDate.ToString("yyyyMMdd")
                 ItemParams("Currency") = sB1Currency
                 'ItemPriceParams.UoMEntry = "" 'if different from Inventory UOM and available
                 ItemParams("UoMQuantity") = quantity 'This will discount by the quantity/price break if any
                 'ItemPriceParams.InventoryQuantity = Quantity this bill cause quantity to be muliplied by price
-                If iMSRP_PRICELIST > 0 And dealerid <> 1 Then
-                    ItemParams("PriceList") = iMSRP_PRICELIST  'use the msrp
-                Else
-                    ItemParams("PriceList") = PricelistToUse  'non-zero price list will overwrite customer default price list
-                End If
-
+                ItemParams("PriceList") = "0"   'non-zero price list will overwrite customer default price list
                 ItemParamObject("ItemPriceParams") = ItemParams
 
                 sb.AppendLine("Content-Type: application/http")
@@ -673,11 +700,7 @@ Public Class clsCISDLL2
                         j = 1
 
                     Case 1
-                        If dealerid = 1 Then
-                            price = jsResponse("Price").ToString
-                            dealerprice = price
-                        End If
-
+                        price = jsResponse("Price").ToString
 
                         j = 2
 
@@ -701,12 +724,13 @@ Public Class clsCISDLL2
                         itemid = objItem("itemid").ToString
                         clientid = objItem("clientid").ToString
                         quantity = objItem("quantity").ToDouble
+                        dealerprice = jsResponse("Price").ToString
 
-                        If dealerid <> 1 And iMSRP_PRICELIST > 0 Then
-                            'the customer will get the msrp - override the dealer price
-                            price = jsResponse("Price").ToString
+                        'If dealerid <> 1 And iMSRP_PRICELIST > 0 Then
+                        '    'the customer will get the msrp - override the dealer price
+                        '    price = jsResponse("Price").ToString
 
-                        End If
+                        'End If
 
                         WriteOneItem(w, clientid, itemid, False, quantity, description, price, dCost, sTaxable, dealerprice)
 
@@ -775,8 +799,6 @@ Public Class clsCISDLL2
 
 
     End Function
-
-
     Public Sub WriteOneItem(ByRef w As Jayrock.Json.JsonTextWriter, ByVal clientid As String, ByVal itemid As String, ByVal replacement As Boolean, ByVal quantity As String, description As String, Price As Double, dCost As Double, sTaxable As String, dealerprice As Double)
         Dim iTaxable As Integer
 
@@ -1335,6 +1357,8 @@ Public Class clsCISDLL2
 
 
         Try
+
+            dtCallStart = Now
 
             'data = HttpUtility.UrlDecode(data_in)
 
@@ -2131,7 +2155,7 @@ return_success:
             lDiff = dtend.Ticks - dtstart.Ticks
             dDiff = lDiff / 10000000
             dDiff = Math.Round(dDiff, 2)
-            w.WriteMember("sl_secs")
+            w.WriteMember("ovhd_secs")
             w.WriteNumber(dDiff) ' 
             lDiff = dtend.Ticks - dtCallStart.Ticks
             dDiff = lDiff / 10000000
@@ -2370,6 +2394,7 @@ return_success:
         Dim sStr As String
         Dim Msg As String = ""
         'Dim oClientFieldValues() As CIS_API.DictionaryEntry
+
 
 
         'Call the Web Service Here
@@ -2999,6 +3024,12 @@ InvalidCustomer:
 
 
             If UCase(sCompanyCustomized) = "BOGEN" Then
+                oOrderJS.Add("U_V33_ORDR_TAKER", "CIS")
+                oOrderJS.Add("U_V33_CSR_HOLD2", "Yes")
+                oOrderJS.Add("U_V33_SO_TYPE", "Finished Goods")
+                oOrderJS.Add("U_BGN_SO_CNTCT_TYPE", "CIS")
+                oOrderJS("Confirmed") = BoYesNoEnum.tNO.ToString
+
 
                 For Each oClientFieldValue In oClientFieldValues
                     Select Case oClientFieldValue.Key
@@ -3198,9 +3229,9 @@ InvalidCustomer:
         Dim oqryResponse As CIS_API.clsQuoteBuilderUserQueryResponse
         Dim oUser As CIS_API.clsQuoteBuilderUser
         Dim LocationField1 As CIS_API.LocationField
-        Dim oCIS_API As CIS_API.CIS_API4
+        'Dim oCIS_API As CIS_API.CIS_API4
 
-        oCIS_API = oCIS_API
+        'oCIS_API = oCIS_API
 
         LocationField1 = CIS_API.LocationField.ID
 
@@ -6134,49 +6165,62 @@ Next_Bom_Item:
 
     End Function
     Public Function GetSalesRep(sCISKey As String, oCompany As SAPbobsCOM.Company) As Integer
-        Dim rs As SAPbobsCOM.Recordset, sSQL As String, SlpCode As Integer, sSlpName, sCommand As String
-        Dim objJson As Jayrock.Json.JsonObject, arJson As Jayrock.Json.JsonArray
-
-        If IsNumeric(sCISKey) Then
-            'get the name
-            sSlpName = CISUserNameQuery(sCISKey)
-            If sSlpName.Trim = "" Then
-                Return -1
-            Else
-                'Get the Sales Rep Name
-                If bServiceLayer = True Then
-
-                    sCommand = "SalesPersons()?$filter=SalesEmployeeName eq '" & sSlpName.Trim & "'&$select=SalesEmployeeCode"
-                    'objJson = currentOdataService.Get_PostJson(sCommand, "GET")
-                    arJson = objJson("value")
-                    If arJson.Count < 1 Then
-                        Return -1
-                    Else
-                        Return CInt(arJson(0))
-                    End If
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String, SlpCode As Integer, sSlpName, sCommand, s As String
+        Dim objJson, objItem As Jayrock.Json.JsonObject, arJson As Jayrock.Json.JsonArray
 
 
+        Try
+
+
+
+            If IsNumeric(sCISKey) Then
+                'get the name
+                sSlpName = CISUserNameQuery(sCISKey)
+                If sSlpName.Trim = "" Then
+                    Return -1
                 Else
                     'Get the Sales Rep Name
-                    rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
-                    sSQL = "Select ""SlpCode"" from OSLP where ""SlpName"" = '" & sSlpName & "'"
-                    rs.DoQuery(sSQL)
-                    If rs.RecordCount > 0 Then
-                        'Try to look up default sales rep in CIS by Name
-                        SlpCode = rs.Fields.Item(0).Value
-                        Return SlpCode
+                    If bServiceLayer = True Then
+
+                        sCommand = "SalesPersons()?$filter=SalesEmployeeName eq '" & sSlpName.Trim & "'&$select=SalesEmployeeCode"
+                        objJson = Get_PostJson("GET", sCommand)
+                        'objJson = currentOdataService.Get_PostJson(sCommand, "GET")
+                        arJson = objJson("value")
+                        If arJson.Count < 1 Then
+                            Return -1
+                        Else
+                            objItem = arJson(0)
+                            s = objItem("SalesEmployeeCode").ToString
+                            Return CInt(s)
+                        End If
+
+
                     Else
-                        Return -1
+                        'Get the Sales Rep Name
+                        rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+                        sSQL = "Select ""SlpCode"" from OSLP where ""SlpName"" = '" & sSlpName & "'"
+                        rs.DoQuery(sSQL)
+                        If rs.RecordCount > 0 Then
+                            'Try to look up default sales rep in CIS by Name
+                            SlpCode = rs.Fields.Item(0).Value
+                            Return SlpCode
+                        Else
+                            Return -1
+                        End If
+
                     End If
+
 
                 End If
 
-
+            Else
+                Return -1
             End If
 
-        Else
-            Return -1
-        End If
+
+        Catch ex As Exception
+            Throw ex
+        End Try
 
 
     End Function
@@ -6743,6 +6787,8 @@ Next_Bom_Item:
             oOrdr.DocCurrency = oOrderJS("DocCurrency")
             oOrdr.ContactPersonCode = oOrderJS("ContactPersonCode")
 
+
+
             Try
                 If oOrderJS("TransportationCode") <> 0 Then
                     oOrdr.TransportationCode = oOrderJS("TransportationCode")
@@ -6822,6 +6868,9 @@ Next_Bom_Item:
 
 
             Next
+
+
+
 
 
             bFirst = True

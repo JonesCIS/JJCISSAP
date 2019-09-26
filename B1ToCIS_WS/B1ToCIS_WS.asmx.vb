@@ -51,6 +51,10 @@ Public Class B1ToCIS_WS
     Private bDetailForceFile As Boolean
     Private sSessionCookie As String
     Private oCISDLL2 As clsCISDLL2
+    Public dtCallStart As Date
+    Private slCreds As Dictionary(Of String, String)
+
+
     'Private oPerform As clsPerform
 
     'Private Shared logfile As New TextWriterTraceListener("C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\LogFile.txt")
@@ -62,14 +66,12 @@ Public Class B1ToCIS_WS
         'Dim sw As System.IO.StreamWriter '"C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\LogFile.txt")
         Dim obj As JsonObject = Nothing, sConfig As String, sMsg As String
         Dim objParameters As JsonObject, companyparam, sqllogon, sqluser, sqlpassword, sqlarray(), sql As String
-        Dim sb As StringBuilder, parameters, ar(), customdata As String, FileName As String
+        Dim sb As StringBuilder, parameters, ar(), customdata As String, FileName As String, bSuccess As Boolean
+        Dim dtEnd As Date, sTime As String = ""
+        Dim dDiff As Double, lDiff As Long
         Dim oBody As Jayrock.Json.JsonObject
         'Dim oCISDLL2 As clsCISDLL2
-        Dim dtCallStart
         dtCallStart = Now
-
-
-
 
 
         Try
@@ -117,6 +119,7 @@ Public Class B1ToCIS_WS
                 If UCase(sConfig.Trim) = "TRUE" Then
                     bSERVICE_LAYER = True
 
+
                 End If
             Catch ex As Exception
                 Throw ex
@@ -154,22 +157,56 @@ Public Class B1ToCIS_WS
                 Try
 
                     company = data
-                    SetConnectionData() 'put B1 company name in data for test
 
-                    InsertJC1Log(operation, company, "Test")
-                    sMsg = "Web service OK. "
+                    If bSERVICE_LAYER Then
 
-                    w = New JsonTextWriter
-                    w.WriteStartObject()
-                    w.WriteMember("company")
-                    w.WriteString(company)
-                    w.WriteEndObject()
 
-                    oB1ToCISAPI = New B1ToCISAPI_WCF.WCFServiceClient
-                    s = oB1ToCISAPI.Perform(operation, w.ToString, source) 'Data contains db name only
-                    sMsg = sMsg & "  " & s
-                    EmitErrorBlock(w, sMsg, True)
-                    Return w.ToString
+
+                        sMsg = "Service Layer OK. "
+                        bSuccess = True
+
+                        Try
+                            ParseServiceLayerCreds()
+                            InitializeServiceLayer(dtCallStart)
+                        Catch ex As Exception
+                            sMsg = ex.Message
+                            bSuccess = False
+                        End Try
+
+                        w = New JsonTextWriter
+                        w.WriteStartObject()
+                        w.WriteMember("company")
+                        w.WriteString(company)
+                        w.WriteEndObject()
+                        sMsg = sMsg
+                        EmitErrorBlock(w, sMsg, True)
+                        Return w.ToString
+
+                    Else
+
+
+
+
+
+                        SetConnectionData() 'put B1 company name in data for test
+
+                        InsertJC1Log(operation, company, "Test")
+                        sMsg = "Web service OK. "
+
+                        w = New JsonTextWriter
+                        w.WriteStartObject()
+                        w.WriteMember("company")
+                        w.WriteString(company)
+                        w.WriteEndObject()
+
+                        oB1ToCISAPI = New B1ToCISAPI_WCF.WCFServiceClient
+                        s = oB1ToCISAPI.Perform(operation, w.ToString, source) 'Data contains db name only
+                        sMsg = sMsg & "  " & s
+                        EmitErrorBlock(w, sMsg, True)
+                        Return w.ToString
+
+                    End If
+
 
                 Catch ex As Exception
 
@@ -340,6 +377,8 @@ Public Class B1ToCIS_WS
 
                 s = "{""parameters"":""%7b%22quoteid%22%3a10005%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22C20000%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-07-24%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""0"",""itemid"":""A00001"",""quantity"":1},{""clientid"":""1"",""itemid"":""A00002"",""quantity"":2}]}"
 
+                s = "{""parameters"":""%7b%22quoteid%22%3a10005%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-07-24%22%2c%22customdata%22%3a%22JCS_SBOTESTUS%2c1%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""0"",""itemid"":""A00001"",""quantity"":1},{""clientid"":""1"",""itemid"":""A00002"",""quantity"":2}]}"
+
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
                 'objParameters = ExtractParameters(obj, "")
@@ -364,11 +403,14 @@ Public Class B1ToCIS_WS
 
                 operation = OP_PLACEORDER
                 s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdvWdrm21Z+BW44EwCnzZIT/fUey6XJNVpkgt8i1KijvJua8duGo4LttUaTiXpGCBOnHkUnc97nt9UDOjotnHK4XJw9UdEjoLxl3h/RhoYZaKuuOOYBcGeFMk69AqqbFneQChAk80oQnSs+2KIoiXqHzF27u5Nw2HjVNFS8KO/QIpdPvlB+AU/XtXPXJS2mFJNEGnb3sUpTwZnq8ALCSBbDNRDDWMcSIK4Kqsy/51FjjVO2nIMCli9ar3zVlgpe9mVaIYVleO/mUUhk/6/+Ie1wtw="",""quoteid"":""10003"",""prodmode"":true,""debug"":false}"
-                s = "{""parameters"":""%7b%22quoteid%22%3a10006%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""10003"",""prodmode"":true,""debug"":false}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a10006%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22BOGEN_BOGEN_DEV1%2c1%22%7d"",""quoteid"":""10003"",""prodmode"":true,""debug"":false}"
+
+                'Bogen UAT
+                s = "{""parameters"":""%7b%22quoteid%22%3a10006%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22BOGEN_BOGEN_DEV1%2c1%22%7d"",""quoteid"":""20077"",""prodmode"":true,""debug"":false}"
 
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
-                GoTo process
+
 
                 operation = OP_UPDATECUSTOMER
                 s = "{""parameters"":{""customdata"":""ONRITE_TEST_09,1""} ,""cardcode"":""1130641""}"
@@ -382,14 +424,13 @@ Public Class B1ToCIS_WS
 
                 s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22raz_sandbox2%2c26%22%7d"", ""customerid"":270,""customernumber"":""C00292"",""shiptoid"":100,""shiptoname"":""Harrington Surgical""}"
 
-                s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%22C20000%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22SBOTESTUS%2c26%22%7d"", ""customerid"":270,""customernumber"":""C20000"",""shiptoid"":100,""shiptoname"":""Ship to""}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%22C20000%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22JCS_SBOTESTUS%2c26%22%7d"", ""customerid"":270,""customernumber"":""C20000"",""shiptoid"":100,""shiptoname"":""Ship to""}"
 
 
                 '%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c
                 obj = CType(JsonConvert.Import(s), JsonObject)
                 data = s
 
-                GoTo process
 
             End If
 
@@ -429,6 +470,10 @@ process:
 
                 SetConnectionData()
 
+
+                oCISDLL2 = New clsCISDLL2("")
+                oCISDLL2.dtCallStart = dtCallStart
+
                 InsertJC1Log(operation, data, "SUBMIT")
 
                 If operation = OP_GETITEMINFO Then
@@ -441,49 +486,87 @@ process:
 
                 Else
 
+
+
                     oB1ToCISAPI = New B1ToCISAPI_WCF.WCFServiceClient
                     s = oB1ToCISAPI.Perform(operation, data, source)
+
+                    dtEnd = Now
+                    lDiff = dtEnd.Ticks - dtCallStart.Ticks
+                    dDiff = lDiff / 10000000
+                    dDiff = Math.Round(dDiff, 2)
+                    sTime = "Secs: " & dDiff.ToString
+
 
                 End If
 
             Else 'Service Layer = True
+                ParseServiceLayerCreds()
+                InitializeServiceLayer(dtCallStart)
+
+
+                'Dim sSession, sCredentials, sCreds(), SAPDBName, SAPUser, SAPPassword, url As String
+                'Dim aList As List(Of KeyValuePair(Of String, String)), sOneConfig, sOneSplit() As String, KV As KeyValuePair(Of String, String)
+
+
+                ''Get the service Layer info based on the company data key
+                'sCredentials = System.Configuration.ConfigurationManager.AppSettings(company)
+                'sCreds = sCredentials.Split(";")
+
+                'aList = New List(Of KeyValuePair(Of String, String))
+                'For i = 0 To sCreds.Count - 1
+                '    sOneConfig = sCreds(i)
+                '    sOneSplit = sOneConfig.Split("=")
+                '    aList.Add(New KeyValuePair(Of String, String)(sOneSplit(0), sOneSplit(1)))
+                'Next
+
+                'For Each KV In aList
+                '    Select Case KV.Key
+                '        Case "url"
+                '            url = KV.Value
+                '        Case "SAPDBName"
+                '            SAPDBName = KV.Value
+                '        Case "SAPUser"
+                '            SAPUser = KV.Value
+                '        Case "SAPPassword"
+                '            SAPPassword = KV.Value
+                '    End Select
+
+                'Next
+
+                'Try
+                '    sSession = HttpContext.Current.Application(company)
+                'Catch ex As Exception
+                '    sSession = ""
+                'End Try
+                'If sSession Is Nothing Then
+                '    sSession = ""
+                'End If
+
+                ''Login
+                'oCISDLL2 = New clsCISDLL2(url)
+                'oCISDLL2.dtCallStart = dtCallStart
+                'oCISDLL2.sExtKey = sExtKey
+                'oCISDLL2.strCompanyKey = company
+                'oCISDLL2.SetCookieStr = sSession
+                'oBody = New Jayrock.Json.JsonObject
+                'oBody.Add("CompanyDB", SAPDBName)
+                'oBody.Add("UserName", SAPUser)
+                'oBody.Add("Password", SAPPassword)
 
 
 
-                Dim sSession, sDBName As String
-                sDBName = System.Configuration.ConfigurationManager.AppSettings("SAPDBName")
-
-                Try
-                    sSession = HttpContext.Current.Application(sDBName)
-                Catch ex As Exception
-                    sSession = ""
-                End Try
-                If sSession Is Nothing Then
-                    sSession = ""
-                End If
-
-                'Login
-                oCISDLL2 = New clsCISDLL2(System.Configuration.ConfigurationManager.AppSettings("B1ServiceLayer"))
-                oCISDLL2.dtCallStart = dtCallStart
-                oCISDLL2.sExtKey = sExtKey
-                oBody = New Jayrock.Json.JsonObject
-                oBody.Add("UserName", System.Configuration.ConfigurationManager.AppSettings("SAPUser"))
-                oBody.Add("Password", System.Configuration.ConfigurationManager.AppSettings("SAPPassword"))
-                oBody.Add("CompanyDB", sDBName)
-                oCISDLL2.strCompanyDB = oBody("CompanyDB")
-
-                
-                If sSession = "" Then
-                    oCISDLL2.POST_LogInOut("POST", "Login", oBody.ToString)
-                Else
-                    'test session here
-                    Try
-                        Dim Admininfo As Json.JsonObject = oCISDLL2.Get_PostJson("POST", "CompanyService_GetAdminInfo")
-                    Catch ex As Exception
-                        're-init if needed
-                        oCISDLL2.POST_LogInOut("POST", "Login", oBody.ToString)
-                    End Try
-                End If
+                'If sSession = "" Then
+                '    oCISDLL2.POST_LogInOut("POST", "Login", oBody.ToString)
+                'Else
+                '    'test session here
+                '    Try
+                '        Dim Admininfo As Json.JsonObject = oCISDLL2.Get_PostJson("POST", "CompanyService_GetAdminInfo")
+                '    Catch ex As Exception
+                '        're-init if needed
+                '        oCISDLL2.POST_LogInOut("POST", "Login", oBody.ToString)
+                '    End Try
+                'End If
 
 
                 oCISDLL2.InitConstantsSL()
@@ -494,6 +577,7 @@ process:
 
 
                 ' Make the Call
+
 
                 If operation = OP_GETITEMINFO Then
 
@@ -533,6 +617,9 @@ process:
 
             If bDetailForceFile Then
                 sw.WriteLine(s)
+                If sTime.Trim <> "" Then
+                    sw.WriteLine(sTime)
+                End If
                 sw.Flush()
             End If
 
@@ -563,6 +650,92 @@ process:
         End Try
 
     End Function
+    Private Sub InitializeServiceLayer(dtCallStart As Date)
+
+        Dim SAPDBName, SAPUser, SAPPassword, url As String
+        Dim oBody As JsonObject
+        Dim sSession As String
+
+
+        Try
+
+
+
+            url = slCreds("url")
+            SAPDBName = slCreds("SAPDBName")
+            SAPUser = slCreds("SAPUser")
+            SAPPassword = slCreds("SAPPassword")
+
+
+            Try
+                sSession = HttpContext.Current.Application(company)
+            Catch ex As Exception
+                sSession = ""
+            End Try
+            If sSession Is Nothing Then
+                sSession = ""
+            End If
+
+            'Login
+            oCISDLL2 = New clsCISDLL2(url)
+            oCISDLL2.dtCallStart = dtCallStart
+            oCISDLL2.sExtKey = sExtKey
+            oCISDLL2.strCompanyKey = company
+            oCISDLL2.SetCookieStr = sSession
+            oBody = New Jayrock.Json.JsonObject
+            oBody.Add("CompanyDB", SAPDBName)
+            oBody.Add("UserName", SAPUser)
+            oBody.Add("Password", SAPPassword)
+
+
+            If sSession = "" Then
+                oCISDLL2.POST_LogInOut("POST", "Login", oBody.ToString)
+            Else
+                'test session here
+                Try
+                    Dim Admininfo As Json.JsonObject = oCISDLL2.Get_PostJson("POST", "CompanyService_GetAdminInfo")
+                Catch ex As Exception
+                    're-init if needed
+                    oCISDLL2.POST_LogInOut("POST", "Login", oBody.ToString)
+                End Try
+            End If
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("InitializeServiceLayer: " & company & " " & ex.Message)
+            Throw ex1
+
+        End Try
+
+    End Sub
+    Private Sub ParseServiceLayerCreds()
+        Dim sCredentials, sOneConfig, sOneSplit() As String, sCreds() As String
+
+        'Get the service Layer info based on the company data key
+        Try
+            sCredentials = System.Configuration.ConfigurationManager.AppSettings(company)
+
+            sCreds = sCredentials.Split(";")
+
+
+            slCreds = New Dictionary(Of String, String)
+            For i = 0 To sCreds.Count - 1
+                sOneConfig = sCreds(i)
+                sOneSplit = sOneConfig.Split("=")
+                slCreds.Add(sOneSplit(0), sOneSplit(1))
+            Next
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("Check Service Layer company credentials in web.config")
+            Throw ex1
+        End Try
+
+
+    End Sub
+
+
+
+
+
     Private Function GetShipToInfo(ByVal source As String, ByRef w As JsonTextWriter, ByVal data As JsonObject, ByVal objParameters As JsonObject, company As String, bHANA As Boolean) As String
 
         ' data = {"parameters":{}, "customerid":10008,"shiptoid":100,"shiptoname":"Default"}
@@ -1385,6 +1558,10 @@ process:
         Dim clientid, sErrorMsg, quoteid, sStr As String, bPermits, sTaxable As String
         Dim objItem, objItems As JsonObject, ar() As String, sCustomerTaxable, spricelist, dealerid, dealeraccountnumber As String
         Dim iCount, i As Integer, EnUS As System.Globalization.CultureInfo, dealerprice As Double, s As String, newdata As JsonObject
+        Dim dtend, dtstart As Date
+
+
+        dtstart = Now
 
         EnUS = System.Globalization.CultureInfo.CreateSpecificCulture("en-US")
         PriceListToUse = ""
@@ -1530,7 +1707,21 @@ process:
 
 
             w.WriteEndArray() ' Array of Items
+            dtend = Now
+            Dim dDiff As Double, lDiff As Long
+            lDiff = dtend.Ticks - dtstart.Ticks
+            dDiff = lDiff / 10000000
+            dDiff = Math.Round(dDiff, 2)
+            w.WriteMember("ovhd_secs")
+            w.WriteNumber(dDiff) ' 
+            lDiff = dtend.Ticks - dtCallStart.Ticks
+            dDiff = lDiff / 10000000
+            dDiff = Math.Round(dDiff, 2)
+            w.WriteMember("tot_secs")
+            w.WriteNumber(dDiff) ' 
             w.WriteEndObject() ' results
+
+
         End If
 
 
@@ -1990,52 +2181,52 @@ process:
         End Try
 
     End Function
-    Private Sub WriteOneItem(ByRef w As JsonTextWriter, ByVal clientid As String, ByVal itemid As String, ByVal replacement As Boolean, ByVal quantity As String, description As String, Price As Double, dCost As Double, sTaxable As String, dealerprice As Double)
-        Dim iTaxable As Integer
+    'Private Sub WriteOneItem(ByRef w As JsonTextWriter, ByVal clientid As String, ByVal itemid As String, ByVal replacement As Boolean, ByVal quantity As String, description As String, Price As Double, dCost As Double, sTaxable As String, dealerprice As Double)
+    '    Dim iTaxable As Integer
 
-        w.WriteStartObject()
-        ' The uniqueid is required to be passed back to the client.  It has value to the client only
-        '   but helps to identify the unique product record since itemid may be duplicated
-        w.WriteMember("clientid")
-        w.WriteString(clientid)
-        ' The itemid is required.
-        w.WriteMember("itemid")
-        w.WriteString(itemid)
-        w.WriteMember("description")
-        w.WriteString(description)
-        ' replacement is optional - if omitted assume false
-        w.WriteMember("replacement")
-        w.WriteBoolean(replacement)
-        ' quantity is optional - if omitted the existing quantity will be used
-        w.WriteMember("quantity")
-        w.WriteString(quantity)
-        w.WriteMember("taxable")
-        w.WriteString(sTaxable)
-        w.WriteMember("fields")
-        w.WriteStartObject()
-        '
-        w.WriteMember("Price")
-        w.WriteNumber(Price)
-        'w.WriteMember("Markup")
-        'w.WriteNumber(markup)
-        'w.WriteMember("Base Price")
-        'w.WriteNumber(dbaseprice)
-        w.WriteMember("Item Cost")
-        w.WriteNumber(dCost)
-        w.WriteMember("DealerPrice")
-        w.WriteNumber(dealerprice)
-        ' w.WriteMember("Commission")
-        ' w.WriteNumber(commission)
-        ' w.WriteMember("Delta Cut")
-        'w.WriteNumber(deltacut)
-        'w.WriteMember("Delta Pct")
-        'w.WriteNumber(deltapct)
-        w.WriteMember("RubberPrice")
-        w.WriteNumber(Price)
-        w.WriteEndObject() ' fields
-        w.WriteEndObject() ' item array object
+    '    w.WriteStartObject()
+    '    ' The uniqueid is required to be passed back to the client.  It has value to the client only
+    '    '   but helps to identify the unique product record since itemid may be duplicated
+    '    w.WriteMember("clientid")
+    '    w.WriteString(clientid)
+    '    ' The itemid is required.
+    '    w.WriteMember("itemid")
+    '    w.WriteString(itemid)
+    '    w.WriteMember("description")
+    '    w.WriteString(description)
+    '    ' replacement is optional - if omitted assume false
+    '    w.WriteMember("replacement")
+    '    w.WriteBoolean(replacement)
+    '    ' quantity is optional - if omitted the existing quantity will be used
+    '    w.WriteMember("quantity")
+    '    w.WriteString(quantity)
+    '    w.WriteMember("taxable")
+    '    w.WriteString(sTaxable)
+    '    w.WriteMember("fields")
+    '    w.WriteStartObject()
+    '    '
+    '    w.WriteMember("Price")
+    '    w.WriteNumber(Price)
+    '    'w.WriteMember("Markup")
+    '    'w.WriteNumber(markup)
+    '    'w.WriteMember("Base Price")
+    '    'w.WriteNumber(dbaseprice)
+    '    w.WriteMember("Item Cost")
+    '    w.WriteNumber(dCost)
+    '    w.WriteMember("DealerPrice")
+    '    w.WriteNumber(dealerprice)
+    '    ' w.WriteMember("Commission")
+    '    ' w.WriteNumber(commission)
+    '    ' w.WriteMember("Delta Cut")
+    '    'w.WriteNumber(deltacut)
+    '    'w.WriteMember("Delta Pct")
+    '    'w.WriteNumber(deltapct)
+    '    w.WriteMember("RubberPrice")
+    '    w.WriteNumber(Price)
+    '    w.WriteEndObject() ' fields
+    '    w.WriteEndObject() ' item array object
 
-    End Sub
+    'End Sub
     Private Function GetPermitPrice(RefPermitID As String, sItemCode As String, ByRef sTaxable As String, ByRef dPermitCost As Double, ByRef sPermitDescr As String) As Double
 
         Dim sSQL As String, dPrice, dCityPrice, dCountyPrice, dCityCost, dCountyCost As Double
