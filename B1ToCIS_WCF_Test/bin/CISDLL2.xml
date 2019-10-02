@@ -82,6 +82,16 @@ CISDLL2
 	<remarks/>
 </member><member name="E:CISDLL2.CIS_API.CIS_API4.DeleteShipToCompleted">
 	<remarks/>
+</member><member name="E:CISDLL2.CIS_API.CIS_API4.GetContactCompleted">
+	<remarks/>
+</member><member name="E:CISDLL2.CIS_API.CIS_API4.CreateContactCompleted">
+	<remarks/>
+</member><member name="E:CISDLL2.CIS_API.CIS_API4.UpdateContactCompleted">
+	<remarks/>
+</member><member name="E:CISDLL2.CIS_API.CIS_API4.QueryContactsCompleted">
+	<remarks/>
+</member><member name="E:CISDLL2.CIS_API.CIS_API4.DeleteContactCompleted">
+	<remarks/>
 </member><member name="E:CISDLL2.CIS_API.CIS_API4.GetReportNamesCompleted">
 	<remarks/>
 </member><member name="E:CISDLL2.CIS_API.CIS_API4.GetQuoteReportCompleted">
@@ -310,6 +320,36 @@ CISDLL2
 	<remarks/>
 </member><member name="M:CISDLL2.CIS_API.CIS_API4.DeleteShipToAsync(System.Int32,System.String[],System.Object)">
 	<remarks/>
+</member><member name="M:CISDLL2.CIS_API.CIS_API4.GetContact(System.Int32,System.String[])">
+	<remarks/>
+</member><member name="M:CISDLL2.CIS_API.CIS_API4.GetContactAsync(System.Int32,System.String[])">
+	<remarks/>
+</member><member name="M:CISDLL2.CIS_API.CIS_API4.GetContactAsync(System.Int32,System.String[],System.Object)">
+	<remarks/>
+</member><member name="M:CISDLL2.CIS_API.CIS_API4.CreateContact(CISDLL2.CIS_API.clsContact,System.String[])">
+	<remarks/>
+</member><member name="M:CISDLL2.CIS_API.CIS_API4.CreateContactAsync(CISDLL2.CIS_API.clsContact,System.String[])">
+	<remarks/>
+</member><member name="M:CISDLL2.CIS_API.CIS_API4.CreateContactAsync(CISDLL2.CIS_API.clsContact,System.String[],System.Object)">
+	<remarks/>
+</member><member name="M:CISDLL2.CIS_API.CIS_API4.UpdateContact(CISDLL2.CIS_API.clsContact,System.String[])">
+	<remarks/>
+</member><member name="M:CISDLL2.CIS_API.CIS_API4.UpdateContactAsync(CISDLL2.CIS_API.clsContact,System.String[])">
+	<remarks/>
+</member><member name="M:CISDLL2.CIS_API.CIS_API4.UpdateContactAsync(CISDLL2.CIS_API.clsContact,System.String[],System.Object)">
+	<remarks/>
+</member><member name="M:CISDLL2.CIS_API.CIS_API4.QueryContacts(CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
+	<remarks/>
+</member><member name="M:CISDLL2.CIS_API.CIS_API4.QueryContactsAsync(CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
+	<remarks/>
+</member><member name="M:CISDLL2.CIS_API.CIS_API4.QueryContactsAsync(CISDLL2.CIS_API.clsLocationQueryInput,System.String[],System.Object)">
+	<remarks/>
+</member><member name="M:CISDLL2.CIS_API.CIS_API4.DeleteContact(System.Int32,System.String[])">
+	<remarks/>
+</member><member name="M:CISDLL2.CIS_API.CIS_API4.DeleteContactAsync(System.Int32,System.String[])">
+	<remarks/>
+</member><member name="M:CISDLL2.CIS_API.CIS_API4.DeleteContactAsync(System.Int32,System.String[],System.Object)">
+	<remarks/>
 </member><member name="M:CISDLL2.CIS_API.CIS_API4.GetReportNames(System.String[])">
 	<remarks/>
 </member><member name="M:CISDLL2.CIS_API.CIS_API4.GetReportNamesAsync(System.String[])">
@@ -346,6 +386,12 @@ CISDLL2
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsApiResponse1">
 	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsGetQuoteReportResponse.Report">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsGetQuoteReportResponse.ByteCount">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.clsGetQuoteReportResponse">
+	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsGetQuoteReportsResponse.Reports">
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsGetQuoteReportsResponse">
@@ -361,12 +407,6 @@ CISDLL2
 </member><member name="P:CISDLL2.CIS_API.clsReportPackage.ByteCount">
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsReportPackage">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsGetQuoteReportResponse.Report">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsGetQuoteReportResponse.ByteCount">
-	<remarks/>
-</member><member name="T:CISDLL2.CIS_API.clsGetQuoteReportResponse">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsReportNameList.ReportNames">
 	<remarks/>
@@ -708,7 +748,19 @@ CISDLL2
 	<remarks/>
 </member><member name="F:CISDLL2.CIS_API.LocationField.PHONE2">
 	<remarks/>
+</member><member name="F:CISDLL2.CIS_API.LocationField.CONTACTID">
+	<remarks/>
+</member><member name="F:CISDLL2.CIS_API.LocationField.FORMATTEDADDRESSRAW">
+	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.LocationField">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsUserSignature.UserId">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsUserSignature.SignaturePrinted">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsUserSignature.SignatureImageEncoded">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.clsUserSignature">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsAttachmentRecord.AttachmentId">
 	<remarks/>
@@ -792,6 +844,78 @@ CISDLL2
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.ProductStatusCode">
 	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.QuoteProductId">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ConfigId">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ModelId">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ModelName">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ModelDescription">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ModelRevision">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.Quantity">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ItemAdjustmentMode">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.AdjustmentPercentNoRoundoff">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ItemAdjustmentPercent">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ItemAdjustmentAmount">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ItemComment">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.Contents">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.SmartPart">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ProductType">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.PriceStatus">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.DisplayType">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.Taxable">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.RollupValues">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ExternalParameters">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.AutoExpandItems">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.IsExpandedConfig">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.VolumeDiscountPercent">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.VolumeDiscountAmount">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.IsVolumeDiscountApplied">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.EntityDiscountPercent">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.UserDiscountPercent">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.clsProductListConfig">
+	<remarks/>
+</member><member name="F:CISDLL2.CIS_API.ItemAdjustmentMode.PERCENT">
+	<remarks/>
+</member><member name="F:CISDLL2.CIS_API.ItemAdjustmentMode.FIXED">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.ItemAdjustmentMode">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.QuestionId">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.PathIndex">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.Contents">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.OptionalContents">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.clsProductListQuestion">
+	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductListPart.QuoteProductId">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductListPart.Quoted">
@@ -850,12 +974,6 @@ CISDLL2
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsProductListPart">
 	<remarks/>
-</member><member name="F:CISDLL2.CIS_API.ItemAdjustmentMode.PERCENT">
-	<remarks/>
-</member><member name="F:CISDLL2.CIS_API.ItemAdjustmentMode.FIXED">
-	<remarks/>
-</member><member name="T:CISDLL2.CIS_API.ItemAdjustmentMode">
-	<remarks/>
 </member><member name="F:CISDLL2.CIS_API.QuoteProductType.UNDEFINED">
 	<remarks/>
 </member><member name="F:CISDLL2.CIS_API.QuoteProductType.CONFIG">
@@ -878,6 +996,8 @@ CISDLL2
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsProductListPartAggregate">
 	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.clsProductListPartCustom">
+	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductListPartQuestion.Text">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductListPartQuestion.Label">
@@ -893,74 +1013,6 @@ CISDLL2
 </member><member name="P:CISDLL2.CIS_API.clsProductListPartQuestion.RollupFieldData">
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsProductListPartQuestion">
-	<remarks/>
-</member><member name="T:CISDLL2.CIS_API.clsProductListPartCustom">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.QuestionId">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.PathIndex">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.Contents">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.OptionalContents">
-	<remarks/>
-</member><member name="T:CISDLL2.CIS_API.clsProductListQuestion">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.QuoteProductId">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ConfigId">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ModelId">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ModelName">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ModelDescription">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ModelRevision">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.Quantity">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ItemAdjustmentMode">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.AdjustmentPercentNoRoundoff">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ItemAdjustmentPercent">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ItemAdjustmentAmount">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ItemComment">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.Contents">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.SmartPart">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ProductType">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.PriceStatus">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.DisplayType">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.Taxable">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.RollupValues">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ExternalParameters">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.AutoExpandItems">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.IsExpandedConfig">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.VolumeDiscountPercent">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.VolumeDiscountAmount">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.IsVolumeDiscountApplied">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.EntityDiscountPercent">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.UserDiscountPercent">
-	<remarks/>
-</member><member name="T:CISDLL2.CIS_API.clsProductListConfig">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductList.QuoteId">
 	<remarks/>
@@ -982,6 +1034,8 @@ CISDLL2
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsQuotePackage.attachments">
 	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsQuotePackage.signatures">
+	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsQuotePackage.valid">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsQuotePackage.loadError">
@@ -993,6 +1047,10 @@ CISDLL2
 </member><member name="P:CISDLL2.CIS_API.clsQuote.CustomerId">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsQuote.ShipToId">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsQuote.ContactId">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsQuote.Contact">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsQuote.Status">
 	<remarks/>
@@ -1057,6 +1115,10 @@ CISDLL2
 </member><member name="P:CISDLL2.CIS_API.clsQuote.OrderNumber">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsQuote.OrderDate">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsQuote.SubmitNumber">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsQuote.SubmitDate">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsQuote.CustomerName">
 	<remarks/>
@@ -1174,6 +1236,58 @@ CISDLL2
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsQuote">
 	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.ContactFirstName">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.ContactLastName">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.ContactAddress1">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.ContactAddress2">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.ContactAddress3">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.ContactCity">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.ContactState">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.ContactZip">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.ContactCountry">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.ContactPhone">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.ContactEmail">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.ContactComment">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.ExternalReference1">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.ExternalReference2">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.ExternalReference3">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.ContactId">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.EntityId">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.ContactNameRaw">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.FormattedAddressRaw">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.ContactCountryName">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.IsActive">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.IsDefault">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.IsDealer">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.UseRawContactName">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContact.UseRawFormattedAddress">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.clsContact">
+	<remarks/>
 </member><member name="F:CISDLL2.CIS_API.QuoteStatus.CREATE">
 	<remarks/>
 </member><member name="F:CISDLL2.CIS_API.QuoteStatus.REJECT">
@@ -1226,6 +1340,10 @@ CISDLL2
 	<remarks/>
 </member><member name="F:CISDLL2.CIS_API.LoadOptions.ExternalRequest">
 	<remarks/>
+</member><member name="F:CISDLL2.CIS_API.LoadOptions.IncludeQuoteSignatures">
+	<remarks/>
+</member><member name="F:CISDLL2.CIS_API.LoadOptions.SuppressExternalWebserviceUpdates">
+	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.LoadOptions">
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsCISApplicationBase">
@@ -1259,6 +1377,8 @@ CISDLL2
 </member><member name="P:CISDLL2.CIS_API.clsQuoteBuilderUser.LastName">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsQuoteBuilderUser.Email">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsQuoteBuilderUser.Reference">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsQuoteBuilderUser.Phone">
 	<remarks/>
@@ -1445,6 +1565,26 @@ CISDLL2
 </member><member name="P:CISDLL2.CIS_API.clsApiResponse.message">
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsApiResponse">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContactQueryResponse.NumberFound">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContactQueryResponse.ShowDetails">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContactQueryResponse.ContactIds">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsContactQueryResponse.Contacts">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.clsContactQueryResponse">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.clsUpdateContactResponse">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsCreateContactResponse.ContactId">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.clsCreateContactResponse">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsGetContactResponse.Contact">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.clsGetContactResponse">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsShipToQueryResponse.NumberFound">
 	<remarks/>
@@ -1851,6 +1991,36 @@ CISDLL2
 </member><member name="P:CISDLL2.CIS_API.DeleteShipToCompletedEventArgs.Result">
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.DeleteShipToCompletedEventArgs">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.GetContactCompletedEventHandler">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.GetContactCompletedEventArgs.Result">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.GetContactCompletedEventArgs">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.CreateContactCompletedEventHandler">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.CreateContactCompletedEventArgs.Result">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.CreateContactCompletedEventArgs">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.UpdateContactCompletedEventHandler">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.UpdateContactCompletedEventArgs.Result">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.UpdateContactCompletedEventArgs">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.QueryContactsCompletedEventHandler">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.QueryContactsCompletedEventArgs.Result">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.QueryContactsCompletedEventArgs">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.DeleteContactCompletedEventHandler">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.DeleteContactCompletedEventArgs.Result">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.DeleteContactCompletedEventArgs">
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.GetReportNamesCompletedEventHandler">
 	<remarks/>

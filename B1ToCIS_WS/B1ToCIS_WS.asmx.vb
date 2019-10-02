@@ -94,6 +94,7 @@ Public Class B1ToCIS_WS
 
                     sw = New System.IO.StreamWriter(FileName, True)
                     sw.WriteLine(operation & " " & data)
+                    sw.WriteLine()
                     sw.Flush()
                     'sw.Close()
 
@@ -179,7 +180,7 @@ Public Class B1ToCIS_WS
                         w.WriteString(company)
                         w.WriteEndObject()
                         sMsg = sMsg
-                        EmitErrorBlock(w, sMsg, True)
+                        EmitErrorBlock(w, sMsg, bSuccess)
                         Return w.ToString
 
                     Else
@@ -405,6 +406,10 @@ Public Class B1ToCIS_WS
                 s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdvWdrm21Z+BW44EwCnzZIT/fUey6XJNVpkgt8i1KijvJua8duGo4LttUaTiXpGCBOnHkUnc97nt9UDOjotnHK4XJw9UdEjoLxl3h/RhoYZaKuuOOYBcGeFMk69AqqbFneQChAk80oQnSs+2KIoiXqHzF27u5Nw2HjVNFS8KO/QIpdPvlB+AU/XtXPXJS2mFJNEGnb3sUpTwZnq8ALCSBbDNRDDWMcSIK4Kqsy/51FjjVO2nIMCli9ar3zVlgpe9mVaIYVleO/mUUhk/6/+Ie1wtw="",""quoteid"":""10003"",""prodmode"":true,""debug"":false}"
                 s = "{""parameters"":""%7b%22quoteid%22%3a10006%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22BOGEN_BOGEN_DEV1%2c1%22%7d"",""quoteid"":""10003"",""prodmode"":true,""debug"":false}"
 
+                'Bogen Produciton
+                s = "{""parameters"":""%7b%22quoteid%22%3a10118%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22BOGEN_BOGEN_PROD%2c1%22%7d"",""quoteid"":""10118"",""prodmode"":true,""debug"":false}"
+
+
                 'Bogen UAT
                 s = "{""parameters"":""%7b%22quoteid%22%3a10006%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22BOGEN_BOGEN_DEV1%2c1%22%7d"",""quoteid"":""20077"",""prodmode"":true,""debug"":false}"
 
@@ -439,6 +444,12 @@ process:
             sExtKey = System.Configuration.ConfigurationManager.AppSettings("ExternalWebServiceKey")
 
             objParameters = ExtractParameters(obj, sExtKey)
+
+            If bDetailForceFile Then
+                sw.WriteLine("parameters: " & objParameters.ToString)
+                sw.WriteLine()
+                sw.Flush()
+            End If
 
             Try
                 company = objParameters("company").ToString
@@ -616,6 +627,13 @@ process:
             End If
 
             If bDetailForceFile Then
+                If bSERVICE_LAYER Then
+                    sw.WriteLine("BATCH CODE:" & oCISDLL2.BatchCode)
+                    sw.WriteLine()
+                    sw.WriteLine("BATCH DATA:" & oCISDLL2.BatchData)
+                    sw.WriteLine()
+                End If
+
                 sw.WriteLine(s)
                 If sTime.Trim <> "" Then
                     sw.WriteLine(sTime)
@@ -725,7 +743,7 @@ process:
             Next
 
         Catch ex As Exception
-            Dim ex1 As New Exception("Check Service Layer company credentials in web.config")
+            Dim ex1 As New Exception("Check Service Layer company credentials in web.config " & company)
             Throw ex1
         End Try
 
@@ -2914,8 +2932,6 @@ process:
 
 
     End Function
-
-
     Private Function WriteToEventLog(ByVal Entry As String, Optional ByVal AppName As String = "VB.NET Application", _
     Optional ByVal EventType As EventLogEntryType = EventLogEntryType.Information, Optional ByVal LogName As String = _
     "Application") As Boolean

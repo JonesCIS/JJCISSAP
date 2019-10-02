@@ -65,6 +65,8 @@ Public Class clsCISDLL2
     Public oPPSOne As clsPPSOne
     Private Const OP_PLACEORDER As String = "PLACEORDER"
     Public dtCallStart As Date
+    Public BatchCode As String = ""
+    Public BatchData As String = ""
 
     Public Enum PPSTranType
         Material
@@ -371,8 +373,9 @@ Public Class clsCISDLL2
         Dim jsBP, jsObj, jsOITM As JsonObject, sCommand, sBatch, sBatchID, sContentType As String
         Dim spricelistlocal As String
         Dim arParse(), firstLine, oneResponse, sVatLiable As String, sr As StringReader, j, k, iStart, iEnd, ilength As Integer, price, AvgStdPrice As Double, jsResponse As JsonObject
-        Dim dtstart, dtend As Date
+        Dim dtstart, dtend As Date, sLoc As String
         dtstart = Now
+
 
         Try
 
@@ -383,11 +386,30 @@ Public Class clsCISDLL2
             'Return data example
             '{"success":true,"results":[{"clientid":"1","itemid":"Z300","description":"","replacement":false,"quantity":"1","taxable":"1","fields":{"Price":2291.77,"Item Cost":0,"DealerPrice":2291.77,"RubberPrice":2291.77}},{"clientid":"2","itemid":"Z405","description":"","replacement":false,"quantity":"1","taxable":"1","fields":{"Price":10,"Item Cost":0,"DealerPrice":10,"RubberPrice":10}}]}
 
+            sLoc = "0"
 
             objparameters = ExtractParameters(obj, sExtKey)
 
 
-            cardcode = objparameters("customernumber").ToString
+
+            sLoc = "1"
+
+            Try
+                cardcode = objparameters("customernumber").ToString
+            Catch ex As Exception
+                Dim ex1 As New Exception("customernumber parameter missing.")
+            End Try
+
+
+            If cardcode.Trim = "" Then
+                'This would normally happen if the price is being called from configurator or modelbuilder
+
+            End If
+
+
+
+            sLoc = "1.1"
+
             Try
                 dealerid = objparameters("dealerid").ToString
             Catch ex As Exception
@@ -398,14 +420,17 @@ Public Class clsCISDLL2
             Catch ex As Exception
                 dealeraccount = String.Empty
             End Try
-            If 1 = 2 Then
-                dealerid = "2"
-                dealeraccount = "C0003148"
-            End If
+
+
+            sLoc = "1.2"
 
             dDate = CDate(objparameters("date"))
+
+            sLoc = "1.3"
+
             currency = objparameters("currencycode")
 
+            sLoc = "2"
 
             sCustomerTaxable = "N"
             If cardcode.Trim <> "" Then
@@ -416,10 +441,12 @@ Public Class clsCISDLL2
                 End If
             End If
 
+            sLoc = "3.1"
+
 
             'Price list logic priority
             '1. If CIS passes a pricelist parameter use that
-            PricelistToUse = ""
+            PricelistToUse = "0"
             spricelistlocal = objparameters("pricelist")
             If Not IsNumeric(spricelistlocal) Then
                 spricelistlocal = "0"
@@ -428,6 +455,7 @@ Public Class clsCISDLL2
                 PricelistToUse = spricelistlocal
             End If
 
+            sLoc = "3.2 "
             '2. If dealerid <> 1 and MSRP not blank then use MSRP
             If dealerid <> 1 Then 'Check for MSRP
                 'The B1 config table entry will overwrite the web.config for iMSRP_PRICELIST
@@ -440,6 +468,9 @@ Public Class clsCISDLL2
                 End If
             End If
 
+
+
+            sLoc = "3.3"
             '3. If B1 config PriceLst <> "" then use it - Global override from config table
             If IsNumeric(sPriceList) Then
                 If CInt(sPriceList) > 0 Then
@@ -448,6 +479,7 @@ Public Class clsCISDLL2
             End If
 
 
+            sLoc = "3.4"
             '4. Else use the default pr list for the customer - leave the B1 parameter blank
             If cardcode.Trim = "" Then
                 'CIS is calling without a price list or a customer
@@ -456,7 +488,7 @@ Public Class clsCISDLL2
                     If CInt(PricelistToUse) > 0 Then
                         'no problem - a valid price lsit
                     Else
-                        PricelistToUse = "1"
+                        PricelistToUse = "0"
                     End If
                 Else
                     customdata = objparameters("customdata").ToString
@@ -464,16 +496,25 @@ Public Class clsCISDLL2
                     Try
                         PricelistToUse = ar(1)
                     Catch ex As Exception
-                        'just default 1 which is ususally the base price list
-                        PricelistToUse = "1"
+                        'just default 0  - no prices will come through
+                        PricelistToUse = "0"
                     End Try
                 End If
 
             Else
                 'if the cardcode is not blank then no problem - customer price list will be used if PriceListToUse is blank or zero
+                'If PriceListToUse is > 0 then it will override the customer's pricing.
             End If
 
 
+            If PricelistToUse = Nothing Then
+                PricelistToUse = "0"
+            End If
+
+
+
+
+            sLoc = "4"
             sB1Currency = GetB1Currency(currency, oCompany)
             objitems = obj("items")
             iCount = objitems.Count
@@ -484,6 +525,7 @@ Public Class clsCISDLL2
             sb.AppendLine()
             sBatch = sBatch & "--"
 
+            sLoc = "5"
 
             For i = 0 To iCount - 1
                 objItem = objitems(i)
@@ -570,6 +612,9 @@ Public Class clsCISDLL2
                 sb.AppendLine("Content-Transfer-Encoding:binary")
                 sb.AppendLine()
 
+
+                sLoc = "6"
+
                 '3. Get the cost
                 If IsNumeric(sCostList) Then
                     'use the configured cost list if it exists
@@ -579,6 +624,8 @@ Public Class clsCISDLL2
                 End If
 
                 '
+
+                sLoc = "7"
 
                 ItemParams("CardCode") = ""
                 ItemParams("PriceList") = CInt(sCostList)
@@ -612,6 +659,9 @@ Public Class clsCISDLL2
                 sb.AppendLine(sBatch)
                 sb.AppendLine()
 
+
+                sLoc = "8"
+
                 '4. Get the Dealer Price                
                 ItemParams("ItemCode") = itemid
                 ItemParams("CardCode") = dealeraccount
@@ -638,17 +688,26 @@ Public Class clsCISDLL2
 
             Next i
 
+            sLoc = "9"
 
             s = sb.ToString
 
 
             sContentType = "multipart/mixed;boundary=" & sBatchID
             oJsonReturn = Get_PostJson("POST", "$batch", sb.ToString, sContentType)
+            BatchCode = sb.ToString
+
 
             sData = oJsonReturn("data")
+            BatchData = sData
+
+            sLoc = "9 " & sData
+
             sr = New StringReader(sData)
             firstLine = sr.ReadLine 'the first line is the delimiter of the responses
             Dim al As ArrayList, nextStart As Integer, sResponse As String
+
+            sLoc = "9.1 " & sData
 
             'splitting responses did not work for the long delimiter
             'scan through the string and split into an array
@@ -660,6 +719,10 @@ Public Class clsCISDLL2
                 al.Add(iStart)
                 nextStart = iStart + firstLine.Length
             Loop
+
+
+            sLoc = "9.2 " & sData
+
             'result list has two extra elements at end
             'ignore them
             'also subract one more for reference zero - thus al.Count - 3
@@ -675,6 +738,8 @@ Public Class clsCISDLL2
             Next
 
 
+            sLoc = "9.3 " & sData
+
             w.WriteStartObject()
             w.WriteMember("success")
             w.WriteBoolean(True)
@@ -682,6 +747,8 @@ Public Class clsCISDLL2
             w.WriteStartArray()
 
             'Write Array of Items here from service layer data
+
+            sLoc = "10 " & sData
 
             j = 0
             k = 0
@@ -744,6 +811,9 @@ Public Class clsCISDLL2
 
             w.WriteEndArray() 'End Array of Items
 
+
+            sLoc = "11"
+
             dtend = Now
             Dim dDiff As Double, lDiff As Long
             lDiff = dtend.Ticks - dtstart.Ticks
@@ -759,10 +829,15 @@ Public Class clsCISDLL2
             w.WriteEndObject() ' results
 
 
+            sLoc = "12"
+
+
             Return w.ToString
 
         Catch ex As Exception
-            Throw ex
+            Dim ex1 As New Exception("CISDLL2.GETITEMINFO " & sLoc & " " & ex.Message & " | " & ex.StackTrace)
+            Throw ex1
+
         End Try
 
     End Function

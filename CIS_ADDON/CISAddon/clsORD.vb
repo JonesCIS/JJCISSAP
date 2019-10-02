@@ -120,7 +120,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "14.10"
+            sVersion = "14.11"
 
             If 1 = 2 Then
                 Dim aName(), sKey, sName As String
@@ -149,8 +149,13 @@ Public Class clsORD
             sDollarCurrency = GetCurrency()
 
             oCISDLL2 = New clsCISDLL2("")
-            GetOneConfigRec("ExtKey", sYN, sExtKey)
-            oCISDLL2.sExtKey = sExtKey
+            Try
+                GetOneConfigRec("ExtKey", sYN, sExtKey)
+                oCISDLL2.sExtKey = sExtKey
+            Catch ex As Exception
+                oCISDLL2.sExtKey = ""
+            End Try
+
 
             objPrintConf = New clsPrintConf(oCompany, oApplication, oCISDLL2)
             objCarton = New clsCarton(oCompany, oApplication)
