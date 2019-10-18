@@ -655,7 +655,7 @@ Public Class clsORD
                     AddAlphaField(sTname, "V33_CSR_HOLD2", "Hold2", 10, "Y,N", "Yes, No", "Y")
                     AddAlphaField(sTname, "V33_SO_TYPE", "Hold2", 254, "", "", "") '"Finished Goods"
                     AddAlphaField(sTname, "BGN_SO_CNTCT_TYPE", "Hold2", 30, "", "", "") '"CIS"
-                    AddAlphaField(sTname, "BGN_ORD_SCH_CONTACT", "Hold2", 254, "", "", "") '"CIS"
+                    AddAlphaField(sTname, "BGN_ORD_SCH_CONTACT", "School Contact", 254, "", "", "") '"CIS"
                     addField(sTname, "BGN_ORD_SCH_ID", "School ID", db_Alpha, 50, st_None, "", "", "")
                     addField(sTname, "BGN_ORD_SCH_NM", "School Name", db_Alpha, 50, st_None, "", "", "")
                     addField(sTname, "BGN_ORD_SCH_STID", "State School ID", db_Alpha, 50, st_None, "", "", "")
@@ -668,6 +668,8 @@ Public Class clsORD
                     addField(sTname, "BGN_ORD_SCH_CNTY", "School County", db_Alpha, 50, st_None, "", "", "")
                     addField(sTname, "BGN_ORD_SCH_CNTRY", "School Country", db_Alpha, 50, st_None, "", "", "")
                     addField(sTname, "BGN_ORD_SCH_PHN_NUM", "School Phone Number", db_Alpha, 50, st_None, "", "", "")
+                    addField(sTname, "BGN_ORD_SCH_DIST_NM", "School District Name", db_Alpha, 50, st_None, "", "", "")
+
 
                     '
                     AddAlphaField("OCRD", "JC1_PORequired", "PO Required in QB", 1, "Y,N", "Yes, No", "Y")

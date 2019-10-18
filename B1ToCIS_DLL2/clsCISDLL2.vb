@@ -3124,6 +3124,8 @@ InvalidCustomer:
                             oOrderJS.Add("U_BGN_ORD_SCH_ADDR2", oClientFieldValue.Value)
                         Case "SchoolCity"
                             oOrderJS.Add("U_BGN_ORD_SCH_CTY", oClientFieldValue.Value)
+                        Case "SchoolState"
+                            oOrderJS.Add("U_BGN_ORD_SCH_ST", oClientFieldValue.Value)
                         Case "SchoolPostalCode"
                             oOrderJS.Add("U_BGN_ORD_SCH_ZIPCD", oClientFieldValue.Value)
                         Case "SchoolCounty"
@@ -3132,10 +3134,12 @@ InvalidCustomer:
                             oOrderJS.Add("U_BGN_ORD_SCH_CNTRY", oClientFieldValue.Value)
                         Case "SchoolPhone"
                             oOrderJS.Add("U_BGN_ORD_SCH_PHN_NUM", oClientFieldValue.Value)
+                        Case "SchoolContact"
+                            oOrderJS.Add("U_BGN_ORD_SCH_CONTACT", oClientFieldValue.Value)
+                        Case "SchoolDistrict"
+                            oOrderJS.Add("U_BGN_ORD_SCH_DIST_NM", oClientFieldValue.Value)
 
                     End Select
-
-
 
                 Next
 
@@ -3296,7 +3300,6 @@ InvalidCustomer:
         End Try
 
     End Function
-
     Public Function CISUserNameQuery(sCISKey As String) As String
         Dim qryInput As New CIS_API.clsLocationQueryInput
         Dim FilterList(0) As CIS_API.clsLocationFilter
@@ -3309,7 +3312,6 @@ InvalidCustomer:
         'oCIS_API = oCIS_API
 
         LocationField1 = CIS_API.LocationField.ID
-
 
         Try
 
@@ -5585,9 +5587,9 @@ Next_Bom_Item:
             End Try
 
             'oItem.
-            jsOITM("InventoryUOM") = "EA"
-            jsOITM("PurchaseUnit") = "EA"
-            jsOITM("SalesUnit") = "EA"
+            'jsOITM("InventoryUOM") = "EA"
+            'jsOITM("PurchaseUnit") = "EA"
+            'jsOITM("SalesUnit") = "EA"
             If sBOMWhse.Trim <> "" Then
                 jsOITM("DefaultWarehouse") = sBOMWhse
             End If
@@ -5659,9 +5661,9 @@ Next_Bom_Item:
             End Try
 
             'oItem.
-            oItem.InventoryUOM = "EA"
-            oItem.PurchaseUnit = "EA"
-            oItem.SalesUnit = "EA"
+            'oItem.InventoryUOM = "EA"
+            'oItem.PurchaseUnit = "EA"
+            'oItem.SalesUnit = "EA"
             If sBOMWhse.Trim <> "" Then
                 oItem.DefaultWarehouse = sBOMWhse
             End If

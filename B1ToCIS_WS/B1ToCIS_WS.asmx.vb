@@ -376,11 +376,14 @@ Public Class B1ToCIS_WS
 
                 s = "{""parameters"":""%7b%22quoteid%22%3a10005%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22C20000%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-07-24%22%2c%22customdata%22%3a%22C5252580_MEETING_61%2c1%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""0"",""itemid"":""A00001"",""quantity"":1},{""clientid"":""1"",""itemid"":""A00002"",""quantity"":2}]}"
 
-                s = "{""parameters"":""%7b%22quoteid%22%3a10005%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22C20000%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-07-24%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""0"",""itemid"":""A00001"",""quantity"":1},{""clientid"":""1"",""itemid"":""A00002"",""quantity"":2}]}"
-
                 s = "{""parameters"":""%7b%22quoteid%22%3a10005%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-07-24%22%2c%22customdata%22%3a%22JCS_SBOTESTUS%2c1%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""0"",""itemid"":""A00001"",""quantity"":1},{""clientid"":""1"",""itemid"":""A00002"",""quantity"":2}]}"
 
-                obj = CType(JsonConvert.Import(s), JsonObject)
+                s = "{""parameters"":""%7b%22quoteid%22%3a10005%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22C20000%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-07-24%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""0"",""itemid"":""A00001"",""quantity"":1},{""clientid"":""1"",""itemid"":""A00002"",""quantity"":2}]}"
+
+
+                s = ""
+
+                 obj = CType(JsonConvert.Import(s), JsonObject)
 
                 'objParameters = ExtractParameters(obj, "")
 
@@ -406,12 +409,14 @@ Public Class B1ToCIS_WS
                 s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdvWdrm21Z+BW44EwCnzZIT/fUey6XJNVpkgt8i1KijvJua8duGo4LttUaTiXpGCBOnHkUnc97nt9UDOjotnHK4XJw9UdEjoLxl3h/RhoYZaKuuOOYBcGeFMk69AqqbFneQChAk80oQnSs+2KIoiXqHzF27u5Nw2HjVNFS8KO/QIpdPvlB+AU/XtXPXJS2mFJNEGnb3sUpTwZnq8ALCSBbDNRDDWMcSIK4Kqsy/51FjjVO2nIMCli9ar3zVlgpe9mVaIYVleO/mUUhk/6/+Ie1wtw="",""quoteid"":""10003"",""prodmode"":true,""debug"":false}"
                 s = "{""parameters"":""%7b%22quoteid%22%3a10006%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22BOGEN_BOGEN_DEV1%2c1%22%7d"",""quoteid"":""10003"",""prodmode"":true,""debug"":false}"
 
-                'Bogen Produciton
-                s = "{""parameters"":""%7b%22quoteid%22%3a10118%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22BOGEN_BOGEN_PROD%2c1%22%7d"",""quoteid"":""10118"",""prodmode"":true,""debug"":false}"
-
 
                 'Bogen UAT
                 s = "{""parameters"":""%7b%22quoteid%22%3a10006%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22BOGEN_BOGEN_DEV1%2c1%22%7d"",""quoteid"":""20077"",""prodmode"":true,""debug"":false}"
+
+
+                'Bogen Production
+                s = "{""parameters"":""%7b%22quoteid%22%3a10118%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22BOGEN_BOGEN_PROD%2c1%22%7d"",""quoteid"":""10118"",""prodmode"":true,""debug"":false}"
+
 
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
@@ -1885,15 +1890,16 @@ process:
                     PrimaryPrice = GetPrimaryPrice(PricelistToUse, sItemCode, AddPrice1, Currency1, AddPrice2, Currency2)
 
                     'Check for Special Pricing
-                    sSQL = " Select ""Price"", ""Discount"" from OSPP where (""ListNum"" = 0 or ""ListNum"" = " & PricelistToUse.Trim
-                    sSQL &= ") and (""ItemCode"" = '" & sItemCode.Trim & "'"
+                    sSQL = " Select ""Price"", ""Discount"" from OSPP where "
+                    'sSQL &= " (""ListNum"" = 0 or ""ListNum"" = " & PricelistToUse.Trim & ") and "
+                    sSQL &= " (""ItemCode"" = '" & sItemCode.Trim & "'"
                     sSQL &= " and ""CardCode"" =  '" & sCardCode & "'"
                     sSQL &= ") order by ""ListNum"""
                     bOK = ExecuteReader(sSQL, ar, 2)
                     If bOK Then ' A Special override price has been found so use it
-                        'SpecialPrice = ar(0) 'Discounted - do not use - price in ospp may not be up to date
-                        discount = ar(1)
-                        SpecialPrice = PrimaryPrice * ((100 - discount) / 100)
+                        SpecialPrice = ar(0) 'Discounted - caution - price in ospp may not be up to date
+                        'discount = ar(1)
+                        'SpecialPrice = PrimaryPrice * ((100 - discount) / 100)
                         price = SpecialPrice / xrate
                         price = Math.Round(price, 2)
                         Return True
