@@ -35,6 +35,8 @@ Public Class clsCISDLL2
     Public sAttachmentPath As String
     Public bBranchHandling As Boolean
     Public sDfltBrch As String
+    Public sCustCISItm As String
+    Public bCustCISItm As Boolean
     Public sMngSerBt As String
     Public sCustomerConfirmation As String
     Public sVendorConfirmation As String
@@ -64,10 +66,13 @@ Public Class clsCISDLL2
     Public oCIS_API As CIS_API.CIS_API4
     Public oPPSOne As clsPPSOne
     Private Const OP_PLACEORDER As String = "PLACEORDER"
+    Private Const OP_SUBMITQUOTE As String = "SUBMITQUOTE"
+    Private Const OP_UPDATEORDER As String = "UPDATEORDER"
+    Private Const OP_UPDATESUBMITTED As String = "UPDATESUBMITTED"
     Public dtCallStart As Date
     Public BatchCode As String = ""
     Public BatchData As String = ""
-
+    Public bPLACEORDER, bUPDATEORDER, bSUBMITQUOTE, bUPDATESUBMITTED
     Public Enum PPSTranType
         Material
         Operation
@@ -914,8 +919,8 @@ Public Class clsCISDLL2
         'w.WriteNumber(deltacut)
         'w.WriteMember("Delta Pct")
         'w.WriteNumber(deltapct)
-        w.WriteMember("RubberPrice")
-        w.WriteNumber(Price)
+        'w.WriteMember("RubberPrice")
+        'w.WriteNumber(Price)
         w.WriteEndObject() ' fields
         w.WriteEndObject() ' item array object
 
@@ -1656,8 +1661,20 @@ Public Class clsCISDLL2
             '    bOK = CheckState("ca")
             '    GetCustomerInfo(source, w, obj)
             Case OP_PLACEORDER
-                Trace.WriteLine("PLACEORDER")
-                PlaceOrder(source, w, obj)
+                Trace.WriteLine(OP_PLACEORDER)
+                PlaceOrder(source, w, obj, False, False)
+                Trace.Flush()
+            Case OP_SUBMITQUOTE
+                Trace.WriteLine(OP_SUBMITQUOTE)
+                PlaceOrder(source, w, obj, False, True)
+                Trace.Flush()
+            Case OP_UPDATEORDER
+                Trace.WriteLine(OP_UPDATEORDER)
+                PlaceOrder(source, w, obj, True, False)
+                Trace.Flush()
+            Case OP_UPDATESUBMITTED
+                Trace.WriteLine(OP_UPDATESUBMITTED)
+                PlaceOrder(source, w, obj, True, True)
                 Trace.Flush()
 
                 'Case "PLACEORDERTEST"
@@ -1892,6 +1909,19 @@ Public Class clsCISDLL2
                 sMsrpPriceList = sValue
             Case "CostList"
                 sCostList = sValue
+            Case "CustCISItm"
+                sCustCISItm = sValue
+                bCustCISItm = SetTrueFalse(sYN)
+            Case "SlsRepCk"
+                bSlsRepCk = SetTrueFalse(sYN)
+            Case "mPlaceOr"
+                bPLACEORDER = SetTrueFalse(sYN)
+            Case "mSUBQuot"
+                bSUBMITQUOTE = SetTrueFalse(sYN)
+            Case "mUpdQuot"
+                bUPDATESUBMITTED = SetTrueFalse(sYN)
+            Case "mUpdtOrd"
+                bUPDATEORDER = SetTrueFalse(sYN)
         End Select
 
     End Sub
@@ -1913,7 +1943,7 @@ Public Class clsCISDLL2
 
 
     End Sub
-    Private Function SetTrueFalse(sYN As String) As Boolean
+    Public Function SetTrueFalse(sYN As String) As Boolean
 
         Dim bBool As Boolean
 
@@ -1926,8 +1956,38 @@ Public Class clsCISDLL2
         Return bBool
 
     End Function
-    Public Function PlaceOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject, Optional ByVal sTestData As String = "") As String
-        ' data = {"quoteid":3,"prodmode":True}
+    Public Function TestOperationEnabled(operation) As Boolean
+
+
+        Select Case operation
+            Case OP_PLACEORDER
+                If bPLACEORDER = False Then
+                    Dim ex1 As New Exception(" ERROR_GENERAL (-100) " & operation)
+                    Throw ex1
+                End If
+
+            Case OP_SUBMITQUOTE
+                If bSUBMITQUOTE = False Then
+                    Dim ex1 As New Exception(" ERROR_GENERAL (-100) " & operation)
+                    Throw ex1
+                End If
+            Case OP_UPDATEORDER
+                If bUPDATEORDER = False Then
+                    Dim ex1 As New Exception(" ERROR_GENERAL (-100) " & operation)
+                    Throw ex1
+                End If
+            Case OP_UPDATESUBMITTED
+                If bUPDATESUBMITTED = False Then
+                    Dim ex1 As New Exception(" ERROR_GENERAL (-100) " & operation)
+                    Throw ex1
+                End If
+
+        End Select
+
+        Return True
+
+    End Function
+    Public Function PlaceOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject, ByVal bUpate As Boolean, ByVal bB1Quote As Boolean) As String
         Dim sData As String, ds As DataSet, bOK, dFound As Boolean
         Dim iQuoteId As Integer, sQuoteID As String, dQuoteid As Double
         Dim sOrderId, sDocnum As String
@@ -1966,7 +2026,7 @@ Public Class clsCISDLL2
         Dim oProductListQuestion As CIS_API.clsProductListQuestion
         Dim oProductListPart As CIS_API.clsProductListPart
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
-        Dim dTotprice, dCost As Double, sAnswerText, sBOM, sFactory, sAbs As String
+        Dim dTotprice, dCost As Double, sAnswerText, sBOM, sFactory, sAbs, sCISParam As String
         Dim oOCRD As SAPbobsCOM.BusinessPartners, iContactCode As Integer
         Dim bQuoteChanged As Boolean, sXML, sSalesItem As String ', sB1QuoteID
         Dim sCartonID, sConfirmation, sConfirmationLine, sConfigParent, sConfigItemCode, osComments As String, dConfigTotalPrice, dConfigLineTotal, dConfigTotalQty As Double
@@ -1985,7 +2045,11 @@ Public Class clsCISDLL2
         sCartonID = ""
 
         Try
-
+            If bB1Quote = True Then
+                sCISParam = "submitNumber"
+            Else
+                sCISParam = "orderid"
+            End If
 
 
             If bServiceLayer = True And bVndSmtPt = True Then
@@ -2003,64 +2067,89 @@ Public Class clsCISDLL2
             'First Get the Quote data by calling CIS API Web service here. 
             GetCIS_Quote_SL(sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
 
-
             sQuoteNum = oQuoteHeader.QuoteNumberBase
 
             If bProdMode Then
-                bExists = DoesOrderExist(sQuoteNum, sDocentry, oOrderJS, oOrdr) 'sQuoteID
+                bExists = DoesOrderExist(sQuoteNum, sDocentry, oOrderJS, oOrdr, bUpate, bB1Quote) 'sQuoteID
             Else
                 bExists = False
             End If
 
-            If bExists Then
-                'If this order already exists as an order then just update and return success to CIS 
+            If bUpate = False Then
+                'Adding new document.
 
 
-                'This will set status in CIS appropriately to "Active" (Ordered)
-                'oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
-                'bFound = oOrdr.GetByKey(sDocentry)
-                'If bFound = False Then
-                '    Dim ex1 As New Exception("Order not found for Quote: " & sQuoteID & " Docentry: " & sDocentry)
-                '    Throw ex1
-                'End If
+                If bExists Then
+                    'If this order already exists as an order then just update and return success to CIS 
 
 
-                If oOrderJS("DocumentStatus") = SAPbobsCOM.BoStatus.bost_Open.ToString Then
-                    'If oOrdr.DocumentStatus = SAPbobsCOM.BoStatus.bost_Open Then
+                    'This will set status in CIS appropriately to "Active" (Ordered)
+                    'oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
+                    'bFound = oOrdr.GetByKey(sDocentry)
+                    'If bFound = False Then
+                    '    Dim ex1 As New Exception("Order not found for Quote: " & sQuoteID & " Docentry: " & sDocentry)
+                    '    Throw ex1
+                    'End If
 
-                    'Check that the QuoteID has not changed
-                    If sQuoteID.Trim <> oOrderJS("U_JC1_CIS_Id").Trim Then 'sB1QuoteID.Trim
 
-                        ''Update the user field
-                        UpdateOrderQuoteID(oOrderJS, oOrdr, sQuoteID)
+                    If oOrderJS("DocumentStatus") = SAPbobsCOM.BoStatus.bost_Open.ToString Then
+                        'If oOrdr.DocumentStatus = SAPbobsCOM.BoStatus.bost_Open Then
 
-                    End If
+                        'Check that the QuoteID has not changed
+                        If sQuoteID.Trim <> oOrderJS("U_JC1_CIS_Id").Trim Then 'sB1QuoteID.Trim
 
-                    If UCase(sCompanyCustomized) = "ONRITE" Then 'update the CISFields
+                            ''Update the user field
+                            UpdateDocQuoteID(oOrderJS, oOrdr, sQuoteID, bB1Quote)
 
-                        If bServiceLayer = False Then
-                            ValidateCISCustomer(oQuoteHeader, oOCRD, oCIS_API, jsBP)
-                            UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD)
                         End If
 
+                        If UCase(sCompanyCustomized) = "ONRITE" Then 'update the CISFields
+
+                            If bServiceLayer = False Then
+                                ValidateCISCustomer(oQuoteHeader, oOCRD, oCIS_API, jsBP)
+                                UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD)
+                            Else
+                                Dim ex As New Exception("Service Layer not supported for ONRITE")
+                                Throw ex
+                            End If
+
+
+                        End If
+                        sDocnum = oOrderJS("DocNum").ToString
+                        GoTo return_success
+
+                    Else
+                        Dim ex As New Exception("B1 Document already exists  and not open for Quote: " & sQuoteID)
+                        Throw ex
                     End If
-                    sDocnum = oOrderJS("DocNum").ToString
-                    GoTo return_success
+
+                End If
+
+            Else 'if bupdate = true
+
+                If bExists = False Then
+
+                    Dim ex As New Exception("B1 Document not found to update for Document: " & sQuoteID)
+                    Throw ex
 
                 Else
-                    Dim ex As New Exception("Order already exists  and not open for Quote: " & sQuoteID)
-                    Throw ex
+                    'No Problem - just proceed with the update
+
                 End If
 
 
             End If
 
-            'oCIS_API = ClsB1CIS.GetCIS_Quote(oCompany, sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
-
 
             If UCase(sCompanyCustomized) = "ONRITE" And Not bServiceLayer Then
-                oCompany.StartTransaction()
-                Trace.WriteLine("Transaction Started: " & Now.ToString("yyyyMMdd:hh-mm:ss"))
+                If bServiceLayer Then
+                    Dim ex As New Exception("Service Layer not supported for ONRITE")
+                    Throw ex
+                Else
+                    oCompany.StartTransaction()
+                    Trace.WriteLine("Transaction Started: " & Now.ToString("yyyyMMdd:hh-mm:ss"))
+                End If
+
             End If
 
 
@@ -2081,7 +2170,9 @@ Public Class clsCISDLL2
             'oOrderSL As SAPB1.Document
 
             'OrdrCommonFields(oQuoteHeader, oOrdr, oOCRD, bQuoteChanged, True, dDiscountPct)
-            OrdrCommonFieldsSL(oQuoteHeader, oOrderJS, jsBP, bQuoteChanged, True, dDiscountPct)
+
+
+            OrdrCommonFieldsSL(oQuoteHeader, oOrderJS, jsBP, bUpate, dDiscountPct, sDocentry)
 
             '''OrdrCommonFieldsSL(oQuoteHeader, oOrderSL, bp, bQuoteChanged, True, dDiscountPct)
 
@@ -2090,17 +2181,14 @@ Public Class clsCISDLL2
             sFactory = ""
             sConfigParent = ""
 
-            'Process the lines
 
             ProcessOrderLinesSL(oQuoteProductList, oOrderJS, sConfigItemCode, dConfigTotalQty, "", "", 0, True, dDiscountPct, oQuoteHeader, jsBP)
 
 
             If bServiceLayer Then
+                tMsg = " t0 Service Layer"
 
-
-                'oOrderSL = currentOdataService.AddNewOrder(oOrderSL)
-                sDocnum = AddNewOrder_1(oOrderJS)
-
+                sDocnum = AddNewOrder_1(oOrderJS, bUpate, bB1Quote, sDocentry)
 
             Else
                 tMsg = " t0.0"
@@ -2108,7 +2196,7 @@ Public Class clsCISDLL2
 
                 'Populate B1 object from Service Layer object
 
-                PopulateB1Object(oOrderJS, oOrdr)
+                PopulateB1Object(oOrderJS, oOrdr, bUpate, bB1Quote)
 
 
                 If sCompanyCustomized = "BOGEN" Then
@@ -2133,9 +2221,14 @@ Public Class clsCISDLL2
 
                 tMsg = " t0.3"
                 Try
-                    iret = oOrdr.Add
+                    If bUpate Then
+                        iret = oOrdr.Update
+                    Else
+                        iret = oOrdr.Add
+                    End If
+
                 Catch ex As Exception
-                    sDocnum = GetDocnumByQuoteId(sQuoteID)
+                    sDocnum = GetDocnumByQuoteId(sQuoteID, bB1Quote)
                     s = "Error Ordr.Add Check Stored Procedure SBO_SP_PostTransactionNotice: " & ex.Message
                     Trace.WriteLine(s)
                     Dim ex1 As New Exception(s) ' & " Check Warehouse " & sWhsCode
@@ -2145,7 +2238,7 @@ Public Class clsCISDLL2
                 'Trace.WriteLine(s)
                 If iret <> 0 Then
                     oCompany.GetLastError(ierr, serr)
-                    s = "Error: Ordr.Add : " & serr
+                    s = "Error: Ordr.Add/Update : " & serr & " Update=" & bUpate.ToString
                     Try
                         s2 = s & " XML: " & sXML
                         Trace.WriteLine(s2)
@@ -2180,9 +2273,7 @@ Public Class clsCISDLL2
                 tMsg = " t1"
                 'sDocentry = oCompany.GetNewObjectKey
                 'sDocnum = GetDocnum(sDocentry)
-                sDocnum = GetDocnumByQuoteId(sQuoteID)
-
-
+                sDocnum = GetDocnumByQuoteId(sQuoteID, bB1Quote)
 
 
                 tMsg = " t2"
@@ -2222,7 +2313,7 @@ return_success:
             w.WriteBoolean(True)
             w.WriteMember("results")
             w.WriteStartObject()
-            w.WriteMember("orderid")
+            w.WriteMember(sCISParam)
             w.WriteString(sDocnum) ' Return the B1 Order Docnum
 
             dtend = Now
@@ -2282,6 +2373,256 @@ return_success:
         End Try
 
     End Function
+    'Public Function UpdateOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject, Optional ByVal bB1Quote As Boolean = False) As String
+    '    '' data sample - TBD but below is suggestion
+    '    ' data = {"quoteid":10008,"prodmode":True}
+    '    Dim sQuoteID As String, bProdMode, bExists As Boolean, lQuoteId As Long
+    '    'Dim oDB_WebServ As CIS_DbServ.Db_Webserv, CISUserEncrypted As String, CISPwdEncrypted
+    '    Dim sData As String, ds As DataSet, bOK, dFound As Boolean
+    '    Dim dQuoteid As Double
+    '    Dim sOrderId, sDocnum As String
+    '    Dim dtHeader, dtHeaderExt, dtLines, dtLinesExt, dtCustomer, dtShipTo, dtCustCC As DataTable, oRows(), oRow, oRow2 As DataRow
+    '    Dim sCISCustomerID, sJobOriginator, sPriceLevel, sJobClass, sJobSubclass, sJobType, sStore, sMarket, sServiceCall, sEquipmentCard As String
+    '    Dim EnUS As System.Globalization.CultureInfo, sDate As String, OrderDate As Date
+    '    Dim sCustName As String, sAddr1 As String, sCity As String, sState As String, sZip As String, sCountry As String, sDiscountPct, sCustNumber As String
+    '    Dim sShipName As String, sShipCompany As String, sShipAddr1 As String, sShipCity As String, sShipState As String, sShipZip As String, sShipJurisdiction As String
+    '    Dim oOrdr As SAPbobsCOM.Documents, iret, ierr As Integer, serr, s As String, sItemCode As String, dQty As Double, dDeltaCut, dCommission, dPrice As Double
+    '    Dim xsw As System.Xml.XmlWriter, sr As StreamWriter, i As Integer, sPriceList, sQuoteProductID As String, sTestQuoteID, sDocentry As String
+    '    Dim oCEC As SAPbobsCOM.CustomerEquipmentCards, sItemCodeCEC, sFirstItemCodeCEC, sStoreCode As String
+    '    Dim oSVC As SAPbobsCOM.ServiceCalls, bPermit As Boolean, sArray() As String
+    '    Dim sPhone, sFax, sContact As String, dtTable As DataTable
+    '    Dim sSQL, sProdQuoteID, sStoreNbr As String, bExternal As Boolean
+    '    Dim sVendor As String, sLastVendor, sTaxable, sPO, sIsDeleted, sRowJobType As String, bLineFound As Boolean
+    '    Dim oOPOR As SAPbobsCOM.Documents, oACT As SAPbobsCOM.Contacts
+    '    Dim sVendorContact, sWhsCode, sPermitDescr As String, dSalesPrice, dTaxRate, dSalesTax, dUnitPrice As Double
+    '    Dim bFirstLine As Boolean, sEMail As String
+    '    Dim dTotSalePrice, dCost As Double
+    '    Dim sCardno, sExpMonth, sExpYear As String, bDetailTrace As Boolean
+    '    Dim ReferenceNumber, sPrevReferenceNumber, sInstallationNotes, sOrderNotes As String
+    '    Dim ar(), sTaxCodeSeg, sPermitRef As String, bDetail As Boolean
+    '    Dim sItemLine, sItemList, sCRNL, sTAb, sItemDesc, sEquipCard As String, sStatus As String
+    '    Dim sCCName, sPaymentType, sCC_CVV, sQuoteNum, sStoreState As String
+    '    Dim oQuoteHeader As CIS_API.clsQuote
+    '    Dim oQuotePackage As CIS_API.clsQuotePackage
+    '    Dim oQuoteProductList As CIS_API.clsProductList
+    '    Dim oCIS_API As CIS_API.CIS_API4
+    '    Dim oQuoteResponse As CIS_API.clsGetQuoteResponse
+    '    Dim oProducListItem As CIS_API.clsProductListItem
+    '    Dim oProducListConfig As CIS_API.clsProductListConfig
+    '    Dim oProductListQuestion As CIS_API.clsProductListQuestion
+    '    Dim oProductListPart As CIS_API.clsProductListPart
+    '    Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
+    '    Dim bAutoExpandItems As Boolean, sBOM As String
+    '    Dim dTotprice As Double, sAnswerText As String
+    '    Dim QuoteProductIds(), sQuoteProductIds As String
+    '    Dim QIndex As Integer
+    '    Dim oOCRD As SAPbobsCOM.BusinessPartners
+    '    Dim sFactory As String, sB1QuoteID As String
+    '    Dim bQuoteChanged As Boolean
+    '    Dim sCartonID, sQuoteCartonId, sConfigItemCode As String
+    '    Dim dConfigTotalQty, dConfigTotalQtyOld As Double
+    '    Dim dDiscountPct As Double, oOrderJS As Jayrock.Json.JsonObject, jsBP As JsonObject
+    '    'QIndex = Array.IndexOf(QuoteProductIds, "gg")
+
+
+    '    sCRNL = Chr(13) & Chr(10)
+    '    sTAb = Chr(9)
+
+    '    bDetail = False
+    '    EnUS = System.Globalization.CultureInfo.CreateSpecificCulture("en-US")
+
+    '    Try
+
+    '        oCompany.StartTransaction()
+    '        oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
+
+    '        lQuoteId = data("quoteid")
+    '        If (lQuoteId > 0) Then
+
+    '            If bDetail Then Trace.WriteLine("Updating 1" & sQuoteID)
+
+    '            sQuoteID = lQuoteId.ToString
+    '            bProdMode = data("prodmode")
+
+    '            'Get the order
+    '            bExists = DoesOrderExist(sQuoteID, sDocentry, oOrderJS, oOrdr, bB1Quote)
+    '            If bExists = False Then
+    '                Dim ex As New Exception("Error - order not found for quote: " & sQuoteID)
+    '                Throw ex
+    '            End If
+
+    '            If bDetail Then Trace.WriteLine("Updating 1a" & sDocentry)
+
+    '            bExists = oOrdr.GetByKey(sDocentry)
+    '            If bExists = False Then
+    '                Dim ex As New Exception("Error - order not found for quote: " & sQuoteID)
+    '                Throw ex
+    '            End If
+
+
+    '            If oOrdr.DocumentStatus <> SAPbobsCOM.BoStatus.bost_Open Then
+    '                Dim ex As New Exception("Error - No change allowed to closed order! Quote: " & sQuoteID)
+    '                Throw ex
+    '            End If
+
+    '            sPrevReferenceNumber = oOrdr.NumAtCard.Trim
+
+    '            If bDetail Then Trace.WriteLine("Updating 1b" & sDocentry)
+
+
+    '            oCIS_API = Init_CIS_API_SL()
+
+    '            'First Get the Quote data by calling CIS API Web service here. 
+    '            GetCIS_Quote_SL(sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
+
+
+    '            ValidateCISCustomer(oQuoteHeader, oOCRD, oCIS_API, jsBP)
+
+    '            bQuoteChanged = False
+
+    '            'Order Header  
+    '            sStatus = oQuoteHeader.Status
+
+    '            OrdrCommonFieldsSL(oQuoteHeader, oOrderJS, jsBP, True, dDiscountPct, sDocentry)
+
+    '            If bDetail Then Trace.WriteLine("Updating 2" & sQuoteID)
+
+    '            bFirstLine = False
+
+    '            If bDetail Then Trace.WriteLine("Updating 3" & sQuoteID)
+
+    '            'GoTo Update_Order
+
+    '            ' oOrdr.Lines.SetCurrentLine(0)
+
+
+    '            sQuoteProductIds = ""
+
+
+    '            'Process the lines
+    '            dConfigTotalQtyOld = 0
+    '            For i = 0 To oOrdr.Lines.Count - 1
+    '                oOrdr.Lines.SetCurrentLine(i)
+    '                dConfigTotalQtyOld = dConfigTotalQtyOld + oOrdr.Lines.Quantity
+    '            Next
+
+
+    '            'Instead of deleting
+    '            '1. Delete Lines that no longer exist in CIS
+    '            '2. update all lines that exists on both sides.
+    '            '3. Insert lines that exist only in CIS
+
+
+    '            'Do While oOrdr.Lines.Count > 1
+    '            '    oOrdr.Lines.SetCurrentLine(oOrdr.Lines.Count - 1)
+    '            '    oOrdr.Lines.Delete()
+    '            'Loop
+    '            'oOrdr.Lines.SetCurrentLine(0)
+    '            'oOrdr.Lines.Delete()
+
+    '            '
+
+    '            ProcessOrderLinesSL(oQuoteProductList, oOrdr, sConfigItemCode, dConfigTotalQty, "", "", 0, False, dDiscountPct, oQuoteHeader, Nothing)
+
+
+
+    '            If UCase(sCompanyCustomized) = "ONRITE" Then 'update the carton id
+    '                'HandleOnRiteCarton(oOrdr, sConfigItemCode, dConfigTotalQty, sFactory, sCartonID, sSalesItem)
+
+    '                UpdateOnriteLines(oOrdr)
+
+    '            End If
+
+    '            'update the order
+    '            If bDetail Then Trace.WriteLine("Updating 5 " & sQuoteID)
+
+
+    '            If sStatus.Trim = "999" Or sStatus.Trim = "8" Or sStatus.Trim = "9" Then
+    '                'CancelServiceCall(sQuoteID)
+    '                iret = oOrdr.Cancel()
+    '                If iret <> 0 Then
+    '                    oCompany.GetLastError(ierr, serr)
+    '                    Dim ex As New Exception(serr)
+    '                    Throw ex
+    '                End If
+
+    '            Else
+    '                If bDetail Then Trace.WriteLine("Updating 6 " & sQuoteID)
+
+    '                iret = oOrdr.Update
+    '                If iret <> 0 Then
+    '                    oCompany.GetLastError(ierr, serr)
+    '                    Dim ex As New Exception(serr)
+    '                    Throw ex
+    '                End If
+
+    '                If UCase(sCompanyCustomized) = "ONRITE" Then
+    '                    UpdateCarton(sCartonID)
+    '                End If
+
+
+    '            End If
+
+    '            If bDetail Then Trace.WriteLine("Updating 7 " & sQuoteID)
+
+    '            'success:
+
+    '            If 1 = 1 Then
+    '                oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_Commit)
+    '            Else
+    '                oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_RollBack)
+    '            End If
+
+    '            w = New Jayrock.Json.JsonTextWriter
+    '            w.WriteStartObject()
+    '            w.WriteMember("success")
+    '            w.WriteBoolean(True)
+    '            w.WriteMember("results")
+    '            w.WriteStartObject()
+    '            w.WriteMember("orderid")
+    '            w.WriteString(lQuoteId.ToString) ' Just send the quote id back as the order number
+    '            w.WriteEndObject()
+    '            w.WriteEndObject()
+    '        Else
+    '            Dim ex1 As New Exception("Invalid Quote Id")
+    '            Throw ex1
+    '        End If
+
+    '    Catch ex As Exception
+
+    '        Try
+    '            oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_RollBack)
+    '        Catch
+    '        End Try
+    '        Dim ex1 As New Exception("UpdateOrder " & ex.Message)
+    '        Throw ex1
+    '    Finally
+    '        Try
+    '            System.Runtime.InteropServices.Marshal.ReleaseComObject(oOrdr)
+    '            GC.Collect()
+    '        Catch
+    '        End Try
+    '        Try
+    '            System.Runtime.InteropServices.Marshal.ReleaseComObject(oOPOR)
+    '            GC.Collect()
+    '        Catch
+    '        End Try
+    '        Try
+    '            System.Runtime.InteropServices.Marshal.ReleaseComObject(oCEC)
+    '            GC.Collect()
+    '        Catch
+    '        End Try
+    '        Try
+    '            System.Runtime.InteropServices.Marshal.ReleaseComObject(oSVC)
+    '            GC.Collect()
+    '        Catch
+    '        End Try
+
+
+    '    End Try
+
+    'End Function
+
     Public Function GetQuoteReport(iQuote As Integer, sReportType As String, ByRef arBytes() As Byte) As Boolean
         Dim oReportList As CIS_API.clsReportNameList
         Dim oQuoteReportResponse As CIS_API.clsGetQuoteReportResponse
@@ -2509,97 +2850,143 @@ return_success:
 
 
     End Function
+    Private Function DoesOrderExist(ByVal QuoteNum As String, ByRef sDocentry As String, ByRef oDocJS As Jayrock.Json.JsonObject, ByRef oDoc As SAPbobsCOM.Documents, bUpdate As Boolean, bB1Quote As Boolean) As Boolean
 
-    Private Function DoesOrderExist(ByVal QuoteNum As String, ByRef sDocentry As String, ByRef oOrderJS As Jayrock.Json.JsonObject, ByRef oOrdr As SAPbobsCOM.Documents) As Boolean
-
-
-        Dim rs As SAPbobsCOM.Recordset, sSQL As String
-        'Dim oOrdr As SAPbobsCOM.Documents
-        oOrderJS = New Jayrock.Json.JsonObject
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String, iRet As Integer
+        oDocJS = New Jayrock.Json.JsonObject
 
         sDocentry = ""
 
         If bServiceLayer = True Then
 
             Try
-                oOrderJS = GetOrderWithQuoteNum(QuoteNum)
+                oDocJS = GetOrderWithQuoteNum(QuoteNum, bB1Quote)
             Catch ex As Exception
                 Dim ex1 As New Exception("Error DoesOrderExist. Quote Number: " & QuoteNum)
                 Throw ex1
                 Return False
             End Try
 
-            If oOrderJS Is Nothing Then
-                oOrderJS = New Jayrock.Json.JsonObject
+            If oDocJS Is Nothing Then
+                oDocJS = New Jayrock.Json.JsonObject
                 Return False
             End If
 
-            sDocentry = oOrderJS("DocEntry").ToString
-            If oOrderJS("U_JC1_CIS_Id") Is Nothing Then
-                oOrderJS("U_JC1_CIS_Id") = ""
+            sDocentry = oDocJS("DocEntry").ToString
+            If oDocJS("U_JC1_CIS_Id") Is Nothing Then
+                oDocJS("U_JC1_CIS_Id") = ""
             End If
+            If bUpdate Then
 
+                oDocJS = GetDocByID(sDocentry, bB1Quote)
+
+            End If
 
             Return True
 
         Else
 
             'Use DIAPI
-            oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
+            If bB1Quote = True Then
+                oDoc = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oQuotations)
+                sSQL = "Select ""DocEntry"", ""DocNum"", ""U_JC1_CIS_Id"" from OQUT where ""U_JC1_CIS_Num"" = '" & QuoteNum & "'"
+            Else
+                oDoc = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
+                sSQL = "Select ""DocEntry"", ""DocNum"", ""U_JC1_CIS_Id"" from ORDR where ""U_JC1_CIS_Num"" = '" & QuoteNum & "'"
+            End If
+
 
             rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-            sSQL = "Select ""DocEntry"", ""DocNum"", ""U_JC1_CIS_Id"" from ORDR where ""U_JC1_CIS_Num"" = '" & QuoteNum & "'"
+
             'sSQL = "Select ""DocEntry"", ""DocNum"" from ORDR where ""U_JC1_CIS_Id"" = '" & ID & "'"
             rs.DoQuery(sSQL)
             If rs.RecordCount > 0 Then
-                oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
+                'If bB1Quote = True Then
+                '    oDoc = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oQuotations)
+                'Else
+                '    oDoc = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
+                'End If
+                'sDocentry = oDoc.DocEntry
+                'iRet = oDoc.GetByKey(sDocentry)
+                'If iRet <> 0 Then
+                '    Dim ex As New Exception("DoesOrderExist - B1 Document not found")
+                '    Throw ex
+                'End If
+
                 'sB1QuoteID = rs.Fields.Item(2).Value
-                oOrdr.Browser.Recordset = rs
-                oOrdr.Browser.MoveFirst()
-                oOrderJS = New Jayrock.Json.JsonObject
-                oOrderJS.Add("DocumentStatus", oOrdr.DocumentStatus.ToString)
-                oOrderJS.Add("U_JC1_CIS_Num", oOrdr.UserFields.Fields.Item("U_JC1_CIS_Num").Value)
-                oOrderJS.Add("U_JC1_CIS_Id", oOrdr.UserFields.Fields.Item("U_JC1_CIS_Id").Value)
-                oOrderJS.Add("DocNum", oOrdr.DocNum)
+                oDoc.Browser.Recordset = rs
+                oDoc.Browser.MoveFirst()
+                oDocJS = New Jayrock.Json.JsonObject
+                oDocJS.Add("DocumentStatus", oDoc.DocumentStatus.ToString)
+                oDocJS.Add("U_JC1_CIS_Num", oDoc.UserFields.Fields.Item("U_JC1_CIS_Num").Value)
+                oDocJS.Add("U_JC1_CIS_Id", oDoc.UserFields.Fields.Item("U_JC1_CIS_Id").Value)
+                oDocJS.Add("DocNum", oDoc.DocNum)
 
                 Return True
             Else
-                oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
+                oDoc = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
                 Return False
             End If
 
         End If
 
     End Function
-    Public Function GetOrderWithQuoteNum(ByVal QuoteNum As String) As Jayrock.Json.JsonObject
-        Dim oOrderJS, jsObj As Jayrock.Json.JsonObject, jsArr As JsonArray, sCommand As String
+    Public Function GetOrderWithQuoteNum(ByVal QuoteNum As String, bB1Quote As Boolean) As Jayrock.Json.JsonObject
+        Dim oDocJS, jsObj As Jayrock.Json.JsonObject, jsArr As JsonArray, sCommand As String
 
         Try
 
-            sCommand = "Orders?$filter=U_JC1_CIS_Num eq '" & QuoteNum.Trim & "'&$select=DocEntry,DocNum,DocumentStatus,U_JC1_CIS_Id"
+            If bB1Quote = True Then
+                sCommand = "Quotations?"
+            Else
+                sCommand = "Orders?"
+            End If
+
+            sCommand &= "$filter=U_JC1_CIS_Num eq '"
+            sCommand &= QuoteNum.Trim & "'&$select=DocEntry,DocNum,DocumentStatus,U_JC1_CIS_Id"
             jsObj = Get_PostJson("GET", sCommand)
             jsArr = jsObj("value")
             Try
-                oOrderJS = jsArr(0)
+                oDocJS = jsArr(0)
             Catch ex As Exception
-                oOrderJS = Nothing
+                oDocJS = Nothing
             End Try
 
 
-            Return oOrderJS
+            Return oDocJS
 
         Catch ex As Exception
             Throw ex
         End Try
 
     End Function
-    Private Sub UpdateOrderQuoteID(oOrderJS As Jayrock.Json.JsonObject, oOrdr As SAPbobsCOM.Documents, sQuoteID As String)
+    Public Function GetDocByID(ByVal Docentry As String, bB1Quote As Boolean) As Jayrock.Json.JsonObject
+        Dim oDocJS As Jayrock.Json.JsonObject, jsArr As JsonArray, sCommand As String
+
+        Try
+
+            If bB1Quote = True Then
+                sCommand = "Quotations(" & Docentry.Trim & ")"
+            Else
+                sCommand = "Orders(" & Docentry.Trim & ")"
+            End If
+
+            oDocJS = Get_PostJson("GET", sCommand)
+
+            Return oDocJS
+
+        Catch ex As Exception
+            Throw ex
+        End Try
+
+    End Function
+    Private Sub UpdateDocQuoteID(oDocJS As Jayrock.Json.JsonObject, oDoc As SAPbobsCOM.Documents, sQuoteID As String, bB1Quotes As Boolean)
         Dim iret, ierr As Integer, serr, s, sCommand, sBody As String, oJson, oBody As Jayrock.Json.JsonObject, iDocentry As Integer, dDocEntry As Double
 
 
         If bServiceLayer Then
             'Update B1 Order with QuoteID
-            s = oOrderJS("DocEntry").ToString
+            s = oDocJS("DocEntry").ToString
             iDocentry = CInt(s)
 
             oBody = New Jayrock.Json.JsonObject
@@ -2607,17 +2994,22 @@ return_success:
             sBody = oBody.ToString
 
             'sBody = Newtonsoft.Json.JsonConvert.SerializeObject(oBody, Newtonsoft.Json.Formatting.Indented)
-            sCommand = "Orders(" & iDocentry.ToString & ")"
+            If bB1Quotes Then
+                sCommand = "Quotations(" & iDocentry.ToString & ")"
+            Else
+                sCommand = "Orders(" & iDocentry.ToString & ")"
+            End If
+
             oJson = Get_PostJson("PATCH", sCommand, sBody)
-            'currentOdataService.UpdateOrderQuoteID(oOrderJS, clsCISDLL_SL.UpdateSemantics.PATCH)
+            'currentOdataService.UpdateOrderQuoteID(oDocJS, clsCISDLL_SL.UpdateSemantics.PATCH)
 
         Else
 
             'Update the user field
 
-            oOrdr.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sQuoteID
+            oDoc.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sQuoteID
             'Trace.WriteLine(s)
-            iret = oOrdr.Update
+            iret = oDoc.Update
             If iret <> 0 Then
                 oCompany.GetLastError(ierr, serr)
                 s = "Error UpdateOrderQuoteID : " & serr
@@ -2964,65 +3356,117 @@ InvalidCustomer:
 
 
     End Function
-    Private Sub OrdrCommonFieldsSL(oQuoteHeader As CIS_API.clsQuote, ByRef oOrderJS As Jayrock.Json.JsonObject, jsBP As JsonObject, ByRef bQuoteChanged As Boolean, bAdd As Boolean, ByRef dDiscountPct As Double)
+    Public Sub AddOrUpdateJSONField(oOrderJS As Jayrock.Json.JsonObject, bUpdate As Boolean, FieldName As String, Value As String)
+        Try
+
+            If bUpdate Then
+                Try
+                    oOrderJS(FieldName) = Value
+                Catch ex As Exception
+                    'in case it does not exist then create it
+                    oOrderJS.Add(FieldName, Value)
+                End Try
+            Else
+                Try
+                    oOrderJS.Add(FieldName, Value)
+                Catch ex As Exception
+                    oOrderJS(FieldName) = Value
+                End Try
+
+            End If
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("AddOrUpdateJSONField: " & ex.Message)
+            Throw ex1
+        End Try
+
+    End Sub
+    Private Sub OrdrCommonFieldsSL(oQuoteHeader As CIS_API.clsQuote, ByRef oOrderJS As Jayrock.Json.JsonObject, jsBP As JsonObject, bUpdate As Boolean, ByRef dDiscountPct As Double, sDocEntry As String)
         Dim oEntry As CIS_API.DictionaryEntry
         Dim sShipType, sTranspCode, sOrderType, sIntlDirect, sCartonID As String, iContactCode As Integer, dDiscountAmt, dOrderTotal As Double
         Dim arBytes As Byte(), sFileName As String, sFullPath, sReceivedDate As String, dtReceived As Date, sCurrency As String
         Dim oClientFieldValues() As CIS_API.DictionaryEntry, oClientFieldValue As CIS_API.DictionaryEntry, sB1_UFieldName As String
-        Dim iSlsPerId As Integer, s As String
+        Dim iSlsPerId As Integer, s, sReference As String
         Dim DocumentLines, DocumentSpecialLines As Jayrock.Json.JsonArray
 
 
         oClientFieldValues = oQuoteHeader.ClientFieldValues
 
         Try
-
-            oOrderJS = New Jayrock.Json.JsonObject
-            oOrderJS.Add("CardCode", jsBP("CardCode"))
-
-            oOrderJS.Add("U_JC1_CIS_Num", oQuoteHeader.QuoteNumberBase)
-            oOrderJS.Add("U_JC1_CIS_Id", oQuoteHeader.QuoteId.ToString)
-            oOrderJS.Add("DocDate", Now.ToString("yyyy-MM-dd"))
-            If UCase(sCompanyCustomized) = "ONRITE" Then
-                If bAdd Then
-                    oOrderJS.Add("DocDueDate", Now.ToString("yyyy-MM-dd"))
-                    oOrderJS.Add("U_JC1_CConfPrt", "N")
-                    oOrderJS.Add("U_JC1_FConfPrt", "N")
-
-                End If
-            Else 'standard handling                
-                oOrderJS.Add("DocDueDate", oQuoteHeader.DeliveryDueDate.ToString("yyyy-MM-dd")) 'But Not for Onrite - see above
-                oOrderJS.Add("Comments", Left(oQuoteHeader.Notes, 254))
-
+            If bUpdate = False Then
+                oOrderJS = New Jayrock.Json.JsonObject
             End If
 
-            oOrderJS.Add("TransportationCode", "0")
-            oOrderJS.Add("Confirmed", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
+            'oOrderJS.Add("CardCode", jsBP("CardCode"))
+            AddOrUpdateJSONField(oOrderJS, bUpdate, "CardCode", jsBP("CardCode"))
+            'oOrderJS.Add("U_JC1_CIS_Num", oQuoteHeader.QuoteNumberBase)
+            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_CIS_Num", oQuoteHeader.QuoteNumberBase)
+            'oOrderJS.Add("U_JC1_CIS_Id", oQuoteHeader.QuoteId.ToString)
+            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_CIS_Id", oQuoteHeader.QuoteId.ToString)
+            'oOrderJS.Add("DocDate", Now.ToString("yyyy-MM-dd"))
+            AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDate", Now.ToString("yyyy-MM-dd"))
+
+            If UCase(sCompanyCustomized) = "ONRITE" Then
+                If bUpdate = False Then
+                    'oOrderJS.Add("DocDueDate", Now.ToString("yyyy-MM-dd"))
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDueDate", Now.ToString("yyyy-MM-dd"))
+                    'oOrderJS.Add("U_JC1_CConfPrt", "N")
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_CConfPrt", "N")
+                    'oOrderJS.Add("U_JC1_FConfPrt", "N")
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_FConfPrt", "N")
+                End If
+            Else 'standard handling                
+                'oOrderJS.Add("DocDueDate", oQuoteHeader.DeliveryDueDate.ToString("yyyy-MM-dd")) 'But Not for Onrite - see above
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDueDate", oQuoteHeader.DeliveryDueDate.ToString("yyyy-MM-dd"))
+                'oOrderJS.Add("Comments", Left(oQuoteHeader.Notes, 254))
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "Comments", Left(oQuoteHeader.Notes, 254))
+            End If
 
 
-            oOrderJS.Add("U_JC1_QNOTES", oQuoteHeader.Notes1) '
-            oOrderJS.Add("U_JC1_ShortDesc", Left(oQuoteHeader.ShortDescription, 254))
-            oOrderJS.Add("ShipToCode", oQuoteHeader.ShipName)
-            'oOrderJS.Add("ShipToCode", oQuoteHeader.ShipCompany)
-            oOrderJS.Add("NumAtCard", oQuoteHeader.ReferenceNumber)
+            'AddOrUpdateJSONField(oOrderJS, bUpdate, "", sValue)
+            'oOrderJS.Add("TransportationCode", "0")
+            AddOrUpdateJSONField(oOrderJS, bUpdate, "TransportationCode", "0")
+            'oOrderJS.Add("Confirmed", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
+            AddOrUpdateJSONField(oOrderJS, bUpdate, "Confirmed", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
+
+
+            'oOrderJS.Add("U_JC1_QNOTES", oQuoteHeader.Notes1)
+            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_QNOTES", oQuoteHeader.Notes1) '
+            'oOrderJS.Add("U_JC1_ShortDesc", Left(oQuoteHeader.ShortDescription, 254))
+            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_ShortDesc", Left(oQuoteHeader.ShortDescription, 254))
+            'oOrderJS.Add("ShipToCode", oQuoteHeader.ShipName)
+            AddOrUpdateJSONField(oOrderJS, bUpdate, "ShipToCode", oQuoteHeader.ShipName)
+            'oOrderJS.Add("NumAtCard", oQuoteHeader.ReferenceNumber)
+            AddOrUpdateJSONField(oOrderJS, bUpdate, "NumAtCard", oQuoteHeader.ReferenceNumber)
 
             iSlsPerId = -1
             If UCase(sCompanyCustomized) = "RAZ" Or UCase(sCompanyCustomized) = "BOGEN" Then
                 'RAZ/Bogen Customization 
                 iSlsPerId = GetSalesRep(oQuoteHeader.SalesrepUserId, oCompany)
             Else
-                'Handle logic here if CIS passes name instead of CIS User ID
+                If bSlsRepCk Then
+                    'Look up CIS user to get B1 Sales rep id
+                    CISUserQuery(oQuoteHeader.SalesrepUserId.ToString, sReference)
+                    If IsNumeric(sReference) Then
+                        If IsNumeric(sReference) <> 0 Then
+                            iSlsPerId = CInt(sReference)
+                        End If
+                    End If
+                End If
             End If
-            oOrderJS.Add("SalesPersonCode", iSlsPerId)
+            'oOrderJS.Add("SalesPersonCode", iSlsPerId)
+            AddOrUpdateJSONField(oOrderJS, bUpdate, "SalesPersonCode", iSlsPerId) '
 
             'Currency
             sCurrency = GetB1Currency(oQuoteHeader.CurrencyLocale, oCompany)
-            oOrderJS.Add("DocCurrency", sCurrency)
+            'oOrderJS.Add("DocCurrency", sCurrency)
+            AddOrUpdateJSONField(oOrderJS, bUpdate, "DocCurrency", sCurrency) '
 
             'set contact person to default
             iContactCode = GetContactPersonCode(jsBP("CardCode"), jsBP("ContactPerson"), jsBP)
             If iContactCode <> -1 Then
-                oOrderJS.Add("ContactPersonCode", iContactCode)
+                'oOrderJS.Add("ContactPersonCode", iContactCode)
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "ContactPersonCode", iContactCode) '
             End If
 
             sShipType = ""
@@ -3059,13 +3503,15 @@ InvalidCustomer:
             If sShipType <> "" Then
                 sTranspCode = GetTransportationCode(sShipType)
                 If sTranspCode.Trim <> "" Then
-                    oOrderJS("TransportationCode") = sTranspCode
+                    'oOrderJS("TransportationCode") = sTranspCode
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "TransportationCode", sTranspCode) '
                 Else
                     Dim ex As New Exception("Shipping Type Not Found in Business One")
                     Throw ex
                 End If
             Else
-                oOrderJS("TransportationCode") = "-1"
+                'oOrderJS("TransportationCode") = "-1"
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "TransportationCode", "-1") '
             End If
 
 
@@ -3074,14 +3520,15 @@ InvalidCustomer:
                 Try
                     dtReceived = CDate(sReceivedDate)
                     sReceivedDate = dtReceived.ToString("yyyy-MM-dd")
-                    oOrderJS.Add("U_JC1_RcvdDt", sReceivedDate)
+                    'oOrderJS.Add("U_JC1_RcvdDt", sReceivedDate)
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_RcvdDt", sReceivedDate) '
                 Catch ex As Exception
                     Dim ex1 As New Exception("Invalid Received Date on quote!")
                     Throw ex1
                 End Try
             End If
 
-
+            '
             dOrderTotal = oQuoteHeader.CustomerBasePriceNonTaxable + oQuoteHeader.CustomerBasePriceTaxable
             dDiscountAmt = oQuoteHeader.PreTaxAdjustmentTotal * -1
             If dDiscountAmt <> 0 Then
@@ -3095,84 +3542,99 @@ InvalidCustomer:
                 End If
 
             End If
-            oOrderJS.Add("DiscountPercent", dDiscountPct)
+            'oOrderJS.Add("DiscountPercent", dDiscountPct)
+            AddOrUpdateJSONField(oOrderJS, bUpdate, "DiscountPercent", dDiscountPct) '
 
 
             If UCase(sCompanyCustomized) = "BOGEN" Then
-                oOrderJS.Add("U_V33_ORDR_TAKER", "CIS")
-                oOrderJS.Add("U_V33_CSR_HOLD2", "Yes")
-                oOrderJS.Add("U_V33_SO_TYPE", "Finished Goods")
-                oOrderJS.Add("U_BGN_SO_CNTCT_TYPE", "CIS")
-                oOrderJS("Confirmed") = BoYesNoEnum.tNO.ToString
+                'oOrderJS.Add("U_V33_ORDR_TAKER", "CIS")
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "U_V33_ORDR_TAKER", "CIS") '
+                'oOrderJS.Add("U_V33_CSR_HOLD2", "Yes")
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "U_V33_CSR_HOLD2", "Yes") '
+                'oOrderJS.Add("U_V33_SO_TYPE", "Finished Goods")
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "U_V33_SO_TYPE", "Finished Goods") '
+                'oOrderJS.Add("U_BGN_SO_CNTCT_TYPE", "CIS")
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "U_BGN_SO_CNTCT_TYPE", "CIS") '
+                'oOrderJS("Confirmed") = BoYesNoEnum.tNO.ToString
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "Confirmed", BoYesNoEnum.tNO.ToString) '
 
 
                 For Each oClientFieldValue In oClientFieldValues
                     Select Case oClientFieldValue.Key
                         Case "PurchaseOrder"
-                            oOrderJS("NumAtCard") = oClientFieldValue.Value
+                            'oOrderJS("NumAtCard") = oClientFieldValue.Value
+                            AddOrUpdateJSONField(oOrderJS, bUpdate, "NumAtCard", oClientFieldValue.Value) '
                         Case "CustomerReference"
-                            oOrderJS.Add("U_V33_CUST_REF", oClientFieldValue.Value)
+                            'oOrderJS.Add("U_V33_CUST_REF", oClientFieldValue.Value)
+                            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_V33_CUST_REF", oClientFieldValue.Value) '
                         Case "NCESSchoolID"
-                            oOrderJS.Add("U_BGN_ORD_SCH_ID", oClientFieldValue.Value)
+                            'oOrderJS.Add("U_BGN_ORD_SCH_ID", oClientFieldValue.Value)
+                            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_BGN_ORD_SCH_ID", oClientFieldValue.Value) '
                         Case "SchoolName"
-                            oOrderJS.Add("U_BGN_ORD_SCH_NM", oClientFieldValue.Value)
+                            'oOrderJS.Add("U_BGN_ORD_SCH_NM", oClientFieldValue.Value)
+                            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_BGN_ORD_SCH_NM", oClientFieldValue.Value) '
                         Case "StateSchoolID"
-                            oOrderJS.Add("U_BGN_ORD_SCH_STID", oClientFieldValue.Value)
+                            'oOrderJS.Add("U_BGN_ORD_SCH_STID", oClientFieldValue.Value)
+                            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_BGN_ORD_SCH_STID", oClientFieldValue.Value) '
                         Case "SchoolAddress1"
-                            oOrderJS.Add("U_BGN_ORD_SCH_ADDR1", oClientFieldValue.Value)
+                            'oOrderJS.Add("U_BGN_ORD_SCH_ADDR1", oClientFieldValue.Value)
+                            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_BGN_ORD_SCH_ADDR1", oClientFieldValue.Value) '
                         Case "SchoolAddress2"
-                            oOrderJS.Add("U_BGN_ORD_SCH_ADDR2", oClientFieldValue.Value)
+                            'oOrderJS.Add("U_BGN_ORD_SCH_ADDR2", oClientFieldValue.Value)
+                            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_BGN_ORD_SCH_ADDR2", oClientFieldValue.Value) '
                         Case "SchoolCity"
-                            oOrderJS.Add("U_BGN_ORD_SCH_CTY", oClientFieldValue.Value)
+                            'oOrderJS.Add("U_BGN_ORD_SCH_CTY", oClientFieldValue.Value)
+                            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_BGN_ORD_SCH_CTY", oClientFieldValue.Value) '
                         Case "SchoolState"
-                            oOrderJS.Add("U_BGN_ORD_SCH_ST", oClientFieldValue.Value)
+                            'oOrderJS.Add("U_BGN_ORD_SCH_ST", oClientFieldValue.Value)
+                            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_BGN_ORD_SCH_ST", oClientFieldValue.Value) '
                         Case "SchoolPostalCode"
-                            oOrderJS.Add("U_BGN_ORD_SCH_ZIPCD", oClientFieldValue.Value)
+                            'oOrderJS.Add("U_BGN_ORD_SCH_ZIPCD", oClientFieldValue.Value)
+                            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_BGN_ORD_SCH_ZIPCD", oClientFieldValue.Value) '
                         Case "SchoolCounty"
-                            oOrderJS.Add("U_BGN_ORD_SCH_CNTY", oClientFieldValue.Value)
+                            'oOrderJS.Add("U_BGN_ORD_SCH_CNTY", oClientFieldValue.Value)
+                            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_BGN_ORD_SCH_CNTY", oClientFieldValue.Value) '
                         Case "SchoolCountry"
-                            oOrderJS.Add("U_BGN_ORD_SCH_CNTRY", oClientFieldValue.Value)
+                            'oOrderJS.Add("U_BGN_ORD_SCH_CNTRY", oClientFieldValue.Value)
+                            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_BGN_ORD_SCH_CNTRY", oClientFieldValue.Value) '
                         Case "SchoolPhone"
-                            oOrderJS.Add("U_BGN_ORD_SCH_PHN_NUM", oClientFieldValue.Value)
+                            'oOrderJS.Add("U_BGN_ORD_SCH_PHN_NUM", oClientFieldValue.Value)
+                            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_BGN_ORD_SCH_PHN_NUM", oClientFieldValue.Value) '
                         Case "SchoolContact"
-                            oOrderJS.Add("U_BGN_ORD_SCH_CONTACT", oClientFieldValue.Value)
+                            'oOrderJS.Add("U_BGN_ORD_SCH_CONTACT", oClientFieldValue.Value)
+                            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_BGN_ORD_SCH_CONTACT", oClientFieldValue.Value) '
                         Case "SchoolDistrict"
-                            oOrderJS.Add("U_BGN_ORD_SCH_DIST_NM", oClientFieldValue.Value)
-
+                            'oOrderJS.Add("U_BGN_ORD_SCH_DIST_NM", oClientFieldValue.Value)
+                            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_BGN_ORD_SCH_DIST_NM", oClientFieldValue.Value) '
                     End Select
 
                 Next
-
-                'oOrderJS("DiscountPercent") - SHOULD ALREADY BE CORRECT
-
-
 
 
 
             ElseIf UCase(sCompanyCustomized) = "ONRITE" And bServiceLayer = False Then
 
 
-                If 1 = 2 Then
-                    sOrderType = "01"
-                    sShipType = "UPS Ground"
-                End If
-
-                If bAdd = True Then
-                    oOrderJS.Add("U_JC1_UniqID", GetUniqueID(sOrderType.Trim))
-                    oOrderJS.Add("U_JC1_OrdType", sOrderType)
-                    oOrderJS.Add("U_CON_OrdKeyer", GetUserName(oQuoteHeader.QuoteCreatorUName))
-                    oOrderJS("Confirmed") = SAPbobsCOM.BoYesNoEnum.tNO.ToString
+                If bUpdate = False Then
+                    'oOrderJS.Add("U_JC1_UniqID", GetUniqueID(sOrderType.Trim))
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_UniqID", GetUniqueID(sOrderType.Trim)) '
+                    'oOrderJS.Add("U_JC1_OrdType", sOrderType)
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_OrdType", sOrderType) '
+                    'oOrderJS.Add("U_CON_OrdKeyer", GetUserName(oQuoteHeader.QuoteCreatorUName))
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "U_CON_OrdKeyer", GetUserName(oQuoteHeader.QuoteCreatorUName)) '
+                    'oOrderJS("Confirmed") = SAPbobsCOM.BoYesNoEnum.tNO.ToString
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "Confirmed", SAPbobsCOM.BoYesNoEnum.tNO.ToString) '
                 End If
 
 
                 If sShipType = "" Then
-
                     Dim ex As New Exception("Shipping Type Required")
                     Throw ex
                 End If
 
                 s = Left(oOrderJS("U_JC1_ShortDesc"), 30)
-                oOrderJS.Add("U_JC1_EndCust", s)
+                'oOrderJS.Add("U_JC1_EndCust", s)
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_ShortDesc", 30) '
 
 
                 If Len(sIntlDirect) > 0 Then
@@ -3181,31 +3643,43 @@ InvalidCustomer:
                     sIntlDirect = ""
                 End If
                 Try
-                    oOrderJS.Add("U_JC1_IntlDirect", Left(sIntlDirect, 1))
+                    'oOrderJS.Add("U_JC1_IntlDirect", Left(sIntlDirect, 1))
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_IntlDirect", Left(sIntlDirect, 1)) '
                 Catch ex As Exception
 
                 End Try
 
 
 
-                oOrderJS.Add("PickRemark", Left(oQuoteHeader.Notes, 254))
+                'oOrderJS.Add("PickRemark", Left(oQuoteHeader.Notes, 254))
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "PickRemark", Left(oQuoteHeader.Notes, 254)) '
 
-                oOrderJS.Add("U_CON_ShippingNt", oQuoteHeader.Notes & "'" & oQuoteHeader.Notes1)
+                'oOrderJS.Add("U_CON_ShippingNt", oQuoteHeader.Notes & "'" & oQuoteHeader.Notes1)
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "U_CON_ShippingNt", oQuoteHeader.Notes & "'" & oQuoteHeader.Notes1) '
 
-                oOrderJS.Add("U_CON_Stock", "N")
+                'oOrderJS.Add("U_CON_Stock", "N")
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "U_CON_Stock", "N") '
 
                 If oOrderJS("NumAtCard").TRIM = "" Then
-                    oOrderJS("NumAtCard") = "CUSTOM"
+                    'oOrderJS("NumAtCard") = "CUSTOM"
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "NumAtCard", "CUSTOM") '
                 End If
 
-                oOrderJS("DiscountPercent") = 0
+                'oOrderJS("DiscountPercent") = 0
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "DiscountPercent", 0) '
             End If
 
 
             DocumentLines = New Jayrock.Json.JsonArray
-            oOrderJS.Add("DocumentLines", DocumentLines)
             DocumentSpecialLines = New Jayrock.Json.JsonArray
-            oOrderJS.Add("DocumentSpecialLines", DocumentSpecialLines)
+            If bUpdate Then
+                'null it out - will rebuild in processorderlinessl
+                oOrderJS("DocumentLines") = DocumentLines
+                oOrderJS("DocumentSpecialLines") = DocumentSpecialLines
+            Else
+                oOrderJS.Add("DocumentLines", DocumentLines)
+                oOrderJS.Add("DocumentSpecialLines", DocumentSpecialLines)
+            End If
 
         Catch ex As Exception
             Dim ex1 As New Exception("OrdrCommonFields: " & ex.Message)
@@ -3214,6 +3688,64 @@ InvalidCustomer:
         End Try
 
     End Sub
+    Public Function CISB1SalesmanQuery(sKey As String, ByRef iCisUser As Integer) As Boolean
+        Dim qryInput As New CIS_API.clsLocationQueryInput
+        Dim FilterList(0) As CIS_API.clsLocationFilter
+        Dim s, FIRSTNAME, LASTNAME As String
+        Dim oqryResponse As CIS_API.clsQuoteBuilderUserQueryResponse
+        Dim oUser As CIS_API.clsQuoteBuilderUser
+        Dim LocationField1, LocationField2 As CIS_API.LocationField
+
+
+        LocationField1 = CIS_API.LocationField.REFERENCE
+        iCisUser = 0
+
+
+        Try
+
+
+            FilterList(0) = New CIS_API.clsLocationFilter
+            FilterList(0).Field = LocationField1
+            FilterList(0).PredValue = sKey
+            FilterList(0).Relation = CIS_API.QueryRelation.EQ
+            '
+            '
+            qryInput.FilterList = FilterList
+            oqryResponse = oCIS_API.QueryQuoteBuilderUsers(qryInput, Nothing)
+            If oqryResponse.success = True Then
+                If oqryResponse.NumberFound > 0 Then
+                    Try
+                        oUser = oqryResponse.Users(0)
+                        iCisUser = oUser.UserID
+                        Return True
+                    Catch ex1 As Exception
+                        Throw ex1
+                    End Try
+                Else
+                    If bSlsRepCk Then
+                        Dim ex As New Exception("CIS Salesman User not found!")
+                        Throw ex
+                    Else
+                        iCisUser = 0
+                        Return False
+                    End If
+
+                End If
+                Return True
+            Else
+                Dim ex As New Exception(oqryResponse.message)
+                Throw ex
+            End If
+
+
+        Catch ex As Exception
+            s = "CISB1SalesmanQuery. Sales Rep: " & sKey & " " & ex.Message
+            Dim ex1 As New Exception(s)
+            Throw ex1
+
+        End Try
+
+    End Function
     Public Function CISUserQuery(sKey As String, ByRef iCisUser As Integer) As Boolean
         Dim qryInput As New CIS_API.clsLocationQueryInput
         Dim FilterList(0) As CIS_API.clsLocationFilter
@@ -3300,7 +3832,7 @@ InvalidCustomer:
         End Try
 
     End Function
-    Public Function CISUserNameQuery(sCISKey As String) As String
+    Public Function CISUserQuery(sCISKey As String, ByRef sB1Key As String) As String
         Dim qryInput As New CIS_API.clsLocationQueryInput
         Dim FilterList(0) As CIS_API.clsLocationFilter
         Dim s, sName, FIRSTNAME, LASTNAME As String
@@ -3330,6 +3862,7 @@ InvalidCustomer:
                         oUser = oqryResponse.Users(0)
                         FIRSTNAME = oUser.FirstName
                         LASTNAME = oUser.LastName
+                        sB1Key = oUser.Reference
                         sName = FIRSTNAME & " " & LASTNAME
                         Return sName
 
@@ -3796,6 +4329,11 @@ InvalidCustomer:
 
                         End If
 
+                    ElseIf oProducListItem.Type = CIS_API.ProductListItemType.CUSTOMPART_TYPE Then
+
+                        HandleOneLinePartCustom(oOrderJS, oThisLine, oProducListItem, bFirstLine, "", "", 0, oQuoteHeader)
+
+
                     ElseIf oProducListItem.Type = CIS_API.ProductListItemType.CONFIG_TYPE Then
 
                         oProducListConfig = oProducListItem
@@ -3932,7 +4470,7 @@ InvalidCustomer:
 
                                 sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite)
 
-                                AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, DescriptionOverwrite, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
+                                AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, DescriptionOverwrite, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM)
 
 
 
@@ -4292,7 +4830,7 @@ Next_line:
 
         For i = 1 To dQty
 
-            AddOneLineSL(oOrderSL, newline, bFirstLine, sConfigItemCode, "", 1, dLinePrice, sConfigParent, sTaxCode, sWarehouse, 100, sAnswerText, bTaxable, dHdrDiscPct, "", "", "", oQuoteHeader)
+            AddOneLineSL(oOrderSL, newline, bFirstLine, sConfigItemCode, "", 1, dLinePrice, sConfigParent, sTaxCode, sWarehouse, 100, sAnswerText, bTaxable, dHdrDiscPct, "", "", "", oQuoteHeader, sConfigItemCode)
 
         Next
 
@@ -4389,7 +4927,7 @@ Next_line:
 
         sBOM = GetOrCreateBOM_API(oProducListConfig, oContents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite)
 
-        AddOneLineSL(oOrderJS, thisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
+        AddOneLineSL(oOrderJS, thisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM)
 
 
     End Sub
@@ -5647,6 +6185,7 @@ Next_Bom_Item:
             oItem.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
             oItem.UserFields.Fields.Item("U_JC1Synch").Value = "N"
             oItem.UserFields.Fields.Item("U_JC1SMTPT").Value = sSmartPart
+            oItem.UserFields.Fields.Item("U_JC1_Standalone").Value = "N"
             If bIntegration = True And sIntegration = "BXP" Then
                 Try
                     oItem.UserFields.Fields.Item("U_BXPMTOPl").Value = "Y"
@@ -5978,8 +6517,10 @@ Next_Bom_Item:
                 Exit Sub
             End If
 
-            If oBP.CardType <> SAPbobsCOM.BoCardTypes.cCustomer Then
-                Exit Sub 'Sync customers only
+
+
+            If oBP.CardType = SAPbobsCOM.BoCardTypes.cSupplier Then
+                Exit Sub 'Sync customers and leads only
             End If
 
             sCurrency = GetCISCurrency(oCompany, oBP.Currency)
@@ -6138,7 +6679,7 @@ Next_Bom_Item:
     End Sub
     Private Sub CISCustomerFieldsUpdate(oCompany As SAPbobsCOM.Company, ByRef oCustomer As CIS_API.clsCustomer, Address As String, Block As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
                                          ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2 As String, ExternalReference3 As String, sCurrency As String, sCISDealerID As String)
-        Dim s As String, CISUser, iCISDealerID As Integer
+        Dim s As String, CISUser, iCISDealerID As Integer, bFound As Boolean
 
         oCustomer.Address1 = Address
         oCustomer.Address2 = Block
@@ -6185,6 +6726,14 @@ Next_Bom_Item:
                     End If
                 Catch
                 End Try
+            End If
+        Else
+            'Get CIS user id for the default sales rep
+            If bSlsRepCk Then
+                bFound = CISB1SalesmanQuery(SalesPersonCode, CISUser)
+                If bFound Then
+                    oCustomer.SalesRepId = CISUser
+                End If
             End If
         End If
 
@@ -6242,7 +6791,7 @@ Next_Bom_Item:
 
     End Function
     Public Function GetSalesRep(sCISKey As String, oCompany As SAPbobsCOM.Company) As Integer
-        Dim rs As SAPbobsCOM.Recordset, sSQL As String, SlpCode As Integer, sSlpName, sCommand, s As String
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String, SlpCode As Integer, sSlpName, sCommand, s, sReference As String
         Dim objJson, objItem As Jayrock.Json.JsonObject, arJson As Jayrock.Json.JsonArray
 
 
@@ -6252,7 +6801,7 @@ Next_Bom_Item:
 
             If IsNumeric(sCISKey) Then
                 'get the name
-                sSlpName = CISUserNameQuery(sCISKey)
+                sSlpName = CISUserQuery(sCISKey, sReference)
                 If sSlpName.Trim = "" Then
                     Return -1
                 Else
@@ -6815,7 +7364,7 @@ Next_Bom_Item:
             Return False
         End If
     End Function
-    Public Function AddNewOrder_1(ByVal oOrderJS As Jayrock.Json.JsonObject) As String
+    Public Function AddNewOrder_1(ByVal oOrderJS As Jayrock.Json.JsonObject, bUpdate As Boolean, bB1Quote As Boolean, sDocEntry As String) As String
         Dim oJsonOrder As Jayrock.Json.JsonObject, sBody, sDocNum As String
         Dim objOrder As Jayrock.Json.JsonObject, oMember As Jayrock.Json.JsonMember, sKey As String
         Dim aList As New ArrayList, oArray As Jayrock.Json.JsonArray
@@ -6828,7 +7377,23 @@ Next_Bom_Item:
             sBody = oOrderJS.ToString
             'sBody = JsonConvert.SerializeObject(oOrderJS, Formatting.Indented)
 
-            oJsonOrder = Get_PostJson("POST", "Orders", sBody)
+
+            If bB1Quote Then
+                If bUpdate Then
+                    oJsonOrder = Get_PostJson("PUT", "Quotations(" & sDocEntry.Trim & ")", sBody)
+                Else
+                    oJsonOrder = Get_PostJson("POST", "Quotations", sBody)
+                End If
+
+            Else
+                If bUpdate Then
+                    oJsonOrder = Get_PostJson("PUT", "Orders(" & sDocEntry.Trim & ")", sBody)
+                Else
+                    oJsonOrder = Get_PostJson("POST", "Orders", sBody)
+                End If
+
+
+            End If
 
             sDocNum = oJsonOrder("DocNum").ToString
 
@@ -6843,7 +7408,7 @@ Next_Bom_Item:
         End Try
 
     End Function
-    Sub PopulateB1Object(oOrderJS As Jayrock.Json.JsonObject, ByRef oOrdr As SAPbobsCOM.Documents)
+    Sub PopulateB1Object(oOrderJS As Jayrock.Json.JsonObject, ByRef oOrdr As SAPbobsCOM.Documents, bUpdate As Boolean, bB1Quote As Boolean)
         Dim o As Object
         Dim DocumentLine As Jayrock.Json.JsonObject, bFirst As Boolean
         Dim DocumentSpecialLine As Jayrock.Json.JsonObject
@@ -6851,8 +7416,14 @@ Next_Bom_Item:
 
         Try
 
+            If bUpdate = False Then
+                If bB1Quote Then
 
-            oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
+                    oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oQuotations)
+                Else
+                    oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
+                End If
+            End If
 
             oOrdr.CardCode = oOrderJS("CardCode")
             oOrdr.DocDate = oOrderJS("DocDate")
@@ -6863,7 +7434,6 @@ Next_Bom_Item:
             oOrdr.SalesPersonCode = oOrderJS("SalesPersonCode")
             oOrdr.DocCurrency = oOrderJS("DocCurrency")
             oOrdr.ContactPersonCode = oOrderJS("ContactPersonCode")
-
 
 
             Try
@@ -6893,8 +7463,16 @@ Next_Bom_Item:
                 End If
             Next
 
-
             bFirst = True
+            If bUpdate Then
+                For i = 1 To oOrdr.Lines.Count
+                    oOrdr.Lines.SetCurrentLine(0)
+                    oOrdr.Lines.Delete()
+                Next
+            End If
+
+
+
             For Each DocumentLine In oOrderJS("DocumentLines")
 
                 If bFirst = True Then
@@ -6947,10 +7525,13 @@ Next_Bom_Item:
             Next
 
 
-
-
-
             bFirst = True
+            If bUpdate Then
+                For i = 1 To oOrdr.SpecialLines.Count
+                    oOrdr.SpecialLines.SetCurrentLine(0)
+                    oOrdr.SpecialLines.Delete()
+                Next
+            End If
             For Each DocumentSpecialLine In oOrderJS("DocumentSpecialLines")
 
 
@@ -7124,11 +7705,17 @@ Next_Bom_Item:
 
         Next
     End Sub
-    Private Function GetDocnumByQuoteId(ByRef sQuoteId As String) As String
+    Private Function GetDocnumByQuoteId(ByRef sQuoteId As String, bB1Quote As Boolean) As String
         Dim rs As SAPbobsCOM.Recordset, sSQL As String, sDocnum As String
 
         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-        sSQL = "select ""DocNum"", ""DocEntry"" from ORDR  where  ""U_JC1_CIS_Id"" =  '" & sQuoteId & "' Order By ""DocEntry"" DESC"
+        If bB1Quote Then
+            sSQL = "select ""DocNum"", ""DocEntry"" from OQUT "
+        Else
+            sSQL = "select ""DocNum"", ""DocEntry"" from ORDR "
+        End If
+
+        sSQL &= " where  ""U_JC1_CIS_Id"" =  '" & sQuoteId & "' Order By ""DocEntry"" DESC"
         rs.DoQuery(sSQL)
         If rs.RecordCount > 0 Then
             sDocnum = rs.Fields.Item(0).Value
@@ -7165,6 +7752,33 @@ Next_Bom_Item:
         rs.DoQuery(sSQL)
 
     End Sub
+    Private Sub HandleOneLinePartCustom(oOrderSL As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, oProductListPartCustom As CIS_API.clsProductListPartCustom, ByRef bFirstLine As Boolean, sTaxCode As String, sWarehouse As String, dHdrDiscPct As Double, oQuoteHeader As CIS_API.clsQuote)
+        Dim dAdjustment As Double, blinefound As Boolean, sItemDescription As String
+
+
+        If sCustCISItm.Trim = "" Then
+            Dim ex As New Exception("B1 Configuration item CustCISItm must be set up to use custom items!")
+            Throw ex
+        End If
+
+        sItemDescription = RemoveHTMLTags(oProductListPartCustom.ItemDescription)
+
+        dAdjustment = oProductListPartCustom.ItemAdjustmentPercent
+
+        blinefound = SetCurrentLineSL(oOrderSL, oProductListPartCustom.QuoteProductId, oThisLine)
+
+        If blinefound Then
+            UpdateLineFieldsSL(oOrderSL, oThisLine, sCustCISItm, sItemDescription, oProductListPartCustom.Quantity, oProductListPartCustom.BaseCost, oProductListPartCustom.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartCustom.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartCustom.ItemName)
+        Else
+
+            AddOneLineSL(oOrderSL, oThisLine, bFirstLine, sCustCISItm.Trim, sItemDescription, oProductListPartCustom.Quantity, oProductListPartCustom.BaseCost, oProductListPartCustom.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartCustom.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartCustom.ItemName)
+        End If
+
+    End Sub
+    Private Function RemoveHTMLTags(ByVal HTMLCode As String) As String
+        Return System.Text.RegularExpressions.Regex.Replace( _
+          HTMLCode, "<[^>]*>", "")
+    End Function
     Private Sub HandleOneLineAggregateSL(oOrderSL As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef bFirstLine As Boolean, sTaxCode As String, sWarehouse As String, dHdrDiscPct As Double, oQuoteHeader As CIS_API.clsQuote)
         Dim dAdjustment As Double, blinefound As Boolean
 
@@ -7173,10 +7787,9 @@ Next_Bom_Item:
         blinefound = SetCurrentLineSL(oOrderSL, oProductListPartAggregate.QuoteProductId, oThisLine)
 
         If blinefound Then
-            UpdateLineFieldsSL(oOrderSL, oThisLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader)
+            UpdateLineFieldsSL(oOrderSL, oThisLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName)
         Else
-
-            AddOneLineSL(oOrderSL, oThisLine, bFirstLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader)
+            AddOneLineSL(oOrderSL, oThisLine, bFirstLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName)
         End If
 
     End Sub
@@ -7362,7 +7975,7 @@ Next_Bom_Item:
         Return dLineDiscount
 
     End Function
-    Private Sub UpdateLineFieldsSL(oOrderJS As Jayrock.Json.JsonObject, oThisLine As Jayrock.Json.JsonObject, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dHdrDiscpct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote)
+    Private Sub UpdateLineFieldsSL(oOrderJS As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dHdrDiscpct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String)
         Dim dDiscPct As Double, sEndCust, sPO As String, dtShip As Date, iShippingCode As Integer
 
         Try
@@ -7410,6 +8023,7 @@ Next_Bom_Item:
 
 
             oThisLine.Add("U_JC1_CIS_Id", iQuoteProductID.ToString)
+            oThisLine.Add("U_JC1CISItm", sJC1CISItm)
 
 
             If IsNothing(sSmartPart) Then
@@ -7470,8 +8084,8 @@ Next_Bom_Item:
         End Try
 
     End Sub
-    Private Sub AddOneLineSL(oOrderJS As Jayrock.Json.JsonObject, ByRef newLine As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dDiscountPct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote)
-        Dim DocumentLines As Jayrock.Json.JsonArray
+    Private Sub AddOneLineSL(oOrderJS As Jayrock.Json.JsonObject, ByRef newLine As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dDiscountPct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String)
+        Dim DocumentLines As Jayrock.Json.JsonArray, bUpdate As Boolean, sDocentry, sLineID As String
 
         Try
 
@@ -7492,10 +8106,23 @@ Next_Bom_Item:
 
             'oOrdr.Lines.SetCurrentLine(oOrdr.Lines.Count - 1)
 
-            UpdateLineFieldsSL(oOrderJS, newLine, sItemCode, sLineDescription, dQty, dPrice, iQuoteProductID, sTaxCode, sWarehouse, dAdjustment, sAnswerText, bTaxable, dDiscountPct, sUniqueID, sCartonID, sSmartPart, oQuoteHeader)
+            UpdateLineFieldsSL(oOrderJS, newLine, sItemCode, sLineDescription, dQty, dPrice, iQuoteProductID, sTaxCode, sWarehouse, dAdjustment, sAnswerText, bTaxable, dDiscountPct, sUniqueID, sCartonID, sSmartPart, oQuoteHeader, sJC1CISItm)
 
+            Try
+                sDocentry = oOrderJS("DocEntry").ToString
+                bUpdate = True
+            Catch ex As Exception
+                bUpdate = False
+            End Try
 
             DocumentLines = oOrderJS("DocumentLines")
+
+            If bUpdate Then
+                'Add LineNum so PUT will work
+                sLineID = DocumentLines.Count.ToString
+                newLine.Add("LineNum", sLineID)
+
+            End If
 
             DocumentLines.Add(newLine)
 
@@ -7665,7 +8292,7 @@ Next_Expanded_Item:
                 sQuoteNbr = oOrderSL("U_JC1_CIS_Num")
                 For i = 1 To dQty
                     sUniqueID = sOrdType.Trim & "-" & sQuoteNbr.Trim & "-" & i.ToString("D3")
-                    AddOneLineSL(oOrderSL, newline, bFirstLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, 1, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, sUniqueID, sCartonID, "", oQuoteHeader)
+                    AddOneLineSL(oOrderSL, newline, bFirstLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, 1, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, sUniqueID, sCartonID, "", oQuoteHeader, oProductListPartAggregate.ItemName)
                 Next
             Else
                 'For OnRite only the first line of the quote gets put on the B1 Order. The rest are ommitted
@@ -7673,7 +8300,7 @@ Next_Expanded_Item:
 
         Else
             'Regular Handling - all qty on one line
-            AddOneLineSL(oOrderSL, newline, bFirstLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader)
+            AddOneLineSL(oOrderSL, newline, bFirstLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName)
 
         End If
 

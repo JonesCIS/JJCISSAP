@@ -85,10 +85,10 @@ Public Class clsORD
     Private Const Category_Resource = "B1_Resources"
     Private Const Category_Stage = "B1_Stages"
     Public bHANA As Boolean
+    Private bLeads As Boolean
     Public sVersion As String
     Private objLicense As clsLicense
     Private oCISDLL2 As clsCISDLL2
-
     Public Enum PPSTranType
         Material
         Operation
@@ -120,7 +120,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "14.11"
+            sVersion = "14.12"
 
             If 1 = 2 Then
                 Dim aName(), sKey, sName As String
@@ -162,14 +162,15 @@ Public Class clsORD
             objSmartPart = New clsSmartPart(oCompany, oApplication)
 
 
-            'If 1 = 2 Then
-            '    sPath = "CISConfigValues_" & Now.ToString("yyyyMMddmmss" & ".Txt")
-            '    ExportJc1Config(sPath)
-            '    CreateJC1_Config()
+            If 1 = 2 Then
+                'CheckQuoteUpdt()
+                '    sPath = "CISConfigValues_" & Now.ToString("yyyyMMddmmss" & ".Txt")
+                '    ExportJc1Config(sPath)
+                '    CreateJC1_Config()
 
-            '    ImportJc1Config(sPath)
-            '    'UpdateItemMaster()
-            'End If
+                '    ImportJc1Config(sPath)
+                '    'UpdateItemMaster()
+            End If
 
             Msg$ = "Class_New.0.2 - Event Filters"
 
@@ -260,6 +261,7 @@ Public Class clsORD
                     AddOneConfigRecord("_SAPNum", "SAP Customer Number", "Y", sTname)
                     AddOneConfigRecord("_Version", "CIS Connector Addon Version", "N", sTname)
                     AddOneConfigRecord("Custom", "Company Customizations ", "N", sTname)
+                    AddOneConfigRecord("CustCISItm", "Custom CIS Item ", "N", sTname)
                     'AddOneConfigRecord("Connect", "CIS Server Connection", "N", sTname)
                     AddOneConfigRecord("Browser", "Browser", "N", sTname, "IExplore.exe")
                     AddOneConfigRecord("ConfgStr", "Configurator String", "N", sTname, "CISConfigurator")
@@ -268,6 +270,7 @@ Public Class clsORD
                     AddOneConfigRecord("CISSynBP", "Synch BPs To CIS", "N", sTname)
                     AddOneConfigRecord("CISSynBz", "Synch BPs To CIS from Form", "Y", sTname)
                     AddOneConfigRecord("CISSynST", "Synch ShipTo's To CIS", "N", sTname)
+                    AddOneConfigRecord("CISSynLd", "Synch Leads To CIS", "N", sTname)
                     AddOneConfigRecord("CISUrl", "CIS Web Service Url", "N", sTname)
                     AddOneConfigRecord("CISUser", "CIS user", "N", sTname)
                     AddOneConfigRecord("CISPwd", "CIS Password", "N", sTname)
@@ -329,6 +332,12 @@ Public Class clsORD
                     AddOneConfigRecord("SpeclPrc", "Special Pricing", "N", sTname, "")
                     AddOneConfigRecord("SlsRepCk", "Validate Default Sales Rep in CIS", "N", sTname, "")
                     AddOneConfigRecord("MsrpPriceList", "Msrp Price List", "N", sTname, "")
+                    AddOneConfigRecord("MsrpPriceList", "Msrp Price List", "N", sTname, "")
+                    AddOneConfigRecord("mPlaceOr", "PLACEORDER method", "Y", sTname, "")
+                    AddOneConfigRecord("mUpdtOrd", "UPDATEORDER method", "N", sTname, "")
+                    AddOneConfigRecord("mSUBQuot", "SUBMITQUOTE method", "N", sTname, "")
+                    AddOneConfigRecord("mUpdQuot", "UPDATESUBMITTED method", "N", sTname, "")
+
 
                     Msg$ = "Class_New.0.5 User Field Data"
                     'oApplication.StatusBar.SetText("SC1 Addon Initializing ", SAPbouiCOM.BoMessageTime.bmt_Long, SAPbouiCOM.BoStatusBarMessageType.smt_None)
@@ -341,6 +350,7 @@ Public Class clsORD
                     addField("OITM", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
                     AddAlphaField("OITM", "JC1_ItemType", "Item or Segment", 1, "1,2", "Item,Segment", "1")
                     AddAlphaField("OITM", "JC1_CISCatg", "CIS Category", 50)
+                    AddAlphaField("OITM", "JC1_Standalone", "CIS Standalone", 1, "Y,N", "Yes, No", "Y")
 
                     addField("OCRD", "JC1_CIS_Id", "CIS Customer ID", db_Alpha, 30, st_None, "", "", "")
                     addField("OCRD", "JC1_CIS_Num", "CIS Customer Number", db_Alpha, 30, st_None, "", "", "")
@@ -368,6 +378,7 @@ Public Class clsORD
                     addField("ORDR", "JC1_PrintJob", "Print Job Number", db_Numeric, 10, st_None, "", "", "")
                     addField("ORDR", "JC1_PrintJbF", "Factory Print Job Number", db_Numeric, 10, st_None, "", "", "")
                     addField("ORDR", "JC1_Comm", "Commission", db_Float, 15, st_Sum, "", "", "")
+                    AddAlphaField("ORDR", "JC1_QuotUptd", "CIS Quote Updated", 1, "Y,N", "Yes, No", "N")
                     addField("ORDR", "JC1_StartUp", "Start Up", db_Float, 15, st_Sum, "", "", "")
                     addField("RDR1", "JC1SMTPT", "Smart Part Number", db_Memo, 100000000, st_None, "", "", "")
                     AddAlphaField("RDR1", "JC1Model", "CIS Model Name", 200)
@@ -376,7 +387,7 @@ Public Class clsORD
                     addField("RDR1", "JC1VndCst", "Vendor Cost", db_Float, 15, st_Sum, "", "", "")
                     addField("RDR1", "JC1CfgID", "Configuration ID", db_Alpha, 254, st_None, "", "", "")
                     addField("RDR1", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
-                    addField("RDR1", "JC1_CIS_Id", "CIS Line ID", db_Alpha, 30, st_None, "", "", "")
+                    addField("RDR1", "JC1CISItm", "CIS Item Code", db_Alpha, 50, st_None, "", "", "")
                     'addField("RDR1", "JC1_CIS_MSRP", "CIS Line ID", db_Alpha, 30, st_None, "", "", "")
                     'addField("RDR1", "JC1CfgOK", "Configuration OK", db_Alpha, 254, st_None, "", "", "")
                     'addField("RDR1", "JC1CfgXM", "Configuration XML", db_Memo, 100000000, st_None, "", "", "")
@@ -488,6 +499,13 @@ Public Class clsORD
                 bQuote = False
             End If
             '
+            GetOneConfigRec("CISSynLd", sYN, sValue)
+            If sYN = "Y" Then
+                bLeads = True
+            Else
+                bLeads = False
+            End If
+            '
             GetOneConfigRec("Invoice", sYN, sValue)
             If sYN = "Y" Then
                 bInvoice = True
@@ -539,6 +557,7 @@ Public Class clsORD
             Else
                 bSlsRepCk = False
             End If
+            oCISDLL2.bSlsRepCk = bSlsRepCk
 
 
             If bUpdate = True Then
@@ -631,7 +650,6 @@ Public Class clsORD
                     addField("ORDR", "CON_ShippingNt", "Carton ID", db_Memo, 9000, st_None, "", "", "")
                     AddAlphaField("ORDR", "CON_Stock", "Stock Order", 1, "Y,N", "Yes, No", "Y")
 
-
                     addField("RDR1", "JC1_UniqID", "Unique ID", db_Alpha, 30, st_None, "", "", "")
                     addField("RDR1", "JC1_Carton", "Carton ID", db_Alpha, 30, st_None, "", "", "")
                     addField("RDR1", "JC1_EndCust", "End Customer", db_Alpha, 30, st_None, "", "", "")
@@ -669,8 +687,6 @@ Public Class clsORD
                     addField(sTname, "BGN_ORD_SCH_CNTRY", "School Country", db_Alpha, 50, st_None, "", "", "")
                     addField(sTname, "BGN_ORD_SCH_PHN_NUM", "School Phone Number", db_Alpha, 50, st_None, "", "", "")
                     addField(sTname, "BGN_ORD_SCH_DIST_NM", "School District Name", db_Alpha, 50, st_None, "", "", "")
-
-
                     '
                     AddAlphaField("OCRD", "JC1_PORequired", "PO Required in QB", 1, "Y,N", "Yes, No", "Y")
 
@@ -678,129 +694,127 @@ Public Class clsORD
 
             End If
 
-                LoadMenu("Menus.xml")
+            LoadMenu("Menus.xml")
 
-                Msg$ = "Class_New.0.6a"
-                If UCase(sCompanyCustomized) = "ONRITE" Then
-                    'Do nothing
-                Else
-                    'Turn off OnRite Menus
-                    Try
+            Msg$ = "Class_New.0.6a"
+            If UCase(sCompanyCustomized) = "ONRITE" Then
+                'Do nothing
+            Else
+                'Turn off OnRite Menus
+                Try
 
-                        oMenu = oApplication.Menus.Item("43525")
-                        oMenuItem = oMenu.SubMenus.Item("JC1_CIS_02")
-                        oMenuItem.Enabled = False
-                        oMenuItem = oMenu.SubMenus.Item("JC1_CIS_03")
-                        oMenuItem.Enabled = False
-                        oMenuItem = oMenu.SubMenus.Item("JC1_CIS_04")
-                        oMenuItem.Enabled = False
-                    Catch ex As Exception
+                    oMenu = oApplication.Menus.Item("43525")
+                    oMenuItem = oMenu.SubMenus.Item("JC1_CIS_02")
+                    oMenuItem.Enabled = False
+                    oMenuItem = oMenu.SubMenus.Item("JC1_CIS_03")
+                    oMenuItem.Enabled = False
+                    oMenuItem = oMenu.SubMenus.Item("JC1_CIS_04")
+                    oMenuItem.Enabled = False
+                Catch ex As Exception
 
-                    End Try
-                End If
+                End Try
+            End If
 
-                If bVndSmtPt = False Then
-                    Try
-                        oMenu = oApplication.Menus.Item("2048")
-                        oMenuItem = oMenu.SubMenus.Item("JC1_CIS_08")
-                        oMenuItem.Enabled = False
-                    Catch ex As Exception
+            If bVndSmtPt = False Then
+                Try
+                    oMenu = oApplication.Menus.Item("2048")
+                    oMenuItem = oMenu.SubMenus.Item("JC1_CIS_08")
+                    oMenuItem.Enabled = False
+                Catch ex As Exception
 
-                    End Try
-                End If
+                End Try
+            End If
 
-                '
-                GetOneConfigRec("MngSerBt", sYN, sValue)
-                ManageSerial = SAPbobsCOM.BoYesNoEnum.tNO
-                ManageBatch = SAPbobsCOM.BoYesNoEnum.tNO
-                If UCase(sValue.Trim) = "NONE" Then
-                    'Do nothing - neither serial or batch
-                ElseIf UCase(sValue.Trim) = "SERIAL" Or sValue.Trim = "" Then
-                    ManageSerial = SAPbobsCOM.BoYesNoEnum.tYES
-                ElseIf UCase(sValue.Trim) = "BATCH" Then
-                    ManageBatch = SAPbobsCOM.BoYesNoEnum.tYES
-                End If
+            '
+            GetOneConfigRec("MngSerBt", sYN, sValue)
+            ManageSerial = SAPbobsCOM.BoYesNoEnum.tNO
+            ManageBatch = SAPbobsCOM.BoYesNoEnum.tNO
+            If UCase(sValue.Trim) = "NONE" Then
+                'Do nothing - neither serial or batch
+            ElseIf UCase(sValue.Trim) = "SERIAL" Or sValue.Trim = "" Then
+                ManageSerial = SAPbobsCOM.BoYesNoEnum.tYES
+            ElseIf UCase(sValue.Trim) = "BATCH" Then
+                ManageBatch = SAPbobsCOM.BoYesNoEnum.tYES
+            End If
 
-                Msg$ = "Class_New.0.7"
+            Msg$ = "Class_New.0.7"
 
-                clsORD.oOrd = Me
-
-
-                Msg$ = "Class_New.0.8 - Testing CIS_API"
-                oCIS_API = oCISDLL2.Init_CIS_API(oCompany)
-
-                oVersionResponse = oCIS_API.GetVersion()
-
-                If oVersionResponse.success = False Then
-                    Dim ex As New Exception("CIS_API Connection failure. " & oVersionResponse.message)
-                    Throw ex
-                End If
-
-                If 1 = 2 Then
-                    Dim bFound As Boolean, nLength As Integer
-
-                    bFound = oCISDLL2.GetQuoteReport(413772, "CUSTOMERCONFIRMATION", arBytes)
-                    nLength = arBytes.Length
-
-                End If
-
-                Msg$ = "Class_New.0.9 - Sync Inventory"
-                GetOneConfigRec("CISSynch", sYN, sLastUpdate)
-                If sYN = "Y" Then
-                    oApplication.SetStatusBarMessage("CIS Connector Synchronizing Items", SAPbouiCOM.BoMessageTime.bmt_Long, False)
-                    SyncItemMaster(sLastUpdate)
-                    SyncResources(sLastUpdate)
-                    SyncStages(sLastUpdate)
+            clsORD.oOrd = Me
 
 
-                    If sLastUpdate.Trim = "" Or UCase(sLastUpdate.Trim) = "ALL" Then
-                        sYN = "N"
-                    Else
-                        sYN = ""
-                    End If
-                    UpdateOneConfigRec("CISSynch", Now.ToString("yyyy-MM-dd"), sYN)
-                End If
+            Msg$ = "Class_New.0.8 - Testing CIS_API"
+            oCIS_API = oCISDLL2.Init_CIS_API(oCompany)
 
-                Msg$ = "Class_New.0.10 - Configure Menu"
-                '
-                'ConfigureMenu()
+            oVersionResponse = oCIS_API.GetVersion()
 
-                Msg$ = "Class_New.0.11 - Sync BP's"
-                GetOneConfigRec("CISSynBP", sYN, sLastUpdate)
-                If sYN = "Y" Then
+            If oVersionResponse.success = False Then
+                Dim ex As New Exception("CIS_API Connection failure. " & oVersionResponse.message)
+                Throw ex
+            End If
 
-                    GetOneConfigRec("CISSynST", sYN, sValue)
+            If 1 = 2 Then
+                Dim bFound As Boolean, nLength As Integer
 
-                    Msg$ = "Class_New.0.11.1 - Sync Dealers's"
-                    oApplication.SetStatusBarMessage("CIS Connector Synchronizing Dealers", SAPbouiCOM.BoMessageTime.bmt_Long, False)
-                    SyncDealers(sLastUpdate, sYN)
+                bFound = oCISDLL2.GetQuoteReport(413772, "CUSTOMERCONFIRMATION", arBytes)
+                nLength = arBytes.Length
+
+            End If
+
+            Msg$ = "Class_New.0.9 - Sync Inventory"
+            GetOneConfigRec("CISSynch", sYN, sLastUpdate)
+            If sYN = "Y" Then
+                oApplication.SetStatusBarMessage("CIS Connector Synchronizing Items", SAPbouiCOM.BoMessageTime.bmt_Long, False)
+                SyncItemMaster(sLastUpdate)
+                SyncResources(sLastUpdate)
+                SyncStages(sLastUpdate)
 
 
-                    oApplication.SetStatusBarMessage("CIS Connector Synchronizing Customers", SAPbouiCOM.BoMessageTime.bmt_Long, False)
-                    SyncBP(sLastUpdate, sYN)
-
-                    'If sLastUpdate.Trim = "" Or UCase(sLastUpdate.Trim) = "ALL" Then
-                    '    sYN = "N"
-                    'Else
-                    '    sYN = ""
-                    'End If
+                If sLastUpdate.Trim = "" Or UCase(sLastUpdate.Trim) = "ALL" Then
                     sYN = "N"
-                    UpdateOneConfigRec("CISSynBP", Now.ToString("yyyy-MM-dd"), sYN)
+                Else
+                    sYN = ""
                 End If
+                UpdateOneConfigRec("CISSynch", Now.ToString("yyyy-MM-dd"), sYN)
+            End If
 
-                Msg$ = "Class_New.0.12"
+            Msg$ = "Class_New.0.10 - Configure Menu"
+            '
+            'ConfigureMenu()
 
-                'BomDescr
-                'GetOneConfigRec("BomDescr", sYN, sValue)
-                'If sYN = "Y" Then
-                '    UpdateJC1BOM("%", sValue)
+            Msg$ = "Class_New.0.11 - Sync BP's"
+            GetOneConfigRec("CISSynBP", sYN, sLastUpdate)
+            If sYN = "Y" Then
+
+                GetOneConfigRec("CISSynST", sYN, sValue)
+
+                Msg$ = "Class_New.0.11.1 - Sync Dealers's"
+                oApplication.SetStatusBarMessage("CIS Connector Synchronizing Dealers", SAPbouiCOM.BoMessageTime.bmt_Long, False)
+                SyncDealers(sLastUpdate, sYN)
+
+
+                oApplication.SetStatusBarMessage("CIS Connector Synchronizing Customers", SAPbouiCOM.BoMessageTime.bmt_Long, False)
+                SyncBP(sLastUpdate, sYN)
+
+                'If sLastUpdate.Trim = "" Or UCase(sLastUpdate.Trim) = "ALL" Then
+                '    sYN = "N"
+                'Else
+                '    sYN = ""
                 'End If
+                sYN = "N"
+                UpdateOneConfigRec("CISSynBP", Now.ToString("yyyy-MM-dd"), sYN)
+            End If
 
-                B1Synch()
+            Msg$ = "Class_New.0.12"
 
+            'BomDescr
+            'GetOneConfigRec("BomDescr", sYN, sValue)
+            'If sYN = "Y" Then
+            '    UpdateJC1BOM("%", sValue)
+            'End If
 
+            B1Synch()
 
-                oApplication.SetStatusBarMessage("CIS Connector Initialized ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+            oApplication.SetStatusBarMessage("CIS Connector Initialized ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
         Catch ex As Exception
             s = ex.StackTrace
@@ -808,7 +822,6 @@ Public Class clsORD
             End
 
         End Try
-
 
     End Sub
     Private Sub ReTypeJC1Config()
@@ -1015,7 +1028,16 @@ Public Class clsORD
             End If
 
             'Insert or update the Business Partners in CIS
-            sSQL = "  Select ""CardCode"", ""U_JC1_CISSynch"" from OCRD  Where ""CardType"" = 'C'  and ""validFor"" = 'Y' "
+            sSQL = "  Select ""CardCode"", ""U_JC1_CISSynch"" from OCRD  "
+
+            If bLeads = False Then
+                sSQL &= " Where ""CardType"" = 'C'"
+            Else
+                sSQL &= " Where (""CardType"" = 'C' or ""CardType"" = 'L') "
+            End If
+
+            sSQL &= " and ""validFor"" = 'Y' "
+            '"CISSynLd"
             If bAll Then
                 'All Customers that are not explicitly exlcuded
                 If bHANA Then
@@ -2683,7 +2705,7 @@ Next_i:
         Dim sYN, sFieldName, sFieldNameB1, sValue As String
         Dim OneAggField As CIS_API.clsAggField
         Dim oFIELDDATA() As CIS_API.T_FIELDDATA
-        Dim OneExtraField As CIS_API.T_FIELDDATA, iItemType As Integer
+        Dim OneExtraField As CIS_API.T_FIELDDATA, iItemType As Integer, sStandAlone As String
 
         Try
 
@@ -2714,6 +2736,21 @@ Next_i:
             Else
                 oAggregate.Type = CIS_API.AggregateType.Item
             End If
+
+
+
+            'Handle Stand Alone Flag 
+            Try
+                sStandAlone = oItemSAP.UserFields.Fields.Item("U_JC1_Standalone").Value
+            Catch ex As Exception
+                sStandAlone = "Y"
+            End Try
+            If sStandAlone = "N" Then
+                oAggregate.CanBeStandAlone = False
+            Else
+                oAggregate.CanBeStandAlone = True
+            End If
+
 
 
             'oAggregate.Type = CIS_API.AggregateType.Item
@@ -3926,12 +3963,40 @@ Next_Field:
         Dim sItemCode As String, oItemObject As SAPbobsCOM.Items, s As String
 
 
-
         Try
 
             Select Case oForm.TypeEx
 
-                Case "150"
+                Case "139" 'Sales Order
+
+                    If BusinessObjectInfo.BeforeAction = False Then
+
+                        If BusinessObjectInfo.ActionSuccess = True Then
+
+                            If BusinessObjectInfo.EventType = et_FORM_DATA_ADD Then
+
+                                If BusinessObjectInfo.BeforeAction = False Then
+                                    UpdateCISQuote(oForm, False)
+
+                                End If
+                            End If
+
+
+                            If BusinessObjectInfo.EventType = et_FORM_DATA_UPDATE Then
+
+
+                            End If
+
+                        End If
+
+                    Else ' BusinessObjectInfo.BeforeAction = True
+
+
+
+                    End If
+
+
+                Case "150" 'Inventory
 
 
 
@@ -3954,7 +4019,7 @@ Next_Field:
 
                     End If
 
-                Case "134"
+                Case "134" 'BP
 
                     If BusinessObjectInfo.BeforeAction = False And BusinessObjectInfo.ActionSuccess = True Then
 
@@ -3978,7 +4043,7 @@ Next_Field:
                     End If
 
 
-                Case "90000"
+                Case "90000" 'Resource
 
                     If BusinessObjectInfo.BeforeAction = False And BusinessObjectInfo.EventType = et_FORM_DATA_LOAD And BusinessObjectInfo.ActionSuccess = True Then
 
@@ -4001,7 +4066,7 @@ Next_Field:
 
 
 
-                Case "234000100"
+                Case "234000100" 'Stages
 
                     If BusinessObjectInfo.BeforeAction = False And BusinessObjectInfo.EventType = et_FORM_DATA_LOAD And BusinessObjectInfo.ActionSuccess = True Then
 
@@ -4035,16 +4100,150 @@ Next_Field:
         End Try
 
     End Sub
+    Private Sub UpdateCISQuote(oForm As SAPbouiCOM.Form, bUpdate As Boolean)
+        Dim oDBDS, oDBDS2 As SAPbouiCOM.DBDataSource, sDocEntry, sQuoteID, sDocNum, sYN, sValue As String
+        Dim oQuoteUpdates As CIS_API.clsQuotePlaceOrderInputs, sOptions(0), sOrderDate, sQuotUptd As String, dOrderDate As Date
+        Dim oResponse As CIS_API.clsUpdateQuoteStatusResponse, oORDR As SAPbobsCOM.Documents, bFound As Boolean, iRet, iErr As Integer, sErr As String
+        Dim oFormUser As SAPbouiCOM.Form, oCombo As SAPbouiCOM.ComboBox, iUserForm As Integer
+
+        Try
+
+            GetOneConfigRec("mSUBQuot", sYN, sValue)
+
+            If sYN = "N" Then
+                Exit Sub
+            End If
+
+            oDBDS = oForm.DataSources.DBDataSources.Item("ORDR")
+            sQuotUptd = oDBDS.GetValue("U_JC1_QuotUptd", 0)
+
+            If sQuotUptd = "Y" Then
+                Exit Sub ' already updated
+            End If
+
+
+            sDocEntry = oDBDS.GetValue("DocEntry", 0)
+            sDocNum = oDBDS.GetValue("DocNum", 0)
+            sOrderDate = oDBDS.GetValue("DocDate", 0)
+            dOrderDate = CDate(sOrderDate.Substring(0, 4) & "-" & sOrderDate.Substring(4, 2) & "-" & sOrderDate.Substring(6, 2))
+
+            'JC1_QuotUptd
+
+            Try
+                sQuoteID = oDBDS.GetValue("U_JC1_CIS_ID", 0)
+            Catch ex As Exception
+                'If Not QuotId then exit
+                Exit Sub
+            End Try
+
+            If Not IsNumeric(sQuoteID) Then
+                Exit Sub 'not a valid quote
+            End If
+
+            If CInt(sQuoteID) <= 0 Then
+                Exit Sub 'not a valid quote
+            End If
+
+            oQuoteUpdates = New CIS_API.clsQuotePlaceOrderInputs
+            oQuoteUpdates.orderDate = dOrderDate
+            oQuoteUpdates.orderNumber = sDocNum
+
+            sOptions(0) = "suppressexternalwebserviceupdates"
+            oResponse = oCIS_API.UpdateQuoteStatus(sQuoteID, CIS_API.QuoteStatus.ORDER, oQuoteUpdates, sOptions)
+
+            If oResponse.success = False Then
+                Dim ex As New Exception(oResponse.message)
+                Throw ex
+            Else
+                If bUpdate = True Then
+                    'not used - if any are not updated they will be handled by  CheckQuoteUpdt() the next time an order is added
+
+
+                Else
+
+                    'Update in the DB
+                    OrdrQuotUptd(sDocEntry, sDocNum)
+
+                    'Check to update any sales orders that still need to be updated in CIS.
+                    CheckQuoteUpdt()
+
+                End If
+
+                End If
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("UpdateCISQuote " & ex.Message)
+            Throw ex1
+        End Try
+
+
+    End Sub
+    Private Sub CheckQuoteUpdt()
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String, iDocentry As Integer, iDocNum As Integer
+        'If any sales orders failed to be updated in CIS this will correct it. 
+
+        Try
+
+            rs = oCompany.GetBusinessObject(BoRecordset)
+
+            sSQL = "SELECT T0.""DocEntry"", T0.""DocNum"" FROM ORDR T0 "
+            If bHANA Then
+                sSQL &= " WHERE IFNULL(T0.""U_JC1_CIS_Id"",'0') > 0 and  IFNULL(T0.""U_JC1_QuotUptd"" , 'N') <> 'Y'"
+            Else
+                sSQL &= " WHERE ISNULL(T0.""U_JC1_CIS_Id"",'0') > 0 and  ISNULL(T0.""U_JC1_QuotUptd"" , 'N') <> 'Y'"
+            End If
+
+
+            rs.DoQuery(sSQL)
+
+            Do While Not rs.EoF
+
+
+                iDocentry = rs.Fields.Item(0).Value
+                iDocNum = rs.Fields.Item(1).Value
+                OrdrQuotUptd(iDocentry, iDocNum)
+
+                rs.MoveNext()
+            Loop
+
+        Catch ex As Exception
+
+            Dim ex1 As New Exception("CheckQuoteUpdt Error: " & ex.Message)
+            Throw ex1
+
+        End Try
+
+    End Sub
+    Private Sub OrdrQuotUptd(sDocEntry As String, sDocNum As String)
+        Dim oORDR As SAPbobsCOM.Documents, bFound As Boolean, iRet, iErr As Integer, sErr As String
+
+        oORDR = oCompany.GetBusinessObject(oOrders)
+        bFound = oORDR.GetByKey(sDocEntry)
+        If bFound = False Then
+
+            Dim ex As New Exception("Order Not Found! DocEntry:" & sDocEntry & " Docnum: " & sDocNum)
+            Throw ex
+        Else
+            oORDR.UserFields.Fields.Item("U_JC1_QuotUptd").Value = "Y"
+            iErr = oORDR.Update
+            If iErr <> 0 Then
+                oCompany.GetLastError(iErr, sErr)
+                Dim ex As New Exception(sErr)
+                Throw ex
+
+            End If
+
+        End If
+
+    End Sub
     Private Sub SyncOneBP(oForm As SAPbouiCOM.Form)
         Dim sCardCode As String, oBP As SAPbobsCOM.BusinessPartners, sYN, sShipTo, sCardType As String
         Dim oDBDS, oDBDS2 As SAPbouiCOM.DBDataSource
         Dim bOK As Boolean, rs As SAPbobsCOM.Recordset, sSQL, s As String
         Dim sExtUrl, sExtKey, sParameters, sParametersEncrypted, sData, sHandshake, sResult, sJSON As String, oB1ToCIS_WS As B1ToCIS_WS
-        Dim sb As StringBuilder, sSynch As String
+        Dim sb As StringBuilder, sSynch As String, bSkip As Boolean
 
         Try
-
-
 
             GetOneConfigRec("CISSynBz", sYN, sValue)
             If sYN = "Y" Then
@@ -4062,10 +4261,14 @@ Next_Field:
 
             sCardType = oDBDS.GetValue("CardType", 0)
 
-            If sCardType.trim <> "C" Then
-                'May have to include leads later
-                Exit Sub
+            bSkip = True
+            If sCardType.Trim = "C" Then
+                bSkip = False
             End If
+            If sCardType.Trim = "L" And bLeads = True Then
+                bSkip = False
+            End If
+            If bSkip = True Then Exit Sub
 
             sCardCode = oDBDS.GetValue("CardCode", 0)
             sSynch = oDBDS.GetValue("U_JC1_CISSynch", 0)
@@ -4116,7 +4319,12 @@ Next_Field:
                 'Use the DIAPI
 
                 rs = oCompany.GetBusinessObject(BoRecordset)
-                sSQL = "SELECT * FROM OCRD WHERE ""CardType"" = 'C' AND ""CardCode"" = '" & sCardCode.Trim & "'"
+                If bLeads = True Then
+                    sSQL = "SELECT * FROM OCRD WHERE (""CardType"" = 'C' or ""CardType"" = 'L')  AND ""CardCode"" = '" & sCardCode.Trim & "'"
+                Else
+                    sSQL = "SELECT * FROM OCRD WHERE ""CardType"" = 'C' AND ""CardCode"" = '" & sCardCode.Trim & "'"
+                End If
+
                 rs.DoQuery(sSQL)
                 If rs.RecordCount < 1 Then
                     Dim ex As New Exception("SyncOneBP. BP not found: " & sCardCode)

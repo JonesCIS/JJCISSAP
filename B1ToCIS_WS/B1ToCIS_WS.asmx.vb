@@ -34,6 +34,8 @@ Public Class B1ToCIS_WS
     Private Const OP_UPDATECUSTOMER As String = "UPDATECUSTOMER"
     Private Const OP_SHIPTOINFO As String = "SHIPTOINFO"
     Private Const OP_SYNCITEMS As String = "SYNCITEMS"
+    Private Const OP_SUBMITQUOTE As String = "SUBMITQUOTE"
+    Private Const OP_UPDATESUBMITTED As String = "UPDATESUBMITTED"
     'Private Const OP_SPECIALPRICING = "SPECIALPRICING"
     Private ConnectionString_B1 As String
     Private company As String
@@ -53,6 +55,7 @@ Public Class B1ToCIS_WS
     Private oCISDLL2 As clsCISDLL2
     Public dtCallStart As Date
     Private slCreds As Dictionary(Of String, String)
+    Private bPLACEORDER, bUPDATEORDER, bSUBMITQUOTE, bUPDATESUBMITTED
 
 
     'Private oPerform As clsPerform
@@ -184,9 +187,6 @@ Public Class B1ToCIS_WS
                         Return w.ToString
 
                     Else
-
-
-
 
 
                         SetConnectionData() 'put B1 company name in data for test
@@ -484,11 +484,14 @@ process:
 
             If bSERVICE_LAYER = False Then
 
-                SetConnectionData()
-
 
                 oCISDLL2 = New clsCISDLL2("")
                 oCISDLL2.dtCallStart = dtCallStart
+                SetConnectionData("", oCISDLL2)
+                oCISDLL2.TestOperationEnabled(operation)
+
+
+
 
                 InsertJC1Log(operation, data, "SUBMIT")
 
@@ -501,8 +504,6 @@ process:
                     s = GetShipToInfo(source, w, obj, objParameters, company, bHANA)
 
                 Else
-
-
 
                     oB1ToCISAPI = New B1ToCISAPI_WCF.WCFServiceClient
                     s = oB1ToCISAPI.Perform(operation, data, source)
@@ -519,84 +520,10 @@ process:
             Else 'Service Layer = True
                 ParseServiceLayerCreds()
                 InitializeServiceLayer(dtCallStart)
-
-
-                'Dim sSession, sCredentials, sCreds(), SAPDBName, SAPUser, SAPPassword, url As String
-                'Dim aList As List(Of KeyValuePair(Of String, String)), sOneConfig, sOneSplit() As String, KV As KeyValuePair(Of String, String)
-
-
-                ''Get the service Layer info based on the company data key
-                'sCredentials = System.Configuration.ConfigurationManager.AppSettings(company)
-                'sCreds = sCredentials.Split(";")
-
-                'aList = New List(Of KeyValuePair(Of String, String))
-                'For i = 0 To sCreds.Count - 1
-                '    sOneConfig = sCreds(i)
-                '    sOneSplit = sOneConfig.Split("=")
-                '    aList.Add(New KeyValuePair(Of String, String)(sOneSplit(0), sOneSplit(1)))
-                'Next
-
-                'For Each KV In aList
-                '    Select Case KV.Key
-                '        Case "url"
-                '            url = KV.Value
-                '        Case "SAPDBName"
-                '            SAPDBName = KV.Value
-                '        Case "SAPUser"
-                '            SAPUser = KV.Value
-                '        Case "SAPPassword"
-                '            SAPPassword = KV.Value
-                '    End Select
-
-                'Next
-
-                'Try
-                '    sSession = HttpContext.Current.Application(company)
-                'Catch ex As Exception
-                '    sSession = ""
-                'End Try
-                'If sSession Is Nothing Then
-                '    sSession = ""
-                'End If
-
-                ''Login
-                'oCISDLL2 = New clsCISDLL2(url)
-                'oCISDLL2.dtCallStart = dtCallStart
-                'oCISDLL2.sExtKey = sExtKey
-                'oCISDLL2.strCompanyKey = company
-                'oCISDLL2.SetCookieStr = sSession
-                'oBody = New Jayrock.Json.JsonObject
-                'oBody.Add("CompanyDB", SAPDBName)
-                'oBody.Add("UserName", SAPUser)
-                'oBody.Add("Password", SAPPassword)
-
-
-
-                'If sSession = "" Then
-                '    oCISDLL2.POST_LogInOut("POST", "Login", oBody.ToString)
-                'Else
-                '    'test session here
-                '    Try
-                '        Dim Admininfo As Json.JsonObject = oCISDLL2.Get_PostJson("POST", "CompanyService_GetAdminInfo")
-                '    Catch ex As Exception
-                '        're-init if needed
-                '        oCISDLL2.POST_LogInOut("POST", "Login", oBody.ToString)
-                '    End Try
-                'End If
-
-
                 oCISDLL2.InitConstantsSL()
-
-                'oB1ToCISAPI = New B1ToCISAPI_WCF.WCFServiceClient
-                's = oB1ToCISAPI.Perform(operation, data, source)
-
-
-
-                ' Make the Call
-
+                oCISDLL2.TestOperationEnabled(operation)
 
                 If operation = OP_GETITEMINFO Then
-
 
                     s = oCISDLL2.GetItemInfo(source, w, obj, iMSRP_PRICELIST)
 
@@ -606,12 +533,23 @@ process:
 
                 ElseIf operation = OP_PLACEORDER Then
 
-                    s = oCISDLL2.PlaceOrder(source, w, obj)
+                    s = oCISDLL2.PlaceOrder(source, w, obj, False, False)
 
+                ElseIf operation = OP_UPDATEORDER Then
+
+                    s = oCISDLL2.PlaceOrder(source, w, obj, True, False)
+
+                ElseIf operation = OP_SUBMITQUOTE Then
+
+                    s = oCISDLL2.PlaceOrder(source, w, obj, False, True)
+
+                ElseIf operation = OP_UPDATESUBMITTED Then
+
+                    s = oCISDLL2.PlaceOrder(source, w, obj, True, True)
 
                 Else
 
-                    Dim ex1 As New Exception("Illegal operation: " & operation)
+                    Dim ex1 As New Exception("ERROR_UNSUPPORTED (-1) " & operation)
                     Throw ex1
 
                 End If
@@ -860,10 +798,10 @@ process:
 
 
     End Function
-    Private Sub SetConnectionData(Optional sSQL As String = "")
+    Private Sub SetConnectionData(Optional sSQL As String = "", Optional oCISDLL2 As clsCISDLL2 = Nothing)
         Dim sqllogon, sqlarray(), sqluser, sqlpassword, sqlserver, sCode, sValue As String
-        Dim sb As StringBuilder, al As ArrayList, HANA As String
-        Dim ar() As String, s As String
+        Dim sb As StringBuilder, al As ArrayList, HANA As String, DBNAME As String
+        Dim ar() As String, s, sYN As String
 
         If bSERVICE_LAYER = True Then
             Exit Sub
@@ -886,29 +824,35 @@ process:
             Catch
                 HANA = ""
             End Try
+            Try
+                DBNAME = sqlarray(5)
+            Catch ex As Exception
+                DBNAME = company
+            End Try
 
             ''"server=;initial catalog=;user id=;password=;Connect Timeout=3600; persist security info=True;packet size=4096;max pool size=1000;"
             sb = New StringBuilder(sqlserver)
 
 
 
-            ConnectionString_B1 = BuildConnectionString(sqluser, sqlpassword, sqlserver, company, HANA)
+            ConnectionString_B1 = BuildConnectionString(sqluser, sqlpassword, sqlserver, DBNAME, HANA)
 
             If sSQL.Trim <> "" Then
                 'Use the passed in SQL
             ElseIf bHANA Then
-                sSQL = " select ""Code"", ""U_Value"" from ""@JC1_CONFIG"" where ""Code"" in ('PriceLst', 'PriceWH', 'CostList', 'CostType', 'CostWH')"
+                sSQL = " select ""Code"", ""U_Value"", ""U_OnOff"" from ""@JC1_CONFIG"" where ""Code"" in ('PriceLst', 'PriceWH', 'CostList', 'CostType', 'CostWH', 'mPlaceOr','mSUBQuot','mUpdQuot','mUpdtOrd')"
             Else
-                sSQL = "select Code, U_Value from [@JC1_CONFIG] where Code in ('PriceLst', 'PriceWH', 'CostList', 'CostType', 'CostWH')"
+                sSQL = "select Code, U_Value, U_OnOff from [@JC1_CONFIG] where Code in ('PriceLst', 'PriceWH', 'CostList', 'CostType', 'CostWH', 'mPlaceOr','mSUBQuot','mUpdQuot','mUpdtOrd')"
             End If
 
-            al = ExecuteReaderList(sSQL, 2)
+            al = ExecuteReaderList(sSQL, 3)
 
             For i = 0 To al.Count - 1
                 ar = al(i)
 
                 sCode = ar(0)
                 sValue = ar(1)
+                sYN = ar(2)
 
                 Select Case sCode
                     Case "CostList"
@@ -921,6 +865,14 @@ process:
                         sPriceList = sValue
                     Case "PriceWH"
                         sPriceWH = sValue
+                    Case "mPlaceOr"
+                        oCISDLL2.bPLACEORDER = oCISDLL2.SetTrueFalse(sYN)
+                    Case "mSUBQuot"
+                        oCISDLL2.bSUBMITQUOTE = oCISDLL2.SetTrueFalse(sYN)
+                    Case "mUpdQuot"
+                        oCISDLL2.bUPDATESUBMITTED = oCISDLL2.SetTrueFalse(sYN)
+                    Case "mUpdtOrd"
+                        oCISDLL2.bUPDATEORDER = oCISDLL2.SetTrueFalse(sYN)
                 End Select
 
             Next
@@ -1747,11 +1699,6 @@ process:
 
         End If
 
-
-
-
-
-
         Return w.ToString
     End Function
     Private Function B1_GetItemInfo(ByVal sCardCode As String, ByVal sItemCode As String, ByVal quantity As Double, ByRef price As Double, ByVal dtDate As Date, ByRef description As String, PricelistToUse As String, ByRef dCost As Double, ByRef sTaxable As String, ByRef discount As Double) As Boolean
@@ -2530,9 +2477,20 @@ process:
         Dim SQLReader As SqlClient.SqlDataReader, ar() As String
         Dim ODBCommand As New Odbc.OdbcCommand, ODBCConnection As Odbc.OdbcConnection
         Dim ODBCReader As Odbc.OdbcDataReader
-        Dim sSetSchema As String
+        Dim sSetSchema, DBNAME As String, ar2() As String
 
         Dim al As New ArrayList
+        DBNAME = company
+        ar2 = ConnectionString_B1.Split(";")
+        Try
+            s = ar2(2)
+            ar2 = s.split("=")
+            DBNAME = ar2(1)
+        Catch ex As Exception
+            DBNAME = company
+        End Try
+
+
 
         Try
 
@@ -2565,7 +2523,7 @@ process:
                 ODBCConnection = New Odbc.OdbcConnection(ConnectionString_B1)
                 ODBCConnection.Open()
                 '
-                sSetSchema = "Set Schema " & company
+                sSetSchema = "Set Schema " & DBNAME
                 ODBCommand = New Odbc.OdbcCommand
                 ODBCommand.Connection = ODBCConnection
                 ODBCommand.CommandType = CommandType.Text

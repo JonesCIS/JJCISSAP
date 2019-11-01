@@ -15,6 +15,8 @@ Public Class Form1
 
         ComboBox1.Items.Add("PLACEORDER")
         ComboBox1.Items.Add("UPDATEORDER")
+        ComboBox1.Items.Add("SUBMITQUOTE")
+        ComboBox1.Items.Add("UPDATESUBMITTED")
         ComboBox1.Items.Add("GETITEMINFO")
         ComboBox1.Items.Add("SHIPTOINFO")
         ComboBox1.Items.Add("SPECIALPRICING")
@@ -150,7 +152,16 @@ Public Class Form1
                 'B1UAT
                 s = "{""parameters"":""%7b%22quoteid%22%3a10023%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""10023"",""prodmode"":true,""debug"":false}"
 
+            Case "SUBMITQUOTE"
 
+                s = "{""parameters"":""%7b%22quoteid%22%3a10024%2c%22customerid%22%3a5%2c%22customernumber%22%3a%22C40000%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-10-22%22%2c%22customdata%22%3a  %22JCS_SBOTESTUS%2c1%22%2c%22currencycode%22%3a%22USD%22%7d"",""quoteid"":""10024"",""prodmode"":true,""debug"":false}"
+
+                TextBox1.Text = s
+
+
+            Case "UPDATESUBMITTED"
+
+                s = "{""parameters"":""%7b%22quoteid%22%3a10024%2c%22customerid%22%3a5%2c%22customernumber%22%3a%22C40000%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-10-22%22%2c%22customdata%22%3a  %22JCS_SBOTESTUS%2c1%22%2c%22currencycode%22%3a%22USD%22%7d"",""quoteid"":""10024"",""prodmode"":true,""debug"":false}"
 
                 TextBox1.Text = s
             Case "PLACEORDERTEST"
