@@ -844,16 +844,6 @@ CISDLL2
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.ProductStatusCode">
 	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.QuestionId">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.PathIndex">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.Contents">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.OptionalContents">
-	<remarks/>
-</member><member name="T:CISDLL2.CIS_API.clsProductListQuestion">
-	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductListPart.QuoteProductId">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductListPart.Quoted">
@@ -932,8 +922,6 @@ CISDLL2
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.QuoteProductType">
 	<remarks/>
-</member><member name="T:CISDLL2.CIS_API.clsProductListPartCustom">
-	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.AggregateType">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.Features">
@@ -941,6 +929,8 @@ CISDLL2
 </member><member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.ExtraFieldData">
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsProductListPartAggregate">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.clsProductListPartCustom">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductListPartQuestion.Text">
 	<remarks/>
@@ -957,6 +947,16 @@ CISDLL2
 </member><member name="P:CISDLL2.CIS_API.clsProductListPartQuestion.RollupFieldData">
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsProductListPartQuestion">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.QuestionId">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.PathIndex">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.Contents">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.OptionalContents">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.clsProductListQuestion">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductListConfig.QuoteProductId">
 	<remarks/>
@@ -1284,10 +1284,6 @@ CISDLL2
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsContact.IsDealer">
 	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsContact.UseRawContactName">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsContact.UseRawFormattedAddress">
-	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsContact">
 	<remarks/>
 </member><member name="F:CISDLL2.CIS_API.QuoteStatus.CREATE">
@@ -1462,6 +1458,8 @@ CISDLL2
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsCustomer.CSRId">
 	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsCustomer.ExternalID">
+	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsCustomer.ExternalReference1">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsCustomer.ExternalReference2">
@@ -1483,6 +1481,8 @@ CISDLL2
 </member><member name="F:CISDLL2.CIS_API.CustomerStatus.Unverified_Credit">
 	<remarks/>
 </member><member name="F:CISDLL2.CIS_API.CustomerStatus.Unverified_Delinquent">
+	<remarks/>
+</member><member name="F:CISDLL2.CIS_API.CustomerStatus.Unverified_Synchronization">
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.CustomerStatus">
 	<remarks/>

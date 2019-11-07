@@ -223,8 +223,6 @@
           <s:element minOccurs="1" maxOccurs="1" name="IsActive" type="s:boolean" />
           <s:element minOccurs="1" maxOccurs="1" name="IsDefault" type="s:boolean" />
           <s:element minOccurs="1" maxOccurs="1" name="IsDealer" type="s:boolean" />
-          <s:element minOccurs="1" maxOccurs="1" name="UseRawContactName" type="s:boolean" />
-          <s:element minOccurs="1" maxOccurs="1" name="UseRawFormattedAddress" type="s:boolean" />
         </s:sequence>
       </s:complexType>
       <s:simpleType name="QuoteStatus">
@@ -783,17 +781,6 @@
           <s:enumeration value="EXPITEM" />
         </s:restriction>
       </s:simpleType>
-      <s:complexType name="clsProductListPartAggregate">
-        <s:complexContent mixed="false">
-          <s:extension base="tns:clsProductListPart">
-            <s:sequence>
-              <s:element minOccurs="1" maxOccurs="1" name="AggregateType" type="tns:AggregateType" />
-              <s:element minOccurs="0" maxOccurs="1" name="Features" type="s:string" />
-              <s:element minOccurs="0" maxOccurs="1" name="ExtraFieldData" type="tns:ArrayOfT_FIELDDATA" />
-            </s:sequence>
-          </s:extension>
-        </s:complexContent>
-      </s:complexType>
       <s:complexType name="clsProductListPartQuestion">
         <s:complexContent mixed="false">
           <s:extension base="tns:clsProductListPart">
@@ -825,6 +812,17 @@
       <s:complexType name="clsProductListPartCustom">
         <s:complexContent mixed="false">
           <s:extension base="tns:clsProductListPart" />
+        </s:complexContent>
+      </s:complexType>
+      <s:complexType name="clsProductListPartAggregate">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:clsProductListPart">
+            <s:sequence>
+              <s:element minOccurs="1" maxOccurs="1" name="AggregateType" type="tns:AggregateType" />
+              <s:element minOccurs="0" maxOccurs="1" name="Features" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ExtraFieldData" type="tns:ArrayOfT_FIELDDATA" />
+            </s:sequence>
+          </s:extension>
         </s:complexContent>
       </s:complexType>
       <s:complexType name="ArrayOfResolvedPriceValue">

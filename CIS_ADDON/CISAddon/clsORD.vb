@@ -65,6 +65,7 @@ Public Class clsORD
     Public bAltPrLst As Boolean
     Public sAltPrLst As String
     Public bSlsRepCk As Boolean
+    Public bCISSynCn As Boolean
     Public bInclAnQu As Boolean
     Public sAnswerSeparator As String
     Public sQASeparator As String
@@ -120,7 +121,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "14.12"
+            sVersion = "14.13"
 
             If 1 = 2 Then
                 Dim aName(), sKey, sName As String
@@ -271,6 +272,7 @@ Public Class clsORD
                     AddOneConfigRecord("CISSynBz", "Synch BPs To CIS from Form", "Y", sTname)
                     AddOneConfigRecord("CISSynST", "Synch ShipTo's To CIS", "N", sTname)
                     AddOneConfigRecord("CISSynLd", "Synch Leads To CIS", "N", sTname)
+                    AddOneConfigRecord("CISSynCn", "Synch BP Contacts To CIS", "N", sTname)
                     AddOneConfigRecord("CISUrl", "CIS Web Service Url", "N", sTname)
                     AddOneConfigRecord("CISUser", "CIS user", "N", sTname)
                     AddOneConfigRecord("CISPwd", "CIS Password", "N", sTname)
@@ -505,6 +507,14 @@ Public Class clsORD
             Else
                 bLeads = False
             End If
+
+            GetOneConfigRec("CISSynCn", sYN, sValue)
+            If sYN = "Y" Then
+                bCISSynCn = True
+            Else
+                bCISSynCn = False
+            End If
+
             '
             GetOneConfigRec("Invoice", sYN, sValue)
             If sYN = "Y" Then

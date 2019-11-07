@@ -533,19 +533,19 @@ process:
 
                 ElseIf operation = OP_PLACEORDER Then
 
-                    s = oCISDLL2.PlaceOrder(source, w, obj, False, False)
+                    s = oCISDLL2.PlaceOrder(source, w, obj, False, False, operation)
 
                 ElseIf operation = OP_UPDATEORDER Then
 
-                    s = oCISDLL2.PlaceOrder(source, w, obj, True, False)
+                    s = oCISDLL2.PlaceOrder(source, w, obj, True, False, operation)
 
                 ElseIf operation = OP_SUBMITQUOTE Then
 
-                    s = oCISDLL2.PlaceOrder(source, w, obj, False, True)
+                    s = oCISDLL2.PlaceOrder(source, w, obj, False, True, operation)
 
                 ElseIf operation = OP_UPDATESUBMITTED Then
 
-                    s = oCISDLL2.PlaceOrder(source, w, obj, True, True)
+                    s = oCISDLL2.PlaceOrder(source, w, obj, True, True, operation)
 
                 Else
 
@@ -1814,85 +1814,96 @@ process:
 
             Else
 
-                Currency = ""
-                If PricelistToUse = "" Then
-
-
-                    'Get Pricelist for Customer
-                    sSQL = "Select ""ListNum"", ""GroupCode"", ""Currency"" from ocrd where ""CardCode"" = '" & sCardCode & "'"
-                    bOK = ExecuteReader(sSQL, ar, 3)
-                    If bOK Then
-                        PricelistToUse = ar(0)
-                        GroupCode = ar(1)
-                        Currency = ar(2)
-
-                    Else
-                        sErrorMsg = "B1_GetItemInfo. Business Partner not found: " & sCardCode
-                        Dim ex As New Exception(sErrorMsg)
-                        Throw ex
+                If sCardCode.Trim = "" Then
+                    If PricelistToUse = "" Then
+                        PricelistToUse = "1"
                     End If
 
-                    'Look up the exchange Rate
-                    xrate = GetExchangeRate(Currency, dtDate)
-                    PrimaryPrice = GetPrimaryPrice(PricelistToUse, sItemCode, AddPrice1, Currency1, AddPrice2, Currency2)
+                    sSQL = "select ""Price"" from itm1 where ""PriceList"" = " & PricelistToUse & " and ""ItemCode"" = '" & sItemCode.Trim & "'"
 
-                    'Check for Special Pricing
-                    sSQL = " Select ""Price"", ""Discount"" from OSPP where "
-                    'sSQL &= " (""ListNum"" = 0 or ""ListNum"" = " & PricelistToUse.Trim & ") and "
-                    sSQL &= " (""ItemCode"" = '" & sItemCode.Trim & "'"
-                    sSQL &= " and ""CardCode"" =  '" & sCardCode & "'"
-                    sSQL &= ") order by ""ListNum"""
-                    bOK = ExecuteReader(sSQL, ar, 2)
-                    If bOK Then ' A Special override price has been found so use it
-                        SpecialPrice = ar(0) 'Discounted - caution - price in ospp may not be up to date
-                        'discount = ar(1)
-                        'SpecialPrice = PrimaryPrice * ((100 - discount) / 100)
-                        price = SpecialPrice / xrate
-                        price = Math.Round(price, 2)
-                        Return True
-                    Else 'Check for a discount customer group override - or use default price from itm1
+                Else
 
-                        sSQL = " Select ""MainCurncy"" from OADM "
-                        bOK = ExecuteReader(sSQL, ar, 1)
-                        MainCurncy = ar(0).Trim
 
-                        'Specific Customer -Item Group
-                        If MainCurncy = Currency Then
-                            DiscGroupPrice = PrimaryPrice
-                            DiscGroupXrate = 1
-                        ElseIf Currency = Currency1 Then
-                            DiscGroupPrice = AddPrice1
-                            DiscGroupXrate = 1
-                        ElseIf Currency = Currency2 Then
-                            DiscGroupPrice = AddPrice2
-                            DiscGroupXrate = 1
+
+                    Currency = ""
+                    If PricelistToUse = "" Then
+
+
+                        'Get Pricelist for Customer
+                        sSQL = "Select ""ListNum"", ""GroupCode"", ""Currency"" from ocrd where ""CardCode"" = '" & sCardCode & "'"
+                        bOK = ExecuteReader(sSQL, ar, 3)
+                        If bOK Then
+                            PricelistToUse = ar(0)
+                            GroupCode = ar(1)
+                            Currency = ar(2)
+
                         Else
-                            DiscGroupPrice = PrimaryPrice
-                            DiscGroupXrate = xrate 'use the system price and convert by rate.
+                            sErrorMsg = "B1_GetItemInfo. Business Partner not found: " & sCardCode
+                            Dim ex As New Exception(sErrorMsg)
+                            Throw ex
                         End If
 
+                        'Look up the exchange Rate
+                        xrate = GetExchangeRate(Currency, dtDate)
+                        PrimaryPrice = GetPrimaryPrice(PricelistToUse, sItemCode, AddPrice1, Currency1, AddPrice2, Currency2)
 
-                        bOK = GetEDG1_Discount(sCardCode.Trim, GroupCode.Trim, sItemCode.Trim, ItmsGrpCod.Trim, DiscGroupPrice, DiscGroupXrate, price)
-                        If bOK Then Return True 'bOK will always return true - either normal or discounted price
+                        'Check for Special Pricing
+                        sSQL = " Select ""Price"", ""Discount"" from OSPP where "
+                        'sSQL &= " (""ListNum"" = 0 or ""ListNum"" = " & PricelistToUse.Trim & ") and "
+                        sSQL &= " (""ItemCode"" = '" & sItemCode.Trim & "'"
+                        sSQL &= " and ""CardCode"" =  '" & sCardCode & "'"
+                        sSQL &= ") order by ""ListNum"""
+                        bOK = ExecuteReader(sSQL, ar, 2)
+                        If bOK Then ' A Special override price has been found so use it
+                            SpecialPrice = ar(0) 'Discounted - caution - price in ospp may not be up to date
+                            'discount = ar(1)
+                            'SpecialPrice = PrimaryPrice * ((100 - discount) / 100)
+                            price = SpecialPrice / xrate
+                            price = Math.Round(price, 2)
+                            Return True
+                        Else 'Check for a discount customer group override - or use default price from itm1
 
+                            sSQL = " Select ""MainCurncy"" from OADM "
+                            bOK = ExecuteReader(sSQL, ar, 1)
+                            MainCurncy = ar(0).Trim
+
+                            'Specific Customer -Item Group
+                            If MainCurncy = Currency Then
+                                DiscGroupPrice = PrimaryPrice
+                                DiscGroupXrate = 1
+                            ElseIf Currency = Currency1 Then
+                                DiscGroupPrice = AddPrice1
+                                DiscGroupXrate = 1
+                            ElseIf Currency = Currency2 Then
+                                DiscGroupPrice = AddPrice2
+                                DiscGroupXrate = 1
+                            Else
+                                DiscGroupPrice = PrimaryPrice
+                                DiscGroupXrate = xrate 'use the system price and convert by rate.
+                            End If
+
+
+                            bOK = GetEDG1_Discount(sCardCode.Trim, GroupCode.Trim, sItemCode.Trim, ItmsGrpCod.Trim, DiscGroupPrice, DiscGroupXrate, price)
+                            If bOK Then Return True 'bOK will always return true - either normal or discounted price
+
+                        End If
                     End If
+
+                    '        'code to handle additional currencies if no special pricing
+                    '        sSQL = " Select "
+                    '        sSQL &= " case '" & Currency.Trim & "'"
+                    '        sSQL &= "   when t1.""MainCurncy"" then t0.""Price"" "
+                    '        sSQL &= "   when  t0.""Currency1"" then t0.""AddPrice1"" "
+                    '        sSQL &= " 	when t0.""Currency2"" then t0.""AddPrice2"" "
+                    '        sSQL &= " 	else t0.""Price"""
+                    '        sSQL &= " End"
+                    '        sSQL &= " from ITM1 T0"
+                    '        sSQL &= " inner join ""OADM"" t1 on 1 = 1 "
+                    '        sSQL &= " where t0.""ItemCode"" = '" & sItemCode.Trim & "'"
+                    '        sSQL &= " and t0.""PriceList"" = " & PricelistToUse.Trim
+
+
                 End If
-
-                '        'code to handle additional currencies if no special pricing
-                '        sSQL = " Select "
-                '        sSQL &= " case '" & Currency.Trim & "'"
-                '        sSQL &= "   when t1.""MainCurncy"" then t0.""Price"" "
-                '        sSQL &= "   when  t0.""Currency1"" then t0.""AddPrice1"" "
-                '        sSQL &= " 	when t0.""Currency2"" then t0.""AddPrice2"" "
-                '        sSQL &= " 	else t0.""Price"""
-                '        sSQL &= " End"
-                '        sSQL &= " from ITM1 T0"
-                '        sSQL &= " inner join ""OADM"" t1 on 1 = 1 "
-                '        sSQL &= " where t0.""ItemCode"" = '" & sItemCode.Trim & "'"
-                '        sSQL &= " and t0.""PriceList"" = " & PricelistToUse.Trim
-
-
-
 
 
 
@@ -2357,7 +2368,7 @@ process:
         Dim SQLReader As SqlClient.SqlDataReader
         Dim ODBCommand As New Odbc.OdbcCommand, ODBCConnection As Odbc.OdbcConnection
         Dim ODBCReader As Odbc.OdbcDataReader
-        Dim sSetSchema As String
+        Dim sSetSchema, DBNAME, ar2(), ar3() As String
 
 
         Try
@@ -2405,7 +2416,12 @@ process:
                 ODBCConnection = New Odbc.OdbcConnection(ConnectionString_B1)
                 ODBCConnection.Open()
                 '
-                sSetSchema = "Set Schema " & company
+                'Get the schema from the Connection String and set it
+                ar2 = ConnectionString_B1.Split(";")
+                ar3 = ar2(2).Split("=")
+                DBNAME = ar3(1)
+                sSetSchema = "Set Schema " & DBNAME
+                '
                 ODBCommand = New Odbc.OdbcCommand
                 ODBCommand.Connection = ODBCConnection
                 ODBCommand.CommandType = CommandType.Text
@@ -2417,7 +2433,7 @@ process:
                 ODBCommand.CommandType = CommandType.Text
                 If bCommand Then
 
-                    ODBCommand.CommandText = sSetSchema
+                    ODBCommand.CommandText = sSQL
                     j = ODBCommand.ExecuteNonQuery()
                     If j > 0 Then
                         Return True

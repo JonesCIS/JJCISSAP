@@ -73,6 +73,7 @@ Public Class clsCISDLL2
     Public BatchCode As String = ""
     Public BatchData As String = ""
     Public bPLACEORDER, bUPDATEORDER, bSUBMITQUOTE, bUPDATESUBMITTED
+    Public bCISSynCn As Boolean
     Public Enum PPSTranType
         Material
         Operation
@@ -1662,19 +1663,19 @@ Public Class clsCISDLL2
             '    GetCustomerInfo(source, w, obj)
             Case OP_PLACEORDER
                 Trace.WriteLine(OP_PLACEORDER)
-                PlaceOrder(source, w, obj, False, False)
+                PlaceOrder(source, w, obj, False, False, Operation)
                 Trace.Flush()
             Case OP_SUBMITQUOTE
                 Trace.WriteLine(OP_SUBMITQUOTE)
-                PlaceOrder(source, w, obj, False, True)
+                PlaceOrder(source, w, obj, False, True, Operation)
                 Trace.Flush()
             Case OP_UPDATEORDER
                 Trace.WriteLine(OP_UPDATEORDER)
-                PlaceOrder(source, w, obj, True, False)
+                PlaceOrder(source, w, obj, True, False, Operation)
                 Trace.Flush()
             Case OP_UPDATESUBMITTED
                 Trace.WriteLine(OP_UPDATESUBMITTED)
-                PlaceOrder(source, w, obj, True, True)
+                PlaceOrder(source, w, obj, True, True, Operation)
                 Trace.Flush()
 
                 'Case "PLACEORDERTEST"
@@ -1922,6 +1923,8 @@ Public Class clsCISDLL2
                 bUPDATESUBMITTED = SetTrueFalse(sYN)
             Case "mUpdtOrd"
                 bUPDATEORDER = SetTrueFalse(sYN)
+            Case "CISSynCn"
+                bCISSynCn = SetTrueFalse(sYN)
         End Select
 
     End Sub
@@ -1987,7 +1990,7 @@ Public Class clsCISDLL2
         Return True
 
     End Function
-    Public Function PlaceOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject, ByVal bUpate As Boolean, ByVal bB1Quote As Boolean) As String
+    Public Function PlaceOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject, ByVal bUpate As Boolean, ByVal bB1Quote As Boolean, operation As String) As String
         Dim sData As String, ds As DataSet, bOK, dFound As Boolean
         Dim iQuoteId As Integer, sQuoteID As String, dQuoteid As Double
         Dim sOrderId, sDocnum As String
@@ -1998,7 +2001,7 @@ Public Class clsCISDLL2
         Dim sShipName As String, sShipCompany As String, sShipAddr1 As String, sShipCity As String, sShipState As String, sShipZip As String, sShipJurisdiction As String
         Dim oOrdr As SAPbobsCOM.Documents, iret, ierr As Integer, serr, s, s2 As String, sItemCode As String, dQty As Double, dDeltaCut, dCommission, dPrice, dPermitCost, dPermitPrice As Double
         Dim xsw As System.Xml.XmlWriter, sr As StreamWriter, i, j As Integer, sPriceList, sQuoteProductID As String, bExists As Boolean, sTestQuoteID As String
-        Dim oCEC As SAPbobsCOM.CustomerEquipmentCards, sItemCodeCEC, sFirstItemCodeCEC, sStoreCode As String, bProdMode As Boolean
+        Dim oCEC As SAPbobsCOM.CustomerEquipmentCards, sItemCodeCEC, sFirstItemCodeCEC, sStoreCode As String
         Dim oSVC As SAPbobsCOM.ServiceCalls, bPermit As Boolean, sArray() As String
         Dim sPhone, sFax, sContact As String, dtTable As DataTable
         Dim sSQL, sProdQuoteID, sStoreNbr As String, bExternal As Boolean
@@ -2026,7 +2029,7 @@ Public Class clsCISDLL2
         Dim oProductListQuestion As CIS_API.clsProductListQuestion
         Dim oProductListPart As CIS_API.clsProductListPart
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
-        Dim dTotprice, dCost As Double, sAnswerText, sBOM, sFactory, sAbs, sCISParam As String
+        Dim dTotprice, dCost As Double, sAnswerText, sBOM, sFactory, sAbs, sCISParam, sStatus As String
         Dim oOCRD As SAPbobsCOM.BusinessPartners, iContactCode As Integer
         Dim bQuoteChanged As Boolean, sXML, sSalesItem As String ', sB1QuoteID
         Dim sCartonID, sConfirmation, sConfirmationLine, sConfigParent, sConfigItemCode, osComments As String, dConfigTotalPrice, dConfigLineTotal, dConfigTotalQty As Double
@@ -2061,26 +2064,20 @@ Public Class clsCISDLL2
 
             'InitConstantsSL()
             sQuoteID = data("quoteid")
-            bProdMode = data("prodmode")
             oCIS_API = Init_CIS_API_SL()
 
             'First Get the Quote data by calling CIS API Web service here. 
             GetCIS_Quote_SL(sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
 
             sQuoteNum = oQuoteHeader.QuoteNumberBase
-
-            If bProdMode Then
-                bExists = DoesOrderExist(sQuoteNum, sDocentry, oOrderJS, oOrdr, bUpate, bB1Quote) 'sQuoteID
-            Else
-                bExists = False
-            End If
+            bExists = DoesOrderExist(sQuoteNum, sDocentry, oOrderJS, oOrdr, bUpate, bB1Quote) 'sQuoteID
 
             If bUpate = False Then
                 'Adding new document.
 
 
                 If bExists Then
-                    'If this order already exists as an order then just update and return success to CIS 
+                    'If this order already exists as an order or quote then just update and return success to CIS 
 
 
                     'This will set status in CIS appropriately to "Active" (Ordered)
@@ -2091,8 +2088,25 @@ Public Class clsCISDLL2
                     '    Throw ex1
                     'End If
 
+                    If operation = OP_UPDATESUBMITTED Then
 
-                    If oOrderJS("DocumentStatus") = SAPbobsCOM.BoStatus.bost_Open.ToString Then
+
+                        If oQuoteHeader.Status <> CIS_API.QuoteStatus.SUPERCEDE Then
+                            Dim ex1 As New Exception("Quote must be in superceded status: " & sQuoteID & " Docentry: " & sDocentry)
+                            Throw ex1
+                        End If
+
+                        'Just cancel this quote and return success
+                        'quote is being revised in CIS and cannot be changed.
+
+                    ElseIf oOrderJS("Cancelled") = BoYesNoEnum.tYES.ToString Then
+                        'This is a cancelled quote order
+                        'Proceed with creating a new one. 
+                        oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
+                        oOrderJS = New Jayrock.Json.JsonObject
+
+
+                    ElseIf oOrderJS("DocumentStatus") = SAPbobsCOM.BoStatus.bost_Open.ToString Then
                         'If oOrdr.DocumentStatus = SAPbobsCOM.BoStatus.bost_Open Then
 
                         'Check that the QuoteID has not changed
@@ -2133,9 +2147,20 @@ Public Class clsCISDLL2
                     Throw ex
 
                 Else
-                    'No Problem - just proceed with the update
 
+                    sStatus = oQuoteHeader.Status
+                    sDocnum = oOrderJS("DocNum").ToString
+
+                    If sStatus.Trim = "999" Or sStatus.Trim = "8" Or sStatus.Trim = "9" Then
+                        'CancelServiceCall(sQuoteID)
+                        CancelOneB1Doc(oOrdr, oOrderJS, bB1Quote)
+
+                        GoTo return_success
+                    Else
+                        'No Problem - just proceed with the update
+                    End If
                 End If
+
 
 
             End If
@@ -2373,6 +2398,48 @@ return_success:
         End Try
 
     End Function
+    Private Sub CancelOneB1Doc(oDoc As SAPbobsCOM.Documents, oDocJS As Jayrock.Json.JsonObject, bB1Quote As Boolean)
+        Dim iret, ierr As Integer, serr As String
+
+        Try
+
+
+            If bServiceLayer Then
+
+                Dim ex As New Exception("Cancel not supported by Service Layer")
+                Throw ex
+                'add code here for service layer if ever needed. 
+
+
+            Else
+
+
+                If oDoc.Cancelled = BoYesNoEnum.tYES Then
+                    'exit sub - already cancelled
+                    Exit Sub
+
+                End If
+
+                iret = oDoc.Cancel()
+                If iret <> 0 Then
+                    oCompany.GetLastError(ierr, serr)
+                    Dim ex As New Exception(serr)
+                    Throw ex
+                End If
+
+
+            End If
+
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("CancelOneB1Doc " & ex.Message)
+            Throw ex1
+
+        End Try
+
+    End Sub
+
+
     'Public Function UpdateOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject, Optional ByVal bB1Quote As Boolean = False) As String
     '    '' data sample - TBD but below is suggestion
     '    ' data = {"quoteid":10008,"prodmode":True}
@@ -2711,6 +2778,15 @@ return_success:
                 bVndSmtPt = False
             End If
 
+            'Synch Contacts
+            GetOneConfigRec("CISSynCn", sYN, sValue, oCompany)
+            If sYN = "Y" Then
+                bCISSynCn = True
+            Else
+                bCISSynCn = False
+            End If
+
+
             'BomAnsDesc
             GetOneConfigRec("BomAnDsc", sYN, sValue, oCompany)
             If sYN = "Y" Then
@@ -2872,6 +2948,7 @@ return_success:
                 Return False
             End If
 
+
             sDocentry = oDocJS("DocEntry").ToString
             If oDocJS("U_JC1_CIS_Id") Is Nothing Then
                 oDocJS("U_JC1_CIS_Id") = ""
@@ -2916,11 +2993,13 @@ return_success:
                 'sB1QuoteID = rs.Fields.Item(2).Value
                 oDoc.Browser.Recordset = rs
                 oDoc.Browser.MoveFirst()
+
                 oDocJS = New Jayrock.Json.JsonObject
                 oDocJS.Add("DocumentStatus", oDoc.DocumentStatus.ToString)
                 oDocJS.Add("U_JC1_CIS_Num", oDoc.UserFields.Fields.Item("U_JC1_CIS_Num").Value)
                 oDocJS.Add("U_JC1_CIS_Id", oDoc.UserFields.Fields.Item("U_JC1_CIS_Id").Value)
                 oDocJS.Add("DocNum", oDoc.DocNum)
+                oDocJS.Add("Cancelled", oDoc.Cancelled.ToString)
 
                 Return True
             Else
@@ -3463,11 +3542,18 @@ InvalidCustomer:
             AddOrUpdateJSONField(oOrderJS, bUpdate, "DocCurrency", sCurrency) '
 
             'set contact person to default
-            iContactCode = GetContactPersonCode(jsBP("CardCode"), jsBP("ContactPerson"), jsBP)
-            If iContactCode <> -1 Then
-                'oOrderJS.Add("ContactPersonCode", iContactCode)
+            s = oQuoteHeader.Contact.ExternalReference1
+            If IsNumeric(s) Then
+                iContactCode = CInt(s)
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "ContactPersonCode", iContactCode) '
+            Else
+                'Do nothing - just leave it blank
             End If
+            'iContactCode = GetContactPersonCode(jsBP("CardCode"), jsBP("ContactPerson"), jsBP)
+            'If iContactCode <> -1 Then
+            '    'oOrderJS.Add("ContactPersonCode", iContactCode)
+
+            'End If
 
             sShipType = ""
             sReceivedDate = ""
@@ -6599,6 +6685,16 @@ Next_Bom_Item:
 
             End If
 
+
+
+            If bCISSynCn = True Then
+
+
+                HandleBPContacts(oBP, sCISCustId)
+
+
+            End If
+
         Catch ex As Exception
 
             GetOneConfigRec("CISAPIKey", sYN, CISKey, oCompany)
@@ -6729,7 +6825,7 @@ Next_Bom_Item:
             End If
         Else
             'Get CIS user id for the default sales rep
-            If bSlsRepCk Then
+            If bSlsRepCk And SalesPersonCode <> "-1" Then
                 bFound = CISB1SalesmanQuery(SalesPersonCode, CISUser)
                 If bFound Then
                     oCustomer.SalesRepId = CISUser
@@ -6959,6 +7055,82 @@ Next_Bom_Item:
         Return sCurrency
 
     End Function
+    Private Sub HandleBPContacts(oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String)
+        Dim i As Integer, oContact As CIS_API.clsContact
+        Dim oCreateContactResponse As CIS_API.clsCreateContactResponse
+        Dim oContactResponse As CIS_API.clsGetContactResponse
+        Dim sContactID As String, oUpdateContactResponse As CIS_API.clsUpdateContactResponse
+        Dim iErr, iRet As Integer, sErr, s, s2, sName As String, schar, sInternalCode As String
+
+        schar = Chr(34)
+
+        Try
+
+            For i = 0 To oBP.ContactEmployees.Count - 1
+                oBP.ContactEmployees.SetCurrentLine(i)
+
+
+
+
+
+                sName = oBP.ContactEmployees.Name
+                If sName.Trim = "" Then
+                    GoTo Next_For
+                End If
+
+                sInternalCode = oBP.ContactEmployees.InternalCode
+                If sInternalCode.Trim = "" Then
+                    GoTo Next_For
+                End If
+
+
+                sContactID = CISContactQuery(oCIS_API, sCISCustId, sInternalCode)
+
+                If sContactID.Trim <> "" Then
+
+                    'Update Existing
+                    oContactResponse = oCIS_API.GetContact(sContactID, Nothing)
+                    oContact = oContactResponse.Contact
+                    CISContactFields(oContact, oBP, sCISCustId)
+                    oUpdateContactResponse = oCIS_API.UpdateContact(oContact, Nothing)
+                    If oUpdateContactResponse.success = True Then
+                        'OK - Do Nothing
+                    Else
+                        Dim ex As New Exception("Failed to update Contact  for Customer" & oBP.CardCode & " " & oUpdateContactResponse.message & " Contact Name: " & sName)
+                        Throw ex
+                    End If
+
+                Else
+                    'AddNew
+                    oContact = New CIS_API.clsContact
+                    CISContactFields(oContact, oBP, sCISCustId)
+                    Try
+                        oCreateContactResponse = oCIS_API.CreateContact(oContact, Nothing)
+                    Catch ex As Exception
+                        s = ex.Message
+                        Throw ex
+                    End Try
+
+                    If oCreateContactResponse.success = True Then
+                        sContactID = oCreateContactResponse.ContactId
+                    Else
+                        s = oCreateContactResponse.message
+                        Dim ex As New Exception("Failed to add Contact for Customer" & oBP.CardCode & " " & oCreateContactResponse.message & " Contact: " & oBP.Addresses.AddressName)
+                        Throw ex
+                    End If
+
+                End If
+
+Next_For:
+
+            Next
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("Error in HandleBPContacts. " & ex.Message)
+            Throw ex1
+        End Try
+
+    End Sub
     Private Sub HandleShipTo(oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String, bIsDealer As Boolean)
         Dim i As Integer, oShipTo As CIS_API.clsShipTo
         Dim oCreateShipToResponse As CIS_API.clsCreateShipToResponse
@@ -7038,6 +7210,46 @@ Next_For:
         End Try
 
     End Sub
+    Private Function CISContactQuery(oCIS_API As CIS_API.CIS_API4, sCISCustId As String, sInternalCode As String) As String
+        Dim qryInput As New CIS_API.clsLocationQueryInput
+        Dim FilterList(1) As CIS_API.clsLocationFilter
+        Dim sContactID As String
+        Dim oqryResponse As CIS_API.clsContactQueryResponse, oContact As CIS_API.clsContact
+
+        If 1 = 2 Then
+            ReDim FilterList(0)
+        End If
+
+
+        FilterList(0) = New CIS_API.clsLocationFilter
+
+        FilterList(0).Field = CIS_API.LocationField.ENTITYID
+        FilterList(0).PredValue = sCISCustId
+        FilterList(0).Relation = CIS_API.QueryRelation.EQ
+
+        FilterList(1) = New CIS_API.clsLocationFilter
+        FilterList(1).Field = CIS_API.LocationField.EXTREFERENCE1
+        FilterList(1).PredValue = sInternalCode
+        FilterList(1).Relation = CIS_API.QueryRelation.EQ
+
+        qryInput.FilterList = FilterList
+        oqryResponse = oCIS_API.QueryContacts(qryInput, Nothing)
+        If oqryResponse.success = True Then
+            If oqryResponse.NumberFound > 0 Then
+                oContact = oqryResponse.Contacts(0)
+                If 1 = 2 Then
+                    oContact = oqryResponse.Contacts(1)
+                End If
+                sContactID = oContact.ContactId
+            Else
+                sContactID = ""
+            End If
+        Else
+            sContactID = ""
+        End If
+
+        Return sContactID
+    End Function
     Private Function CISShipToQuery(oCIS_API As CIS_API.CIS_API4, sCISCustId As String, sShipTo As String, bIsDealer As Boolean) As String
         Dim qryInput As New CIS_API.clsLocationQueryInput
         Dim FilterList(2) As CIS_API.clsLocationFilter
@@ -7075,6 +7287,32 @@ Next_For:
 
         Return s
     End Function
+    Private Sub CISContactFields(oContact As CIS_API.clsContact, oBP As SAPbobsCOM.BusinessPartners, sCISCustID As String)
+        Dim s As String
+
+        oContact.EntityId = sCISCustID 'B1 Customer
+        oContact.ExternalReference1 = oBP.ContactEmployees.InternalCode.ToString
+
+        If oBP.ContactEmployees.Active = BoYesNoEnum.tYES Then
+            oContact.IsActive = True
+        Else
+            oContact.IsActive = False
+        End If
+
+        oContact.ContactNameRaw = oBP.ContactEmployees.Name
+        oContact.FormattedAddressRaw = oBP.ContactEmployees.Address
+
+        Try
+            oContact.ContactEmail = oBP.ContactEmployees.E_Mail
+        Catch
+        End Try
+
+        Try
+            oContact.ContactPhone = oBP.ContactEmployees.Phone1
+        Catch
+        End Try
+
+    End Sub
     Private Sub CISShipToFields(oShipTo As CIS_API.clsShipTo, oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String)
         Dim sShipName, sZone As String
 
