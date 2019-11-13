@@ -166,7 +166,7 @@ Public Class B1ToCIS_WS
 
 
 
-                        sMsg = "Service Layer OK. "
+                        sMsg = "Service Layer OK. " & company
                         bSuccess = True
 
                         Try

@@ -404,6 +404,7 @@ Public Class clsCISDLL2
                 cardcode = objparameters("customernumber").ToString
             Catch ex As Exception
                 Dim ex1 As New Exception("customernumber parameter missing.")
+                cardcode = ""
             End Try
 
 
@@ -3808,17 +3809,13 @@ InvalidCustomer:
                         Throw ex1
                     End Try
                 Else
-                    If bSlsRepCk Then
-                        Dim ex As New Exception("CIS Salesman User not found!")
-                        Throw ex
-                    Else
-                        iCisUser = 0
-                        Return False
-                    End If
+                    iCisUser = 0
+                    Return False
 
                 End If
                 Return True
             Else
+                'The query failed so issue error
                 Dim ex As New Exception(oqryResponse.message)
                 Throw ex
             End If
@@ -6428,7 +6425,7 @@ Next_Bom_Item:
         Dim oDealer As CIS_API.clsDealer, iErr, iRet As Integer, sCISDealerId, sCISEntityID, sErr As String
         Dim bfound As Boolean, oBP As SAPbobsCOM.BusinessPartners, bOK As Boolean
         Dim IDList() As Integer
-        Dim sYN, CISKey, CISPwd, CIS_APIUrl, CISUser, sMSG, s, s2 As String
+        Dim sYN, CISKey, CISPwd, CIS_APIUrl, CISUser, sMSG, sErrMsg, s, s2 As String
         sCISDealerId = "0"
 
         Try
@@ -6544,7 +6541,7 @@ Next_Bom_Item:
 
             If sCompanyCustomized = "BOGEN" Then
 
-                HandleOneBP(sCardCode, sUpdateShipTo, oCompany, bSlsRepCk, sCISDealerId)
+                HandleOneBP(sCardCode, sUpdateShipTo, oCompany, sCISDealerId, sErrMsg)
 
 
             End If
@@ -6566,7 +6563,7 @@ Next_Bom_Item:
         End Try
 
     End Sub
-    Public Sub HandleOneBP(sCardCode As String, sUpdateShipTo As String, oCompany As SAPbobsCOM.Company, bSlsRepCk_In As Boolean, Optional sCISDealerID As String = "0")
+    Public Sub HandleOneBP(sCardCode As String, sUpdateShipTo As String, oCompany As SAPbobsCOM.Company, sCISDealerID As String, ByRef sErrMsg As String)
         Dim qryInput As New CIS_API.clsLocationQueryInput
         Dim FilterList(0) As CIS_API.clsLocationFilter
         Dim oqryResponse As CIS_API.clsCustomerQueryResponse
@@ -6586,15 +6583,17 @@ Next_Bom_Item:
 
             oBP = oCompany.GetBusinessObject(BoObjectTypes.oBusinessPartners)
             bOK = oBP.GetByKey(sCardCode)
+            sErrMsg = ""
 
+
+
+            If bOK = False Then
+                Dim ex As New Exception(" BP not found: " & sCardCode)
+                Throw ex
+            End If
 
             If oBP.Valid = BoYesNoEnum.tNO Then
                 Exit Sub
-            End If
-
-            If bOK = False Then
-                Dim ex As New Exception("HandleOneBP. BP not found: " & sCardCode)
-                Throw ex
             End If
 
 
@@ -6621,7 +6620,7 @@ Next_Bom_Item:
                 sCISCustId = oCustomer.CustomerId
 
                 '
-                CISCustomerFields(oCustomer, oBP, oCompany, sCurrency, sCISDealerID)
+                CISCustomerFields(oCustomer, oBP, oCompany, sCurrency, sCISDealerID, sErrMsg)
                 oUpdateCustomerResponse = oCIS_API.UpdateCustomer(oCustomer, Nothing)
                 If oUpdateCustomerResponse.success = True Then
                     'OK - Do Nothing
@@ -6651,7 +6650,7 @@ Next_Bom_Item:
 
                 'Create New
                 oCustomer = New CIS_API.clsCustomer
-                CISCustomerFields(oCustomer, oBP, oCompany, sCurrency, sCISDealerID)
+                CISCustomerFields(oCustomer, oBP, oCompany, sCurrency, sCISDealerID, sErrMsg)
                 oCustomer.CustomerNumber = oBP.CardCode
                 '
                 oCreateCustomerResponse = oCIS_API.CreateCustomer(oCustomer, Nothing)
@@ -6711,7 +6710,7 @@ Next_Bom_Item:
         End Try
 
     End Sub
-    Private Sub CISCustomerFields(ByRef oCustomer As CIS_API.clsCustomer, oBP As SAPbobsCOM.BusinessPartners, oCompany As SAPbobsCOM.Company, sCurrency As String, sCISDealerID As String)
+    Private Sub CISCustomerFields(ByRef oCustomer As CIS_API.clsCustomer, oBP As SAPbobsCOM.BusinessPartners, oCompany As SAPbobsCOM.Company, sCurrency As String, sCISDealerID As String, ByRef sErrMsg As String)
         Dim s As String
         Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
                                      ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, _
@@ -6756,6 +6755,8 @@ Next_Bom_Item:
             End If
 
 
+
+
         End If
 
         CardName = oBP.CardName
@@ -6769,12 +6770,12 @@ Next_Bom_Item:
 
 
 
-        CISCustomerFieldsUpdate(oCompany, oCustomer, oBP.Address, oBP.Block, oBP.City, oBP.BillToState, oBP.ZipCode, oBP.Country, oBP.FreeText, oBP.ContactPerson, oBP.DiscountPercent, oBP.EmailAddress, oBP.Fax, oBP.Frozen, CardName, oBP.Phone1, oBP.ReferenceDetails, oBP.SalesPersonCode, oBP.ShippingType, ExternalReference2, ExternalReference3, sCurrency, sCISDealerID)
+        CISCustomerFieldsUpdate(oCompany, oCustomer, oBP.Address, oBP.Block, oBP.City, oBP.BillToState, oBP.ZipCode, oBP.Country, oBP.FreeText, oBP.ContactPerson, oBP.DiscountPercent, oBP.EmailAddress, oBP.Fax, oBP.Frozen, CardName, oBP.Phone1, oBP.ReferenceDetails, oBP.SalesPersonCode, oBP.ShippingType, ExternalReference2, ExternalReference3, sCurrency, sCISDealerID, sErrMsg)
 
 
     End Sub
     Private Sub CISCustomerFieldsUpdate(oCompany As SAPbobsCOM.Company, ByRef oCustomer As CIS_API.clsCustomer, Address As String, Block As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
-                                         ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2 As String, ExternalReference3 As String, sCurrency As String, sCISDealerID As String)
+                                         ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2 As String, ExternalReference3 As String, sCurrency As String, sCISDealerID As String, ByRef sErrMsg As String)
         Dim s As String, CISUser, iCISDealerID As Integer, bFound As Boolean
 
         oCustomer.Address1 = Address
@@ -6824,13 +6825,62 @@ Next_Bom_Item:
                 End Try
             End If
         Else
+            sErrMsg = ""
             'Get CIS user id for the default sales rep
-            If bSlsRepCk And SalesPersonCode <> "-1" Then
+            '1. Has it been set up in B1
+            If SalesPersonCode = "-1" Then
+                'Not in set in B1 so must be zero
+                oCustomer.SalesRepId = 0
+            Else
+                '2. Is it set up in CIS
                 bFound = CISB1SalesmanQuery(SalesPersonCode, CISUser)
                 If bFound Then
+                    'No Problem - Just use it
                     oCustomer.SalesRepId = CISUser
+                Else
+                    'not in CIS so must be set to zero -oCustomer.SalesRepId = 0
+                    'ignore - this customer will not have a default
+                    oCustomer.SalesRepId = 0
+                    If bSlsRepCk Then
+
+                        'issue an error
+                        sErrMsg = "Salesperson User not found in CIS! B1 SP Code: " & SalesPersonCode
+                        sErrMsg = sErrMsg & " " & ValidateCISDefaultSalesID(oCustomer)
+
+                    Else
+
+                        'Is the current value in oCustomer.SalesRepId a valid CIS User?
+                        'If not then set to zero
+                        'Dim sCISB1ExternalKey, sResponse As String
+                        'If oCustomer.SalesRepId <> 0 Then
+
+                        '    Try
+                        '        sResponse = CISUserQuery(oCustomer.SalesRepId.ToString, sCISB1ExternalKey)
+                        '    Catch ex As Exception
+                        '        sResponse = ""
+                        '    End Try
+
+
+                        '    If sResponse.Trim = "" Then
+                        '        'this is not a valid CIS User
+                        '        'Issue error
+                        '        'sErrMsg = "CIS Customer Default Salesperson User not found! B1 SP Code: "
+                        '        'This will set the default to 0 so it does not error when updating customer
+                        '        sErrMsg = sErrMsg & " " & ValidateCISDefaultSalesID(oCustomer)
+                        '        'bSlsRepCk is false so don't issue error
+                        '        sErrMsg = ""
+
+                        '    End If
+
+                        'End If
+
+                    End If
+
                 End If
+
+
             End If
+
         End If
 
         oCustomer.ExternalReference1 = GetShipName(oCompany, ShippingType)
@@ -6842,6 +6892,47 @@ Next_Bom_Item:
 
 
     End Sub
+    Private Function ValidateCISDefaultSalesID(oCustomer As CIS_API.clsCustomer) As String
+        Dim sCISB1ExternalKey, sCISResponse, sResponse As String
+
+        'Is the current value in oCustomer.SalesRepId a valid CIS User?
+        'If not then issue message and set to zero
+
+        sResponse = ""
+
+        If 1 = 2 Then
+            oCustomer.SalesRepId = 77
+        End If
+
+        If oCustomer.SalesRepId = 0 Then
+            sResponse = "" 'Just return a blank to signal no problem
+
+        Else
+
+            Try
+                'If sCISResponse blank then the user does not exist
+                sCISResponse = CISUserQuery(oCustomer.SalesRepId.ToString, sCISB1ExternalKey)
+            Catch ex As Exception
+                sResponse = ex.Message 'error in CIS so issue error
+            End Try
+
+
+            If sCISResponse.Trim = "" Then
+                'this is not a valid CIS User
+                'Issue error
+                sResponse = " | CIS Customer Default Salesperson  not found! B1 SP Code: " & oCustomer.SalesRepId.ToString & " Set to Zero"
+                'This will correct the bad data in CIS
+                oCustomer.SalesRepId = 0
+            Else
+                'A valid CIS User so no problem
+                sResponse = ""
+            End If
+
+        End If
+
+        Return sResponse
+
+    End Function
     Public Function GetShipName(oCompany As SAPbobsCOM.Company, sShipCode As String) As String
 
         Dim oShip As SAPbobsCOM.ShippingTypes, bFound As Boolean
@@ -7003,7 +7094,6 @@ Next_Bom_Item:
         End Try
 
     End Function
-
     Public Function GetCISCurrency(oCompany As SAPbobsCOM.Company, sCurrency As String) As String
         Dim sSQL As String, rs As SAPbobsCOM.Recordset
 
@@ -7086,6 +7176,12 @@ Next_Bom_Item:
 
                 sContactID = CISContactQuery(oCIS_API, sCISCustId, sInternalCode)
 
+
+                If sContactID.Trim = "" Then
+                    'Try to look up by name
+                    sContactID = CISContactQueryByName(oCIS_API, sCISCustId, oBP.ContactEmployees.Name)
+                End If
+
                 If sContactID.Trim <> "" Then
 
                     'Update Existing
@@ -7115,7 +7211,7 @@ Next_Bom_Item:
                         sContactID = oCreateContactResponse.ContactId
                     Else
                         s = oCreateContactResponse.message
-                        Dim ex As New Exception("Failed to add Contact for Customer" & oBP.CardCode & " " & oCreateContactResponse.message & " Contact: " & oBP.Addresses.AddressName)
+                        Dim ex As New Exception("Failed to add Contact for Customer" & oBP.CardCode & " " & oCreateContactResponse.message & " Contact: " & oBP.ContactEmployees.Name)
                         Throw ex
                     End If
 
@@ -7210,6 +7306,38 @@ Next_For:
         End Try
 
     End Sub
+    Private Function CISContactQueryByName(oCIS_API As CIS_API.CIS_API4, sCISCustId As String, sName As String) As String
+        Dim qryInput As New CIS_API.clsLocationQueryInput
+        Dim FilterList(0) As CIS_API.clsLocationFilter
+        Dim sContactID As String, i As Integer
+        Dim oqryResponse As CIS_API.clsContactQueryResponse, oContact As CIS_API.clsContact
+
+        FilterList(0) = New CIS_API.clsLocationFilter
+
+        FilterList(0).Field = CIS_API.LocationField.ENTITYID
+        FilterList(0).PredValue = sCISCustId
+        FilterList(0).Relation = CIS_API.QueryRelation.EQ
+
+        sContactID = ""
+        qryInput.FilterList = FilterList
+        oqryResponse = oCIS_API.QueryContacts(qryInput, Nothing)
+        If oqryResponse.success = True Then
+            If oqryResponse.NumberFound > 0 Then
+
+                For i = 0 To oqryResponse.Contacts.Count - 1
+                    oContact = oqryResponse.Contacts(i)
+                    If oContact.ContactNameRaw.Trim = sName.Trim Then
+                        sContactID = oContact.ContactId.ToString
+                        Exit For
+                    End If
+
+                Next
+
+            End If
+        End If
+
+        Return sContactID
+    End Function
     Private Function CISContactQuery(oCIS_API As CIS_API.CIS_API4, sCISCustId As String, sInternalCode As String) As String
         Dim qryInput As New CIS_API.clsLocationQueryInput
         Dim FilterList(1) As CIS_API.clsLocationFilter

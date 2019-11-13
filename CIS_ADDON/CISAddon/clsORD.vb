@@ -121,7 +121,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "14.13"
+            sVersion = "14.18"
 
             If 1 = 2 Then
                 Dim aName(), sKey, sName As String
@@ -131,9 +131,6 @@ Public Class clsORD
                 sName = aName(0)
 
             End If
-
-
-
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
@@ -567,7 +564,7 @@ Public Class clsORD
             Else
                 bSlsRepCk = False
             End If
-            oCISDLL2.bSlsRepCk = bSlsRepCk
+
 
 
             If bUpdate = True Then
@@ -754,6 +751,7 @@ Public Class clsORD
 
             Msg$ = "Class_New.0.8 - Testing CIS_API"
             oCIS_API = oCISDLL2.Init_CIS_API(oCompany)
+            oCISDLL2.bSlsRepCk = bSlsRepCk
 
             oVersionResponse = oCIS_API.GetVersion()
 
@@ -790,6 +788,8 @@ Public Class clsORD
             Msg$ = "Class_New.0.10 - Configure Menu"
             '
             'ConfigureMenu()
+
+
 
             Msg$ = "Class_New.0.11 - Sync BP's"
             GetOneConfigRec("CISSynBP", sYN, sLastUpdate)
@@ -1013,7 +1013,7 @@ Public Class clsORD
 
     End Sub
     Private Sub SyncBP(sUpdateDate As String, sUpdateShipTo As String)
-        Dim rs As SAPbobsCOM.Recordset, sSQL, sCardCode, sMSG As String
+        Dim rs As SAPbobsCOM.Recordset, sSQL, sCardCode, sMSG, sErrMsg As String
         Dim Command1 As New System.Data.SqlClient.SqlCommand
         Dim l As Long, bAll, bAllDealer As Boolean, sSynchFlag As String, oOCRD As SAPbobsCOM.BusinessPartners
         Dim iRet, iErr As Integer, sErr As String, bFound As String
@@ -1074,7 +1074,10 @@ Public Class clsORD
                 Try
                     If bAllDealer = False Then
                         l += 1
-                        oCISDLL2.HandleOneBP(sCardCode, sUpdateShipTo, oCompany, bSlsRepCk)
+                        oCISDLL2.HandleOneBP(sCardCode, sUpdateShipTo, oCompany, "0", sErrMsg)
+                        If sErrMsg.Trim <> "" Then
+                            oApplication.SetStatusBarMessage(sErrMsg, SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                        End If
                     End If
                 Catch ex As Exception
                     sMSG = "Error in HandleOneBP " & sCardCode & " " & l.ToString & " " & ex.Message & " " & Now.ToString("yyy-MM-dd HH:mm:ss")
@@ -1959,7 +1962,6 @@ Next_For:
             oApplication.SetStatusBarMessage("Synchronizing CIS Customers to B1", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
             'bFound = CISItemQuery(oCIS_API, "0", oAggregates, IDList, CIS_API.AggFilterType.Type, "Type")
 
-            sKey = "1" '
             bFound = oCISDLL2.CISCustomerQuery(oCIS_API, sKey, oCustomer, IDList, CIS_API.LocationField.ISACTIVE)
 
             If bFound = True Then
@@ -4249,7 +4251,7 @@ Next_Field:
     Private Sub SyncOneBP(oForm As SAPbouiCOM.Form)
         Dim sCardCode As String, oBP As SAPbobsCOM.BusinessPartners, sYN, sShipTo, sCardType As String
         Dim oDBDS, oDBDS2 As SAPbouiCOM.DBDataSource
-        Dim bOK As Boolean, rs As SAPbobsCOM.Recordset, sSQL, s As String
+        Dim bOK As Boolean, rs As SAPbobsCOM.Recordset, sSQL, s, sErrMsg As String
         Dim sExtUrl, sExtKey, sParameters, sParametersEncrypted, sData, sHandshake, sResult, sJSON As String, oB1ToCIS_WS As B1ToCIS_WS
         Dim sb As StringBuilder, sSynch As String, bSkip As Boolean
 
@@ -4345,7 +4347,11 @@ Next_Field:
                 If sSynch = "D" Then
                     oCISDLL2.HandleOneDealer(sCardCode, sShipTo, oCompany)
                 Else
-                    oCISDLL2.HandleOneBP(sCardCode, sShipTo, oCompany, bSlsRepCk)
+                    oCISDLL2.HandleOneBP(sCardCode, sShipTo, oCompany, "0", sErrMsg)
+                    If sErrMsg.Trim <> "" Then
+                        oApplication.SetStatusBarMessage(sErrMsg, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
+                        oApplication.MessageBox(sErrMsg)
+                    End If
                 End If
 
 
