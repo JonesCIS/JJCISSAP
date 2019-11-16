@@ -619,8 +619,6 @@ Public Class clsORD
 
             If bUpdate = True Then
 
-
-
                 If UCase(sCompanyCustomized) = "ONRITE" Then
                     Msg$ = "Class_New.6.5 Onrite Custom"
 

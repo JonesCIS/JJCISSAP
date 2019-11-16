@@ -6615,6 +6615,10 @@ Next_Bom_Item:
 
 
 
+            oBP.count()
+
+
+
             If bfound = True Then
                 'Update Existing
                 sCISCustId = oCustomer.CustomerId
@@ -6778,8 +6782,11 @@ Next_Bom_Item:
                                          ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2 As String, ExternalReference3 As String, sCurrency As String, sCISDealerID As String, ByRef sErrMsg As String)
         Dim s As String, CISUser, iCISDealerID As Integer, bFound As Boolean
 
+
+
         oCustomer.Address1 = Address
         oCustomer.Address2 = Block
+
         oCustomer.City = City
         oCustomer.State = BillToState
         oCustomer.Zip = Left(MailZipCode, 10)

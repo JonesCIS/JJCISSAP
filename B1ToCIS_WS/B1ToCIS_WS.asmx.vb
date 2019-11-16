@@ -188,8 +188,8 @@ Public Class B1ToCIS_WS
 
                     Else
 
-
-                        SetConnectionData() 'put B1 company name in data for test
+                        oCISDLL2 = New clsCISDLL2("")
+                        SetConnectionData("", oCISDLL2) 'put B1 company name in data for test
 
                         InsertJC1Log(operation, company, "Test")
                         sMsg = "Web service OK. "
