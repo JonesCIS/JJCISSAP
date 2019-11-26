@@ -574,6 +574,8 @@ CISDLL2
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsAggregate.FeatureList">
 	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsAggregate.Translations">
+	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsAggregate">
 	<remarks/>
 </member><member name="F:CISDLL2.CIS_API.AggregateType.All">
@@ -617,6 +619,24 @@ CISDLL2
 </member><member name="P:CISDLL2.CIS_API.clsAggregateFeature.Quantity">
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsAggregateFeature">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsAggregateTranslations.Description">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsAggregateTranslations.Details">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.clsAggregateTranslations">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsTranslation.locale">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsTranslation.value">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.clsTranslation">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsLocale.LocaleKey">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsLocale.Language">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.clsLocale">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsQuoteUpdateDataInputs.updateOrderNumber">
 	<remarks/>
@@ -922,16 +942,6 @@ CISDLL2
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.QuoteProductType">
 	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.AggregateType">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.Features">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.ExtraFieldData">
-	<remarks/>
-</member><member name="T:CISDLL2.CIS_API.clsProductListPartAggregate">
-	<remarks/>
-</member><member name="T:CISDLL2.CIS_API.clsProductListPartCustom">
-	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductListPartQuestion.Text">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductListPartQuestion.Label">
@@ -947,6 +957,16 @@ CISDLL2
 </member><member name="P:CISDLL2.CIS_API.clsProductListPartQuestion.RollupFieldData">
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsProductListPartQuestion">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.AggregateType">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.Features">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.ExtraFieldData">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.clsProductListPartAggregate">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.clsProductListPartCustom">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.QuestionId">
 	<remarks/>
@@ -1013,6 +1033,8 @@ CISDLL2
 </member><member name="P:CISDLL2.CIS_API.clsProductListConfig.UserDiscountPercent">
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsProductListConfig">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductList.Locale">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductList.QuoteId">
 	<remarks/>

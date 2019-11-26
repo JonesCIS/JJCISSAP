@@ -249,10 +249,10 @@
     <WebReferences Include="Web References\" />
   </ItemGroup>
   <ItemGroup>
-    <WebReferenceUrl Include="http://sapb1qb.cisuat2.com/webservices/cis_api4.asmx">
+    <WebReferenceUrl Include="http://frankeqb.cisuat2.com/webservices/cis_api4.asmx">
       <UrlBehavior>Dynamic</UrlBehavior>
       <RelPath>Web References\CIS_API\</RelPath>
-      <UpdateFromURL>http://sapb1qb.cisuat2.com/webservices/cis_api4.asmx</UpdateFromURL>
+      <UpdateFromURL>http://frankeqb.cisuat2.com/webservices/cis_api4.asmx</UpdateFromURL>
       <ServiceLocationURL>
       </ServiceLocationURL>
       <CachedDynamicPropName>

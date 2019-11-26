@@ -7,6 +7,11 @@ Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "CISDLL2", "..\B1ToCIS_DLL2\
 EndProject
 Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "B1ToCIS_WCF", "B1ToCIS_WCF.vbproj", "{1122C08C-5821-4AD2-9DEA-04245F258B8E}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{11B64498-5494-471E-AF33-E3F90C9E5DD6}"
+	ProjectSection(SolutionItems) = preProject
+		Class1.cs = Class1.cs
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU

@@ -121,7 +121,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "14.18"
+            sVersion = "14.19"
 
             If 1 = 2 Then
                 Dim aName(), sKey, sName As String
@@ -147,6 +147,9 @@ Public Class clsORD
             sDollarCurrency = GetCurrency()
 
             oCISDLL2 = New clsCISDLL2("")
+            oCISDLL2.oCompany = oCompany
+
+
             Try
                 GetOneConfigRec("ExtKey", sYN, sExtKey)
                 oCISDLL2.sExtKey = sExtKey
@@ -396,6 +399,7 @@ Public Class clsORD
                     addField("OITT", "JC1CfgXM", "Configuration XML", db_Memo, 100000000, st_None, "", "", "")
                     addField("OITT", "JC1CfgID", "Configuration ID", db_Alpha, 254, st_None, "", "", "")
                     addField("OITT", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
+                    addField("OCRN", "JC1_CIS_Curr", "CIS Currency Locale", db_Alpha, 30, st_None, "", "", "")
 
                     UpdateOneConfigRec("_Version", sVersion, "Y")
 
@@ -750,6 +754,10 @@ Public Class clsORD
             Msg$ = "Class_New.0.8 - Testing CIS_API"
             oCIS_API = oCISDLL2.Init_CIS_API(oCompany)
             oCISDLL2.bSlsRepCk = bSlsRepCk
+
+
+            oCISDLL2.CreateDiCurrency()
+
 
             oVersionResponse = oCIS_API.GetVersion()
 
@@ -2691,6 +2699,7 @@ Next_i:
                 oAggregate = New CIS_API.clsAggregate
                 CISItemFields(oAggregate, oItemSAP, FieldList, True)
                 'oAggregate.Type = CIS_API.AggregateType.Item
+
                 oCreateAggregateResponse = oCIS_API.CreateAggregate(oAggregate, Nothing)
                 If oCreateAggregateResponse.success = True Then
                     Return True

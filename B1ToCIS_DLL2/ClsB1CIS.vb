@@ -31,7 +31,6 @@ Public Class ClsB1CIS
     Public Shared bServiceLayer As Boolean = False
     Public Shared strCurrentServiceURL As String
     Public Shared strB1Session, strCurrentRouteIDString As String
-
     Public Shared Function GetCIS_Configuration(oCompany As SAPbobsCOM.Company, sCID As String, ByRef oConfigResponse As CIS_API.clsGetProductListResponse) As CIS_API.CIS_API4
         Dim sStr As String
         Dim Msg As String = ""

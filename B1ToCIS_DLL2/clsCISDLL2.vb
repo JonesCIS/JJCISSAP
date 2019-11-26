@@ -61,6 +61,7 @@ Public Class clsCISDLL2
     Public CISPwd As String
     Public CIS_APIUrl As String
     Private alState As ArrayList
+    Private diCurrency As Dictionary(Of String, String)
     Public oCompany As SAPbobsCOM.Company
     Public bServiceLayer As Boolean
     Public oCIS_API As CIS_API.CIS_API4
@@ -932,6 +933,18 @@ Public Class clsCISDLL2
         Dim sSQL As String, rs As SAPbobsCOM.Recordset
 
 
+        If diCurrency.ContainsValue(sCurrencyLocale) Then
+            For Each pair As KeyValuePair(Of String, String) In diCurrency
+
+                If pair.Value = sCurrencyLocale Then
+                    sCurrency = pair.Key
+                    Return sCurrency
+                End If
+            Next
+
+        End If
+
+
         sCurrency = "$"
 
         Select Case sCurrencyLocale
@@ -1417,6 +1430,7 @@ Public Class clsCISDLL2
 
 
         CreateAlState()
+        CreateDiCurrency()
 
 
         oCompanyService = oCompany.GetCompanyService
@@ -1486,7 +1500,7 @@ Public Class clsCISDLL2
 
                     If bOK = True Then
 
-                        InitConstants()
+                        InitConstantsSL()
 
 
                     Else 'bOK = False
@@ -1768,6 +1782,7 @@ Public Class clsCISDLL2
             SetBatchManagement(sMngSerBt)
 
             CreateAlState()
+            CreateDiCurrency()
 
 
         Catch ex As Exception
@@ -1779,6 +1794,58 @@ Public Class clsCISDLL2
         End Try
 
 
+
+    End Sub
+    Public Sub CreateDiCurrency()
+        Dim currList, oneCurrency As Jayrock.Json.JsonObject, arCurrList As Jayrock.Json.JsonArray
+        Dim sSQL, sCode, sDocCode, sCIS As String, rs As SAPbobsCOM.Recordset, ar(1) As String
+
+        Try
+            diCurrency = New Dictionary(Of String, String)
+
+            If bServiceLayer = True Then
+
+                Exit Sub 'For now until service layer is tested
+
+                Try
+
+                    currList = Get_PostJson("GET", "Currencies()?$select=Code,U_JC1_CIS_Curr") 'U_JC1_CIS_Curr may not be exposed in Service Layer
+
+                Catch ex As Exception
+
+                    Dim ex1 As New Exception("Service Layer Not Supported! " & ex.Message)
+                    Throw ex1
+
+                End Try
+                arCurrList = currList("value")
+                If arCurrList Is Nothing Then
+                    arCurrList = currList("value")
+                End If
+
+                For Each oneCurrency In arCurrList
+                    sCode = oneCurrency("Code")
+                    sCIS = oneCurrency("U_JC1_CIS_Curr")
+                    diCurrency.Add(sCode, sCIS)
+                Next
+            Else
+
+                rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+                sSQL = "Select ""CurrCode"",""U_JC1_CIS_Curr"" from ocrn"
+                'SELECT T0."CurrCode", T0."DocCurrCod", T0."U_JC1_CIS_Curr" FROM OCRN T0
+                rs.DoQuery(sSQL)
+                Do While Not rs.EoF
+                    sCode = rs.Fields.Item(0).Value
+                    sCIS = rs.Fields.Item(1).Value
+                    diCurrency.Add(sCode, sCIS)
+                    rs.MoveNext()
+                Loop
+            End If
+
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("CreateDiCurrency " & ex.Message)
+            Throw ex1
+        End Try
 
     End Sub
     Private Sub CreateAlState()
@@ -2092,8 +2159,10 @@ Public Class clsCISDLL2
                     If operation = OP_UPDATESUBMITTED Then
 
 
-                        If oQuoteHeader.Status <> CIS_API.QuoteStatus.SUPERCEDE Then
-                            Dim ex1 As New Exception("Quote must be in superceded status: " & sQuoteID & " Docentry: " & sDocentry)
+                        If oQuoteHeader.Status <> CIS_API.QuoteStatus.SUBMIT Then
+
+                        ElseIf oQuoteHeader.Status <> CIS_API.QuoteStatus.SUPERCEDE Then
+                            Dim ex1 As New Exception("Quote must be in superceded or submitted status: " & sQuoteID & " Docentry: " & sDocentry)
                             Throw ex1
                         End If
 
@@ -2364,7 +2433,7 @@ return_success:
                 oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_RollBack)
             Catch
             End Try
-            s = "PlaceOrder Failed: " & ex.Message & tMsg
+            s = operation + " Failed: " & ex.Message & tMsg
             Dim ex1 As New Exception(s)
             Try
                 Trace.WriteLine(s)
@@ -6573,7 +6642,7 @@ Next_Bom_Item:
         Dim oCustomer As CIS_API.clsCustomer, iErr, iRet As Integer, sCISCustId, sCISEntityID, sErr As String
         Dim bfound As Boolean, oBP As SAPbobsCOM.BusinessPartners, bOK As Boolean
         Dim IDList() As Integer
-        Dim sYN, CISKey, CISPwd, CIS_APIUrl, CISUser, CIS_Synch, sMSG As String, sCurrency As String
+        Dim sYN, CISKey, CISPwd, CIS_APIUrl, CISUser, CIS_Synch, sMSG As String, sCISCurrencyLocale As String
 
         Try
 
@@ -6608,14 +6677,10 @@ Next_Bom_Item:
                 Exit Sub 'Sync customers and leads only
             End If
 
-            sCurrency = GetCISCurrency(oCompany, oBP.Currency)
+            sCISCurrencyLocale = GetCISCurrencyLocale(oCompany, oBP.Currency)
 
 
             bfound = CISCustomerQuery(oCIS_API, oBP.CardCode, oCustomer, IDList)
-
-
-
-            oBP.count()
 
 
 
@@ -6624,7 +6689,7 @@ Next_Bom_Item:
                 sCISCustId = oCustomer.CustomerId
 
                 '
-                CISCustomerFields(oCustomer, oBP, oCompany, sCurrency, sCISDealerID, sErrMsg)
+                CISCustomerFields(oCustomer, oBP, oCompany, sCISCurrencyLocale, sCISDealerID, sErrMsg)
                 oUpdateCustomerResponse = oCIS_API.UpdateCustomer(oCustomer, Nothing)
                 If oUpdateCustomerResponse.success = True Then
                     'OK - Do Nothing
@@ -6654,7 +6719,7 @@ Next_Bom_Item:
 
                 'Create New
                 oCustomer = New CIS_API.clsCustomer
-                CISCustomerFields(oCustomer, oBP, oCompany, sCurrency, sCISDealerID, sErrMsg)
+                CISCustomerFields(oCustomer, oBP, oCompany, sCISCurrencyLocale, sCISDealerID, sErrMsg)
                 oCustomer.CustomerNumber = oBP.CardCode
                 '
                 oCreateCustomerResponse = oCIS_API.CreateCustomer(oCustomer, Nothing)
@@ -7101,55 +7166,63 @@ Next_Bom_Item:
         End Try
 
     End Function
-    Public Function GetCISCurrency(oCompany As SAPbobsCOM.Company, sCurrency As String) As String
-        Dim sSQL As String, rs As SAPbobsCOM.Recordset
+    Public Function GetCISCurrencyLocale(oCompany As SAPbobsCOM.Company, sB1CurrencyCode As String) As String
+        Dim sSQL, sCISLocale, ar() As String, rs As SAPbobsCOM.Recordset
 
-        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
-        If sCurrency = "$" Then
-            sSQL = " Select  "
-            sSQL &= " Case "
-            sSQL &= " when Substring(""CurrName"", 1, 2) = 'Ca' then 'en-CA' "
-            sSQL &= " when Substring(""CurrName"", 1, 2) = 'US' then 'en-US' "
-            sSQL &= " when Substring(""CurrName"", 1, 2) = 'AU' then 'en-AU'"
-            sSQL &= " when Substring(""CurrName"", 1, 2) = 'Ne' then 'en-NZ'"
-            sSQL &= " else ""CurrCode"" "
-            sSQL &= " End"
-            sSQL &= " from OCRN "
-            sSQL &= " Where ""CurrCode"" = '$'"
-            rs.DoQuery(sSQL)
-            If rs.RecordCount > 0 Then
-                sCurrency = rs.Fields.Item(0).Value
-            Else
-                sCurrency = "en-US"
-            End If
+        sCISLocale = "en-US"
+        If diCurrency.ContainsKey(sB1CurrencyCode) Then
+            sCISLocale = diCurrency(sB1CurrencyCode)
+            Return sCISLocale
+
         Else
-            Select Case sCurrency
-
-                Case "EUR", "€"
-                    sCurrency = "en-IE"
-                Case "AUD"
-                    sCurrency = "en-AU"
-                Case "CAD"
-                    sCurrency = "en-CA"
-                Case "GBP"
-                    sCurrency = "en-GB"
-                Case "USD"
-                    sCurrency = "en-US"
-                Case "ZAR"
-                    sCurrency = "en-ZA"
-                Case "NZD"
-                    sCurrency = "en-NZ"
-                Case Else
-                    sCurrency = "en-US"
-            End Select
 
 
+            rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+            If sB1CurrencyCode = "$" Then
+                sSQL = " Select  "
+                sSQL &= " Case "
+                sSQL &= " when Substring(""CurrName"", 1, 2) = 'Ca' then 'en-CA' "
+                sSQL &= " when Substring(""CurrName"", 1, 2) = 'US' then 'en-US' "
+                sSQL &= " when Substring(""CurrName"", 1, 2) = 'AU' then 'en-AU'"
+                sSQL &= " when Substring(""CurrName"", 1, 2) = 'Ne' then 'en-NZ'"
+                sSQL &= " else ""CurrCode"" "
+                sSQL &= " End"
+                sSQL &= " from OCRN "
+                sSQL &= " Where ""CurrCode"" = '$'"
+                rs.DoQuery(sSQL)
+                If rs.RecordCount > 0 Then
+                    sCISLocale = rs.Fields.Item(0).Value
+                    Return sCISLocale
+                End If
+            Else
+                Select Case sB1CurrencyCode
+
+                    Case "EUR", "€"
+                        sCISLocale = "en-IE"
+                    Case "AUD"
+                        sCISLocale = "en-AU"
+                    Case "CAD"
+                        sCISLocale = "en-CA"
+                    Case "GBP"
+                        sCISLocale = "en-GB"
+                    Case "USD"
+                        sCISLocale = "en-US"
+                    Case "ZAR"
+                        sCISLocale = "en-ZA"
+                    Case "NZD"
+                        sCISLocale = "en-NZ"
+                    Case Else
+                        sCISLocale = "en-US"
+                End Select
+
+            End If
 
         End If
 
+        Return sCISLocale
 
-        Return sCurrency
 
     End Function
     Private Sub HandleBPContacts(oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String)
