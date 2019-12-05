@@ -58,6 +58,8 @@ Public Class B1ToCIS_WS
     Private bPLACEORDER, bUPDATEORDER, bSUBMITQUOTE, bUPDATESUBMITTED
 
 
+
+
     'Private oPerform As clsPerform
 
     'Private Shared logfile As New TextWriterTraceListener("C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\LogFile.txt")
@@ -93,7 +95,7 @@ Public Class B1ToCIS_WS
                 If UCase(ar(0)) = "TRUE" Then
                     bDetailForceFile = True
 
-                    FileName = ar(1).Trim & Now.ToString("yyyyMMddhhmmssfff") & ".txt"
+                    FileName = ar(1).Trim & Now.ToString("yyyyMMddhhmmssfff") & operation & ".txt"
 
                     sw = New System.IO.StreamWriter(FileName, True)
                     sw.WriteLine(operation & " " & data)
@@ -383,7 +385,7 @@ Public Class B1ToCIS_WS
 
                 s = ""
 
-                 obj = CType(JsonConvert.Import(s), JsonObject)
+                obj = CType(JsonConvert.Import(s), JsonObject)
 
                 'objParameters = ExtractParameters(obj, "")
 
@@ -491,8 +493,6 @@ process:
                 oCISDLL2.TestOperationEnabled(operation)
 
 
-
-
                 InsertJC1Log(operation, data, "SUBMIT")
 
                 If operation = OP_GETITEMINFO Then
@@ -503,7 +503,7 @@ process:
 
                     s = GetShipToInfo(source, w, obj, objParameters, company, bHANA)
 
-                Else
+                ElseIf operation = OP_PLACEORDER Or operation = OP_UPDATEORDER Or operation = OP_SUBMITQUOTE Or operation = OP_UPDATESUBMITTED Then
 
                     oB1ToCISAPI = New B1ToCISAPI_WCF.WCFServiceClient
                     s = oB1ToCISAPI.Perform(operation, data, source)
@@ -514,6 +514,10 @@ process:
                     dDiff = Math.Round(dDiff, 2)
                     sTime = "Secs: " & dDiff.ToString
 
+                Else
+
+                    Dim ex1 As New Exception("ERROR_UNSUPPORTED (-1) " & operation & " Invalid Method")
+                    Throw ex1
 
                 End If
 
@@ -549,7 +553,7 @@ process:
 
                 Else
 
-                    Dim ex1 As New Exception("ERROR_UNSUPPORTED (-1) " & operation)
+                    Dim ex1 As New Exception("ERROR_UNSUPPORTED (-1) " & operation & " Invalid Method")
                     Throw ex1
 
                 End If
@@ -619,8 +623,6 @@ process:
 
 
         Try
-
-
 
             url = slCreds("url")
             SAPDBName = slCreds("SAPDBName")
@@ -693,10 +695,6 @@ process:
 
     End Sub
 
-
-
-
-
     Private Function GetShipToInfo(ByVal source As String, ByRef w As JsonTextWriter, ByVal data As JsonObject, ByVal objParameters As JsonObject, company As String, bHANA As Boolean) As String
 
         ' data = {"parameters":{}, "customerid":10008,"shiptoid":100,"shiptoname":"Default"}
@@ -728,6 +726,9 @@ process:
             w.WriteMember("success")
 
             w.WriteBoolean(True)
+
+            w.WriteMember("responsecode")
+            w.WriteNumber(0)
 
             w.WriteMember("results")
 
@@ -1640,6 +1641,8 @@ process:
             w.WriteStartObject()
             w.WriteMember("success")
             w.WriteBoolean(True)
+            w.WriteMember("responsecode")
+            w.WriteNumber(0)
             w.WriteMember("results")
             w.WriteStartArray()
 
@@ -2500,7 +2503,7 @@ process:
         ar2 = ConnectionString_B1.Split(";")
         Try
             s = ar2(2)
-            ar2 = s.split("=")
+            ar2 = s.Split("=")
             DBNAME = ar2(1)
         Catch ex As Exception
             DBNAME = company
@@ -2971,10 +2974,20 @@ process:
         Return encoding.GetString(ms.ToArray())
     End Function
     Protected Sub EmitErrorBlock(ByRef w As JsonTextWriter, ByVal msgText As String, Optional bSuccess As Boolean = False)
+
         w = New JsonTextWriter
         w.WriteStartObject()
         w.WriteMember("success")
         w.WriteBoolean(bSuccess)
+        w.WriteMember("responsecode")
+        If msgText.StartsWith("ERROR_GENERAL (-100)") Then
+            w.WriteNumber(-100)
+        ElseIf msgText.StartsWith("ERROR_UNSUPPORTED (-1)") Then
+            w.WriteNumber(-1)
+        Else
+            w.WriteNumber(-100)
+        End If
+
         w.WriteMember("messages")
         w.WriteStartArray()
         w.WriteString(msgText)

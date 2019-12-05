@@ -751,6 +751,8 @@ Public Class clsCISDLL2
             w.WriteStartObject()
             w.WriteMember("success")
             w.WriteBoolean(True)
+            w.WriteMember("responsecode")
+            w.WriteNumber(0)
             w.WriteMember("results")
             w.WriteStartArray()
 
@@ -1142,6 +1144,9 @@ Public Class clsCISDLL2
             w.WriteMember("success")
 
             w.WriteBoolean(True)
+
+            w.WriteMember("responsecode")
+            w.WriteNumber(0)
 
             w.WriteMember("results")
 
@@ -2028,28 +2033,30 @@ Public Class clsCISDLL2
 
     End Function
     Public Function TestOperationEnabled(operation) As Boolean
+        Dim s As String
 
+        's = " ERROR_GENERAL (-100) "
+        s = "ERROR_UNSUPPORTED (-1) "
 
         Select Case operation
             Case OP_PLACEORDER
                 If bPLACEORDER = False Then
-                    Dim ex1 As New Exception(" ERROR_GENERAL (-100) " & operation)
+                    Dim ex1 As New Exception(s & operation & " Not Enabled")
                     Throw ex1
                 End If
-
             Case OP_SUBMITQUOTE
                 If bSUBMITQUOTE = False Then
-                    Dim ex1 As New Exception(" ERROR_GENERAL (-100) " & operation)
+                    Dim ex1 As New Exception(s & operation & " Not Enabled")
                     Throw ex1
                 End If
             Case OP_UPDATEORDER
                 If bUPDATEORDER = False Then
-                    Dim ex1 As New Exception(" ERROR_GENERAL (-100) " & operation)
+                    Dim ex1 As New Exception(s & operation & " Not Enabled")
                     Throw ex1
                 End If
             Case OP_UPDATESUBMITTED
                 If bUPDATESUBMITTED = False Then
-                    Dim ex1 As New Exception(" ERROR_GENERAL (-100) " & operation)
+                    Dim ex1 As New Exception(s & operation & " Not Enabled")
                     Throw ex1
                 End If
 
@@ -2406,6 +2413,8 @@ return_success:
             w.WriteStartObject()
             w.WriteMember("success")
             w.WriteBoolean(True)
+            w.WriteMember("responsecode")
+            w.WriteNumber(0)
             w.WriteMember("results")
             w.WriteStartObject()
             w.WriteMember(sCISParam)
@@ -3612,13 +3621,18 @@ InvalidCustomer:
             AddOrUpdateJSONField(oOrderJS, bUpdate, "DocCurrency", sCurrency) '
 
             'set contact person to default
-            s = oQuoteHeader.Contact.ExternalReference1
-            If IsNumeric(s) Then
-                iContactCode = CInt(s)
-                AddOrUpdateJSONField(oOrderJS, bUpdate, "ContactPersonCode", iContactCode) '
-            Else
+            Try
+                s = oQuoteHeader.Contact.ExternalReference1
+                If IsNumeric(s) Then
+                    iContactCode = CInt(s)
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "ContactPersonCode", iContactCode) '
+                Else
+                    'Do nothing - just leave it blank
+                End If
+            Catch ex As Exception
                 'Do nothing - just leave it blank
-            End If
+            End Try
+
             'iContactCode = GetContactPersonCode(jsBP("CardCode"), jsBP("ContactPerson"), jsBP)
             'If iContactCode <> -1 Then
             '    'oOrderJS.Add("ContactPersonCode", iContactCode)
@@ -5021,7 +5035,11 @@ Next_line:
 
 
                 If bFound Then
-                    sTaxCode = ShipAddress("TaxCode").Trim
+                    Try
+                        sTaxCode = ShipAddress("TaxCode").Trim
+                    Catch ex As Exception
+                    End Try
+                    sTaxCode = ""
                     Return True
                 Else
                     sTaxCode = ""
