@@ -121,7 +121,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "14.19"
+            sVersion = "14.26"
 
             If 1 = 2 Then
                 Dim aName(), sKey, sName As String
@@ -353,6 +353,7 @@ Public Class clsORD
                     AddAlphaField("OITM", "JC1_ItemType", "Item or Segment", 1, "1,2", "Item,Segment", "1")
                     AddAlphaField("OITM", "JC1_CISCatg", "CIS Category", 50)
                     AddAlphaField("OITM", "JC1_Standalone", "CIS Standalone", 1, "Y,N", "Yes, No", "Y")
+                    AddAlphaField("OITM", "JC1_Inserted", "CIS Inserted", 1, "Y,N", "Yes, No", "N")
 
                     addField("OCRD", "JC1_CIS_Id", "CIS Customer ID", db_Alpha, 30, st_None, "", "", "")
                     addField("OCRD", "JC1_CIS_Num", "CIS Customer Number", db_Alpha, 30, st_None, "", "", "")
@@ -786,7 +787,7 @@ Public Class clsORD
                 If sLastUpdate.Trim = "" Or UCase(sLastUpdate.Trim) = "ALL" Then
                     sYN = "N"
                 Else
-                    sYN = ""
+                    sYN = "N"
                 End If
                 UpdateOneConfigRec("CISSynch", Now.ToString("yyyy-MM-dd"), sYN)
             End If
@@ -2372,16 +2373,33 @@ Next_i:
         Dim oOITM As SAPbobsCOM.Items, sItemCode, sMSG As String
         Dim FieldList As CIS_API.clsGetAggregateFieldsResponse
         Dim bAll As Boolean, iRet, iErr As Integer, sErr As String
+        Dim iTop As Integer, ar(), s As String
 
-
+        iTop = 0
         Try
 
-            If UCase(sUpdateDate).Trim = "ALL" Then
+            Try
+                ar = sUpdateDate.Split(";")
+                If ar.Length > 1 Then
+                    If IsNumeric(ar(1)) Then
+                        iTop = CInt(ar(1))
+                    End If
+                End If
+
+            Catch
+                'just continue with iTop = 0
+            End Try
+
+
+            s = Left(sUpdateDate, 3)
+            If UCase(s) = "ALL" Then
                 sUpdateDate = ""
                 bAll = True
+                
             Else
                 bAll = False
             End If
+
 
             FieldList = oCIS_API.GetAggregateFieldList()
 
@@ -2391,12 +2409,27 @@ Next_i:
 
             'Insert the Items
 
-            sSQL = "  select * "
+            If iTop > 0 Then
+                sSQL = "  select top " & iTop.ToString & " * "
+            Else
+                sSQL = "  select * "
+            End If
+
+
             sSQL &= " from OITM  "
             If bAll = False Then
                 sSQL &= " where (""U_JC1Synch"" = 'Y')" ' or ""U_JC1Synch"" is null)"
+
                 sSQL &= " and (""UpdateDate"" >= '" & sUpdateDate & "' or (""UpdateDate"" is null and ""CreateDate"" >= '" & sUpdateDate & "'))"
+            ElseIf iTop > 0 Then 'bAll = true
+                If bHANA Then
+                    sSQL &= " where  (IFNULL(""U_JC1_Inserted"",'N') = 'N') "
+                Else
+                    sSQL &= " where  (ISNULL(""U_JC1_Inserted"",'N') = 'N') "
+                End If
+
             End If
+            sSQL &= " Order By ""ItemCode"""
 
             rs.DoQuery(sSQL)
             oOITM.Browser.Recordset = rs
@@ -2413,20 +2446,20 @@ Next_i:
                     End Try
 
                     If bAll Then
-                        If oOITM.UserFields.Fields.Item("U_JC1Synch").Value = "Y" Then
+                        If oOITM.UserFields.Fields.Item("U_JC1Synch").Value = "Y" And oOITM.UserFields.Fields.Item("U_JC1_Inserted").Value = "Y" Then
                             'do nothing
                         Else
                             oOITM.UserFields.Fields.Item("U_JC1Synch").Value = "Y"
+                            oOITM.UserFields.Fields.Item("U_JC1_Inserted").Value = "Y"
                             iRet = oOITM.Update()
                             If iRet <> 0 Then
                                 oCompany.GetLastError(iErr, sErr)
                                 oApplication.SetStatusBarMessage("Error in SyncItemMaster. " & sItemCode & " " & sErr, SAPbouiCOM.BoMessageTime.bmt_Short, True)
                             End If
                         End If
-
-
-
                     End If
+
+next_Item:
 
                     oOITM.Browser.MoveNext()
                 Loop
@@ -5824,7 +5857,7 @@ Next_Field:
             bAutoExpandItems = False
 
             If 1 = 2 Then
-                sCID = "JC1-2017-10-11-17-00-44-5-1"
+                sCID = "JC1-2019-11-21-17-00-31-246-15"
 
             End If
 
@@ -5836,6 +5869,7 @@ Next_Field:
             oProductList = oConfigResponse.productList
 
             oProducListConfig = oProductList.Contents(0)
+
 
             'bAutoExpandItems = oProducListConfig.AutoExpandItems()
 

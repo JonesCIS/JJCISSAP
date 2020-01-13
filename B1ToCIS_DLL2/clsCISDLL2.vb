@@ -305,7 +305,6 @@ Public Class clsCISDLL2
                         oJsonReturn = CType(Jayrock.Json.Conversion.JsonConvert.Import(data_in), Jayrock.Json.JsonObject)
                     Catch ex As Exception
                         Dim ex1 As New Exception("Invalid JSON Data")
-
                         Throw ex
                     End Try
                     strB1Session = oJsonReturn("SessionId")
@@ -751,7 +750,7 @@ Public Class clsCISDLL2
             w.WriteStartObject()
             w.WriteMember("success")
             w.WriteBoolean(True)
-            w.WriteMember("responsecode")
+            w.WriteMember("resultcode")
             w.WriteNumber(0)
             w.WriteMember("results")
             w.WriteStartArray()
@@ -1145,7 +1144,7 @@ Public Class clsCISDLL2
 
             w.WriteBoolean(True)
 
-            w.WriteMember("responsecode")
+            w.WriteMember("resultcode")
             w.WriteNumber(0)
 
             w.WriteMember("results")
@@ -2413,7 +2412,7 @@ return_success:
             w.WriteStartObject()
             w.WriteMember("success")
             w.WriteBoolean(True)
-            w.WriteMember("responsecode")
+            w.WriteMember("resultcode")
             w.WriteNumber(0)
             w.WriteMember("results")
             w.WriteStartObject()
@@ -4410,6 +4409,9 @@ InvalidCustomer:
 
                     If oProducListItem.Type = CIS_API.ProductListItemType.AGGREGATE_TYPE Then
 
+
+
+
                         oProductListPartAggregate = oProducListItem
 
                         If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Segment Then
@@ -4684,8 +4686,6 @@ InvalidCustomer:
                             End If
                         End If
 
-                    ElseIf oProducListItem.Type = CIS_API.ProductListItemType.CUSTOMPART_TYPE Then
-                        s = "Handle Custom Part Here"
 
                     Else
 
@@ -4703,6 +4703,20 @@ Next_line:
                     Throw ex1
 
                 End Try
+
+            Next
+
+
+            For Each oProducListItem In oQuoteProductList.ExtraItems
+
+                If oProducListItem.Type = CIS_API.ProductListItemType.AGGREGATE_TYPE Then
+                    'This is an alternate item
+
+                    HandleOneLineAggregateSL(oOrderJS, oThisLine, oProductListPartAggregate, bFirstLine, sTaxCode, sWarehouse, dHdrDiscountPct, oQuoteHeader, True)
+
+                End If
+
+
 
             Next
 
@@ -5130,6 +5144,11 @@ Next_line:
             oProducListConfigContents = oProducListConfig.Contents
         Else
             oProducListConfigContents = oBomContents
+        End If
+
+
+        If 1 = 2 Then
+            s = oProducListConfigContents.ToString
         End If
 
 
@@ -6765,20 +6784,11 @@ Next_Bom_Item:
 
 
             If sUpdateShipTo = "Y" Then
-
                 HandleShipTo(oBP, sCISCustId, False)
-
-
             End If
 
-
-
             If bCISSynCn = True Then
-
-
                 HandleBPContacts(oBP, sCISCustId)
-
-
             End If
 
         Catch ex As Exception
@@ -6801,8 +6811,14 @@ Next_Bom_Item:
         Dim s As String
         Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
                                      ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, _
-                                     Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2, ExternalReference3 As String, sYN As String, _
+                                     Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference1, ExternalReference2, ExternalReference3 As String, sYN As String, _
                                      iPayterms As Integer
+
+
+
+        ExternalReference1 = ""
+        ExternalReference2 = ""
+        ExternalReference3 = ""
 
         If UCase(sCompanyCustomized) = "ONRITE" Then
 
@@ -6825,9 +6841,16 @@ Next_Bom_Item:
             Catch ex As Exception
             End Try
 
-            ExternalReference2 = GetPaymentTerms(iPayterms, oCompany)
+            Try
+                ExternalReference1 = GetShipName(oCompany, oBP.ShippingType)
+            Catch
+            End Try
 
-            ExternalReference3 = ""
+            Try
+                ExternalReference2 = GetPaymentTerms(iPayterms, oCompany)
+            Catch
+            End Try
+
             Try
                 ExternalReference3 = oBP.UserFields.Fields.Item("U_JC1_PORequired").Value
             Catch
@@ -6839,10 +6862,11 @@ Next_Bom_Item:
                     ExternalReference3 = "Y"
                 End If
 
+            ElseIf UCase(sCompanyCustomized) = "FRANKE" Then
+
+                ExternalReference1 = oBP.ChannelBP
+
             End If
-
-
-
 
         End If
 
@@ -6857,12 +6881,12 @@ Next_Bom_Item:
 
 
 
-        CISCustomerFieldsUpdate(oCompany, oCustomer, oBP.Address, oBP.Block, oBP.City, oBP.BillToState, oBP.ZipCode, oBP.Country, oBP.FreeText, oBP.ContactPerson, oBP.DiscountPercent, oBP.EmailAddress, oBP.Fax, oBP.Frozen, CardName, oBP.Phone1, oBP.ReferenceDetails, oBP.SalesPersonCode, oBP.ShippingType, ExternalReference2, ExternalReference3, sCurrency, sCISDealerID, sErrMsg)
+        CISCustomerFieldsUpdate(oCompany, oCustomer, oBP.Address, oBP.Block, oBP.City, oBP.BillToState, oBP.ZipCode, oBP.Country, oBP.FreeText, oBP.ContactPerson, oBP.DiscountPercent, oBP.EmailAddress, oBP.Fax, oBP.Frozen, CardName, oBP.Phone1, oBP.ReferenceDetails, oBP.SalesPersonCode, ExternalReference1, ExternalReference2, ExternalReference3, sCurrency, sCISDealerID, sErrMsg)
 
 
     End Sub
     Private Sub CISCustomerFieldsUpdate(oCompany As SAPbobsCOM.Company, ByRef oCustomer As CIS_API.clsCustomer, Address As String, Block As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
-                                         ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2 As String, ExternalReference3 As String, sCurrency As String, sCISDealerID As String, ByRef sErrMsg As String)
+                                         ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ExternalReference1 As String, ExternalReference2 As String, ExternalReference3 As String, sCurrency As String, sCISDealerID As String, ByRef sErrMsg As String)
         Dim s As String, CISUser, iCISDealerID As Integer, bFound As Boolean
 
 
@@ -6973,7 +6997,7 @@ Next_Bom_Item:
 
         End If
 
-        oCustomer.ExternalReference1 = GetShipName(oCompany, ShippingType)
+        oCustomer.ExternalReference1 = ExternalReference1
         oCustomer.ExternalReference2 = ExternalReference2
         oCustomer.ExternalReference3 = ExternalReference3
 
@@ -7257,10 +7281,6 @@ Next_Bom_Item:
             For i = 0 To oBP.ContactEmployees.Count - 1
                 oBP.ContactEmployees.SetCurrentLine(i)
 
-
-
-
-
                 sName = oBP.ContactEmployees.Name
                 If sName.Trim = "" Then
                     GoTo Next_For
@@ -7271,9 +7291,7 @@ Next_Bom_Item:
                     GoTo Next_For
                 End If
 
-
                 sContactID = CISContactQuery(oCIS_API, sCISCustId, sInternalCode)
-
 
                 If sContactID.Trim = "" Then
                     'Try to look up by name
@@ -7536,6 +7554,16 @@ Next_For:
         Try
             oContact.ContactPhone = oBP.ContactEmployees.Phone1
         Catch
+        End Try
+
+        Try
+            oContact.ContactFirstName = oBP.ContactEmployees.FirstName
+        Catch ex As Exception
+        End Try
+
+        Try
+            oContact.ContactLastName = oBP.ContactEmployees.LastName
+        Catch ex As Exception
         End Try
 
     End Sub
@@ -7945,6 +7973,20 @@ Next_Bom_Item:
                     oOrdr.Lines.Add()
                 End If
 
+
+                oOrdr.Lines.LineType = BoDocLineType.dlt_Regular
+                Try
+                    If DocumentLine("LineType") = BoDocLineType.dlt_Alternative.ToString Then
+                        oOrdr.Lines.LineType = BoDocLineType.dlt_Alternative
+                    End If
+                Catch ex As Exception
+                    'do nothing
+                End Try
+
+
+
+
+
                 oOrdr.Lines.DiscountPercent = DocumentLine("DiscountPercent")
                 oOrdr.Lines.ItemCode = DocumentLine("ItemCode")
 
@@ -7984,8 +8026,6 @@ Next_Bom_Item:
                         End Try
                     End If
                 Next
-
-
             Next
 
 
@@ -8243,7 +8283,7 @@ Next_Bom_Item:
         Return System.Text.RegularExpressions.Regex.Replace( _
           HTMLCode, "<[^>]*>", "")
     End Function
-    Private Sub HandleOneLineAggregateSL(oOrderSL As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef bFirstLine As Boolean, sTaxCode As String, sWarehouse As String, dHdrDiscPct As Double, oQuoteHeader As CIS_API.clsQuote)
+    Private Sub HandleOneLineAggregateSL(oOrderSL As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef bFirstLine As Boolean, sTaxCode As String, sWarehouse As String, dHdrDiscPct As Double, oQuoteHeader As CIS_API.clsQuote, Optional bAlternate As Boolean = False)
         Dim dAdjustment As Double, blinefound As Boolean
 
         dAdjustment = oProductListPartAggregate.ItemAdjustmentPercent
@@ -8251,9 +8291,9 @@ Next_Bom_Item:
         blinefound = SetCurrentLineSL(oOrderSL, oProductListPartAggregate.QuoteProductId, oThisLine)
 
         If blinefound Then
-            UpdateLineFieldsSL(oOrderSL, oThisLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName)
+            UpdateLineFieldsSL(oOrderSL, oThisLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName, bAlternate)
         Else
-            AddOneLineSL(oOrderSL, oThisLine, bFirstLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName)
+            AddOneLineSL(oOrderSL, oThisLine, bFirstLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName, bAlternate)
         End If
 
     End Sub
@@ -8439,10 +8479,14 @@ Next_Bom_Item:
         Return dLineDiscount
 
     End Function
-    Private Sub UpdateLineFieldsSL(oOrderJS As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dHdrDiscpct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String)
+    Private Sub UpdateLineFieldsSL(oOrderJS As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dHdrDiscpct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, Optional bAlternate As Boolean = False)
         Dim dDiscPct As Double, sEndCust, sPO As String, dtShip As Date, iShippingCode As Integer
 
         Try
+
+            If bAlternate = True Then
+                oThisLine.Add("LineType", BoDocLineType.dlt_Alternative.ToString)
+            End If
 
             oThisLine.Add("TaxCode", "")
             dDiscPct = GetLineDiscount(dAdjustment)
@@ -8452,6 +8496,7 @@ Next_Bom_Item:
             If IsNothing(sLineDescription) Then
                 sLineDescription = ""
             End If
+
             If sLineDescription.Trim <> "" Then
                 oThisLine.Add("ItemDescription", Left(sLineDescription, 100))
             End If
@@ -8548,7 +8593,7 @@ Next_Bom_Item:
         End Try
 
     End Sub
-    Private Sub AddOneLineSL(oOrderJS As Jayrock.Json.JsonObject, ByRef newLine As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dDiscountPct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String)
+    Private Sub AddOneLineSL(oOrderJS As Jayrock.Json.JsonObject, ByRef newLine As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dDiscountPct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, Optional bAlternate As Boolean = False)
         Dim DocumentLines As Jayrock.Json.JsonArray, bUpdate As Boolean, sDocentry, sLineID As String
 
         Try
@@ -8570,7 +8615,7 @@ Next_Bom_Item:
 
             'oOrdr.Lines.SetCurrentLine(oOrdr.Lines.Count - 1)
 
-            UpdateLineFieldsSL(oOrderJS, newLine, sItemCode, sLineDescription, dQty, dPrice, iQuoteProductID, sTaxCode, sWarehouse, dAdjustment, sAnswerText, bTaxable, dDiscountPct, sUniqueID, sCartonID, sSmartPart, oQuoteHeader, sJC1CISItm)
+            UpdateLineFieldsSL(oOrderJS, newLine, sItemCode, sLineDescription, dQty, dPrice, iQuoteProductID, sTaxCode, sWarehouse, dAdjustment, sAnswerText, bTaxable, dDiscountPct, sUniqueID, sCartonID, sSmartPart, oQuoteHeader, sJC1CISItm, bAlternate)
 
             Try
                 sDocentry = oOrderJS("DocEntry").ToString
