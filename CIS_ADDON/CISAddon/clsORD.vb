@@ -121,7 +121,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "14.26"
+            sVersion = "14.27"
 
             If 1 = 2 Then
                 Dim aName(), sKey, sName As String
@@ -277,6 +277,7 @@ Public Class clsORD
                     AddOneConfigRecord("CISUser", "CIS user", "N", sTname)
                     AddOneConfigRecord("CISPwd", "CIS Password", "N", sTname)
                     AddOneConfigRecord("CISKey", "CIS Key", "N", sTname)
+                    AddOneConfigRecord("CISQtCnMd", "CIS Quote Cancel Mode - Standard, Alternate", "N", sTname, "Standard")
                     AddOneConfigRecord("ExtUrl", "External Web Service url", "N", sTname)
                     AddOneConfigRecord("ExtKey", "ExternalWebServiceKey", "N", sTname)
                     AddOneConfigRecord("ExtHsk", "External Web Handshake", "N", sTname)
@@ -367,6 +368,9 @@ Public Class clsORD
                     '
                     addField("ORDR", "JC1_CIS_Id", "CIS Quote ID", db_Alpha, 30, st_None, "", "", "")
                     addField("ORDR", "JC1_CIS_Num", "CIS Quote Number", db_Alpha, 30, st_None, "", "", "")
+                    addField("ORDR", "JC1_CIS_RevNbr", "CIS Revision Number", db_Alpha, 30, st_None, "", "", "")
+                    AddAlphaField("ORDR", "JC1_CIS_RevStat", "CIS Revision Status", 1, "S,R", "Submitted, Revision", "S")
+                    'AddAlphaField("ORDR", "JC1_PrintDt", "Customer Confirmation Prnt Dt", 20)
                     addField("ORDR", "JC1_ShortDesc", "CIS ShortDescription", db_Alpha, 254, st_None, "", "", "")
                     addField("ORDR", "JC1_QNOTES", "Quote Order Notes", db_Memo, 100000000, st_None, "", "", "")
                     addField("ORDR", "JC1_CCustPth", "Customer Confirmation Path", db_Alpha, 254, st_None, "", "", "")

@@ -368,7 +368,7 @@ Public Class clsCISDLL2
 
 
     End Function
-    Public Function GetItemInfo(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As JsonObject, iMSRP_PRICELIST As Integer)
+    Public Function GetItemInfo(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, iMSRP_PRICELIST As Integer)
         Dim dPrice As Double, s, itemcode, cardcode As String, dDate As Date, currency As String, sData As String
         Dim objparameters, objItem As JsonObject, iCount As Integer, objitems As JsonArray, dB1Price As Double
         Dim quoteid, customerid, customernumber, dealeraccount, currencycode, itemid, dealerid, clientid As String, quantity As Double, sQuantity As String
@@ -2114,6 +2114,37 @@ Public Class clsCISDLL2
         Dim dtstart, dtend, dtdiff As Date
         dtstart = Now
 
+        'Quote(Statuses)
+        'CIS_API.QuoteStatus.APPROVE = 4
+        'CIS_API.QuoteStatus.CANCEL = 10
+        'CIS_API.QuoteStatus.COMPLETE = 7
+        'CIS_API.QuoteStatus.CREATE = 0
+        'CIS_API.QuoteStatus.IGNORE = 11
+        'CIS_API.QuoteStatus.MAX_EDITABLE = 8
+        'CIS_API.QuoteStatus.ORDER = 6
+        'CIS_API.QuoteStatus.REJECT = 1
+        'CIS_API.QuoteStatus.REVIEW = 3
+        'CIS_API.QuoteStatus.REVISE = 2
+        'CIS_API.QuoteStatus.SUBMIT = 5
+        'CIS_API.QuoteStatus.SUPERCEDE = 9
+
+        'Standard Mode
+        'If a Submitted quote is Updated in CIS then the changes will be posted to B1 when saved. 
+        'There is no checking done in B1 as to which fields are allowed to be changed so this must be enforced on the CIS side if there are restrictions such as at LECO.
+        'If a CIS Quote goes into revision mode it will be cancelled both in CIS and B1.
+        'If revised then a new instance of the same quote will be created in CIS and B1 with the revision number.
+
+        'Alternate Cancel Mode  ("LECO").
+        'If a CIS Quote goes into revision mode it will be cancelled in CIS but not in B1.
+        'The B1 quote will be marked as being in revision status
+        'If revised then the existing quote in B1 will be updated, marked as not being revised, and the new revision number will be posted to the quote. 
+
+        'No Revision Button.
+        'If there is no revision button in CIS then any changes permitted on the CIS side and made to an existing quote will be updated in CIS when UPDATESUBMITTED is called. 
+        'This is implicit for all cases.
+
+        'Cancellation
+        'UPDATESUBMITTED will cancel any quote in B1 that has a status of "Cancelled" in B1 except for LECO.
 
 
 
@@ -2144,7 +2175,7 @@ Public Class clsCISDLL2
             GetCIS_Quote_SL(sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
 
             sQuoteNum = oQuoteHeader.QuoteNumberBase
-            bExists = DoesOrderExist(sQuoteNum, sDocentry, oOrderJS, oOrdr, bUpate, bB1Quote) 'sQuoteID
+            bExists = DoesOrderExist(sQuoteNum, sQuoteID, sDocentry, oOrderJS, oOrdr, bUpate, bB1Quote) 'sQuoteID
 
             If bUpate = False Then
                 'Adding new document.
@@ -2162,10 +2193,14 @@ Public Class clsCISDLL2
                     '    Throw ex1
                     'End If
 
+
+
+
                     If operation = OP_UPDATESUBMITTED Then
 
 
                         If oQuoteHeader.Status <> CIS_API.QuoteStatus.SUBMIT Then
+                            'It goes through
 
                         ElseIf oQuoteHeader.Status <> CIS_API.QuoteStatus.SUPERCEDE Then
                             Dim ex1 As New Exception("Quote must be in superceded or submitted status: " & sQuoteID & " Docentry: " & sDocentry)
@@ -2186,12 +2221,14 @@ Public Class clsCISDLL2
                         'If oOrdr.DocumentStatus = SAPbobsCOM.BoStatus.bost_Open Then
 
                         'Check that the QuoteID has not changed
-                        If sQuoteID.Trim <> oOrderJS("U_JC1_CIS_Id").Trim Then 'sB1QuoteID.Trim
+                        'If sQuoteID.Trim <> oOrderJS("U_JC1_CIS_Id").Trim Then 'sB1QuoteID.Trim
 
-                            ''Update the user field
-                            UpdateDocQuoteID(oOrderJS, oOrdr, sQuoteID, bB1Quote)
+                        '!!!!!!!The existing B1 quote is being updated - should all fields be updated and not just "QuoteID" ??????????????????
 
-                        End If
+                        ''Update the user field
+                        UpdateDocQuoteID(oOrderJS, oOrdr, sQuoteID, bB1Quote)
+
+                        'End If
 
                         If UCase(sCompanyCustomized) = "ONRITE" Then 'update the CISFields
 
@@ -2206,7 +2243,13 @@ Public Class clsCISDLL2
 
                         End If
                         sDocnum = oOrderJS("DocNum").ToString
-                        GoTo return_success
+                        If sCompanyCustomized = "LECO" Then
+                            'Just continue through and update
+                            'CIS revisions will be updated in B1
+                        Else
+                            GoTo return_success
+                        End If
+
 
                     Else
                         Dim ex As New Exception("B1 Document already exists  and not open for Quote: " & sQuoteID)
@@ -2224,15 +2267,36 @@ Public Class clsCISDLL2
 
                 Else
 
+
                     sStatus = oQuoteHeader.Status
                     sDocnum = oOrderJS("DocNum").ToString
 
                     If sStatus.Trim = "999" Or sStatus.Trim = "8" Or sStatus.Trim = "9" Then
-                        'CancelServiceCall(sQuoteID)
+
+                        If UCase(sCompanyCustomized) = "LECO" Then
+                            If sStatus.Trim = "999" Then
+                                'Do nothing - just fall through and cancel
+                            Else
+                                Dim ex As New Exception("Change not allowed - Revision Required! Quote: " & sQuoteNum)
+                                Throw ex
+
+                            End If
+                        End If
                         CancelOneB1Doc(oOrdr, oOrderJS, bB1Quote)
 
                         GoTo return_success
                     Else
+                        If UCase(sCompanyCustomized) = "LECO" Then
+                            If sStatus.Trim = "5" Then
+                                Dim ex As New Exception("Change not allowed - Revision Required! Quote: " & sQuoteNum)
+                                Throw ex
+                                If sStatus.Trim = "900" Then
+                                    'This quote is being revised. Is this the status when UpdateSubmitted is called? Or is it still 5?
+
+                                End If
+
+                            End If
+                        End If
                         'No Problem - just proceed with the update
                     End If
                 End If
@@ -3004,7 +3068,7 @@ return_success:
 
 
     End Function
-    Private Function DoesOrderExist(ByVal QuoteNum As String, ByRef sDocentry As String, ByRef oDocJS As Jayrock.Json.JsonObject, ByRef oDoc As SAPbobsCOM.Documents, bUpdate As Boolean, bB1Quote As Boolean) As Boolean
+    Private Function DoesOrderExist(ByVal QuoteNum As String, sQuoteID As String, ByRef sDocentry As String, ByRef oDocJS As Jayrock.Json.JsonObject, ByRef oDoc As SAPbobsCOM.Documents, bUpdate As Boolean, bB1Quote As Boolean) As Boolean
 
         Dim rs As SAPbobsCOM.Recordset, sSQL As String, iRet As Integer
         oDocJS = New Jayrock.Json.JsonObject
@@ -3031,9 +3095,10 @@ return_success:
             If oDocJS("U_JC1_CIS_Id") Is Nothing Then
                 oDocJS("U_JC1_CIS_Id") = ""
             End If
-            If bUpdate Then
 
+            If bUpdate Then
                 oDocJS = GetDocByID(sDocentry, bB1Quote)
+                AddOrUpdateJSONField(oDocJS, bUpdate, "U_JC1_CIS_Id", sQuoteID)
 
             End If
 
@@ -3044,10 +3109,10 @@ return_success:
             'Use DIAPI
             If bB1Quote = True Then
                 oDoc = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oQuotations)
-                sSQL = "Select ""DocEntry"", ""DocNum"", ""U_JC1_CIS_Id"" from OQUT where ""U_JC1_CIS_Num"" = '" & QuoteNum & "'"
+                sSQL = "Select ""DocEntry"", ""DocNum"", ""U_JC1_CIS_Id"" from OQUT where ""U_JC1_CIS_Num"" = '" & QuoteNum & "' Order By ""DocEntry"" DESC"
             Else
                 oDoc = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
-                sSQL = "Select ""DocEntry"", ""DocNum"", ""U_JC1_CIS_Id"" from ORDR where ""U_JC1_CIS_Num"" = '" & QuoteNum & "'"
+                sSQL = "Select ""DocEntry"", ""DocNum"", ""U_JC1_CIS_Id"" from ORDR where ""U_JC1_CIS_Num"" = '" & QuoteNum & "' Order By ""DocEntry"" DESC"
             End If
 
 
@@ -3075,10 +3140,11 @@ return_success:
                 oDocJS = New Jayrock.Json.JsonObject
                 oDocJS.Add("DocumentStatus", oDoc.DocumentStatus.ToString)
                 oDocJS.Add("U_JC1_CIS_Num", oDoc.UserFields.Fields.Item("U_JC1_CIS_Num").Value)
-                oDocJS.Add("U_JC1_CIS_Id", oDoc.UserFields.Fields.Item("U_JC1_CIS_Id").Value)
+                oDocJS.Add("U_JC1_CIS_Id", sQuoteID)
                 oDocJS.Add("DocNum", oDoc.DocNum)
                 oDocJS.Add("Cancelled", oDoc.Cancelled.ToString)
 
+                sDocentry = oDoc.DocEntry.ToString
                 Return True
             Else
                 oDoc = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
@@ -4711,6 +4777,7 @@ Next_line:
 
                 If oProducListItem.Type = CIS_API.ProductListItemType.AGGREGATE_TYPE Then
                     'This is an alternate item
+                    oProductListPartAggregate = oProducListItem
 
                     HandleOneLineAggregateSL(oOrderJS, oThisLine, oProductListPartAggregate, bFirstLine, sTaxCode, sWarehouse, dHdrDiscountPct, oQuoteHeader, True)
 
@@ -8283,6 +8350,20 @@ Next_Bom_Item:
         Return System.Text.RegularExpressions.Regex.Replace( _
           HTMLCode, "<[^>]*>", "")
     End Function
+    Private Sub HandleOneLineExtraItemSL(oOrderSL As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef bFirstLine As Boolean, sTaxCode As String, sWarehouse As String, dHdrDiscPct As Double, oQuoteHeader As CIS_API.clsQuote, Optional bAlternate As Boolean = False)
+        Dim dAdjustment As Double, blinefound As Boolean
+
+        dAdjustment = oProductListPartAggregate.ItemAdjustmentPercent
+
+        blinefound = SetCurrentLineSL(oOrderSL, oProductListPartAggregate.QuoteProductId, oThisLine)
+
+        If blinefound Then
+            UpdateLineFieldsSL(oOrderSL, oThisLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName, bAlternate)
+        Else
+            AddOneLineSL(oOrderSL, oThisLine, bFirstLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName, bAlternate)
+        End If
+
+    End Sub
     Private Sub HandleOneLineAggregateSL(oOrderSL As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef bFirstLine As Boolean, sTaxCode As String, sWarehouse As String, dHdrDiscPct As Double, oQuoteHeader As CIS_API.clsQuote, Optional bAlternate As Boolean = False)
         Dim dAdjustment As Double, blinefound As Boolean
 
