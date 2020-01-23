@@ -75,6 +75,8 @@ Public Class clsCISDLL2
     Public BatchData As String = ""
     Public bPLACEORDER, bUPDATEORDER, bSUBMITQUOTE, bUPDATESUBMITTED
     Public bCISSynCn As Boolean
+    Public bCISQtCnMd As Boolean
+    Public sCISQtCnMd As String
     Public Enum PPSTranType
         Material
         Operation
@@ -1997,6 +1999,10 @@ Public Class clsCISDLL2
                 bUPDATEORDER = SetTrueFalse(sYN)
             Case "CISSynCn"
                 bCISSynCn = SetTrueFalse(sYN)
+            Case "CISQtCnMd"
+                bCISQtCnMd = SetTrueFalse(sYN)
+                sCISQtCnMd = sValue
+
         End Select
 
     End Sub
@@ -2103,7 +2109,7 @@ Public Class clsCISDLL2
         Dim oProductListQuestion As CIS_API.clsProductListQuestion
         Dim oProductListPart As CIS_API.clsProductListPart
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
-        Dim dTotprice, dCost As Double, sAnswerText, sBOM, sFactory, sAbs, sCISParam, sStatus As String
+        Dim dTotprice, dCost As Double, sAnswerText, sBOM, sFactory, sAbs, sCISParam As String
         Dim oOCRD As SAPbobsCOM.BusinessPartners, iContactCode As Integer
         Dim bQuoteChanged As Boolean, sXML, sSalesItem As String ', sB1QuoteID
         Dim sCartonID, sConfirmation, sConfirmationLine, sConfigParent, sConfigItemCode, osComments As String, dConfigTotalPrice, dConfigLineTotal, dConfigTotalQty As Double
@@ -2268,36 +2274,54 @@ Public Class clsCISDLL2
                 Else
 
 
-                    sStatus = oQuoteHeader.Status
                     sDocnum = oOrderJS("DocNum").ToString
 
-                    If sStatus.Trim = "999" Or sStatus.Trim = "8" Or sStatus.Trim = "9" Then
+ 
 
-                        If UCase(sCompanyCustomized) = "LECO" Then
-                            If sStatus.Trim = "999" Then
-                                'Do nothing - just fall through and cancel
-                            Else
-                                Dim ex As New Exception("Change not allowed - Revision Required! Quote: " & sQuoteNum)
-                                Throw ex
+                    If oQuoteHeader.Status = CIS_API.QuoteStatus.CANCEL Or oQuoteHeader.Status = CIS_API.QuoteStatus.SUPERCEDE Then
 
+                        'Just fall through and update unless explicitly cancelled or revised
+                        If sCISQtCnMd = "Alternate" Then
+                            'This was for LECO - B1 quote is not cancelled for revision/supercede
+                            If oQuoteHeader.Status = CIS_API.QuoteStatus.CANCEL Then
+                                CancelOneB1Doc(oOrdr, oOrderJS, bB1Quote)
+                                GoTo return_success
                             End If
-                        End If
-                        CancelOneB1Doc(oOrdr, oOrderJS, bB1Quote)
 
-                        GoTo return_success
+                        Else 'standard - cancel for superceded or cancel if requested
+
+                            CancelOneB1Doc(oOrdr, oOrderJS, bB1Quote)
+                            GoTo return_success
+
+                        End If
+                        'End If
+
+
+                        'If sStatus.Trim = "999" Or sStatus.Trim = "8" Or sStatus.Trim = "9" Then
+
+
+                        '    If sCISQtCnMd = "Alternate" Then
+
+
+                        '    Else
+                        '        CancelOneB1Doc(oOrdr, oOrderJS, bB1Quote)
+
+                        '        GoTo return_success
+
+                        '    End If
+
+                        '    'If UCase(sCompanyCustomized) = "LECO" Then
+                        '    '    If sStatus.Trim = "999" Then
+                        '    '        'Do nothing - just fall through and cancel
+                        '    '    Else
+                        '    '        Dim ex As New Exception("Change not allowed - Revision Required! Quote: " & sQuoteNum)
+                        '    '        Throw ex
+
+                        '    '    End If
+                        '    'End If
+
                     Else
-                        If UCase(sCompanyCustomized) = "LECO" Then
-                            If sStatus.Trim = "5" Then
-                                Dim ex As New Exception("Change not allowed - Revision Required! Quote: " & sQuoteNum)
-                                Throw ex
-                                If sStatus.Trim = "900" Then
-                                    'This quote is being revised. Is this the status when UpdateSubmitted is called? Or is it still 5?
-
-                                End If
-
-                            End If
-                        End If
-                        'No Problem - just proceed with the update
+                        'No Problem - just proceed with the update for any other quote status
                     End If
                 End If
 
@@ -2541,20 +2565,23 @@ return_success:
 
     End Function
     Private Sub CancelOneB1Doc(oDoc As SAPbobsCOM.Documents, oDocJS As Jayrock.Json.JsonObject, bB1Quote As Boolean)
-        Dim iret, ierr As Integer, serr As String
+        Dim iret, ierr As Integer, serr, sStr As String, iDocEntry As Integer
 
         Try
 
-
             If bServiceLayer Then
 
-                Dim ex As New Exception("Cancel not supported by Service Layer")
-                Throw ex
-                'add code here for service layer if ever needed. 
+                iDocEntry = oDocJS("DocEntry")
 
+                If bB1Quote Then
+                    sStr = "Quotations(" & iDocEntry.ToString & ")/Cancel"
+                Else
+                    sStr = "Orders(" & iDocEntry.ToString & ")/Cancel"
+                End If
+
+                Get_PostJson("Post", sStr)
 
             Else
-
 
                 If oDoc.Cancelled = BoYesNoEnum.tYES Then
                     'exit sub - already cancelled
@@ -2569,9 +2596,7 @@ return_success:
                     Throw ex
                 End If
 
-
             End If
-
 
         Catch ex As Exception
             Dim ex1 As New Exception("CancelOneB1Doc " & ex.Message)
@@ -3609,7 +3634,7 @@ InvalidCustomer:
         Dim sShipType, sTranspCode, sOrderType, sIntlDirect, sCartonID As String, iContactCode As Integer, dDiscountAmt, dOrderTotal As Double
         Dim arBytes As Byte(), sFileName As String, sFullPath, sReceivedDate As String, dtReceived As Date, sCurrency As String
         Dim oClientFieldValues() As CIS_API.DictionaryEntry, oClientFieldValue As CIS_API.DictionaryEntry, sB1_UFieldName As String
-        Dim iSlsPerId As Integer, s, sReference As String
+        Dim iSlsPerId As Integer, s, sReference, sRevStat As String
         Dim DocumentLines, DocumentSpecialLines As Jayrock.Json.JsonArray
 
 
@@ -3628,6 +3653,15 @@ InvalidCustomer:
             AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_CIS_Id", oQuoteHeader.QuoteId.ToString)
             'oOrderJS.Add("DocDate", Now.ToString("yyyy-MM-dd"))
             AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDate", Now.ToString("yyyy-MM-dd"))
+            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_CIS_RevNbr", oQuoteHeader.QuoteRevision.ToString)
+            If oQuoteHeader.Status = CIS_API.QuoteStatus.SUPERCEDE Then
+                sRevStat = "R"
+            Else
+                sRevStat = "S"
+            End If
+            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_CIS_RevStat", sRevStat)
+
+
 
             If UCase(sCompanyCustomized) = "ONRITE" Then
                 If bUpdate = False Then

@@ -1,5 +1,0 @@
-﻿{"parameters":"%7b%22quoteid%22%3aC0001972%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C0001972%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-02-28%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d",{"items":[{"clientid":"553","itemid":"NQ-E7MAINT1Y","quantity":1},{"clientid":"581","itemid":"NQ-E7MAINTDEMO","quantity":1},{"clientid":"582","itemid":"NQ-E7WARRANTY90","quantity":1}]}
-
-
-
-D%22%7d"",""items"":
