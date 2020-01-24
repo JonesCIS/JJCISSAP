@@ -2116,6 +2116,7 @@ Public Class clsCISDLL2
         Dim arBytes() As Byte, bFound As Boolean, o As Object
         Dim dDiscountPct As Double, iBPLId As Integer, oOrderJS As Jayrock.Json.JsonObject
         Dim tMsg As String = " t0", jsBP As JsonObject
+        Const ALTERNATE = "Alternate"
 
         Dim dtstart, dtend, dtdiff As Date
         dtstart = Now
@@ -2249,11 +2250,14 @@ Public Class clsCISDLL2
 
                         End If
                         sDocnum = oOrderJS("DocNum").ToString
-                        If sCompanyCustomized = "LECO" Then
+                        If sCISQtCnMd = ALTERNATE Then
+                            bUpate = True
                             'Just continue through and update
                             'CIS revisions will be updated in B1
                         Else
+
                             GoTo return_success
+
                         End If
 
 
@@ -2281,7 +2285,7 @@ Public Class clsCISDLL2
                     If oQuoteHeader.Status = CIS_API.QuoteStatus.CANCEL Or oQuoteHeader.Status = CIS_API.QuoteStatus.SUPERCEDE Then
 
                         'Just fall through and update unless explicitly cancelled or revised
-                        If sCISQtCnMd = "Alternate" Then
+                        If sCISQtCnMd = ALTERNATE Then
                             'This was for LECO - B1 quote is not cancelled for revision/supercede
                             If oQuoteHeader.Status = CIS_API.QuoteStatus.CANCEL Then
                                 CancelOneB1Doc(oOrdr, oOrderJS, bB1Quote)
@@ -2300,7 +2304,7 @@ Public Class clsCISDLL2
                         'If sStatus.Trim = "999" Or sStatus.Trim = "8" Or sStatus.Trim = "9" Then
 
 
-                        '    If sCISQtCnMd = "Alternate" Then
+                        '    If sCISQtCnMd = ALTERNATE Then
 
 
                         '    Else
