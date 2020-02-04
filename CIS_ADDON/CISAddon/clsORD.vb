@@ -121,7 +121,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "14.27"
+            sVersion = "14.28"
 
             If 1 = 2 Then
                 Dim aName(), sKey, sName As String

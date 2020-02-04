@@ -2365,7 +2365,7 @@ Public Class clsCISDLL2
             'OrdrCommonFields(oQuoteHeader, oOrdr, oOCRD, bQuoteChanged, True, dDiscountPct)
 
 
-            OrdrCommonFieldsSL(oQuoteHeader, oOrderJS, jsBP, bUpate, dDiscountPct, sDocentry)
+            OrdrCommonFieldsSL(oQuoteHeader, oOrderJS, jsBP, bUpate, dDiscountPct, sDocentry, bB1Quote)
 
             '''OrdrCommonFieldsSL(oQuoteHeader, oOrderSL, bp, bQuoteChanged, True, dDiscountPct)
 
@@ -3633,7 +3633,7 @@ InvalidCustomer:
         End Try
 
     End Sub
-    Private Sub OrdrCommonFieldsSL(oQuoteHeader As CIS_API.clsQuote, ByRef oOrderJS As Jayrock.Json.JsonObject, jsBP As JsonObject, bUpdate As Boolean, ByRef dDiscountPct As Double, sDocEntry As String)
+    Private Sub OrdrCommonFieldsSL(oQuoteHeader As CIS_API.clsQuote, ByRef oOrderJS As Jayrock.Json.JsonObject, jsBP As JsonObject, bUpdate As Boolean, ByRef dDiscountPct As Double, sDocEntry As String, bB1Quote As Boolean)
         Dim oEntry As CIS_API.DictionaryEntry
         Dim sShipType, sTranspCode, sOrderType, sIntlDirect, sCartonID As String, iContactCode As Integer, dDiscountAmt, dOrderTotal As Double
         Dim arBytes As Byte(), sFileName As String, sFullPath, sReceivedDate As String, dtReceived As Date, sCurrency As String
@@ -3676,9 +3676,14 @@ InvalidCustomer:
                     'oOrderJS.Add("U_JC1_FConfPrt", "N")
                     AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_FConfPrt", "N")
                 End If
-            Else 'standard handling                
+            Else 'standard handling    
                 'oOrderJS.Add("DocDueDate", oQuoteHeader.DeliveryDueDate.ToString("yyyy-MM-dd")) 'But Not for Onrite - see above
-                AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDueDate", oQuoteHeader.DeliveryDueDate.ToString("yyyy-MM-dd"))
+                If bB1Quote = True Then
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDueDate", oQuoteHeader.DeliveryDueDate.ToString("yyyy-MM-dd"))
+                Else
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDueDate", oQuoteHeader.ValidUntilDate.ToString("yyyy-MM-dd"))
+                End If
+
                 'oOrderJS.Add("Comments", Left(oQuoteHeader.Notes, 254))
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "Comments", Left(oQuoteHeader.Notes, 254))
             End If
@@ -6803,9 +6808,9 @@ Next_Bom_Item:
                 Throw ex
             End If
 
-            If oBP.Valid = BoYesNoEnum.tNO Then
-                Exit Sub
-            End If
+            'If oBP.Valid = BoYesNoEnum.tNO Then
+            '    Exit Sub
+            'End If
 
 
             CIS_Synch = oBP.UserFields.Fields.Item("U_JC1_CISSynch").Value
@@ -6858,6 +6863,10 @@ Next_Bom_Item:
                 End If
 
             Else
+
+                If oBP.Valid = BoYesNoEnum.tNO Then
+                    Exit Sub
+                End If
 
                 'Create New
                 oCustomer = New CIS_API.clsCustomer
@@ -6984,9 +6993,17 @@ Next_Bom_Item:
         End If
 
 
+        If oBP.Frozen = BoYesNoEnum.tYES Then
+            Frozen = BoYesNoEnum.tYES
+        ElseIf oBP.Valid = BoYesNoEnum.tNO Then
+            Frozen = BoYesNoEnum.tYES
+        Else
+            Frozen = BoYesNoEnum.tNO
+        End If
 
 
-        CISCustomerFieldsUpdate(oCompany, oCustomer, oBP.Address, oBP.Block, oBP.City, oBP.BillToState, oBP.ZipCode, oBP.Country, oBP.FreeText, oBP.ContactPerson, oBP.DiscountPercent, oBP.EmailAddress, oBP.Fax, oBP.Frozen, CardName, oBP.Phone1, oBP.ReferenceDetails, oBP.SalesPersonCode, ExternalReference1, ExternalReference2, ExternalReference3, sCurrency, sCISDealerID, sErrMsg)
+
+        CISCustomerFieldsUpdate(oCompany, oCustomer, oBP.Address, oBP.Block, oBP.City, oBP.BillToState, oBP.ZipCode, oBP.Country, oBP.FreeText, oBP.ContactPerson, oBP.DiscountPercent, oBP.EmailAddress, oBP.Fax, Frozen, CardName, oBP.Phone1, oBP.ReferenceDetails, oBP.SalesPersonCode, ExternalReference1, ExternalReference2, ExternalReference3, sCurrency, sCISDealerID, sErrMsg)
 
 
     End Sub
