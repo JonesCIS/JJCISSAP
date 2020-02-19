@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <DiscoveryClientResultsFile xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Results>
-    <DiscoveryClientResult referenceType="System.Web.Services.Discovery.ContractReference" url="http://frankeqb.cisuat2.com/webservices/cis_api4.asmx?wsdl" filename="cis_api4.wsdl" />
-    <DiscoveryClientResult referenceType="System.Web.Services.Discovery.DiscoveryDocumentReference" url="http://frankeqb.cisuat2.com/webservices/cis_api4.asmx?disco" filename="cis_api4.disco" />
+    <DiscoveryClientResult referenceType="System.Web.Services.Discovery.DiscoveryDocumentReference" url="http://lecosapqb.cisuat2.com/webservices/cis_api4.asmx?disco" filename="cis_api4.disco" />
+    <DiscoveryClientResult referenceType="System.Web.Services.Discovery.ContractReference" url="http://lecosapqb.cisuat2.com/webservices/cis_api4.asmx?wsdl" filename="cis_api4.wsdl" />
   </Results>
 </DiscoveryClientResultsFile>

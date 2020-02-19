@@ -180,7 +180,7 @@ Public Class Form1
             Case "COMPLETEORDERTEST"
                 TextBox1.Text = "{""quoteid"":""10073"",""prodmode"":False}"
             Case "TEST"
-                TextBox1.Text = "{""database"":""RAZ_SANDBOX2"",""prodmode"":False}"
+                TextBox1.Text = "{""database"":""DMJPROP"",""prodmode"":False}"
             Case "TESTCISAPI"
                 TextBox1.Text = "{""database"":""ONRITE_TEST"",""prodmode"":False}"
         End Select

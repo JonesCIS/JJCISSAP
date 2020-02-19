@@ -70,6 +70,7 @@ Public Class clsCISDLL2
     Private Const OP_SUBMITQUOTE As String = "SUBMITQUOTE"
     Private Const OP_UPDATEORDER As String = "UPDATEORDER"
     Private Const OP_UPDATESUBMITTED As String = "UPDATESUBMITTED"
+    Private Const OP_B1Test As String = "TEST"
     Public dtCallStart As Date
     Public BatchCode As String = ""
     Public BatchData As String = ""
@@ -1698,6 +1699,12 @@ Public Class clsCISDLL2
                 Trace.WriteLine(OP_UPDATESUBMITTED)
                 PlaceOrder(source, w, obj, True, True, Operation)
                 Trace.Flush()
+            Case OP_B1Test
+
+                Trace.WriteLine(OP_B1Test)
+                TESTDIAPI(w)
+                Trace.Flush()
+
 
                 'Case "PLACEORDERTEST"
                 '    Dim sr As New StreamReader("OrderInfo2.xml")
@@ -4465,6 +4472,43 @@ InvalidCustomer:
         End Try
 
     End Function
+    Private Function TESTDIAPI(ByRef w As Jayrock.Json.JsonTextWriter) As Boolean
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String
+        Try
+            sSQL = "Select ""CompnyName"" from OADM"
+            rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+            rs.DoQuery(sSQL)
+
+            If rs.RecordCount > 0 = True Then
+                w = New Jayrock.Json.JsonTextWriter
+                w.WriteStartObject()
+                w.WriteMember("success")
+                w.WriteBoolean(True)
+                w.WriteMember("resultcode")
+                w.WriteNumber(0)
+                w.WriteMember("results")
+                w.WriteStartObject()
+                w.WriteMember("")
+                w.WriteString("") ' Return the B1 Order Docnum
+
+                w.WriteEndObject()
+                w.WriteEndObject()
+                Return True
+            Else
+                Dim ex1 As New Exception("TESTDIAPI OADM not found!")
+                Throw ex1
+                Return False
+            End If
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("TESTDIAPI " & ex.Message)
+            Throw ex1
+        End Try
+
+
+
+
+    End Function
     Private Function GetUserName(sUserCode As String) As String
         Dim rs As SAPbobsCOM.Recordset, sSQL As String
 
@@ -6345,8 +6389,6 @@ Next_Bom_Item:
 
 
             Else
-
-
 
 
                 sSQL = "  Select t2.""ItmsGrpCod"" from ""@JC1_VENDOR_ID_MAST"" T0"

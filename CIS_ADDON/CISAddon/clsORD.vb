@@ -4094,7 +4094,16 @@ Next_Field:
                                 SyncOneBP(oForm)
                             End If
 
+                        ElseIf BusinessObjectInfo.EventType = et_FORM_DATA_DELETE Then
+
+
+                            If BusinessObjectInfo.BeforeAction = False Then
+                                SyncOneBP(oForm)
+                            End If
                         End If
+
+
+
 
                     End If
 
