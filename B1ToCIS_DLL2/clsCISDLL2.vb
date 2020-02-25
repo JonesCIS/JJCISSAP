@@ -78,6 +78,7 @@ Public Class clsCISDLL2
     Public bCISSynCn As Boolean
     Public bCISQtCnMd As Boolean
     Public sCISQtCnMd As String
+    Public bVAT As Boolean
     Public Enum PPSTranType
         Material
         Operation
@@ -1447,7 +1448,14 @@ Public Class clsCISDLL2
         oAdmininfo = oCompanyService.GetAdminInfo()
         bBranchHandling = SetTrueFalse(oAdmininfo.EnableBranches)
 
-
+        'is this a VAT Tax localization?
+        sSQL = "SELECT COUNT(*) FROM OVTG"
+        rs.DoQuery(sSQL)
+        If rs.Fields.Item(0).Value > 0 Then
+            bVAT = True
+        Else
+            bVAT = False
+        End If
 
 
     End Sub
@@ -1596,10 +1604,6 @@ Public Class clsCISDLL2
 
 
                 'End If
-
-
-
-
 
             End If
 
@@ -6940,7 +6944,7 @@ Next_Bom_Item:
 
 
             If sUpdateShipTo = "Y" Then
-                HandleShipTo(oBP, sCISCustId, False)
+                HandleShipTo(oBP, sCISCustId, False, sCISCurrencyLocale)
             End If
 
             If bCISSynCn = True Then
@@ -7507,7 +7511,7 @@ Next_For:
         End Try
 
     End Sub
-    Private Sub HandleShipTo(oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String, bIsDealer As Boolean)
+    Private Sub HandleShipTo(oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String, bIsDealer As Boolean, sCurrencyLocale As String)
         Dim i As Integer, oShipTo As CIS_API.clsShipTo
         Dim oCreateShipToResponse As CIS_API.clsCreateShipToResponse
         Dim oGetShipToResponse As CIS_API.clsGetShipToResponse
@@ -7542,7 +7546,7 @@ Next_For:
                         'Update Existing
                         oGetShipToResponse = oCIS_API.GetShipTo(sShipToID, Nothing)
                         oShipTo = oGetShipToResponse.ShipTo
-                        CISShipToFields(oShipTo, oBP, sCISCustId)
+                        CISShipToFields(oShipTo, oBP, sCISCustId, sCurrencyLocale)
                         oUpdateShipToResponse = oCIS_API.UpdateShipTo(oShipTo, Nothing)
                         If oUpdateShipToResponse.success = True Then
                             'OK - Do Nothing
@@ -7554,7 +7558,7 @@ Next_For:
                     Else
                         'AddNew
                         oShipTo = New CIS_API.clsShipTo
-                        CISShipToFields(oShipTo, oBP, sCISCustId)
+                        CISShipToFields(oShipTo, oBP, sCISCustId, sCurrencyLocale)
                         oShipTo.IsDealer = bIsDealer
                         oCreateShipToResponse = oCIS_API.CreateShipTo(oShipTo, Nothing)
                         If oCreateShipToResponse.success = True Then
@@ -7731,7 +7735,7 @@ Next_For:
         End Try
 
     End Sub
-    Private Sub CISShipToFields(oShipTo As CIS_API.clsShipTo, oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String)
+    Private Sub CISShipToFields(oShipTo As CIS_API.clsShipTo, oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String, sCurrencyLocale As String)
         Dim sShipName, sZone As String
 
         sZone = ""
@@ -7762,6 +7766,7 @@ Next_For:
         oShipTo.ShipState = oBP.Addresses.State
         'oShipTo.ShipToId
         oShipTo.ShipZip = Left(oBP.Addresses.ZipCode, 10)
+
         Try
             sZone = oBP.Addresses.UserFields.Fields.Item("U_JC1_CIS_ZN").Value
         Catch ex As Exception
