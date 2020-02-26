@@ -436,7 +436,8 @@ Public Class B1ToCIS_WS
 
                 s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22raz_sandbox2%2c26%22%7d"", ""customerid"":270,""customernumber"":""C00292"",""shiptoid"":100,""shiptoname"":""Harrington Surgical""}"
 
-                s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%22C20000%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22JCS_SBOTESTUS%2c26%22%7d"", ""customerid"":270,""customernumber"":""C20000"",""shiptoid"":100,""shiptoname"":""Ship to""}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%22C%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22LECO_UAT%2c26%22%7d"", ""customerid"":270,""customernumber"":""C-011"",""shiptoid"":100,""shiptoname"":""Physical""}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%22C%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22FRANKE_UAT_OFFICIAL%2c26%22%7d"", ""customerid"":270,""customernumber"":""00835"",""shiptoid"":100,""shiptoname"":""Ship To""}"
 
 
                 '%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c
@@ -694,7 +695,6 @@ process:
 
 
     End Sub
-
     Private Function GetShipToInfo(ByVal source As String, ByRef w As JsonTextWriter, ByVal data As JsonObject, ByVal objParameters As JsonObject, company As String, bHANA As Boolean) As String
 
         ' data = {"parameters":{}, "customerid":10008,"shiptoid":100,"shiptoname":"Default"}
@@ -753,39 +753,74 @@ process:
 
     End Function
     Private Function GetShipToTaxRate(sCardCode As String, sShipToName As String) As Double
-        Dim sSQL, sTaxCode As String, bOK As Boolean, ar() As String, dTaxRate As Double
+        Dim sSQL, sTaxCode As String, bOK As Boolean, ar() As String, dTaxRate As Double, bVat As Boolean, iCount As Integer
 
         Try
 
-            sSQL = " Select CASE WHEN ""CRD1"".""TaxCode"" = '' THEN "
-            sSQL &= " CASE WHEN ""OADM"".""DflTaxCode"" = '' THEN ""@JC1_CONFIG"".""U_Value"" ELSE ""OADM"".""DflTaxCode"" END"
-            sSQL &= " ELSE ""CRD1"".""TaxCode"" END ""TAXCODE"""
-            sSQL &= " from ""CRD1"""
-            sSQL &= " Inner Join ""OADM"" On 1 = 1"
-            sSQL &= " Inner Join ""@JC1_CONFIG"" on ""@JC1_CONFIG"".""Code"" = 'TaxExCde'"
-            sSQL &= " where ""AdresType"" = 'S'"
-            sSQL &= " and "
-            sSQL &= " ""CRD1"".""CardCode""  = '" & sCardCode & "'"
-            sSQL &= " and ""CRD1"".""Address"" = '" & sShipToName.Replace("'", "''") & "'"
-
+            'is this a VAT Tax localization?
+            sSQL = "SELECT COUNT(*) FROM OVTG"
             bOK = ExecuteReader(sSQL, ar, 2)
             If bOK Then
-                sTaxCode = ar(0)
-                sSQL = "Select  ""OSTC"".""Rate"" from ""OSTC"" where ""OSTC"".""Code"" = '" & sTaxCode.Trim & "'"
+                iCount = ar(0)
+                If iCount > 0 Then
+                    bVat = True
+                Else
+                    bVat = False
+                End If
+            End If
+
+            If bVat Then
+
+                sSQL = " Select t1.""Rate"" from OCRD t0"
+                sSQL &= " Inner Join OVTG t1 on t0.""ECVatGroup"" = t1.""Code"""
+                sSQL &= " Where t0.""CardCode"" = '" & sCardCode & "'"
                 bOK = ExecuteReader(sSQL, ar, 2)
                 If bOK Then
-                    dTaxRate = ar(0)
-                    dTaxRate = dTaxRate / 100
-                    dTaxRate = Math.Round(dTaxRate, 2)
+                    Try
+                        dTaxRate = ar(0)
+                        dTaxRate = dTaxRate / 100
+                        dTaxRate = Math.Round(dTaxRate, 2)
+                    Catch ex As Exception
+                        dTaxRate = 0
+                    End Try
+
                 Else
-                    Dim ex1 As New Exception("TaxCode: " & sTaxCode & " " & "Customer: " & sCardCode & " ShipTo: '" & sShipToName & "' Not Found!")
-                    Throw ex1
                     dTaxRate = 0
                 End If
+
             Else
-                Dim ex1 As New Exception("Customer: " & sCardCode & " ShipTo: '" & sShipToName & "' Not Found!")
-                Throw ex1
+                sSQL = " Select CASE WHEN ""CRD1"".""TaxCode"" = '' THEN "
+                sSQL &= " CASE WHEN ""OADM"".""DflTaxCode"" = '' THEN ""@JC1_CONFIG"".""U_Value"" ELSE ""OADM"".""DflTaxCode"" END"
+                sSQL &= " ELSE ""CRD1"".""TaxCode"" END ""TAXCODE"""
+                sSQL &= " from ""CRD1"""
+                sSQL &= " Inner Join ""OADM"" On 1 = 1"
+                sSQL &= " Inner Join ""@JC1_CONFIG"" on ""@JC1_CONFIG"".""Code"" = 'TaxExCde'"
+                sSQL &= " where ""AdresType"" = 'S'"
+                sSQL &= " and "
+                sSQL &= " ""CRD1"".""CardCode""  = '" & sCardCode & "'"
+                sSQL &= " and ""CRD1"".""Address"" = '" & sShipToName.Replace("'", "''") & "'"
+
+                bOK = ExecuteReader(sSQL, ar, 2)
+                If bOK Then
+                    sTaxCode = ar(0)
+                    sSQL = "Select  ""OSTC"".""Rate"" from ""OSTC"" where ""OSTC"".""Code"" = '" & sTaxCode.Trim & "'"
+                    bOK = ExecuteReader(sSQL, ar, 2)
+                    If bOK Then
+                        dTaxRate = ar(0)
+                        dTaxRate = dTaxRate / 100
+                        dTaxRate = Math.Round(dTaxRate, 2)
+                    Else
+                        Dim ex1 As New Exception("TaxCode: " & sTaxCode & " " & "Customer: " & sCardCode & " ShipTo: '" & sShipToName & "' Not Found!")
+                        Throw ex1
+                        dTaxRate = 0
+                    End If
+                Else
+                    Dim ex1 As New Exception("Customer: " & sCardCode & " ShipTo: '" & sShipToName & "' Not Found!")
+                    Throw ex1
+                End If
             End If
+
+ 
 
             Return dTaxRate
 

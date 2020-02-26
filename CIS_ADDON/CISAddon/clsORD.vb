@@ -90,6 +90,7 @@ Public Class clsORD
     Public sVersion As String
     Private objLicense As clsLicense
     Private oCISDLL2 As clsCISDLL2
+    Private bVat As Boolean
     Public Enum PPSTranType
         Material
         Operation
@@ -121,16 +122,8 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "14.28"
+            sVersion = "14.29"
 
-            If 1 = 2 Then
-                Dim aName(), sKey, sName As String
-                sKey = "House"
-
-                aName = sKey.Split(" ")
-                sName = aName(0)
-
-            End If
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
@@ -148,6 +141,7 @@ Public Class clsORD
 
             oCISDLL2 = New clsCISDLL2("")
             oCISDLL2.oCompany = oCompany
+            oCISDLL2.bVAT = CheckVat()
 
 
             Try
@@ -845,6 +839,22 @@ Public Class clsORD
         End Try
 
     End Sub
+    Private Function CheckVat() As Boolean
+        Dim sSQL As String, rs As SAPbobsCOM.Recordset, bVat As Boolean
+
+        rs = oCompany.GetBusinessObject(BoRecordset)
+
+        'is this a VAT Tax localization?
+        sSQL = "SELECT COUNT(*) FROM OVTG"
+        rs.DoQuery(sSQL)
+        If rs.Fields.Item(0).Value > 0 Then
+            bVat = True
+        Else
+            bVat = False
+        End If
+
+        Return bVat
+    End Function
     Private Sub ReTypeJC1Config()
         Dim Msg As String, oUT As SAPbobsCOM.UserTable, ierr, iret As Integer
         Dim serr As String, sCode, sName, sOnOff, sValue As String
@@ -928,6 +938,8 @@ Public Class clsORD
         Loop
 
     End Sub
+
+
     Private Sub ExportJc1Config(Optional sPath As String = "CISConfigValues.Txt")
         Dim sTab, sOneLine, sSQL As String, OneConfig As OneConfig
         Dim swr As StreamWriter, rs As SAPbobsCOM.Recordset

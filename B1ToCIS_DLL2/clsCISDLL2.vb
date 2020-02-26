@@ -949,7 +949,6 @@ Public Class clsCISDLL2
 
         End If
 
-
         sCurrency = "$"
 
         Select Case sCurrencyLocale
@@ -968,8 +967,14 @@ Public Class clsCISDLL2
                 sCurrency = "ZAR"
             Case "en-NZ"
                 sCurrency = "NZD"
+            Case "zh-SG"
+                sCurrency = "SGD"
+            Case "zh-TW"
+                sCurrency = "TWD"
+            Case "zh-HK"
+                sCurrency = "TWD"
             Case Else
-                sCurrency = "USD"
+                sCurrency = "HKD"
         End Select
 
         If sCurrency = "EUR" Then
@@ -1140,7 +1145,7 @@ Public Class clsCISDLL2
                 Dim ex1 As New Exception("Error in JSON parameters.")
             End Try
 
-            dTaxRate = GetShipToTaxRate(customernumber, shipToName)
+            dTaxRate = GetShipToTaxRateSL(customernumber, shipToName)
 
             w.WriteStartObject()
 
@@ -1185,16 +1190,18 @@ Public Class clsCISDLL2
         End Try
 
     End Function
-    Public Function GetShipToTaxRate(CardCode As String, Address As String) As Double
-        Dim listCodes As ArrayList = New ArrayList()
+    Public Function GetShipToTaxRateSL(CardCode As String, Address As String) As Double
+        Dim listCodes As ArrayList = New ArrayList(), sVatGrp As String
         Dim ShipCode, sFilter, s, taxcode As String, response As Object, taxrate As Double = 0
         'Dim bp As BusinessPartner, BPAddress As BPAddress
-        Dim jsBPs, jsBP, jsObj, jsAddr As JsonObject, jsBPAddresses As JsonArray, sCommand As String, jsBPArray As JsonArray
+        Dim jsBPs, jsBP, jsObj, jsAddr, jsVat, jsVatLine As JsonObject, jsBPAddresses, jsVatLines As JsonArray, sCommand As String, jsBPArray As JsonArray
 
 
         If Not String.IsNullOrEmpty(SetCookieStr) Then
 
             Try
+
+
                 sCommand = "BusinessPartners('" & CardCode & "')"
                 jsBP = Get_PostJson("GET", sCommand)
 
@@ -1204,33 +1211,61 @@ Public Class clsCISDLL2
                     Throw ex
                 End If
 
-                jsBPAddresses = jsBP("BPAddresses")
 
-                taxcode = String.Empty
-                For Each jsAddr In jsBPAddresses
-                    If jsAddr("AddressType") = "bo_ShipTo" Then
-                        If jsAddr("AddressName") = Address Then
-                            taxcode = jsAddr("TaxCode")
-                            If taxcode.Trim <> "" Then
-                                Exit For
+                sCommand = "VatGroups()?$top=1"
+                jsVat = Get_PostJson("GET", sCommand)
+
+                If IsNothing(jsVat) Then
+                    'not vat
+
+                    jsBPAddresses = jsBP("BPAddresses")
+
+                    taxcode = String.Empty
+                    For Each jsAddr In jsBPAddresses
+                        If jsAddr("AddressType") = "bo_ShipTo" Then
+                            If jsAddr("AddressName") = Address Then
+                                taxcode = jsAddr("TaxCode")
+                                If taxcode.Trim <> "" Then
+                                    Exit For
+                                End If
                             End If
                         End If
+                    Next
+
+                    If taxcode = String.Empty Then
+                        taxrate = 0
+                        Return taxrate
                     End If
-                Next
 
-                If taxcode = String.Empty Then
                     taxrate = 0
-                    Return taxrate
+                    sCommand = "SalesTaxCodes('" & taxcode & "')"
+                    jsObj = Get_PostJson("GET", sCommand)
+                    Try
+                        taxrate = CDbl(jsObj("Rate"))
+                    Catch ex As Exception
+                        taxrate = 0
+                    End Try
+                Else
+                    'get vat rate
+                    sVatGrp = jsBP("VatGroup")
+                    If sVatGrp.Trim = "" Then
+                        taxrate = 0
+                    Else
+                        sCommand = "VatGroups('" & sVatGrp.Trim & "')"
+                        jsVat = Get_PostJson("GET", sCommand)
+                        jsVatLines = jsVat("VatGroups_Lines")
+                        taxrate = 0
+
+                        For Each jsVatLine In jsVatLines
+                            'This will get the last rate in the table
+                            'could refine by adding effective date check
+                            taxrate = jsVatLine("Rate")
+                        Next
+
+                    End If
+
+
                 End If
-
-                taxrate = 0
-                sCommand = "SalesTaxCodes('" & taxcode & "')"
-                jsObj = Get_PostJson("GET", sCommand)
-                Try
-                    taxrate = CDbl(jsObj("Rate"))
-                Catch ex As Exception
-                    taxrate = 0
-                End Try
 
                 Return taxrate
 
@@ -1819,45 +1854,35 @@ Public Class clsCISDLL2
 
         Try
             diCurrency = New Dictionary(Of String, String)
-
-            If bServiceLayer = True Then
-
-                Exit Sub 'For now until service layer is tested
-
-                Try
-
-                    currList = Get_PostJson("GET", "Currencies()?$select=Code,U_JC1_CIS_Curr") 'U_JC1_CIS_Curr may not be exposed in Service Layer
-
-                Catch ex As Exception
-
-                    Dim ex1 As New Exception("Service Layer Not Supported! " & ex.Message)
-                    Throw ex1
-
-                End Try
-                arCurrList = currList("value")
-                If arCurrList Is Nothing Then
-                    arCurrList = currList("value")
-                End If
-
-                For Each oneCurrency In arCurrList
-                    sCode = oneCurrency("Code")
-                    sCIS = oneCurrency("U_JC1_CIS_Curr")
-                    diCurrency.Add(sCode, sCIS)
-                Next
-            Else
-
-                rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-                sSQL = "Select ""CurrCode"",""U_JC1_CIS_Curr"" from ocrn"
-                'SELECT T0."CurrCode", T0."DocCurrCod", T0."U_JC1_CIS_Curr" FROM OCRN T0
-                rs.DoQuery(sSQL)
-                Do While Not rs.EoF
-                    sCode = rs.Fields.Item(0).Value
-                    sCIS = rs.Fields.Item(1).Value
-                    diCurrency.Add(sCode, sCIS)
-                    rs.MoveNext()
-                Loop
-            End If
-
+            diCurrency.Add("ARS", "es-AR")
+            diCurrency.Add("AUD", "en-AU")
+            diCurrency.Add("BRL", "pt-BR")
+            diCurrency.Add("CAD", "en-CA")
+            diCurrency.Add("CHF", "de-CH")
+            diCurrency.Add("CNY", "zh")
+            diCurrency.Add("CZK", "cs")
+            diCurrency.Add("DKK", "da")
+            diCurrency.Add("EUR", "en-IE")
+            diCurrency.Add("GBP", "en-GB")
+            diCurrency.Add("HKD", "zh-HK")
+            diCurrency.Add("JPY", "ja")
+            diCurrency.Add("KRW", "ko")
+            diCurrency.Add("MXN", "es-MX")
+            diCurrency.Add("MYR", "en-MY")
+            diCurrency.Add("NOK", "nn-NO")
+            diCurrency.Add("NZD", "en-NZ")
+            diCurrency.Add("PEN", "es-PE")
+            diCurrency.Add("PLN", "pl")
+            diCurrency.Add("RON", "ro")
+            diCurrency.Add("RUB", "ru")
+            diCurrency.Add("SEK", "sv")
+            diCurrency.Add("SGD", "zh-SG")
+            diCurrency.Add("THB", "th")
+            diCurrency.Add("TWD", "zh-TW")
+            diCurrency.Add("UAH", "uk")
+            diCurrency.Add("USD", "en-US")
+            diCurrency.Add("VND", "vi")
+            diCurrency.Add("ZAR", "en-ZA")
 
         Catch ex As Exception
             Dim ex1 As New Exception("CreateDiCurrency " & ex.Message)
@@ -2386,7 +2411,7 @@ Public Class clsCISDLL2
             sConfigParent = ""
 
 
-            ProcessOrderLinesSL(oQuoteProductList, oOrderJS, sConfigItemCode, dConfigTotalQty, "", "", 0, True, dDiscountPct, oQuoteHeader, jsBP)
+            ProcessOrderLinesSL(oQuoteProductList, oOrderJS, sConfigItemCode, dConfigTotalQty, "", "", 0, True, dDiscountPct, oQuoteHeader, jsBP, bB1Quote)
 
 
             If bServiceLayer Then
@@ -4528,7 +4553,7 @@ InvalidCustomer:
 
 
     End Function
-    Private Sub ProcessOrderLinesSL(oQuoteProductList As CIS_API.clsProductList, oOrderJS As Jayrock.Json.JsonObject, ByRef sConfigItemCode As String, ByRef dConfigTotalQty As Double, sTaxCode As String, sWarehouse As String, dAdjustment As Double, bAdd As Boolean, dHdrDiscountPct As Double, oQuoteHeader As CIS_API.clsQuote, jsBP As JsonObject)
+    Private Sub ProcessOrderLinesSL(oQuoteProductList As CIS_API.clsProductList, oOrderJS As Jayrock.Json.JsonObject, ByRef sConfigItemCode As String, ByRef dConfigTotalQty As Double, sTaxCode As String, sWarehouse As String, dAdjustment As Double, bAdd As Boolean, dHdrDiscountPct As Double, oQuoteHeader As CIS_API.clsQuote, jsBP As JsonObject, bB1Quote As Boolean)
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate, bFirstLine As Boolean
         Dim sCartonID, sConfirmation, sConfirmationLine, sConfigParent, sComments As String, dConfigTotalPrice, dConfigLineTotal As Double
         Dim sAnswerText, sLineDescription As String, oProducListConfig As CIS_API.clsProductListConfig, s, sFactory, sSalesItem, sBOM As String
@@ -4867,10 +4892,11 @@ Next_line:
             For Each oProducListItem In oQuoteProductList.ExtraItems
 
                 If oProducListItem.Type = CIS_API.ProductListItemType.AGGREGATE_TYPE Then
-                    'This is an alternate item
-                    oProductListPartAggregate = oProducListItem
-
-                    HandleOneLineAggregateSL(oOrderJS, oThisLine, oProductListPartAggregate, bFirstLine, sTaxCode, sWarehouse, dHdrDiscountPct, oQuoteHeader, True)
+                    'This is an alternate item and only goes on quote not an order
+                    If bB1Quote Then
+                        oProductListPartAggregate = oProducListItem
+                        HandleOneLineAggregateSL(oOrderJS, oThisLine, oProductListPartAggregate, bFirstLine, sTaxCode, sWarehouse, dHdrDiscountPct, oQuoteHeader, True)
+                    End If
 
                 End If
 
@@ -6836,6 +6862,7 @@ Next_Bom_Item:
         Dim bfound As Boolean, oBP As SAPbobsCOM.BusinessPartners, bOK As Boolean
         Dim IDList() As Integer
         Dim sYN, CISKey, CISPwd, CIS_APIUrl, CISUser, CIS_Synch, sMSG As String, sCISCurrencyLocale As String
+        Dim sVatCode As String, dVatRate As Double
 
         Try
 
@@ -7173,6 +7200,7 @@ Next_Bom_Item:
         oCustomer.CurrencyLocale = sCurrency
 
 
+
     End Sub
     Private Function ValidateCISDefaultSalesID(oCustomer As CIS_API.clsCustomer) As String
         Dim sCISB1ExternalKey, sCISResponse, sResponse As String
@@ -7380,59 +7408,81 @@ Next_Bom_Item:
         Dim sSQL, sCISLocale, ar() As String, rs As SAPbobsCOM.Recordset
 
 
-        sCISLocale = "en-US"
-        If diCurrency.ContainsKey(sB1CurrencyCode) Then
-            sCISLocale = diCurrency(sB1CurrencyCode)
-            Return sCISLocale
+        Try
 
-        Else
+            If sB1CurrencyCode = "##" Then
+                sCISLocale = ""
+                Exit Function
+            End If
 
+            sCISLocale = "en-US"
+            If diCurrency.ContainsKey(sB1CurrencyCode) Then
+                sCISLocale = diCurrency(sB1CurrencyCode)
+                Return sCISLocale
 
-            rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-
-            If sB1CurrencyCode = "$" Then
-                sSQL = " Select  "
-                sSQL &= " Case "
-                sSQL &= " when Substring(""CurrName"", 1, 2) = 'Ca' then 'en-CA' "
-                sSQL &= " when Substring(""CurrName"", 1, 2) = 'US' then 'en-US' "
-                sSQL &= " when Substring(""CurrName"", 1, 2) = 'AU' then 'en-AU'"
-                sSQL &= " when Substring(""CurrName"", 1, 2) = 'Ne' then 'en-NZ'"
-                sSQL &= " else ""CurrCode"" "
-                sSQL &= " End"
-                sSQL &= " from OCRN "
-                sSQL &= " Where ""CurrCode"" = '$'"
-                rs.DoQuery(sSQL)
-                If rs.RecordCount > 0 Then
-                    sCISLocale = rs.Fields.Item(0).Value
-                    Return sCISLocale
-                End If
             Else
-                Select Case sB1CurrencyCode
 
-                    Case "EUR", "€"
-                        sCISLocale = "en-IE"
-                    Case "AUD"
-                        sCISLocale = "en-AU"
-                    Case "CAD"
-                        sCISLocale = "en-CA"
-                    Case "GBP"
-                        sCISLocale = "en-GB"
-                    Case "USD"
-                        sCISLocale = "en-US"
-                    Case "ZAR"
-                        sCISLocale = "en-ZA"
-                    Case "NZD"
-                        sCISLocale = "en-NZ"
-                    Case Else
-                        sCISLocale = "en-US"
-                End Select
+                rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+                If sB1CurrencyCode = "$" Then
+                    sSQL = " Select  "
+                    sSQL &= " Case "
+                    sSQL &= " when Substring(""CurrName"", 1, 2) = 'Ca' then 'en-CA' "
+                    sSQL &= " when Substring(""CurrName"", 1, 2) = 'US' then 'en-US' "
+                    sSQL &= " when Substring(""CurrName"", 1, 2) = 'AU' then 'en-AU'"
+                    sSQL &= " when Substring(""CurrName"", 1, 2) = 'Ne' then 'en-NZ'"
+                    sSQL &= " when Substring(""CurrName"", 1, 2) = 'Si' then 'zh-SG'"
+                    sSQL &= " when Substring(""CurrName"", 1, 2) = 'Ho' then 'zh-HK'"
+                    sSQL &= " when Substring(""CurrName"", 1, 2) = 'Ta' then 'zh-TW'"
+                    sSQL &= " else ""CurrCode"" "
+                    sSQL &= " End"
+                    sSQL &= " from OCRN "
+                    sSQL &= " Where ""CurrCode"" = '$'"
+                    rs.DoQuery(sSQL)
+                    If rs.RecordCount > 0 Then
+                        sCISLocale = rs.Fields.Item(0).Value
+                        Return sCISLocale
+                    Else
+                        Dim ex As New Exception
+                        Throw ex
+                    End If
+                Else
+                    Select Case sB1CurrencyCode
+
+                        Case "EUR", "€"
+                            sCISLocale = "en-IE"
+                        Case "AUD"
+                            sCISLocale = "en-AU"
+                        Case "CAD"
+                            sCISLocale = "en-CA"
+                        Case "GBP"
+                            sCISLocale = "en-GB"
+                        Case "USD"
+                            sCISLocale = "en-US"
+                        Case "ZAR"
+                            sCISLocale = "en-ZA"
+                        Case "NZD"
+                            sCISLocale = "en-NZ"
+                        Case Else
+                            Dim ex As New Exception
+                            Throw ex
+                    End Select
+
+                End If
 
             End If
 
-        End If
+            Return sCISLocale
 
-        Return sCISLocale
 
+        Catch ex As Exception
+
+            Dim ex1 As New Exception("GetCISCurrencyLocale Error! " & ex.Message & " Code: " & sB1CurrencyCode)
+
+            Throw ex1
+
+
+        End Try
 
     End Function
     Private Sub HandleBPContacts(oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String)
@@ -7516,11 +7566,27 @@ Next_For:
         Dim oCreateShipToResponse As CIS_API.clsCreateShipToResponse
         Dim oGetShipToResponse As CIS_API.clsGetShipToResponse
         Dim sShipToID As String, oUpdateShipToResponse As CIS_API.clsUpdateShipToResponse
-        Dim iErr, iRet As Integer, sErr, s, s2 As String, schar As String
+        Dim iErr, iRet As Integer, sErr, s, s2 As String, schar As String, dVatRate As Double
+        Dim sSQL As String, rs As SAPbobsCOM.Recordset
 
         schar = Chr(34)
 
         Try
+
+            'get the vat rate if needed
+            dVatRate = 0
+            If bVAT And oBP.VatGroup.Trim <> "" Then
+                rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+                sSQL = "SELECT ""Rate"" FROM OVTG where ""Code"" = '" & oBP.VatGroup.Trim & "'"
+                rs.DoQuery(sSQL)
+                If rs.RecordCount > 0 Then
+                    dVatRate = rs.Fields.Item(0).Value
+                    If dVatRate <> 0 Then
+                        dVatRate = dVatRate / 100
+                        dVatRate = Math.Round(dVatRate, 2)
+                    End If
+                End If
+            End If
 
             'sCISCustId = oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value.ToString.Trim
 
@@ -7546,7 +7612,7 @@ Next_For:
                         'Update Existing
                         oGetShipToResponse = oCIS_API.GetShipTo(sShipToID, Nothing)
                         oShipTo = oGetShipToResponse.ShipTo
-                        CISShipToFields(oShipTo, oBP, sCISCustId, sCurrencyLocale)
+                        CISShipToFields(oShipTo, oBP, sCISCustId, sCurrencyLocale, dVatRate)
                         oUpdateShipToResponse = oCIS_API.UpdateShipTo(oShipTo, Nothing)
                         If oUpdateShipToResponse.success = True Then
                             'OK - Do Nothing
@@ -7558,7 +7624,7 @@ Next_For:
                     Else
                         'AddNew
                         oShipTo = New CIS_API.clsShipTo
-                        CISShipToFields(oShipTo, oBP, sCISCustId, sCurrencyLocale)
+                        CISShipToFields(oShipTo, oBP, sCISCustId, sCurrencyLocale, dVatRate)
                         oShipTo.IsDealer = bIsDealer
                         oCreateShipToResponse = oCIS_API.CreateShipTo(oShipTo, Nothing)
                         If oCreateShipToResponse.success = True Then
@@ -7735,8 +7801,8 @@ Next_For:
         End Try
 
     End Sub
-    Private Sub CISShipToFields(oShipTo As CIS_API.clsShipTo, oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String, sCurrencyLocale As String)
-        Dim sShipName, sZone As String
+    Private Sub CISShipToFields(oShipTo As CIS_API.clsShipTo, oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String, sCurrencyLocale As String, dVatRate As Double)
+        Dim sShipName, sZone As String, dTaxRate As Double
 
         sZone = ""
 
@@ -7773,9 +7839,30 @@ Next_For:
 
         End Try
         oShipTo.ExternalReference1 = sZone
-        'oShipTo.TaxCode =oBP.Addresses.TaxCode()
+
+        If bVAT Then
+            oShipTo.TaxRate = dVatRate
+        Else
+            oShipTo.TaxRate = GetTaxRate(oBP.Addresses.TaxCode)
+        End If
+
 
     End Sub
+    Private Function GetTaxRate(sTaxCode As String) As Double
+        Dim sSQL As String, rs As SAPbobsCOM.Recordset, dTaxRate As Double
+
+        rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+        dTaxRate = 0
+
+        sSQL = "Select  ""OSTC"".""Rate"" from ""OSTC"" where ""OSTC"".""Code"" = '" & sTaxCode.Trim & "'"
+        rs.DoQuery(sSQL)
+        If rs.RecordCount > 0 Then
+            dTaxRate = rs.Fields.Item(0).Value
+        End If
+
+        Return dTaxRate
+
+    End Function
     Private Sub CISDealerFields(ByRef oDealer As CIS_API.clsDealer, oBP As SAPbobsCOM.BusinessPartners, oCompany As SAPbobsCOM.Company)
         Dim s As String
         Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
