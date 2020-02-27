@@ -2436,6 +2436,8 @@ Public Class clsCISDLL2
                 End If
 
 
+
+
                 tMsg = " t0.1"
 
                 If UCase(sCompanyCustomized) = "ONRITE" Then 'update the carton id

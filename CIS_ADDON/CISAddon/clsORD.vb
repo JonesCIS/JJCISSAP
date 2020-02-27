@@ -271,6 +271,7 @@ Public Class clsORD
                     AddOneConfigRecord("CISUser", "CIS user", "N", sTname)
                     AddOneConfigRecord("CISPwd", "CIS Password", "N", sTname)
                     AddOneConfigRecord("CISKey", "CIS Key", "N", sTname)
+                    AddOneConfigRecord("CISGetQt", "Download Quote", "N", sTname, "CUSTOMERQUOTE")
                     AddOneConfigRecord("CISQtCnMd", "CIS Quote Cancel Mode - Standard, Alternate", "N", sTname, "Standard")
                     AddOneConfigRecord("ExtUrl", "External Web Service url", "N", sTname)
                     AddOneConfigRecord("ExtKey", "ExternalWebServiceKey", "N", sTname)
@@ -769,9 +770,11 @@ Public Class clsORD
             End If
 
             If 1 = 2 Then
-                Dim bFound As Boolean, nLength As Integer
+                Dim bFound As Boolean, nLength As Integer, reports As CIS_API.clsReportNameList, optionlist() As String
 
-                bFound = oCISDLL2.GetQuoteReport(413772, "CUSTOMERCONFIRMATION", arBytes)
+                reports = oCIS_API.GetReportNames(optionlist)
+
+                bFound = oCISDLL2.GetQuoteReport(10038, "CUSTOMERQUOTE", arBytes)
                 nLength = arBytes.Length
 
             End If
