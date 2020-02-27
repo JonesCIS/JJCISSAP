@@ -122,7 +122,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "14.29"
+            sVersion = "14.30"
 
 
             Msg$ = "Class_New.0.1 UI Application"
@@ -697,6 +697,9 @@ Public Class clsORD
                     addField(sTname, "BGN_ORD_SCH_DIST_NM", "School District Name", db_Alpha, 50, st_None, "", "", "")
                     '
                     AddAlphaField("OCRD", "JC1_PORequired", "PO Required in QB", 1, "Y,N", "Yes, No", "Y")
+                ElseIf UCase(sCompanyCustomized.Trim) = "LECO" Then
+
+                    AddAlphaField(sTname, "ReplacedBy", "Replaced By", 30, "", "", "")
 
                 End If
 
@@ -1628,170 +1631,173 @@ Next_For:
 
 
     'End Sub
-    Private Sub CISCustomerFieldsRecordSet(ByRef oCustomer As CIS_API.clsCustomer, oDBDS As SAPbouiCOM.DBDataSource)
-        Dim s As String, Frozen As SAPbobsCOM.BoYesNoEnum
-        Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
-                                     ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, sFrozen As String, CardName As String, _
-                                     Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2, ExternalReference3 As String, sCurrency As String
+    'Private Sub CISCustomerFieldsRecordSet(ByRef oCustomer As CIS_API.clsCustomer, oDBDS As SAPbouiCOM.DBDataSource)
+    '    Dim s As String, Frozen As SAPbobsCOM.BoYesNoEnum
+    '    Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
+    '                                 ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, sFrozen As String, CardName As String, _
+    '                                 Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2, ExternalReference3 As String, sCurrency As String
 
-        If UCase(sCompanyCustomized) = "ONRITE" Then
+    '    If UCase(sCompanyCustomized) = "ONRITE" Then
 
-            ExternalReference2 = oDBDS.GetValue("U_CON_SHPNOTE", 0)
-            ExternalReference3 = oDBDS.GetValue("U_JC1_HidePrice", 0)
-        Else
+    '        ExternalReference2 = oDBDS.GetValue("U_CON_SHPNOTE", 0)
+    '        ExternalReference3 = oDBDS.GetValue("U_JC1_HidePrice", 0)
+    '    Else
 
-            ExternalReference2 = ""
-            ExternalReference3 = ""
-        End If
-
-
-
-        Address = oDBDS.GetValue("Address", 0) 'rs.Fields.Item("Address").Value
-        BillToBuildingFloorRoom = oDBDS.GetValue("Building", 0) 'rs.Fields.Item("Building").Value
-        City = oDBDS.GetValue("City", 0) 'rs.Fields.Item("City").Value
-        BillToState = oDBDS.GetValue("State1", 0) 'rs.Fields.Item("State1").Value
-        MailZipCode = oDBDS.GetValue("MailZipCod", 0) 'rs.Fields.Item("MailZipCod").Value
-        Country = oDBDS.GetValue("Country", 0) 'rs.Fields.Item("Country").Value
-        FreeText = oDBDS.GetValue("Free_Text", 0) 'rs.Fields.Item("Free_Text").Value.ToString.Trim
-        ContactPerson = oDBDS.GetValue("CntctPrsn", 0) 'rs.Fields.Item("CntctPrsn").Value
-        DiscountPercent = oDBDS.GetValue("Discount", 0) 'rs.Fields.Item("Discount").Value
-        EmailAddress = oDBDS.GetValue("E_Mail", 0) 'rs.Fields.Item("E_Mail").Value
-        Fax = oDBDS.GetValue("Fax", 0) 'rs.Fields.Item("Fax").Value
-        sFrozen = oDBDS.GetValue("FrozenFor", 0) 'rs.Fields.Item("FrozenFor").Value
-        CardName = oDBDS.GetValue("CardName", 0) 'rs.Fields.Item("CardName").Value
-        Phone1 = oDBDS.GetValue("Phone1", 0) 'rs.Fields.Item("Phone1").Value
-        ReferenceDetails = oDBDS.GetValue("RefDetails", 0) 'rs.Fields.Item("RefDetails").Value
-        SalesPersonCode = oDBDS.GetValue("SlpCode", 0) 'rs.Fields.Item("SlpCode").Value
-        sCurrency = oDBDS.GetValue("Currency", 0)
-
-        Try
-            'ignore if blank
-            ShippingType = oDBDS.GetValue("ShipType", 0) 'rs.Fields.Item("ShipType").Value
-        Catch
-            ShippingType = 0
-        End Try
-
-
-        If sFrozen = "Y" Then
-            Frozen = SAPbobsCOM.BoYesNoEnum.tYES
-        Else
-            Frozen = SAPbobsCOM.BoYesNoEnum.tNO
-        End If
+    '        ExternalReference2 = ""
+    '        ExternalReference3 = ""
+    '    End If
 
 
 
+    '    Address = oDBDS.GetValue("Address", 0) 'rs.Fields.Item("Address").Value
+    '    BillToBuildingFloorRoom = oDBDS.GetValue("Building", 0) 'rs.Fields.Item("Building").Value
+    '    City = oDBDS.GetValue("City", 0) 'rs.Fields.Item("City").Value
+    '    BillToState = oDBDS.GetValue("State1", 0) 'rs.Fields.Item("State1").Value
+    '    MailZipCode = oDBDS.GetValue("MailZipCod", 0) 'rs.Fields.Item("MailZipCod").Value
+    '    Country = oDBDS.GetValue("Country", 0) 'rs.Fields.Item("Country").Value
+    '    FreeText = oDBDS.GetValue("Free_Text", 0) 'rs.Fields.Item("Free_Text").Value.ToString.Trim
+    '    ContactPerson = oDBDS.GetValue("CntctPrsn", 0) 'rs.Fields.Item("CntctPrsn").Value
+    '    DiscountPercent = oDBDS.GetValue("Discount", 0) 'rs.Fields.Item("Discount").Value
+    '    EmailAddress = oDBDS.GetValue("E_Mail", 0) 'rs.Fields.Item("E_Mail").Value
+    '    Fax = oDBDS.GetValue("Fax", 0) 'rs.Fields.Item("Fax").Value
+    '    sFrozen = oDBDS.GetValue("FrozenFor", 0) 'rs.Fields.Item("FrozenFor").Value
+    '    CardName = oDBDS.GetValue("CardName", 0) 'rs.Fields.Item("CardName").Value
+    '    Phone1 = oDBDS.GetValue("Phone1", 0) 'rs.Fields.Item("Phone1").Value
+    '    ReferenceDetails = oDBDS.GetValue("RefDetails", 0) 'rs.Fields.Item("RefDetails").Value
+    '    SalesPersonCode = oDBDS.GetValue("SlpCode", 0) 'rs.Fields.Item("SlpCode").Value
+    '    sCurrency = oDBDS.GetValue("Currency", 0)
+
+    '    Try
+    '        'ignore if blank
+    '        ShippingType = oDBDS.GetValue("ShipType", 0) 'rs.Fields.Item("ShipType").Value
+    '    Catch
+    '        ShippingType = 0
+    '    End Try
 
 
-        CISCustomerFieldsUpdate(oCustomer, Address, BillToBuildingFloorRoom, City, BillToState, MailZipCode, _
-                                Country, FreeText, ContactPerson, DiscountPercent, EmailAddress, Fax, _
-                                Frozen, CardName, Phone1, ReferenceDetails, SalesPersonCode, ShippingType, ExternalReference2, ExternalReference3, sCurrency)
-
-
-
-
-    End Sub
-    Private Sub CISCustomerFields(ByRef oCustomer As CIS_API.clsCustomer, oBP As SAPbobsCOM.BusinessPartners)
-        Dim s As String
-        Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
-                                     ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, _
-                                     Phone1 As String, ReferenceDetails As String, ShippingType As Integer, ExternalReference2, ExternalReference3 As String
-
-        If UCase(sCompanyCustomized) = "ONRITE" Then
-
-            ExternalReference2 = oBP.UserFields.Fields.Item("U_CON_SHPNOTE").Value
-            ExternalReference3 = oBP.UserFields.Fields.Item("U_JC1_HidePrice").Value
-        Else
-
-            ExternalReference2 = ""
-            ExternalReference3 = ""
-        End If
-
-        CISCustomerFieldsUpdate(oCustomer, oBP.Address, oBP.BillToBuildingFloorRoom, oBP.City, oBP.BillToState, oBP.MailZipCode, oBP.Country, oBP.FreeText, oBP.ContactPerson, oBP.DiscountPercent, oBP.EmailAddress, oBP.Fax, oBP.Frozen, oBP.CardName, oBP.Phone1, oBP.ReferenceDetails, oBP.SalesPersonCode, oBP.ShippingType, ExternalReference2, ExternalReference3, oBP.Currency)
-
-        'oCustomer.Address1 = oBP.Address
-        'oCustomer.Address2 = oBP.BillToBuildingFloorRoom
-        'oCustomer.City = oBP.City
-        'oCustomer.State = oBP.BillToState
-        'oCustomer.Zip = oBP.MailZipCode
-        'oCustomer.Country = oBP.Country
-
-        'oCustomer.Comment = oBP.FreeText
-
-        'oCustomer.Contact = oBP.ContactPerson
-        ''oCustomer.CSRId = oBP.OwnerIDNumber 
-        ''oCustomer.CustomerId 'Not Editable
-        ''oCustomer.CustomerNumber 'Not Editable
-        ''oCustomer.DealerId '?
-        ''oCustomer.DefaultLineItemAdjustment '?
-        'oCustomer.DiscountPct = oBP.DiscountPercent
-        'oCustomer.Email = oBP.EmailAddress
-        ''oCustomer.ExternalReference2 = '??
-        'oCustomer.Fax = oBP.Fax
-        'If oBP.Frozen = SAPbobsCOM.BoYesNoEnum.tYES Then
-        '    oCustomer.IsActive = False
-        'Else
-        '    oCustomer.IsActive = True
-        'End If
-        'oCustomer.Name = oBP.CardName
-        'oCustomer.Phone = oBP.Phone1
-        'oCustomer.Reference = oBP.ReferenceDetails '?
-        'oCustomer.SalesRepId = oBP.SalesPersonCode
-        'oCustomer.ExternalReference1 = oCISDLL2.GetShipName(oCompany, oBP.ShippingType)
+    '    If sFrozen = "Y" Then
+    '        Frozen = SAPbobsCOM.BoYesNoEnum.tYES
+    '    Else
+    '        Frozen = SAPbobsCOM.BoYesNoEnum.tNO
+    '    End If
 
 
 
 
 
-
-    End Sub
-    Private Sub CISCustomerFieldsUpdate(ByRef oCustomer As CIS_API.clsCustomer, Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
-                                     ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, _
-                                     SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2 As String, ExternalReference3 As String, sCurrency As String)
-        Dim s As String
-
-        oCustomer.Address1 = Address
-        oCustomer.Address2 = BillToBuildingFloorRoom
-        oCustomer.City = City
-        oCustomer.State = BillToState
-        oCustomer.Zip = MailZipCode
-        oCustomer.Country = Country
-
-        'oCustomer.Comment = FreeText
-
-        oCustomer.Contact = ContactPerson
-        'oCustomer.CSRId = OwnerIDNumber 
-        'oCustomer.CustomerId 'Not Editable
-        'oCustomer.CustomerNumber 'Not Editable
-        'oCustomer.DealerId '?
-        'oCustomer.DefaultLineItemAdjustment '?
-        oCustomer.DiscountPct = DiscountPercent
-        oCustomer.Email = EmailAddress
-        'oCustomer.ExternalReference2 = '??
-        oCustomer.Fax = Fax
-        If Frozen = SAPbobsCOM.BoYesNoEnum.tYES Then
-            oCustomer.IsActive = False
-        Else
-            oCustomer.IsActive = True
-        End If
-        oCustomer.Name = CardName
-        oCustomer.Phone = Phone1
-        oCustomer.Reference = ReferenceDetails '?
-        oCustomer.SalesRepId = SalesPersonCode
-        oCustomer.ExternalReference1 = oCISDLL2.GetShipName(oCompany, ShippingType)
-        If sCurrency = "$" Then
-            sCurrency = sDollarCurrency.Trim
-        End If
-        oCustomer.CurrencyLocale = sCurrency
-
-        If UCase(sCompanyCustomized) = "ONRITE" Then
-
-            oCustomer.ExternalReference2 = ExternalReference2
-            oCustomer.ExternalReference3 = ExternalReference3
+    '    CISCustomerFieldsUpdate(oCustomer, Address, BillToBuildingFloorRoom, City, BillToState, MailZipCode, _
+    '                            Country, FreeText, ContactPerson, DiscountPercent, EmailAddress, Fax, _
+    '                            Frozen, CardName, Phone1, ReferenceDetails, SalesPersonCode, ShippingType, ExternalReference2, ExternalReference3, sCurrency)
 
 
-        End If
 
-    End Sub
+
+    'End Sub
+    'Private Sub CISCustomerFields(ByRef oCustomer As CIS_API.clsCustomer, oBP As SAPbobsCOM.BusinessPartners)
+    '    Dim s As String
+    '    Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
+    '                                 ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, _
+    '                                 Phone1 As String, ReferenceDetails As String, ShippingType As Integer, ExternalReference2, ExternalReference3, sCurrency As String
+
+    '    If UCase(sCompanyCustomized) = "ONRITE" Then
+
+    '        ExternalReference2 = oBP.UserFields.Fields.Item("U_CON_SHPNOTE").Value
+    '        ExternalReference3 = oBP.UserFields.Fields.Item("U_JC1_HidePrice").Value
+    '    Else
+
+    '        ExternalReference2 = "" 'oBP.GroupCode 
+    '        ExternalReference3 = ""
+    '    End If
+
+
+    '    oCustomer.Address1 = oBP.Address
+    '    oCustomer.Address2 = oBP.BillToBuildingFloorRoom
+    '    oCustomer.City = oBP.City
+    '    oCustomer.State = oBP.BillToState
+    '    oCustomer.Zip = oBP.MailZipCode
+    '    oCustomer.Country = oBP.Country
+
+    '    'oCustomer.Comment = oBP.FreeText
+
+    '    oCustomer.Contact = oBP.ContactPerson
+    '    'oCustomer.CSRId = OwnerIDNumber 
+    '    'oCustomer.CustomerId 'Not Editable
+    '    'oCustomer.CustomerNumber 'Not Editable
+    '    'oCustomer.DealerId '?
+    '    'oCustomer.DefaultLineItemAdjustment '?
+    '    oCustomer.DiscountPct = oBP.DiscountPercent
+    '    oCustomer.Email = oBP.EmailAddress
+    '    'oCustomer.ExternalReference2 = '??
+    '    oCustomer.Fax = oBP.Fax
+    '    If oBP.Frozen = SAPbobsCOM.BoYesNoEnum.tYES Then
+    '        oCustomer.IsActive = False
+    '    Else
+    '        oCustomer.IsActive = True
+    '    End If
+    '    oCustomer.Name = oBP.CardName
+    '    oCustomer.Phone = oBP.Phone1
+    '    oCustomer.Reference = oBP.ReferenceDetails '?
+    '    oCustomer.SalesRepId = oBP.SalesPersonCode
+    '    oCustomer.ExternalReference1 = oCISDLL2.GetShipName(oCompany, ShippingType)
+    '    If sCurrency = "$" Then
+    '        sCurrency = sDollarCurrency.Trim
+    '    End If
+    '    oCustomer.CurrencyLocale = sCurrency
+
+    '    oCustomer.ExternalReference2 = ExternalReference2
+    '    oCustomer.ExternalReference3 = ExternalReference3
+
+    '    'CISCustomerFieldsUpdate(oCustomer, oBP.Address, oBP.BillToBuildingFloorRoom, oBP.City, oBP.BillToState, oBP.MailZipCode, oBP.Country, oBP.FreeText, oBP.ContactPerson, oBP.DiscountPercent, oBP.EmailAddress, oBP.Fax, oBP.Frozen, oBP.CardName, oBP.Phone1, oBP.ReferenceDetails, oBP.SalesPersonCode, oBP.ShippingType, ExternalReference2, ExternalReference3, oBP.Currency)
+
+    'End Sub
+    'Private Sub CISCustomerFieldsUpdate(ByRef oCustomer As CIS_API.clsCustomer, Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
+    '                                 ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, _
+    '                                 SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2 As String, ExternalReference3 As String, sCurrency As String)
+    '    Dim s As String
+
+    '    oCustomer.Address1 = Address
+    '    oCustomer.Address2 = BillToBuildingFloorRoom
+    '    oCustomer.City = City
+    '    oCustomer.State = BillToState
+    '    oCustomer.Zip = MailZipCode
+    '    oCustomer.Country = Country
+
+    '    'oCustomer.Comment = FreeText
+
+    '    oCustomer.Contact = ContactPerson
+    '    'oCustomer.CSRId = OwnerIDNumber 
+    '    'oCustomer.CustomerId 'Not Editable
+    '    'oCustomer.CustomerNumber 'Not Editable
+    '    'oCustomer.DealerId '?
+    '    'oCustomer.DefaultLineItemAdjustment '?
+    '    oCustomer.DiscountPct = DiscountPercent
+    '    oCustomer.Email = EmailAddress
+    '    'oCustomer.ExternalReference2 = '??
+    '    oCustomer.Fax = Fax
+    '    If Frozen = SAPbobsCOM.BoYesNoEnum.tYES Then
+    '        oCustomer.IsActive = False
+    '    Else
+    '        oCustomer.IsActive = True
+    '    End If
+    '    oCustomer.Name = CardName
+    '    oCustomer.Phone = Phone1
+    '    oCustomer.Reference = ReferenceDetails '?
+    '    oCustomer.SalesRepId = SalesPersonCode
+    '    oCustomer.ExternalReference1 = oCISDLL2.GetShipName(oCompany, ShippingType)
+    '    If sCurrency = "$" Then
+    '        sCurrency = sDollarCurrency.Trim
+    '    End If
+    '    oCustomer.CurrencyLocale = sCurrency
+
+    '    If UCase(sCompanyCustomized) = "ONRITE" Then
+
+    '        oCustomer.ExternalReference2 = ExternalReference2
+    '        oCustomer.ExternalReference3 = ExternalReference3
+
+
+    '    End If
+
+    'End Sub
     Private Function GetCurrency() As String
         Dim sSQL As String, rs As SAPbobsCOM.Recordset, sCurrency As String
 
@@ -2604,109 +2610,109 @@ next_Item:
         'RefreshPriceList()
 
     End Sub
-    Private Sub HandleOneBP(oBP As SAPbobsCOM.BusinessPartners, sUpdateShipTo As String)
-        Dim qryInput As New CIS_API.clsLocationQueryInput
-        Dim FilterList(0) As CIS_API.clsLocationFilter
-        Dim oqryResponse As CIS_API.clsCustomerQueryResponse
-        Dim oCreateCustomerResponse As CIS_API.clsCreateCustomerResponse
-        Dim oUpdateCustomerResponse As CIS_API.clsUpdateCustomerResponse
-        Dim oResponse As CIS_API.clsGetCustomerResponse
-        Dim oCustomer As CIS_API.clsCustomer, iErr, iRet As Integer, sCISCustId, sCISEntityID, sErr As String
-        Dim bfound As Boolean
+    'Private Sub HandleOneBP(oBP As SAPbobsCOM.BusinessPartners, sUpdateShipTo As String)
+    '    Dim qryInput As New CIS_API.clsLocationQueryInput
+    '    Dim FilterList(0) As CIS_API.clsLocationFilter
+    '    Dim oqryResponse As CIS_API.clsCustomerQueryResponse
+    '    Dim oCreateCustomerResponse As CIS_API.clsCreateCustomerResponse
+    '    Dim oUpdateCustomerResponse As CIS_API.clsUpdateCustomerResponse
+    '    Dim oResponse As CIS_API.clsGetCustomerResponse
+    '    Dim oCustomer As CIS_API.clsCustomer, iErr, iRet As Integer, sCISCustId, sCISEntityID, sErr As String
+    '    Dim bfound As Boolean
 
-        Try
-
-
-            If oBP.CardType <> SAPbobsCOM.BoCardTypes.cCustomer Then
-                Exit Sub 'Sync customers only
-            End If
-
-            'sCISCustId = oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value.ToString.Trim 'oBP.CardCode.Trim
-            'If sCISCustId = "" Then
-            '    sCISCustId = "-99" 'To force insertion of new customer record in CIS
-            'End If
-
-            'oResponse = oCIS_API.GetCustomer(sCISCustId)
+    '    Try
 
 
-            bfound = CISCustomerQuery(oCIS_API, oBP.CardCode, oCustomer)
+    '        If oBP.CardType <> SAPbobsCOM.BoCardTypes.cCustomer Then
+    '            Exit Sub 'Sync customers only
+    '        End If
 
-            If bfound = True Then
-                'Update Existing
-                sCISCustId = oCustomer.CustomerId
-                '
-                CISCustomerFields(oCustomer, oBP)
-                oUpdateCustomerResponse = oCIS_API.UpdateCustomer(oCustomer, Nothing)
-                If oUpdateCustomerResponse.success = True Then
-                    'OK - Do Nothing
-                Else
-                    Dim ex As New Exception("Failed to update Customer " & oBP.CardCode & " " & oUpdateCustomerResponse.message)
-                    Throw ex
-                End If
+    '        'sCISCustId = oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value.ToString.Trim 'oBP.CardCode.Trim
+    '        'If sCISCustId = "" Then
+    '        '    sCISCustId = "-99" 'To force insertion of new customer record in CIS
+    '        'End If
 
-                If oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value.ToString.Trim = sCISCustId.ToString.Trim _
-                    And oBP.UserFields.Fields.Item("U_JC1_CIS_Num").Value.ToString.Trim = oCustomer.CustomerNumber.Trim Then
-                    'Do nothing
-                Else
-                    'This causes a multi user conflict if called by the form - modified by another user - not needed most of the time, however.
-                    If sLinkBP.Trim <> "CardCode" Then
-                        oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sCISCustId.ToString.Trim
-                        oBP.UserFields.Fields.Item("U_JC1_CIS_Num").Value = oCustomer.CustomerNumber.Trim
-                        iRet = oBP.Update
-                        If iRet <> 0 Then
-                            oCompany.GetLastError(iErr, sErr)
-                            Dim ex As New Exception(" Error updating BP " & oBP.CardCode & " " & sErr)
-                            'Throw ex
-                        End If
-                    End If
-                End If
-
-            Else
-
-                'Create New
-                oCustomer = New CIS_API.clsCustomer
-                CISCustomerFields(oCustomer, oBP)
-                oCustomer.CustomerNumber = oBP.CardCode
-                '
-                oCreateCustomerResponse = oCIS_API.CreateCustomer(oCustomer, Nothing)
-                If oCreateCustomerResponse.success = True Then
-                    sCISCustId = oCreateCustomerResponse.CustomerId.ToString
-                    oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sCISCustId
-                    oResponse = oCIS_API.GetCustomer(sCISCustId, Nothing)
-                    If sLinkBP.Trim <> "CardCode" Then
-                        oCustomer = oResponse.Customer
-                        oBP.UserFields.Fields.Item("U_JC1_CIS_Num").Value = oCustomer.CustomerNumber.Trim
-                        iRet = oBP.Update
-                        If iRet <> 0 Then
-                            oCompany.GetLastError(iErr, sErr)
-                            Dim ex As New Exception(sErr)
-                            Throw ex
-                        End If
-                    End If
-                Else
-                    Dim ex As New Exception("Failed to create Customer" & oBP.CardCode & " " & oCreateCustomerResponse.message)
-                    Throw ex
-                End If
-
-            End If
+    '        'oResponse = oCIS_API.GetCustomer(sCISCustId)
 
 
+    '        bfound = CISCustomerQuery(oCIS_API, oBP.CardCode, oCustomer)
 
-            If sUpdateShipTo = "Y" Then
+    '        If bfound = True Then
+    '            'Update Existing
+    '            sCISCustId = oCustomer.CustomerId
+    '            '
+    '            CISCustomerFields(oCustomer, oBP)
+    '            oUpdateCustomerResponse = oCIS_API.UpdateCustomer(oCustomer, Nothing)
+    '            If oUpdateCustomerResponse.success = True Then
+    '                'OK - Do Nothing
+    '            Else
+    '                Dim ex As New Exception("Failed to update Customer " & oBP.CardCode & " " & oUpdateCustomerResponse.message)
+    '                Throw ex
+    '            End If
 
-                HandleShipTo(oBP, sCISCustId)
+    '            If oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value.ToString.Trim = sCISCustId.ToString.Trim _
+    '                And oBP.UserFields.Fields.Item("U_JC1_CIS_Num").Value.ToString.Trim = oCustomer.CustomerNumber.Trim Then
+    '                'Do nothing
+    '            Else
+    '                'This causes a multi user conflict if called by the form - modified by another user - not needed most of the time, however.
+    '                If sLinkBP.Trim <> "CardCode" Then
+    '                    oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sCISCustId.ToString.Trim
+    '                    oBP.UserFields.Fields.Item("U_JC1_CIS_Num").Value = oCustomer.CustomerNumber.Trim
+    '                    iRet = oBP.Update
+    '                    If iRet <> 0 Then
+    '                        oCompany.GetLastError(iErr, sErr)
+    '                        Dim ex As New Exception(" Error updating BP " & oBP.CardCode & " " & sErr)
+    '                        'Throw ex
+    '                    End If
+    '                End If
+    '            End If
+
+    '        Else
+
+    '            'Create New
+    '            oCustomer = New CIS_API.clsCustomer
+    '            CISCustomerFields(oCustomer, oBP)
+    '            oCustomer.CustomerNumber = oBP.CardCode
+    '            '
+    '            oCreateCustomerResponse = oCIS_API.CreateCustomer(oCustomer, Nothing)
+    '            If oCreateCustomerResponse.success = True Then
+    '                sCISCustId = oCreateCustomerResponse.CustomerId.ToString
+    '                oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sCISCustId
+    '                oResponse = oCIS_API.GetCustomer(sCISCustId, Nothing)
+    '                If sLinkBP.Trim <> "CardCode" Then
+    '                    oCustomer = oResponse.Customer
+    '                    oBP.UserFields.Fields.Item("U_JC1_CIS_Num").Value = oCustomer.CustomerNumber.Trim
+    '                    iRet = oBP.Update
+    '                    If iRet <> 0 Then
+    '                        oCompany.GetLastError(iErr, sErr)
+    '                        Dim ex As New Exception(sErr)
+    '                        Throw ex
+    '                    End If
+    '                End If
+    '            Else
+    '                Dim ex As New Exception("Failed to create Customer" & oBP.CardCode & " " & oCreateCustomerResponse.message)
+    '                Throw ex
+    '            End If
+
+    '        End If
 
 
-            End If
 
-        Catch ex As Exception
+    '        If sUpdateShipTo = "Y" Then
 
-            Dim ex1 As New Exception("Error in HandleOneBP. " & ex.Message)
-            Throw ex1
+    '            HandleShipTo(oBP, sCISCustId)
 
-        End Try
 
-    End Sub
+    '        End If
+
+    '    Catch ex As Exception
+
+    '        Dim ex1 As New Exception("Error in HandleOneBP. " & ex.Message)
+    '        Throw ex1
+
+    '    End Try
+
+    'End Sub
     Private Function HandleOneItem(oItemSAP As SAPbobsCOM.Items, FieldList As CIS_API.clsGetAggregateFieldsResponse) As Boolean
         Dim bFound As Boolean
         Dim oAggregate, oAggregates() As CIS_API.clsAggregate
@@ -2846,6 +2852,13 @@ next_Item:
                 End If
             End If
 
+            If UCase(sCompanyCustomized) = "LECO" Then
+
+                'oAggregate.Replacement = oItemSAP.UserFields.Fields.Item("U_ReplacedBy").Value.ToString.Trim
+
+
+            End If
+
             For Each OneAggField In FieldList.Fields
                 sValue = ""
                 sFieldName = OneAggField.Name
@@ -2872,6 +2885,8 @@ next_Item:
 
 Next_Field:
             Next
+
+
 
             oAggregate.Values = oFIELDDATA
 
@@ -4437,200 +4452,200 @@ Next_Field:
 
 
     End Sub
-    Private Sub HandleOneBPForm(oDBDS As SAPbouiCOM.DBDataSource, oDBDS2 As SAPbouiCOM.DBDataSource, sUpdateShipTo As String)
-        Dim qryInput As New CIS_API.clsLocationQueryInput
-        Dim FilterList(0) As CIS_API.clsLocationFilter
-        Dim oqryResponse As CIS_API.clsCustomerQueryResponse
-        Dim oCreateCustomerResponse As CIS_API.clsCreateCustomerResponse
-        Dim oUpdateCustomerResponse As CIS_API.clsUpdateCustomerResponse
-        Dim oResponse As CIS_API.clsGetCustomerResponse
-        Dim oCustomer As CIS_API.clsCustomer, iErr, iRet As Integer, sCISCustId, sCISEntityID, sErr, sMSG As String
-        Dim bfound As Boolean, sCardCode, sCardType As String, oCombo As SAPbouiCOM.ComboBox
+    'Private Sub HandleOneBPForm(oDBDS As SAPbouiCOM.DBDataSource, oDBDS2 As SAPbouiCOM.DBDataSource, sUpdateShipTo As String)
+    '    Dim qryInput As New CIS_API.clsLocationQueryInput
+    '    Dim FilterList(0) As CIS_API.clsLocationFilter
+    '    Dim oqryResponse As CIS_API.clsCustomerQueryResponse
+    '    Dim oCreateCustomerResponse As CIS_API.clsCreateCustomerResponse
+    '    Dim oUpdateCustomerResponse As CIS_API.clsUpdateCustomerResponse
+    '    Dim oResponse As CIS_API.clsGetCustomerResponse
+    '    Dim oCustomer As CIS_API.clsCustomer, iErr, iRet As Integer, sCISCustId, sCISEntityID, sErr, sMSG As String
+    '    Dim bfound As Boolean, sCardCode, sCardType As String, oCombo As SAPbouiCOM.ComboBox
 
 
-        Try
+    '    Try
 
 
-            sCardCode = oDBDS.GetValue("CardCode", 0)
-            sCardType = oDBDS.GetValue("CardType", 0)
-            If sCardType.Trim <> "C" Then
-                Exit Sub
-            End If
+    '        sCardCode = oDBDS.GetValue("CardCode", 0)
+    '        sCardType = oDBDS.GetValue("CardType", 0)
+    '        If sCardType.Trim <> "C" Then
+    '            Exit Sub
+    '        End If
 
-            bfound = CISCustomerQuery(oCIS_API, sCardCode, oCustomer)
+    '        bfound = CISCustomerQuery(oCIS_API, sCardCode, oCustomer)
 
-            If bfound = True Then
-                'Update Existing
-                sCISCustId = oCustomer.CustomerId
-                '
-                '
-                CISCustomerFieldsRecordSet(oCustomer, oDBDS)
-                'CISCustomerFieldsRecordSet(oCustomer, oDBDS)
-                oUpdateCustomerResponse = oCIS_API.UpdateCustomer(oCustomer, Nothing)
-                If oUpdateCustomerResponse.success = True Then
-                    'OK - Do Nothing
-                Else
-                    Dim ex As New Exception("Failed to update Customer " & sCardCode & " " & oUpdateCustomerResponse.message)
-                    Throw ex
-                End If
+    '        If bfound = True Then
+    '            'Update Existing
+    '            sCISCustId = oCustomer.CustomerId
+    '            '
+    '            '
+    '            CISCustomerFieldsRecordSet(oCustomer, oDBDS)
+    '            'CISCustomerFieldsRecordSet(oCustomer, oDBDS)
+    '            oUpdateCustomerResponse = oCIS_API.UpdateCustomer(oCustomer, Nothing)
+    '            If oUpdateCustomerResponse.success = True Then
+    '                'OK - Do Nothing
+    '            Else
+    '                Dim ex As New Exception("Failed to update Customer " & sCardCode & " " & oUpdateCustomerResponse.message)
+    '                Throw ex
+    '            End If
 
-                'If oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value.ToString.Trim = sCISCustId.ToString.Trim _
-                '    And oBP.UserFields.Fields.Item("U_JC1_CIS_Num").Value.ToString.Trim = oCustomer.CustomerNumber.Trim Then
-                '    'Do nothing
-                'Else
-                '    'This causes a multi user conflict if called by the form - modified by another user - not needed most of the time, however.
-                ' oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sCISCustId.ToString.Trim
-                '    oBP.UserFields.Fields.Item("U_JC1_CIS_Num").Value = oCustomer.CustomerNumber.Trim
-                '    iRet = oBP.Update
-                '    If iRet <> 0 Then
-                '        oCompany.GetLastError(iErr, sErr)
-                '        Dim ex As New Exception(" Error updating BP " & oBP.CardCode & " " & sErr)
-                '        'Throw ex
-                '    End If
+    '            'If oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value.ToString.Trim = sCISCustId.ToString.Trim _
+    '            '    And oBP.UserFields.Fields.Item("U_JC1_CIS_Num").Value.ToString.Trim = oCustomer.CustomerNumber.Trim Then
+    '            '    'Do nothing
+    '            'Else
+    '            '    'This causes a multi user conflict if called by the form - modified by another user - not needed most of the time, however.
+    '            ' oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sCISCustId.ToString.Trim
+    '            '    oBP.UserFields.Fields.Item("U_JC1_CIS_Num").Value = oCustomer.CustomerNumber.Trim
+    '            '    iRet = oBP.Update
+    '            '    If iRet <> 0 Then
+    '            '        oCompany.GetLastError(iErr, sErr)
+    '            '        Dim ex As New Exception(" Error updating BP " & oBP.CardCode & " " & sErr)
+    '            '        'Throw ex
+    '            '    End If
 
-                'End If
+    '            'End If
 
-            Else
+    '        Else
 
-                'Create New
-                oCustomer = New CIS_API.clsCustomer
-                'CISCustomerFieldsForm(oCustomer, oForm)
-                CISCustomerFieldsRecordSet(oCustomer, oDBDS)
-                oCustomer.CustomerNumber = sCardCode
-                '
-                oCreateCustomerResponse = oCIS_API.CreateCustomer(oCustomer, Nothing)
-                If oCreateCustomerResponse.success = True Then
-                    sCISCustId = oCreateCustomerResponse.CustomerId.ToString
-                    '    rs.Fields.Item("U_JC1_CIS_Id").Value = sCISCustId
-                    '    oResponse = oCIS_API.GetCustomer(sCISCustId)
-                    '    oCustomer = oResponse.Customer
-                    '    rs.Fields.Item("U_JC1_CIS_Num").Value = oCustomer.CustomerNumber.Trim
-                    '    iRet = oBP.Update
-                    '    If iRet <> 0 Then
-                    '        oCompany.GetLastError(iErr, sErr)
-                    '        Dim ex As New Exception(sErr)
-                    '        Throw ex
-                    '    End If
-                Else
-                    Dim ex As New Exception("Failed to create Customer" & sCardCode & " " & oCreateCustomerResponse.message)
-                    Throw ex
-                End If
+    '            'Create New
+    '            oCustomer = New CIS_API.clsCustomer
+    '            'CISCustomerFieldsForm(oCustomer, oForm)
+    '            CISCustomerFieldsRecordSet(oCustomer, oDBDS)
+    '            oCustomer.CustomerNumber = sCardCode
+    '            '
+    '            oCreateCustomerResponse = oCIS_API.CreateCustomer(oCustomer, Nothing)
+    '            If oCreateCustomerResponse.success = True Then
+    '                sCISCustId = oCreateCustomerResponse.CustomerId.ToString
+    '                '    rs.Fields.Item("U_JC1_CIS_Id").Value = sCISCustId
+    '                '    oResponse = oCIS_API.GetCustomer(sCISCustId)
+    '                '    oCustomer = oResponse.Customer
+    '                '    rs.Fields.Item("U_JC1_CIS_Num").Value = oCustomer.CustomerNumber.Trim
+    '                '    iRet = oBP.Update
+    '                '    If iRet <> 0 Then
+    '                '        oCompany.GetLastError(iErr, sErr)
+    '                '        Dim ex As New Exception(sErr)
+    '                '        Throw ex
+    '                '    End If
+    '            Else
+    '                Dim ex As New Exception("Failed to create Customer" & sCardCode & " " & oCreateCustomerResponse.message)
+    '                Throw ex
+    '            End If
 
-            End If
-
-
-
-            If sUpdateShipTo = "Y" Then
+    '        End If
 
 
 
-                HandleShipToRecordSet(oDBDS, oDBDS2, sCardCode, sCISCustId)
-
-
-            End If
-
-        Catch ex As Exception
-
-            sMSG = "Error in HandleOneBPRecordset: " & ex.Message
-            Dim ex1 As New Exception(sMSG)
-            Throw ex1
-
-        End Try
-
-    End Sub
-    Private Sub HandleOneBPRecordset(oForm As SAPbouiCOM.Form, sUpdateShipTo As String)
-        Dim qryInput As New CIS_API.clsLocationQueryInput
-        Dim FilterList(0) As CIS_API.clsLocationFilter
-        Dim oqryResponse As CIS_API.clsCustomerQueryResponse
-        Dim oCreateCustomerResponse As CIS_API.clsCreateCustomerResponse
-        Dim oUpdateCustomerResponse As CIS_API.clsUpdateCustomerResponse
-        Dim oResponse As CIS_API.clsGetCustomerResponse
-        Dim oCustomer As CIS_API.clsCustomer, iErr, iRet As Integer, sCISCustId, sCISEntityID, sErr, sMSG As String
-        Dim bfound As Boolean, oDBDS, oDBDS2 As SAPbouiCOM.DBDataSource, sCardCode As String
-
-        Try
-
-            oDBDS = oForm.DataSources.DBDataSources.Item("OCRD")
-            oDBDS2 = oForm.DataSources.DBDataSources.Item("CRD1")
-            sCardCode = oDBDS.GetValue("CardCode", 0)
-
-
-            bfound = CISCustomerQuery(oCIS_API, sCardCode, oCustomer)
-
-            If bfound = True Then
-                'Update Existing
-                sCISCustId = oCustomer.CustomerId
-                '
-                CISCustomerFieldsRecordSet(oCustomer, oDBDS)
-                oUpdateCustomerResponse = oCIS_API.UpdateCustomer(oCustomer, Nothing)
-                If oUpdateCustomerResponse.success = True Then
-                    'OK - Do Nothing
-                Else
-                    Dim ex As New Exception("Failed to update Customer " & sCardCode & " " & oUpdateCustomerResponse.message)
-                    Throw ex
-                End If
-
-                'If oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value.ToString.Trim = sCISCustId.ToString.Trim _
-                '    And oBP.UserFields.Fields.Item("U_JC1_CIS_Num").Value.ToString.Trim = oCustomer.CustomerNumber.Trim Then
-                '    'Do nothing
-                'Else
-                '    'This causes a multi user conflict if called by the form - modified by another user - not needed most of the time, however.
-                ' oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sCISCustId.ToString.Trim
-                '    oBP.UserFields.Fields.Item("U_JC1_CIS_Num").Value = oCustomer.CustomerNumber.Trim
-                '    iRet = oBP.Update
-                '    If iRet <> 0 Then
-                '        oCompany.GetLastError(iErr, sErr)
-                '        Dim ex As New Exception(" Error updating BP " & oBP.CardCode & " " & sErr)
-                '        'Throw ex
-                '    End If
-
-                'End If
-
-            Else
-
-                'Create New
-                oCustomer = New CIS_API.clsCustomer
-                CISCustomerFieldsRecordSet(oCustomer, oDBDS)
-                oCustomer.CustomerNumber = sCardCode
-                '
-                oCreateCustomerResponse = oCIS_API.CreateCustomer(oCustomer, Nothing)
-                If oCreateCustomerResponse.success = True Then
-                    sCISCustId = oCreateCustomerResponse.CustomerId.ToString
-                    '    rs.Fields.Item("U_JC1_CIS_Id").Value = sCISCustId
-                    '    oResponse = oCIS_API.GetCustomer(sCISCustId)
-                    '    oCustomer = oResponse.Customer
-                    '    rs.Fields.Item("U_JC1_CIS_Num").Value = oCustomer.CustomerNumber.Trim
-                    '    iRet = oBP.Update
-                    '    If iRet <> 0 Then
-                    '        oCompany.GetLastError(iErr, sErr)
-                    '        Dim ex As New Exception(sErr)
-                    '        Throw ex
-                    '    End If
-                Else
-                    Dim ex As New Exception("Failed to create Customer" & sCardCode & " " & oCreateCustomerResponse.message)
-                    Throw ex
-                End If
-
-            End If
+    '        If sUpdateShipTo = "Y" Then
 
 
 
-            If sUpdateShipTo = "Y" Then
-
-                HandleShipToRecordSet(oDBDS, oDBDS2, sCardCode, sCISCustId)
+    '            HandleShipToRecordSet(oDBDS, oDBDS2, sCardCode, sCISCustId)
 
 
-            End If
+    '        End If
 
-        Catch ex As Exception
+    '    Catch ex As Exception
 
-            sMSG = "Error in HandleOneBPRecordset: " & ex.Message
-            Dim ex1 As New Exception(sMSG)
-            Throw ex1
+    '        sMSG = "Error in HandleOneBPRecordset: " & ex.Message
+    '        Dim ex1 As New Exception(sMSG)
+    '        Throw ex1
 
-        End Try
+    '    End Try
 
-    End Sub
+    'End Sub
+    'Private Sub HandleOneBPRecordset(oForm As SAPbouiCOM.Form, sUpdateShipTo As String)
+    '    Dim qryInput As New CIS_API.clsLocationQueryInput
+    '    Dim FilterList(0) As CIS_API.clsLocationFilter
+    '    Dim oqryResponse As CIS_API.clsCustomerQueryResponse
+    '    Dim oCreateCustomerResponse As CIS_API.clsCreateCustomerResponse
+    '    Dim oUpdateCustomerResponse As CIS_API.clsUpdateCustomerResponse
+    '    Dim oResponse As CIS_API.clsGetCustomerResponse
+    '    Dim oCustomer As CIS_API.clsCustomer, iErr, iRet As Integer, sCISCustId, sCISEntityID, sErr, sMSG As String
+    '    Dim bfound As Boolean, oDBDS, oDBDS2 As SAPbouiCOM.DBDataSource, sCardCode As String
+
+    '    Try
+
+    '        oDBDS = oForm.DataSources.DBDataSources.Item("OCRD")
+    '        oDBDS2 = oForm.DataSources.DBDataSources.Item("CRD1")
+    '        sCardCode = oDBDS.GetValue("CardCode", 0)
+
+
+    '        bfound = CISCustomerQuery(oCIS_API, sCardCode, oCustomer)
+
+    '        If bfound = True Then
+    '            'Update Existing
+    '            sCISCustId = oCustomer.CustomerId
+    '            '
+    '            CISCustomerFieldsRecordSet(oCustomer, oDBDS)
+    '            oUpdateCustomerResponse = oCIS_API.UpdateCustomer(oCustomer, Nothing)
+    '            If oUpdateCustomerResponse.success = True Then
+    '                'OK - Do Nothing
+    '            Else
+    '                Dim ex As New Exception("Failed to update Customer " & sCardCode & " " & oUpdateCustomerResponse.message)
+    '                Throw ex
+    '            End If
+
+    '            'If oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value.ToString.Trim = sCISCustId.ToString.Trim _
+    '            '    And oBP.UserFields.Fields.Item("U_JC1_CIS_Num").Value.ToString.Trim = oCustomer.CustomerNumber.Trim Then
+    '            '    'Do nothing
+    '            'Else
+    '            '    'This causes a multi user conflict if called by the form - modified by another user - not needed most of the time, however.
+    '            ' oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sCISCustId.ToString.Trim
+    '            '    oBP.UserFields.Fields.Item("U_JC1_CIS_Num").Value = oCustomer.CustomerNumber.Trim
+    '            '    iRet = oBP.Update
+    '            '    If iRet <> 0 Then
+    '            '        oCompany.GetLastError(iErr, sErr)
+    '            '        Dim ex As New Exception(" Error updating BP " & oBP.CardCode & " " & sErr)
+    '            '        'Throw ex
+    '            '    End If
+
+    '            'End If
+
+    '        Else
+
+    '            'Create New
+    '            oCustomer = New CIS_API.clsCustomer
+    '            CISCustomerFieldsRecordSet(oCustomer, oDBDS)
+    '            oCustomer.CustomerNumber = sCardCode
+    '            '
+    '            oCreateCustomerResponse = oCIS_API.CreateCustomer(oCustomer, Nothing)
+    '            If oCreateCustomerResponse.success = True Then
+    '                sCISCustId = oCreateCustomerResponse.CustomerId.ToString
+    '                '    rs.Fields.Item("U_JC1_CIS_Id").Value = sCISCustId
+    '                '    oResponse = oCIS_API.GetCustomer(sCISCustId)
+    '                '    oCustomer = oResponse.Customer
+    '                '    rs.Fields.Item("U_JC1_CIS_Num").Value = oCustomer.CustomerNumber.Trim
+    '                '    iRet = oBP.Update
+    '                '    If iRet <> 0 Then
+    '                '        oCompany.GetLastError(iErr, sErr)
+    '                '        Dim ex As New Exception(sErr)
+    '                '        Throw ex
+    '                '    End If
+    '            Else
+    '                Dim ex As New Exception("Failed to create Customer" & sCardCode & " " & oCreateCustomerResponse.message)
+    '                Throw ex
+    '            End If
+
+    '        End If
+
+
+
+    '        If sUpdateShipTo = "Y" Then
+
+    '            HandleShipToRecordSet(oDBDS, oDBDS2, sCardCode, sCISCustId)
+
+
+    '        End If
+
+    '    Catch ex As Exception
+
+    '        sMSG = "Error in HandleOneBPRecordset: " & ex.Message
+    '        Dim ex1 As New Exception(sMSG)
+    '        Throw ex1
+
+    '    End Try
+
+    'End Sub
     Private Sub SyncOneItem(oForm As SAPbouiCOM.Form)
         Dim sItemCode As String, oItemObject As SAPbobsCOM.Items
         Dim bOK As Boolean, sYN As String
