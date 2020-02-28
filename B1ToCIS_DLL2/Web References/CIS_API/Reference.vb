@@ -1638,8 +1638,8 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetQuoteReportResponse)),  _
-     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetQuoteReportsResponse)),  _
+    <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetQuoteReportsResponse)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetQuoteReportResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsReportNameList)),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.3761.0"),  _
      System.SerializableAttribute(),  _
@@ -1669,40 +1669,6 @@ Namespace CIS_API
             End Get
             Set
                 Me.messageField = value
-            End Set
-        End Property
-    End Class
-    
-    '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.3761.0"),  _
-     System.SerializableAttribute(),  _
-     System.Diagnostics.DebuggerStepThroughAttribute(),  _
-     System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/Reporting")>  _
-    Partial Public Class clsGetQuoteReportResponse
-        Inherits clsApiResponse1
-        
-        Private reportField As String
-        
-        Private byteCountField As Integer
-        
-        '''<remarks/>
-        Public Property Report() As String
-            Get
-                Return Me.reportField
-            End Get
-            Set
-                Me.reportField = value
-            End Set
-        End Property
-        
-        '''<remarks/>
-        Public Property ByteCount() As Integer
-            Get
-                Return Me.byteCountField
-            End Get
-            Set
-                Me.byteCountField = value
             End Set
         End Property
     End Class
@@ -1784,6 +1750,40 @@ Namespace CIS_API
             End Get
             Set
                 Me.reportNameField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property ByteCount() As Integer
+            Get
+                Return Me.byteCountField
+            End Get
+            Set
+                Me.byteCountField = value
+            End Set
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.3761.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/Reporting")>  _
+    Partial Public Class clsGetQuoteReportResponse
+        Inherits clsApiResponse1
+        
+        Private reportField As String
+        
+        Private byteCountField As Integer
+        
+        '''<remarks/>
+        Public Property Report() As String
+            Get
+                Return Me.reportField
+            End Get
+            Set
+                Me.reportField = value
             End Set
         End Property
         
@@ -2009,6 +2009,9 @@ Namespace CIS_API
         
         '''<remarks/>
         Field
+        
+        '''<remarks/>
+        Obsolete
     End Enum
     
     '''<remarks/>
@@ -2278,6 +2281,10 @@ Namespace CIS_API
         
         Private canBeAdjustedField As Boolean
         
+        Private obsoleteField As Boolean
+        
+        Private replacementField As String
+        
         Private updatedDateField As Date
         
         Private valuesField() As T_FIELDDATA
@@ -2463,6 +2470,26 @@ Namespace CIS_API
             End Get
             Set
                 Me.canBeAdjustedField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property Obsolete() As Boolean
+            Get
+                Return Me.obsoleteField
+            End Get
+            Set
+                Me.obsoleteField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property Replacement() As String
+            Get
+                Return Me.replacementField
+            End Get
+            Set
+                Me.replacementField = value
             End Set
         End Property
         
@@ -3502,8 +3529,8 @@ Namespace CIS_API
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListQuestion)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPart)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartCustom)),  _
-     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartAggregate)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartQuestion)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartAggregate)),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.3761.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
@@ -4017,8 +4044,8 @@ Namespace CIS_API
     
     '''<remarks/>
     <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartCustom)),  _
-     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartAggregate)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartQuestion)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartAggregate)),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.3761.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
@@ -4417,52 +4444,6 @@ Namespace CIS_API
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
      System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
-    Partial Public Class clsProductListPartAggregate
-        Inherits clsProductListPart
-        
-        Private aggregateTypeField As AggregateType
-        
-        Private featuresField As String
-        
-        Private extraFieldDataField() As T_FIELDDATA
-        
-        '''<remarks/>
-        Public Property AggregateType() As AggregateType
-            Get
-                Return Me.aggregateTypeField
-            End Get
-            Set
-                Me.aggregateTypeField = value
-            End Set
-        End Property
-        
-        '''<remarks/>
-        Public Property Features() As String
-            Get
-                Return Me.featuresField
-            End Get
-            Set
-                Me.featuresField = value
-            End Set
-        End Property
-        
-        '''<remarks/>
-        Public Property ExtraFieldData() As T_FIELDDATA()
-            Get
-                Return Me.extraFieldDataField
-            End Get
-            Set
-                Me.extraFieldDataField = value
-            End Set
-        End Property
-    End Class
-    
-    '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.3761.0"),  _
-     System.SerializableAttribute(),  _
-     System.Diagnostics.DebuggerStepThroughAttribute(),  _
-     System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
     Partial Public Class clsProductListPartQuestion
         Inherits clsProductListPart
         
@@ -4547,6 +4528,52 @@ Namespace CIS_API
             End Get
             Set
                 Me.rollupFieldDataField = value
+            End Set
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.3761.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+    Partial Public Class clsProductListPartAggregate
+        Inherits clsProductListPart
+        
+        Private aggregateTypeField As AggregateType
+        
+        Private featuresField As String
+        
+        Private extraFieldDataField() As T_FIELDDATA
+        
+        '''<remarks/>
+        Public Property AggregateType() As AggregateType
+            Get
+                Return Me.aggregateTypeField
+            End Get
+            Set
+                Me.aggregateTypeField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property Features() As String
+            Get
+                Return Me.featuresField
+            End Get
+            Set
+                Me.featuresField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property ExtraFieldData() As T_FIELDDATA()
+            Get
+                Return Me.extraFieldDataField
+            End Get
+            Set
+                Me.extraFieldDataField = value
             End Set
         End Property
     End Class
@@ -4778,6 +4805,8 @@ Namespace CIS_API
         Private notes2Field As String
         
         Private currencyLocaleField As String
+        
+        Private currencyCodeField As String
         
         Private priceListField As String
         
@@ -5166,6 +5195,16 @@ Namespace CIS_API
             End Get
             Set
                 Me.currencyLocaleField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property CurrencyCode() As String
+            Get
+                Return Me.currencyCodeField
+            End Get
+            Set
+                Me.currencyCodeField = value
             End Set
         End Property
         

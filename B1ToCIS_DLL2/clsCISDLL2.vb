@@ -1386,13 +1386,14 @@ Curr_return:
                     httpResponse.Close()
 
                     If dfltContenType = request.ContentType Then
-                        Try
-                            oJsonReturn = CType(Jayrock.Json.Conversion.JsonConvert.Import(data_in), Jayrock.Json.JsonObject)
-                        Catch ex As Exception
-                            Dim ex1 As New Exception(" Get_Admininfo - Invalid JSON Data")
-
-                            Throw ex1
-                        End Try
+                        If data_in.Trim <> "" Then
+                            Try
+                                oJsonReturn = CType(Jayrock.Json.Conversion.JsonConvert.Import(data_in), Jayrock.Json.JsonObject)
+                            Catch ex As Exception
+                                Dim ex1 As New Exception(" Get_PostJson - Invalid JSON Data " & sMethod & " " & strCommandType)
+                                Throw ex1
+                            End Try
+                        End If
                     Else 'multipart/mixed;boundary=batch_36522ad7-fc75-4b56-8c71-56071383e77c
                         'Parse out batch response here
                         oJsonReturn = New JsonObject
@@ -1400,15 +1401,6 @@ Curr_return:
 
                     End If
 
-
-
-
-                    'webClient.BaseAddress = strCurrentServerURL & "CompanyService_GetAdminInfo"
-
-
-
-                    'response = currentServiceContainer.Execute(Of AdminInfo)(cmdQuery, strCommandType, True, queryOptions)
-                    'strCurrentSessionGUID = String.Empty
                 Catch ex As Exception
                     Try
                         Dim exWeb As System.Net.WebException = DirectCast(ex, System.Net.WebException)
@@ -2169,6 +2161,10 @@ Curr_return:
         Dim sFileName, sFullPath, sSuffix As String
         Dim dtstart, dtend, dtdiff As Date
         Dim iAttachmentEntry As Integer
+        Dim oBody, oResult As JsonObject, sCommand, sMethod As String
+        Dim oAttachment As CIS_API.clsAttachmentRecord
+        Dim oAttachmentResponse As CIS_API.clsGetQuoteAttachmentResponse
+
 
         dtstart = Now
 
@@ -2435,46 +2431,57 @@ Curr_return:
                 tMsg = " t0 Service Layer"
 
                 sDocnum = AddNewOrder_1(oOrderJS, bUpate, bB1Quote, sDocentry)
+                Dim oAttachments As JsonArray
 
 
                 'Handle attachments
                 If bUpate = False Then
-                    'need to add support for updated docs
-
-                    iAttachmentEntry = 0
+                    'may need to add support for updated docs
                     'Try
                     '    iAttachmentEntry = oOrderJS("AttachmentEntry")
                     'Catch ex As Exception
                     '    iAttachmentEntry = 0
                     'End Try
-                    bFound = GetQuoteReport(sQuoteID, sCISGetQt, arBytes)
-                    If bFound Then
-                        'Write to file
-                        sFileName = sQuoteID & sSuffix
-                        sFullPath = sTempFld & sFileName
-                        WriteByteArrayToFile(arBytes, sFullPath)
-                        Dim oResult, oBody, oAttachment As JsonObject, oAttachments As JsonArray, sMethod, sCommand As String
 
-                        If iAttachmentEntry = 0 Then
-                            sMethod = "POST"
-                            sCommand = "Attachments2()"
-                        Else
-                            sMethod = "PATCH"
-                            sCommand = "Attachments2(" & iAttachmentEntry.ToString & ")"
+                    iAttachmentEntry = 0
+                    If bCISGetQt Then
+
+                        bFound = GetQuoteReport(sQuoteID, sCISGetQt, arBytes)
+                        If bFound Then
+                            'Write to file
+                            sFileName = "JC1QT" & sQuoteID
+                            AttachOneCISDocument(iAttachmentEntry, arBytes, sFileName, "pdf", oAttachments)
                         End If
 
-                        oAttachment = New JsonObject
-                        AddOrUpdateJSONField(oAttachment, False, "FileExtension", "pdf")
-                        AddOrUpdateJSONField(oAttachment, False, "FileName", sQuoteID.Trim)
-                        AddOrUpdateJSONField(oAttachment, False, "SourcePath", sTempFld)
-                        AddOrUpdateJSONField(oAttachment, False, "UserID", oCompany.UserSignature.ToString)
-                        oAttachments = New JsonArray
-                        oAttachments.Add(oAttachment)
-                        oBody.Add("Attachments2_Lines", oAttachments)
-                        oResult = Get_PostJson(sMethod, sCommand, oBody.ToString)
+                    End If
 
-                        '
-                        'Is there PO as well?
+                    If sCompanyCustomized = "BOGEN" Then
+
+
+                        'Is There a PO?
+                        For Each oAttachment In oQuotePackage.attachments
+
+                            'Do we want this one?
+
+                            If UCase(oAttachment.FileExtension) = "PDF" And oAttachment.SubType = "PO" Then
+                                'Download it 
+                                oAttachmentResponse = oCIS_API.GetQuoteAttachment(sQuoteID, oAttachment.AttachmentId, Nothing)
+                                arBytes = Convert.FromBase64String(oAttachmentResponse.Attachment)
+                                sFileName = "JC1PO" & sQuoteID
+                                AttachOneCISDocument(iAttachmentEntry, arBytes, sFileName, "pdf", oAttachments)
+
+                            End If
+                        Next
+
+                    End If
+
+                    If iAttachmentEntry <> 0 Then
+
+                        oBody = New JsonObject
+                        oBody.Add("AttachmentEntry", iAttachmentEntry.ToString)
+                        sMethod = "PATCH"
+                        sCommand = "Orders(" & sDocentry & ")"
+                        oResult = Get_PostJson(sMethod, sCommand, oBody.ToString)
 
                     End If
 
@@ -2669,6 +2676,46 @@ return_success:
         End Try
 
     End Function
+    Public Sub AttachOneCISDocument(ByRef iAttachmentEntry As Integer, arBytes() As Byte, sFileName As String, sSuffix As String, ByRef oAttachments As JsonArray)
+        Dim oResult, oBody, oAttachment As JsonObject, sMethod, sCommand As String
+        Dim sFullPath As String, bFound As Boolean
+
+        If String.IsNullOrEmpty(sTempFld) Then
+            sTempFld = "C:\Temp\"
+        End If
+
+        If iAttachmentEntry = 0 Then
+            oAttachments = New JsonArray
+        End If
+
+        sFullPath = sTempFld & sFileName & "." & sSuffix
+        WriteByteArrayToFile(arBytes, sFullPath)
+
+        If iAttachmentEntry = 0 Then
+            sMethod = "POST"
+            sCommand = "Attachments2()"
+        Else
+            sMethod = "PATCH"
+            sCommand = "Attachments2(" & iAttachmentEntry.ToString & ")"
+        End If
+
+        oAttachment = New JsonObject
+        AddOrUpdateJSONField(oAttachment, False, "FileExtension", sSuffix)
+        AddOrUpdateJSONField(oAttachment, False, "FileName", sFileName)
+        AddOrUpdateJSONField(oAttachment, False, "SourcePath", sTempFld)
+        AddOrUpdateJSONField(oAttachment, False, "Override", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
+        'AddOrUpdateJSONField(oAttachment, False, "UserID", oCompany.UserSignature.ToString)        
+        oAttachments.Add(oAttachment)
+        oBody = New JsonObject
+        oBody.Add("Attachments2_Lines", oAttachments)
+        oResult = Get_PostJson(sMethod, sCommand, oBody.ToString)
+        If iAttachmentEntry = 0 Then
+            iAttachmentEntry = oResult("AbsoluteEntry")
+        End If
+
+
+
+    End Sub
     Private Sub CancelOneB1Doc(oDoc As SAPbobsCOM.Documents, oDocJS As Jayrock.Json.JsonObject, bB1Quote As Boolean)
         Dim iret, ierr As Integer, serr, sStr As String, iDocEntry As Integer
 
@@ -3829,6 +3876,8 @@ InvalidCustomer:
 
             'Currency
             sCurrency = GetB1Currency(oQuoteHeader.CurrencyLocale, oCompany)
+            'sCurrency = oQuoteHeader.CurrencyCode
+
             'oOrderJS.Add("DocCurrency", sCurrency)
             AddOrUpdateJSONField(oOrderJS, bUpdate, "DocCurrency", sCurrency) '
 
@@ -8180,7 +8229,7 @@ Next_Bom_Item:
             Return False
         End If
     End Function
-    Public Function AddNewOrder_1(ByVal oOrderJS As Jayrock.Json.JsonObject, bUpdate As Boolean, bB1Quote As Boolean, sDocEntry As String) As String
+    Public Function AddNewOrder_1(ByVal oOrderJS As Jayrock.Json.JsonObject, bUpdate As Boolean, bB1Quote As Boolean, ByRef sDocEntry As String) As String
         Dim oJsonOrder As Jayrock.Json.JsonObject, sBody, sDocNum As String
         Dim objOrder As Jayrock.Json.JsonObject, oMember As Jayrock.Json.JsonMember, sKey As String
         Dim aList As New ArrayList, oArray As Jayrock.Json.JsonArray
@@ -8212,6 +8261,7 @@ Next_Bom_Item:
             End If
 
             sDocNum = oJsonOrder("DocNum").ToString
+            sDocEntry = oJsonOrder("DocEntry").ToString
 
 
             Return sDocNum
@@ -8450,12 +8500,15 @@ Next_Bom_Item:
                             oAttach2.Lines.Add()
                         End If
 
-                        sAttachmentPath = "C:\CIS\"
 
-                        sFileName = "JC1" & sQuoteID & "_" & oAttachmentResponse.attachmentId.ToString
+                        If String.IsNullOrEmpty(sTempFld) Then
+                            sTempFld = "C:\CIS\"
+                        End If
+
+                        sFileName = "JC1PO" & sQuoteID & "_" & oAttachmentResponse.attachmentId.ToString
                         sFileExtension = oAttachmentResponse.FileExtension
 
-                        sNewPath = sAttachmentPath & sFileName & "." & sFileExtension
+                        sNewPath = sTempFld & sFileName & "." & sFileExtension
 
 
                         WriteByteArrayToFile(arBytes, sNewPath)

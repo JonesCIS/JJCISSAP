@@ -275,7 +275,7 @@ Public Class clsORD
                     AddOneConfigRecord("CISUser", "CIS user", "N", sTname)
                     AddOneConfigRecord("CISPwd", "CIS Password", "N", sTname)
                     AddOneConfigRecord("CISKey", "CIS Key", "N", sTname)
-                    AddOneConfigRecord("CISGetQt", "Download Quote PDF", "N", sTname, "CUSTOMERQUOTE")
+                    AddOneConfigRecord("CISGetQt", "Attach Quote PDF", "N", sTname, "CUSTOMERQUOTE")
                     AddOneConfigRecord("CISQtCnMd", "CIS Quote Cancel Mode - Standard, Alternate", "N", sTname, "Standard")
                     AddOneConfigRecord("ExtUrl", "External Web Service url", "N", sTname)
                     AddOneConfigRecord("ExtKey", "ExternalWebServiceKey", "N", sTname)
@@ -339,7 +339,7 @@ Public Class clsORD
                     AddOneConfigRecord("mUpdtOrd", "UPDATEORDER method", "N", sTname, "")
                     AddOneConfigRecord("mSUBQuot", "SUBMITQUOTE method", "N", sTname, "")
                     AddOneConfigRecord("mUpdQuot", "UPDATESUBMITTED method", "N", sTname, "")
-                    AddOneConfigRecord("TempFld", "Temporary Folder", "N", sTname, "C:\Temp")
+                    AddOneConfigRecord("TempFld", "Temporary Folder", "N", sTname, "C:\Temp\")
 
 
                     Msg$ = "Class_New.0.5 User Field Data"
