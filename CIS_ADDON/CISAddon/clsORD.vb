@@ -71,6 +71,8 @@ Public Class clsORD
     Public sQASeparator As String
     Public bVndSmtPt As Boolean
     Public sVndSmtPt As String
+    Public bCISGetQt As Boolean
+    Public sCISGetQt As String
     Public sCompanyCustomized As String
     Private oCIS_API As CIS_API.CIS_API4
     Private objCarton As clsCarton
@@ -91,6 +93,8 @@ Public Class clsORD
     Private objLicense As clsLicense
     Private oCISDLL2 As clsCISDLL2
     Private bVat As Boolean
+    Public sTempFld As String
+
     Public Enum PPSTranType
         Material
         Operation
@@ -271,7 +275,7 @@ Public Class clsORD
                     AddOneConfigRecord("CISUser", "CIS user", "N", sTname)
                     AddOneConfigRecord("CISPwd", "CIS Password", "N", sTname)
                     AddOneConfigRecord("CISKey", "CIS Key", "N", sTname)
-                    AddOneConfigRecord("CISGetQt", "Download Quote", "N", sTname, "CUSTOMERQUOTE")
+                    AddOneConfigRecord("CISGetQt", "Download Quote PDF", "N", sTname, "CUSTOMERQUOTE")
                     AddOneConfigRecord("CISQtCnMd", "CIS Quote Cancel Mode - Standard, Alternate", "N", sTname, "Standard")
                     AddOneConfigRecord("ExtUrl", "External Web Service url", "N", sTname)
                     AddOneConfigRecord("ExtKey", "ExternalWebServiceKey", "N", sTname)
@@ -335,6 +339,7 @@ Public Class clsORD
                     AddOneConfigRecord("mUpdtOrd", "UPDATEORDER method", "N", sTname, "")
                     AddOneConfigRecord("mSUBQuot", "SUBMITQUOTE method", "N", sTname, "")
                     AddOneConfigRecord("mUpdQuot", "UPDATESUBMITTED method", "N", sTname, "")
+                    AddOneConfigRecord("TempFld", "Temporary Folder", "N", sTname, "C:\Temp")
 
 
                     Msg$ = "Class_New.0.5 User Field Data"
@@ -553,6 +558,19 @@ Public Class clsORD
                 bVndSmtPt = False
             End If
 
+            'CISGetQt
+            GetOneConfigRec("CISGetQt", sYN, sCISGetQt)
+            If sYN = "Y" Then
+                bCISGetQt = True
+            Else
+                bCISGetQt = False
+            End If
+            oCISDLL2.bCISGetQt = bCISGetQt
+            oCISDLL2.sCISGetQt = sCISGetQt
+
+            GetOneConfigRec("TempFld", sYN, sTempFld)
+            oCISDLL2.sTempFld = sTempFld
+
             'AltPrLst
             GetOneConfigRec("AltPrLst", sYN, sAltPrLst)
             If sYN = "Y" Then
@@ -582,9 +600,6 @@ Public Class clsORD
                     addField("RDR1", "JC1_Price15", "Price 15% Commission", db_Float, 14, st_Sum, "", "", "")
                 End If
             End If
-
-
-
 
 
             GetOneConfigRec("InclQues", sYN, sAnswerSeparator)
@@ -774,7 +789,7 @@ Public Class clsORD
 
                 reports = oCIS_API.GetReportNames(optionlist)
 
-                bFound = oCISDLL2.GetQuoteReport(10038, "CUSTOMERQUOTE", arBytes)
+                bFound = oCISDLL2.GetQuoteReport(10002, "CUSTOMERQUOTE", arBytes)
                 nLength = arBytes.Length
 
             End If

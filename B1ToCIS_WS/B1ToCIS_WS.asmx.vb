@@ -412,17 +412,20 @@ Public Class B1ToCIS_WS
                 s = "{""parameters"":""%7b%22quoteid%22%3a10006%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22BOGEN_BOGEN_DEV1%2c1%22%7d"",""quoteid"":""10003"",""prodmode"":true,""debug"":false}"
 
 
-                'Bogen UAT
-                s = "{""parameters"":""%7b%22quoteid%22%3a10006%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22BOGEN_BOGEN_DEV1%2c1%22%7d"",""quoteid"":""20077"",""prodmode"":true,""debug"":false}"
-
 
                 'Bogen Production
                 s = "{""parameters"":""%7b%22quoteid%22%3a10118%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22BOGEN_BOGEN_PROD%2c1%22%7d"",""quoteid"":""10118"",""prodmode"":true,""debug"":false}"
 
 
+                'Bogen UAT
+                s = "{""parameters"":""%7b%22quoteid%22%3a20113%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22BOGEN_BOGEN_DEV1%2c1%22%7d"",""quoteid"":""20113"",""prodmode"":true,""debug"":false}"
+
+
+ 
+
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
-
+                GoTo process
 
                 operation = OP_UPDATECUSTOMER
                 s = "{""parameters"":{""customdata"":""ONRITE_TEST_09,1""} ,""cardcode"":""1130641""}"
@@ -442,7 +445,7 @@ Public Class B1ToCIS_WS
 
                 '%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c
                 obj = CType(JsonConvert.Import(s), JsonObject)
-                data = s
+                'data = s
 
 
             End If

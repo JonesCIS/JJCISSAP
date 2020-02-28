@@ -79,6 +79,9 @@ Public Class clsCISDLL2
     Public bCISQtCnMd As Boolean
     Public sCISQtCnMd As String
     Public bVAT As Boolean
+    Public bCISGetQt As Boolean
+    Public sCISGetQt As String
+    Public sTempFld As String
     Public Enum PPSTranType
         Material
         Operation
@@ -110,8 +113,6 @@ Public Class clsCISDLL2
         Dim sbConnection As New System.Text.StringBuilder
 
         Try
-
-
 
             ServerName = System.Configuration.ConfigurationManager.AppSettings("ServerName")
             LicenseServer = System.Configuration.ConfigurationManager.AppSettings("LicenseServer")
@@ -938,12 +939,13 @@ Public Class clsCISDLL2
         Dim sSQL As String, rs As SAPbobsCOM.Recordset
 
 
+
         If diCurrency.ContainsValue(sCurrencyLocale) Then
             For Each pair As KeyValuePair(Of String, String) In diCurrency
 
                 If pair.Value = sCurrencyLocale Then
                     sCurrency = pair.Key
-                    Return sCurrency
+                    GoTo Curr_return
                 End If
             Next
 
@@ -1008,6 +1010,13 @@ Public Class clsCISDLL2
             End If
 
 
+        End If
+
+
+Curr_return:
+
+        If sCurrency = "USD" And sCompanyCustomized = "BOGEN" Then
+            sCurrency = "$"
         End If
 
 
@@ -2038,7 +2047,11 @@ Public Class clsCISDLL2
             Case "CISQtCnMd"
                 bCISQtCnMd = SetTrueFalse(sYN)
                 sCISQtCnMd = sValue
-
+            Case "CISGetQt"
+                bCISGetQt = SetTrueFalse(sYN)
+                sCISGetQt = sValue
+            Case "TempFld"
+                sTempFld = sValue
         End Select
 
     End Sub
@@ -2153,8 +2166,10 @@ Public Class clsCISDLL2
         Dim dDiscountPct As Double, iBPLId As Integer, oOrderJS As Jayrock.Json.JsonObject
         Dim tMsg As String = " t0", jsBP As JsonObject
         Const ALTERNATE = "Alternate"
-
+        Dim sFileName, sFullPath, sSuffix As String
         Dim dtstart, dtend, dtdiff As Date
+        Dim iAttachmentEntry As Integer
+
         dtstart = Now
 
         'Quote(Statuses)
@@ -2316,7 +2331,7 @@ Public Class clsCISDLL2
 
                     sDocnum = oOrderJS("DocNum").ToString
 
- 
+
 
                     If oQuoteHeader.Status = CIS_API.QuoteStatus.CANCEL Or oQuoteHeader.Status = CIS_API.QuoteStatus.SUPERCEDE Then
 
@@ -2415,9 +2430,55 @@ Public Class clsCISDLL2
 
 
             If bServiceLayer Then
+
+
                 tMsg = " t0 Service Layer"
 
                 sDocnum = AddNewOrder_1(oOrderJS, bUpate, bB1Quote, sDocentry)
+
+
+                'Handle attachments
+                If bUpate = False Then
+                    'need to add support for updated docs
+
+                    iAttachmentEntry = 0
+                    'Try
+                    '    iAttachmentEntry = oOrderJS("AttachmentEntry")
+                    'Catch ex As Exception
+                    '    iAttachmentEntry = 0
+                    'End Try
+                    bFound = GetQuoteReport(sQuoteID, sCISGetQt, arBytes)
+                    If bFound Then
+                        'Write to file
+                        sFileName = sQuoteID & sSuffix
+                        sFullPath = sTempFld & sFileName
+                        WriteByteArrayToFile(arBytes, sFullPath)
+                        Dim oResult, oBody, oAttachment As JsonObject, oAttachments As JsonArray, sMethod, sCommand As String
+
+                        If iAttachmentEntry = 0 Then
+                            sMethod = "POST"
+                            sCommand = "Attachments2()"
+                        Else
+                            sMethod = "PATCH"
+                            sCommand = "Attachments2(" & iAttachmentEntry.ToString & ")"
+                        End If
+
+                        oAttachment = New JsonObject
+                        AddOrUpdateJSONField(oAttachment, False, "FileExtension", "pdf")
+                        AddOrUpdateJSONField(oAttachment, False, "FileName", sQuoteID.Trim)
+                        AddOrUpdateJSONField(oAttachment, False, "SourcePath", sTempFld)
+                        AddOrUpdateJSONField(oAttachment, False, "UserID", oCompany.UserSignature.ToString)
+                        oAttachments = New JsonArray
+                        oAttachments.Add(oAttachment)
+                        oBody.Add("Attachments2_Lines", oAttachments)
+                        oResult = Get_PostJson(sMethod, sCommand, oBody.ToString)
+
+                        '
+                        'Is there PO as well?
+
+                    End If
+
+                End If
 
             Else
                 tMsg = " t0.0"
@@ -2426,6 +2487,8 @@ Public Class clsCISDLL2
                 'Populate B1 object from Service Layer object
 
                 PopulateB1Object(oOrderJS, oOrdr, bUpate, bB1Quote)
+                'bFound = oCISDLL2.GetQuoteReport(10002, "CUSTOMERQUOTE", arBytes)
+                'nLength = arBytes.Length
 
 
                 If sCompanyCustomized = "BOGEN" Then
@@ -2647,7 +2710,6 @@ return_success:
         End Try
 
     End Sub
-
 
     'Public Function UpdateOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal data As JsonObject, Optional ByVal bB1Quote As Boolean = False) As String
     '    '' data sample - TBD but below is suggestion
@@ -2903,6 +2965,10 @@ return_success:
         Dim oReportList As CIS_API.clsReportNameList
         Dim oQuoteReportResponse As CIS_API.clsGetQuoteReportResponse
         Dim s, s2 As String, bFound As Boolean
+
+        If IsNothing(sReportType) Then
+            sReportType = "CUSTOMERQUOTE"
+        End If
 
         'Initial Version Report List
         'CUSTOMERQUOTE
