@@ -6,20 +6,7 @@ CISDLL2
 </name>
 </assembly>
 <members>
-<member name="P:CISDLL2.My.Resources.Resources.ResourceManager">
-	<summary>
-  Returns the cached ResourceManager instance used by this class.
-</summary>
-</member><member name="P:CISDLL2.My.Resources.Resources.Culture">
-	<summary>
-  Overrides the current thread's CurrentUICulture property for all
-  resource lookups using this strongly typed resource class.
-</summary>
-</member><member name="T:CISDLL2.My.Resources.Resources">
-	<summary>
-  A strongly-typed resource class, for looking up localized strings, etc.
-</summary>
-</member><member name="M:CISDLL2.CIS_API.CIS_API4.#ctor">
+<member name="M:CISDLL2.CIS_API.CIS_API4.#ctor">
 	<remarks/>
 </member><member name="E:CISDLL2.CIS_API.CIS_API4.GetVersionCompleted">
 	<remarks/>
@@ -399,12 +386,6 @@ CISDLL2
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsApiResponse1">
 	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsGetQuoteReportResponse.Report">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsGetQuoteReportResponse.ByteCount">
-	<remarks/>
-</member><member name="T:CISDLL2.CIS_API.clsGetQuoteReportResponse">
-	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsGetQuoteReportsResponse.Reports">
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsGetQuoteReportsResponse">
@@ -420,6 +401,12 @@ CISDLL2
 </member><member name="P:CISDLL2.CIS_API.clsReportPackage.ByteCount">
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsReportPackage">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsGetQuoteReportResponse.Report">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsGetQuoteReportResponse.ByteCount">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.clsGetQuoteReportResponse">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsReportNameList.ReportNames">
 	<remarks/>
@@ -478,6 +465,8 @@ CISDLL2
 </member><member name="F:CISDLL2.CIS_API.AggFilterType.StandAlone">
 	<remarks/>
 </member><member name="F:CISDLL2.CIS_API.AggFilterType.Field">
+	<remarks/>
+</member><member name="F:CISDLL2.CIS_API.AggFilterType.Obsolete">
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.AggFilterType">
 	<remarks/>
@@ -582,6 +571,10 @@ CISDLL2
 </member><member name="P:CISDLL2.CIS_API.clsAggregate.ConfigCrossRef">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsAggregate.CanBeAdjusted">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsAggregate.Obsolete">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsAggregate.Replacement">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsAggregate.UpdatedDate">
 	<remarks/>
@@ -1035,14 +1028,6 @@ CISDLL2
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsProductListPartCustom">
 	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.AggregateType">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.Features">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.ExtraFieldData">
-	<remarks/>
-</member><member name="T:CISDLL2.CIS_API.clsProductListPartAggregate">
-	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductListPartQuestion.Text">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductListPartQuestion.Label">
@@ -1058,6 +1043,14 @@ CISDLL2
 </member><member name="P:CISDLL2.CIS_API.clsProductListPartQuestion.RollupFieldData">
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsProductListPartQuestion">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.AggregateType">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.Features">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.ExtraFieldData">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.clsProductListPartAggregate">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductList.Locale">
 	<remarks/>
@@ -1132,6 +1125,8 @@ CISDLL2
 </member><member name="P:CISDLL2.CIS_API.clsQuote.Notes2">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsQuote.CurrencyLocale">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsQuote.CurrencyCode">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsQuote.PriceList">
 	<remarks/>
@@ -2135,6 +2130,19 @@ CISDLL2
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.GetQuoteReportsCompletedEventArgs">
 	<remarks/>
+</member><member name="P:CISDLL2.My.Resources.Resources.ResourceManager">
+	<summary>
+  Returns the cached ResourceManager instance used by this class.
+</summary>
+</member><member name="P:CISDLL2.My.Resources.Resources.Culture">
+	<summary>
+  Overrides the current thread's CurrentUICulture property for all
+  resource lookups using this strongly typed resource class.
+</summary>
+</member><member name="T:CISDLL2.My.Resources.Resources">
+	<summary>
+  A strongly-typed resource class, for looking up localized strings, etc.
+</summary>
 </member>
 </members>
 </doc>
