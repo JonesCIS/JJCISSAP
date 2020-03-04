@@ -155,8 +155,10 @@ Public Class Form1
                 s = "{""parameters"":""%7b%22quoteid%22%3a10038%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""10038"",""prodmode"":true,""debug"":false}"
 
 
-                'SBOTESTUS
-                s = "{""quoteid"":""10038"",""prodmode"":True}"
+                'LECO UAT
+                s = "{""parameters"":""%7b%22quoteid%22%3a10002%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22LECO_UAT%2c1%22%7d"",""quoteid"":""10002"",""prodmode"":true,""debug"":false}"
+
+                TextBox1.Text = s
 
             Case "SUBMITQUOTE"
 

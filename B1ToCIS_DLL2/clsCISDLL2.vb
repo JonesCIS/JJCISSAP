@@ -81,6 +81,8 @@ Public Class clsCISDLL2
     Public bVAT As Boolean
     Public bCISGetQt As Boolean
     Public sCISGetQt As String
+    Public bCISGetAt As Boolean
+    Public sCISGetAt As String
     Public sTempFld As String
     Public Enum PPSTranType
         Material
@@ -2042,6 +2044,9 @@ Curr_return:
             Case "CISGetQt"
                 bCISGetQt = SetTrueFalse(sYN)
                 sCISGetQt = sValue
+            Case "CISGetAt"
+                bCISGetAt = SetTrueFalse(sYN)
+                sCISGetAt = sValue
             Case "TempFld"
                 sTempFld = sValue
         End Select
@@ -2154,17 +2159,17 @@ Curr_return:
         Dim oOCRD As SAPbobsCOM.BusinessPartners, iContactCode As Integer
         Dim bQuoteChanged As Boolean, sXML, sSalesItem As String ', sB1QuoteID
         Dim sCartonID, sConfirmation, sConfirmationLine, sConfigParent, sConfigItemCode, osComments As String, dConfigTotalPrice, dConfigLineTotal, dConfigTotalQty As Double
-        Dim arBytes() As Byte, bFound As Boolean, o As Object
+        Dim arBytes(), arBytesPO() As Byte, bFound As Boolean, o As Object
         Dim dHdrDiscount As Double, iBPLId As Integer, oOrderJS As Jayrock.Json.JsonObject
         Dim tMsg As String = " t0", jsBP As JsonObject
         Const ALTERNATE = "Alternate"
         Dim sFileName, sFullPath, sSuffix As String
         Dim dtstart, dtend, dtdiff As Date
-        Dim iAttachmentEntry As Integer
+        Dim iAttachmentEntry As Integer, oAttachBody As JsonObject
         Dim oBody, oResult As JsonObject, sCommand, sMethod As String
         Dim oAttachment As CIS_API.clsAttachmentRecord
         Dim oAttachmentResponse As CIS_API.clsGetQuoteAttachmentResponse
-        Dim oAttachments As JsonArray, bFoundQuoteReport As Boolean
+        Dim oAttachments As JsonArray, bFoundQuoteReport, bFoundPOAttachment As Boolean
         Dim oAttach2 As SAPbobsCOM.Attachments2
 
 
@@ -2428,12 +2433,21 @@ Curr_return:
 
             'Attach quote report?
             bFoundQuoteReport = False
+            bFoundPOAttachment = False
             If bCISGetQt Then
                 bFoundQuoteReport = GetQuoteReport(sQuoteID, sCISGetQt, arBytes)
                 If bFoundQuoteReport = False Then
                     Dim ex As New Exception("Quote Report not found to attach!")
                     Throw ex
                 End If
+            End If
+            Dim AttachmentList As New List(Of Byte())()
+
+            If sCompanyCustomized = "BOGEN" Or bCISGetAt Then
+
+                sCISGetAt = "PO"
+
+                GetQuoteAttachments(oQuotePackage, AttachmentList)
             End If
 
 
@@ -2456,34 +2470,49 @@ Curr_return:
                     If bFoundQuoteReport Then
                         'Write to file
                         sFileName = "JC1QT" & sQuoteID
-                        AttachOneCISDocumentSL(iAttachmentEntry, arBytes, sFileName, "pdf", oAttachments)
+                        AttachOneCISDocumentSL(oAttachBody, arBytes, sFileName, "pdf")
                     End If
 
-                    If sCompanyCustomized = "BOGEN" Then
 
 
-                        'Is There a PO?
-                        For Each oAttachment In oQuotePackage.attachments
+                    For Each arBytesPO In AttachmentList
+                        sFileName = "JC1PO" & sQuoteID
+                        AttachOneCISDocumentSL(oAttachBody, arBytesPO, sFileName, "pdf")
 
-                            'Do we want this one?
+                    Next
 
-                            If UCase(oAttachment.FileExtension) = "PDF" And oAttachment.SubType = "PO" Then
-                                'Download it 
-                                oAttachmentResponse = oCIS_API.GetQuoteAttachment(sQuoteID, oAttachment.AttachmentId, Nothing)
-                                arBytes = Convert.FromBase64String(oAttachmentResponse.Attachment)
-                                sFileName = "JC1PO" & sQuoteID
-                                AttachOneCISDocumentSL(iAttachmentEntry, arBytes, sFileName, "pdf", oAttachments)
+                    'If sCompanyCustomized = "BOGEN" Then
 
-                            End If
-                        Next
 
-                    End If
+                    '    'Is There a PO?
+                    '    For Each oAttachment In oQuotePackage.attachments
 
-                    If iAttachmentEntry <> 0 Then
+                    '        'Do we want this one?
+
+                    '        If UCase(oAttachment.FileExtension) = "PDF" And oAttachment.SubType = "PO" Then
+                    '            'Download it 
+                    '            oAttachmentResponse = oCIS_API.GetQuoteAttachment(sQuoteID, oAttachment.AttachmentId, Nothing)
+                    '            arBytes = Convert.FromBase64String(oAttachmentResponse.Attachment)
+                    '            sFileName = "JC1PO" & sQuoteID
+                    '            AttachOneCISDocumentSL(iAttachmentEntry, arBytes, sFileName, "pdf", oAttachments)
+
+                    '        End If
+                    '    Next
+
+                    'End If
+
+                    If Not IsNothing(oAttachBody) Then
+
+                        sMethod = "Patch"
+                        oResult = Get_PostJson(sMethod, sCommand, oAttachBody.ToString)
+                        iAttachmentEntry = oResult("AbsoluteEntry")
+                        'If iAttachmentEntry = 0 Then
+                        '    iAttachmentEntry = oResult("AbsoluteEntry")
+                        'End If
 
                         oBody = New JsonObject
                         oBody.Add("AttachmentEntry", iAttachmentEntry.ToString)
-                        sMethod = "PATCH"
+                        sMethod = "Patch"
                         sCommand = "Orders(" & sDocentry & ")"
                         oResult = Get_PostJson(sMethod, sCommand, oBody.ToString)
 
@@ -2511,10 +2540,14 @@ Curr_return:
 
                 End If
 
+                For Each arBytesPO In AttachmentList
 
-                If sCompanyCustomized = "BOGEN" Then
-                    GetQuoteAttachments(oQuotePackage, oCompany, oAttach2, bAddNewAttachment, arBytes)
-                End If
+                    AddOneAttachmentDIAPI("JC1PO" & sQuoteID, "pdf", arBytesPO, oAttach2, bAddNewAttachment)
+
+                Next
+
+
+
 
                 If bAddNewAttachment Then
                     iret = oAttach2.Add
@@ -2704,7 +2737,7 @@ return_success:
         End Try
 
     End Function
-    Private Sub AddOneAttachmentDIAPI(ByRef sFilePrefix As String, sFileExtension As String, arBytes() As Byte, ByRef oAttach2 As SAPbobsCOM.Attachments2, bAddNew As Boolean)
+    Private Sub AddOneAttachmentDIAPI(ByRef sFilePrefix As String, sFileExtension As String, arBytes() As Byte, ByRef oAttach2 As SAPbobsCOM.Attachments2, ByRef bAddNewAttachment As Boolean)
         Dim sFileName, sNewPath As String, oAttach2Lines As SAPbobsCOM.Attachments2_Lines
         Dim sAbs As String, iRet, iErr As Integer, sErr As String
 
@@ -2716,8 +2749,8 @@ return_success:
                 oAttach2.Lines.Add()
             End If
 
-            sFileName = sTempFld & sFilePrefix & "_" & oAttach2.Lines.Count.ToString
-            sNewPath = sFileName & "." & sFileExtension
+            sFileName = sFilePrefix & "_" & oAttach2.Lines.Count.ToString
+            sNewPath = sTempFld & "\" & sFileName & "." & sFileExtension
 
             WriteByteArrayToFile(arBytes, sNewPath)
 
@@ -2725,7 +2758,9 @@ return_success:
             oAttach2Lines.FileName = sFileName
             oAttach2Lines.FileExtension = sFileExtension
             oAttach2Lines.Override = SAPbobsCOM.BoYesNoEnum.tYES
-            oAttach2Lines.SourcePath = sAttachmentPath
+            oAttach2Lines.SourcePath = sTempFld
+
+            bAddNewAttachment = True
 
 
         Catch ex As Exception
@@ -2735,42 +2770,35 @@ return_success:
         End Try
 
     End Sub
-    Public Sub AttachOneCISDocumentSL(ByRef iAttachmentEntry As Integer, arBytes() As Byte, sFileName As String, sSuffix As String, ByRef oAttachments As JsonArray)
-        Dim oResult, oBody, oAttachment As JsonObject, sMethod, sCommand As String
-        Dim sFullPath As String, bFound As Boolean
+    Public Sub AttachOneCISDocumentSL(ByRef oAttachBody As JsonObject, arBytes() As Byte, sFileName As String, sSuffix As String)
+        Dim oResult, oAttachment As JsonObject, sMethod, sCommand As String
+        Dim sFullPath As String, bFound As Boolean, oAttachmentsLines As JsonArray
+
+
+        If IsNothing(oAttachBody) Then
+            oAttachBody = New JsonObject
+            oAttachmentsLines = New JsonArray
+            oAttachBody.Add("Attachments2_Lines", oAttachmentsLines)
+        End If
 
         If String.IsNullOrEmpty(sTempFld) Then
             sTempFld = "C:\Temp\"
         End If
 
-        If iAttachmentEntry = 0 Then
-            oAttachments = New JsonArray
-        End If
-
         sFullPath = sTempFld & sFileName & "." & sSuffix
         WriteByteArrayToFile(arBytes, sFullPath)
 
-        If iAttachmentEntry = 0 Then
-            sMethod = "POST"
-            sCommand = "Attachments2()"
-        Else
-            sMethod = "PATCH"
-            sCommand = "Attachments2(" & iAttachmentEntry.ToString & ")"
-        End If
 
         oAttachment = New JsonObject
         AddOrUpdateJSONField(oAttachment, False, "FileExtension", sSuffix)
         AddOrUpdateJSONField(oAttachment, False, "FileName", sFileName)
         AddOrUpdateJSONField(oAttachment, False, "SourcePath", sTempFld)
         AddOrUpdateJSONField(oAttachment, False, "Override", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
-        'AddOrUpdateJSONField(oAttachment, False, "UserID", oCompany.UserSignature.ToString)        
-        oAttachments.Add(oAttachment)
-        oBody = New JsonObject
-        oBody.Add("Attachments2_Lines", oAttachments)
-        oResult = Get_PostJson(sMethod, sCommand, oBody.ToString)
-        If iAttachmentEntry = 0 Then
-            iAttachmentEntry = oResult("AbsoluteEntry")
-        End If
+        'AddOrUpdateJSONField(oAttachment, False, "UserID", oCompany.UserSignature.ToString)   
+        oAttachmentsLines = oAttachBody("Attachments2_Lines")
+        oAttachmentsLines.Add(oAttachment)
+
+
 
 
 
@@ -4023,13 +4051,17 @@ InvalidCustomer:
             dDiscountAmt = oQuoteHeader.PreTaxAdjustmentTotal * -1
             If dDiscountAmt <> 0 Then
                 dDiscountPct = dDiscountAmt / dOrderTotal
-                dDiscountPct = Math.Round(dDiscountPct * 100, 3)
+                dDiscountPct = Math.Round(dDiscountPct * 100, 6)
 
             Else
-                dDiscountPct = oQuoteHeader.CustomerDiscount - 100
-                If dDiscountPct < 0 Then
-                    dDiscountPct = 0
-                End If
+                dDiscountPct = 0
+                'This will need to be handled if oQuoteHeader.CustomerDiscount <> 0
+                'dDiscountPct = oQuoteHeader.CustomerDiscount - 100
+                'May never happen
+
+                'If dDiscountPct < 0 Then
+                '    dDiscountPct = 0
+                'End If
 
             End If
             'oOrderJS.Add("DiscountPercent", dDiscountPct)
@@ -8369,6 +8401,9 @@ Next_Bom_Item:
             Catch
             End Try
 
+
+            '"TotalDiscount"
+            'oOrdr.TotalDiscount = oOrderJS("TotalDiscount") 'Read only - wont work
             oOrdr.DiscountPercent = oOrderJS("DiscountPercent")
             If oOrderJS("Confirmed") = SAPbobsCOM.BoYesNoEnum.tNO.ToString.ToString Then
                 oOrdr.Confirmed = SAPbobsCOM.BoYesNoEnum.tNO
@@ -8493,7 +8528,7 @@ Next_Bom_Item:
         End Try
 
     End Sub
-    Private Sub GetQuoteAttachments(oQuotePackage As CIS_API.clsQuotePackage, oCompany As SAPbobsCOM.Company, ByRef oAttach2 As SAPbobsCOM.Attachments2, ByRef bAddNewAttachMent As Boolean, arbytes2() As Byte)
+    Private Sub GetQuoteAttachments(oQuotePackage As CIS_API.clsQuotePackage, AttachmentList As List(Of Byte()))
         Dim oQuoteHeader As CIS_API.clsQuote
         Dim oQuoteProductList As CIS_API.clsProductList
         Dim oQuoteResponse As CIS_API.clsGetQuoteResponse
@@ -8512,16 +8547,12 @@ Next_Bom_Item:
 
             sQuoteID = oQuotePackage.quote.QuoteId.ToString
 
-            If 1 = 2 Then
-                arBytes = arbytes2
-            End If
-
             For Each oAttachment In oQuotePackage.attachments
 
 
                 'Do we want this one?
 
-                If UCase(oAttachment.FileExtension) = "PDF" And oAttachment.SubType = "PO" Then
+                If UCase(oAttachment.FileExtension) = "PDF" And oAttachment.SubType = sCISGetAt Then
 
 
 
@@ -8531,7 +8562,7 @@ Next_Bom_Item:
 
                     arBytes = Convert.FromBase64String(oAttachmentResponse.Attachment)
 
-
+                    AttachmentList.Add(arBytes)
 
 
                     If bServiceLayer Then
@@ -8556,9 +8587,9 @@ Next_Bom_Item:
 
 
 
-                        sFilePrefix = "JC1PO" & sQuoteID '& "_" & oAttachmentResponse.attachmentId.ToString
-                        sFileExtension = oAttachmentResponse.FileExtension
-                        AddOneAttachmentDIAPI(sFilePrefix, sFileExtension, arBytes, oAttach2, bAddNewAttachMent)
+                        'sFilePrefix = "JC1PO" & sQuoteID '& "_" & oAttachmentResponse.attachmentId.ToString
+                        'sFileExtension = oAttachmentResponse.FileExtension
+                        'AddOneAttachmentDIAPI(sFilePrefix, sFileExtension, arBytes, oAttach2, bAddNewAttachMent)
 
                         'If bFirst Then
                         '    oAttach2 = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oAttachments2)
@@ -8591,9 +8622,6 @@ Next_Bom_Item:
 
                 End If
 
-
-                Exit For
-                'only handles on PO currently
 
             Next
 
@@ -8711,6 +8739,7 @@ Next_Bom_Item:
         End If
 
         sItemDescription = RemoveHTMLTags(oProductListPartCustom.ItemDescription)
+
 
         dAdjustment = oProductListPartCustom.ItemAdjustmentPercent
 
@@ -8919,21 +8948,25 @@ Next_Bom_Item:
 
 
     End Sub
-
     Private Function GetLineDiscount(dAdjustment As Double) As Double
         Dim sLineDiscount As String, dLineDiscount As Double
 
-        If dAdjustment >= 100 Then
-            dLineDiscount = "0"
-        ElseIf dAdjustment <= 0 Then
-            dLineDiscount = "0"
-        Else
-            dLineDiscount = 100 - dAdjustment
-        End If
 
-        If 1 = 2 Then
-            dLineDiscount = 10
-        End If
+        dLineDiscount = (100 - dAdjustment) * -1
+
+        'dLineDiscount = dAdjustment * -100
+
+        'If dAdjustment >= 100 Then
+        '    dLineDiscount = "0"
+        'ElseIf dAdjustment <= 0 Then
+        '    dLineDiscount = "0"
+        'Else
+        '    dLineDiscount = 100 - dAdjustment
+        'End If
+
+        'If 1 = 2 Then
+        '    dLineDiscount = 10
+        'End If
 
         Return dLineDiscount
 
@@ -8948,8 +8981,17 @@ Next_Bom_Item:
             End If
 
             oThisLine.Add("TaxCode", "")
-            dDiscPct = GetLineDiscount(dAdjustment)
-            oThisLine.Add("DiscountPercent", dDiscPct + dHdrDiscpct)
+
+            'dDiscPct = GetLineDiscount(dAdjustment)
+            dDiscPct = 100 - dAdjustment
+
+            'Try
+            '    dDiscPct = dDiscPct / dQty
+            'Catch ex As Exception
+            '    dDiscPct = 0
+            'End Try
+
+            oThisLine.Add("DiscountPercent", dDiscPct)
 
             oThisLine.Add("ItemCode", sItemCode)
             If IsNothing(sLineDescription) Then

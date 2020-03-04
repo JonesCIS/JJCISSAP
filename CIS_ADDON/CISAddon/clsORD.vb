@@ -73,6 +73,8 @@ Public Class clsORD
     Public sVndSmtPt As String
     Public bCISGetQt As Boolean
     Public sCISGetQt As String
+    Public bCISGetAt As Boolean
+    Public sCISGetAt As String
     Public sCompanyCustomized As String
     Private oCIS_API As CIS_API.CIS_API4
     Private objCarton As clsCarton
@@ -275,7 +277,8 @@ Public Class clsORD
                     AddOneConfigRecord("CISUser", "CIS user", "N", sTname)
                     AddOneConfigRecord("CISPwd", "CIS Password", "N", sTname)
                     AddOneConfigRecord("CISKey", "CIS Key", "N", sTname)
-                    AddOneConfigRecord("CISGetQt", "Attach Quote PDF", "N", sTname, "CUSTOMERQUOTE")
+                    AddOneConfigRecord("CISGetQt", "Get Quote PDF", "N", sTname, "CUSTOMERQUOTE")
+                    AddOneConfigRecord("CISGetAt", "Get Attachments PDFs", "N", sTname, "PO")
                     AddOneConfigRecord("CISQtCnMd", "CIS Quote Cancel Mode - Standard, Alternate", "N", sTname, "Standard")
                     AddOneConfigRecord("ExtUrl", "External Web Service url", "N", sTname)
                     AddOneConfigRecord("ExtKey", "ExternalWebServiceKey", "N", sTname)
@@ -567,6 +570,16 @@ Public Class clsORD
             End If
             oCISDLL2.bCISGetQt = bCISGetQt
             oCISDLL2.sCISGetQt = sCISGetQt
+
+            'CISGetAt
+            GetOneConfigRec("CISGetAt", sYN, sCISGetAt)
+            If sYN = "Y" Then
+                bCISGetAt = True
+            Else
+                bCISGetAt = False
+            End If
+            oCISDLL2.bCISGetAt = bCISGetAt
+            oCISDLL2.sCISGetAt = sCISGetAt
 
             GetOneConfigRec("TempFld", sYN, sTempFld)
             oCISDLL2.sTempFld = sTempFld
