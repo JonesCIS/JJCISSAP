@@ -128,7 +128,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "14.30"
+            sVersion = "14.31"
 
 
             Msg$ = "Class_New.0.1 UI Application"
@@ -228,6 +228,7 @@ Public Class clsORD
             If sValue.Trim <> sVersion Then
                 bUpdate = True
                 'Do The upgrade
+                oApplication.SetStatusBarMessage("CIS Connector Upgrading ", SAPbouiCOM.BoMessageTime.bmt_Long, False)
 
                 sTname = "JC1_LICENSE"
                 'oProgressBar.Text = sTname
@@ -411,6 +412,7 @@ Public Class clsORD
 
                     UpdateOneConfigRec("_Version", sVersion, "Y")
 
+                    oApplication.SetStatusBarMessage("CIS Connector Upgrade Complete ", SAPbouiCOM.BoMessageTime.bmt_Long, False)
 
                 Catch ex As Exception
                     s = ex.Message

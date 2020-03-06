@@ -149,14 +149,16 @@ Public Class Form1
 
                 s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdvZUk9hLo/I/Bv6mS75vObxFKtKTguVvgnOM36CnMWc8AWibV1Fy54w+MsnY1mNLAzqzCCW/T9LaRlginLSh3MzX6RJymkmh8jANmmRKGZY4Y/XjKgr+GkIKUatoS+wWygLON4AJpy3RY29PpnNuAK7y70DDX+fmUvtZYruUbvf4dzXWMBAItBRrtblwkwjaZTwX8/L/iB0Uf+BQ5StDZU2VgL1HQ32tzvt13kMvTQut8G6Nmbuojx8XmHbtiXBCXTz3UURSdiuQMhp1a+67+BdKAtvSzoG+8VeuFIkYCGlqH5KOv3jCsC/ZQycTrVz4I9ittMX+oZVjZHY+8vaVTkvTjWBOE+5FDsdxJIN0j30Mu1uSKYB39tSR6bhHKJXhrnuZ4ZctK2GbIs2PnQzQQPRwPZvBqXfLE1g=="",""quoteid"":""10023"",""prodmode"":true,""debug"":false}"
 
-                'B1UAT
-                s = "{""parameters"":""%7b%22quoteid%22%3a10023%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""10023"",""prodmode"":true,""debug"":false}"
-
-                s = "{""parameters"":""%7b%22quoteid%22%3a10038%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""10038"",""prodmode"":true,""debug"":false}"
-
 
                 'LECO UAT
                 s = "{""parameters"":""%7b%22quoteid%22%3a10002%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22LECO_UAT%2c1%22%7d"",""quoteid"":""10002"",""prodmode"":true,""debug"":false}"
+
+
+                'B1UAT
+
+                s = "{""parameters"":""%7b%22quoteid%22%3a10041%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""10041"",""prodmode"":true,""debug"":false}"
+
+
 
                 TextBox1.Text = s
 

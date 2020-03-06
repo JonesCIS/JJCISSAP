@@ -34,6 +34,7 @@ Public Class clsCISDLL2
     Public sGenericItemGroup As String
     Public sAttachmentPath As String
     Public bBranchHandling As Boolean
+    Public sLocalCurrency, sSystemCurrency As String
     Public sDfltBrch As String
     Public sCustCISItm As String
     Public bCustCISItm As Boolean
@@ -529,7 +530,7 @@ Public Class clsCISDLL2
 
 
             sLoc = "4"
-            sB1Currency = GetB1Currency(currency, oCompany)
+            sB1Currency = GetB1CurrencyFromLocale(currency, oCompany)
             objitems = obj("items")
             iCount = objitems.Count
 
@@ -936,9 +937,25 @@ Public Class clsCISDLL2
         w.WriteEndObject() ' item array object
 
     End Sub
-    Public Function GetB1Currency(sCurrencyLocale As String, oCompany As SAPbobsCOM.Company) As String
+    Public Function CheckDollarCurrency(sCurrencyIn As String)
+        Dim sFilter, sCurrency, sSQL As String
+
+        sFilter = "DocumentsCode eq '" & sCurrencyIn & "'"
+        sSQL = " Select ""CurrCode"" from OCRN where ""DocCurrCod"" = '" & sCurrencyIn & "'"
+        sCurrency = FetchB1Currency(oCompany, sFilter, sSQL)
+        If sCurrency = "" Then
+            If sSystemCurrency = "$" Or sLocalCurrency = "$" Then
+                Return "$"
+            Else
+                Dim ex As New Exception("CheckDollarCurrency: Currency not found! " & sCurrency)
+                Throw ex
+            End If
+        End If
+    End Function
+    Public Function GetB1CurrencyFromLocale(sCurrencyLocale As String, oCompany As SAPbobsCOM.Company) As String
         Dim sCurrency, sCurrName As String, sfilter As String
         Dim sSQL As String, rs As SAPbobsCOM.Recordset
+
 
 
 
@@ -988,7 +1005,7 @@ Public Class clsCISDLL2
             '    sCurrency = rs.Fields.Item(0).Value
             'End If
             sfilter = "Name eq 'EURO'"
-            sCurrency = FetchB1Currency(oCompany, sfilter, sSQL, "Euro")  '"Euro"
+            sCurrency = FetchB1Currency(oCompany, sfilter, sSQL)
         Else
             Select Case sCurrency
                 Case "USD"
@@ -1008,7 +1025,7 @@ Public Class clsCISDLL2
             Else
                 sSQL = " Select ""CurrCode"" from OCRN where Substring(""CurrName"", 1, 2) = '" & sCurrName & "'"
                 sfilter = "startswith(Name,'" & sCurrName.Trim & "')"
-                sCurrency = FetchB1Currency(oCompany, sfilter, sSQL, sCurrName.Trim)
+                sCurrency = FetchB1Currency(oCompany, sfilter, sSQL)
             End If
 
 
@@ -1026,21 +1043,26 @@ Curr_return:
 
 
     End Function
-    Public Function FetchB1Currency(oCompany As SAPbobsCOM.Company, sFilter As String, sSQL As String, sCurrName As String) As String
+    Public Function FetchB1Currency(oCompany As SAPbobsCOM.Company, sFilter As String, sSQL As String) As String
         Dim sCurrency As String = ""
         Dim rs As SAPbobsCOM.Recordset, jsObj, jsItem As JsonObject, jsArr As JsonArray, sCommand As String
 
         Try
 
-
+            sCurrency = ""
             If bServiceLayer = True Then
                 'sCurrency = GetCurrencyCode(sFilter, sCurrName)
 
                 sCommand = "Currencies?$filter=" & sFilter
                 jsObj = Get_PostJson("GET", sCommand)
                 jsArr = jsObj("value")
-                jsItem = jsArr(0)
-                sCurrency = jsItem("Code")
+                Try
+                    jsItem = jsArr(0)
+                    sCurrency = jsItem("Code")
+                Catch ex As Exception
+                    sCurrency = ""
+                End Try
+
 
 
             Else
@@ -1485,6 +1507,8 @@ Curr_return:
         Dim oAdmininfo As SAPbobsCOM.AdminInfo
         oAdmininfo = oCompanyService.GetAdminInfo()
         bBranchHandling = SetTrueFalse(oAdmininfo.EnableBranches)
+        sSystemCurrency = oAdmininfo.SystemCurrency
+        sLocalCurrency = oAdmininfo.LocalCurrency
 
         'is this a VAT Tax localization?
         sSQL = "SELECT COUNT(*) FROM OVTG"
@@ -1804,6 +1828,12 @@ Curr_return:
             sDfltBrch = Admininfo("DefaultBranch")
             If sDfltBrch Is Nothing Then
                 sDfltBrch = ""
+            End If
+            If Not IsNothing(Admininfo("SystemCurrency")) Then
+                sSystemCurrency = Admininfo("SystemCurrency")
+            End If
+            If Not IsNothing(Admininfo("LocalCurrency")) Then
+                sSystemCurrency = Admininfo("LocalCurrency")
             End If
 
             PathAdmin = Get_PostJson("POST", "CompanyService_GetPathAdmin")
@@ -2165,7 +2195,7 @@ Curr_return:
         Const ALTERNATE = "Alternate"
         Dim sFileName, sFullPath, sSuffix As String
         Dim dtstart, dtend, dtdiff As Date
-        Dim iAttachmentEntry As Integer, oAttachBody As JsonObject
+        Dim sAttachmentEntry As String, oAttachBody As JsonObject
         Dim oBody, oResult As JsonObject, sCommand, sMethod As String
         Dim oAttachment As CIS_API.clsAttachmentRecord
         Dim oAttachmentResponse As CIS_API.clsGetQuoteAttachmentResponse
@@ -2231,6 +2261,7 @@ Curr_return:
             'InitConstantsSL()
             sQuoteID = data("quoteid")
             oCIS_API = Init_CIS_API_SL()
+
 
             'First Get the Quote data by calling CIS API Web service here. 
             GetCIS_Quote_SL(sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
@@ -2443,15 +2474,13 @@ Curr_return:
             End If
             Dim AttachmentList As New List(Of Byte())()
 
-            If sCompanyCustomized = "BOGEN" Or bCISGetAt Then
-
-                sCISGetAt = "PO"
+            If bCISGetAt Then
 
                 GetQuoteAttachments(oQuotePackage, AttachmentList)
             End If
 
 
-            iAttachmentEntry = 0
+            sAttachmentEntry = "0"
             If bServiceLayer Then
 
                 tMsg = " t0 Service Layer"
@@ -2503,15 +2532,16 @@ Curr_return:
 
                     If Not IsNothing(oAttachBody) Then
 
-                        sMethod = "Patch"
+                        sMethod = "Post"
+                        sCommand = "Attachments2"
                         oResult = Get_PostJson(sMethod, sCommand, oAttachBody.ToString)
-                        iAttachmentEntry = oResult("AbsoluteEntry")
+                        sAttachmentEntry = oResult("AbsoluteEntry").ToString
                         'If iAttachmentEntry = 0 Then
                         '    iAttachmentEntry = oResult("AbsoluteEntry")
                         'End If
 
                         oBody = New JsonObject
-                        oBody.Add("AttachmentEntry", iAttachmentEntry.ToString)
+                        oBody.Add("AttachmentEntry", sAttachmentEntry)
                         sMethod = "Patch"
                         sCommand = "Orders(" & sDocentry & ")"
                         oResult = Get_PostJson(sMethod, sCommand, oBody.ToString)
@@ -2779,23 +2809,27 @@ return_success:
             oAttachBody = New JsonObject
             oAttachmentsLines = New JsonArray
             oAttachBody.Add("Attachments2_Lines", oAttachmentsLines)
+        Else
+            oAttachmentsLines = oAttachBody("Attachments2_Lines")
         End If
 
         If String.IsNullOrEmpty(sTempFld) Then
             sTempFld = "C:\Temp\"
         End If
 
-        sFullPath = sTempFld & sFileName & "." & sSuffix
+
+
+
+        sFullPath = sTempFld & sFileName & "_" & oAttachmentsLines.Count.ToString() & "." & sSuffix
         WriteByteArrayToFile(arBytes, sFullPath)
 
 
         oAttachment = New JsonObject
         AddOrUpdateJSONField(oAttachment, False, "FileExtension", sSuffix)
-        AddOrUpdateJSONField(oAttachment, False, "FileName", sFileName)
+        AddOrUpdateJSONField(oAttachment, False, "FileName", sFileName & "_" & oAttachmentsLines.Count.ToString())
         AddOrUpdateJSONField(oAttachment, False, "SourcePath", sTempFld)
         AddOrUpdateJSONField(oAttachment, False, "Override", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
         'AddOrUpdateJSONField(oAttachment, False, "UserID", oCompany.UserSignature.ToString)   
-        oAttachmentsLines = oAttachBody("Attachments2_Lines")
         oAttachmentsLines.Add(oAttachment)
 
 
@@ -3121,7 +3155,7 @@ return_success:
                 End If
             Next
 
-        Catch
+        Catch ex As Exception
             Return False
         End Try
 
@@ -3903,8 +3937,6 @@ InvalidCustomer:
             End If
             AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_CIS_RevStat", sRevStat)
 
-
-
             If UCase(sCompanyCustomized) = "ONRITE" Then
                 If bUpdate = False Then
                     'oOrderJS.Add("DocDueDate", Now.ToString("yyyy-MM-dd"))
@@ -3962,11 +3994,18 @@ InvalidCustomer:
             AddOrUpdateJSONField(oOrderJS, bUpdate, "SalesPersonCode", iSlsPerId) '
 
             'Currency
-            sCurrency = GetB1Currency(oQuoteHeader.CurrencyLocale, oCompany)
-            'sCurrency = oQuoteHeader.CurrencyCode
-
-            'oOrderJS.Add("DocCurrency", sCurrency)
-            AddOrUpdateJSONField(oOrderJS, bUpdate, "DocCurrency", sCurrency) '
+            Try
+                sCurrency = CheckDollarCurrency(oQuoteHeader.CurrencyCode)
+            Catch ex As Exception
+                Try
+                    sCurrency = GetB1CurrencyFromLocale(oQuoteHeader.CurrencyLocale, oCompany)
+                Catch ex1 As Exception
+                    sCurrency = ""
+                End Try
+            End Try
+            If sCurrency.Trim <> "" Then
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "DocCurrency", sCurrency) '
+            End If
 
             'set contact person to default
             Try
@@ -8535,11 +8574,11 @@ Next_Bom_Item:
         Dim oAttachment As CIS_API.clsAttachmentRecord
         Dim oAttachmentResponse As CIS_API.clsGetQuoteAttachmentResponse
         Dim arBytes As Byte(), sr As StreamWriter
-        Dim br As BinaryWriter
+        Dim br As BinaryWriter, i As Integer
         Dim sNewPath As String, oJson As Jayrock.Json.JsonObject
         Dim sFilePrefix, sFileExtension As String, sb As StringBuilder, al As ArrayList
         Dim oAttach2Lines As SAPbobsCOM.Attachments2_Lines
-        Dim iRet, iErr As Integer, sErr As String, sQuoteID As String
+        Dim iRet, iErr As Integer, sErr As String, sQuoteID As String, arSubTypes() As String, lSubTypes As List(Of String)
 
 
         Try
@@ -8547,14 +8586,20 @@ Next_Bom_Item:
 
             sQuoteID = oQuotePackage.quote.QuoteId.ToString
 
+            lSubTypes = New List(Of String)
+
+            arSubTypes = sCISGetAt.Split(",")
+            For i = 0 To arSubTypes.Length - 1
+                lSubTypes.Add(arSubTypes(i))
+            Next
+
             For Each oAttachment In oQuotePackage.attachments
 
 
                 'Do we want this one?
 
-                If UCase(oAttachment.FileExtension) = "PDF" And oAttachment.SubType = sCISGetAt Then
 
-
+                If UCase(oAttachment.FileExtension) = "PDF" And lSubTypes.Contains(oAttachment.SubType) Then
 
                     'Download it 
                     oAttachmentResponse = oCIS_API.GetQuoteAttachment(sQuoteID, oAttachment.AttachmentId, Nothing)
