@@ -376,7 +376,7 @@ Public Class clsCISDLL2
 
 
     End Function
-    Public Function GetItemInfo(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, iMSRP_PRICELIST As Integer)
+    Public Function GetItemInfoSL(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, iMSRP_PRICELIST As Integer)
         Dim dPrice As Double, s, itemcode, cardcode As String, dDate As Date, currency As String, sData As String
         Dim objparameters, objItem As JsonObject, iCount As Integer, objitems As JsonArray, dB1Price As Double
         Dim quoteid, customerid, customernumber, dealeraccount, currencycode, itemid, dealerid, clientid As String, quantity As Double, sQuantity As String
@@ -530,7 +530,8 @@ Public Class clsCISDLL2
 
 
             sLoc = "4"
-            sB1Currency = GetB1CurrencyFromLocale(currency, oCompany)
+            'sB1Currency = GetB1CurrencyFromLocale(currency, oCompany)
+            sB1Currency = CheckDollarCurrency(currency)
             objitems = obj("items")
             iCount = objitems.Count
 
