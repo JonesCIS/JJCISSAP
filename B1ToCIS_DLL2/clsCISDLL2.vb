@@ -85,6 +85,9 @@ Public Class clsCISDLL2
     Public bCISGetAt As Boolean
     Public sCISGetAt As String
     Public sTempFld As String
+    Public bPyTermsKey As Boolean
+
+
     Public Enum PPSTranType
         Material
         Operation
@@ -444,6 +447,11 @@ Public Class clsCISDLL2
             sLoc = "1.3"
 
             currency = objparameters("currencycode")
+
+
+            If 1 = 2 Then
+                currency = "USD"
+            End If
 
             sLoc = "2"
 
@@ -3965,6 +3973,17 @@ InvalidCustomer:
             'oOrderJS.Add("Confirmed", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
             AddOrUpdateJSONField(oOrderJS, bUpdate, "Confirmed", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
 
+            '"PaymentGroupCode"
+
+            If bPyTermsKey Then
+                'If oQuoteheader.payterms is numeric then
+
+                'AddOrUpdateJSONField(oOrderJS, bUpdate, "PaymentGroupCode", )
+
+                'End If
+
+            End If
+
 
             'oOrderJS.Add("U_JC1_QNOTES", oQuoteHeader.Notes1)
             AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_QNOTES", oQuoteHeader.Notes1) '
@@ -7281,6 +7300,7 @@ Next_Bom_Item:
             End Try
 
             Try
+
                 ExternalReference2 = GetPaymentTerms(iPayterms, oCompany)
             Catch
             End Try
@@ -8430,7 +8450,11 @@ Next_Bom_Item:
             oOrdr.SalesPersonCode = oOrderJS("SalesPersonCode")
             oOrdr.DocCurrency = oOrderJS("DocCurrency")
             oOrdr.ContactPersonCode = oOrderJS("ContactPersonCode")
-
+            Try
+                oOrdr.PaymentGroupCode = oOrderJS("PaymentGroupCode")
+            Catch ex As Exception
+                'just skip if blank or not an integer
+            End Try
 
             Try
                 If oOrderJS("TransportationCode") <> 0 Then

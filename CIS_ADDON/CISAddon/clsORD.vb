@@ -96,6 +96,7 @@ Public Class clsORD
     Private oCISDLL2 As clsCISDLL2
     Private bVat As Boolean
     Public sTempFld As String
+    Public bPyTermsKey As Boolean
 
     Public Enum PPSTranType
         Material
@@ -128,7 +129,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "14.31"
+            sVersion = "14.32"
 
 
             Msg$ = "Class_New.0.1 UI Application"
@@ -280,6 +281,7 @@ Public Class clsORD
                     AddOneConfigRecord("CISKey", "CIS Key", "N", sTname)
                     AddOneConfigRecord("CISGetQt", "Get Quote PDF", "N", sTname, "CUSTOMERQUOTE")
                     AddOneConfigRecord("CISGetAt", "Get Attachments PDFs", "N", sTname, "PO")
+                    AddOneConfigRecord("PyTermsKey", "Use Payterms Internal Key", "N", sTname)
                     AddOneConfigRecord("CISQtCnMd", "CIS Quote Cancel Mode - Standard, Alternate", "N", sTname, "Standard")
                     AddOneConfigRecord("ExtUrl", "External Web Service url", "N", sTname)
                     AddOneConfigRecord("ExtKey", "ExternalWebServiceKey", "N", sTname)
@@ -359,6 +361,7 @@ Public Class clsORD
                     AddAlphaField("OITM", "JC1_CISCatg", "CIS Category", 50)
                     AddAlphaField("OITM", "JC1_Standalone", "CIS Standalone", 1, "Y,N", "Yes, No", "Y")
                     AddAlphaField("OITM", "JC1_Inserted", "CIS Inserted", 1, "Y,N", "Yes, No", "N")
+                    AddAlphaField("OITM", "JC1_Replacement", "Replacement", 50, "", "", "")
 
                     addField("OCRD", "JC1_CIS_Id", "CIS Customer ID", db_Alpha, 30, st_None, "", "", "")
                     addField("OCRD", "JC1_CIS_Num", "CIS Customer Number", db_Alpha, 30, st_None, "", "", "")
@@ -518,6 +521,16 @@ Public Class clsORD
             Else
                 bLeads = False
             End If
+
+            'PyTermsKey
+            GetOneConfigRec("PyTermsKey", sYN, sValue)
+            If sYN = "Y" Then
+                bPyTermsKey = True
+            Else
+                bPyTermsKey = False
+            End If
+            oCISDLL2.bPyTermsKey = bPyTermsKey
+
 
             GetOneConfigRec("CISSynCn", sYN, sValue)
             If sYN = "Y" Then
@@ -730,7 +743,7 @@ Public Class clsORD
                     AddAlphaField("OCRD", "JC1_PORequired", "PO Required in QB", 1, "Y,N", "Yes, No", "Y")
                 ElseIf UCase(sCompanyCustomized.Trim) = "LECO" Then
 
-                    AddAlphaField(sTname, "ReplacedBy", "Replaced By", 30, "", "", "")
+                    AddAlphaField("OITM", "ReplacedBy", "Replaced By", 50, "", "", "")
 
                 End If
 
@@ -2756,11 +2769,11 @@ next_Item:
 
         Try
 
-            If oItemSAP.Valid = SAPbobsCOM.BoYesNoEnum.tNO Then
-                'skip but return true
-                Exit Function
+            'If oItemSAP.Valid = SAPbobsCOM.BoYesNoEnum.tNO Then
+            '    'skip but return true
+            '    Exit Function
 
-            End If
+            'End If
 
             bFound = CISItemQuery(oCIS_API, oItemSAP.ItemCode, oAggregates, IDList, CIS_API.AggFilterType.Name, "NAME")
 
@@ -2813,6 +2826,7 @@ next_Item:
         Dim OneAggField As CIS_API.clsAggField
         Dim oFIELDDATA() As CIS_API.T_FIELDDATA
         Dim OneExtraField As CIS_API.T_FIELDDATA, iItemType As Integer, sStandAlone As String
+        Dim bFrozenOrInvalid As Boolean
 
         Try
 
@@ -2845,7 +2859,6 @@ next_Item:
             End If
 
 
-
             'Handle Stand Alone Flag 
             Try
                 sStandAlone = oItemSAP.UserFields.Fields.Item("U_JC1_Standalone").Value
@@ -2859,10 +2872,42 @@ next_Item:
             End If
 
 
+            oAggregate.Replacement = oItemSAP.UserFields.Fields.Item("U_JC1_Replacement").Value.ToString.Trim
 
             'oAggregate.Type = CIS_API.AggregateType.Item
             oAggregate.Hidden = CIS_API.HideType.HideNever
-            'oAggregate.Active = 
+
+
+
+            If oItemSAP.Frozen = SAPbobsCOM.BoYesNoEnum.tYES Or oItemSAP.Valid = SAPbobsCOM.BoYesNoEnum.tNO Then
+
+                bFrozenOrInvalid = True
+            Else
+                bFrozenOrInvalid = False
+            End If
+
+            If sCompanyCustomized = "LECO" Then
+                If bFrozenOrInvalid = True Then
+                    If oItemSAP.SalesItem = SAPbobsCOM.BoYesNoEnum.tYES Then
+                        oAggregate.Obsolete = True
+                    Else
+                        oAggregate.Obsolete = True
+                    End If
+                Else  'If bFrozenOrInvalid = False
+                    If oItemSAP.SalesItem = SAPbobsCOM.BoYesNoEnum.tYES Then
+                        oAggregate.Obsolete = False
+                    Else
+                        oAggregate.Obsolete = True
+                    End If
+
+                End If
+
+                oAggregate.Replacement = oItemSAP.UserFields.Fields.Item("U_ReplacedBy").Value.ToString.Trim
+
+
+            End If
+
+
             sYN = oItemSAP.UserFields.Fields.Item("U_JC1_B1Price").Value
             If sYN = "N" Then
                 oAggregate.UseExternalData = False
@@ -2887,11 +2932,13 @@ next_Item:
 
             If UCase(sCompanyCustomized) = "LECO" Then
 
-                'oAggregate.Replacement = oItemSAP.UserFields.Fields.Item("U_ReplacedBy").Value.ToString.Trim
+
 
 
             End If
 
+            'If any added user fields in CIS match by name and "U_" they will be populated to CIS from B1
+            'E.g. "U_ExtraField"  >> CIS field "ExtraField"
             For Each OneAggField In FieldList.Fields
                 sValue = ""
                 sFieldName = OneAggField.Name
