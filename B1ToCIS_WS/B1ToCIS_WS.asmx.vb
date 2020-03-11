@@ -536,7 +536,7 @@ process:
 
                 If operation = OP_GETITEMINFO Then
 
-                    s = oCISDLL2.GetItemInfo(source, w, obj, iMSRP_PRICELIST)
+                    s = oCISDLL2.GetItemInfoSL(source, w, obj, iMSRP_PRICELIST)
 
                 ElseIf operation = OP_SHIPTOINFO Then
 
@@ -1871,7 +1871,6 @@ process:
 
                     Currency = ""
                     If PricelistToUse = "" Then
-
 
                         'Get Pricelist for Customer
                         sSQL = "Select ""ListNum"", ""GroupCode"", ""Currency"" from ocrd where ""CardCode"" = '" & sCardCode & "'"
