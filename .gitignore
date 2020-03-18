@@ -1,0 +1,8 @@
+*.dll
+*.pdb
+*.suo
+*.cache
+*.swp
+*.orig
+*.exe
+
