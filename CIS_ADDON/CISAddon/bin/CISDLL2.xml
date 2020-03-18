@@ -399,6 +399,12 @@ CISDLL2
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsApiResponse1">
 	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsGetQuoteReportResponse.Report">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsGetQuoteReportResponse.ByteCount">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.clsGetQuoteReportResponse">
+	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsGetQuoteReportsResponse.Reports">
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsGetQuoteReportsResponse">
@@ -414,12 +420,6 @@ CISDLL2
 </member><member name="P:CISDLL2.CIS_API.clsReportPackage.ByteCount">
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsReportPackage">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsGetQuoteReportResponse.Report">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsGetQuoteReportResponse.ByteCount">
-	<remarks/>
-</member><member name="T:CISDLL2.CIS_API.clsGetQuoteReportResponse">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsReportNameList.ReportNames">
 	<remarks/>
@@ -893,16 +893,6 @@ CISDLL2
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.ProductStatusCode">
 	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.QuestionId">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.PathIndex">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.Contents">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.OptionalContents">
-	<remarks/>
-</member><member name="T:CISDLL2.CIS_API.clsProductListQuestion">
-	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductListPart.QuoteProductId">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductListPart.Quoted">
@@ -1008,6 +998,16 @@ CISDLL2
 </member><member name="P:CISDLL2.CIS_API.clsProductListPartQuestion.RollupFieldData">
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsProductListPartQuestion">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.QuestionId">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.PathIndex">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.Contents">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.OptionalContents">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.clsProductListQuestion">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductListConfig.QuoteProductId">
 	<remarks/>

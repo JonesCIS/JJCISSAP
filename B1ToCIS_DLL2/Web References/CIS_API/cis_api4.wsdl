@@ -718,6 +718,69 @@
           <s:enumeration value="COMPLETE" />
         </s:restriction>
       </s:simpleType>
+      <s:complexType name="clsProductListConfig">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:clsProductListItem">
+            <s:sequence>
+              <s:element minOccurs="1" maxOccurs="1" name="QuoteProductId" type="s:int" />
+              <s:element minOccurs="0" maxOccurs="1" name="ConfigId" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ModelId" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ModelName" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ModelDescription" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="ModelRevision" type="s:int" />
+              <s:element minOccurs="1" maxOccurs="1" name="Quantity" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="ItemAdjustmentMode" type="tns:ItemAdjustmentMode" />
+              <s:element minOccurs="1" maxOccurs="1" name="AdjustmentPercentNoRoundoff" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="ItemAdjustmentPercent" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="ItemAdjustmentAmount" type="s:decimal" />
+              <s:element minOccurs="0" maxOccurs="1" name="ItemComment" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="Contents" type="tns:ArrayOfClsProductListQuestion" />
+              <s:element minOccurs="0" maxOccurs="1" name="SmartPart" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="ProductType" type="s:int" />
+              <s:element minOccurs="1" maxOccurs="1" name="PriceStatus" type="s:int" />
+              <s:element minOccurs="1" maxOccurs="1" name="DisplayType" type="tns:DisplayType" />
+              <s:element minOccurs="1" maxOccurs="1" name="Taxable" type="s:boolean" />
+              <s:element minOccurs="1" maxOccurs="1" name="RollupValues" type="s:boolean" />
+              <s:element minOccurs="0" maxOccurs="1" name="ExternalParameters" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="AutoExpandItems" type="s:boolean" />
+              <s:element minOccurs="1" maxOccurs="1" name="IsExpandedConfig" type="s:boolean" />
+              <s:element minOccurs="1" maxOccurs="1" name="VolumeDiscountPercent" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="VolumeDiscountAmount" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="IsVolumeDiscountApplied" type="s:boolean" />
+              <s:element minOccurs="1" maxOccurs="1" name="EntityDiscountPercent" type="s:decimal" />
+              <s:element minOccurs="1" maxOccurs="1" name="UserDiscountPercent" type="s:decimal" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:simpleType name="ItemAdjustmentMode">
+        <s:restriction base="s:string">
+          <s:enumeration value="PERCENT" />
+          <s:enumeration value="FIXED" />
+        </s:restriction>
+      </s:simpleType>
+      <s:complexType name="ArrayOfClsProductListQuestion">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="clsProductListQuestion" nillable="true" type="tns:clsProductListQuestion" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="clsProductListQuestion">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:clsProductListItem">
+            <s:sequence>
+              <s:element minOccurs="1" maxOccurs="1" name="QuestionId" type="s:int" />
+              <s:element minOccurs="1" maxOccurs="1" name="PathIndex" type="s:int" />
+              <s:element minOccurs="0" maxOccurs="1" name="Contents" type="tns:ArrayOfClsProductListPart" />
+              <s:element minOccurs="0" maxOccurs="1" name="OptionalContents" type="tns:ArrayOfClsProductListPart" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:complexType name="ArrayOfClsProductListPart">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="clsProductListPart" nillable="true" type="tns:clsProductListPart" />
+        </s:sequence>
+      </s:complexType>
       <s:complexType name="clsProductListPart" abstract="true">
         <s:complexContent mixed="false">
           <s:extension base="tns:clsProductListItem">
@@ -755,12 +818,6 @@
           </s:extension>
         </s:complexContent>
       </s:complexType>
-      <s:simpleType name="ItemAdjustmentMode">
-        <s:restriction base="s:string">
-          <s:enumeration value="PERCENT" />
-          <s:enumeration value="FIXED" />
-        </s:restriction>
-      </s:simpleType>
       <s:simpleType name="QuoteProductType">
         <s:restriction base="s:string">
           <s:enumeration value="UNDEFINED" />
@@ -814,63 +871,6 @@
             </s:sequence>
           </s:extension>
         </s:complexContent>
-      </s:complexType>
-      <s:complexType name="clsProductListConfig">
-        <s:complexContent mixed="false">
-          <s:extension base="tns:clsProductListItem">
-            <s:sequence>
-              <s:element minOccurs="1" maxOccurs="1" name="QuoteProductId" type="s:int" />
-              <s:element minOccurs="0" maxOccurs="1" name="ConfigId" type="s:string" />
-              <s:element minOccurs="0" maxOccurs="1" name="ModelId" type="s:string" />
-              <s:element minOccurs="0" maxOccurs="1" name="ModelName" type="s:string" />
-              <s:element minOccurs="0" maxOccurs="1" name="ModelDescription" type="s:string" />
-              <s:element minOccurs="1" maxOccurs="1" name="ModelRevision" type="s:int" />
-              <s:element minOccurs="1" maxOccurs="1" name="Quantity" type="s:decimal" />
-              <s:element minOccurs="1" maxOccurs="1" name="ItemAdjustmentMode" type="tns:ItemAdjustmentMode" />
-              <s:element minOccurs="1" maxOccurs="1" name="AdjustmentPercentNoRoundoff" type="s:decimal" />
-              <s:element minOccurs="1" maxOccurs="1" name="ItemAdjustmentPercent" type="s:decimal" />
-              <s:element minOccurs="1" maxOccurs="1" name="ItemAdjustmentAmount" type="s:decimal" />
-              <s:element minOccurs="0" maxOccurs="1" name="ItemComment" type="s:string" />
-              <s:element minOccurs="0" maxOccurs="1" name="Contents" type="tns:ArrayOfClsProductListQuestion" />
-              <s:element minOccurs="0" maxOccurs="1" name="SmartPart" type="s:string" />
-              <s:element minOccurs="1" maxOccurs="1" name="ProductType" type="s:int" />
-              <s:element minOccurs="1" maxOccurs="1" name="PriceStatus" type="s:int" />
-              <s:element minOccurs="1" maxOccurs="1" name="DisplayType" type="tns:DisplayType" />
-              <s:element minOccurs="1" maxOccurs="1" name="Taxable" type="s:boolean" />
-              <s:element minOccurs="1" maxOccurs="1" name="RollupValues" type="s:boolean" />
-              <s:element minOccurs="0" maxOccurs="1" name="ExternalParameters" type="s:string" />
-              <s:element minOccurs="1" maxOccurs="1" name="AutoExpandItems" type="s:boolean" />
-              <s:element minOccurs="1" maxOccurs="1" name="IsExpandedConfig" type="s:boolean" />
-              <s:element minOccurs="1" maxOccurs="1" name="VolumeDiscountPercent" type="s:decimal" />
-              <s:element minOccurs="1" maxOccurs="1" name="VolumeDiscountAmount" type="s:decimal" />
-              <s:element minOccurs="1" maxOccurs="1" name="IsVolumeDiscountApplied" type="s:boolean" />
-              <s:element minOccurs="1" maxOccurs="1" name="EntityDiscountPercent" type="s:decimal" />
-              <s:element minOccurs="1" maxOccurs="1" name="UserDiscountPercent" type="s:decimal" />
-            </s:sequence>
-          </s:extension>
-        </s:complexContent>
-      </s:complexType>
-      <s:complexType name="ArrayOfClsProductListQuestion">
-        <s:sequence>
-          <s:element minOccurs="0" maxOccurs="unbounded" name="clsProductListQuestion" nillable="true" type="tns:clsProductListQuestion" />
-        </s:sequence>
-      </s:complexType>
-      <s:complexType name="clsProductListQuestion">
-        <s:complexContent mixed="false">
-          <s:extension base="tns:clsProductListItem">
-            <s:sequence>
-              <s:element minOccurs="1" maxOccurs="1" name="QuestionId" type="s:int" />
-              <s:element minOccurs="1" maxOccurs="1" name="PathIndex" type="s:int" />
-              <s:element minOccurs="0" maxOccurs="1" name="Contents" type="tns:ArrayOfClsProductListPart" />
-              <s:element minOccurs="0" maxOccurs="1" name="OptionalContents" type="tns:ArrayOfClsProductListPart" />
-            </s:sequence>
-          </s:extension>
-        </s:complexContent>
-      </s:complexType>
-      <s:complexType name="ArrayOfClsProductListPart">
-        <s:sequence>
-          <s:element minOccurs="0" maxOccurs="unbounded" name="clsProductListPart" nillable="true" type="tns:clsProductListPart" />
-        </s:sequence>
       </s:complexType>
       <s:complexType name="ArrayOfResolvedPriceValue">
         <s:sequence>
@@ -2059,16 +2059,6 @@
           <s:element minOccurs="0" maxOccurs="unbounded" name="string" nillable="true" type="s:string" />
         </s:sequence>
       </s:complexType>
-      <s:complexType name="clsGetQuoteReportResponse">
-        <s:complexContent mixed="false">
-          <s:extension base="s1:clsApiResponse">
-            <s:sequence>
-              <s:element minOccurs="0" maxOccurs="1" name="Report" type="s:string" />
-              <s:element minOccurs="1" maxOccurs="1" name="ByteCount" type="s:int" />
-            </s:sequence>
-          </s:extension>
-        </s:complexContent>
-      </s:complexType>
       <s:complexType name="clsGetQuoteReportsResponse">
         <s:complexContent mixed="false">
           <s:extension base="s1:clsApiResponse">
@@ -2082,6 +2072,16 @@
         <s:sequence>
           <s:element minOccurs="0" maxOccurs="unbounded" name="clsReportPackage" nillable="true" type="s1:clsReportPackage" />
         </s:sequence>
+      </s:complexType>
+      <s:complexType name="clsGetQuoteReportResponse">
+        <s:complexContent mixed="false">
+          <s:extension base="s1:clsApiResponse">
+            <s:sequence>
+              <s:element minOccurs="0" maxOccurs="1" name="Report" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="ByteCount" type="s:int" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
       </s:complexType>
       <s:complexType name="clsReportRequest">
         <s:sequence>

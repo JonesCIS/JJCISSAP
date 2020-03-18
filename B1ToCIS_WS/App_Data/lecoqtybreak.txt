@@ -1,0 +1,2 @@
+{"parameters":{"quoteid":10002,"customerid":787,"customernumber":"C-367","pricelist":"","date":"2020-03-12","payterms":"","customdata":"LECO_UAT, 1","currencycode":"AUD","IncludeQuantityPricingData":true},"items":[{"clientid":"0","itemid":"YY-RES-569288","quantity":2}]}
+

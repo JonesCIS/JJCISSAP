@@ -86,8 +86,7 @@ Public Class clsCISDLL2
     Public sCISGetAt As String
     Public sTempFld As String
     Public bPyTermsKey As Boolean
-
-
+    Public bCISIncQtyBr As Boolean
     Public Enum PPSTranType
         Material
         Operation
@@ -390,7 +389,7 @@ Public Class clsCISDLL2
         Dim jsBP, jsObj, jsOITM As JsonObject, sCommand, sBatch, sBatchID, sContentType As String
         Dim spricelistlocal As String
         Dim arParse(), firstLine, oneResponse, sVatLiable As String, sr As StringReader, j, k, iStart, iEnd, ilength As Integer, price, AvgStdPrice As Double, jsResponse As JsonObject
-        Dim dtstart, dtend As Date, sLoc As String
+        Dim dtstart, dtend As Date, sLoc As String, oPriceBreaks As JsonObject
         dtstart = Now
 
 
@@ -825,7 +824,7 @@ Public Class clsCISDLL2
 
                         'End If
 
-                        WriteOneItem(w, clientid, itemid, False, quantity, description, price, dCost, sTaxable, dealerprice)
+                        WriteOneItem(w, clientid, itemid, False, quantity, description, price, dCost, sTaxable, dealerprice, oPriceBreaks)
 
                         j = 0
                         k = k + 1
@@ -900,8 +899,8 @@ Public Class clsCISDLL2
 
 
     End Function
-    Public Sub WriteOneItem(ByRef w As Jayrock.Json.JsonTextWriter, ByVal clientid As String, ByVal itemid As String, ByVal replacement As Boolean, ByVal quantity As String, description As String, Price As Double, dCost As Double, sTaxable As String, dealerprice As Double)
-        Dim iTaxable As Integer
+    Public Sub WriteOneItem(ByRef w As Jayrock.Json.JsonTextWriter, ByVal clientid As String, ByVal itemid As String, ByVal replacement As Boolean, ByVal quantity As String, description As String, Price As Double, dCost As Double, sTaxable As String, dealerprice As Double, oPriceBreaks As JsonObject)
+        Dim iTaxable As Integer, s As String, oPriceBreak As JsonObject, oPriceBreaksArray As JsonArray
 
         w.WriteStartObject()
         ' The uniqueid is required to be passed back to the client.  It has value to the client only
@@ -923,9 +922,34 @@ Public Class clsCISDLL2
         w.WriteString(sTaxable)
         w.WriteMember("fields")
         w.WriteStartObject()
+
+
         '
         w.WriteMember("Price")
-        w.WriteNumber(Price)
+        If IsNothing(oPriceBreaks) Then
+            w.WriteNumber(Price)
+        Else
+            w.WriteStartObject()
+            w.WriteMember("SelectedValue")
+            w.WriteNumber(oPriceBreaks("SelectedValue"))
+            w.WriteMember("Table")
+            w.WriteStartArray()
+            oPriceBreaksArray = oPriceBreaks("Table")
+            For Each oPriceBreak In oPriceBreaksArray
+                w.WriteStartObject()
+                w.WriteMember("Quantity")
+                w.WriteNumber(oPriceBreak("Quantity"))
+                w.WriteMember("Value")
+                w.WriteNumber(oPriceBreak("Value"))
+                w.WriteMember("Discount")
+                w.WriteNumber(oPriceBreak("Discount"))
+                w.WriteEndObject()
+            Next
+            w.WriteEndArray()
+            w.WriteEndObject()
+            's = oPriceBreaks.ToString
+            'w.WriteStringArray(s)
+        End If
         'w.WriteMember("Markup")
         'w.WriteNumber(markup)
         'w.WriteMember("Base Price")
@@ -960,6 +984,7 @@ Public Class clsCISDLL2
                 Throw ex
             End If
         End If
+        Return sCurrency
     End Function
     Public Function GetB1CurrencyFromLocale(sCurrencyLocale As String, oCompany As SAPbobsCOM.Company) As String
         Dim sCurrency, sCurrName As String, sfilter As String
@@ -1518,6 +1543,7 @@ Curr_return:
         bBranchHandling = SetTrueFalse(oAdmininfo.EnableBranches)
         sSystemCurrency = oAdmininfo.SystemCurrency
         sLocalCurrency = oAdmininfo.LocalCurrency
+
 
         'is this a VAT Tax localization?
         sSQL = "SELECT COUNT(*) FROM OVTG"
@@ -2088,6 +2114,8 @@ Curr_return:
                 sCISGetAt = sValue
             Case "TempFld"
                 sTempFld = sValue
+            Case "CISIncQtyBr"
+                bCISIncQtyBr = SetTrueFalse(sYN)
         End Select
 
     End Sub
@@ -2507,14 +2535,14 @@ Curr_return:
 
                     If bFoundQuoteReport Then
                         'Write to file
-                        sFileName = "JC1QT" & sQuoteID
+                        sFileName = strCompanyDB & "_JC1QT_" & sQuoteID
                         AttachOneCISDocumentSL(oAttachBody, arBytes, sFileName, "pdf")
                     End If
 
 
 
                     For Each arBytesPO In AttachmentList
-                        sFileName = "JC1PO" & sQuoteID
+                        sFileName = strCompanyDB & "_JC1PO" & sQuoteID
                         AttachOneCISDocumentSL(oAttachBody, arBytesPO, sFileName, "pdf")
 
                     Next
@@ -3919,7 +3947,7 @@ InvalidCustomer:
         Dim sShipType, sTranspCode, sOrderType, sIntlDirect, sCartonID As String, iContactCode As Integer, dDiscountAmt, dOrderTotal As Double
         Dim arBytes As Byte(), sFileName As String, sFullPath, sReceivedDate As String, dtReceived As Date, sCurrency As String
         Dim oClientFieldValues() As CIS_API.DictionaryEntry, oClientFieldValue As CIS_API.DictionaryEntry, sB1_UFieldName As String
-        Dim iSlsPerId As Integer, s, sReference, sRevStat As String
+        Dim iSlsPerId As Integer, s, sReference, sRevStat As String, iPayterms As Integer
         Dim DocumentLines, DocumentSpecialLines As Jayrock.Json.JsonArray
 
 
@@ -3956,15 +3984,14 @@ InvalidCustomer:
                     AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_FConfPrt", "N")
                 End If
             Else 'standard handling    
-                'oOrderJS.Add("DocDueDate", oQuoteHeader.DeliveryDueDate.ToString("yyyy-MM-dd")) 'But Not for Onrite - see above
-                If bB1Quote = True Then
-                    AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDueDate", oQuoteHeader.DeliveryDueDate.ToString("yyyy-MM-dd"))
-                Else
-                    AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDueDate", oQuoteHeader.ValidUntilDate.ToString("yyyy-MM-dd"))
-                End If
 
-                'oOrderJS.Add("Comments", Left(oQuoteHeader.Notes, 254))
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "Comments", Left(oQuoteHeader.Notes, 254))
+
+                If UCase(sCompanyCustomized) = "LECO" Then
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDueDate", oQuoteHeader.ValidUntilDate.ToString("yyyy-MM-dd"))
+                Else
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDueDate", oQuoteHeader.DeliveryDueDate.ToString("yyyy-MM-dd"))
+                End If
             End If
 
 
@@ -3974,16 +4001,7 @@ InvalidCustomer:
             'oOrderJS.Add("Confirmed", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
             AddOrUpdateJSONField(oOrderJS, bUpdate, "Confirmed", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
 
-            '"PaymentGroupCode"
 
-            If bPyTermsKey Then
-                'If oQuoteheader.payterms is numeric then
-
-                'AddOrUpdateJSONField(oOrderJS, bUpdate, "PaymentGroupCode", )
-
-                'End If
-
-            End If
 
 
             'oOrderJS.Add("U_JC1_QNOTES", oQuoteHeader.Notes1)
@@ -4049,6 +4067,7 @@ InvalidCustomer:
             sShipType = ""
             sReceivedDate = ""
             sOrderType = ""
+            iPayterms = 0
             sIntlDirect = ""
             For Each oClientFieldValue In oQuoteHeader.ClientFieldValues 'oClientFieldValues
 
@@ -4070,10 +4089,18 @@ InvalidCustomer:
                         'sCartonID = oEntry.Value
                     Case "receiveddate"
                         sReceivedDate = oEntry.Value
+                    Case "payterms"
+                        Try
+                            iPayterms = oEntry.Value
+                        Catch
+                            'Just leave as  0
+                        End Try
                 End Select
 
             Next
 
+
+            '"PaymentGroupCode"
 
 
 
@@ -4103,6 +4130,15 @@ InvalidCustomer:
                     Dim ex1 As New Exception("Invalid Received Date on quote!")
                     Throw ex1
                 End Try
+            End If
+
+            If iPayterms = 0 Then
+                If sCompanyCustomized = "LECO" Then
+                    Dim ex1 As New Exception("Invalid Payment Terms!")
+                    Throw ex1
+                End If
+            Else
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "", iPayterms.ToString)
             End If
 
             '
@@ -7289,6 +7325,14 @@ Next_Bom_Item:
                 ExternalReference3 = "N"
             End If
         Else
+            'ExternalReference1
+            Try
+                ExternalReference1 = GetShipName(oCompany, oBP.ShippingType)
+            Catch
+            End Try
+
+
+            'ExternalReference2
             iPayterms = 0
             Try
                 iPayterms = oBP.PayTermsGrpCode
@@ -7296,16 +7340,16 @@ Next_Bom_Item:
             End Try
 
             Try
-                ExternalReference1 = GetShipName(oCompany, oBP.ShippingType)
+                If UCase(sCompanyCustomized) = "RAZ" Then
+                    ExternalReference2 = GetPaymentTerms(iPayterms, oCompany)
+                Else
+                    ExternalReference2 = iPayterms.ToString
+                End If
+
             Catch
             End Try
 
-            Try
-
-                ExternalReference2 = GetPaymentTerms(iPayterms, oCompany)
-            Catch
-            End Try
-
+            'ExternalReference1
             Try
                 ExternalReference3 = oBP.UserFields.Fields.Item("U_JC1_PORequired").Value
             Catch
@@ -8429,7 +8473,7 @@ Next_Bom_Item:
         Dim o As Object
         Dim DocumentLine As Jayrock.Json.JsonObject, bFirst As Boolean
         Dim DocumentSpecialLine As Jayrock.Json.JsonObject
-        Dim UFieldName As String, jsItem As Jayrock.Json.JsonMember
+        Dim UFieldName As String, jsItem As Jayrock.Json.JsonMember, iPayterms As Integer
 
         Try
 
@@ -8451,11 +8495,14 @@ Next_Bom_Item:
             oOrdr.SalesPersonCode = oOrderJS("SalesPersonCode")
             oOrdr.DocCurrency = oOrderJS("DocCurrency")
             oOrdr.ContactPersonCode = oOrderJS("ContactPersonCode")
-            Try
-                oOrdr.PaymentGroupCode = oOrderJS("PaymentGroupCode")
-            Catch ex As Exception
-                'just skip if blank or not an integer
-            End Try
+            If IsNumeric(oOrderJS("PaymentGroupCode")) Then
+                iPayterms = oOrderJS("PaymentGroupCode")
+            Else
+                iPayterms = 0
+            End If
+            If iPayterms <> 0 Then
+                oOrdr.PaymentGroupCode = iPayterms
+            End If
 
             Try
                 If oOrderJS("TransportationCode") <> 0 Then

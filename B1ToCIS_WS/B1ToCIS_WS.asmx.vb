@@ -413,18 +413,21 @@ Public Class B1ToCIS_WS
 
 
 
+                'JCS_SBOTESTUS
+                s = "{""parameters"":""%7b%22quoteid%22%3a10041%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22JCS_SBOTESTUS%2c1%22%7d"",""quoteid"":""10041"",""prodmode"":true,""debug"":false}"
+
+
                 'Bogen Production
                 s = "{""parameters"":""%7b%22quoteid%22%3a10118%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22BOGEN_BOGEN_PROD%2c1%22%7d"",""quoteid"":""10118"",""prodmode"":true,""debug"":false}"
 
 
                 'Bogen UAT
-                s = "{""parameters"":""%7b%22quoteid%22%3a20113%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22BOGEN_BOGEN_DEV1%2c1%22%7d"",""quoteid"":""20113"",""prodmode"":true,""debug"":false}"
+                's = "{""parameters"":""%7b%22quoteid%22%3a20113%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22BOGEN_BOGEN_DEV1%2c1%22%7d"",""quoteid"":""20113"",""prodmode"":true,""debug"":false}"
+                s = "{""parameters"": {""quoteid"":11044,""dealerid"":5376,""dealeraccountnumber"":""C0008521"",""customerid"":5308,""customernumber"":""C0008521"",""pricelist"":"""",""date"":""2020-03-05"",""p.o. required"":""Y"",""customdata"":""BOGEN_DEV1,1"",""currencycode"":""USD""},""items"":[{""clientid"":""52"",""itemid"":""NQ-A2060"",""quantity"":1},{""clientid"":""53"",""itemid"":""NQ-A2120"",""quantity"":1},{""clientid"":""54"",""itemid"":""NQ-A2300"",""quantity"":1}]}"
 
 
-                s = "{""parameters"":""%7b%22quoteid%22%3a10041%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22JCS_SBOTESTUS%2c1%22%7d"",""quoteid"":""10041"",""prodmode"":true,""debug"":false}"
 
 
- 
 
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
@@ -498,6 +501,7 @@ process:
                 oCISDLL2.dtCallStart = dtCallStart
                 SetConnectionData("", oCISDLL2)
                 oCISDLL2.TestOperationEnabled(operation)
+                oCISDLL2.strCompanyDB = company
 
 
                 InsertJC1Log(operation, data, "SUBMIT")
@@ -535,6 +539,12 @@ process:
                 oCISDLL2.TestOperationEnabled(operation)
 
                 If operation = OP_GETITEMINFO Then
+
+                    If oCISDLL2.bCISIncQtyBr Then
+                        Dim ex1 As New Exception("ERROR_UNSUPPORTED (-1) CISIncQtyBr " & operation & " Invalid request")
+                        Throw ex1
+
+                    End If
 
                     s = oCISDLL2.GetItemInfoSL(source, w, obj, iMSRP_PRICELIST)
 
@@ -826,7 +836,7 @@ process:
                 End If
             End If
 
- 
+
 
             Return dTaxRate
 
@@ -882,9 +892,9 @@ process:
             If sSQL.Trim <> "" Then
                 'Use the passed in SQL
             ElseIf bHANA Then
-                sSQL = " select ""Code"", ""U_Value"", ""U_OnOff"" from ""@JC1_CONFIG"" where ""Code"" in ('PriceLst', 'PriceWH', 'CostList', 'CostType', 'CostWH', 'mPlaceOr','mSUBQuot','mUpdQuot','mUpdtOrd')"
+                sSQL = " select ""Code"", ""U_Value"", ""U_OnOff"" from ""@JC1_CONFIG"" where ""Code"" in ('PriceLst', 'PriceWH', 'CostList', 'CostType', 'CostWH', 'mPlaceOr','mSUBQuot','mUpdQuot','mUpdtOrd','CISIncQtyBr')"
             Else
-                sSQL = "select Code, U_Value, U_OnOff from [@JC1_CONFIG] where Code in ('PriceLst', 'PriceWH', 'CostList', 'CostType', 'CostWH', 'mPlaceOr','mSUBQuot','mUpdQuot','mUpdtOrd')"
+                sSQL = "select Code, U_Value, U_OnOff from [@JC1_CONFIG] where Code in ('PriceLst', 'PriceWH', 'CostList', 'CostType', 'CostWH', 'mPlaceOr','mSUBQuot','mUpdQuot','mUpdtOrd','CISIncQtyBr')"
             End If
 
             al = ExecuteReaderList(sSQL, 3)
@@ -915,6 +925,8 @@ process:
                         oCISDLL2.bUPDATESUBMITTED = oCISDLL2.SetTrueFalse(sYN)
                     Case "mUpdtOrd"
                         oCISDLL2.bUPDATEORDER = oCISDLL2.SetTrueFalse(sYN)
+                    Case "CISIncQtyBr"
+                        oCISDLL2.bCISIncQtyBr = oCISDLL2.SetTrueFalse(sYN)
                 End Select
 
             Next
@@ -1574,8 +1586,8 @@ process:
         Dim quantity, price, commission, deltacut, deltapct, discount, dCost As Double, icustomerid As Integer
         Dim clientid, sErrorMsg, quoteid, sStr As String, bPermits, sTaxable As String
         Dim objItem, objItems As JsonObject, ar() As String, sCustomerTaxable, spricelist, dealerid, dealeraccountnumber As String
-        Dim iCount, i As Integer, EnUS As System.Globalization.CultureInfo, dealerprice As Double, s As String, newdata As JsonObject
-        Dim dtend, dtstart As Date
+        Dim iCount, i As Integer, EnUS As System.Globalization.CultureInfo, dealerprice As Double, s, sIncludeQuantityPricingData As String, newdata As JsonObject
+        Dim dtend, dtstart As Date, bIncludeQuantityPricingData As Boolean, dSinglePrice As Double, oPriceBreaks As JsonObject, sCurrency As String
 
 
         dtstart = Now
@@ -1583,8 +1595,6 @@ process:
         EnUS = System.Globalization.CultureInfo.CreateSpecificCulture("en-US")
         PriceListToUse = ""
         dCost = 0
-
-
 
         Try
             quoteid = objParameters("quoteid").ToString
@@ -1600,6 +1610,26 @@ process:
         Catch ex As Exception
             dealerid = "1"
         End Try
+
+        Try
+            sCurrency = objParameters("currencycode").ToString
+        Catch ex As Exception
+            sCurrency = ""
+        End Try
+
+
+        sIncludeQuantityPricingData = ""
+        bIncludeQuantityPricingData = False
+        If oCISDLL2.bCISIncQtyBr Then
+            Try
+                sIncludeQuantityPricingData = objParameters("IncludeQuantityPricingData").ToString
+            Catch ex As Exception
+            End Try
+            If UCase(sIncludeQuantityPricingData) = "TRUE" Then
+                bIncludeQuantityPricingData = True
+            End If
+        End If
+
 
         Try
             dealeraccountnumber = objParameters("dealeraccountnumber").ToString
@@ -1697,12 +1727,12 @@ process:
                 ', dealerid, dealeraccountnumber, dealerprice
                 If dealerid = 1 Then 'Normal Pricing
                     'User Customers price or PriceListToUse overrride
-                    B1_GetItemInfo(CardCode, itemid, quantity, price, dtDate, description, PriceListToUse, dCost, sTaxable, discount)
+                    B1_GetItemInfo(CardCode, itemid, quantity, price, dtDate, description, PriceListToUse, dCost, sTaxable, discount, sCurrency)
                     dealerprice = price
                 Else 'Dealer Handling
                     'Get the dealer's price and use MSRP for customer price
                     PriceListToUse = ""
-                    B1_GetItemInfo(dealeraccountnumber, itemid, quantity, price, dtDate, description, PriceListToUse, dCost, sTaxable, discount)
+                    B1_GetItemInfo(dealeraccountnumber, itemid, quantity, price, dtDate, description, PriceListToUse, dCost, sTaxable, discount, sCurrency)
                     dealerprice = price
 
                     If iMSRP_PRICELIST > 0 Then
@@ -1720,7 +1750,18 @@ process:
                 End If
                 sTaxable = GetTaxable(sTaxable)
 
-                oCISDLL2.WriteOneItem(w, clientid, itemid, False, quantity, description, price, dCost, sTaxable, dealerprice)
+                oPriceBreaks = Nothing
+                If oCISDLL2.bCISIncQtyBr Then
+                    'check and see if this item has quantity Breaks
+
+
+
+                    'If it does then populate the JSON object
+                    oPriceBreaks = GetQtyBreaks(itemid, sCurrency, price, quantity)
+
+                End If
+
+                oCISDLL2.WriteOneItem(w, clientid, itemid, False, quantity, description, price, dCost, sTaxable, dealerprice, oPriceBreaks)
 
             Next
 
@@ -1745,10 +1786,64 @@ process:
 
         Return w.ToString
     End Function
-    Private Function B1_GetItemInfo(ByVal sCardCode As String, ByVal sItemCode As String, ByVal quantity As Double, ByRef price As Double, ByVal dtDate As Date, ByRef description As String, PricelistToUse As String, ByRef dCost As Double, ByRef sTaxable As String, ByRef discount As Double) As Boolean
+    Private Function GetQtyBreaks(sItemCode As String, sCurrencyCode As String, dItemPrice As Double, quantity As Double) As JsonObject
+        Dim oPriceBreaks, oBreakItem As JsonObject, sSQL As String, bOK As Boolean, ar() As String, oBreaks As JsonArray
+        Dim dBreakQty, dPrice, dDiscount As Double, al As ArrayList, i As Integer, dSelectedValue As Double
+
+        '"Price" : {"SelectedValue":858.92, "Table":[{"Quantity":1,"Value":858.92 },{"Quantity":10,"Value":798.22},{"Quantity":50,"Value":745.55},….]}
+
+        sSQL = "Select ""Amount"", ""Price"", ""Discount"" from spp2 where ""ItemCode"" = '" & sItemCode.Trim & "'"
+        sSQL &= " and Currency = '" & sCurrencyCode.Trim & "'"
+
+        al = ExecuteReaderList(sSQL, 3)
+
+        If al.Count > 0 Then
+
+            oBreaks = New JsonArray
+
+            oBreakItem = New JsonObject
+            oBreakItem.Add("Quantity", 0)
+            oBreakItem.Add("Value", dItemPrice)
+            oBreakItem.Add("Discount", 0)
+            oBreaks.Add(oBreakItem)
+
+            dSelectedValue = dItemPrice
+
+            For i = 0 To al.Count - 1
+                oBreakItem = New JsonObject
+
+                ar = al(i)
+
+                dBreakQty = ar(0)
+                dPrice = ar(1)
+                dDiscount = ar(2)
+
+                oBreakItem.Add("Quantity", dBreakQty)
+                oBreakItem.Add("Value", dPrice)
+                oBreakItem.Add("Discount", dDiscount)
+                oBreaks.Add(oBreakItem)
+
+                If quantity >= dBreakQty Then
+                    dSelectedValue = dPrice
+                End If
+
+            Next
+
+            oPriceBreaks = New JsonObject
+            oPriceBreaks.Add("SelectedValue", dSelectedValue)
+            oPriceBreaks.Add("Table", oBreaks)
+
+        Else
+            'Just return a null object - no price breaks found
+            oPriceBreaks = Nothing
+        End If
+
+        Return oPriceBreaks
+    End Function
+    Private Function B1_GetItemInfo(ByVal sCardCode As String, ByVal sItemCode As String, ByVal quantity As Double, ByRef price As Double, ByVal dtDate As Date, ByRef description As String, PricelistToUse As String, ByRef dCost As Double, ByRef sTaxable As String, ByRef discount As Double, ByRef Currency As String) As Boolean
         Dim sSQL, sErrorMsg, sEvalType As String, iPricelist As Integer
         Dim Command1 As New SqlClient.SqlCommand, sData, sReturn, ItmsGrpCod As String
-        Dim ar() As String, bOK As Boolean, sCostTypeLocal, Currency, GroupCode As String, sResponse As String
+        Dim ar() As String, bOK As Boolean, sCostTypeLocal, GroupCode As String, sResponse As String
         Dim w As Jayrock.Json.JsonTextWriter
         Dim obj As JsonObject, SpecialPrice, xrate, PrimaryPrice, DiscGroupPrice, DiscGroupXrate As Double
         Dim sCurrency1, sCurrency2 As String
@@ -1869,7 +1964,7 @@ process:
 
 
 
-                    Currency = ""
+                    'Currency = ""
                     If PricelistToUse = "" Then
 
                         'Get Pricelist for Customer
@@ -1878,7 +1973,11 @@ process:
                         If bOK Then
                             PricelistToUse = ar(0)
                             GroupCode = ar(1)
-                            Currency = ar(2)
+                            If Currency = "" Then
+                                'Do not overwrite with default if not blank
+                                Currency = ar(2)
+                            End If
+
 
                         Else
                             sErrorMsg = "B1_GetItemInfo. Business Partner not found: " & sCardCode

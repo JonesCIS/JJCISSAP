@@ -97,7 +97,7 @@ Public Class clsORD
     Private bVat As Boolean
     Public sTempFld As String
     Public bPyTermsKey As Boolean
-
+    Public bCISIncQtyBr As Boolean
     Public Enum PPSTranType
         Material
         Operation
@@ -281,8 +281,10 @@ Public Class clsORD
                     AddOneConfigRecord("CISKey", "CIS Key", "N", sTname)
                     AddOneConfigRecord("CISGetQt", "Get Quote PDF", "N", sTname, "CUSTOMERQUOTE")
                     AddOneConfigRecord("CISGetAt", "Get Attachments PDFs", "N", sTname, "PO")
-                    AddOneConfigRecord("PyTermsKey", "Use Payterms Internal Key", "N", sTname)
+                    AddOneConfigRecord("PyTermsKey", "Use Payterms Internal Key", "Y", sTname)
                     AddOneConfigRecord("CISQtCnMd", "CIS Quote Cancel Mode - Standard, Alternate", "N", sTname, "Standard")
+                    AddOneConfigRecord("CISIncQtyBr", "CIS Include Quantity Breaks", "N", sTname)
+
                     AddOneConfigRecord("ExtUrl", "External Web Service url", "N", sTname)
                     AddOneConfigRecord("ExtKey", "ExternalWebServiceKey", "N", sTname)
                     AddOneConfigRecord("ExtHsk", "External Web Handshake", "N", sTname)
@@ -362,6 +364,7 @@ Public Class clsORD
                     AddAlphaField("OITM", "JC1_Standalone", "CIS Standalone", 1, "Y,N", "Yes, No", "Y")
                     AddAlphaField("OITM", "JC1_Inserted", "CIS Inserted", 1, "Y,N", "Yes, No", "N")
                     AddAlphaField("OITM", "JC1_Replacement", "Replacement", 50, "", "", "")
+                    AddAlphaField("OITM", "JC1_CanBeAdj", "CIS Can-Be-Adjusted", 1, "Y,N", "Yes, No", "Y")
 
                     addField("OCRD", "JC1_CIS_Id", "CIS Customer ID", db_Alpha, 30, st_None, "", "", "")
                     addField("OCRD", "JC1_CIS_Num", "CIS Customer Number", db_Alpha, 30, st_None, "", "", "")
@@ -531,6 +534,14 @@ Public Class clsORD
             End If
             oCISDLL2.bPyTermsKey = bPyTermsKey
 
+            'CISIncQtyBr
+            GetOneConfigRec("CISIncQtyBr", sYN, sValue)
+            If sYN = "Y" Then
+                bCISIncQtyBr = True
+            Else
+                bCISIncQtyBr = False
+            End If
+            oCISDLL2.bCISIncQtyBr = bCISIncQtyBr
 
             GetOneConfigRec("CISSynCn", sYN, sValue)
             If sYN = "Y" Then
@@ -1541,7 +1552,7 @@ Next_For:
         'oShipTo.ShipComment 
         oShipTo.ShipCompany = Left(ReplaceNull(oBP.CardName), 100)
         oShipTo.ShipContact = Left(ReplaceNull(oBP.ContactPerson), 100)
-        'oShipTo.ShipCountry = oBP.Addresses.Country
+        oShipTo.ShipCountry = oBP.Addresses.Country
         'oShipTo.ShipEmail
         'oShipTo.ShipFax 
         oShipTo.ShipName = Left(ReplaceNull(oBP.Addresses.AddressName), 100)
@@ -2826,7 +2837,7 @@ next_Item:
         Dim OneAggField As CIS_API.clsAggField
         Dim oFIELDDATA() As CIS_API.T_FIELDDATA
         Dim OneExtraField As CIS_API.T_FIELDDATA, iItemType As Integer, sStandAlone As String
-        Dim bFrozenOrInvalid As Boolean
+        Dim bFrozenOrInvalid, bCanBeAdjusted As Boolean
 
         Try
 
@@ -2899,13 +2910,21 @@ next_Item:
                     Else
                         oAggregate.Obsolete = True
                     End If
-
                 End If
-
                 oAggregate.Replacement = oItemSAP.UserFields.Fields.Item("U_ReplacedBy").Value.ToString.Trim
-
-
             End If
+
+            bCanBeAdjusted = True
+            Try
+                If oItemSAP.UserFields.Fields.Item("U_JC1_CanBeAdj").Value.ToString.Trim = "N" Then
+                    bCanBeAdjusted = False
+                End If
+            Catch ex As Exception
+            End Try
+            Try
+                oAggregate.CanBeAdjusted = bCanBeAdjusted
+            Catch ex As Exception
+            End Try
 
 
             sYN = oItemSAP.UserFields.Fields.Item("U_JC1_B1Price").Value
