@@ -1790,9 +1790,9 @@ process:
         Dim oPriceBreaks, oBreakItem As JsonObject, sSQL As String, bOK As Boolean, ar() As String, oBreaks As JsonArray
         Dim dBreakQty, dPrice, dDiscount As Double, al As ArrayList, i As Integer, dSelectedValue As Double
 
-        '"Price" : {"SelectedValue":858.92, "Table":[{"Quantity":1,"Value":858.92 },{"Quantity":10,"Value":798.22},{"Quantity":50,"Value":745.55},….]}
+        '"Price" : {"SelectedValue":858.92, "Table":[{"quantity":1,"value":858.92 },{"quantity":10,"value":798.22},{"quantity":50,"value":745.55},….]}
 
-        sSQL = "Select ""Amount"", ""Price"", ""Discount"" from spp2 where ""ItemCode"" = '" & sItemCode.Trim & "'"
+        sSQL = "Select ""Amount"", ""Price"", ""discount"" from spp2 where ""ItemCode"" = '" & sItemCode.Trim & "'"
         sSQL &= " and Currency = '" & sCurrencyCode.Trim & "'"
 
         al = ExecuteReaderList(sSQL, 3)
@@ -1802,9 +1802,9 @@ process:
             oBreaks = New JsonArray
 
             oBreakItem = New JsonObject
-            oBreakItem.Add("Quantity", 0)
-            oBreakItem.Add("Value", dItemPrice)
-            oBreakItem.Add("Discount", 0)
+            oBreakItem.Add("quantity", 0)
+            oBreakItem.Add("value", dItemPrice)
+            oBreakItem.Add("discount", 0)
             oBreaks.Add(oBreakItem)
 
             dSelectedValue = dItemPrice
@@ -1818,9 +1818,9 @@ process:
                 dPrice = ar(1)
                 dDiscount = ar(2)
 
-                oBreakItem.Add("Quantity", dBreakQty)
-                oBreakItem.Add("Value", dPrice)
-                oBreakItem.Add("Discount", dDiscount)
+                oBreakItem.Add("quantity", dBreakQty)
+                oBreakItem.Add("value", dPrice)
+                oBreakItem.Add("discount", dDiscount)
                 oBreaks.Add(oBreakItem)
 
                 If quantity >= dBreakQty Then
@@ -1830,8 +1830,8 @@ process:
             Next
 
             oPriceBreaks = New JsonObject
-            oPriceBreaks.Add("SelectedValue", dSelectedValue)
-            oPriceBreaks.Add("Table", oBreaks)
+            oPriceBreaks.Add("selectedvalue", dSelectedValue)
+            oPriceBreaks.Add("table", oBreaks)
 
         Else
             'Just return a null object - no price breaks found

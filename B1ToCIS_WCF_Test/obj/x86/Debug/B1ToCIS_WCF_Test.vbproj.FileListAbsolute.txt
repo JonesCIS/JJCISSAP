@@ -217,8 +217,10 @@ C:\Download\GitLocal\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test
 C:\Download\GitLocal\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.exe
 C:\Download\GitLocal\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.xml
 C:\Download\GitLocal\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.pdb
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe.config
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.pdb
+E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.xml
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\bin\CISDLL2.dll
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\bin\CISDLL2.pdb
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\bin\CISDLL2.xml
@@ -231,5 +233,3 @@ E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbpr
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.exe
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.xml
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.pdb
-E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe.config
-E:\GitLocalRepo\cis_source1\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.xml

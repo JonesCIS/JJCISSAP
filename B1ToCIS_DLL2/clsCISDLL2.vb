@@ -930,19 +930,19 @@ Public Class clsCISDLL2
             w.WriteNumber(Price)
         Else
             w.WriteStartObject()
-            w.WriteMember("SelectedValue")
-            w.WriteNumber(oPriceBreaks("SelectedValue"))
-            w.WriteMember("Table")
+            w.WriteMember("selectedvalue")
+            w.WriteNumber(oPriceBreaks("selectedvalue"))
+            w.WriteMember("table")
             w.WriteStartArray()
-            oPriceBreaksArray = oPriceBreaks("Table")
+            oPriceBreaksArray = oPriceBreaks("table")
             For Each oPriceBreak In oPriceBreaksArray
                 w.WriteStartObject()
-                w.WriteMember("Quantity")
-                w.WriteNumber(oPriceBreak("Quantity"))
+                w.WriteMember("quantity")
+                w.WriteNumber(oPriceBreak("quantity"))
                 w.WriteMember("Value")
-                w.WriteNumber(oPriceBreak("Value"))
+                w.WriteNumber(oPriceBreak("value"))
                 w.WriteMember("Discount")
-                w.WriteNumber(oPriceBreak("Discount"))
+                w.WriteNumber(oPriceBreak("discount"))
                 w.WriteEndObject()
             Next
             w.WriteEndArray()
@@ -4080,18 +4080,18 @@ InvalidCustomer:
 
                 Select Case oClientFieldValue.Key.ToString.Trim
                     Case "shippingtype"
-                        sShipType = oEntry.Value
+                        sShipType = oClientFieldValue.Value
                     Case "ordertype"
-                        sOrderType = oEntry.Value
+                        sOrderType = oClientFieldValue.Value
                     Case "IntlDirect"
-                        sIntlDirect = oEntry.Value
+                        sIntlDirect = oClientFieldValue.Value
                         'Case "cartonid"
                         'sCartonID = oEntry.Value
                     Case "receiveddate"
-                        sReceivedDate = oEntry.Value
+                        sReceivedDate = oClientFieldValue.Value
                     Case "payterms"
                         Try
-                            iPayterms = oEntry.Value
+                            iPayterms = oClientFieldValue.Value
                         Catch
                             'Just leave as  0
                         End Try
@@ -4138,7 +4138,7 @@ InvalidCustomer:
                     Throw ex1
                 End If
             Else
-                AddOrUpdateJSONField(oOrderJS, bUpdate, "", iPayterms.ToString)
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "PaymentGroupCode", iPayterms.ToString)
             End If
 
             '
