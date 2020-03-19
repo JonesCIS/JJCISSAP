@@ -537,6 +537,7 @@ process:
                 InitializeServiceLayer(dtCallStart)
                 oCISDLL2.InitConstantsSL()
                 oCISDLL2.TestOperationEnabled(operation)
+                oCISDLL2.strCompanyDB = company
 
                 If operation = OP_GETITEMINFO Then
 

@@ -939,10 +939,10 @@ Public Class clsCISDLL2
                 w.WriteStartObject()
                 w.WriteMember("quantity")
                 w.WriteNumber(oPriceBreak("quantity"))
-                w.WriteMember("Value")
+                w.WriteMember("value")
                 w.WriteNumber(oPriceBreak("value"))
-                w.WriteMember("Discount")
-                w.WriteNumber(oPriceBreak("discount"))
+                'w.WriteMember("discount")
+                'w.WriteNumber(oPriceBreak("discount"))
                 w.WriteEndObject()
             Next
             w.WriteEndArray()
@@ -2816,8 +2816,8 @@ return_success:
                 oAttach2.Lines.Add()
             End If
 
-            sFileName = sFilePrefix & "_" & oAttach2.Lines.Count.ToString
-            sNewPath = sTempFld & "\" & sFileName & "." & sFileExtension
+            sFileName = strCompanyDB & "_" & sFilePrefix & "_" & oAttach2.Lines.Count.ToString
+            sNewPath = sTempFld & sFileName & "." & sFileExtension
 
             WriteByteArrayToFile(arBytes, sNewPath)
 
