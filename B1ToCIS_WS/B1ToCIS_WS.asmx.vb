@@ -346,28 +346,6 @@ Public Class B1ToCIS_WS
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
                 operation = OP_GETITEMINFO
-                s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdveoc8iPBVTbZNjKQJ78eerLLhpXK/ySHrsqkRpBxsUzyXqpVHYIEgsx52YuPimNDcVhDkN/hU2xALYytyc8VdETsfJqfET7gU1Hel9qjJOx4DoW1P/xMbXU4kjHEXy9Dl3OzreEmOi75M1Ay/lteCuBba8PLOQxNpOfUa4JhttDlJFuBnWWQm7+QNHfxQ+DaKQfrRQX7CAjUBA/j8hwBiDJrkpb/gEYpwTXGP9Sx0po7viwRpNDUTO3qsg97Zh/AQ6yfO709OJ1RBp3KAyS/nafy7XzzcBRPQXAwc07EIYTQz/1ZvqV1RldMxmLsjtnpMlOPDCUTpkwn32MCSeg2HXKi00AERDbe3h9dMaT2xXDY6ebynLHHJqjJS6pzuANah2SQuhevrRQTU9Etx5VtPpyKqaNgajsy6mq5BtzTnc7SuYNLLk7sMSxtmSb6uDyTdfXSnYHdtrKYIIEFVvKC6qjysR7VAbURlSm5BB4eFi0E"",""items"":[{""clientid"":""1"",""itemid"":""1 OZ EXTRA"",""quantity"":1}]}"
-                s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdveoc8iPBVTbZNjKQJ78eerLLhpXK/ySHrsqkRpBxsUzyXqpVHYIEgsx52YuPimNDcVhDkN/hU2xALYytyc8VdETsfJqfET7gU1Hel9qjJOx4DoW1P/xMbXU4kjHEXy9Dl3OzreEmOi75M1Ay/lteCuBba8PLOQxNpOfUa4JhttDlJFuBnWWQm7+QNHfxQ+DaKQfrRQX7CAjUBA/j8hwBiDJrkpb/gEYpwTXGP9Sx0po7viwRpNDUTO3qsg97Zh/AQ6yfO709OJ1RBp3KAyS/nafy7XzzcBRPQXAwc07EIYTQz/1ZvqV1RldMxmLsjtnpMlOPDCUTpkwn32MCSeg2HXKi00AERDbe3h9dMaT2xXDY6ebynLHHJqjJS6pzuANah2SQuhevrRQTU9Etx5VtPpyKqaNgajsy6mq5BtzTnc7SuYNLLk7sMSxtmSb6uDyTdfXSnYHdtrKYIIEFVvKC6qjysR7VAbURlSm5BB4eFi0E"",""items"":[{""clientid"":""1"",""itemid"":""T-H-00-06 IS"",""quantity"":1}]}" '
-                s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22ONRITE_TEST_09%2c26%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""BLAZINGSTAR C"",""quantity"":1}]}"
-                s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22ONRITE_TEST_09%2c26%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""BLAZINGSTAR C"",""quantity"":1}]}"
-
-                s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22CISUAT%2c26%22%2c%22pricelist%22%3a%224%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""BLAZINGSTAR C"",""quantity"":1}]}"
-
-                s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22dealerid%22%3a1%2c%22dealeraccountnumber%22%3a%22DEALER1%22%2c%22customdata%22%3a%22CISUAT%2c26%22%2c%22pricelist%22%3a%224%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""2TR030"",""quantity"":1}]}"
-                s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdvTDg98plX69FflWWHnbldQ79g9E5oi3sAEApTOTAOX5D+OiX6Vk9LeZuVDADQn1FTaE0ul+aN2W9vKveiorJ/RFyLMBKDH71b1ufE39lvIYnDadfQfzJJs/ek/AHUo7Qy03vGjMY+YIyBIK3sDBiCRT/Sp/YPk7M03Bg8Zw3ThQQQCWUvUvrtxeNmbYEDR9vWJP/qwsaF5zCeraymQwqfazabWH1F1c6D0QGRT4nKl1eqopXqhtQUl/q1pW0Vsmnm5MMMJgNhSAjeUVuqaP4Jj9kakP86OyBq6aspCgRPIDyLB2htsrLgi3oXTUufLacL6dvh1CLxuCgUC/1E/IS4A50ATHXFbsvkw=="",""items"":[{""clientid"":""1"",""itemid"":""9A102000"",""quantity"":1}]}"
-
-
-                s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdvTDg98plX69FflWWHnbldQ79g9E5oi3sAEApTOTAOX5D+OiX6Vk9LeZuVDADQn1FTaE0ul+aN2W9vKveiorJ/RFyLMBKDH71b1ufE39lvIYnDadfQfzJJs/ek/AHUo7Qy03vGjMY+YIyBIK3sDBiCRT/Sp/YPk7M03Bg8Zw3ThQQQCWUvUvrtxeNmbYEDR9vWJP/qwsaF5zCeraymQwqfazabWH1F1c6D0QGRT4nKl1eqopXqhtQUl/q1pW0Vsmnm5MMMJgNhSAjeUVuqaP4Jj9kakP86OyBq6aspCgRPIDyLB2htsrLgi3oXTUufLacL6dvh1CLxuCgUC/1E/IS4A50ATHXFbsvkw=="",""items"":[{""clientid"":""1"",""itemid"":""2TR030"",""quantity"":1},{""clientid"":""1"",""itemid"":""9RM220"",""quantity"":1}]}"
-                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%221000069%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222018-07-26%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22OnriteTest%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""T-H-00-06 C"",""quantity"":1}]}"
-
-                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C1034%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222018-07-26%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22pricer_sandbox_1%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""10-161222031611618"",""quantity"":1}]}"
-                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C1034%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222018-07-26%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22pricer_sandbox_1%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""50-110-45"",""quantity"":1}]}"
-                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C01249%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222018-07-26%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""Z740AP1R"",""quantity"":1}]}"
-                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C01249%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222018-07-26%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1}]}"
-
-                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C00001%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222018-07-26%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""1/2 Blk Nyl Washer"",""quantity"":1},{""clientid"":""1"",""itemid"":""1/2 flt Washer"",""quantity"":1}]}"
-                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C00004%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-02-28%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""1/2 Blk Nyl Washer"",""quantity"":1},{""clientid"":""1"",""itemid"":""1/2 flt Washer"",""quantity"":1},{""clientid"":""1"",""itemid"":""P0301"",""quantity"":1}]}"
-
                 s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C00002%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-03-11%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1}]}"
                 s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C00292%22%2c%22dealerid%22%3a1%2c%22dealeraccount%22%3a%22C00007%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-03-11%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1},{""clientid"":""1"",""itemid"":""Z405"",""quantity"":1}]}"
 
@@ -381,9 +359,6 @@ Public Class B1ToCIS_WS
                 s = "{""parameters"":""%7b%22quoteid%22%3a10005%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-07-24%22%2c%22customdata%22%3a%22JCS_SBOTESTUS%2c1%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""0"",""itemid"":""A00001"",""quantity"":1},{""clientid"":""1"",""itemid"":""A00002"",""quantity"":2}]}"
 
                 s = "{""parameters"":""%7b%22quoteid%22%3a10005%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22C20000%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-07-24%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""0"",""itemid"":""A00001"",""quantity"":1},{""clientid"":""1"",""itemid"":""A00002"",""quantity"":2}]}"
-
-
-                s = ""
 
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
@@ -544,6 +519,10 @@ process:
                     If oCISDLL2.bCISIncQtyBr Then
                         Dim ex1 As New Exception("ERROR_UNSUPPORTED (-1) CISIncQtyBr " & operation & " Invalid request")
                         Throw ex1
+                        'To support check for specific customer pricing first
+                        'https://hanab1vm2:50000/b1s/v1/SpecialPrices(ItemCode='A00001' ,CardCode='C20000' )
+                        'if SpecialPriceDataAreas is null then check using customers price list.   *5 fetches price list intead of customer specific pricing.
+                        'https://hanab1vm2:50000/b1s/v1/SpecialPrices(ItemCode='A00001' ,CardCode='*5' )
 
                     End If
 
@@ -1315,7 +1294,7 @@ process:
 
 
     End Function
-    Private Function GetCardCode(CardCode As String, ByRef sCustomerTaxable As String) As String
+    Private Function GetCardCode(CardCode As String, ByRef sCustomerTaxable As String, ByRef iCustomerPriceList As Integer) As String
         Dim sSQL, sCardCode As String
         Dim Command1 As New SqlClient.SqlCommand, bOK As Boolean, ar() As String
 
@@ -1325,12 +1304,14 @@ process:
                 Return ""
             End If
 
+            iCustomerPriceList = 0
 
-            sSQL = "Select ""CardCode"", ""VatStatus"" from ocrd Where ""CardCode"" = '" & CardCode & "'"
-            bOK = ExecuteReader(sSQL, ar, 2)
+            sSQL = "Select ""CardCode"", ""VatStatus"", ""ListNum"" from ocrd Where ""CardCode"" = '" & CardCode & "'"
+            bOK = ExecuteReader(sSQL, ar, 3)
             If bOK Then
                 sCardCode = ar(0)
                 sCustomerTaxable = ar(1)
+                iCustomerPriceList = ar(2)
             Else
                 sCardCode = ""
                 sCustomerTaxable = "N"
@@ -1589,6 +1570,7 @@ process:
         Dim objItem, objItems As JsonObject, ar() As String, sCustomerTaxable, spricelist, dealerid, dealeraccountnumber As String
         Dim iCount, i As Integer, EnUS As System.Globalization.CultureInfo, dealerprice As Double, s, sIncludeQuantityPricingData As String, newdata As JsonObject
         Dim dtend, dtstart As Date, bIncludeQuantityPricingData As Boolean, dSinglePrice As Double, oPriceBreaks As JsonObject, sCurrency As String
+        Dim iCustomerPriceList As Integer, sSQL As String, al As ArrayList
 
 
         dtstart = Now
@@ -1614,6 +1596,17 @@ process:
 
         Try
             sCurrency = objParameters("currencycode").ToString
+
+
+            sSQL = " Select ""CurrCode"" from OCRN where ""DocCurrCod"" = '" & sCurrency & "'"
+            al = ExecuteReaderList(sSQL, 3)
+
+            If al.Count > 0 Then
+                'no problem it exists
+            Else
+                sCurrency = "$"
+            End If
+
         Catch ex As Exception
             sCurrency = ""
         End Try
@@ -1625,6 +1618,7 @@ process:
             Try
                 sIncludeQuantityPricingData = objParameters("IncludeQuantityPricingData").ToString
             Catch ex As Exception
+                sIncludeQuantityPricingData = ""
             End Try
             If UCase(sIncludeQuantityPricingData) = "TRUE" Then
                 bIncludeQuantityPricingData = True
@@ -1700,7 +1694,7 @@ process:
                     CardCode = GetCardCodebyCISID(customerid, sCustomerTaxable, company, bHANA)
                 End If
             Else
-                s = GetCardCode(CardCode, sCustomerTaxable)
+                s = GetCardCode(CardCode, sCustomerTaxable, iCustomerPriceList)
                 If s.Trim = "" Then
                     Dim ex1 As New Exception("Customer not Found! " & CardCode)
                     Throw ex1
@@ -1752,13 +1746,11 @@ process:
                 sTaxable = GetTaxable(sTaxable)
 
                 oPriceBreaks = Nothing
-                If oCISDLL2.bCISIncQtyBr Then
+                If bIncludeQuantityPricingData Then
                     'check and see if this item has quantity Breaks
 
-
-
                     'If it does then populate the JSON object
-                    oPriceBreaks = GetQtyBreaks(itemid, sCurrency, price, quantity)
+                    oPriceBreaks = GetQtyBreaks(itemid, sCurrency, price, quantity, CardCode, iCustomerPriceList)
 
                 End If
 
@@ -1787,16 +1779,29 @@ process:
 
         Return w.ToString
     End Function
-    Private Function GetQtyBreaks(sItemCode As String, sCurrencyCode As String, dItemPrice As Double, quantity As Double) As JsonObject
+    Private Function GetQtyBreaks(sItemCode As String, sCurrencyCode As String, dItemPrice As Double, quantity As Double, CardCode As String, iCustomerPriceList As Integer) As JsonObject
         Dim oPriceBreaks, oBreakItem As JsonObject, sSQL As String, bOK As Boolean, ar() As String, oBreaks As JsonArray
-        Dim dBreakQty, dPrice, dDiscount As Double, al As ArrayList, i As Integer, dSelectedValue As Double
+        Dim dBreakQty, dPrice, dDiscount As Double, al As ArrayList, i As Integer, dSelectedValue As Double, sPriceCode As String
 
         '"Price" : {"SelectedValue":858.92, "Table":[{"quantity":1,"value":858.92 },{"quantity":10,"value":798.22},{"quantity":50,"value":745.55},….]}
 
-        sSQL = "Select ""Amount"", ""Price"", ""discount"" from spp2 where ""ItemCode"" = '" & sItemCode.Trim & "'"
-        sSQL &= " and Currency = '" & sCurrencyCode.Trim & "'"
 
+        'First check for customer specific pricing
+        sSQL = "Select ""Amount"", ""Price"", ""Discount"" from spp2 where ""ItemCode"" = '" & sItemCode.Trim & "'"
+        sSQL &= " and ""CardCode"" = '" & CardCode.Trim & "'"
+        sSQL &= " and ""Currency"" = '" & sCurrencyCode.Trim & "'"
         al = ExecuteReaderList(sSQL, 3)
+
+        If al.Count > 0 Then
+            'Use this record
+        Else
+            'else check using customers price list.
+            sPriceCode = "*" & iCustomerPriceList.ToString
+            sSQL = "Select ""Amount"", ""Price"", ""Discount"" from spp2 where ""ItemCode"" = '" & sItemCode.Trim & "'"
+            sSQL &= " and ""CardCode"" = '" & sPriceCode.Trim & "'"
+            sSQL &= " and ""Currency"" = '" & sCurrencyCode.Trim & "'"
+            al = ExecuteReaderList(sSQL, 3)
+        End If
 
         If al.Count > 0 Then
 

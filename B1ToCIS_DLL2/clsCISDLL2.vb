@@ -1101,14 +1101,20 @@ Curr_return:
 
             Else
 
-                rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
                 'sSQL = " Select ""CurrCode"" from OCRN where ""CurrName"" = '" & CurrName & "'"
+
+
+                rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
                 rs.DoQuery(sSQL)
                 If rs.RecordCount > 0 Then
                     sCurrency = rs.Fields.Item(0).Value
                 End If
 
+
             End If
+
+
 
 
             Return sCurrency
@@ -7723,8 +7729,15 @@ Next_Bom_Item:
         Try
 
             If sB1CurrencyCode = "##" Then
-                sCISLocale = ""
-                Exit Function
+                If sCompanyCustomized = "LECO" Then
+                    sCISLocale = "en-AU"
+                    Return sCISLocale
+                Else
+                    sCISLocale = ""
+                    Return sCISLocale
+                End If
+
+
             End If
 
             sCISLocale = "en-US"
