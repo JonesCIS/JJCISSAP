@@ -2538,6 +2538,7 @@ Curr_return:
                     '    iAttachmentEntry = 0
                     'End Try
 
+                    tMsg = " t0.1 Service Layer - Attachments"
 
                     If bFoundQuoteReport Then
                         'Write to file
@@ -2575,6 +2576,8 @@ Curr_return:
 
                     If Not IsNothing(oAttachBody) Then
 
+                        tMsg = " t0.2 Service Layer - Attachments"
+
                         sMethod = "Post"
                         sCommand = "Attachments2"
                         oResult = Get_PostJson(sMethod, sCommand, oAttachBody.ToString)
@@ -2582,6 +2585,9 @@ Curr_return:
                         'If iAttachmentEntry = 0 Then
                         '    iAttachmentEntry = oResult("AbsoluteEntry")
                         'End If
+
+
+                        tMsg = " t0.3 Service Layer - Attachments"
 
                         oBody = New JsonObject
                         oBody.Add("AttachmentEntry", sAttachmentEntry)
@@ -4003,7 +4009,7 @@ InvalidCustomer:
 
             'AddOrUpdateJSONField(oOrderJS, bUpdate, "", sValue)
             'oOrderJS.Add("TransportationCode", "0")
-            AddOrUpdateJSONField(oOrderJS, bUpdate, "TransportationCode", "0")
+            'AddOrUpdateJSONField(oOrderJS, bUpdate, "TransportationCode", "0")
             'oOrderJS.Add("Confirmed", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
             AddOrUpdateJSONField(oOrderJS, bUpdate, "Confirmed", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
 
@@ -4121,7 +4127,7 @@ InvalidCustomer:
                 End If
             Else
                 'oOrderJS("TransportationCode") = "-1"
-                AddOrUpdateJSONField(oOrderJS, bUpdate, "TransportationCode", "-1") '
+                'AddOrUpdateJSONField(oOrderJS, bUpdate, "TransportationCode", "-1") '
             End If
 
 
@@ -8518,8 +8524,12 @@ Next_Bom_Item:
             End If
 
             Try
-                If oOrderJS("TransportationCode") <> 0 Then
-                    oOrdr.TransportationCode = oOrderJS("TransportationCode")
+                If oOrderJS("TransportationCode").trim = "" Then
+                    ' do nothing
+                Else
+                    If oOrderJS("TransportationCode") <> 0 Then
+                        oOrdr.TransportationCode = oOrderJS("TransportationCode")
+                    End If
                 End If
 
             Catch
@@ -9082,7 +9092,13 @@ Next_Bom_Item:
         Dim sLineDiscount As String, dLineDiscount As Double
 
 
-        dLineDiscount = (100 - dAdjustment) * -1
+        If dAdjustment = 0 Then
+            dLineDiscount = 0
+        Else
+            dLineDiscount = (100 - dAdjustment)
+        End If
+
+
 
         'dLineDiscount = dAdjustment * -100
 
@@ -9112,8 +9128,8 @@ Next_Bom_Item:
 
             oThisLine.Add("TaxCode", "")
 
-            'dDiscPct = GetLineDiscount(dAdjustment)
-            dDiscPct = 100 - dAdjustment
+            dDiscPct = GetLineDiscount(dAdjustment)
+
 
             'Try
             '    dDiscPct = dDiscPct / dQty

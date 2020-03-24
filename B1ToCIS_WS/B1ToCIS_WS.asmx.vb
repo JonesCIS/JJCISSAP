@@ -57,9 +57,6 @@ Public Class B1ToCIS_WS
     Private slCreds As Dictionary(Of String, String)
     Private bPLACEORDER, bUPDATEORDER, bSUBMITQUOTE, bUPDATESUBMITTED
 
-
-
-
     'Private oPerform As clsPerform
 
     'Private Shared logfile As New TextWriterTraceListener("C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\LogFile.txt")
