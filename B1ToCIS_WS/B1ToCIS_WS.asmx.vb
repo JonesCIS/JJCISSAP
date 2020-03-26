@@ -332,30 +332,16 @@ Public Class B1ToCIS_WS
             '
             If 1 = 2 Then
                 operation = OP_VALIDATEADDRESS
-                s = "{""addresstype"":""SHIPTO"",""address1"":""937 Broadway St"",""address2"":"""",""address3"":"""",""city"":""Myrtle Beach"",""state"":""SC"",""postalcode"":""29578"",""country"":""USA"",""jurisdiction"":"""", ""serviced"":""""}"
-                s = "{""addresstype"":""SHIPTO"",""address1"":""467 E monte penne way"",""address2"":"""",""address3"":"""",""city"":""Pahrump"",""state"":""NV"",""postalcode"":""89061"",""country"":""USA"",""jurisdiction"":"""", ""serviced"":""""}"
-                s = "{""addresstype"":""SHIPTO"",""address1"":""9237 lady palm ct"",""address2"":"""",""address3"":"""",""city"":""Las Vegas"",""state"":""NV"",""postalcode"":""89147"",""country"":""USA"",""jurisdiction"":"""", ""serviced"":""""}"
-                s = "{""addresstype"":""SHIPTO"",""address1"":""3799 South Las Vegas Boulevard"",""address2"":"""",""address3"":"""",""city"":""Las Vegas"",""state"":""NV"",""postalcode"":""89147"",""country"":""USA"",""jurisdiction"":"""", ""serviced"":""""}"
-                s = "{""addresstype"":""SHIPTO"",""address1"":""9237 lady palm ct"",""address2"":"""",""address3"":"""",""city"":""Las Vegas"",""state"":""NV"",""postalcode"":""89400"",""country"":""USA"",""jurisdiction"":"""", ""serviced"":""""}"
-                s = "{""addresstype"":""SHIPTO"",""address1"":""1303 PLUMBWOOD "",""address2"":"""",""address3"":"""",""city"":""Mentone"",""state"":""CA"",""postalcode"":""92359"",""country"":""USA"",""jurisdiction"":"""", ""serviced"":""""}"
-                s = "{""addresstype"":""SHIPTO"",""address1"":""2761 Hillgrove Dr. "",""address2"":"""",""address3"":"""",""city"":""Dacula"",""state"":""GA"",""postalcode"":""30019"",""country"":""USA"",""jurisdiction"":"""", ""serviced"":""""}"
+
                 s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%22C000001%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22CISUAT%2c26%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""1000001"",""quantity"":1},{""clientid"":""2"",""itemid"":""1000002"",""quantity"":1}]}"
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
                 operation = OP_GETITEMINFO
-                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C00002%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-03-11%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1}]}"
-                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C00292%22%2c%22dealerid%22%3a1%2c%22dealeraccount%22%3a%22C00007%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-03-11%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1},{""clientid"":""1"",""itemid"":""Z405"",""quantity"":1}]}"
 
-                s = "{""parameters"":""%7b%22quoteid%22%3a10005%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22C20000%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-07-24%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""0"",""itemid"":""A00002"",""quantity"":1}]}"
-                s = "{""parameters"":""%7b%22quoteid%22%3a10005%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22C20000%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-07-24%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""0"",""itemid"":""A00001"",""quantity"":1},{""clientid"":""1"",""itemid"":""A00002"",""quantity"":2}]}"
-
-                s = "{""parameters"":""%7b%22quoteid%22%3a150860%2c%22customerid%22%3a48%2c%22customernumber%22%3a%22C0008727%22%2c%22dealerid%22%3a1%2c%22dealeraccount%22%3a%22C00007%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-03-11%22%2c%22preferred+shipping+method%22%3a%22%22%2c%22default+shipping+notes%22%3a%22%22%2c%22hide+prices+in+reports%22%3a%22N%22%2c%22customdata%22%3a%22BOGEN_DEV1%2c1%22%2c%22ordertype%22%3a%22C%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""NQ- B48CU"",""quantity"":1}]}"
-
-                s = "{""parameters"":""%7b%22quoteid%22%3a10005%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22C20000%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-07-24%22%2c%22customdata%22%3a%22C5252580_MEETING_61%2c1%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""0"",""itemid"":""A00001"",""quantity"":1},{""clientid"":""1"",""itemid"":""A00002"",""quantity"":2}]}"
 
                 s = "{""parameters"":""%7b%22quoteid%22%3a10005%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-07-24%22%2c%22customdata%22%3a%22JCS_SBOTESTUS%2c1%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""0"",""itemid"":""A00001"",""quantity"":1},{""clientid"":""1"",""itemid"":""A00002"",""quantity"":2}]}"
 
-                s = "{""parameters"":""%7b%22quoteid%22%3a10005%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22C20000%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-07-24%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%2c%22currencycode%22%3a%22USD%22%7d"",""items"":[{""clientid"":""0"",""itemid"":""A00001"",""quantity"":1},{""clientid"":""1"",""itemid"":""A00002"",""quantity"":2}]}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a10005%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22C20000%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-07-24%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%2c%22currencycode%22%3a%22USD%22%%2c%22IncludeQuantityPricingData%22%3a%22true%22%7d}"",""items"":[{""clientid"":""0"",""itemid"":""A00001"",""quantity"":1},{""clientid"":""1"",""itemid"":""A00002"",""quantity"":2}]}"
 
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
@@ -366,15 +352,11 @@ Public Class B1ToCIS_WS
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
                 operation = OP_GETMARKETINFO '
-                s = "{""jobsubclass"":""WH-HD"",""jurisdiction"":""COAKFN00-00010599"",""postalcode"":""80126""}"
-                s = "{""jobsubclass"":""WH-HD"",""jurisdiction"":""NVBFDN-00010600"",""postalcode"":""89109""}"
-                s = "{""jobsubclass"":""WH-HD"",""jurisdiction"":""NVBFAI00-00000127"",""postalcode"":""89109""}"
                 s = "{""jobsubclass"":""WH-HD"",""jurisdiction"":""NVBFAQ-00000127"",""postalcode"":""89400""}"
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
                 operation = OP_ELEMENTSTATUS
-                s = "{""parameters"":{""quoteid"":10162,""date"":""2013-06-13"",""jobtype"":""WH-HD-T1"",""pricelevel"":""NV-C-00011"",""jurisdiction"":""NVBFAI00-00000127""},""elements"":[{""type"":""answer"",""identifier"":""WH-HD-TK-I-0056"",""clientid"":""9_24""},{""type"":""question"",""identifier"":""Drip_Pan"",""clientid"":""11""},{""type"":""question"",""identifier"":""Exp_Device"",""clientid"":""12""}]}"
-                s = "{""parameters"":{""quoteid"":13671,""date"":""2013-06-23"",""jobtype"":""WH-HD-TK"",""pricelevel"":""CO-C-00031"",""jurisdiction"":""COAKFN00-00010599""},""elements"":[{""type"":""question"",""identifier"":""Exp_Device"",""clientid"":""11""}, {""type"":""question"",""identifier"":""PMT-WH-TK-EL-0001"",""clientid"":""12""}]}"
+
                 s = "{""parameters"":{""quoteid"":13671,""date"":""2013-06-23"",""jobtype"":""WH-HD-TK"",""pricelevel"":""CO-C-00031"",""jurisdiction"":""NVBFDN-00010600""},""elements"":[{""type"":""question"",""identifier"":""Exp_Device"",""clientid"":""11""}, {""type"":""question"",""identifier"":""PMT-WH-TK-EL-0001"",""clientid"":""12""}]}"
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
@@ -514,12 +496,13 @@ process:
                 If operation = OP_GETITEMINFO Then
 
                     If oCISDLL2.bCISIncQtyBr Then
-                        Dim ex1 As New Exception("ERROR_UNSUPPORTED (-1) CISIncQtyBr " & operation & " Invalid request")
+                        Dim ex1 As New Exception("ERROR_UNSUPPORTED (-1) CISIncQtyBr - Price Breaks for Service Layer" & operation & " Invalid request")
                         Throw ex1
                         'To support check for specific customer pricing first
                         'https://hanab1vm2:50000/b1s/v1/SpecialPrices(ItemCode='A00001' ,CardCode='C20000' )
                         'if SpecialPriceDataAreas is null then check using customers price list.   *5 fetches price list intead of customer specific pricing.
                         'https://hanab1vm2:50000/b1s/v1/SpecialPrices(ItemCode='A00001' ,CardCode='*5' )
+                        'See commented code in GetItemInfoSL
 
                     End If
 

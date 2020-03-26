@@ -386,10 +386,11 @@ Public Class clsCISDLL2
         Dim customdata, ar() As String
         Dim EvalSystem, VATLiable As String, LstEvlPric, AvgPrice As Double, oJsonReturn As Jayrock.Json.JsonObject
         Dim ItemPriceReturnParams As New Jayrock.Json.JsonObject, sB1Currency As String, sb As StringBuilder
-        Dim jsBP, jsObj, jsOITM As JsonObject, sCommand, sBatch, sBatchID, sContentType As String
-        Dim spricelistlocal As String
+        Dim jsBP, jsObj, jsOITM As JsonObject, sCommand, sBatch, sBatchID, sContentType As String, d1 As Double
+        Dim spricelistlocal As String, iPriceListNum As Integer
         Dim arParse(), firstLine, oneResponse, sVatLiable As String, sr As StringReader, j, k, iStart, iEnd, ilength As Integer, price, AvgStdPrice As Double, jsResponse As JsonObject
         Dim dtstart, dtend As Date, sLoc As String, oPriceBreaks As JsonObject
+        Dim ItemParamObject, ItemParams As Jayrock.Json.JsonObject, sUrlArg As String
         dtstart = Now
 
 
@@ -445,22 +446,36 @@ Public Class clsCISDLL2
 
             sLoc = "1.3"
 
+
             currency = objparameters("currencycode")
 
-
-            If 1 = 2 Then
-                currency = "USD"
+            Dim sIncludeQuantityPricingData As String, bIncludeQuantityPricingData As Boolean
+            sIncludeQuantityPricingData = ""
+            bIncludeQuantityPricingData = False
+            If bCISIncQtyBr Then
+                Try
+                    sIncludeQuantityPricingData = objparameters("IncludeQuantityPricingData").ToString
+                Catch ex As Exception
+                    sIncludeQuantityPricingData = ""
+                End Try
+                If UCase(sIncludeQuantityPricingData) = "TRUE" Then
+                    bIncludeQuantityPricingData = True
+                End If
             End If
+
 
             sLoc = "2"
 
             sCustomerTaxable = "N"
+            iPriceListNum = 0
             If cardcode.Trim <> "" Then
-                sCommand = "BusinessPartners('" & cardcode & "')"
+                sCommand = "BusinessPartners('" & cardcode & "')?$select=VatLiable,PriceListNum"
                 jsBP = Get_PostJson("GET", sCommand)
                 If jsBP("VatLiable") = "vLiable" Then
                     sCustomerTaxable = "Y"
                 End If
+                s = jsBP("PriceListNum").ToString
+                iPriceListNum = CInt(s)
             End If
 
             sLoc = "3.1"
@@ -560,6 +575,7 @@ Public Class clsCISDLL2
                 '"EvalSystem","VATLiable", "LstEvlPric", "AvgPrice"
                 'sTaxable = GetTaxable(jsOITM("VatLiable"))
                 'EvalSystem = jsOITM("CostAccountingMethod")
+
                 '1. Get the item data
                 sb.AppendLine("Content-Type: application/http")
                 sb.AppendLine("Content-Transfer-Encoding:binary")
@@ -574,8 +590,9 @@ Public Class clsCISDLL2
 
                 '2. Get the Item Price
                 'ItemPriceReturnParams = Get_PostJson("POST", "CompanyService_GetItemPrice", ItemParamObject.ToString)
-                Dim ItemParamObject = New Jayrock.Json.JsonObject
-                Dim ItemParams = New Jayrock.Json.JsonObject
+
+                ItemParamObject = New Jayrock.Json.JsonObject
+                ItemParams = New Jayrock.Json.JsonObject
                 ItemParams("ItemCode") = itemid
                 ItemParams("CardCode") = cardcode
                 ItemParams("Date") = dDate.ToString("yyyyMMdd")
@@ -647,7 +664,6 @@ Public Class clsCISDLL2
                 End If
 
                 '
-
                 sLoc = "7"
 
                 ItemParams("CardCode") = ""
@@ -659,25 +675,6 @@ Public Class clsCISDLL2
                 sb.AppendLine()
                 sb.AppendLine()
                 sb.AppendLine(ItemParamObject.ToString)
-
-
-                'ItemPriceReturnParams = Get_PostJson("POST", "CompanyService_GetItemPrice", ItemParamObject.ToString)
-                ''sb.AppendLine("POST /B1s/b1s/v1/CompanyService_GetItemPrice")
-                ''sb.AppendLine()
-                ''sb.AppendLine(ItemParamObject.ToString)
-                ''sb.AppendLine()
-                'dCost = CDbl(ItemPriceReturnParams("Price").ToString)
-                'Else
-                '    'Just use the average or standard in OITM
-                '    'This is then same lookup again but keeps the data in the return batch consistent.
-                '    sb.Append("GET ")
-
-                '    sCommand = "/b1s/v1/Items('" & itemid & "')?$select=ItemCode,CostAccountingMethod,VatLiable,AvgStdPrice"
-                '    sb.AppendLine(sCommand)
-
-                '    'jsOITM = Get_PostJson("GET", sCommand)
-                '    'dCost = CDbl(jsOITM("AvgStdPrice").ToString)
-                'End If
                 sb.AppendLine()
                 sb.AppendLine(sBatch)
                 sb.AppendLine()
@@ -708,6 +705,37 @@ Public Class clsCISDLL2
                 sb.AppendLine(sBatch)
                 sb.AppendLine()
 
+                'sLoc = "9"
+
+                ''This did not work well in a batch - any error stops the batch
+                ''To add service layer support it will be necessary to make two more calls for each item code to check for price breaks. 
+                ''One by customer and one by pricelist
+                ''will be handled after the batch returns and before writing the JSON
+                ''
+
+                ''5. Get the  customer quantity breaks
+                'sUrlArg = " /b1s/v1/SpecialPrices(CardCode='" & cardcode & "',ItemCode='A00002')"
+                'sb.AppendLine("Content-Type: application/http")
+                'sb.AppendLine("Content-Transfer-Encoding:binary")
+                'sb.AppendLine()
+                'sb.Append("GET")
+                'sb.Append(sUrlArg)
+                'sb.AppendLine("")
+                'sb.AppendLine()
+                'sb.AppendLine(sBatch)
+                'sb.AppendLine()
+
+                ''6. Get the price List Breaks
+                'sUrlArg = " /b1s/v1/SpecialPrices(CardCode='" & "*" & iPriceListNum.ToString & "',ItemCode='A00002')"
+                'sb.AppendLine("Content-Type: application/http")
+                'sb.AppendLine("Content-Transfer-Encoding:binary")
+                'sb.AppendLine()
+                'sb.Append("GET")
+                'sb.Append(sUrlArg)
+                'sb.AppendLine("")
+                'sb.AppendLine()
+                'sb.AppendLine(sBatch)
+                'sb.AppendLine()
 
             Next i
 
@@ -817,6 +845,7 @@ Public Class clsCISDLL2
                         clientid = objItem("clientid").ToString
                         quantity = objItem("quantity").ToDouble
                         dealerprice = jsResponse("Price").ToString
+                        oPriceBreaks = jsResponse("PriceBreaks")
 
                         'If dealerid <> 1 And iMSRP_PRICELIST > 0 Then
                         '    'the customer will get the msrp - override the dealer price
