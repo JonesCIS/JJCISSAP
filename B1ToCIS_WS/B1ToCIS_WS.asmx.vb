@@ -703,7 +703,7 @@ process:
 
             w.WriteBoolean(True)
 
-            w.WriteMember("responsecode")
+            w.WriteMember("resultcode")
             w.WriteNumber(0)
 
             w.WriteMember("results")
@@ -1687,7 +1687,7 @@ process:
             w.WriteStartObject()
             w.WriteMember("success")
             w.WriteBoolean(True)
-            w.WriteMember("responsecode")
+            w.WriteMember("resultcode")
             w.WriteNumber(0)
             w.WriteMember("results")
             w.WriteStartArray()
@@ -3104,7 +3104,7 @@ process:
         w.WriteStartObject()
         w.WriteMember("success")
         w.WriteBoolean(bSuccess)
-        w.WriteMember("responsecode")
+        w.WriteMember("resultcode")
         If msgText.StartsWith("ERROR_GENERAL (-100)") Then
             w.WriteNumber(-100)
         ElseIf msgText.StartsWith("ERROR_UNSUPPORTED (-1)") Then

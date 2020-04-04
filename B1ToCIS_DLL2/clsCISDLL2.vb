@@ -3714,6 +3714,7 @@ return_success:
                     jsBP("CardCode") = oOCRD.CardCode
                     jsBP("ContactPerson") = oOCRD.ContactPerson
                     jsBP("VatLiable") = oOCRD.VatLiable.ToString
+                    jsBP("ShippingType") = oOCRD.ShippingType.ToString
 
 
                     'If bFoundShipTo = True Then
@@ -4151,12 +4152,14 @@ InvalidCustomer:
                     'oOrderJS("TransportationCode") = sTranspCode
                     AddOrUpdateJSONField(oOrderJS, bUpdate, "TransportationCode", sTranspCode) '
                 Else
-                    Dim ex As New Exception("Shipping Type Not Found in Business One")
+                    Dim ex As New Exception("CIS Shipping Type Not Found in Business One")
                     Throw ex
                 End If
             Else
+                'Use the default from the customer
+                sShipType = jsBP("ShippingType")
                 'oOrderJS("TransportationCode") = "-1"
-                'AddOrUpdateJSONField(oOrderJS, bUpdate, "TransportationCode", "-1") '
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "TransportationCode", sShipType) '
             End If
 
 
@@ -8181,7 +8184,7 @@ Next_For:
         'oShipTo.ShipComment 
         oShipTo.ShipCompany = oBP.CardName
         oShipTo.ShipContact = oBP.ContactPerson
-        'oShipTo.ShipCountry = oBP.Addresses.Country
+        oShipTo.ShipCountry = oBP.Addresses.Country
         'oShipTo.ShipEmail
         'oShipTo.ShipFax 
         sShipName = oBP.Addresses.AddressName.Replace(",", "")
@@ -8521,7 +8524,9 @@ Next_Bom_Item:
         Dim o As Object
         Dim DocumentLine As Jayrock.Json.JsonObject, bFirst As Boolean
         Dim DocumentSpecialLine As Jayrock.Json.JsonObject
-        Dim UFieldName As String, jsItem As Jayrock.Json.JsonMember, iPayterms As Integer
+        Dim UFieldName As String, jsItem As Jayrock.Json.JsonMember, iPayterms, iShippingType As Integer
+        Dim iShippingMethod As Integer
+
 
         Try
 
@@ -8534,9 +8539,16 @@ Next_Bom_Item:
                 End If
             End If
 
+    
+
             oOrdr.CardCode = oOrderJS("CardCode")
             oOrdr.DocDate = oOrderJS("DocDate")
-            oOrdr.DocDueDate = oOrdr.DocDate
+            Try
+                oOrdr.DocDueDate = oOrderJS("DocDueDate")
+            Catch ex As Exception
+                oOrdr.DocDueDate = oOrdr.DocDate
+            End Try
+
             oOrdr.Comments = oOrderJS("Comments")
             oOrdr.ShipToCode = oOrderJS("ShipToCode")
             oOrdr.NumAtCard = oOrderJS("NumAtCard")
@@ -8553,15 +8565,19 @@ Next_Bom_Item:
             End If
 
             Try
-                If oOrderJS("TransportationCode").trim = "" Then
-                    ' do nothing
-                Else
-                    If oOrderJS("TransportationCode") <> 0 Then
-                        oOrdr.TransportationCode = oOrderJS("TransportationCode")
-                    End If
-                End If
+                iShippingType = CInt(oOrderJS("TransportationCode"))
+                oOrdr.TransportationCode = iShippingType
+                'If oOrderJS("TransportationCode").trim = "" Then
+                '    ' do nothing
+                'Else
+                '    If oOrderJS("TransportationCode") <> 0 Then
+                '        oOrdr.TransportationCode = oOrderJS("TransportationCode")
+                '    End If
+                'End If
 
             Catch
+                Dim ex1 As New Exception("Error - Shipping Method!")
+                Throw ex1
             End Try
 
 
@@ -8634,9 +8650,20 @@ Next_Bom_Item:
                     oOrdr.Lines.TaxCode = sTaxExemptCode.Trim
                 End If
 
+
                 Try
+                    iShippingMethod = CInt(DocumentLine("ShippingMethod"))
+
                     oOrdr.Lines.ShippingMethod = DocumentLine("ShippingMethod")
                 Catch ex As Exception
+                    Try
+                        iShippingMethod = iShippingType
+                        oOrdr.Lines.ShippingMethod = iShippingMethod
+                    Catch ex1 As Exception
+                        Dim ex2 As New Exception("Error in populating line shipping type!")
+                        Throw ex2
+                    End Try
+
                 End Try
 
                 Try
@@ -9197,14 +9224,20 @@ Next_Bom_Item:
             Try
                 iShippingCode = CInt(oOrderJS("TransportationCode"))
             Catch ex As Exception
-                iShippingCode = 0
+                'should never error - header should be populated from CIS or BP Default
+                Dim ex1 As New Exception("Error in B1 Shipping Type!")
+                Throw ex1
+            End Try
+            Try
+                oThisLine.Add("ShippingMethod", iShippingCode.ToString)
+            Catch ex As Exception
+                'should never error - header should be populated from CIS or BP Default
+                Dim ex1 As New Exception("Error in B1 Shipping Type!")
+                Throw ex1
             End Try
 
-            If iShippingCode = "0" Then
-                'do nothing
-            Else
-                oThisLine.Add("ShippingMethod", iShippingCode)
-            End If
+
+
 
 
             oThisLine.Add("U_JC1_CIS_Id", iQuoteProductID.ToString)
