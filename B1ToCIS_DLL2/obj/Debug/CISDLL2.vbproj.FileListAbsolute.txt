@@ -10,12 +10,12 @@ E:\GitLocalRepo\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.vbproj.GenerateResour
 E:\GitLocalRepo\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.dll
 E:\GitLocalRepo\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.xml
 E:\GitLocalRepo\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.pdb
+E:\GitLocalRepo\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.vbprojResolveAssemblyReference.cache
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL2\bin\Debug\CISDLL2.dll.config
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL2\bin\Debug\CISDLL2.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL2\bin\Debug\CISDLL2.pdb
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL2\bin\Debug\CISDLL2.xml
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL2\bin\Debug\Jayrock.Json.dll
-C:\Download\GitLocal\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.vbprojResolveAssemblyReference.cache
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL2\obj\Debug\Interop.SAPbobsCOM.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.vbproj.ResolveComReference.cache
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.Resources.resources
@@ -23,4 +23,3 @@ C:\Download\GitLocal\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.vbproj.GenerateR
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.xml
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.pdb
-E:\GitLocalRepo\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.vbprojResolveAssemblyReference.cache

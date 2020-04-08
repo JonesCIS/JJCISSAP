@@ -129,7 +129,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "14.32"
+            sVersion = "14.33"
 
 
             Msg$ = "Class_New.0.1 UI Application"
