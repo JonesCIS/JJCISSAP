@@ -4141,28 +4141,21 @@ InvalidCustomer:
 
             Next
 
-
-            '"PaymentGroupCode"
-
-
-
             If sShipType <> "" Then
                 sTranspCode = GetTransportationCode(sShipType)
-                If sTranspCode.Trim <> "" Then
-                    'oOrderJS("TransportationCode") = sTranspCode
-                    AddOrUpdateJSONField(oOrderJS, bUpdate, "TransportationCode", sTranspCode) '
-                Else
+                If sTranspCode.Trim = "" Then
                     Dim ex As New Exception("CIS Shipping Type Not Found in Business One")
                     Throw ex
                 End If
             Else
                 'Use the default from the customer
                 sShipType = jsBP("ShippingType")
-                'oOrderJS("TransportationCode") = "-1"
-                AddOrUpdateJSONField(oOrderJS, bUpdate, "TransportationCode", sShipType) '
             End If
-
-
+            If IsNumeric(sShipType) Then
+                If CInt(sShipType) <> 0 Then
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "TransportationCode", sShipType) '
+                End If
+            End If
 
             If sReceivedDate.Trim <> "" Then
                 Try
@@ -4176,6 +4169,7 @@ InvalidCustomer:
                 End Try
             End If
 
+            '"PaymentGroupCode"
             If iPayterms = 0 Then
                 If sCompanyCustomized = "LECO" Then
                     Dim ex1 As New Exception("Invalid Payment Terms!")
@@ -8566,7 +8560,10 @@ Next_Bom_Item:
 
             Try
                 iShippingType = CInt(oOrderJS("TransportationCode"))
-                oOrdr.TransportationCode = iShippingType
+                If iShippingType <> 0 Then
+                    oOrdr.TransportationCode = iShippingType
+                End If
+
                 'If oOrderJS("TransportationCode").trim = "" Then
                 '    ' do nothing
                 'Else

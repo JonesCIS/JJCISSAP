@@ -1804,6 +1804,11 @@ process:
                 dPrice = ar(1)
                 dDiscount = ar(2)
 
+                If dDiscount <> 0 Then
+                    dPrice = Math.Round(((100 - dDiscount) / 100 * dItemPrice), 2)
+                End If
+
+
                 oBreakItem.Add("quantity", dBreakQty)
                 oBreakItem.Add("value", dPrice)
                 oBreakItem.Add("discount", dDiscount)
