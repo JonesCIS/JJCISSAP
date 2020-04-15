@@ -71,6 +71,7 @@ Public Class clsCISDLL2
     Private Const OP_SUBMITQUOTE As String = "SUBMITQUOTE"
     Private Const OP_UPDATEORDER As String = "UPDATEORDER"
     Private Const OP_UPDATESUBMITTED As String = "UPDATESUBMITTED"
+    Private Const UNAPPROVED As String = "UNAPPROVED"
     Private Const OP_B1Test As String = "TEST"
     Public dtCallStart As Date
     Public BatchCode As String = ""
@@ -87,6 +88,8 @@ Public Class clsCISDLL2
     Public sTempFld As String
     Public bPyTermsKey As Boolean
     Public bCISIncQtyBr As Boolean
+    Public bCancelQt As Boolean
+    Public bOrdrDraft As Boolean
     Public Enum PPSTranType
         Material
         Operation
@@ -1002,18 +1005,41 @@ Public Class clsCISDLL2
     Public Function CheckDollarCurrency(sCurrencyIn As String)
         Dim sFilter, sCurrency, sSQL As String
 
+        If sCurrencyIn.Trim = "" Then
+            'if blank in CIS the just let B1 use the default
+            Return sCurrencyIn.Trim
+        End If
+
+        'Is this valid B1 Currency?
         sFilter = "DocumentsCode eq '" & sCurrencyIn & "'"
         sSQL = " Select ""CurrCode"" from OCRN where ""DocCurrCod"" = '" & sCurrencyIn & "'"
         sCurrency = FetchB1Currency(oCompany, sFilter, sSQL)
-        If sCurrency = "" Then
-            If sSystemCurrency = "$" Or sLocalCurrency = "$" Then
-                Return "$"
-            Else
-                Dim ex As New Exception("CheckDollarCurrency: Currency not found! " & sCurrency)
-                Throw ex
-            End If
-        End If
-        Return sCurrency
+
+        'If CIS currency is not blank and not found in B1 then see if it is a dollar currency and possibly use $
+        Select Case sCurrency
+            'Dollar Currencies or blank
+            Case "AUD", "CAD", "USD", "NZD", "SGD", "TWD", "HKD" 'Dollar Currencies or blank
+                If sSystemCurrency = "$" Or sLocalCurrency = "$" Then
+                    Return "$"
+                Else
+                    'A Dollar currency but not $ in B1 so use it
+                    Return sCurrency
+                End If
+
+            Case Else
+                'not a dollar currency and not found in B1 - it will fail in B1 so throw error
+                If sCurrency.Trim = "" Then
+
+                Else
+                    Return sCurrency
+                End If
+        End Select
+
+        'Should never get here
+        Dim ex As New Exception("CheckDollarCurrency: Currency not found! " & sCurrency)
+        Throw ex
+
+
     End Function
     Public Function GetB1CurrencyFromLocale(sCurrencyLocale As String, oCompany As SAPbobsCOM.Company) As String
         Dim sCurrency, sCurrName As String, sfilter As String
@@ -1499,6 +1525,13 @@ Curr_return:
                         Dim exWeb As System.Net.WebException = DirectCast(ex, System.Net.WebException)
                         streamRdr = New StreamReader(exWeb.Response.GetResponseStream)
                         strError = streamRdr.ReadToEnd
+                        If bOrdrDraft Then
+                            If sMethod = "POST" And strError.Contains("-2028") Then
+                                'This is probably a bug error that B1 returns 
+                                'The draft gets saved but Service Layer returns a -2028 anyway
+                                Return oJsonReturn
+                            End If
+                        End If
                         If sMethod = "GET" And strError.Contains("-2028") Then
                             'Item was not found so return nothing
                             Return Nothing
@@ -2151,6 +2184,11 @@ Curr_return:
                 sTempFld = sValue
             Case "CISIncQtyBr"
                 bCISIncQtyBr = SetTrueFalse(sYN)
+            Case "CancelQt"
+                bCancelQt = SetTrueFalse(sYN)
+            Case "OrdrDraft"
+                bOrdrDraft = SetTrueFalse(sYN)
+
         End Select
 
     End Sub
@@ -2357,11 +2395,7 @@ Curr_return:
                     '    Throw ex1
                     'End If
 
-
-
-
                     If operation = OP_UPDATESUBMITTED Then
-
 
                         If oQuoteHeader.Status <> CIS_API.QuoteStatus.SUBMIT Then
                             'It goes through
@@ -2384,15 +2418,12 @@ Curr_return:
                     ElseIf oOrderJS("DocumentStatus") = SAPbobsCOM.BoStatus.bost_Open.ToString Then
                         'If oOrdr.DocumentStatus = SAPbobsCOM.BoStatus.bost_Open Then
 
-                        'Check that the QuoteID has not changed
-                        'If sQuoteID.Trim <> oOrderJS("U_JC1_CIS_Id").Trim Then 'sB1QuoteID.Trim
-
                         '!!!!!!!The existing B1 quote is being updated - should all fields be updated and not just "QuoteID" ??????????????????
 
                         ''Update the user field
-                        UpdateDocQuoteID(oOrderJS, oOrdr, sQuoteID, bB1Quote)
-
-                        'End If
+                        If bOrdrDraft = False Then
+                            UpdateDocQuoteID(oOrderJS, oOrdr, sQuoteID, bB1Quote)
+                        End If
 
                         If UCase(sCompanyCustomized) = "ONRITE" Then 'update the CISFields
 
@@ -2406,7 +2437,15 @@ Curr_return:
 
 
                         End If
-                        sDocnum = oOrderJS("DocNum").ToString
+
+                        If bOrdrDraft Then
+                            sDocnum = UNAPPROVED
+
+                        Else
+                            sDocnum = oOrderJS("DocNum").ToString
+                        End If
+
+
                         If sCISQtCnMd = ALTERNATE Then
                             bUpate = True
                             'Just continue through and update
@@ -2698,7 +2737,7 @@ Curr_return:
                     End If
 
                 Catch ex As Exception
-                    sDocnum = GetDocnumByQuoteId(sQuoteID, bB1Quote)
+                    'sDocnum = GetDocnumByQuoteId(sQuoteID, bB1Quote)
                     s = "Error Ordr.Add Check Stored Procedure SBO_SP_PostTransactionNotice: " & ex.Message
                     Trace.WriteLine(s)
                     Dim ex1 As New Exception(s) ' & " Check Warehouse " & sWhsCode
@@ -2743,8 +2782,12 @@ Curr_return:
                 tMsg = " t1"
                 'sDocentry = oCompany.GetNewObjectKey
                 'sDocnum = GetDocnum(sDocentry)
-                sDocnum = GetDocnumByQuoteId(sQuoteID, bB1Quote)
 
+                If bOrdrDraft Then
+                    sDocnum = UNAPPROVED
+                Else
+                    sDocnum = GetDocnumByQuoteId(sQuoteID, bB1Quote)
+                End If
 
                 tMsg = " t2"
 
@@ -2768,7 +2811,6 @@ Curr_return:
                         Trace.WriteLine("Onrite - CIS Updated")
 
                     End If
-
 
                 End If
             End If
@@ -3457,7 +3499,12 @@ return_success:
         If bServiceLayer = True Then
 
             Try
-                oDocJS = GetOrderWithQuoteNum(QuoteNum, bB1Quote)
+                If bOrdrDraft Then
+                    oDocJS = GetDraftWithQuoteNum(QuoteNum, bB1Quote)
+                Else
+                    oDocJS = GetOrderWithQuoteNum(QuoteNum, bB1Quote)
+                End If
+
             Catch ex As Exception
                 Dim ex1 As New Exception("Error DoesOrderExist. Quote Number: " & QuoteNum)
                 Throw ex1
@@ -3486,14 +3533,25 @@ return_success:
         Else
 
             'Use DIAPI
-            If bB1Quote = True Then
-                oDoc = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oQuotations)
-                sSQL = "Select ""DocEntry"", ""DocNum"", ""U_JC1_CIS_Id"" from OQUT where ""U_JC1_CIS_Num"" = '" & QuoteNum & "' Order By ""DocEntry"" DESC"
-            Else
-                oDoc = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
-                sSQL = "Select ""DocEntry"", ""DocNum"", ""U_JC1_CIS_Id"" from ORDR where ""U_JC1_CIS_Num"" = '" & QuoteNum & "' Order By ""DocEntry"" DESC"
-            End If
 
+            If bOrdrDraft Then
+                If bB1Quote = True Then
+                    oDoc = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oQuotations)
+                    sSQL = "Select ""DocEntry"", ""DocNum"", ""U_JC1_CIS_Id"" from ODRF where ""ObjType"" = '23' and ""U_JC1_CIS_Num"" = '" & QuoteNum & "' Order By ""DocEntry"" DESC"
+                Else
+                    oDoc = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
+                    sSQL = "Select ""DocEntry"", ""DocNum"", ""U_JC1_CIS_Id"" from ODRF where ""ObjType"" = '17' and ""U_JC1_CIS_Num"" = '" & QuoteNum & "' Order By ""DocEntry"" DESC"
+                End If
+
+            Else
+                If bB1Quote = True Then
+                    oDoc = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oQuotations)
+                    sSQL = "Select ""DocEntry"", ""DocNum"", ""U_JC1_CIS_Id"" from OQUT where ""U_JC1_CIS_Num"" = '" & QuoteNum & "' Order By ""DocEntry"" DESC"
+                Else
+                    oDoc = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
+                    sSQL = "Select ""DocEntry"", ""DocNum"", ""U_JC1_CIS_Id"" from ORDR where ""U_JC1_CIS_Num"" = '" & QuoteNum & "' Order By ""DocEntry"" DESC"
+                End If
+            End If
 
             rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
@@ -3531,6 +3589,36 @@ return_success:
             End If
 
         End If
+
+    End Function
+    Public Function GetDraftWithQuoteNum(ByVal QuoteNum As String, bB1Quote As Boolean) As Jayrock.Json.JsonObject
+        Dim oDocJS, jsObj As Jayrock.Json.JsonObject, jsArr As JsonArray, sCommand As String
+
+        Try
+
+            sCommand = "Drafts?"
+
+            If bB1Quote = True Then
+                sCommand &= "$filter=DocObjectCode eq 'oQuotes' and U_JC1_CIS_Num eq '"
+            Else
+                sCommand &= "$filter=DocObjectCode eq 'oOrders' and U_JC1_CIS_Num eq '"
+            End If
+
+            sCommand &= QuoteNum.Trim & "'&$select=DocEntry,DocNum,DocumentStatus,U_JC1_CIS_Id"
+            jsObj = Get_PostJson("GET", sCommand)
+            jsArr = jsObj("value")
+            Try
+                oDocJS = jsArr(0)
+            Catch ex As Exception
+                oDocJS = Nothing
+            End Try
+
+
+            Return oDocJS
+
+        Catch ex As Exception
+            Throw ex
+        End Try
 
     End Function
     Public Function GetOrderWithQuoteNum(ByVal QuoteNum As String, bB1Quote As Boolean) As Jayrock.Json.JsonObject
@@ -3586,6 +3674,7 @@ return_success:
         Dim iret, ierr As Integer, serr, s, sCommand, sBody As String, oJson, oBody As Jayrock.Json.JsonObject, iDocentry As Integer, dDocEntry As Double
 
 
+
         If bServiceLayer Then
             'Update B1 Order with QuoteID
             s = oDocJS("DocEntry").ToString
@@ -3595,7 +3684,6 @@ return_success:
             oBody.Add("U_JC1_CIS_Id", sQuoteID)
             sBody = oBody.ToString
 
-            'sBody = Newtonsoft.Json.JsonConvert.SerializeObject(oBody, Newtonsoft.Json.Formatting.Indented)
             If bB1Quotes Then
                 sCommand = "Quotations(" & iDocentry.ToString & ")"
             Else
@@ -3603,7 +3691,6 @@ return_success:
             End If
 
             oJson = Get_PostJson("PATCH", sCommand, sBody)
-            'currentOdataService.UpdateOrderQuoteID(oDocJS, clsCISDLL_SL.UpdateSemantics.PATCH)
 
         Else
 
@@ -4083,9 +4170,14 @@ InvalidCustomer:
                     sCurrency = ""
                 End Try
             End Try
+            If 1 = 2 Then
+                sCurrency = "GBP"
+            End If
             If sCurrency.Trim <> "" Then
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "DocCurrency", sCurrency) '
             End If
+
+           
 
             'set contact person to default
             Try
@@ -4099,6 +4191,9 @@ InvalidCustomer:
             Catch ex As Exception
                 'Do nothing - just leave it blank
             End Try
+
+
+
 
             'iContactCode = GetContactPersonCode(jsBP("CardCode"), jsBP("ContactPerson"), jsBP)
             'If iContactCode <> -1 Then
@@ -4150,6 +4245,13 @@ InvalidCustomer:
             Else
                 'Use the default from the customer
                 sShipType = jsBP("ShippingType")
+                If Not IsNumeric(sShipType) Then
+                    sShipType = "-1"
+                Else
+                    If CInt(sShipType) = 0 Then
+                        sShipType = "-1"
+                    End If
+                End If
             End If
             If IsNumeric(sShipType) Then
                 If CInt(sShipType) <> 0 Then
@@ -8500,8 +8602,15 @@ Next_Bom_Item:
 
             End If
 
-            sDocNum = oJsonOrder("DocNum").ToString
-            sDocEntry = oJsonOrder("DocEntry").ToString
+
+            If bOrdrDraft Then
+                sDocNum = UNAPPROVED
+                sDocEntry = 0
+            Else
+                sDocNum = oJsonOrder("DocNum").ToString
+                sDocEntry = oJsonOrder("DocEntry").ToString
+            End If
+
 
 
             Return sDocNum
@@ -8533,7 +8642,7 @@ Next_Bom_Item:
                 End If
             End If
 
-    
+
 
             oOrdr.CardCode = oOrderJS("CardCode")
             oOrdr.DocDate = oOrderJS("DocDate")

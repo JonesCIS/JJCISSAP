@@ -98,6 +98,8 @@ Public Class clsORD
     Public sTempFld As String
     Public bPyTermsKey As Boolean
     Public bCISIncQtyBr As Boolean
+    Public bCancelQt As Boolean
+    Public bOrdrDraft As Boolean
     Public Enum PPSTranType
         Material
         Operation
@@ -129,7 +131,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "14.33"
+            sVersion = "14.34"
 
 
             Msg$ = "Class_New.0.1 UI Application"
@@ -284,7 +286,7 @@ Public Class clsORD
                     AddOneConfigRecord("PyTermsKey", "Use Payterms Internal Key", "Y", sTname)
                     AddOneConfigRecord("CISQtCnMd", "CIS Quote Cancel Mode - Standard, Alternate", "N", sTname, "Standard")
                     AddOneConfigRecord("CISIncQtyBr", "CIS Include Quantity Breaks", "N", sTname)
-
+                    AddOneConfigRecord("CancelQt", "Cancel Quote if Order Cancelled", "N", sTname)
                     AddOneConfigRecord("ExtUrl", "External Web Service url", "N", sTname)
                     AddOneConfigRecord("ExtKey", "ExternalWebServiceKey", "N", sTname)
                     AddOneConfigRecord("ExtHsk", "External Web Handshake", "N", sTname)
@@ -308,6 +310,9 @@ Public Class clsORD
                     AddOneConfigRecord("Invoice", "Enable AR Invoice", "N", sTname)
                     AddOneConfigRecord("ProdWO", "Enable Production Order", "N", sTname)
                     AddOneConfigRecord("BOMConf", "Enable BOM Configuration", "N", sTname)
+                    AddOneConfigRecord("OrdrDraft", "Create Order as Draft", "N", sTname)
+
+
                     'BOMConf
                     AddOneConfigRecord("CISAPIKey", "CIS API Key", "N", sTname)
                     AddOneConfigRecord("CISAPIUser", "CIS API User", "N", sTname)
@@ -348,6 +353,7 @@ Public Class clsORD
                     AddOneConfigRecord("mSUBQuot", "SUBMITQUOTE method", "N", sTname, "")
                     AddOneConfigRecord("mUpdQuot", "UPDATESUBMITTED method", "N", sTname, "")
                     AddOneConfigRecord("TempFld", "Temporary Folder", "N", sTname, "C:\Temp\")
+
 
 
                     Msg$ = "Class_New.0.5 User Field Data"
@@ -542,6 +548,25 @@ Public Class clsORD
                 bCISIncQtyBr = False
             End If
             oCISDLL2.bCISIncQtyBr = bCISIncQtyBr
+
+
+            'CancelQt
+            GetOneConfigRec("CancelQt", sYN, sValue)
+            If sYN = "Y" Then
+                bCancelQt = True
+            Else
+                bCancelQt = False
+            End If
+            oCISDLL2.bCancelQt = bCancelQt
+
+            'OrdrDraft
+            GetOneConfigRec("OrdrDraft", sYN, sValue)
+            If sYN = "Y" Then
+                bOrdrDraft = True
+            Else
+                bOrdrDraft = False
+            End If
+            oCISDLL2.bOrdrDraft = bOrdrDraft
 
             GetOneConfigRec("CISSynCn", sYN, sValue)
             If sYN = "Y" Then
@@ -4158,13 +4183,26 @@ Next_Field:
                             If BusinessObjectInfo.EventType = et_FORM_DATA_ADD Then
 
                                 If BusinessObjectInfo.BeforeAction = False Then
-                                    UpdateCISQuote(oForm, False)
+                                    If bOrdrDraft Then
+                                        UpdateCISQuoteFromNewOrder(oForm, True)
+                                    Else
+                                        UpdateCISQuote(oForm, False)
+                                    End If
+
+
 
                                 End If
                             End If
 
 
                             If BusinessObjectInfo.EventType = et_FORM_DATA_UPDATE Then
+
+                                If bCancelQt Then
+                                    'Cancel the quote in CIS.
+
+                                    CancelCISQuote(oForm, True)
+
+                                End If
 
 
                             End If
@@ -4291,6 +4329,163 @@ Next_Field:
         End Try
 
     End Sub
+    Private Sub UpdateCISQuoteFromNewOrder(oForm As SAPbouiCOM.Form, bUpdate As Boolean)
+        Dim oDBDS, oDBDS2 As SAPbouiCOM.DBDataSource, sDocEntry, sQuoteID, sDocNum, sYN, sValue As String
+        Dim oQuoteUpdates As CIS_API.clsQuoteUpdateDataInputs, sOptions(0), sOrderDate, sQuotUptd As String, dOrderDate As Date
+        Dim oResponse As CIS_API.clsUpdateQuoteDataResponse, oORDR As SAPbobsCOM.Documents, bFound As Boolean, iRet, iErr As Integer, sErr As String
+        Dim oFormUser As SAPbouiCOM.Form, oCombo As SAPbouiCOM.ComboBox, iUserForm As Integer, sStatus As String
+        Try
+
+
+            If bOrdrDraft = False Then
+                Exit Sub
+            End If
+
+            oDBDS = oForm.DataSources.DBDataSources.Item("ORDR")
+            sQuotUptd = oDBDS.GetValue("U_JC1_QuotUptd", 0)
+
+            If sQuotUptd = "Y" Then
+                Exit Sub ' already updated
+            End If
+
+            oCombo = oForm.Items.Item("81").Specific
+
+            sStatus = oCombo.Selected.Value
+            If sStatus <> "6" Then
+                Exit Sub
+            End If
+
+
+            sDocEntry = oDBDS.GetValue("DocEntry", 0)
+            sDocNum = oDBDS.GetValue("DocNum", 0)
+            sOrderDate = oDBDS.GetValue("DocDate", 0)
+            dOrderDate = CDate(sOrderDate.Substring(0, 4) & "-" & sOrderDate.Substring(4, 2) & "-" & sOrderDate.Substring(6, 2))
+
+            'JC1_QuotUptd
+
+            Try
+                sQuoteID = oDBDS.GetValue("U_JC1_CIS_ID", 0)
+            Catch ex As Exception
+                'If Not QuotId then exit
+                Exit Sub
+            End Try
+
+            If Not IsNumeric(sQuoteID) Then
+                Exit Sub 'not a valid quote
+            End If
+
+            If CInt(sQuoteID) <= 0 Then
+                Exit Sub 'not a valid quote
+            End If
+
+            oQuoteUpdates = New CIS_API.clsQuoteUpdateDataInputs
+            oQuoteUpdates.updateOrderDate = True
+            oQuoteUpdates.updateOrderNumber = True
+            oQuoteUpdates.orderDate = dOrderDate
+            oQuoteUpdates.orderNumber = sDocNum
+
+            sOptions(0) = "suppressexternalwebserviceupdates"
+            oResponse = oCIS_API.UpdateQuoteData(sQuoteID, oQuoteUpdates, sOptions)
+
+            If oResponse.success = False Then
+                Dim ex As New Exception(oResponse.message)
+                Throw ex
+            Else
+                If bUpdate = True Then
+                    'not used - if any are not updated they will be handled by  CheckQuoteUpdt() the next time an order is added
+
+
+                Else
+
+                    'Update in the DB
+                    'OrdrQuotUptd(sDocEntry, sDocNum)
+
+                End If
+
+            End If
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("UpdateCISQuote " & ex.Message)
+            Throw ex1
+        End Try
+
+
+    End Sub
+    Private Sub CancelCISQuote(oForm As SAPbouiCOM.Form, bUpdate As Boolean)
+        Dim oDBDS, oDBDS2 As SAPbouiCOM.DBDataSource, sDocEntry, sQuoteID, sDocNum, sYN, sValue As String
+        Dim oQuoteUpdates As CIS_API.clsQuotePlaceOrderInputs, sOptions(0), sOrderDate, sQuotUptd As String, dOrderDate As Date
+        Dim oResponse As CIS_API.clsUpdateQuoteStatusResponse, oORDR As SAPbobsCOM.Documents, bFound As Boolean, iRet, iErr As Integer, sErr As String
+        Dim oFormUser As SAPbouiCOM.Form, oCombo As SAPbouiCOM.ComboBox, iUserForm As Integer
+
+        Try
+
+            If bCancelQt = False Then
+                Exit Sub
+            End If
+
+            oDBDS = oForm.DataSources.DBDataSources.Item("ORDR")
+            sQuotUptd = oDBDS.GetValue("U_JC1_QuotUptd", 0)
+
+            If sQuotUptd = "Y" Then
+                Exit Sub ' already updated
+            End If
+
+
+            sDocEntry = oDBDS.GetValue("DocEntry", 0)
+            sDocNum = oDBDS.GetValue("DocNum", 0)
+            sOrderDate = oDBDS.GetValue("DocDate", 0)
+            dOrderDate = CDate(sOrderDate.Substring(0, 4) & "-" & sOrderDate.Substring(4, 2) & "-" & sOrderDate.Substring(6, 2))
+
+            'JC1_QuotUptd
+
+            Try
+                sQuoteID = oDBDS.GetValue("U_JC1_CIS_ID", 0)
+            Catch ex As Exception
+                'If Not QuotId then exit
+                Exit Sub
+            End Try
+
+            If Not IsNumeric(sQuoteID) Then
+                Exit Sub 'not a valid quote
+            End If
+
+            If CInt(sQuoteID) <= 0 Then
+                Exit Sub 'not a valid quote
+            End If
+
+            oQuoteUpdates = New CIS_API.clsQuotePlaceOrderInputs
+
+            sOptions(0) = "suppressexternalwebserviceupdates"
+
+            oResponse = oCIS_API.UpdateQuoteStatus(sQuoteID, CIS_API.QuoteStatus.CANCEL, oQuoteUpdates, sOptions)
+
+            If oResponse.success = False Then
+                Dim ex As New Exception(oResponse.message)
+                Throw ex
+            Else
+                If bUpdate = True Then
+                    'not used - if any are not updated they will be handled by  CheckQuoteUpdt() the next time an order is added
+
+
+                Else
+
+                    'Update in the DB
+                    'OrdrQuotUptd(sDocEntry, sDocNum)
+
+                    'Check to update any sales orders that still need to be updated in CIS.
+                    'CheckQuoteUpdt()
+
+                End If
+
+            End If
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("UpdateCISQuote " & ex.Message)
+            Throw ex1
+        End Try
+
+
+    End Sub
     Private Sub UpdateCISQuote(oForm As SAPbouiCOM.Form, bUpdate As Boolean)
         Dim oDBDS, oDBDS2 As SAPbouiCOM.DBDataSource, sDocEntry, sQuoteID, sDocNum, sYN, sValue As String
         Dim oQuoteUpdates As CIS_API.clsQuotePlaceOrderInputs, sOptions(0), sOrderDate, sQuotUptd As String, dOrderDate As Date
@@ -4360,7 +4555,7 @@ Next_Field:
 
                 End If
 
-                End If
+            End If
 
         Catch ex As Exception
             Dim ex1 As New Exception("UpdateCISQuote " & ex.Message)
