@@ -5,4 +5,7 @@
 *.swp
 *.orig
 *.exe
+*.manifest
+*.force
+
 
