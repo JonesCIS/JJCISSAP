@@ -4331,8 +4331,8 @@ Next_Field:
     End Sub
     Private Sub UpdateCISQuoteFromNewOrder(oForm As SAPbouiCOM.Form, bUpdate As Boolean)
         Dim oDBDS, oDBDS2 As SAPbouiCOM.DBDataSource, sDocEntry, sQuoteID, sDocNum, sYN, sValue As String
-        Dim oQuoteUpdates As CIS_API.clsQuoteUpdateDataInputs, sOptions(0), sOrderDate, sQuotUptd As String, dOrderDate As Date
-        Dim oResponse As CIS_API.clsUpdateQuoteDataResponse, oORDR As SAPbobsCOM.Documents, bFound As Boolean, iRet, iErr As Integer, sErr As String
+        Dim oQuotePlaceOrderUpdates As CIS_API.clsQuotePlaceOrderInputs, sOptions(0), sOrderDate, sQuotUptd As String, dOrderDate As Date
+        Dim oResponse As CIS_API.clsUpdateQuoteStatusResponse, oORDR As SAPbobsCOM.Documents, bFound As Boolean, iRet, iErr As Integer, sErr As String
         Dim oFormUser As SAPbouiCOM.Form, oCombo As SAPbouiCOM.ComboBox, iUserForm As Integer, sStatus As String
         Try
 
@@ -4378,34 +4378,35 @@ Next_Field:
                 Exit Sub 'not a valid quote
             End If
 
+            sOptions(0) = "suppressexternalwebserviceupdates"
+
+            Dim oQuoteUpdates As CIS_API.clsQuoteUpdateDataInputs, oResponse1 As CIS_API.clsUpdateQuoteDataResponse
             oQuoteUpdates = New CIS_API.clsQuoteUpdateDataInputs
             oQuoteUpdates.updateOrderDate = True
             oQuoteUpdates.updateOrderNumber = True
             oQuoteUpdates.orderDate = dOrderDate
             oQuoteUpdates.orderNumber = sDocNum
+            oResponse1 = oCIS_API.UpdateQuoteData(sQuoteID, oQuoteUpdates, sOptions)
+            If oResponse1.success = False Then
+                Dim ex As New Exception("UpdateQuoteData " & oResponse.message)
+                Throw ex
+            End If
 
-            sOptions(0) = "suppressexternalwebserviceupdates"
-            oResponse = oCIS_API.UpdateQuoteData(sQuoteID, oQuoteUpdates, sOptions)
+            oResponse = oCIS_API.UpdateQuoteStatus(sQuoteID, CIS_API.QuoteStatus.COMPLETE, Nothing, sOptions)
 
             If oResponse.success = False Then
-                Dim ex As New Exception(oResponse.message)
+                Dim ex As New Exception("UpdateQuoteStatus " & oResponse.message)
                 Throw ex
             Else
-                If bUpdate = True Then
-                    'not used - if any are not updated they will be handled by  CheckQuoteUpdt() the next time an order is added
-
-
-                Else
-
-                    'Update in the DB
-                    'OrdrQuotUptd(sDocEntry, sDocNum)
+                'Update in the DB?
+                'OrdrQuotUptd(sDocEntry, sDocNum)
+                If bUpdate Then
 
                 End If
-
             End If
 
         Catch ex As Exception
-            Dim ex1 As New Exception("UpdateCISQuote " & ex.Message)
+            Dim ex1 As New Exception("UpdateCISQuoteFromNewOrder " & ex.Message)
             Throw ex1
         End Try
 
