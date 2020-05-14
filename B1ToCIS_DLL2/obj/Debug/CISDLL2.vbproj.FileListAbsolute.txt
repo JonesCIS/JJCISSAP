@@ -23,3 +23,4 @@ C:\Download\GitLocal\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.vbproj.GenerateR
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.dll
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.xml
 C:\Download\GitLocal\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.pdb
+C:\Download\GitLocal\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.vbprojResolveAssemblyReference.cache
