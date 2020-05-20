@@ -1014,6 +1014,9 @@ Public Class clsCISDLL2
         sFilter = "DocumentsCode eq '" & sCurrencyIn & "'"
         sSQL = " Select ""CurrCode"" from OCRN where ""DocCurrCod"" = '" & sCurrencyIn & "'"
         sCurrency = FetchB1Currency(oCompany, sFilter, sSQL)
+        If sCurrency = "" Then
+            sCurrency = sCurrencyIn
+        End If
 
         'If CIS currency is not blank and not found in B1 then see if it is a dollar currency and possibly use $
         Select Case sCurrency
@@ -1563,7 +1566,7 @@ Curr_return:
 
 
         Catch ex As Exception
-            s = "Get_PostJson: " & ex.Message & " " & sMethod & " " & strError
+            s = "Get_PostJson: " & ex.Message & " " & sMethod & " " & strError & " Inner Exception: " & ex.InnerException.Message
             Dim ex1 As New Exception(s)
             Throw ex1
         End Try
