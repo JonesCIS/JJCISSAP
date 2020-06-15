@@ -45,6 +45,9 @@
             <File FileName="Interop.SAPbouiCOM.dll">
               <Actions />
             </File>
+            <File FileName="Jayrock.Json.dll">
+              <Actions />
+            </File>
             <File FileName="License.xml">
               <Actions />
             </File>
@@ -91,6 +94,9 @@
             <File FileName="Interop.SAPbouiCOM.dll">
               <Actions />
             </File>
+            <File FileName="Jayrock.Json.dll">
+              <Actions />
+            </File>
             <File FileName="License.xml">
               <Actions />
             </File>
@@ -133,6 +139,9 @@
             <File FileName="Interop.SAPbouiCOM.dll">
               <Actions />
             </File>
+            <File FileName="Jayrock.Json.dll">
+              <Actions />
+            </File>
             <File FileName="License.xml">
               <Actions />
             </File>
@@ -171,6 +180,9 @@
               <Actions />
             </File>
             <File FileName="Interop.SAPbouiCOM.dll">
+              <Actions />
+            </File>
+            <File FileName="Jayrock.Json.dll">
               <Actions />
             </File>
             <File FileName="License.xml">

@@ -2136,7 +2136,6 @@ Curr_return:
                 bBOMSmtPt = SetTrueFalse(sYN)
             Case "VndSmtPt"
                 bVndSmtPt = SetTrueFalse(sYN)
-
             Case "BomAnDsc"
                 bBomAnsDesc = SetTrueFalse(sYN)
             Case "CVendPth"
