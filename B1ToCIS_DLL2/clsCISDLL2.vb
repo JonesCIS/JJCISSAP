@@ -876,12 +876,12 @@ Public Class clsCISDLL2
             lDiff = dtend.Ticks - dtstart.Ticks
             dDiff = lDiff / 10000000
             dDiff = Math.Round(dDiff, 2)
-            w.WriteMember("sl_secs")
+            w.WriteMember("@!@!_sl_secs")
             w.WriteNumber(dDiff) ' 
             lDiff = dtend.Ticks - dtCallStart.Ticks
             dDiff = lDiff / 10000000
             dDiff = Math.Round(dDiff, 2)
-            w.WriteMember("tot_secs")
+            w.WriteMember("@!@!_tot_secs")
             w.WriteNumber(dDiff) ' 
             w.WriteEndObject() ' results
 
@@ -1302,12 +1302,12 @@ Curr_return:
             lDiff = dtend.Ticks - dtstart.Ticks
             dDiff = lDiff / 10000000
             dDiff = Math.Round(dDiff, 2)
-            w.WriteMember("sl_secs")
+            w.WriteMember("@!@!_sl_secs")
             w.WriteNumber(dDiff) ' 
             lDiff = dtend.Ticks - dtCallStart.Ticks
             dDiff = lDiff / 10000000
             dDiff = Math.Round(dDiff, 2)
-            w.WriteMember("tot_secs")
+            w.WriteMember("@!@!_tot_secs")
             w.WriteNumber(dDiff) ' 
             w.WriteEndObject() ' results
 
@@ -2662,7 +2662,11 @@ Curr_return:
                         oBody = New JsonObject
                         oBody.Add("AttachmentEntry", sAttachmentEntry)
                         sMethod = "Patch"
-                        sCommand = "Orders(" & sDocentry & ")"
+                        If bB1Quote Then
+                            sCommand = "Quotations(" & sDocentry & ")"
+                        Else
+                            sCommand = "Orders(" & sDocentry & ")"
+                        End If
                         oResult = Get_PostJson(sMethod, sCommand, oBody.ToString)
 
                     End If
@@ -2837,12 +2841,12 @@ return_success:
             lDiff = dtend.Ticks - dtstart.Ticks
             dDiff = lDiff / 10000000
             dDiff = Math.Round(dDiff, 2)
-            w.WriteMember("ovhd_secs")
+            w.WriteMember("@!@!_ovhd_secs")
             w.WriteNumber(dDiff) ' 
             lDiff = dtend.Ticks - dtCallStart.Ticks
             dDiff = lDiff / 10000000
             dDiff = Math.Round(dDiff, 2)
-            w.WriteMember("tot_secs")
+            w.WriteMember("@!@!_tot_secs")
             w.WriteNumber(dDiff) ' 
             w.WriteEndObject()
             w.WriteEndObject()
@@ -2966,7 +2970,11 @@ return_success:
 
             If bServiceLayer Then
 
-                iDocEntry = oDocJS("DocEntry")
+                Dim s As String
+                s = oDocJS("DocEntry").ToString
+
+
+                iDocEntry = CInt(s)
 
                 If bB1Quote Then
                     sStr = "Quotations(" & iDocEntry.ToString & ")/Cancel"
@@ -4246,7 +4254,11 @@ InvalidCustomer:
                 End If
             Else
                 'Use the default from the customer
-                sShipType = jsBP("ShippingType")
+                Try
+                    sShipType = jsBP("ShippingType").ToString
+                Catch ex As Exception
+                    sShipType = ""
+                End Try
                 If Not IsNumeric(sShipType) Then
                     sShipType = "-1"
                 Else
