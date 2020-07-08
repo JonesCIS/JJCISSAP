@@ -471,6 +471,7 @@ process:
                 ElseIf operation = OP_PLACEORDER Or operation = OP_UPDATEORDER Or operation = OP_SUBMITQUOTE Or operation = OP_UPDATESUBMITTED Then
 
                     oB1ToCISAPI = New B1ToCISAPI_WCF.WCFServiceClient
+
                     s = oB1ToCISAPI.Perform(operation, data, source)
 
                     dtEnd = Now
