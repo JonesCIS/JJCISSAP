@@ -1030,7 +1030,7 @@ Public Class clsCISDLL2
                 End If
 
             Case Else
-                'not a dollar currency and not found in B1 - it will fail in B1 so throw error
+                'not a dollar currency and not found in B1 - it will fail in B1 return and it will throw error on add/update of order
                 If sCurrency.Trim = "" Then
 
                 Else
@@ -1126,8 +1126,16 @@ Public Class clsCISDLL2
 
 Curr_return:
 
-        If sCurrency = "USD" And sCompanyCustomized = "BOGEN" Then
+        'If a $ currency is system then correct here.
+        sCurrency = CheckDollarCurrency(sCurrency)
+
+
+        If sCurrency = "USD" And (sCompanyCustomized = "BOGEN" Or sCompanyCustomized = "ONRITE") Then
+
+
             sCurrency = "$"
+
+
         End If
 
 

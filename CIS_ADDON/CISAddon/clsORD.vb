@@ -274,7 +274,7 @@ Public Class clsORD
                     AddOneConfigRecord("CISSyncz", "Synch Items To CIS from Form", "Y", sTname)
                     AddOneConfigRecord("CISSynBP", "Synch BPs To CIS", "N", sTname)
                     AddOneConfigRecord("CISSynBz", "Synch BPs To CIS from Form", "Y", sTname)
-                    AddOneConfigRecord("CISSynST", "Synch ShipTo's To CIS", "N", sTname)
+                    AddOneConfigRecord("CISSynST", "Synch ShipTo's To CIS", "Y", sTname)
                     AddOneConfigRecord("CISSynLd", "Synch Leads To CIS", "N", sTname)
                     AddOneConfigRecord("CISSynCn", "Synch BP Contacts To CIS", "N", sTname)
                     AddOneConfigRecord("CISUrl", "CIS Web Service Url", "N", sTname)
