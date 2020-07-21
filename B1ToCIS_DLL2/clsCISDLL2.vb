@@ -3804,7 +3804,7 @@ return_success:
                         GoTo InvalidCustomer
                     End If
 
-                    bFoundShipTo = FindOrCreateShipTo(oOCRD, oQuoteHeader)
+                    'bFoundShipTo = FindOrCreateShipTo(oOCRD, oQuoteHeader)
 
                     jsBP = New JsonObject
 
@@ -3945,6 +3945,13 @@ InvalidCustomer:
             'sAddressName = oQuoteHeader.ShipCompany
 
 
+
+            If sAddressName.Trim = "" Then
+
+
+            End If
+
+
             bAdd = True
             iCount = oOCRD.Addresses.Count
             If iCount = 1 Then
@@ -3954,7 +3961,7 @@ InvalidCustomer:
                 End If
             End If
 
-
+            ' SELECT T0."CardCode", T0."Address", T0."AdresType" FROM CRD1 T0 WHERE T0."AdresType"  = 'S' and T0."CardCode" = 'cTEST' and  T0."Address" = 'ShipTo'
 
             For i = 0 To oOCRD.Addresses.Count - 1
 
