@@ -131,7 +131,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "14.34"
+            sVersion = "14.35"
 
 
             Msg$ = "Class_New.0.1 UI Application"
@@ -3016,7 +3016,7 @@ Next_Field:
 
 
         Catch ex As Exception
-            Dim ex1 As New Exception("CISItemFields " & ex.Message & "Field: " & sFieldName)
+            Dim ex1 As New Exception("CISItemFields " & ex.Message & " - Field: " & sFieldName & " - Stack: " & ex.StackTrace)
             Throw ex1
         End Try
 

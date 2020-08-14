@@ -623,10 +623,17 @@ process:
             oCISDLL2.sExtKey = sExtKey
             oCISDLL2.strCompanyKey = company
             oCISDLL2.SetCookieStr = sSession
+
+            If 1 = 2 Then
+                SAPDBName = "BOGEN_DEV1"
+            End If
+
             oBody = New Jayrock.Json.JsonObject
             oBody.Add("CompanyDB", SAPDBName)
             oBody.Add("UserName", SAPUser)
             oBody.Add("Password", SAPPassword)
+
+
 
 
             If sSession = "" Then

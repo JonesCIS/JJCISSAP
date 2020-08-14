@@ -53,7 +53,7 @@
     <NoWarn>41999,42016,42017,42018,42019,42020,42021,42022,42032,42036,42353,42354,42355</NoWarn>
     <WarningsAsErrors>
     </WarningsAsErrors>
-    <PlatformTarget>x86</PlatformTarget>
+    <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -184,6 +184,7 @@
     </Content>
     <EmbeddedResource Include="SCRConfig.xml" />
     <Content Include="HTMLPage1.htm" />
+    <Content Include="JScript1.js" />
     <Content Include="XMLFile1.xml">
       <SubType>Designer</SubType>
     </Content>
