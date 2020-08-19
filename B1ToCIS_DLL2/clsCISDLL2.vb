@@ -7207,9 +7207,9 @@ Next_Bom_Item:
                 Exit Sub 'Sync customers only
             End If
 
-            If oBP.Valid = BoYesNoEnum.tNO Then
-                Exit Sub
-            End If
+            'If oBP.Valid = BoYesNoEnum.tNO Then
+            '    Exit Sub
+            'End If
 
             'sCISDealerId = oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value.ToString.Trim 'oBP.CardCode.Trim
             'If sCISDealerId = "" Then
@@ -7263,32 +7263,38 @@ Next_Bom_Item:
             Else
 
                 'Create New
-                oDealer = New CIS_API.clsDealer
-                CISDealerFields(oDealer, oBP, oCompany)
-                oDealer.AccountNumber = oBP.CardCode
-                '
-                oCreateDealersResponse = oCIS_API.CreateDealer(oDealer, Nothing)
+                If oBP.Valid = BoYesNoEnum.tYES Then
+                    'no need to create invalid dealers
 
-                If oCreateDealersResponse.success = True Then
-                    sCISDealerId = oCreateDealersResponse.DealerId.ToString
-                    oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sCISDealerId
-                    oResponse = oCIS_API.GetDealer(sCISDealerId, Nothing)
-                    If UCase(sLinkBP).Trim <> "CARDCODE" Then
-                        oDealer = oResponse.Dealer
-                        oBP.UserFields.Fields.Item("U_JC1_CIS_Num").Value = sCISDealerId
-                        iRet = oBP.Update
-                        If iRet <> 0 Then
-                            oCompany.GetLastError(iErr, sErr)
-                            Dim ex As New Exception(sErr)
-                            Throw ex
+                    oDealer = New CIS_API.clsDealer
+                    CISDealerFields(oDealer, oBP, oCompany)
+                    oDealer.AccountNumber = oBP.CardCode
+                    '
+                    oCreateDealersResponse = oCIS_API.CreateDealer(oDealer, Nothing)
+
+                    If oCreateDealersResponse.success = True Then
+                        sCISDealerId = oCreateDealersResponse.DealerId.ToString
+                        oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sCISDealerId
+                        oResponse = oCIS_API.GetDealer(sCISDealerId, Nothing)
+                        If UCase(sLinkBP).Trim <> "CARDCODE" Then
+                            oDealer = oResponse.Dealer
+                            oBP.UserFields.Fields.Item("U_JC1_CIS_Num").Value = sCISDealerId
+                            iRet = oBP.Update
+                            If iRet <> 0 Then
+                                oCompany.GetLastError(iErr, sErr)
+                                Dim ex As New Exception(sErr)
+                                Throw ex
+                            End If
                         End If
+                    Else
+                        Dim ex As New Exception("Failed to create Dealer" & oBP.CardCode & " " & oCreateDealersResponse.message)
+                        Throw ex
                     End If
-                Else
-                    Dim ex As New Exception("Failed to create Dealer" & oBP.CardCode & " " & oCreateDealersResponse.message)
-                    Throw ex
+
                 End If
 
             End If
+
 
 
             'If sUpdateShipTo = "Y" Then
@@ -7410,6 +7416,7 @@ Next_Bom_Item:
             Else
 
                 If oBP.Valid = BoYesNoEnum.tNO Then
+                    'No need to create an invalid customer in CIS
                     Exit Sub
                 End If
 
