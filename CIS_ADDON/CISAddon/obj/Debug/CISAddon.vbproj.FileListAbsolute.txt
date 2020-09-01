@@ -562,8 +562,6 @@ C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\bin\CISDLL2.dll
 C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\bin\Jayrock.Json.dll
 C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\bin\CISDLL2.pdb
 C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\bin\CISDLL2.xml
-C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\bin\Interop.SAPbobsCOM.dll
-C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\bin\Interop.SAPbouiCOM.dll
 C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.vbprojResolveAssemblyReference.cache
 C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.Resources.resources
 C:\Download\GitLocal\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.vbproj.GenerateResource.Cache

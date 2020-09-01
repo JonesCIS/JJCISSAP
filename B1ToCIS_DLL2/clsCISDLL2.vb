@@ -6256,6 +6256,8 @@ next_item:
             '
             If bServiceLayer Then
 
+                'HandleBOMItemsSL(jsBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany)
+
                 'PUT the new BOM for overwrite
                 Dim oJson As JsonObject
                 oJson = Get_PostJson("PUT", "ProductTrees('CBM1000001'", jsBOM.ToString)
@@ -6466,16 +6468,26 @@ next_item:
 
 
                                     If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Stage Then
-                                        iStageEntry = GetStageEntry(sItemCode, oCompany)
 
 
-                                        ProductTreeStage = New JsonObject
-                                        ProductTreeStage.Add("StageEntry", iStageEntry.ToString)
-                                        ProductTreeStages = jsBOM("ProductTreeStage")
-                                        ProductTreeStages.Add(ProductTreeStage)
+                                        Try
+                                            iStageEntry = GetStageEntry(sItemCode, oCompany)
 
 
-                                        iStage += 1
+                                            ProductTreeStage = New JsonObject
+                                            ProductTreeStage.Add("StageEntry", iStageEntry.ToString)
+                                            ProductTreeStages = jsBOM("ProductTreeStages")
+                                            'If IsNothing(ProductTreeStages) Then
+                                            '    ProductTreeStages = New JsonArray
+                                            '    jsBOM.Add("ProductTreeStages", ProductTreeStages)
+                                            'End If
+                                            ProductTreeStages.Add(ProductTreeStage)
+                                            iStage += 1
+                                        Catch ex As Exception
+                                            Dim ex1 As New Exception("Route Error " & ex.Message)
+                                            Throw ex1
+                                        End Try
+
 
 
                                     ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Item Then
