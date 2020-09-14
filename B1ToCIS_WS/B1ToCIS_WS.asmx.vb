@@ -366,11 +366,6 @@ Public Class B1ToCIS_WS
                 s = "{""parameters"":""%7b%22quoteid%22%3a10006%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22BOGEN_BOGEN_DEV1%2c1%22%7d"",""quoteid"":""10003"",""prodmode"":true,""debug"":false}"
 
 
-
-                'JCS_SBOTESTUS
-                s = "{""parameters"":""%7b%22quoteid%22%3a10041%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22JCS_SBOTESTUS%2c1%22%7d"",""quoteid"":""10041"",""prodmode"":true,""debug"":false}"
-
-
                 'Bogen Production
                 s = "{""parameters"":""%7b%22quoteid%22%3a10118%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22BOGEN_BOGEN_PROD%2c1%22%7d"",""quoteid"":""10118"",""prodmode"":true,""debug"":false}"
 
@@ -379,6 +374,11 @@ Public Class B1ToCIS_WS
                 's = "{""parameters"":""%7b%22quoteid%22%3a20113%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22BOGEN_BOGEN_DEV1%2c1%22%7d"",""quoteid"":""20113"",""prodmode"":true,""debug"":false}"
                 s = "{""parameters"": {""quoteid"":11044,""dealerid"":5376,""dealeraccountnumber"":""C0008521"",""customerid"":5308,""customernumber"":""C0008521"",""pricelist"":"""",""date"":""2020-03-05"",""p.o. required"":""Y"",""customdata"":""BOGEN_DEV1,1"",""currencycode"":""USD""},""items"":[{""clientid"":""52"",""itemid"":""NQ-A2060"",""quantity"":1},{""clientid"":""53"",""itemid"":""NQ-A2120"",""quantity"":1},{""clientid"":""54"",""itemid"":""NQ-A2300"",""quantity"":1}]}"
 
+
+
+
+                'JCS_SBOTESTUS
+                s = "{""parameters"":""%7b%22quoteid%22%3a10062%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22JCS_SBOTESTUS%2c1%22%7d"",""quoteid"":""10062"",""prodmode"":true,""debug"":false}"
 
 
 

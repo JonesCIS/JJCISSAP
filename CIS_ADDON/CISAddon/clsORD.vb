@@ -131,7 +131,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "15.1"
+            sVersion = "15.5"
 
 
             Msg$ = "Class_New.0.1 UI Application"
@@ -6037,11 +6037,16 @@ Next_Field:
 
         Try
 
-            Dim psi As New ProcessStartInfo
-            psi.FileName = sBrowser
-            psi.Arguments = sURL
-            oProcess = System.Diagnostics.Process.Start(psi)
-            'oProcess = System.Diagnostics.Process.Start(sBrowser, sURL)
+            'Dim psi As New ProcessStartInfo
+            'psi.FileName = sBrowser
+            'psi.Arguments = sURL
+            'oProcess = System.Diagnostics.Process.Start(psi)
+            If sBrowser.Trim = "" Then
+                oProcess = System.Diagnostics.Process.Start(sURL)
+            Else
+                oProcess = System.Diagnostics.Process.Start(sBrowser, sURL)
+            End If
+
         Catch ex As Exception
             Dim ex2 As New Exception(ex.Message & " " & sBrowser & "'" & sURL)
             Throw ex2

@@ -167,7 +167,7 @@ Public Class Form1
 
                 'onrite
 
-                s = "{""parameters"":""%7b%22quoteid%22%3a449481%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""449481"",""prodmode"":true,""debug"":false}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a10062%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""10062"",""prodmode"":true,""debug"":false}"
 
                 TextBox1.Text = s
 
@@ -275,10 +275,12 @@ Public Class Form1
                 oCISDLL2.sExtKey = String.Empty
             End If
 
+            'SERVICE LAYER NO LONGER SUPPORTED BY WCF WINDOWS SERVICE. HANDLED IN WEB SERVICE B1T0CIS_WS!!!!!
+
             'If B1ServiceLayer.Trim <> "" Then
             '    'Connect to service Layer
 
-            '    bConnected = clsPerform.ConnectToB1ServiceLayer(oCISDLL2, True, sMsg)
+            '    bConnected = clsCISDLL2.ConnectToB1ServiceLayer(oCISDLL2, True, sMsg)
             '    If bConnected = False Then
             '        TextBox2.Text = sMsg
             '        Exit Sub
