@@ -2709,9 +2709,6 @@ Curr_return:
 
                 Next
 
-
-
-
                 If bAddNewAttachment Then
                     iret = oAttach2.Add
                     If iret = 0 Then
@@ -5080,10 +5077,7 @@ InvalidCustomer:
 
 
                                 If UCase(sBomType) <> "NONE" Then
-                                    CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode)
-
-
-
+                                    CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode, 1)
 
                                     'this is a new stand alone aggregate so finish up the config item
                                     'AddOneLine(oOrdr, bFirstLine, sConfigItemCode, "", dConfigTotalQty, 0, 0, "", "", 100, sAnswerText, False, dHdrDiscountPct, "", "", "", oQuoteHeader)
@@ -5253,7 +5247,7 @@ InvalidCustomer:
                                     'oQuestion.Contents = oBomContents
                                     'oQuestions(0) = oQuestion
 
-                                    CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig_Prev, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode)
+                                    CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig_Prev, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode, oProducListConfig_Prev.Quantity)
 
                                     'sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oBomContents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
 
@@ -5401,7 +5395,7 @@ Next_line:
                     'Create the new BOM and add to order
 
 
-                    CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode)
+                    CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig_Prev, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode, oProducListConfig_Prev.Quantity)
 
 
                     ' ''ReDim oQuestions(0)
@@ -5763,23 +5757,30 @@ Next_line:
     End Function
     Private Sub CreateNewBomAndAddToOrderSL(ByRef sBOM As String, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), _
                                       ByRef dTotPrice As Double, ByRef dCost As Double, ByRef sLineDescription As String, lPrices As List(Of Double), oQuoteHeader As CIS_API.clsQuote, _
-                                      oOrderJS As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sTaxCode As String)
+                                      oOrderJS As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sTaxCode As String, dQtyDiv As Decimal)
         Dim thisLine As Jayrock.Json.JsonObject, sAnswerText, DescriptionOverwrite As String, dPrice As Double
 
+        If dQtyDiv = 0 Then 'oProducListConfig.Quantity
+            dQtyDiv = 1
 
-        sBOM = GetOrCreateBOM_API(oProducListConfig, oContents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite)
+            'Else
+            '    dQtyDiv = oProducListConfig.Quantity
 
-        If oProducListConfig.Quantity = 0 Then
-            dPrice = dTotPrice
-        Else
-            dPrice = Math.Round(dTotPrice / oProducListConfig.Quantity, 2)
         End If
+
+
+
+        sBOM = GetOrCreateBOM_API(oProducListConfig, oContents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, dQtyDiv)
+
+        dPrice = dTotPrice
+        'dPrice = Math.Round(dTotPrice / dQtyDiv, 2)
+
 
         AddOneLineSL(oOrderJS, thisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM)
 
 
     End Sub
-    Public Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, oBomContents As CIS_API.clsProductListQuestion(), ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), iDealerId As Integer, ByRef DescriptionOverwrite As String) As String
+    Public Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, oBomContents As CIS_API.clsProductListQuestion(), ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), iDealerId As Integer, ByRef DescriptionOverwrite As String, Optional dQtyDivide As Decimal = 1) As String
         Dim oProductListQuestion As CIS_API.clsProductListQuestion
         Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
@@ -5834,6 +5835,7 @@ Next_line:
             DescriptionOverwrite = ""
 
             lPrices = New List(Of Double)
+
             For Each oProductListItem In oProducListConfigContents 'oProducListConfig.Contents 'oContents
 
                 i = i + 1
@@ -5880,12 +5882,13 @@ Next_line:
 
                                     If ePPSTrantype = PPSTranType.Material Then 'material
 
+                                        dQty = oProductListPartAggregate.Quantity / dQtyDivide
                                         sSeg = ";ItemId:" & oProductListPartAggregate.ItemName.Trim
                                         sJC1BOM &= sSeg
-                                        sSeg = ";Quantity:" & oProductListPartAggregate.Quantity.ToString
+                                        sSeg = ";Quantity:" & dQty.ToString
                                         sJC1BOM &= sSeg
 
-                                        dQty = oProductListPartAggregate.Quantity
+                                        dQty = oProductListPartAggregate.Quantity / dQtyDivide
 
                                         If bQuoteBuilder Then 'Quotebuilder
 
@@ -5993,11 +5996,6 @@ next_item:
 
 
             If bBOMSmtPt = True Then
-                If 1 = 2 Then
-                    sSmartPartItemCode = "CBM1000002"
-                    sBOM = "CBM1000008"
-                    sJC1BOM = "ItemId:Z300;Quantity:1;ItemId:Z405;Quantity:1;ItemId:Z506T;Quantity:1;ItemId:Z7MFX12;Quantity:1"
-                End If
 
                 If bVndSmtPt Then
                     sSmartPartItemCode = ""
@@ -6071,7 +6069,7 @@ next_item:
                 End If
 
                 If bBomExists = False Then
-                    CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType)
+                    CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
                 End If
 
             Else
@@ -6108,7 +6106,7 @@ next_item:
                 CreateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse)
 
                 'Create the BOM
-                CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType)
+                CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
             End If
 
             If bVndSmtPt Then
@@ -7108,7 +7106,7 @@ Next_Bom_Item:
         End If
 
     End Sub
-    Public Sub CreateBOM(oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), sBom As String, oCompany As SAPbobsCOM.Company, bIntegration As Boolean, sIntegration As String, sBomType As String)
+    Public Sub CreateBOM(oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), sBom As String, oCompany As SAPbobsCOM.Company, bIntegration As Boolean, sIntegration As String, sBomType As String, dQtyDivide As Decimal)
         Dim bOK As Boolean, iRet, iErr, i As Integer, sErr, spartnumber As String
         Dim oBOM As SAPbobsCOM.ProductTrees, bFirst As Boolean, smsg As String
         Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
@@ -7165,7 +7163,7 @@ Next_Bom_Item:
                 bFirst = True
 
 
-                HandleBOMItems(oBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany)
+                HandleBOMItems(oBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany, dQtyDivide)
 
 
                 s = oBOM.GetAsXML
@@ -8452,7 +8450,7 @@ Next_For:
         End If
 
     End Sub
-    Public Sub HandleBOMItems(oBOM As SAPbobsCOM.ProductTrees, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), bIntegration As Boolean, sIntegration As String, oCompany As SAPbobsCOM.Company)
+    Public Sub HandleBOMItems(oBOM As SAPbobsCOM.ProductTrees, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), bIntegration As Boolean, sIntegration As String, oCompany As SAPbobsCOM.Company, dQtyDivide As Decimal)
         Dim bOK As Boolean, iRet, iErr, i As Integer, sErr, spartnumber As String
         Dim bFirst, bFirstStage As Boolean, smsg As String
         Dim oProductListItem2 As CIS_API.clsProductListItem
@@ -8502,7 +8500,7 @@ Next_For:
 
                                 oProductListPartAggregate = oProductListItem2
                                 sItemCode = oProductListPartAggregate.ItemName
-                                dQuantity = oProductListPartAggregate.Quantity
+                                dQuantity = oProductListPartAggregate.Quantity / dQtyDivide
 
                                 sCategory = oProductListPartAggregate.Category
 
