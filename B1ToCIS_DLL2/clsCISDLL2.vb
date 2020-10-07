@@ -90,6 +90,12 @@ Public Class clsCISDLL2
     Public bCISIncQtyBr As Boolean
     Public bCancelQt As Boolean
     Public bOrdrDraft As Boolean
+    Public CISAPIEncr As CISAPIEncrType
+    Public Enum CISAPIEncrType
+        NONE
+        AES
+        DES
+    End Enum
     Public Enum PPSTranType
         Material
         Operation

@@ -100,6 +100,12 @@ Public Class clsORD
     Public bCISIncQtyBr As Boolean
     Public bCancelQt As Boolean
     Public bOrdrDraft As Boolean
+    Public CISAPIEncr As CISAPIEncrType
+    Public Enum CISAPIEncrType
+        NONE
+        AES
+        DES
+    End Enum
     Public Enum PPSTranType
         Material
         Operation
@@ -131,7 +137,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "15.5"
+            sVersion = "16.1"
 
 
             Msg$ = "Class_New.0.1 UI Application"
@@ -314,6 +320,7 @@ Public Class clsORD
 
 
                     'BOMConf
+                    AddOneConfigRecord("CISAPIEncr", "CIS Encryption  0=NONE,1=AES,2=DES", "N", sTname, "1")
                     AddOneConfigRecord("CISAPIKey", "CIS API Key", "N", sTname)
                     AddOneConfigRecord("CISAPIUser", "CIS API User", "N", sTname)
                     AddOneConfigRecord("CISAPIPwd", "CIS API Password", "N", sTname)
@@ -548,6 +555,11 @@ Public Class clsORD
                 bCISIncQtyBr = False
             End If
             oCISDLL2.bCISIncQtyBr = bCISIncQtyBr
+
+            'CISAPIEncr
+            GetOneConfigRec("CISAPIEncr", sYN, sValue)
+            CISAPIEncr = sValue
+            oCISDLL2.CISAPIEncr = CISAPIEncr
 
 
             'CancelQt
@@ -2869,7 +2881,7 @@ next_Item:
             oItemsGroup = oCompany.GetBusinessObject(oItemGroups)
             bFound = oItemsGroup.GetByKey(oItemSAP.ItemsGroupCode)
             If bFound = False Then
-                Dim ex As New Exception("CISItemFields Item Group not found for code: " & oItemSAP.ItemsGroupCode.ToString)
+                Dim ex As New Exception("CISItemFields Item Group not found for Code:" & oItemSAP.ItemsGroupCode.ToString)
                 Throw ex
             End If
 

@@ -56,6 +56,7 @@ Public Class B1ToCIS_WS
     Public dtCallStart As Date
     Private slCreds As Dictionary(Of String, String)
     Private bPLACEORDER, bUPDATEORDER, bSUBMITQUOTE, bUPDATESUBMITTED
+    Private CISAPIEncr As clsCISDLL2.CISAPIEncrType
 
     'Private oPerform As clsPerform
 
@@ -74,6 +75,16 @@ Public Class B1ToCIS_WS
         Dim oBody As Jayrock.Json.JsonObject
         'Dim oCISDLL2 As clsCISDLL2
         dtCallStart = Now
+
+
+        Try
+            CISAPIEncr = System.Configuration.ConfigurationManager.AppSettings("CISAPIEncr")
+            If CISAPIEncr = Nothing Then
+                CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE
+            End If
+        Catch ex As Exception
+            CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE
+        End Try
 
 
         Try
@@ -3136,20 +3147,35 @@ process:
     Function ExtractParameters(ByRef data As JsonObject, skey As String) As JsonObject
         Dim sParametersJson As String = String.Empty, sParametersDecoded As String = String.Empty, s As String
         Try
-            If (Not String.IsNullOrEmpty(skey)) Then
-                sParametersJson = data("parameters")
-                sParametersJson = Decrypt(skey, sParametersJson)
-            Else
-                sParametersJson = JsonConvert.ExportToString(data("parameters"))
-                If sParametersJson.Substring(0, 1) = "[" Or sParametersJson.Substring(0, 1) = "'" Then
-                    sParametersJson = sParametersJson.Substring(2, sParametersJson.Length - 4)
+
+
+            If CISAPIEncr = clsCISDLL2.CISAPIEncrType.DES Then
+
+                If (Not String.IsNullOrEmpty(skey)) Then
+                    sParametersJson = data("parameters")
+                    sParametersJson = Decrypt(skey, sParametersJson)
+                Else
+                    sParametersJson = JsonConvert.ExportToString(data("parameters"))
+                    If sParametersJson.Substring(0, 1) = "[" Or sParametersJson.Substring(0, 1) = "'" Then
+                        sParametersJson = sParametersJson.Substring(2, sParametersJson.Length - 4)
+                    End If
+                    If sParametersJson.Substring(0, 3) = "%22" Then
+                        sParametersJson = sParametersJson.Substring(3, sParametersJson.Length - 6)
+                    End If
+
                 End If
-                If sParametersJson.Substring(0, 3) = "%22" Then
-                    sParametersJson = sParametersJson.Substring(3, sParametersJson.Length - 6)
-                End If
+                sParametersDecoded = HttpUtility.UrlDecode(sParametersJson)
+
+            ElseIf CISAPIEncr = clsCISDLL2.CISAPIEncrType.AES Then
+
+
+            Else  'CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE
+
+
 
             End If
-            sParametersDecoded = HttpUtility.UrlDecode(sParametersJson)
+
+
 
 
             Return CType(JsonConvert.Import(sParametersDecoded), JsonObject)
