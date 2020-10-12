@@ -91,6 +91,13 @@ Public Class clsCISDLL2
     Public bCancelQt As Boolean
     Public bOrdrDraft As Boolean
     Public CISAPIEncr As CISAPIEncrType
+    Public ExtKey As String
+    Public ExtKeyAuth As String
+    Public ExtKeyCrypt As String
+    Public CISAPIKey As String
+    Public CISAPIKeyAuth As String
+    Public CISAPIKeyCrypt As String
+
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -211,7 +218,7 @@ Public Class clsCISDLL2
                 Case "2017"
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2017
                 Case "2019"
-                    oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2019
+                    'oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2019
                 Case "HANADB"
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_HANADB
             End Select
@@ -2097,117 +2104,138 @@ Curr_return:
 
     End Sub
     Private Sub SetConfigValue(sCode As String, sValue As String, sYN As String)
+        Try
 
-        If sValue Is Nothing Then
-            sValue = String.Empty
-        End If
-        If sYN Is Nothing Then
-            sYN = "N"
-        End If
 
-        sValue = sValue.Trim
-        sYN = sYN.Trim
-        sCode = sCode.Trim
 
-        Select Case sCode
-            Case "ItmGrp"
-                sItemGroup = sValue
-            Case "BOMWhse"
-                sBomWhse = sValue
-            Case "BOMType"
-                sBomType = sValue
-            Case "TextLine"
-                bAddTextLine = SetTrueFalse(sYN)
-            Case "MngSerBt"
-                sMngSerBt = sValue
-            Case "LinkBP"
-                sLinkBP = sValue
-            Case "TaxExCde"
-                sTaxExemptCode = sValue
-            Case "Custom"
-                sCompanyCustomized = sValue.ToString
-            Case "BomPlan"
-                sPlanningSystem = sValue
-            Case "DfltBrch"
-                If sValue.Trim <> "" Then
-                    'only overwrite the company default if not blank.
-                    sDfltBrch = sValue
-                End If
-            Case "BomTaxbl"
-                bBomTaxable = SetTrueFalse(sYN)
-            Case "InclQues"
-                sAnswerSeparator = sValue
-                SetQASeparator()
-                bIncludeQuestion = SetTrueFalse(sYN)
-            Case "CISSynST"
-                sUpdateShipTo = sYN
-            Case "ProdIntg"
-                sIntegration = sValue
-                bIntegration = SetTrueFalse(sYN)
-            Case "GnItmGrp"
-                sGenericItemGroup = sValue
-            Case "CCustPth"
-                sCustomerConfirmation = sValue
-            Case "BOMSmtPt"
-                bBOMSmtPt = SetTrueFalse(sYN)
-            Case "VndSmtPt"
-                bVndSmtPt = SetTrueFalse(sYN)
-            Case "BomAnDsc"
-                bBomAnsDesc = SetTrueFalse(sYN)
-            Case "CVendPth"
-                sVendorConfirmation = sValue
-            Case "AltPrLst"
-                sAltPrLst = sValue
-                bAltPrLst = SetTrueFalse(sYN)
-            Case "CISAPIKey"
-                CISKey = sValue
-            Case "CISAPIUser"
-                CISUser = sValue
-            Case "CISAPIPwd"
-                CISPwd = sValue
-            Case "CISAPIUrl"
-                CIS_APIUrl = sValue
-                'sPriceList, sCostList, sMsrpPriceList
-            Case "PriceLst"
-                sPriceList = sValue
-            Case "MsrpPriceList"
-                sMsrpPriceList = sValue
-            Case "CostList"
-                sCostList = sValue
-            Case "CustCISItm"
-                sCustCISItm = sValue
-                bCustCISItm = SetTrueFalse(sYN)
-            Case "SlsRepCk"
-                bSlsRepCk = SetTrueFalse(sYN)
-            Case "mPlaceOr"
-                bPLACEORDER = SetTrueFalse(sYN)
-            Case "mSUBQuot"
-                bSUBMITQUOTE = SetTrueFalse(sYN)
-            Case "mUpdQuot"
-                bUPDATESUBMITTED = SetTrueFalse(sYN)
-            Case "mUpdtOrd"
-                bUPDATEORDER = SetTrueFalse(sYN)
-            Case "CISSynCn"
-                bCISSynCn = SetTrueFalse(sYN)
-            Case "CISQtCnMd"
-                bCISQtCnMd = SetTrueFalse(sYN)
-                sCISQtCnMd = sValue
-            Case "CISGetQt"
-                bCISGetQt = SetTrueFalse(sYN)
-                sCISGetQt = sValue
-            Case "CISGetAt"
-                bCISGetAt = SetTrueFalse(sYN)
-                sCISGetAt = sValue
-            Case "TempFld"
-                sTempFld = sValue
-            Case "CISIncQtyBr"
-                bCISIncQtyBr = SetTrueFalse(sYN)
-            Case "CancelQt"
-                bCancelQt = SetTrueFalse(sYN)
-            Case "OrdrDraft"
-                bOrdrDraft = SetTrueFalse(sYN)
+            If sValue Is Nothing Then
+                sValue = String.Empty
+            End If
+            If sYN Is Nothing Then
+                sYN = "N"
+            End If
 
-        End Select
+            sValue = sValue.Trim
+            sYN = sYN.Trim
+            sCode = sCode.Trim
+
+            Select Case sCode
+                Case "ItmGrp"
+                    sItemGroup = sValue
+                Case "BOMWhse"
+                    sBomWhse = sValue
+                Case "BOMType"
+                    sBomType = sValue
+                Case "TextLine"
+                    bAddTextLine = SetTrueFalse(sYN)
+                Case "MngSerBt"
+                    sMngSerBt = sValue
+                Case "LinkBP"
+                    sLinkBP = sValue
+                Case "TaxExCde"
+                    sTaxExemptCode = sValue
+                Case "Custom"
+                    sCompanyCustomized = sValue.ToString
+                Case "BomPlan"
+                    sPlanningSystem = sValue
+                Case "DfltBrch"
+                    If sValue.Trim <> "" Then
+                        'only overwrite the company default if not blank.
+                        sDfltBrch = sValue
+                    End If
+                Case "BomTaxbl"
+                    bBomTaxable = SetTrueFalse(sYN)
+                Case "InclQues"
+                    sAnswerSeparator = sValue
+                    SetQASeparator()
+                    bIncludeQuestion = SetTrueFalse(sYN)
+                Case "CISSynST"
+                    sUpdateShipTo = sYN
+                Case "ProdIntg"
+                    sIntegration = sValue
+                    bIntegration = SetTrueFalse(sYN)
+                Case "GnItmGrp"
+                    sGenericItemGroup = sValue
+                Case "CCustPth"
+                    sCustomerConfirmation = sValue
+                Case "BOMSmtPt"
+                    bBOMSmtPt = SetTrueFalse(sYN)
+                Case "VndSmtPt"
+                    bVndSmtPt = SetTrueFalse(sYN)
+                Case "BomAnDsc"
+                    bBomAnsDesc = SetTrueFalse(sYN)
+                Case "CVendPth"
+                    sVendorConfirmation = sValue
+                Case "AltPrLst"
+                    sAltPrLst = sValue
+                    bAltPrLst = SetTrueFalse(sYN)
+                Case "CISAPIKey"
+                    CISKey = sValue
+                Case "CISAPIUser"
+                    CISUser = sValue
+                Case "CISAPIPwd"
+                    CISPwd = sValue
+                Case "CISAPIUrl"
+                    CIS_APIUrl = sValue
+                    'sPriceList, sCostList, sMsrpPriceList
+                Case "PriceLst"
+                    sPriceList = sValue
+                Case "MsrpPriceList"
+                    sMsrpPriceList = sValue
+                Case "CostList"
+                    sCostList = sValue
+                Case "CustCISItm"
+                    sCustCISItm = sValue
+                    bCustCISItm = SetTrueFalse(sYN)
+                Case "SlsRepCk"
+                    bSlsRepCk = SetTrueFalse(sYN)
+                Case "mPlaceOr"
+                    bPLACEORDER = SetTrueFalse(sYN)
+                Case "mSUBQuot"
+                    bSUBMITQUOTE = SetTrueFalse(sYN)
+                Case "mUpdQuot"
+                    bUPDATESUBMITTED = SetTrueFalse(sYN)
+                Case "mUpdtOrd"
+                    bUPDATEORDER = SetTrueFalse(sYN)
+                Case "CISSynCn"
+                    bCISSynCn = SetTrueFalse(sYN)
+                Case "CISQtCnMd"
+                    bCISQtCnMd = SetTrueFalse(sYN)
+                    sCISQtCnMd = sValue
+                Case "CISGetQt"
+                    bCISGetQt = SetTrueFalse(sYN)
+                    sCISGetQt = sValue
+                Case "CISGetAt"
+                    bCISGetAt = SetTrueFalse(sYN)
+                    sCISGetAt = sValue
+                Case "TempFld"
+                    sTempFld = sValue
+                Case "CISIncQtyBr"
+                    bCISIncQtyBr = SetTrueFalse(sYN)
+                Case "CancelQt"
+                    bCancelQt = SetTrueFalse(sYN)
+                Case "OrdrDraft"
+                    bOrdrDraft = SetTrueFalse(sYN)
+                Case "ExtKey"
+                    ExtKey = sValue
+                Case "ExtKeyAuth"
+                    ExtKeyAuth = sValue
+                Case "ExtKeyCrypt"
+                    ExtKeyCrypt = sValue
+                Case "CISAPIKey"
+                    CISAPIKey = sValue
+                Case "CISAPIKeyAuth"
+                    CISAPIKeyAuth = sValue
+                Case "CISAPIKeyCrypt"
+                    CISAPIKeyCrypt = sValue
+            End Select
+
+
+        Catch ex As Exception
+
+            Throw ex
+
+        End Try
 
     End Sub
     Public Sub SetQASeparator()

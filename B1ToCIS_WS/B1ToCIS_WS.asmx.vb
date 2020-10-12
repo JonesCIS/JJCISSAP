@@ -76,9 +76,15 @@ Public Class B1ToCIS_WS
         'Dim oCISDLL2 As clsCISDLL2
         dtCallStart = Now
 
+        If handshake.Trim = "" Then
+            Dim ex1 As New Exception("ERROR_UNSUPPORTED (-1) " & operation & " Blank handshake in System Options")
+            Throw ex1
+        End If
+
 
         Try
-            CISAPIEncr = System.Configuration.ConfigurationManager.AppSettings("CISAPIEncr")
+            s = System.Configuration.ConfigurationManager.AppSettings("CISAPIEncr")
+            CISAPIEncr = CInt(s)
             If CISAPIEncr = Nothing Then
                 CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE
             End If
@@ -300,14 +306,16 @@ Public Class B1ToCIS_WS
             End Try
 
 
-            '
-            sHandshake = System.Configuration.ConfigurationManager.AppSettings("handshake")
-            Try
-                sh = sHandshake.Trim
-            Catch ex As Exception
-                Dim ex2 As New Exception("Invalid Handshake:" & handshake)
-                Throw ex2
-            End Try
+            '*Handshake no longer required in web.config. Now is index to company for Multi-Tenant support
+            ''sHandshake = System.Configuration.ConfigurationManager.AppSettings("handshake")
+            ''Try
+            ''    sh = sHandshake.Trim
+            ''Catch ex As Exception
+            ''    Dim ex2 As New Exception("Invalid Handshake:" & handshake)
+            ''    Throw ex2
+            ''End Try
+
+
 
             If operation = OP_B1Test Then
 
@@ -319,26 +327,36 @@ Public Class B1ToCIS_WS
             End If
 
 
-            If (handshake = sh) Then
-
-                If data.Substring(0, 1) = Chr(34) Then
-                    data = data.Substring(2, data.Length - 4)
-
-                End If
-
-                Try
-                    obj = CType(JsonConvert.Import(data), JsonObject)
-                Catch ex As Exception
-                    Dim ex2 As New Exception("Invalid JSON Data: " & data)
-                    Throw ex2
-                End Try
+            '********************Handshake is now index to company for Multi-Tenant support and required. Will be checked later. Cannot Be Blank
 
 
+            ''If (handshake = sh) Then
 
-            Else
-                Dim ex2 As New Exception("Invalid Handshake:" & handshake)
-                Throw ex2
-            End If
+            ''    If data.Substring(0, 1) = Chr(34) Then
+            ''        data = data.Substring(2, data.Length - 4)
+
+            ''    End If
+
+            ''    Try
+            ''        obj = CType(JsonConvert.Import(data), JsonObject)
+            ''    Catch ex As Exception
+            ''        Try
+            ''            s = HttpUtility.UrlDecode(data)
+            ''            obj = CType(JsonConvert.Import(s), JsonObject)
+
+            ''        Catch
+
+            ''            Dim ex2 As New Exception("Invalid JSON Data: " & data)
+            ''            Throw ex2
+            ''        End Try
+
+            ''    End Try
+
+
+            ''Else
+            ''    Dim ex2 As New Exception("Invalid Handshake:" & handshake)
+            ''    Throw ex2
+            ''End If
 
             '
             If 1 = 2 Then
@@ -423,35 +441,46 @@ Public Class B1ToCIS_WS
 
 process:
 
-            sExtKey = System.Configuration.ConfigurationManager.AppSettings("ExternalWebServiceKey")
+            '******* Index to company is now in handshake *******
+            company = handshake.Trim
 
-            objParameters = ExtractParameters(obj, sExtKey)
 
-            If bDetailForceFile Then
-                sw.WriteLine("parameters: " & objParameters.ToString)
-                sw.WriteLine()
-                sw.Flush()
-            End If
+            ''objParameters = ExtractParameters(obj, sExtKey)
 
-            Try
-                company = objParameters("company").ToString
-            Catch ex As Exception
-                Try
-                    customdata = objParameters("customdata").ToString
-                    ar = customdata.Split(",")
-                    company = ar(0)
 
-                Catch ex1 As Exception
-                    Dim ex2 As New Exception("Company must be set up in Data Field in CIS System Options for Third Party Integration.")
-                    Throw ex2
-                End Try
+            ''If bDetailForceFile Then
+            ''    sw.WriteLine("parameters: " & objParameters.ToString)
+            ''    sw.WriteLine()
+            ''    sw.Flush()
+            ''End If
 
-            End Try
+            ''If CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE Then
 
-            If company.Trim = "" Then
-                Dim ex As New Exception("Invalid company parameter - blank!")
-                Throw ex
-            End If
+            ''ElseIf CISAPIEncr = clsCISDLL2.CISAPIEncrType.DES Then
+
+            ''Else 'If CISAPIEncr = clsCISDLL2.CISAPIEncrType.AES Then
+
+            ''End If
+
+            ''Try
+            ''    company = objParameters("company").ToString
+            ''Catch ex As Exception
+            ''    Try
+            ''        customdata = objParameters("customdata").ToString
+            ''        ar = customdata.Split(",")
+            ''        company = ar(0)
+
+            ''    Catch ex1 As Exception
+            ''        Dim ex2 As New Exception("Company must be set up in Data Field in CIS System Options for Third Party Integration.")
+            ''        Throw ex2
+            ''    End Try
+
+            ''End Try
+
+            ''If company.Trim = "" Then
+            ''    Dim ex As New Exception("Invalid company parameter - blank!")
+            ''    Throw ex
+            ''End If
 
             If operation = "REVERTSTATUS" Then
                 Dim ex1 As New Exception("Illegal operation - REVERTSTATUS not supported!")
@@ -503,7 +532,7 @@ process:
                 InitializeServiceLayer(dtCallStart)
                 oCISDLL2.InitConstantsSL()
                 oCISDLL2.TestOperationEnabled(operation)
-                oCISDLL2.strCompanyDB = company
+                oCISDLL2.strCompanyDB = slCreds("SAPDBName")
 
                 If operation = OP_GETITEMINFO Then
 
@@ -517,6 +546,8 @@ process:
                         'See commented code in GetItemInfoSL
 
                     End If
+
+                    obj = DecryptData(data, oCISDLL2.ExtKey)
 
                     s = oCISDLL2.GetItemInfoSL(source, w, obj, iMSRP_PRICELIST)
 
@@ -682,6 +713,8 @@ process:
                 sOneSplit = sOneConfig.Split("=")
                 slCreds.Add(sOneSplit(0), sOneSplit(1))
             Next
+
+
 
         Catch ex As Exception
             Dim ex1 As New Exception("Check Service Layer company credentials in web.config " & company)
@@ -3144,8 +3177,9 @@ process:
         w.WriteEndObject()
 
     End Sub
-    Function ExtractParameters(ByRef data As JsonObject, skey As String) As JsonObject
+    Function DecryptData(ByRef data As String, skey As String) As JsonObject
         Dim sParametersJson As String = String.Empty, sParametersDecoded As String = String.Empty, s As String
+        Dim sDataDecoded As String, objData As JsonObject
         Try
 
 
@@ -3165,13 +3199,62 @@ process:
 
                 End If
                 sParametersDecoded = HttpUtility.UrlDecode(sParametersJson)
+                Return CType(JsonConvert.Import(sParametersDecoded), JsonObject)
 
             ElseIf CISAPIEncr = clsCISDLL2.CISAPIEncrType.AES Then
 
 
             Else  'CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE
 
+                sDataDecoded = HttpUtility.UrlDecode(data)
+                'objData = 
+                Return CType(JsonConvert.Import(sDataDecoded), JsonObject)
 
+            End If
+
+
+
+
+            Return CType(JsonConvert.Import(sParametersDecoded), JsonObject)
+        Catch ex As Exception
+            s = ex.Message
+            Dim ex1 As New Exception("Error in ExtractParameters: " & s)
+            Throw ex1
+            Return Nothing
+        End Try
+    End Function
+    Function ExtractParameters(ByRef data As JsonObject, skey As String) As JsonObject
+        Dim sParametersJson As String = String.Empty, sParametersDecoded As String = String.Empty, s As String
+        Dim sDataDecoded As String, objData As JsonObject, strData As String
+        Try
+
+
+            If CISAPIEncr = clsCISDLL2.CISAPIEncrType.DES Then
+
+                If (Not String.IsNullOrEmpty(skey)) Then
+                    sParametersJson = data("parameters")
+                    sParametersJson = Decrypt(skey, sParametersJson)
+                Else
+                    sParametersJson = JsonConvert.ExportToString(data("parameters"))
+                    If sParametersJson.Substring(0, 1) = "[" Or sParametersJson.Substring(0, 1) = "'" Then
+                        sParametersJson = sParametersJson.Substring(2, sParametersJson.Length - 4)
+                    End If
+                    If sParametersJson.Substring(0, 3) = "%22" Then
+                        sParametersJson = sParametersJson.Substring(3, sParametersJson.Length - 6)
+                    End If
+
+                End If
+                sParametersDecoded = HttpUtility.UrlDecode(sParametersJson)
+                Return CType(JsonConvert.Import(sParametersDecoded), JsonObject)
+
+            ElseIf CISAPIEncr = clsCISDLL2.CISAPIEncrType.AES Then
+
+
+            Else  'CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE
+
+                sDataDecoded = HttpUtility.UrlDecode(data.ToString)
+                'objData = 
+                Return CType(JsonConvert.Import(sDataDecoded), JsonObject)
 
             End If
 

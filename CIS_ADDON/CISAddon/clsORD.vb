@@ -286,6 +286,8 @@ Public Class clsORD
                     AddOneConfigRecord("CISUrl", "CIS Web Service Url", "N", sTname)
                     AddOneConfigRecord("CISUser", "CIS user", "N", sTname)
                     AddOneConfigRecord("CISPwd", "CIS Password", "N", sTname)
+                    AddOneConfigRecord("CISAPIKeyAuth", "CIS API AES Auth Key", "N", sTname)
+                    AddOneConfigRecord("CISAPIKeyCrypt", "CIS API AES Crypt Key", "N", sTname)
                     AddOneConfigRecord("CISKey", "CIS Key", "N", sTname)
                     AddOneConfigRecord("CISGetQt", "Get Quote PDF", "N", sTname, "CUSTOMERQUOTE")
                     AddOneConfigRecord("CISGetAt", "Get Attachments PDFs", "N", sTname, "PO")
@@ -295,6 +297,8 @@ Public Class clsORD
                     AddOneConfigRecord("CancelQt", "Cancel Quote if Order Cancelled", "N", sTname)
                     AddOneConfigRecord("ExtUrl", "External Web Service url", "N", sTname)
                     AddOneConfigRecord("ExtKey", "ExternalWebServiceKey", "N", sTname)
+                    AddOneConfigRecord("ExtKeyAuth", "External AES Auth Key", "N", sTname)
+                    AddOneConfigRecord("ExtKeyCrypt", "External AES Crypt Key", "N", sTname)
                     AddOneConfigRecord("ExtHsk", "External Web Handshake", "N", sTname)
                     AddOneConfigRecord("B1Sych", "Synch Data to B1", "N", sTname)
                     '
@@ -320,6 +324,7 @@ Public Class clsORD
 
 
                     'BOMConf
+                    AddOneConfigRecord("CISAPIAuthKey", "CIS Encryption  0=NONE,1=AES,2=DES", "N", sTname, "1")
                     AddOneConfigRecord("CISAPIEncr", "CIS Encryption  0=NONE,1=AES,2=DES", "N", sTname, "1")
                     AddOneConfigRecord("CISAPIKey", "CIS API Key", "N", sTname)
                     AddOneConfigRecord("CISAPIUser", "CIS API User", "N", sTname)
