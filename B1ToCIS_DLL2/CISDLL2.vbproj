@@ -23,7 +23,7 @@
     <OutputPath>bin\Debug\</OutputPath>
     <DocumentationFile>CISDLL2.xml</DocumentationFile>
     <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022</NoWarn>
-    <PlatformTarget>x86</PlatformTarget>
+    <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -75,6 +75,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="clsCISDLL2.vb" />
+    <Compile Include="clsEncryption.vb" />
     <Compile Include="clsPPSOne.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />
     <Compile Include="My Project\Application.Designer.vb">
@@ -116,7 +117,7 @@
       <CustomToolNamespace>My</CustomToolNamespace>
       <LastGenOutput>Settings.Designer.vb</LastGenOutput>
     </None>
-    <None Include="Web References\CIS_API\cis_api4.wsdl" />
+    <None Include="Web References\CIS_API\cis_api5.wsdl" />
     <None Include="Web References\CIS_API\clsAggQueryResponse.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
@@ -124,6 +125,9 @@
       <DependentUpon>Reference.map</DependentUpon>
     </None>
     <None Include="Web References\CIS_API\clsCreateAggregateResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CIS_API\clsCreateConfigurationFromTemplateDataResponse.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
     <None Include="Web References\CIS_API\clsCreateContactResponse.datasource">
@@ -154,6 +158,9 @@
       <DependentUpon>Reference.map</DependentUpon>
     </None>
     <None Include="Web References\CIS_API\clsGetAggregateResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CIS_API\clsGetConfigurationTemplateDataResponse.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
     <None Include="Web References\CIS_API\clsGetContactResponse.datasource">
@@ -249,10 +256,10 @@
     <WebReferences Include="Web References\" />
   </ItemGroup>
   <ItemGroup>
-    <WebReferenceUrl Include="http://lecosapqb.cisuat2.com/webservices/cis_api4.asmx">
+    <WebReferenceUrl Include="http://sapb1qb.cisuat2.com/WebServices/cis_api5.asmx">
       <UrlBehavior>Dynamic</UrlBehavior>
       <RelPath>Web References\CIS_API\</RelPath>
-      <UpdateFromURL>http://lecosapqb.cisuat2.com/webservices/cis_api4.asmx</UpdateFromURL>
+      <UpdateFromURL>http://sapb1qb.cisuat2.com/WebServices/cis_api5.asmx</UpdateFromURL>
       <ServiceLocationURL>
       </ServiceLocationURL>
       <CachedDynamicPropName>
@@ -260,9 +267,6 @@
       <CachedAppSettingsObjectName>MySettings</CachedAppSettingsObjectName>
       <CachedSettingsPropName>CISDLL2_CIS_API_CIS_API4</CachedSettingsPropName>
     </WebReferenceUrl>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Web References\CIS_API\cis_api4.disco" />
   </ItemGroup>
   <ItemGroup>
     <COMReference Include="SAPbobsCOM">
@@ -274,6 +278,9 @@
       <Isolated>False</Isolated>
       <EmbedInteropTypes>True</EmbedInteropTypes>
     </COMReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Web References\CIS_API\cis_api5.disco" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

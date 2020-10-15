@@ -56,7 +56,6 @@ Public Class B1ToCIS_WS
     Public dtCallStart As Date
     Private slCreds As Dictionary(Of String, String)
     Private bPLACEORDER, bUPDATEORDER, bSUBMITQUOTE, bUPDATESUBMITTED
-    Private CISAPIEncr As clsCISDLL2.CISAPIEncrType
 
     'Private oPerform As clsPerform
 
@@ -64,7 +63,7 @@ Public Class B1ToCIS_WS
 
     <WebMethod(Description:="Perform Operation")> _
     Public Function Perform(ByVal handshake As String, ByVal source As String, ByVal operation As String, ByVal data As String) As String
-        Dim w As New JsonTextWriter, s, sh As String, bOK As Boolean
+        Dim w As New JsonTextWriter, s, sh, sUnencrypted As String, bOK As Boolean
         Dim sLogFilePath, sHandshake As String, logfile As TextWriterTraceListener
         'Dim sw As System.IO.StreamWriter '"C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\LogFile.txt")
         Dim obj As JsonObject = Nothing, sConfig As String, sMsg As String
@@ -77,20 +76,22 @@ Public Class B1ToCIS_WS
         dtCallStart = Now
 
         If handshake.Trim = "" Then
-            Dim ex1 As New Exception("ERROR_UNSUPPORTED (-1) " & operation & " Blank handshake in System Options")
+            Dim ex1 As New Exception("ERROR_UNSUPPORTED (-1) " & operation & " Blank handshake in System Options - Company Index")
             Throw ex1
         End If
 
 
-        Try
-            s = System.Configuration.ConfigurationManager.AppSettings("CISAPIEncr")
-            CISAPIEncr = CInt(s)
-            If CISAPIEncr = Nothing Then
-                CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE
-            End If
-        Catch ex As Exception
-            CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE
-        End Try
+
+
+        'Try
+        '    s = System.Configuration.ConfigurationManager.AppSettings("CISAPIEncr")
+        '    CISAPIEncr = CInt(s)
+        '    If CISAPIEncr = Nothing Then
+        '        CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE
+        '    End If
+        'Catch ex As Exception
+        '    CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE
+        'End Try
 
 
         Try
@@ -414,7 +415,7 @@ Public Class B1ToCIS_WS
 
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
-                GoTo process
+                'GoTo process
 
                 operation = OP_UPDATECUSTOMER
                 s = "{""parameters"":{""customdata"":""ONRITE_TEST_09,1""} ,""cardcode"":""1130641""}"
@@ -422,6 +423,9 @@ Public Class B1ToCIS_WS
                 data = s
 
                 operation = OP_SHIPTOINFO
+                'AES
+                s = ""
+
                 s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdveoc8iPBVTbZNjKQJ78eerLLhpXK/ySHrsqkRpBxsUzyXqpVHYIEgsx52YuPimNDcVhDkN/hU2xALYytyc8VdETsfJqfET7gU1Hel9qjJOx4DoW1P/xMbXU4kjHEXy9Dl3OzreEmOi75M1Ay/lteCuBba8PLOQxNpOfUa4JhttDlJFuBnWWQm7+QNHfxQ+DaKQfrRQX7CAjUBA/j8hwBiDJrkpb/gEYpwTXGP9Sx0po7viwRpNDUTO3qsg97Zh/AQ6yfO709OJ1RBp3KAyS/nafy7XzzcBRPQXAwc07EIYTQz/1ZvqV1RldMxmLsjtnpMlOPDCUTpkwn32MCSeg2HXKi00AERDbe3h9dMaT2xXDY6ebynLHHJqjJS6pzuANah2SQuhevrRQTU9Etx5VtPpyKqaNgajsy6mq5BtzTnc7SuYNLLk7sMSxtmSb6uDyTdfXSnYHdtrKYIIEFVvKC6qjysR7VAbURlSm5BB4eFi0E"", ""customerid"":270,""customernumber"":""1130641"",""shiptoid"":100,""shiptoname"":""Dennis Hair Styling""}"
                 s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22ONRITE_TEST_09%2c26%22%7d"", ""customerid"":270,""customernumber"":""1130641"",""shiptoid"":100,""shiptoname"":""Dennis Hair Styling""}"
 
@@ -429,7 +433,9 @@ Public Class B1ToCIS_WS
                 s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22raz_sandbox2%2c26%22%7d"", ""customerid"":270,""customernumber"":""C00292"",""shiptoid"":100,""shiptoname"":""Harrington Surgical""}"
 
                 s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%22C%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22LECO_UAT%2c26%22%7d"", ""customerid"":270,""customernumber"":""C-011"",""shiptoid"":100,""shiptoname"":""Physical""}"
-                s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%22C%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22FRANKE_UAT_OFFICIAL%2c26%22%7d"", ""customerid"":270,""customernumber"":""00835"",""shiptoid"":100,""shiptoname"":""Ship To""}"
+
+                s = "{""parameters"":""%7b%22quoteid%22%3a10062%2c%22customerid%22%3a46%2c%22customernumber%22%3a%22C20000%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22JCS_SBOTESTUS%2c26%22%7d"", ""customerid"":270,""customernumber"":""C20000"",""shiptoid"":100,""shiptoname"":""Ship to""}"
+                s = "%7b%22parameters%22%3a%7b%22quoteid%22%3a0%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22C20000%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222020-10-13%22%2c%22customdata%22%3a%22JCS_SBOTESTUS%2c1%22%2c%22currencycode%22%3a%22USD%22%2c%22IncludeQuantityPricingData%22%3afalse%7d%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22C20000%22%2c%22shiptoid%22%3a1%2c%22shiptoname%22%3a%22Ship+to%22%7d"
 
 
                 '%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c
@@ -487,6 +493,21 @@ process:
                 Throw ex1
             End If
 
+            If 1 = 2 Then
+
+                s = HttpUtility.UrlDecode(data.ToString)
+
+                'AES enrypt for testing
+                Dim skey As String = "F722F7F03A8CDEC3DC5CA7662DA82F7214C79504D6ED0FAB207F31E8DA078FB0"
+                Dim sAuth As String = "D05E9CCD32419D48F988F1E8987BB1F4A161CEF8E379B424FA60670058FC3652"
+                data = clsCISDLL2.EncryptAES(s, skey, sAuth)
+                data = HttpUtility.UrlEncode(data.ToString)
+
+                ''            'objData = 
+
+
+            End If
+
 
             If bSERVICE_LAYER = False Then
 
@@ -499,6 +520,8 @@ process:
 
 
                 InsertJC1Log(operation, data, "SUBMIT")
+
+                'obj = DecryptData(data)
 
                 If operation = OP_GETITEMINFO Then
 
@@ -534,6 +557,8 @@ process:
                 oCISDLL2.TestOperationEnabled(operation)
                 oCISDLL2.strCompanyDB = slCreds("SAPDBName")
 
+                obj = DecryptData(data)
+
                 If operation = OP_GETITEMINFO Then
 
                     If oCISDLL2.bCISIncQtyBr Then
@@ -547,7 +572,7 @@ process:
 
                     End If
 
-                    obj = DecryptData(data, oCISDLL2.ExtKey)
+
 
                     s = oCISDLL2.GetItemInfoSL(source, w, obj, iMSRP_PRICELIST)
 
@@ -593,6 +618,13 @@ process:
                 InsertJC1Log(operation, s, "RESULT")
             End If
 
+            sUnencrypted = ""
+            If oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.AES Then
+                sUnencrypted = s
+                s = clsCISDLL2.EncryptAES(s, oCISDLL2.ExtKeyCrypt, oCISDLL2.ExtKeyAuth)
+            End If
+            s = HttpUtility.UrlEncode(s)
+
             If bDetailForceFile Then
                 If bSERVICE_LAYER Then
                     sw.WriteLine("BATCH CODE:" & oCISDLL2.BatchCode)
@@ -602,11 +634,21 @@ process:
                 End If
 
                 sw.WriteLine(s)
+                If sUnencrypted.Trim <> "" Then
+                    sw.WriteLine("Decrypted: ")
+                    sw.WriteLine(sUnencrypted)
+                End If
                 If sTime.Trim <> "" Then
                     sw.WriteLine(sTime)
                 End If
                 sw.Flush()
             End If
+
+            If oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.AES Then
+                s = clsCISDLL2.EncryptAES(s, oCISDLL2.ExtKeyCrypt, oCISDLL2.ExtKeyAuth)
+            End If
+
+
 
             Return s
 
@@ -3177,18 +3219,25 @@ process:
         w.WriteEndObject()
 
     End Sub
-    Function DecryptData(ByRef data As String, skey As String) As JsonObject
+    Function DecryptData(ByRef data As String) As JsonObject
         Dim sParametersJson As String = String.Empty, sParametersDecoded As String = String.Empty, s As String
-        Dim sDataDecoded As String, objData As JsonObject
+        Dim sDataDecoded As String, objItems As JsonArray, objData, objHeader, objParameters As JsonObject
+        Dim sKey As String, bKey, bAuth As Byte(), ReturnJSON As JsonObject
         Try
 
+            sKey = oCISDLL2.ExtKey
 
-            If CISAPIEncr = clsCISDLL2.CISAPIEncrType.DES Then
+            If oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.DES Then
 
-                If (Not String.IsNullOrEmpty(skey)) Then
-                    sParametersJson = data("parameters")
-                    sParametersJson = Decrypt(skey, sParametersJson)
+                If (Not String.IsNullOrEmpty(sKey)) Then
+                    objData = CType(JsonConvert.Import(data), JsonObject)
+                    sParametersJson = objData("parameters")
+                    sParametersJson = Decrypt(sKey, sParametersJson)
+                    ReturnJSON = objData
+                    ReturnJSON.Remove("parameters")
+                    'ReturnJSON.Remove("items")
                 Else
+                    ReturnJSON = New JsonObject
                     sParametersJson = JsonConvert.ExportToString(data("parameters"))
                     If sParametersJson.Substring(0, 1) = "[" Or sParametersJson.Substring(0, 1) = "'" Then
                         sParametersJson = sParametersJson.Substring(2, sParametersJson.Length - 4)
@@ -3198,21 +3247,37 @@ process:
                     End If
 
                 End If
+                'objItems = objData("items")
                 sParametersDecoded = HttpUtility.UrlDecode(sParametersJson)
-                Return CType(JsonConvert.Import(sParametersDecoded), JsonObject)
+                objParameters = CType(JsonConvert.Import(sParametersDecoded), JsonObject)
 
-            ElseIf CISAPIEncr = clsCISDLL2.CISAPIEncrType.AES Then
+                ReturnJSON.Add("parameters", objParameters)
+                'If Not IsNothing(objItems) Then
+                '    Try
+                '        ReturnJSON.Add("items", objItems)
+                '    Catch ex As Exception
+                '        Throw ex
+                '    End Try
+                'End If
+                'Return CType(JsonConvert.Import(sParametersDecoded), JsonObject)
+
+            ElseIf oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.AES Then
+                bKey = Encryption.AESThenHMAC.HexStringToBytes(oCISDLL2.ExtKeyCrypt)
+                bAuth = Encryption.AESThenHMAC.HexStringToBytes(oCISDLL2.ExtKeyAuth)
+                sDataDecoded = HttpUtility.UrlDecode(data)
+                sDataDecoded = Encryption.AESThenHMAC.SimpleDecrypt(sDataDecoded, bKey, bAuth)
+                ReturnJSON = CType(JsonConvert.Import(sDataDecoded), JsonObject)
+
 
 
             Else  'CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE
 
                 sDataDecoded = HttpUtility.UrlDecode(data)
-                'objData = 
-                Return CType(JsonConvert.Import(sDataDecoded), JsonObject)
+                ReturnJSON = CType(JsonConvert.Import(sDataDecoded), JsonObject)
 
             End If
 
-
+            Return ReturnJSON
 
 
             Return CType(JsonConvert.Import(sParametersDecoded), JsonObject)
@@ -3223,52 +3288,52 @@ process:
             Return Nothing
         End Try
     End Function
-    Function ExtractParameters(ByRef data As JsonObject, skey As String) As JsonObject
-        Dim sParametersJson As String = String.Empty, sParametersDecoded As String = String.Empty, s As String
-        Dim sDataDecoded As String, objData As JsonObject, strData As String
-        Try
+    ''Function ExtractParameters(ByRef data As JsonObject, skey As String) As JsonObject
+    ''    Dim sParametersJson As String = String.Empty, sParametersDecoded As String = String.Empty, s As String
+    ''    Dim sDataDecoded As String, objData As JsonObject, strData As String
+    ''    Try
 
 
-            If CISAPIEncr = clsCISDLL2.CISAPIEncrType.DES Then
+    ''        If CISAPIEncr = clsCISDLL2.CISAPIEncrType.DES Then
 
-                If (Not String.IsNullOrEmpty(skey)) Then
-                    sParametersJson = data("parameters")
-                    sParametersJson = Decrypt(skey, sParametersJson)
-                Else
-                    sParametersJson = JsonConvert.ExportToString(data("parameters"))
-                    If sParametersJson.Substring(0, 1) = "[" Or sParametersJson.Substring(0, 1) = "'" Then
-                        sParametersJson = sParametersJson.Substring(2, sParametersJson.Length - 4)
-                    End If
-                    If sParametersJson.Substring(0, 3) = "%22" Then
-                        sParametersJson = sParametersJson.Substring(3, sParametersJson.Length - 6)
-                    End If
+    ''            If (Not String.IsNullOrEmpty(skey)) Then
+    ''                sParametersJson = data("parameters")
+    ''                sParametersJson = Decrypt(skey, sParametersJson)
+    ''            Else
+    ''                sParametersJson = JsonConvert.ExportToString(data("parameters"))
+    ''                If sParametersJson.Substring(0, 1) = "[" Or sParametersJson.Substring(0, 1) = "'" Then
+    ''                    sParametersJson = sParametersJson.Substring(2, sParametersJson.Length - 4)
+    ''                End If
+    ''                If sParametersJson.Substring(0, 3) = "%22" Then
+    ''                    sParametersJson = sParametersJson.Substring(3, sParametersJson.Length - 6)
+    ''                End If
 
-                End If
-                sParametersDecoded = HttpUtility.UrlDecode(sParametersJson)
-                Return CType(JsonConvert.Import(sParametersDecoded), JsonObject)
+    ''            End If
+    ''            sParametersDecoded = HttpUtility.UrlDecode(sParametersJson)
+    ''            Return CType(JsonConvert.Import(sParametersDecoded), JsonObject)
 
-            ElseIf CISAPIEncr = clsCISDLL2.CISAPIEncrType.AES Then
-
-
-            Else  'CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE
-
-                sDataDecoded = HttpUtility.UrlDecode(data.ToString)
-                'objData = 
-                Return CType(JsonConvert.Import(sDataDecoded), JsonObject)
-
-            End If
+    ''        ElseIf CISAPIEncr = clsCISDLL2.CISAPIEncrType.AES Then
 
 
+    ''        Else  'CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE
+
+    ''            sDataDecoded = HttpUtility.UrlDecode(data.ToString)
+    ''            'objData = 
+    ''            Return CType(JsonConvert.Import(sDataDecoded), JsonObject)
+
+    ''        End If
 
 
-            Return CType(JsonConvert.Import(sParametersDecoded), JsonObject)
-        Catch ex As Exception
-            s = ex.Message
-            Dim ex1 As New Exception("Error in ExtractParameters: " & s)
-            Throw ex1
-            Return Nothing
-        End Try
-    End Function
+
+
+    ''        Return CType(JsonConvert.Import(sParametersDecoded), JsonObject)
+    ''    Catch ex As Exception
+    ''        s = ex.Message
+    ''        Dim ex1 As New Exception("Error in ExtractParameters: " & s)
+    ''        Throw ex1
+    ''        Return Nothing
+    ''    End Try
+    ''End Function
 
     Public Function GetCode1(ByVal sTableName As String) As String
         'Dim oRecSet As SAPbobsCOM.Recordset
