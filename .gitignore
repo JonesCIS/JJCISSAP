@@ -8,6 +8,7 @@
 *.manifest
 *.force
 *.vbproj
+B1ToCIS_DLL2/CISDLL2.vbproj
 Settings.*
 Reference.map
 Reference.vb
