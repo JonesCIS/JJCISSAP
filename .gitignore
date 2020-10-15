@@ -7,5 +7,9 @@
 *.exe
 *.manifest
 *.force
-
-
+*.vbproj
+Settings.*
+Reference.map
+Reference.vb
+cis_api4.disco
+cis_api4.wsdl
