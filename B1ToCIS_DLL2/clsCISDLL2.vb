@@ -218,7 +218,7 @@ Public Class clsCISDLL2
                 Case "2017"
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2017
                 Case "2019"
-                    'oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2019
+                    oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2019
                 Case "HANADB"
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_HANADB
             End Select
@@ -581,6 +581,7 @@ Public Class clsCISDLL2
             sLoc = "4"
             'sB1Currency = GetB1CurrencyFromLocale(currency, oCompany)
             sB1Currency = CheckDollarCurrency(currency)
+            'objitems = obj("items")
             iCount = objitems.Count
 
             sBatchID = "batch_36522ad7-fc75-4b56-8c71-56071383e77c"
@@ -3524,13 +3525,16 @@ return_success:
 
         Try
 
-            If CISAPIEncr = CISAPIEncrType.DES Then
-                'CISUserEncrypted = Encrypt(CISKey, CISUser)
-                'CISPwdEncrypted = Encrypt(CISKey, CISPwd)
-                'creds.userName = CISUserEncrypted
-                'creds.password = CISPwdEncrypted
+ 			oCIS_API = New CIS_API.CIS_API5
+			oCIS_API.Url = CIS_APIUrl
 
-                Dim ex1 As New Exception("AES Encryption Required! DES not supported.")
+            If CISAPIEncr = CISAPIEncrType.DES Then
+                
+				CISUserEncrypted = Encrypt(CISKey, CISUser)
+                CISPwdEncrypted = Encrypt(CISKey, CISPwd)
+                creds.userName = CISUserEncrypted
+                creds.password = CISPwdEncrypted
+            	oCIS_API.UserCredentialsValue = creds              
 
             Else
 
@@ -3542,8 +3546,8 @@ return_success:
 
                 AESCreds.data = EncryptAES(s, CISAPIKeyCrypt, CISAPIKeyAuth)
 
-                oCIS_API = New CIS_API.CIS_API5
-                oCIS_API.Url = CIS_APIUrl
+               
+                
                 oCIS_API.APICredentialsValue = AESCreds
             End If
 
@@ -4721,9 +4725,6 @@ InvalidCustomer:
         Dim oqryResponse As CIS_API.clsQuoteBuilderUserQueryResponse
         Dim oUser As CIS_API.clsQuoteBuilderUser
         Dim LocationField1 As CIS_API.LocationField
-        'Dim oCIS_API As CIS_API.CIS_API5
-
-        'oCIS_API = oCIS_API
 
         LocationField1 = CIS_API.LocationField.ID
 
@@ -4904,7 +4905,6 @@ InvalidCustomer:
     Public Function GetCIS_Configuration(oCompany As SAPbobsCOM.Company, sCID As String, ByRef oConfigResponse As CIS_API.clsGetProductListResponse) As CIS_API.CIS_API5
         Dim sStr As String
         Dim Msg As String = ""
-        'Dim oCIS_API As CIS_API.CIS_API5
 
         Try
 
