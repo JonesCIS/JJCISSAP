@@ -627,10 +627,12 @@ process:
 
             If bDetailForceFile Then
                 If bSERVICE_LAYER Then
-                    sw.WriteLine("BATCH CODE:" & oCISDLL2.BatchCode)
-                    sw.WriteLine()
-                    sw.WriteLine("BATCH DATA:" & oCISDLL2.BatchData)
-                    sw.WriteLine()
+                    If oCISDLL2.BatchCode.Trim <> "" Then
+                        sw.WriteLine("BATCH CODE:" & oCISDLL2.BatchCode)
+                        sw.WriteLine()
+                        sw.WriteLine("BATCH DATA:" & oCISDLL2.BatchData)
+                        sw.WriteLine()
+                    End If
                 End If
 
                 sw.WriteLine(s)
@@ -643,12 +645,6 @@ process:
                 End If
                 sw.Flush()
             End If
-
-            If oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.AES Then
-                s = clsCISDLL2.EncryptAES(s, oCISDLL2.ExtKeyCrypt, oCISDLL2.ExtKeyAuth)
-            End If
-
-
 
             Return s
 

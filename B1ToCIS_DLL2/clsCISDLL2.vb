@@ -1455,6 +1455,9 @@ Curr_return:
 
                 End If
 
+
+                taxrate = taxrate / 100
+
                 Return taxrate
 
 
@@ -3521,11 +3524,16 @@ return_success:
 
         Try
 
-            If CISAPIEncr = CISAPIEncrType.NONE Then
-                CISKey = ""
-            End If
+            If CISAPIEncr = CISAPIEncrType.DES Then
+                'CISUserEncrypted = Encrypt(CISKey, CISUser)
+                'CISPwdEncrypted = Encrypt(CISKey, CISPwd)
+                'creds.userName = CISUserEncrypted
+                'creds.password = CISPwdEncrypted
 
-            If CISAPIEncr = CISAPIEncrType.AES Then
+                Dim ex1 As New Exception("AES Encryption Required! DES not supported.")
+
+            Else
+
                 oJ = New JsonObject
                 oJ.Add("userName", CISUser)
                 oJ.Add("password", CISPwd)
@@ -3533,17 +3541,16 @@ return_success:
                 s = oJ.ToString
 
                 AESCreds.data = EncryptAES(s, CISAPIKeyCrypt, CISAPIKeyAuth)
-            Else
-                CISUserEncrypted = Encrypt(CISKey, CISUser)
-                CISPwdEncrypted = Encrypt(CISKey, CISPwd)
+
+                oCIS_API = New CIS_API.CIS_API5
+                oCIS_API.Url = CIS_APIUrl
+                oCIS_API.APICredentialsValue = AESCreds
             End If
 
-            creds.userName = CISUserEncrypted
-            creds.password = CISPwdEncrypted
 
-            oCIS_API = New CIS_API.CIS_API5
-            oCIS_API.Url = CIS_APIUrl
-            oCIS_API.APICredentialsValue = AESCreds
+           
+
+          
 
 
             Return oCIS_API

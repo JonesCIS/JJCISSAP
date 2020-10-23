@@ -76,7 +76,7 @@ Public Class clsORD
     Public bCISGetAt As Boolean
     Public sCISGetAt As String
     Public sCompanyCustomized As String
-    Private oCIS_API As CIS_API.CIS_API4
+    Private oCIS_API As CIS_API.CIS_API5
     Private objCarton As clsCarton
     Private objSmartPart As clsSmartPart
     Private objPrintConf As clsPrintConf
@@ -137,7 +137,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "16.1"
+            sVersion = "16.2"
 
 
             Msg$ = "Class_New.0.1 UI Application"
@@ -1255,7 +1255,7 @@ MoveNext:
         End Try
 
     End Sub
-    Private Function CISItemQuery(oCIS_API As CIS_API.CIS_API4, sKey As String, ByRef oAggregates() As CIS_API.clsAggregate, ByRef IDList() As CIS_API.clsAggIdentifier, Optional FilterType As CIS_API.AggFilterType = CIS_API.AggFilterType.Name, Optional sColumn As String = "NAME") As Boolean
+    Private Function CISItemQuery(oCIS_API As CIS_API.CIS_API5, sKey As String, ByRef oAggregates() As CIS_API.clsAggregate, ByRef IDList() As CIS_API.clsAggIdentifier, Optional FilterType As CIS_API.AggFilterType = CIS_API.AggFilterType.Name, Optional sColumn As String = "NAME") As Boolean
         Dim qryInput As New CIS_API.clsAggQueryInput
         Dim FilterList(0) As CIS_API.clsAggFilter
         Dim oqryResponse As CIS_API.clsAggQueryResponse
@@ -1288,7 +1288,7 @@ MoveNext:
         End If
 
     End Function
-    Private Function CISCustomerQuery(oCIS_API As CIS_API.CIS_API4, sCustID As String, ByRef oCustomer As CIS_API.clsCustomer) As Boolean
+    Private Function CISCustomerQuery(oCIS_API As CIS_API.CIS_API5, sCustID As String, ByRef oCustomer As CIS_API.clsCustomer) As Boolean
         Dim qryInput As New CIS_API.clsLocationQueryInput
         Dim FilterList(0) As CIS_API.clsLocationFilter
         Dim s As String
@@ -1515,7 +1515,7 @@ Next_For:
 
     End Sub
 
-    Private Function CISShipToQuery(oCIS_API As CIS_API.CIS_API4, sCISCustId As String, sShipTo As String) As String
+    Private Function CISShipToQuery(oCIS_API As CIS_API.CIS_API5, sCISCustId As String, sShipTo As String) As String
         Dim qryInput As New CIS_API.clsLocationQueryInput
         Dim FilterList(1) As CIS_API.clsLocationFilter
         Dim s As String
@@ -5715,7 +5715,7 @@ Next_Field:
         Dim dt As DataTable, tblresponse 'As com.decisiondesign.cisb1uat_dbserv.clsDataTableResponse
         Dim oColXML, oCol As SAPbouiCOM.Column, oMatrix As SAPbouiCOM.Matrix, oEdit As SAPbouiCOM.EditText
         Dim dMarkup, dUprice As Double, iid, iCurrentRow As Integer
-        Dim oCIS_API As CIS_API.CIS_API4, oConfigResponse As CIS_API.clsGetProductListResponse
+        Dim oCIS_API As CIS_API.CIS_API5, oConfigResponse As CIS_API.clsGetProductListResponse
         Dim bFirstAdd As Boolean
         Dim oPPSOne As clsPPSOne
         Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
@@ -6182,7 +6182,7 @@ Next_Field:
         Dim dMarkup, dUprice As Double, iid, iCurrentRow As Integer, sb As StringBuilder
         Dim dt As DataTable, tblresponse 'As com.decisiondesign.cisb1uat_dbserv.clsDataTableResponse
         Dim AnswerLineText As String
-        Dim oCIS_API As CIS_API.CIS_API4, oConfigResponse As CIS_API.clsGetProductListResponse
+        Dim oCIS_API As CIS_API.CIS_API5, oConfigResponse As CIS_API.clsGetProductListResponse
         Dim bFirstAdd As Boolean
         Dim oPPSOne As clsPPSOne
         '
@@ -6574,7 +6574,7 @@ Next_Field:
 
         Dim oCol As SAPbouiCOM.Column, oEdit As SAPbouiCOM.EditText
         Dim dMarkup, dUprice As Double, iid, sb As StringBuilder
-        Dim oCIS_API As CIS_API.CIS_API4, oConfigResponse As CIS_API.clsGetProductListResponse
+        Dim oCIS_API As CIS_API.CIS_API5, oConfigResponse As CIS_API.clsGetProductListResponse
         '
         Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oProducListAggregate As CIS_API.clsProductListPartAggregate

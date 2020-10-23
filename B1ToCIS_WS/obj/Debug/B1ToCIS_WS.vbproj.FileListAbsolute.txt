@@ -34,3 +34,15 @@ C:\Download\CIS64\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.GenerateRes
 C:\Download\CIS64\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.dll
 C:\Download\CIS64\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.xml
 C:\Download\CIS64\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.pdb
+C:\Download\GitLocal\64\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.Resources.resources
+C:\Download\GitLocal\64\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.GenerateResource.Cache
+C:\Download\GitLocal\64\cis_source1\B1ToCIS_WS\bin\B1ToCIS_WS.dll
+C:\Download\GitLocal\64\cis_source1\B1ToCIS_WS\bin\B1ToCIS_WS.pdb
+C:\Download\GitLocal\64\cis_source1\B1ToCIS_WS\bin\B1ToCIS_WS.xml
+C:\Download\GitLocal\64\cis_source1\B1ToCIS_WS\bin\CISDLL2.dll
+C:\Download\GitLocal\64\cis_source1\B1ToCIS_WS\bin\CISDLL2.pdb
+C:\Download\GitLocal\64\cis_source1\B1ToCIS_WS\bin\CISDLL2.xml
+C:\Download\GitLocal\64\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbprojResolveAssemblyReference.cache
+C:\Download\GitLocal\64\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.dll
+C:\Download\GitLocal\64\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.xml
+C:\Download\GitLocal\64\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.pdb
