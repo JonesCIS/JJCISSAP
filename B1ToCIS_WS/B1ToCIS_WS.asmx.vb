@@ -373,6 +373,10 @@ Public Class B1ToCIS_WS
 
                 s = "{""parameters"":""%7b%22quoteid%22%3a10005%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22C20000%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-07-24%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%2c%22currencycode%22%3a%22USD%22%%2c%22IncludeQuantityPricingData%22%3a%22true%22%7d}"",""items"":[{""clientid"":""0"",""itemid"":""A00001"",""quantity"":1},{""clientid"":""1"",""itemid"":""A00002"",""quantity"":2}]}"
 
+                'AES encrypted - JCS_SBOTESTUS
+                '{"parameters":{"quoteid":10076,"customerid":2,"customernumber":"C20000","pricelist":"","date":"2020-11-03","customdata":"JCS_SBOTESTUS,1","currencycode":"USD","IncludeQuantityPricingData":false},"items":[{"clientid":"0","itemid":"C00005","quantity":1}]}
+                s = "yU4gzM1NvAHhjQNCNQEV%2bZUy8QSn8Rhyc%2fuQ85oB%2bz3maGvm9M8YSDMDc3JZWu4uF%2fcL7xYMAb2BEf2upry4Gawmev1hI7JpmIPnPTtDLj9xVofZRuv0%2bFC7A1x%2b1N72LrII4f9tSAoyBPNS%2frpznj%2bDdj9ibfo4VGZqLHHYdIF79eWxrvN%2ftkXlx4MWKiqLw0KNYJx3b%2bf03Cs3IdGbdu377ns7%2brBkJJvaiT%2b2uZymxflsOgKjWGjwkZ9ClRwiQcpmEmEQpliUiI4rwzQb5b0Rt9iCQ3PUC3WpdIz76a4zuqH96bJq2cgf1vEa%2fKgx3B81ZMxj9HtZHkH9hlbgE4pc8MHp7DLqJagZ4hV9SOU5hKhEzzMtm7yQzP8clvCM84d1dm7KIM3SfJETOfXjrQ%3d%3d"
+
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
                 'objParameters = ExtractParameters(obj, "")

@@ -97,6 +97,7 @@ Public Class clsCISDLL2
     Public CISAPIKey As String
     Public CISAPIKeyAuth As String
     Public CISAPIKeyCrypt As String
+    Public bCustItemDesc As Boolean
 
     Public Enum CISAPIEncrType
         NONE
@@ -2259,6 +2260,8 @@ Curr_return:
                     bCancelQt = SetTrueFalse(sYN)
                 Case "OrdrDraft"
                     bOrdrDraft = SetTrueFalse(sYN)
+                Case "CustItemDesc"
+                    bCustItemDesc = SetTrueFalse(sYN)
                 Case "ExtKey"
                     ExtKey = sValue
                 Case "ExtKeyAuth"
@@ -3534,7 +3537,7 @@ return_success:
                 CISPwdEncrypted = Encrypt(CISKey, CISPwd)
                 creds.userName = CISUserEncrypted
                 creds.password = CISPwdEncrypted
-            	oCIS_API.UserCredentialsValue = creds              
+                'oCIS_API.UserCredentialsValue = creds              
 
             Else
 
@@ -3545,9 +3548,6 @@ return_success:
                 s = oJ.ToString
 
                 AESCreds.data = EncryptAES(s, CISAPIKeyCrypt, CISAPIKeyAuth)
-
-               
-                
                 oCIS_API.APICredentialsValue = AESCreds
             End If
 
@@ -5902,8 +5902,8 @@ Next_line:
         Dim oQuestion As New CIS_API.clsProductListQuestion
         Dim oQuestions() As CIS_API.clsProductListQuestion
         Dim bBomFound, bBomExists As Boolean
+        Dim sFirstItemDesc As String = ""
         CRLF = Chr(13) & Chr(10)
-
 
         If oBomContents Is Nothing Then
             'Question array from unexpanded product list
@@ -5912,15 +5912,12 @@ Next_line:
             oProducListConfigContents = oBomContents
         End If
 
-
         If 1 = 2 Then
             s = oProducListConfigContents.ToString
         End If
 
-
         'Loop through the "Contents" of the productlist to get the items in the BOM
         'If the item is a question get the Question contents.
-
 
         Try
 
@@ -5982,6 +5979,10 @@ Next_line:
                                     End If
 
                                     If ePPSTrantype = PPSTranType.Material Then 'material
+
+                                        If sFirstItemDesc = "" Then
+                                            sFirstItemDesc = oProductListPartAggregate.ItemDescription.Trim
+                                        End If
 
                                         dQty = oProductListPartAggregate.Quantity / dQtyDivide
                                         sSeg = ";ItemId:" & oProductListPartAggregate.ItemName.Trim
@@ -6178,13 +6179,13 @@ next_item:
                     sBOM = oProducListConfig.SmartPart.Trim
                     If sBOM.Trim = "" Then
                         sMsg = "Smart Part Item Number Blank in Configuration! " & sBOM
-                        Dim ex1 As New Exception("GetOrCreateBOM_API: " & sMsg & " " & sFieldName)
+                        Dim ex1 As New Exception("GetOrCreateBOM_API: " & sMsg) ' " " & sFieldName)
                         Throw ex1
                     End If
                     If sBOM.Length > 50 Then
                         'too long to be an ItemCode
                         sMsg = "Smart Part Item Code too long. Must be <= 50.  " & sBOM
-                        Dim ex1 As New Exception("GetOrCreateBOM_API: " & sMsg & " " & sFieldName)
+                        Dim ex1 As New Exception("GetOrCreateBOM_API: " & sMsg) ' & " " & sFieldName)
                         Throw ex1
                     End If
                 Else
@@ -6202,7 +6203,13 @@ next_item:
                 '    sDescription = sAnswerText
                 'End If
 
-                sDescription = oProducListConfig.ModelName & " - " & sBOM
+                If bCustItemDesc Then
+                    sDescription = oProducListConfig.ModelName & " - " & sFirstItemDesc
+                Else
+                    sDescription = oProducListConfig.ModelName & " - " & sBOM
+                End If
+
+
 
                 CreateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse)
 
@@ -6223,7 +6230,7 @@ next_item:
             Trace.WriteLine(sMsg)
             Trace.WriteLine("Stacktrace: " & ex.StackTrace)
             Trace.Flush()
-            Dim ex1 As New Exception(sMsg & " " & sFieldName)
+            Dim ex1 As New Exception(sMsg) ' & " " & sFieldName)
             Throw ex1
 
         End Try

@@ -649,7 +649,7 @@ next_item:
 
         Catch ex As Exception
             sMsg = ex.Message & " " & i.ToString & " " & j.ToString
-            Dim ex1 As New Exception("CreatePPSOneArticle error: " & sMsg & " " & sFieldName)
+            Dim ex1 As New Exception("CreatePPSOneArticle error: " & sMsg) ' & " " & sFieldName)
 
             Throw ex1
 

@@ -99,6 +99,7 @@ Public Class clsORD
     Public bPyTermsKey As Boolean
     Public bCISIncQtyBr As Boolean
     Public bCancelQt As Boolean
+    Public bCustItemDesc As Boolean
     Public bOrdrDraft As Boolean
     Public CISAPIEncr As CISAPIEncrType
     Public Enum CISAPIEncrType
@@ -137,7 +138,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "16.2"
+            sVersion = "16.5"
 
 
             Msg$ = "Class_New.0.1 UI Application"
@@ -266,6 +267,7 @@ Public Class clsORD
 
                 Try
 
+                    Msg$ = "Class_New.0.42 - Config Table"
 
                     'Configuration Records
                     AddOneConfigRecord("_LicName", "Licensee Name", "Y", sTname)
@@ -273,6 +275,7 @@ Public Class clsORD
                     AddOneConfigRecord("_Version", "CIS Connector Addon Version", "N", sTname)
                     AddOneConfigRecord("Custom", "Company Customizations ", "N", sTname)
                     AddOneConfigRecord("CustCISItm", "Custom CIS Item ", "N", sTname)
+                    AddOneConfigRecord("CustItemDesc", "Custom Item Description", "N", sTname)
                     'AddOneConfigRecord("Connect", "CIS Server Connection", "N", sTname)
                     AddOneConfigRecord("Browser", "Browser", "N", sTname, "IExplore.exe")
                     AddOneConfigRecord("ConfgStr", "Configurator String", "N", sTname, "CISConfigurator")
@@ -311,6 +314,7 @@ Public Class clsORD
                     AddOneConfigRecord("BomTaxbl", "Create BOM as taxable", "N", sTname, "")
                     AddOneConfigRecord("BomPlan", "Planning System MRP=0 None=1", "Y", "JC1_CONFIG", "1")
                     AddOneConfigRecord("ItmGrp", "BOM Item Group", "N", sTname)
+
                     AddOneConfigRecord("BOMSmtPt", "BOM UseSmartPart", "N", sTname)
                     AddOneConfigRecord("VndSmtPt", "Vendor SmartPart", "N", sTname)
                     AddOneConfigRecord("BomAnDsc", "Use Name Answer for Description", "N", sTname, "")
@@ -575,6 +579,16 @@ Public Class clsORD
                 bCancelQt = False
             End If
             oCISDLL2.bCancelQt = bCancelQt
+
+
+            'CustItemDesc
+            GetOneConfigRec("CustItemDesc", sYN, sValue)
+            If sYN = "Y" Then
+                bCustItemDesc = True
+            Else
+                bCustItemDesc = False
+            End If
+            oCISDLL2.bCustItemDesc = bCustItemDesc
 
             'OrdrDraft
             GetOneConfigRec("OrdrDraft", sYN, sValue)
