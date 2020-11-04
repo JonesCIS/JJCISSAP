@@ -190,7 +190,7 @@ Public Class clsInstaller
         WriteOutFile(path, sInteropUI, sInteropUI)
         WriteOutFile(path, sInteropDI, sInteropDI)
         WriteOutFile(path, sAddonExeName, sAddonTmpName)
-        WriteOutFile(path, "CISDLL.dll", "CISDLL.dll")
+        WriteOutFile(path, "CISDLL2.dll", "CISDLL2.dll")
         WriteOutFile(path, "CartonID.srf", "CartonID.srf")
         WriteOutFile(path, "PrintCustConf.srf", "PrintCustConf.srf")
         WriteOutFile(path, "Menus.xml", "Menus.xml")

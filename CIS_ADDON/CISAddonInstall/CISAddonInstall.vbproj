@@ -146,12 +146,13 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="CISAddon.vshost.exe" />
+    <EmbeddedResource Include="CISDLL2.dll" />
     <Content Include="ImportFiles.xml" />
+    <Content Include="Jayrock.Json.dll" />
     <Content Include="SCRConfig.xml" />
     <Content Include="SmartPart - Copy.xml" />
     <EmbeddedResource Include="LicenseText.txt" />
     <EmbeddedResource Include="License.xml" />
-    <EmbeddedResource Include="CISDLL.dll" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="CartonID.srf" />

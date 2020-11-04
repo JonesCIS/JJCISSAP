@@ -138,7 +138,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "16.5"
+            sVersion = "16.15"
 
 
             Msg$ = "Class_New.0.1 UI Application"
@@ -328,7 +328,6 @@ Public Class clsORD
 
 
                     'BOMConf
-                    AddOneConfigRecord("CISAPIAuthKey", "CIS Encryption  0=NONE,1=AES,2=DES", "N", sTname, "1")
                     AddOneConfigRecord("CISAPIEncr", "CIS Encryption  0=NONE,1=AES,2=DES", "N", sTname, "1")
                     AddOneConfigRecord("CISAPIKey", "CIS API Key", "N", sTname)
                     AddOneConfigRecord("CISAPIUser", "CIS API User", "N", sTname)
