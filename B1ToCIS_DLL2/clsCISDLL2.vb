@@ -434,7 +434,7 @@ Public Class clsCISDLL2
             objparameters = obj("parameters")
             objitems = obj("items")
 
-            
+
 
 
             sLoc = "1"
@@ -3399,7 +3399,6 @@ return_success:
         Dim sYN As String
         Dim Msg As String = ""
         Dim CISKey, CISUser, CISPwd, CIS_APIUrl As String
-        Dim creds As New CIS_API.UserCredentials
         Dim CISUserEncrypted As String, CISPwdEncrypted As String
         Dim oCompanyService As SAPbobsCOM.CompanyService
         Dim oPathAdmin As SAPbobsCOM.PathAdmin, sValue As String
@@ -3460,19 +3459,39 @@ return_success:
             GetOneConfigRec("CISAPIKey", sYN, CISKey, oCompany)
             GetOneConfigRec("CISAPIUser", sYN, CISUser, oCompany)
             GetOneConfigRec("CISAPIPwd", sYN, CISPwd, oCompany)
+            GetOneConfigRec("CISAPIKeyCrypt", sYN, CISAPIKeyCrypt, oCompany)
+            GetOneConfigRec("CISAPIKeyAuth", sYN, CISAPIKeyAuth, oCompany)
             GetOneConfigRec("CISAPIUrl", sYN, CIS_APIUrl, oCompany)
-            CISUserEncrypted = Encrypt(CISKey, CISUser)
-            CISPwdEncrypted = Encrypt(CISKey, CISPwd)
-            creds.userName = CISUserEncrypted
-            creds.password = CISPwdEncrypted
+
 
             oCIS_API = New CIS_API.CIS_API5
             oCIS_API.Url = CIS_APIUrl
 
-            oCIS_API.Credentials = creds
+            If CISAPIEncr = CISAPIEncrType.DES Then
+
+                Dim creds As New CIS_API.UserCredentials
+                CISUserEncrypted = Encrypt(CISKey, CISUser)
+                CISPwdEncrypted = Encrypt(CISKey, CISPwd)
+                creds.userName = CISUserEncrypted
+                creds.password = CISPwdEncrypted
+                'oCIS_API.UserCredentialsValue = creds
+
+            Else
 
 
-            oCIS_API.Credentials = creds
+                Dim AESCreds As New CIS_API.APICredentials
+
+                Dim oJ = New JsonObject
+                oJ.Add("userName", CISUser)
+                oJ.Add("password", CISPwd)
+
+                Dim s = oJ.ToString
+
+                AESCreds.data = EncryptAES(s, CISAPIKeyCrypt, CISAPIKeyAuth)
+                oCIS_API.APICredentialsValue = AESCreds
+            End If
+
+
 
             Return oCIS_API
 
@@ -3526,18 +3545,32 @@ return_success:
         'Dim oCompanyService As SAPbobsCOM.CompanyService
         'Dim oPathAdmin As SAPbobsCOM.PathAdmin, sValue As String
 
+        ''FOR DES
+        'Change web reference to cis_api4
+        'Replace  CIS_API.CIS_API5 CIS_API.CIS_API5
+        'Comment compile errors for API5
+        'uncomment code for oCIS_API.UserCredentialsValue
+        'Change CISAPIEncr to 2, cisapiurl in config to cis_api4.asmx
+
+        ''For AES
+        'Change web reference to cis_api5
+        'Replace  CIS_API.CIS_API5 CIS_API.CIS_API5
+        ''Comment compile errors for API5
+        'AESCreds.data = EncryptAES(s, CISAPIKeyCrypt, CISAPIKeyAuth)
+        'uncomment code for  AESCreds variables
+        'Change ISAPIEncr to 1,cisapiurl in config to cis_api4.asmx
         Try
 
- 			oCIS_API = New CIS_API.CIS_API5
-			oCIS_API.Url = CIS_APIUrl
+            oCIS_API = New CIS_API.CIS_API5
+            oCIS_API.Url = CIS_APIUrl
 
             If CISAPIEncr = CISAPIEncrType.DES Then
-                
-				CISUserEncrypted = Encrypt(CISKey, CISUser)
+
+                CISUserEncrypted = Encrypt(CISKey, CISUser)
                 CISPwdEncrypted = Encrypt(CISKey, CISPwd)
                 creds.userName = CISUserEncrypted
                 creds.password = CISPwdEncrypted
-                'oCIS_API.UserCredentialsValue = creds              
+                'oCIS_API.UserCredentialsValue = creds
 
             Else
 
@@ -3550,12 +3583,6 @@ return_success:
                 AESCreds.data = EncryptAES(s, CISAPIKeyCrypt, CISAPIKeyAuth)
                 oCIS_API.APICredentialsValue = AESCreds
             End If
-
-
-           
-
-          
-
 
             Return oCIS_API
 
@@ -4306,7 +4333,7 @@ InvalidCustomer:
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "DocCurrency", sCurrency) '
             End If
 
-           
+
 
             'set contact person to default
             Try
@@ -5856,8 +5883,8 @@ Next_line:
 
         End Try
     End Function
-    Private Sub CreateNewBomAndAddToOrderSL(ByRef sBOM As String, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), _
-                                      ByRef dTotPrice As Double, ByRef dCost As Double, ByRef sLineDescription As String, lPrices As List(Of Double), oQuoteHeader As CIS_API.clsQuote, _
+    Private Sub CreateNewBomAndAddToOrderSL(ByRef sBOM As String, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(),
+                                      ByRef dTotPrice As Double, ByRef dCost As Double, ByRef sLineDescription As String, lPrices As List(Of Double), oQuoteHeader As CIS_API.clsQuote,
                                       oOrderJS As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sTaxCode As String, dQtyDiv As Decimal)
         Dim thisLine As Jayrock.Json.JsonObject, sAnswerText, DescriptionOverwrite As String, dPrice As Double
 
@@ -7050,7 +7077,7 @@ Next_Bom_Item:
 
 
     End Function
-    Public Sub CreateBOM_OITM(oCompany As SAPbobsCOM.Company, sItemCode As String, sSmartPart As String, sDescription As String, sItemGroup As String, sPlanningSystem As String, _
+    Public Sub CreateBOM_OITM(oCompany As SAPbobsCOM.Company, sItemCode As String, sSmartPart As String, sDescription As String, sItemGroup As String, sPlanningSystem As String,
                          ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, sJC1BOM As String, bIntegration As Boolean, sIntegration As String, sBOMType As String, sBOMWhse As String)
         Dim jsOITM As JsonObject
 
@@ -7601,9 +7628,9 @@ Next_Bom_Item:
     End Sub
     Private Sub CISCustomerFields(ByRef oCustomer As CIS_API.clsCustomer, oBP As SAPbobsCOM.BusinessPartners, oCompany As SAPbobsCOM.Company, sCurrency As String, sCISDealerID As String, ByRef sErrMsg As String)
         Dim s As String
-        Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
-                                     ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, _
-                                     Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference1, ExternalReference2, ExternalReference3 As String, sYN As String, _
+        Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String,
+                                     ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String,
+                                     Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference1, ExternalReference2, ExternalReference3 As String, sYN As String,
                                      iPayterms As Integer
 
 
@@ -7694,7 +7721,7 @@ Next_Bom_Item:
 
 
     End Sub
-    Private Sub CISCustomerFieldsUpdate(oCompany As SAPbobsCOM.Company, ByRef oCustomer As CIS_API.clsCustomer, Address As String, Block As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
+    Private Sub CISCustomerFieldsUpdate(oCompany As SAPbobsCOM.Company, ByRef oCustomer As CIS_API.clsCustomer, Address As String, Block As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String,
                                          ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ExternalReference1 As String, ExternalReference2 As String, ExternalReference3 As String, sCurrency As String, sCISDealerID As String, ByRef sErrMsg As String)
         Dim s As String, CISUser, iCISDealerID As Integer, bFound As Boolean
 
@@ -8486,8 +8513,8 @@ Next_For:
     End Function
     Private Sub CISDealerFields(ByRef oDealer As CIS_API.clsDealer, oBP As SAPbobsCOM.BusinessPartners, oCompany As SAPbobsCOM.Company)
         Dim s As String
-        Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
-                                     ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, _
+        Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String,
+                                     ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String,
                                      Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2, ExternalReference3 As String, sYN As String
 
         'If UCase(sCompanyCustomized) = "ONRITE" Then
@@ -8514,7 +8541,7 @@ Next_For:
 
 
     End Sub
-    Private Sub CISDealerFieldsUpdate(oCompany As SAPbobsCOM.Company, ByRef oDealer As CIS_API.clsDealer, Address As String, Block As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String, _
+    Private Sub CISDealerFieldsUpdate(oCompany As SAPbobsCOM.Company, ByRef oDealer As CIS_API.clsDealer, Address As String, Block As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String,
                                     ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference2 As String, ExternalReference3 As String)
         Dim s As String, iCISDealerID
 
@@ -9218,7 +9245,7 @@ Next_Bom_Item:
 
     End Sub
     Private Function RemoveHTMLTags(ByVal HTMLCode As String) As String
-        Return System.Text.RegularExpressions.Regex.Replace( _
+        Return System.Text.RegularExpressions.Regex.Replace(
           HTMLCode, "<[^>]*>", "")
     End Function
     Private Sub HandleOneLineExtraItemSL(oOrderSL As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef bFirstLine As Boolean, sTaxCode As String, sWarehouse As String, dHdrDiscPct As Double, oQuoteHeader As CIS_API.clsQuote, Optional bAlternate As Boolean = False)
@@ -9356,7 +9383,7 @@ Next_Bom_Item:
         End Try
 
     End Sub
-    Public Sub CreateItem(oCompany As SAPbobsCOM.Company, sItemCode As String, sDescription As String, ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, _
+    Public Sub CreateItem(oCompany As SAPbobsCOM.Company, sItemCode As String, sDescription As String, ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum,
                        sJC1BOM As String, SmartPart As String, sBomWhse As String, HeaderFields As clsPPSOne.clsHeaderFields, ModelDescription As String, AnswerText As String, Optional PurchaseItem As SAPbobsCOM.BoYesNoEnum = BoYesNoEnum.tNO)
         Dim oItem As SAPbobsCOM.Items
         Dim iRet, ierr As Integer, serr As String

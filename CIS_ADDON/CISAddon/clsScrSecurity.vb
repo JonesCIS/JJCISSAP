@@ -196,9 +196,16 @@ Public Class clsScrSecurity
                 Return "9.4"
             Case "950"
                 Return "9.5"
+            Case "100"
+                Return "10.0"
             Case Else
-                Dim ex As New Exception("GetCompanyVersion: Invalid Company Version " & sSAPVersion)
-                Throw ex
+                If sSAPVersion.Length = 3 And sSAPVersion.Substring(0, 1) = "1" Then
+                    Return "10.0"
+                Else
+                    Dim ex As New Exception("GetCompanyVersion: Invalid Company Version " & sSAPVersion)
+                    Throw ex
+                End If
+
         End Select
 
 

@@ -19,7 +19,7 @@ Imports System.Diagnostics
 Imports System.Text
 Imports System.Threading
 Imports System.Web
-Imports CISDLL
+'Imports CISDLL
 Imports CISDLL2
 Public Class clsORD
     Public WithEvents oApplication As SAPbouiCOM.Application
@@ -138,7 +138,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "16.15"
+            sVersion = "16.17"
 
 
             Msg$ = "Class_New.0.1 UI Application"
@@ -2529,7 +2529,7 @@ Next_i:
             If UCase(s) = "ALL" Then
                 sUpdateDate = ""
                 bAll = True
-                
+
             Else
                 bAll = False
             End If
@@ -5089,7 +5089,7 @@ Next_Field:
                 If bProdWO Then
 
                     'Add Buttons Here
-                    oItem1 = oForm.Items.Item("6")
+                    oItem1 = oForm.Items.Item("20")
                     '
                     oItem = oForm.Items.Add("btnConfig", it_BUTTON)
                     oBtn = oItem.Specific
@@ -5102,7 +5102,7 @@ Next_Field:
                     oItem2 = oForm.Items.Add("btnGetCfg", it_BUTTON)
                     oBtn = oItem2.Specific
                     oBtn.Caption = "Get Configuration"
-                    oItem2.Top = oItem.Top + 28
+                    oItem2.Top = oItem.Top + oItem.Height + 2
                     oItem2.Left = oItem.Left
                     oItem2.Width = oItem.Width
                     oItem2.Height = oItem.Height
@@ -5118,7 +5118,7 @@ Next_Field:
 
                 ElseIf pVal.ItemUID = "btnGetCfg" Then
 
-                    'GetCurrentConfiguration(oForm)???
+                    GetCurrentConfigurationBOM(oForm, True)
 
                 ElseIf pVal.ItemUID = "1" Then
 
@@ -5719,7 +5719,7 @@ Next_Field:
 
 
     End Sub
-    Private Sub GetCurrentConfigurationBOM(ByVal oForm As SAPbouiCOM.Form)
+    Private Sub GetCurrentConfigurationBOM(ByVal oForm As SAPbouiCOM.Form, Optional bProdOrder As Boolean = False)
         Dim sSQL, sXML, sDBConnStr, sCID, sBOM As String
         Dim Command1 As New System.Data.SqlClient.SqlCommand, DBConnection As System.Data.SqlClient.SqlConnection
         Dim SQLReader As System.Data.SqlClient.SqlDataReader, sPrice, sFormUserType As String, sEncryptedXML As String
@@ -5782,29 +5782,38 @@ Next_Field:
 
 
 
-            If bVndSmtPt = True Then
+            'If bVndSmtPt = True Then
 
-                'sBOM = oProducListConfig.SmartPart
-                'Public Shared Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), Optional iDealerId As Integer = 1) As String
-                sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, oContents, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "")
+            '    'sBOM = oProducListConfig.SmartPart
+            '    'Public Shared Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), Optional iDealerId As Integer = 1) As String
+            '    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, oContents, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "")
 
+            'Else
+
+            'Standard B1 Bom
+
+
+            sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, oContents, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "")
+
+            'End If
+
+
+            If bProdOrder Then
+
+                oForm.Items.Item("6").Specific.Value = sBOM
+
+                oForm.Items.Item("12").Click()
             Else
+                If oForm.Mode <> fm_FIND_MODE Then
+                    oForm.Mode = fm_FIND_MODE
+                End If
 
-                'Standard B1 Bom
+                oFormUser.Items.Item("U_JC1CfgID").Specific.value = ""
+                oForm.Items.Item("4").Specific.Value = sBOM
 
-
-                sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, oContents, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "")
+                oForm.Items.Item("1").Click()
 
             End If
-
-
-            oForm.Mode = fm_FIND_MODE
-
-
-            oFormUser.Items.Item("U_JC1CfgID").Specific.value = ""
-            oForm.Items.Item("4").Specific.Value = sBOM
-
-            oForm.Items.Item("1").Click()
 
         Catch ex As Exception
 
@@ -6044,15 +6053,21 @@ Next_Field:
 
 
         sParam = sbParam.ToString
-        sEncodedParam = HttpUtility.UrlEncode(sParam)
-
-        If sExtKey.Trim = "" Then
-            sEncryptedParam = sEncodedParam
-
+        If CISAPIEncr = CISAPIEncrType.AES Then
+            sEncryptedParam = oCISDLL2.EncryptAES(sParam, oCISDLL2.CISAPIKeyCrypt, oCISDLL2.CISAPIKeyAuth)
+            sEncryptedParam = HttpUtility.UrlEncode(sEncryptedParam)
         Else
-            sEncryptedParam = Encrypt(sExtKey, sEncodedParam)
-
+            sEncodedParam = HttpUtility.UrlEncode(sParam)
+            If sExtKey.Trim = "" Then
+                sEncryptedParam = sEncodedParam
+            Else
+                sEncryptedParam = Encrypt(sExtKey, sEncodedParam)
+            End If
         End If
+
+
+
+
 
         sb = New StringBuilder
         sb.Append(sConfiguratorString)
