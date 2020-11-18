@@ -138,7 +138,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "16.17"
+            sVersion = "16.23"
 
 
             Msg$ = "Class_New.0.1 UI Application"
@@ -171,17 +171,6 @@ Public Class clsORD
             objPrintConf = New clsPrintConf(oCompany, oApplication, oCISDLL2)
             objCarton = New clsCarton(oCompany, oApplication)
             objSmartPart = New clsSmartPart(oCompany, oApplication)
-
-
-            If 1 = 2 Then
-                'CheckQuoteUpdt()
-                '    sPath = "CISConfigValues_" & Now.ToString("yyyyMMddmmss" & ".Txt")
-                '    ExportJc1Config(sPath)
-                '    CreateJC1_Config()
-
-                '    ImportJc1Config(sPath)
-                '    'UpdateItemMaster()
-            End If
 
             Msg$ = "Class_New.0.2 - Event Filters"
 
@@ -5748,12 +5737,9 @@ Next_Field:
 
         Try
 
-            oForm.Freeze(True)
+            'oForm.Freeze(True)
 
             oApplication.SetStatusBarMessage("Getting Configuration", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
-
-
-
 
 
             sFormUserType = "-" & oForm.TypeEx
@@ -5771,14 +5757,19 @@ Next_Field:
 
             sCID = oFormUser.Items.Item("U_JC1CfgID").Specific.value
 
+            oApplication.SetStatusBarMessage("Getting oCIS_API ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+
+            oCISDLL2.oApplication = oApplication
 
             oCIS_API = oCISDLL2.GetCIS_Configuration(oCompany, sCID, oConfigResponse)
+
+            oApplication.SetStatusBarMessage("Getting Product List ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
             oProductList = oConfigResponse.productList
 
             oProducListConfig = oProductList.Contents(0)
 
-            bAutoExpandItems = oProducListConfig.AutoExpandItems()
+            bAutoExpandItems = False 'oProducListConfig.AutoExpandItems()
 
 
 
@@ -5792,10 +5783,13 @@ Next_Field:
 
             'Standard B1 Bom
 
+            oApplication.SetStatusBarMessage("Get or Create BOM ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
             sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, oContents, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "")
 
             'End If
+
+            oApplication.SetStatusBarMessage("Set Form", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
 
             If bProdOrder Then
@@ -5817,7 +5811,11 @@ Next_Field:
 
         Catch ex As Exception
 
-            Throw ex
+            s = "GetCurrentConfigurationBOM " & ex.Message & " " & ex.StackTrace
+
+            Dim ex1 As New Exception(s)
+
+            Throw ex1
         Finally
             oForm.Freeze(False)
         End Try

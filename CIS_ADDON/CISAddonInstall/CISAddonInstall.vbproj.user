@@ -7,6 +7,6 @@
     <ProjectView>ShowAllFiles</ProjectView>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|AnyCPU'">
-    <StartArguments>"c:\TestInstaller|C:\Program Files\SAP\SAP Business One\AddOnInstallAPI.dll"</StartArguments>
+    <StartArguments>"c:\TestInstaller|C:\Program Files (x86)\SAP\SAP Business One\AddOnInstallAPI.dll"</StartArguments>
   </PropertyGroup>
 </Project>

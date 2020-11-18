@@ -64,6 +64,7 @@ Public Class clsCISDLL2
     Private alState As ArrayList
     Private diCurrency As Dictionary(Of String, String)
     Public oCompany As SAPbobsCOM.Company
+    Public oApplication As SAPbouiCOM.Application
     Public bServiceLayer As Boolean
     Public oCIS_API As CIS_API.CIS_API5
     Public oPPSOne As clsPPSOne
@@ -219,7 +220,7 @@ Public Class clsCISDLL2
                 Case "2017"
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2017
                 Case "2019"
-                    oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2019
+                    'oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2019
                 Case "HANADB"
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_HANADB
             End Select
@@ -4935,6 +4936,7 @@ InvalidCustomer:
 
         Try
 
+
             oCIS_API = Init_CIS_API(oCompany)
 
             oConfigResponse = oCIS_API.GetConfigProductList(sCID, Nothing)
@@ -6241,6 +6243,7 @@ next_item:
                 CreateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse)
 
                 'Create the BOM
+                oApplication.SetStatusBarMessage("CreateBOM(oProducListConfig ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
                 CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
             End If
 
@@ -7270,6 +7273,7 @@ Next_Bom_Item:
 
             End Select
 
+            oApplication.SetStatusBarMessage("HandleBOMItemsSL ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
             HandleBOMItemsSL(jsBom, oProducListConfig, oContents, bIntegration, sIntegration, oCompany)
 
             If bServiceLayer Then
@@ -7297,21 +7301,26 @@ Next_Bom_Item:
 
                 bFirst = True
 
+                oApplication.SetStatusBarMessage("HandleBOMItems ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
                 HandleBOMItems(oBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany, dQtyDivide)
 
 
                 s = oBOM.GetAsXML
 
+
+                oApplication.SetStatusBarMessage("oBOM.Add ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+
                 iRet = oBOM.Add()
                 If iRet <> 0 Then
                     oCompany.GetLastError(iErr, sErr)
+                    oApplication.SetStatusBarMessage(sErr, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
                     If iErr = -2028 Then
                         smsg = CheckForInvalidPartNumber(oBOM, oCompany)
                         Dim ex As New Exception(smsg)
                         Throw ex
                     Else
-                        Dim ex As New Exception(sErr)
+                        Dim ex As New Exception(sErr & " : " & s)
                         Throw ex
                     End If
                     Trace.WriteLine(" BOM XML:" & s)
@@ -8604,127 +8613,137 @@ Next_For:
         Dim oQuestion As New CIS_API.clsProductListQuestion
         Dim oQuestions() As CIS_API.clsProductListQuestion
 
-
-        If oContents Is Nothing Then
-            'Question array from unexpanded product list
-            oProducListConfigContents = oProducListConfig.Contents
-        Else
-            ''Question array from expanded product list - just one question in the array - already consolidated
-            'ReDim oQuestions(0)
-            'oQuestion.Type = CIS_API.ProductListItemType.QUESTION_TYPE
-            'oQuestion.Contents = oContents
-            'oQuestions(0) = oQuestion
-            oProducListConfigContents = oContents
-        End If
-
-        For Each oProductListItem In oProducListConfigContents 'oProducListConfig.Contents
-
-            Select Case oProductListItem.Type
-
-                Case CIS_API.ProductListItemType.QUESTION_TYPE
-
-                    oProducListQuestion = oProductListItem
-                    For Each oProductListItem2 In oProducListQuestion.Contents 'the item list for this question
-
-                        If oProductListItem2 Is Nothing Then
-                            GoTo Next_Bom_Item
-                        End If
-                        Select Case oProductListItem2.Type
-
-                            Case CIS_API.ProductListItemType.AGGREGATE_TYPE
-
-                                oProductListPartAggregate = oProductListItem2
-                                sItemCode = oProductListPartAggregate.ItemName
-                                dQuantity = oProductListPartAggregate.Quantity / dQtyDivide
-
-                                sCategory = oProductListPartAggregate.Category
-
-                                Try
+        Try
 
 
-                                    If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Stage Then
-                                        iStageEntry = GetStageEntry(sItemCode, oCompany)
 
-                                        n = oBOM.Stages.Count
-                                        If bFirstStage Then
-                                            bFirstStage = False
-                                            iStage = 1
+            If oContents Is Nothing Then
+                'Question array from unexpanded product list
+                oProducListConfigContents = oProducListConfig.Contents
+            Else
+                ''Question array from expanded product list - just one question in the array - already consolidated
+                'ReDim oQuestions(0)
+                'oQuestion.Type = CIS_API.ProductListItemType.QUESTION_TYPE
+                'oQuestion.Contents = oContents
+                'oQuestions(0) = oQuestion
+                oProducListConfigContents = oContents
+            End If
+
+            For Each oProductListItem In oProducListConfigContents 'oProducListConfig.Contents
+
+                Select Case oProductListItem.Type
+
+                    Case CIS_API.ProductListItemType.QUESTION_TYPE
+
+                        oProducListQuestion = oProductListItem
+                        For Each oProductListItem2 In oProducListQuestion.Contents 'the item list for this question
+
+                            If oProductListItem2 Is Nothing Then
+                                GoTo Next_Bom_Item
+                            End If
+                            Select Case oProductListItem2.Type
+
+                                Case CIS_API.ProductListItemType.AGGREGATE_TYPE
+
+                                    oProductListPartAggregate = oProductListItem2
+                                    sItemCode = oProductListPartAggregate.ItemName
+                                    dQuantity = oProductListPartAggregate.Quantity / dQtyDivide
+
+                                    sCategory = oProductListPartAggregate.Category
+
+                                    Try
+
+
+                                        If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Stage Then
+                                            iStageEntry = GetStageEntry(sItemCode, oCompany)
+
+                                            n = oBOM.Stages.Count
+                                            If bFirstStage Then
+                                                bFirstStage = False
+                                                iStage = 1
+                                            Else
+                                                oBOM.Stages.Add()
+                                                iStage += 1
+                                            End If
+                                            oBOM.Stages.StageEntry = iStageEntry
+
+                                        ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Item Then
+
+                                            If dQuantity = 0 Then
+                                                GoTo Next_BOM_Item
+                                            End If
+
+                                            If sItemCode.Trim <> "" Then
+                                                If bFirst = True Then
+                                                    bFirst = False
+                                                Else
+                                                    oBOM.Items.Add()
+                                                End If
+                                                oBOM.Items.ItemCode = sItemCode.Trim
+                                                oBOM.Items.Quantity = dQuantity
+                                                If bIntegration = True Then
+                                                    If sIntegration = "ProductionOne" Then
+                                                        oBOM.Items.UserFields.Fields.Item("U_NBS_MatlQty").Value = dQuantity
+                                                    End If
+                                                End If
+                                                If iStage <> 0 Then
+                                                    oBOM.Items.StageID = iStage
+                                                End If
+                                                oBOM.Items.PriceList = -2
+                                                If sCategory.Trim = "B1_Resources" Then 'This is for backwards compatibility - some customers may still be using this.
+                                                    oBOM.Items.ItemType = ProductionItemType.pit_Resource
+                                                Else
+                                                    oBOM.Items.ItemType = ProductionItemType.pit_Item
+                                                End If
+
+                                            End If
+
+
+                                        ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Resource Then
+
+                                            If sItemCode.Trim <> "" Then
+                                                If bFirst = True Then
+                                                    bFirst = False
+                                                Else
+                                                    oBOM.Items.Add()
+                                                End If
+                                                oBOM.Items.ItemCode = sItemCode.Trim
+                                                oBOM.Items.Quantity = dQuantity
+                                                oBOM.Items.ItemType = ProductionItemType.pit_Resource
+                                                If iStage <> 0 Then
+                                                    oBOM.Items.StageID = iStage
+                                                End If
+                                            End If
                                         Else
-                                            oBOM.Stages.Add()
-                                            iStage += 1
-                                        End If
-                                        oBOM.Stages.StageEntry = iStageEntry
-
-                                    ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Item Then
-
-                                        If dQuantity = 0 Then
                                             GoTo Next_BOM_Item
                                         End If
 
-                                        If sItemCode.Trim <> "" Then
-                                            If bFirst = True Then
-                                                bFirst = False
-                                            Else
-                                                oBOM.Items.Add()
-                                            End If
-                                            oBOM.Items.ItemCode = sItemCode.Trim
-                                            oBOM.Items.Quantity = dQuantity
-                                            If bIntegration = True Then
-                                                If sIntegration = "ProductionOne" Then
-                                                    oBOM.Items.UserFields.Fields.Item("U_NBS_MatlQty").Value = dQuantity
-                                                End If
-                                            End If
-                                            If iStage <> 0 Then
-                                                oBOM.Items.StageID = iStage
-                                            End If
-                                            oBOM.Items.PriceList = -2
-                                            If sCategory.Trim = "B1_Resources" Then 'This is for backwards compatibility - some customers may still be using this.
-                                                oBOM.Items.ItemType = ProductionItemType.pit_Resource
-                                            Else
-                                                oBOM.Items.ItemType = ProductionItemType.pit_Item
-                                            End If
 
-                                        End If
-
-
-                                    ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Resource Then
-
-                                        If sItemCode.Trim <> "" Then
-                                            If bFirst = True Then
-                                                bFirst = False
-                                            Else
-                                                oBOM.Items.Add()
-                                            End If
-                                            oBOM.Items.ItemCode = sItemCode.Trim
-                                            oBOM.Items.Quantity = dQuantity
-                                            oBOM.Items.ItemType = ProductionItemType.pit_Resource
-                                            If iStage <> 0 Then
-                                                oBOM.Items.StageID = iStage
-                                            End If
-                                        End If
-                                    Else
-                                        GoTo Next_BOM_Item
-                                    End If
-
-
-                                Catch ex As Exception
-                                    s = ex.Message
-                                    Throw ex
-                                End Try
+                                    Catch ex As Exception
+                                        s = ex.Message
+                                        Throw ex
+                                    End Try
 
 
 
 
 
-                        End Select
+                            End Select
 Next_Bom_Item:
 
-                    Next
+                        Next
 
 
-            End Select
+                End Select
 
-        Next
+            Next
+
+        Catch ex As Exception
+            oApplication.SetStatusBarMessage(ex.Message & " " & ex.StackTrace, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+
+            Throw ex
+        End Try
+
     End Sub
     Private Function CheckForInvalidPartNumber(oBOM As SAPbobsCOM.ProductTrees, oCompany As SAPbobsCOM.Company) As String
 
