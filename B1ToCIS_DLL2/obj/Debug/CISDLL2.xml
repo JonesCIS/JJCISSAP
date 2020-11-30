@@ -971,6 +971,72 @@ CISDLL2
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.ProductStatusCode">
 	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.QuoteProductId">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ConfigId">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ModelId">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ModelName">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ModelDescription">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ModelTag1">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ModelTag2">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ModelRevision">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.Quantity">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ItemAdjustmentMode">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.AdjustmentPercentNoRoundoff">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ItemAdjustmentPercent">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ItemAdjustmentAmount">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ItemComment">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.Contents">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.SmartPart">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ProductType">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.PriceStatus">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.DisplayType">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.Taxable">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.RollupValues">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ExternalParameters">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.AutoExpandItems">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.IsExpandedConfig">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.VolumeDiscountPercent">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.VolumeDiscountAmount">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.IsVolumeDiscountApplied">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.EntityDiscountPercent">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.UserDiscountPercent">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.clsProductListConfig">
+	<remarks/>
+</member><member name="F:CISDLL2.CIS_API.ItemAdjustmentMode.PERCENT">
+	<remarks/>
+</member><member name="F:CISDLL2.CIS_API.ItemAdjustmentMode.FIXED">
+	<remarks/>
+</member><member name="T:CISDLL2.CIS_API.ItemAdjustmentMode">
+	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.QuestionId">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductListQuestion.PathIndex">
@@ -1043,12 +1109,6 @@ CISDLL2
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsProductListPart">
 	<remarks/>
-</member><member name="F:CISDLL2.CIS_API.ItemAdjustmentMode.PERCENT">
-	<remarks/>
-</member><member name="F:CISDLL2.CIS_API.ItemAdjustmentMode.FIXED">
-	<remarks/>
-</member><member name="T:CISDLL2.CIS_API.ItemAdjustmentMode">
-	<remarks/>
 </member><member name="F:CISDLL2.CIS_API.QuoteProductType.UNDEFINED">
 	<remarks/>
 </member><member name="F:CISDLL2.CIS_API.QuoteProductType.CONFIG">
@@ -1069,16 +1129,6 @@ CISDLL2
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.QuoteProductResponsibility">
 	<remarks/>
-</member><member name="T:CISDLL2.CIS_API.clsProductListPartCustom">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.AggregateType">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.Features">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.ExtraFieldData">
-	<remarks/>
-</member><member name="T:CISDLL2.CIS_API.clsProductListPartAggregate">
-	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductListPartQuestion.Text">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductListPartQuestion.Label">
@@ -1095,61 +1145,15 @@ CISDLL2
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsProductListPartQuestion">
 	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.QuoteProductId">
+</member><member name="T:CISDLL2.CIS_API.clsProductListPartCustom">
 	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ConfigId">
+</member><member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.AggregateType">
 	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ModelId">
+</member><member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.Features">
 	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ModelName">
+</member><member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.ExtraFieldData">
 	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ModelDescription">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ModelRevision">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.Quantity">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ItemAdjustmentMode">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.AdjustmentPercentNoRoundoff">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ItemAdjustmentPercent">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ItemAdjustmentAmount">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ItemComment">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.Contents">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.SmartPart">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ProductType">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.PriceStatus">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.DisplayType">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.Taxable">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.RollupValues">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.ExternalParameters">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.AutoExpandItems">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.IsExpandedConfig">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.VolumeDiscountPercent">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.VolumeDiscountAmount">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.IsVolumeDiscountApplied">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.EntityDiscountPercent">
-	<remarks/>
-</member><member name="P:CISDLL2.CIS_API.clsProductListConfig.UserDiscountPercent">
-	<remarks/>
-</member><member name="T:CISDLL2.CIS_API.clsProductListConfig">
+</member><member name="T:CISDLL2.CIS_API.clsProductListPartAggregate">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsProductList.Locale">
 	<remarks/>
@@ -1824,6 +1828,12 @@ CISDLL2
 </member><member name="P:CISDLL2.CIS_API.clsDealer.ModelTags">
 	<remarks/>
 </member><member name="P:CISDLL2.CIS_API.clsDealer.LanguageLocale">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsDealer.ExternalReference1">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsDealer.ExternalReference2">
+	<remarks/>
+</member><member name="P:CISDLL2.CIS_API.clsDealer.ExternalReference3">
 	<remarks/>
 </member><member name="T:CISDLL2.CIS_API.clsDealer">
 	<remarks/>

@@ -99,7 +99,7 @@ Public Class clsCISDLL2
     Public CISAPIKeyAuth As String
     Public CISAPIKeyCrypt As String
     Public bCustItemDesc As Boolean
-
+    Public bClientMessages As Boolean = True
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -5351,8 +5351,8 @@ InvalidCustomer:
                                         sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, DescriptionOverwrite)
 
                                         'AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
-
-
+                                    Case "ProductionOne"
+                                        'OK
                                     Case Else
 
                                         Dim ex1 As New Exception("Invalid Integration - Check ProdIntg in Configuration Table " & sIntegration)
@@ -6238,12 +6238,10 @@ next_item:
                     sDescription = oProducListConfig.ModelName & " - " & sBOM
                 End If
 
-
-
                 CreateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse)
 
                 'Create the BOM
-                oApplication.SetStatusBarMessage("CreateBOM(oProducListConfig ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+                SetStatusBarMessage(oApplication, "CreateBOM(oProducListConfig ")
                 CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
             End If
 
@@ -6267,6 +6265,29 @@ next_item:
 
 
     End Function
+    Private Sub SetStatusBarMessage(oApplication As SAPbouiCOM.Application, sMsg As String)
+        'Messages to be posted from clsCISDLL2 when in B1 Client.
+        'Set bClientMessages to true to activate. 
+
+
+        If bClientMessages = False Then
+            Exit Sub
+        End If
+
+        If IsNothing(oApplication) Then
+            Exit Sub
+        End If
+
+        Try
+            oApplication.SetStatusBarMessage(sMsg, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+        Catch ex As Exception
+
+        End Try
+    End Sub
+
+
+
+
     Public Function GetItemByItemCode(oCompany As SAPbobsCOM.Company, sItemCode As String, ByRef sBOM As String) As Boolean
         Dim sSQL, sResult As String, rs As SAPbobsCOM.Recordset, sCommand As String
 
@@ -6647,6 +6668,14 @@ next_item:
                                             If bIntegration = True Then
                                                 If sIntegration = "ProductionOne" Then
                                                     ProductTreeLine("U_NBS_MatlQty") = CStr(dQuantity)
+                                                    ProductTreeLine("U_NBS_WrkInstr") = ""
+                                                    ProductTreeLine("U_NBS_OpSeq") = ""
+                                                    ProductTreeLine("U_NBS_OpType") = ""
+                                                    ProductTreeLine("U_NBS_OpSeq") = "0"
+                                                    ProductTreeLine("U_NBS_Icon") = "MATERIAL.png"
+                                                    ProductTreeLine("U_NBS_MedFile") = ""
+                                                    ProductTreeLine("U_NBS_ReqSuffix") = "0"
+                                                    ProductTreeLine("U_NBS_LineNum") = "0"
                                                 End If
                                             End If
                                             If iStage <> 0 Then
@@ -7256,27 +7285,40 @@ Next_Bom_Item:
         Try
 
 
-            jsBom = New JsonObject
-            jsBom("TreeCode") = sBom
-            jsBom("Quantity") = 1
-            jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iProductionTree.ToString
-
-            Select Case sBomType
-                Case "Sales"
-                    jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iSalesTree.ToString
-                Case "Assembly"
-                    jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iAssemblyTree.ToString
-                Case "Template"
-                    jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iTemplateTree.ToString
-                Case Else 'Production
-                    jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iProductionTree.ToString
-
-            End Select
-
-            oApplication.SetStatusBarMessage("HandleBOMItemsSL ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
-            HandleBOMItemsSL(jsBom, oProducListConfig, oContents, bIntegration, sIntegration, oCompany)
 
             If bServiceLayer Then
+
+
+                jsBom = New JsonObject
+                jsBom("TreeCode") = sBom
+                jsBom("Quantity") = 1
+                jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iProductionTree.ToString
+
+
+
+                Select Case sBomType
+                    Case "Sales"
+                        jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iSalesTree.ToString
+                    Case "Assembly"
+                        jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iAssemblyTree.ToString
+                    Case "Template"
+                        jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iTemplateTree.ToString
+                    Case Else 'Production
+                        jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iProductionTree.ToString
+                End Select
+
+                If bIntegration = True Then
+                    If sIntegration = "ProductionOne" Then
+                        jsBom("U_NBS_Lot") = "N"
+                        jsBom("U_NBS_OutDays") = "0"
+                        jsBom("U_NBS_DwgFile") = ""
+                        jsBom("U_NBS_ECNRev") = ""
+                        jsBom("U_NBS_MaxLineNum") = ""
+                    End If
+                End If
+
+                SetStatusBarMessage(oApplication, "HandleBOMItemsSL ")
+                HandleBOMItemsSL(jsBom, oProducListConfig, oContents, bIntegration, sIntegration, oCompany)
 
                 sErr = jsBom.ToString
 
@@ -7299,22 +7341,29 @@ Next_Bom_Item:
                         oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
                 End Select
 
+                If bIntegration = True Then
+                    If sIntegration = "ProductionOne" Then
+                        oBOM.UserFields.Fields.Item("U_NBS_Lot").Value = "N"
+                        oBOM.UserFields.Fields.Item("U_NBS_OutDays").Value = "0"
+                        oBOM.UserFields.Fields.Item("U_NBS_DwgFile").Value = ""
+                        oBOM.UserFields.Fields.Item("U_NBS_ECNRev").Value = ""
+                    End If
+                End If
+
                 bFirst = True
 
-                oApplication.SetStatusBarMessage("HandleBOMItems ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
-
+                SetStatusBarMessage(oApplication, "HandleBOMItems ")
                 HandleBOMItems(oBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany, dQtyDivide)
 
 
                 s = oBOM.GetAsXML
 
-
-                oApplication.SetStatusBarMessage("oBOM.Add ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+                SetStatusBarMessage(oApplication, "oBOM.Add ")
 
                 iRet = oBOM.Add()
                 If iRet <> 0 Then
                     oCompany.GetLastError(iErr, sErr)
-                    oApplication.SetStatusBarMessage(sErr, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+                    SetStatusBarMessage(oApplication, sErr)
                     If iErr = -2028 Then
                         smsg = CheckForInvalidPartNumber(oBOM, oCompany)
                         Dim ex As New Exception(smsg)
@@ -8612,14 +8661,14 @@ Next_For:
         Dim oProducListConfigContents() As CIS_API.clsProductListQuestion
         Dim oQuestion As New CIS_API.clsProductListQuestion
         Dim oQuestions() As CIS_API.clsProductListQuestion
+        Dim sTrace As String
 
         Try
-
-
 
             If oContents Is Nothing Then
                 'Question array from unexpanded product list
                 oProducListConfigContents = oProducListConfig.Contents
+                sTrace = "1"
             Else
                 ''Question array from expanded product list - just one question in the array - already consolidated
                 'ReDim oQuestions(0)
@@ -8627,9 +8676,15 @@ Next_For:
                 'oQuestion.Contents = oContents
                 'oQuestions(0) = oQuestion
                 oProducListConfigContents = oContents
+                sTrace = "2"
             End If
 
+            SetStatusBarMessage(oApplication, "For Each oProductListItem " & sTrace)
+
             For Each oProductListItem In oProducListConfigContents 'oProducListConfig.Contents
+
+
+                SetStatusBarMessage(oApplication, "oProductListItem.Type =  " & oProductListItem.Type.ToString)
 
                 Select Case oProductListItem.Type
 
@@ -8646,6 +8701,9 @@ Next_For:
                                 Case CIS_API.ProductListItemType.AGGREGATE_TYPE
 
                                     oProductListPartAggregate = oProductListItem2
+                                    SetStatusBarMessage(oApplication, "Aggregate " & oProductListPartAggregate.ItemName)
+
+
                                     sItemCode = oProductListPartAggregate.ItemName
                                     dQuantity = oProductListPartAggregate.Quantity / dQtyDivide
 
@@ -8653,6 +8711,7 @@ Next_For:
 
                                     Try
 
+                                        SetStatusBarMessage(oApplication, "AggregateType " & oProductListPartAggregate.AggregateType.ToString)
 
                                         If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Stage Then
                                             iStageEntry = GetStageEntry(sItemCode, oCompany)
@@ -8669,35 +8728,68 @@ Next_For:
 
                                         ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Item Then
 
+                                            SetStatusBarMessage(oApplication, "Item " & sItemCode.Trim)
+
                                             If dQuantity = 0 Then
                                                 GoTo Next_BOM_Item
                                             End If
 
+
+
                                             If sItemCode.Trim <> "" Then
+
+                                                SetStatusBarMessage(oApplication, "bFirst  " & bFirst.ToString)
+
                                                 If bFirst = True Then
                                                     bFirst = False
                                                 Else
                                                     oBOM.Items.Add()
                                                 End If
+
+                                                SetStatusBarMessage(oApplication, "sIntegration  " & sIntegration.Trim)
                                                 oBOM.Items.ItemCode = sItemCode.Trim
                                                 oBOM.Items.Quantity = dQuantity
                                                 If bIntegration = True Then
                                                     If sIntegration = "ProductionOne" Then
                                                         oBOM.Items.UserFields.Fields.Item("U_NBS_MatlQty").Value = dQuantity
+                                                        oBOM.Items.UserFields.Fields.Item("U_NBS_WrkInstr").Value = ""
+                                                        oBOM.Items.UserFields.Fields.Item("U_NBS_OpSeq").Value = ""
+                                                        oBOM.Items.UserFields.Fields.Item("U_NBS_OpType").Value = ""
+                                                        oBOM.Items.UserFields.Fields.Item("U_NBS_OpSeq").Value = "0"
+                                                        oBOM.Items.UserFields.Fields.Item("U_NBS_Icon").Value = "MATERIAL.png"
+                                                        oBOM.Items.UserFields.Fields.Item("U_NBS_MedFile").Value = ""
+                                                        oBOM.Items.UserFields.Fields.Item("U_NBS_ReqSuffix").Value = "0"
+                                                        oBOM.Items.UserFields.Fields.Item("U_NBS_LineNum").Value = "0"
+                                                        '
+                                                        'U_NBS_ScrapQty
+                                                        'U_NBS_RunTime
+                                                        'U_NBS_WaitTime
+                                                        '
+                                                        'U_NBS_ScrapPct
+                                                        'U_NBS_DL_Cost
+                                                        'U_NBS_OH_Cost
+                                                        '
+                                                        '
+                                                        'U_NBS_Setup
+                                                        '
+                                                        '
+                                                        'U_NBS_BaseValue
+                                                        '
+                                                    Else
+                                                        If sCategory.Trim = "B1_Resources" Then 'This is for backwards compatibility - some customers may still be using this.
+                                                            oBOM.Items.ItemType = ProductionItemType.pit_Resource
+                                                        Else
+                                                            oBOM.Items.ItemType = ProductionItemType.pit_Item
+                                                        End If
                                                     End If
                                                 End If
+                                                SetStatusBarMessage(oApplication, "iStage  " & iStage.ToString)
                                                 If iStage <> 0 Then
                                                     oBOM.Items.StageID = iStage
                                                 End If
-                                                oBOM.Items.PriceList = -2
-                                                If sCategory.Trim = "B1_Resources" Then 'This is for backwards compatibility - some customers may still be using this.
-                                                    oBOM.Items.ItemType = ProductionItemType.pit_Resource
-                                                Else
-                                                    oBOM.Items.ItemType = ProductionItemType.pit_Item
-                                                End If
+                                                'oBOM.Items.PriceList = -2
 
                                             End If
-
 
                                         ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Resource Then
 
@@ -8724,22 +8816,20 @@ Next_For:
                                         Throw ex
                                     End Try
 
-
-
-
-
                             End Select
 Next_Bom_Item:
 
                         Next
 
-
                 End Select
 
             Next
 
+            SetStatusBarMessage(oApplication, "HandleBomItems end ")
+
         Catch ex As Exception
-            oApplication.SetStatusBarMessage(ex.Message & " " & ex.StackTrace, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+            s = "HandleBomItems " & ex.Message & " " & ex.StackTrace
+            SetStatusBarMessage(oApplication, s)
 
             Throw ex
         End Try

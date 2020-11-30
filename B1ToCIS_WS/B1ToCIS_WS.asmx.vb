@@ -497,21 +497,6 @@ process:
                 Throw ex1
             End If
 
-            If 1 = 2 Then
-
-                s = HttpUtility.UrlDecode(data.ToString)
-
-                'AES enrypt for testing
-                Dim skey As String = "F722F7F03A8CDEC3DC5CA7662DA82F7214C79504D6ED0FAB207F31E8DA078FB0"
-                Dim sAuth As String = "D05E9CCD32419D48F988F1E8987BB1F4A161CEF8E379B424FA60670058FC3652"
-                data = clsCISDLL2.EncryptAES(s, skey, sAuth)
-                data = HttpUtility.UrlEncode(data.ToString)
-
-                ''            'objData = 
-
-
-            End If
-
 
             If bSERVICE_LAYER = False Then
 
@@ -525,7 +510,8 @@ process:
 
                 InsertJC1Log(operation, data, "SUBMIT")
 
-                'obj = DecryptData(data)
+                obj = DecryptData(data)
+                objParameters = obj("parameters")
 
                 If operation = OP_GETITEMINFO Then
 
@@ -539,7 +525,7 @@ process:
 
                     oB1ToCISAPI = New B1ToCISAPI_WCF.WCFServiceClient
 
-                    s = oB1ToCISAPI.Perform(operation, data, source)
+                    s = oB1ToCISAPI.Perform(operation, obj.ToString, source)
 
                     dtEnd = Now
                     lDiff = dtEnd.Ticks - dtCallStart.Ticks
@@ -946,9 +932,9 @@ process:
             If sSQL.Trim <> "" Then
                 'Use the passed in SQL
             ElseIf bHANA Then
-                sSQL = " select ""Code"", ""U_Value"", ""U_OnOff"" from ""@JC1_CONFIG"" where ""Code"" in ('PriceLst', 'PriceWH', 'CostList', 'CostType', 'CostWH', 'mPlaceOr','mSUBQuot','mUpdQuot','mUpdtOrd','CISIncQtyBr')"
+                sSQL = " select ""Code"", ""U_Value"", ""U_OnOff"" from ""@JC1_CONFIG"" where ""Code"" in ('PriceLst', 'PriceWH', 'CostList', 'CostType', 'CostWH', 'mPlaceOr','mSUBQuot','mUpdQuot','mUpdtOrd','CISIncQtyBr','CISAPIEncr', 'ExtKeyCrypt','ExtKeyAuth')"
             Else
-                sSQL = "select Code, U_Value, U_OnOff from [@JC1_CONFIG] where Code in ('PriceLst', 'PriceWH', 'CostList', 'CostType', 'CostWH', 'mPlaceOr','mSUBQuot','mUpdQuot','mUpdtOrd','CISIncQtyBr')"
+                sSQL = "select Code, U_Value, U_OnOff from [@JC1_CONFIG] where Code in ('PriceLst', 'PriceWH', 'CostList', 'CostType', 'CostWH', 'mPlaceOr','mSUBQuot','mUpdQuot','mUpdtOrd','CISIncQtyBr','CISAPIEncr', 'ExtKeyCrypt','ExtKeyAuth')"
             End If
 
             al = ExecuteReaderList(sSQL, 3)
@@ -981,6 +967,12 @@ process:
                         oCISDLL2.bUPDATEORDER = oCISDLL2.SetTrueFalse(sYN)
                     Case "CISIncQtyBr"
                         oCISDLL2.bCISIncQtyBr = oCISDLL2.SetTrueFalse(sYN)
+                    Case "CISAPIEncr"
+                        oCISDLL2.CISAPIEncr = sValue
+                    Case "ExtKeyCrypt"
+                        oCISDLL2.ExtKeyCrypt = sValue
+                    Case "ExtKeyAuth"
+                        oCISDLL2.ExtKeyAuth = sValue
                 End Select
 
             Next
@@ -1653,203 +1645,219 @@ process:
         PriceListToUse = ""
         dCost = 0
 
-        Try
-            quoteid = objParameters("quoteid").ToString
-            sDate = objParameters("date").ToString
-            dtDate = Date.Parse(sDate, EnUS)
-        Catch ex As Exception
-            Dim ex1 As New Exception("Error in JSON parameters.")
-            Throw ex1
-        End Try
 
         Try
-            dealerid = objParameters("dealerid").ToString
-        Catch ex As Exception
-            dealerid = "1"
-        End Try
-
-        Try
-            sCurrency = objParameters("currencycode").ToString
 
 
-            sSQL = " Select ""CurrCode"" from OCRN where ""DocCurrCod"" = '" & sCurrency & "'"
-            al = ExecuteReaderList(sSQL, 3)
-
-            If al.Count > 0 Then
-                'no problem it exists
-            Else
-                sCurrency = "$"
-            End If
-
-        Catch ex As Exception
-            sCurrency = ""
-        End Try
 
 
-        sIncludeQuantityPricingData = ""
-        bIncludeQuantityPricingData = False
-        If oCISDLL2.bCISIncQtyBr Then
+
             Try
-                sIncludeQuantityPricingData = objParameters("IncludeQuantityPricingData").ToString
+                quoteid = objParameters("quoteid").ToString
+                sDate = objParameters("date").ToString
+                dtDate = Date.Parse(sDate, EnUS)
             Catch ex As Exception
-                sIncludeQuantityPricingData = ""
-            End Try
-            If UCase(sIncludeQuantityPricingData) = "TRUE" Then
-                bIncludeQuantityPricingData = True
-            End If
-        End If
-
-
-        Try
-            dealeraccountnumber = objParameters("dealeraccountnumber").ToString
-        Catch ex As Exception
-            dealeraccountnumber = ""
-        End Try
-
-        Try
-            CardCode = objParameters("customernumber").ToString
-        Catch
-            Try
-                CardCode = objParameters("customer").ToString
-            Catch
-                CardCode = ""
-            End Try
-
-        End Try
-
-        Try
-            spricelist = objParameters("pricelist").ToString
-        Catch ex As Exception
-            spricelist = ""
-        End Try
-
-
-
-
-        Try
-            icustomerid = CInt(customerid)
-        Catch ex As Exception
-            icustomerid = 0
-        End Try
-
-
-        If spricelist.Trim <> "" Then
-            PriceListToUse = spricelist.Trim
-        ElseIf CardCode.Trim = "" Then
-
-            customdata = objParameters("customdata").ToString
-            ar = customdata.Split(",")
-            Try
-                PriceListToUse = ar(1)
-            Catch ex As Exception
-                Dim ex1 As New Exception("Default price list must be set up in Data Field in CIS System Options for Business One Integration.")
+                Dim ex1 As New Exception("Error in JSON parameters.")
                 Throw ex1
             End Try
-        End If
 
-        iCount = data("items").length
+            Try
+                dealerid = objParameters("dealerid").ToString
+            Catch ex As Exception
+                dealerid = "1"
+            End Try
 
-        If bSERVICE_LAYER Then
+            Try
+                sCurrency = objParameters("currencycode").ToString
 
-            Dim ex1 As New Exception("Not Service Layer!")
-            Throw ex1
 
-        Else
+                sSQL = " Select ""CurrCode"" from OCRN where ""DocCurrCod"" = '" & sCurrency & "'"
+                al = ExecuteReaderList(sSQL, 3)
 
-            icustomerid = 0
-            If CardCode.Trim = "" Then
-                'Try to look up by CIS ID
+                If al.Count > 0 Then
+                    'no problem it exists
+                Else
+                    sCurrency = "$"
+                End If
+
+            Catch ex As Exception
+                sCurrency = ""
+            End Try
+
+
+            sIncludeQuantityPricingData = ""
+            bIncludeQuantityPricingData = False
+            If oCISDLL2.bCISIncQtyBr Then
                 Try
-                    customerid = objParameters("customerid").ToString
+                    sIncludeQuantityPricingData = objParameters("IncludeQuantityPricingData").ToString
                 Catch ex As Exception
-                    customerid = ""
+                    sIncludeQuantityPricingData = ""
                 End Try
-                If customerid <> "" Then
-                    CardCode = GetCardCodebyCISID(customerid, sCustomerTaxable, company, bHANA)
+                If UCase(sIncludeQuantityPricingData) = "TRUE" Then
+                    bIncludeQuantityPricingData = True
                 End If
-            Else
-                s = GetCardCode(CardCode, sCustomerTaxable, iCustomerPriceList)
-                If s.Trim = "" Then
-                    Dim ex1 As New Exception("Customer not Found! " & CardCode)
-                    Throw ex1
-                End If
-
-
             End If
 
 
-            w.WriteStartObject()
-            w.WriteMember("success")
-            w.WriteBoolean(True)
-            w.WriteMember("resultcode")
-            w.WriteNumber(0)
-            w.WriteMember("results")
-            w.WriteStartArray()
+            Try
+                dealeraccountnumber = objParameters("dealeraccountnumber").ToString
+            Catch ex As Exception
+                dealeraccountnumber = ""
+            End Try
 
-            For i = 0 To iCount - 1
-                objItem = data("items")(i)
-                itemid = objItem("itemid")
-                clientid = objItem("clientid").ToString
-                quantity = objItem("quantity").ToDouble
+            Try
+                CardCode = objParameters("customernumber").ToString
+            Catch
+                Try
+                    CardCode = objParameters("customer").ToString
+                Catch
+                    CardCode = ""
+                End Try
+
+            End Try
+
+            Try
+                spricelist = objParameters("pricelist").ToString
+            Catch ex As Exception
+                spricelist = ""
+            End Try
 
 
-                ', dealerid, dealeraccountnumber, dealerprice
-                If dealerid = 1 Then 'Normal Pricing
-                    'User Customers price or PriceListToUse overrride
-                    B1_GetItemInfo(CardCode, itemid, quantity, price, dtDate, description, PriceListToUse, dCost, sTaxable, discount, sCurrency)
-                    dealerprice = price
-                Else 'Dealer Handling
-                    'Get the dealer's price and use MSRP for customer price
-                    PriceListToUse = ""
-                    B1_GetItemInfo(dealeraccountnumber, itemid, quantity, price, dtDate, description, PriceListToUse, dCost, sTaxable, discount, sCurrency)
-                    dealerprice = price
 
-                    If iMSRP_PRICELIST > 0 Then
-                        price = GetPriceByListNum("", itemid, iMSRP_PRICELIST)
-                    Else
-                        'do nothing - dealer price and MSRP are the same
+
+            Try
+                icustomerid = CInt(customerid)
+            Catch ex As Exception
+                icustomerid = 0
+            End Try
+
+
+            If spricelist.Trim <> "" Then
+                PriceListToUse = spricelist.Trim
+            ElseIf CardCode.Trim = "" Then
+
+                customdata = objParameters("customdata").ToString
+                ar = customdata.Split(",")
+                Try
+                    PriceListToUse = ar(1)
+                Catch ex As Exception
+                    Dim ex1 As New Exception("Default price list must be set up in Data Field in CIS System Options for Business One Integration.")
+                    Throw ex1
+                End Try
+            End If
+
+            iCount = data("items").length
+
+            If bSERVICE_LAYER Then
+
+                Dim ex1 As New Exception("Not Service Layer!")
+                Throw ex1
+
+            Else
+
+                icustomerid = 0
+                If CardCode.Trim = "" Then
+                    'Try to look up by CIS ID
+                    Try
+                        customerid = objParameters("customerid").ToString
+                    Catch ex As Exception
+                        customerid = ""
+                    End Try
+                    If customerid <> "" Then
+                        CardCode = GetCardCodebyCISID(customerid, sCustomerTaxable, company, bHANA)
+                    End If
+                Else
+                    s = GetCardCode(CardCode, sCustomerTaxable, iCustomerPriceList)
+                    If s.Trim = "" Then
+                        Dim ex1 As New Exception("Customer not Found! " & CardCode)
+                        Throw ex1
                     End If
 
 
                 End If
 
 
-                If sCustomerTaxable <> "Y" Then
-                    sTaxable = "N" 'If customer is tax exempt then items will have no tax.
-                End If
-                sTaxable = GetTaxable(sTaxable)
+                w.WriteStartObject()
+                w.WriteMember("success")
+                w.WriteBoolean(True)
+                w.WriteMember("resultcode")
+                w.WriteNumber(0)
+                w.WriteMember("results")
+                w.WriteStartArray()
 
-                oPriceBreaks = Nothing
-                If bIncludeQuantityPricingData Then
-                    'check and see if this item has quantity Breaks
-
-                    'If it does then populate the JSON object
-                    oPriceBreaks = GetQtyBreaks(itemid, sCurrency, price, quantity, CardCode, iCustomerPriceList)
-
-                End If
-
-                oCISDLL2.WriteOneItem(w, clientid, itemid, False, quantity, description, price, dCost, sTaxable, dealerprice, oPriceBreaks)
-
-            Next
+                For i = 0 To iCount - 1
+                    objItem = data("items")(i)
+                    itemid = objItem("itemid")
+                    clientid = objItem("clientid").ToString
+                    quantity = objItem("quantity").ToDouble
 
 
-            w.WriteEndArray() ' Array of Items
-            dtend = Now
-            Dim dDiff As Double, lDiff As Long
-            lDiff = dtend.Ticks - dtstart.Ticks
-            dDiff = lDiff / 10000000
-            dDiff = Math.Round(dDiff, 2)
-            w.WriteMember("ovhd_secs")
-            w.WriteNumber(dDiff) ' 
-            lDiff = dtend.Ticks - dtCallStart.Ticks
-            dDiff = lDiff / 10000000
-            dDiff = Math.Round(dDiff, 2)
-            w.WriteMember("tot_secs")
-            w.WriteNumber(dDiff) ' 
-            w.WriteEndObject() ' results
+                    ', dealerid, dealeraccountnumber, dealerprice
+                    If dealerid = 1 Then 'Normal Pricing
+                        'User Customers price or PriceListToUse overrride
+                        B1_GetItemInfo(CardCode, itemid, quantity, price, dtDate, description, PriceListToUse, dCost, sTaxable, discount, sCurrency)
+                        dealerprice = price
+                    Else 'Dealer Handling
+                        'Get the dealer's price and use MSRP for customer price
+                        PriceListToUse = ""
+                        B1_GetItemInfo(dealeraccountnumber, itemid, quantity, price, dtDate, description, PriceListToUse, dCost, sTaxable, discount, sCurrency)
+                        dealerprice = price
+
+                        If iMSRP_PRICELIST > 0 Then
+                            price = GetPriceByListNum("", itemid, iMSRP_PRICELIST)
+                        Else
+                            'do nothing - dealer price and MSRP are the same
+                        End If
 
 
-        End If
+                    End If
+
+
+                    If sCustomerTaxable <> "Y" Then
+                        sTaxable = "N" 'If customer is tax exempt then items will have no tax.
+                    End If
+                    sTaxable = GetTaxable(sTaxable)
+
+                    oPriceBreaks = Nothing
+                    If bIncludeQuantityPricingData Then
+                        'check and see if this item has quantity Breaks
+
+                        'If it does then populate the JSON object
+                        oPriceBreaks = GetQtyBreaks(itemid, sCurrency, price, quantity, CardCode, iCustomerPriceList)
+
+                    End If
+
+                    oCISDLL2.WriteOneItem(w, clientid, itemid, False, quantity, description, price, dCost, sTaxable, dealerprice, oPriceBreaks)
+
+                Next
+
+
+                w.WriteEndArray() ' Array of Items
+                dtend = Now
+                Dim dDiff As Double, lDiff As Long
+                lDiff = dtend.Ticks - dtstart.Ticks
+                dDiff = lDiff / 10000000
+                dDiff = Math.Round(dDiff, 2)
+                w.WriteMember("ovhd_secs")
+                w.WriteNumber(dDiff) ' 
+                lDiff = dtend.Ticks - dtCallStart.Ticks
+                dDiff = lDiff / 10000000
+                dDiff = Math.Round(dDiff, 2)
+                w.WriteMember("tot_secs")
+                w.WriteNumber(dDiff) ' 
+                w.WriteEndObject() ' results
+
+
+
+
+            End If
+
+        Catch ex As Exception
+
+            Throw ex
+
+        End Try
+
 
         Return w.ToString
     End Function
@@ -2232,7 +2240,6 @@ process:
             Currency2 = ""
 
             If bOK Then
-                Price = ar(0)
                 Try
                     Price = ar(0)
                 Catch
@@ -3222,7 +3229,7 @@ process:
     Function DecryptData(ByRef data As String) As JsonObject
         Dim sParametersJson As String = String.Empty, sParametersDecoded As String = String.Empty, s As String
         Dim sDataDecoded As String, objItems As JsonArray, objData, objHeader, objParameters As JsonObject
-        Dim sKey As String, bKey, bAuth As Byte(), ReturnJSON As JsonObject
+        Dim sKey As String, btKey, btAuth As Byte(), ReturnJSON As JsonObject, sDataDecypted As String
         Try
 
             sKey = oCISDLL2.ExtKey
@@ -3262,11 +3269,11 @@ process:
                 'Return CType(JsonConvert.Import(sParametersDecoded), JsonObject)
 
             ElseIf oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.AES Then
-                bKey = Encryption.AESThenHMAC.HexStringToBytes(oCISDLL2.ExtKeyCrypt)
-                bAuth = Encryption.AESThenHMAC.HexStringToBytes(oCISDLL2.ExtKeyAuth)
+                btKey = Encryption.AESThenHMAC.HexStringToBytes(oCISDLL2.ExtKeyCrypt)
+                btAuth = Encryption.AESThenHMAC.HexStringToBytes(oCISDLL2.ExtKeyAuth)
                 sDataDecoded = HttpUtility.UrlDecode(data)
-                sDataDecoded = Encryption.AESThenHMAC.SimpleDecrypt(sDataDecoded, bKey, bAuth)
-                ReturnJSON = CType(JsonConvert.Import(sDataDecoded), JsonObject)
+                sDataDecypted = Encryption.AESThenHMAC.SimpleDecrypt(sDataDecoded, btKey, btAuth)
+                ReturnJSON = CType(JsonConvert.Import(sDataDecypted), JsonObject)
 
 
 
@@ -3280,7 +3287,7 @@ process:
             Return ReturnJSON
 
 
-            Return CType(JsonConvert.Import(sParametersDecoded), JsonObject)
+            'Return CType(JsonConvert.Import(sParametersDecoded), JsonObject)
         Catch ex As Exception
             s = ex.Message
             Dim ex1 As New Exception("Error in ExtractParameters: " & s)

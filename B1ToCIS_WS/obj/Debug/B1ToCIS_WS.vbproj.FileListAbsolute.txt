@@ -62,3 +62,15 @@ C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.CopyComplete
 C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.dll
 C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.xml
 C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.pdb
+E:\GitLocalRepo\v9\cis_source1\B1ToCIS_WS\bin\B1ToCIS_WS.dll
+E:\GitLocalRepo\v9\cis_source1\B1ToCIS_WS\bin\B1ToCIS_WS.pdb
+E:\GitLocalRepo\v9\cis_source1\B1ToCIS_WS\bin\B1ToCIS_WS.xml
+E:\GitLocalRepo\v9\cis_source1\B1ToCIS_WS\bin\CISDLL2.dll
+E:\GitLocalRepo\v9\cis_source1\B1ToCIS_WS\bin\CISDLL2.pdb
+E:\GitLocalRepo\v9\cis_source1\B1ToCIS_WS\bin\CISDLL2.xml
+E:\GitLocalRepo\v9\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbprojResolveAssemblyReference.cache
+E:\GitLocalRepo\v9\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.Resources.resources
+E:\GitLocalRepo\v9\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.GenerateResource.Cache
+E:\GitLocalRepo\v9\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.dll
+E:\GitLocalRepo\v9\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.xml
+E:\GitLocalRepo\v9\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.pdb

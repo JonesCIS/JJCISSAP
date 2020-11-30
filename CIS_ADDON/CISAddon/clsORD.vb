@@ -138,7 +138,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "16.23"
+            sVersion = "16.33"
 
 
             Msg$ = "Class_New.0.1 UI Application"
@@ -215,6 +215,8 @@ Public Class clsORD
                         oPPSOne.PPSOneSetup()
                     ElseIf sIntegration = "BXP" Then
                         AddAlphaField("OITM", "BXPMTOPl", "BX MTO Item", 1, "Y,N", "Yes, No", "N")
+                    ElseIf sIntegration = "ProductionOne" Then
+                        '
                     Else
                         Dim Ex As New Exception("Invalid Product Integration - Check ProdIntg in Configuration Table")
                         Throw Ex
