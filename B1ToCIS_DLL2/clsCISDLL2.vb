@@ -74,6 +74,7 @@ Public Class clsCISDLL2
     Private Const OP_UPDATESUBMITTED As String = "UPDATESUBMITTED"
     Private Const UNAPPROVED As String = "UNAPPROVED"
     Private Const OP_B1Test As String = "TEST"
+    Public Const FIRSTITEMGROUP = "@FIRSTITEM"
     Public dtCallStart As Date
     Public BatchCode As String = ""
     Public BatchData As String = ""
@@ -100,6 +101,7 @@ Public Class clsCISDLL2
     Public CISAPIKeyCrypt As String
     Public bCustItemDesc As Boolean
     Public bClientMessages As Boolean = True
+    Public sBomDfltPrc As String
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -2277,6 +2279,8 @@ Curr_return:
                     CISAPIKeyCrypt = sValue
                 Case "CISAPIEncr"
                     CISAPIEncr = sValue
+                Case "BomDfltPrc"
+
             End Select
 
 
@@ -3417,6 +3421,10 @@ return_success:
             GetOneConfigRec("CVendPth", sVendorConfirmation, sValue, oCompany)
             GetOneConfigRec("Custom", sYN, sCompanyCustomized, oCompany)
             GetOneConfigRec("LinkBP", sYN, sLinkBP, oCompany)
+            GetOneConfigRec("ItmGrp", sYN, sItemGroup, oCompany)
+            GetOneConfigRec("BomDfltPrc", sYN, sBomDfltPrc, oCompany)
+            'BomDfltPrc
+
             'Atlternate Price List
             GetOneConfigRec("AltPrLst", sYN, sAltPrLst, oCompany)
             If sYN = "Y" Then
@@ -3462,6 +3470,7 @@ return_success:
             GetOneConfigRec("CISAPIPwd", sYN, CISPwd, oCompany)
             GetOneConfigRec("CISAPIKeyCrypt", sYN, CISAPIKeyCrypt, oCompany)
             GetOneConfigRec("CISAPIKeyAuth", sYN, CISAPIKeyAuth, oCompany)
+            GetOneConfigRec("CISAPIUrl", sYN, CIS_APIUrl, oCompany)
             GetOneConfigRec("CISAPIUrl", sYN, CIS_APIUrl, oCompany)
 
 
@@ -5932,6 +5941,9 @@ Next_line:
         Dim oQuestions() As CIS_API.clsProductListQuestion
         Dim bBomFound, bBomExists As Boolean
         Dim sFirstItemDesc As String = ""
+        Dim sFirstItemGroup As String = ""
+        Dim sSmartItmGrp As String = ""
+
         CRLF = Chr(13) & Chr(10)
 
         If oBomContents Is Nothing Then
@@ -6011,6 +6023,11 @@ Next_line:
 
                                         If sFirstItemDesc = "" Then
                                             sFirstItemDesc = oProductListPartAggregate.ItemDescription.Trim
+                                        End If
+
+                                        If sItemGroup = FIRSTITEMGROUP And sFirstItemGroup = "" Then
+                                            'Look up the item group of the first item to use on BOM
+                                            ValidateItemCode(oProductListPartAggregate.ItemName.Trim, oCompany, sFirstItemGroup)
                                         End If
 
                                         dQty = oProductListPartAggregate.Quantity / dQtyDivide
@@ -6170,9 +6187,9 @@ next_item:
                 'Do nothing - not a B1 BOM - not supported for Service Layer
                 sBOM = oProducListConfig.SmartPart.Trim
                 sDescription = oProducListConfig.ModelName & " - " & sBOM
-                sItemGroup = GetGroupFromSmartPart(oCompany, oProducListConfig.ModelName, sSmartPartItemCode)
+                sSmartItmGrp = GetGroupFromSmartPart(oCompany, oProducListConfig.ModelName, sSmartPartItemCode)
                 If bCreate = True Then
-                    CreateBOM_OITM(oCompany, sSmartPartItemCode.Trim, sBOM, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse)
+                    CreateBOM_OITM(oCompany, sSmartPartItemCode.Trim, sBOM, sDescription, sSmartItmGrp, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse)
                 End If
 
             ElseIf bCreate = False Then
@@ -6237,6 +6254,12 @@ next_item:
                 Else
                     sDescription = oProducListConfig.ModelName & " - " & sBOM
                 End If
+
+                If sItemGroup = FIRSTITEMGROUP And sFirstItemGroup <> "" Then
+                    sItemGroup = sFirstItemGroup
+
+                End If
+
 
                 CreateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse)
 
@@ -6665,6 +6688,9 @@ next_item:
                                             ProductTreeLine = New JsonObject
                                             ProductTreeLine("ItemCode") = sItemCode.Trim
                                             ProductTreeLine("Quantity") = CStr(dQuantity)
+                                            If IsNumeric(sBomDfltPrc) Then
+                                                ProductTreeLine("PriceList") = sBomDfltPrc.ToString
+                                            End If
                                             If bIntegration = True Then
                                                 If sIntegration = "ProductionOne" Then
                                                     ProductTreeLine("U_NBS_MatlQty") = CStr(dQuantity)
@@ -7284,17 +7310,15 @@ Next_Bom_Item:
 
         Try
 
-
-
             If bServiceLayer Then
-
 
                 jsBom = New JsonObject
                 jsBom("TreeCode") = sBom
                 jsBom("Quantity") = 1
                 jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iProductionTree.ToString
-
-
+                If IsNumeric(sBomDfltPrc) Then
+                    jsBom("PriceList") = sBomDfltPrc.ToString
+                End If
 
                 Select Case sBomType
                     Case "Sales"
@@ -7330,6 +7354,7 @@ Next_Bom_Item:
                 oBOM.TreeCode = sBom
                 oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
 
+
                 Select Case sBomType
                     Case "Sales"
                         oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iSalesTree
@@ -7357,6 +7382,11 @@ Next_Bom_Item:
 
 
                 s = oBOM.GetAsXML
+
+
+                If IsNumeric(sBomDfltPrc) Then
+                    oBOM.PriceList = CInt(sBomDfltPrc)
+                End If
 
                 SetStatusBarMessage(oApplication, "oBOM.Add ")
 
@@ -8787,7 +8817,11 @@ Next_For:
                                                 If iStage <> 0 Then
                                                     oBOM.Items.StageID = iStage
                                                 End If
-                                                'oBOM.Items.PriceList = -2
+
+
+                                                If IsNumeric(sBomDfltPrc) Then
+                                                    oBOM.Items.PriceList = CInt(sBomDfltPrc)
+                                                End If
 
                                             End If
 
@@ -8837,12 +8871,12 @@ Next_Bom_Item:
     End Sub
     Private Function CheckForInvalidPartNumber(oBOM As SAPbobsCOM.ProductTrees, oCompany As SAPbobsCOM.Company) As String
 
-        Dim i As Integer, spartnumber As String, bOK As Boolean, sPartList As String
+        Dim i As Integer, spartnumber As String, bOK As Boolean, sPartList As String, sThisItemGroup As String
 
         For i = 0 To oBOM.Items.Count - 1
             oBOM.Items.SetCurrentLine(i)
             spartnumber = oBOM.Items.ItemCode
-            bOK = ValidateItemCode(spartnumber, oCompany)
+            bOK = ValidateItemCode(spartnumber, oCompany, sThisItemGroup)
             If bOK = False Then
                 sPartList &= spartnumber & ";"
 
@@ -8855,19 +8889,56 @@ Next_Bom_Item:
 
 
     End Function
-    Private Function ValidateItemCode(ByVal sItemCode As String, oCompany As SAPbobsCOM.Company) As Boolean
+    Private Function ValidateItemCode(ByVal sItemCode As String, oCompany As SAPbobsCOM.Company, ByRef sThisItemGroup As String) As Boolean
         Dim oRecset As SAPbobsCOM.Recordset, ssql As String, iCount As Integer
-        oRecset = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-        ssql = "select ""ItemCode"" from oitm where ""ItemCode"" =  '" & sItemCode & "'"
-        oRecset.DoQuery(ssql)
-        iCount = oRecset.RecordCount
-        System.Runtime.InteropServices.Marshal.ReleaseComObject(oRecset)
-        GC.Collect()
-        If iCount > 0 Then
-            Return True
-        Else
-            Return False
-        End If
+        Dim sCommand As String, jsObj, jsItem As JsonObject, jsArr As JsonArray
+
+        Try
+
+            sThisItemGroup = ""
+
+            If bServiceLayer = False Then
+
+                oRecset = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+                ssql = "select ""ItemCode"", ""ItmsGrpCod"" from oitm where ""ItemCode"" =  '" & sItemCode & "'"
+                oRecset.DoQuery(ssql)
+                iCount = oRecset.RecordCount
+               
+                If iCount > 0 Then
+                    sThisItemGroup = oRecset.Fields.Item(1).Value
+                    Return True
+                Else
+                    Return False
+                End If
+
+            Else
+                sCommand = "Items('" & sItemCode & "')?$select=ItemCode,ItemsGroupCode"
+                jsObj = Get_PostJson("GET", sCommand)
+                jsArr = jsObj("value")
+                If jsArr.Count = 0 Then
+                    sItemCode = ""
+                    sThisItemGroup = ""
+                    Return False
+                Else
+                    jsItem = jsArr(0)
+                    sItemCode = jsItem("ItemCode")
+                    sThisItemGroup = jsItem("ItemsGroupCode")
+                    Return True
+                End If
+
+            End If
+
+        Catch ex As Exception
+
+            Dim ex1 As New Exception("ValidateItemCode " & sItemCode)
+            Throw ex
+
+        Finally
+            System.Runtime.InteropServices.Marshal.ReleaseComObject(oRecset)
+            GC.Collect()
+
+        End Try
+
     End Function
     Public Function AddNewOrder_1(ByVal oOrderJS As Jayrock.Json.JsonObject, bUpdate As Boolean, bB1Quote As Boolean, ByRef sDocEntry As String) As String
         Dim oJsonOrder As Jayrock.Json.JsonObject, sBody, sDocNum As String

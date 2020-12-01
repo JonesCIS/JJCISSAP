@@ -132,13 +132,11 @@ Public Class clsORD
         Dim ierr As Integer, serr As String, sPath As String
         Dim ar(), s, s2 As String, bUpdate As Boolean, j As Integer
         Dim VendorSmartPart As String, ErrMsg, sItemCode As String, dQty As Double
-
-
         '*************************************************************
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "16.33"
+            sVersion = "16.35"
 
 
             Msg$ = "Class_New.0.1 UI Application"
@@ -303,6 +301,8 @@ Public Class clsORD
                     AddOneConfigRecord("BomUpdPr", "Update BOM Price List", "N", sTname, "")
                     AddOneConfigRecord("BomUpdCs", "Update BOM Cost List", "N", sTname, "")
                     AddOneConfigRecord("BomTaxbl", "Create BOM as taxable", "N", sTname, "")
+                    AddOneConfigRecord("BomDfltPrc", "BOM Default Price List", "N", sTname, "")
+
                     AddOneConfigRecord("BomPlan", "Planning System MRP=0 None=1", "Y", "JC1_CONFIG", "1")
                     AddOneConfigRecord("ItmGrp", "BOM Item Group", "N", sTname)
 
@@ -7239,100 +7239,100 @@ Next_Expanded_Item:
 
 
 
-    Private Sub CreateBOM(dvItems As DataView, sBom As String)
-        Dim bOK As Boolean, iRet, iErr, i As Integer, sErr, spartnumber As String
-        Dim oBOM As SAPbobsCOM.ProductTrees, bFirst As Boolean, dqty As Double, smsg As String
+    'Private Sub CreateBOM(dvItems As DataView, sBom As String)
+    '    Dim bOK As Boolean, iRet, iErr, i As Integer, sErr, spartnumber As String
+    '    Dim oBOM As SAPbobsCOM.ProductTrees, bFirst As Boolean, dqty As Double, smsg As String
 
-        oBOM = oCompany.GetBusinessObject(oProductTrees)
-        oBOM.Quantity = 1
-        oBOM.TreeCode = sBom
-        Select Case sBomType
-            Case "Sales"
-                oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iSalesTree
-            Case "Assembly"
-                oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iAssemblyTree
-            Case "Template"
-                oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iTemplateTree
-            Case Else 'Production
-                oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
-        End Select
+    '    oBOM = oCompany.GetBusinessObject(oProductTrees)
+    '    oBOM.Quantity = 1
+    '    oBOM.TreeCode = sBom
+    '    Select Case sBomType
+    '        Case "Sales"
+    '            oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iSalesTree
+    '        Case "Assembly"
+    '            oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iAssemblyTree
+    '        Case "Template"
+    '            oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iTemplateTree
+    '        Case Else 'Production
+    '            oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
+    '    End Select
 
-        bFirst = True
-        For i = 0 To dvItems.Count - 1
-            spartnumber = dvItems(i)("partnumber")
-            dqty = dvItems(i)("quantity")
+    '    bFirst = True
+    '    For i = 0 To dvItems.Count - 1
+    '        spartnumber = dvItems(i)("partnumber")
+    '        dqty = dvItems(i)("quantity")
 
-            If spartnumber.Trim <> "" Then
-                If bFirst = True Then
-                    bFirst = False
-                Else
-                    oBOM.Items.Add()
-                End If
-                oBOM.Items.ItemCode = spartnumber.Trim
-                oBOM.Items.Quantity = dqty
-                If bIntegration = True Then
-                    If sIntegration = "ProductionOne" Then
-                        oBOM.Items.UserFields.Fields.Item("U_NBS_MatlQty").Value = dqty
-                    End If
-                End If
-                oBOM.Items.PriceList = -2
-            End If
+    '        If spartnumber.Trim <> "" Then
+    '            If bFirst = True Then
+    '                bFirst = False
+    '            Else
+    '                oBOM.Items.Add()
+    '            End If
+    '            oBOM.Items.ItemCode = spartnumber.Trim
+    '            oBOM.Items.Quantity = dqty
+    '            If bIntegration = True Then
+    '                If sIntegration = "ProductionOne" Then
+    '                    oBOM.Items.UserFields.Fields.Item("U_NBS_MatlQty").Value = dqty
+    '                End If
+    '            End If
+    '            oBOM.Items.PriceList = -2
+    '        End If
 
-        Next
+    '    Next
 
-        iRet = oBOM.Add()
-        If iRet <> 0 Then
-            oCompany.GetLastError(iErr, sErr)
-            If iErr = -2028 Then
-                smsg = CheckForInvalidPartNumber(oBOM)
-                Dim ex As New Exception(smsg)
-                Throw ex
-            Else
-                Dim ex As New Exception(sErr)
-                Throw ex
-            End If
-
-
-
-        End If
-
-    End Sub
-
-
-    Private Function CheckForInvalidPartNumber(oBOM As SAPbobsCOM.ProductTrees) As String
-
-        Dim i As Integer, spartnumber As String, bOK As Boolean, sPartList As String
-
-        For i = 0 To oBOM.Items.Count - 1
-            oBOM.Items.SetCurrentLine(i)
-            spartnumber = oBOM.Items.ItemCode
-            bOK = ValidateItemCode(spartnumber)
-            If bOK = False Then
-                sPartList &= spartnumber & ";"
-
-            End If
-
-        Next
-
-        Return "Missing Part Numbers for BOM: " & sPartList
+    '    iRet = oBOM.Add()
+    '    If iRet <> 0 Then
+    '        oCompany.GetLastError(iErr, sErr)
+    '        If iErr = -2028 Then
+    '            smsg = CheckForInvalidPartNumber(oBOM)
+    '            Dim ex As New Exception(smsg)
+    '            Throw ex
+    '        Else
+    '            Dim ex As New Exception(sErr)
+    '            Throw ex
+    '        End If
 
 
 
-    End Function
-    Public Function ValidateItemCode(ByVal sItemCode As String) As Boolean
-        Dim oRecset As SAPbobsCOM.Recordset, ssql As String, iCount As Integer
-        oRecset = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-        ssql = "select ""ItemCode"" from oitm where ""ItemCode"" =  '" & sItemCode & "'"
-        oRecset.DoQuery(ssql)
-        iCount = oRecset.RecordCount
-        System.Runtime.InteropServices.Marshal.ReleaseComObject(oRecset)
-        GC.Collect()
-        If iCount > 0 Then
-            Return True
-        Else
-            Return False
-        End If
-    End Function
+    '    End If
+
+    'End Sub
+
+
+    'Private Function CheckForInvalidPartNumber(oBOM As SAPbobsCOM.ProductTrees) As String
+
+    '    Dim i As Integer, spartnumber As String, bOK As Boolean, sPartList As String
+
+    '    For i = 0 To oBOM.Items.Count - 1
+    '        oBOM.Items.SetCurrentLine(i)
+    '        spartnumber = oBOM.Items.ItemCode
+    '        bOK = ValidateItemCode(spartnumber)
+    '        If bOK = False Then
+    '            sPartList &= spartnumber & ";"
+
+    '        End If
+
+    '    Next
+
+    '    Return "Missing Part Numbers for BOM: " & sPartList
+
+
+
+    'End Function
+    'Public Function ValidateItemCode(ByVal sItemCode As String) As Boolean
+    '    Dim oRecset As SAPbobsCOM.Recordset, ssql As String, iCount As Integer
+    '    oRecset = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+    '    ssql = "select ""ItemCode"" from oitm where ""ItemCode"" =  '" & sItemCode & "'"
+    '    oRecset.DoQuery(ssql)
+    '    iCount = oRecset.RecordCount
+    '    System.Runtime.InteropServices.Marshal.ReleaseComObject(oRecset)
+    '    GC.Collect()
+    '    If iCount > 0 Then
+    '        Return True
+    '    Else
+    '        Return False
+    '    End If
+    'End Function
 
     Private Sub EventHandlerMarketingDocsUFields(ByVal oForm As SAPbouiCOM.Form, ByRef pVal As SAPbouiCOM.ItemEvent, ByRef BubbleEvent As Boolean)
         Dim sUserName As String, sCCOK As String, oItem As SAPbouiCOM.Item, sSuperUser As String
