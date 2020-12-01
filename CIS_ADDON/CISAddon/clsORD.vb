@@ -377,6 +377,7 @@ Public Class clsORD
                     AddAlphaField("OITM", "JC1_Inserted", "CIS Inserted", 1, "Y,N", "Yes, No", "N")
                     AddAlphaField("OITM", "JC1_Replacement", "Replacement", 50, "", "", "")
                     AddAlphaField("OITM", "JC1_CanBeAdj", "CIS Can-Be-Adjusted", 1, "Y,N", "Yes, No", "Y")
+                    addField("OITM", "JC1_BOMItmGrp", "Bom Item Group if first item", db_Numeric, 10, st_None, "", "", "")
 
                     addField("OCRD", "JC1_CIS_Id", "CIS Customer ID", db_Alpha, 30, st_None, "", "", "")
                     addField("OCRD", "JC1_CIS_Num", "CIS Customer Number", db_Alpha, 30, st_None, "", "", "")

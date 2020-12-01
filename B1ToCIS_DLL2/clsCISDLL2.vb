@@ -8891,28 +8891,29 @@ Next_Bom_Item:
     End Function
     Private Function ValidateItemCode(ByVal sItemCode As String, oCompany As SAPbobsCOM.Company, ByRef sThisItemGroup As String) As Boolean
         Dim oRecset As SAPbobsCOM.Recordset, ssql As String, iCount As Integer
-        Dim sCommand As String, jsObj, jsItem As JsonObject, jsArr As JsonArray
+        Dim sCommand As String, jsObj, jsItem As JsonObject, jsArr As JsonArray, sBomItemGrp As String
 
         Try
 
             sThisItemGroup = ""
+            sBomItemGrp = ""
 
             If bServiceLayer = False Then
 
                 oRecset = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-                ssql = "select ""ItemCode"", ""ItmsGrpCod"" from oitm where ""ItemCode"" =  '" & sItemCode & "'"
+                ssql = "select ""ItemCode"", ""ItmsGrpCod"", ""U_JC1_BOMItmGrp"" from oitm where ""ItemCode"" =  '" & sItemCode & "'"
                 oRecset.DoQuery(ssql)
                 iCount = oRecset.RecordCount
                
                 If iCount > 0 Then
                     sThisItemGroup = oRecset.Fields.Item(1).Value
-                    Return True
+                    sBomItemGrp = oRecset.Fields.Item(2).Value
                 Else
                     Return False
                 End If
 
             Else
-                sCommand = "Items('" & sItemCode & "')?$select=ItemCode,ItemsGroupCode"
+                sCommand = "Items('" & sItemCode & "')?$select=ItemCode,ItemsGroupCode, U_JC1_BOMItmGrp"
                 jsObj = Get_PostJson("GET", sCommand)
                 jsArr = jsObj("value")
                 If jsArr.Count = 0 Then
@@ -8923,10 +8924,23 @@ Next_Bom_Item:
                     jsItem = jsArr(0)
                     sItemCode = jsItem("ItemCode")
                     sThisItemGroup = jsItem("ItemsGroupCode")
-                    Return True
+                    sBomItemGrp = jsItem("U_JC1_BOMItmGrp")
+                   
                 End If
 
             End If
+
+            If sItemGroup = FIRSTITEMGROUP Then
+                If IsNumeric(sBomItemGrp) Then
+                    If CInt(sBomItemGrp) <> 0 Then
+                        sThisItemGroup = sBomItemGrp
+                    End If
+                End If
+            End If
+
+
+
+            Return True
 
         Catch ex As Exception
 
