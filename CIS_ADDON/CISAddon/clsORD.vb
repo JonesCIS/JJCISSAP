@@ -136,7 +136,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "16.35"
+            sVersion = "16.37"
 
 
             Msg$ = "Class_New.0.1 UI Application"
@@ -367,6 +367,7 @@ Public Class clsORD
 
                     AddAlphaField("OITM", "JC1Synch", "CIS Sync", 1, "Y,N", "Yes, No", "Y")
                     AddAlphaField("OITM", "JC1_B1Price", "Use B1 Pricing in CIS", 1, "Y,N", "Yes, No", "Y")
+                    AddAlphaField("OITM", "JC1_ReportHide", "Hide Item in Report", 100)
                     addField("OITM", "JC1BOM", "BOM Descriptor", db_Memo, 100000000, st_None, "", "", "")
                     addField("OITM", "JC1SMTPT", "CIS Smart Part Number", db_Memo, 100000000, st_None, "", "", "")
                     addField("OITM", "JC1MDLDSC", "CIS Model Description", db_Memo, 100000000, st_None, "", "", "")
@@ -3000,15 +3001,28 @@ next_Item:
 
 
 
-
             End If
+
+
+            'oAggregate()
+
+
+
 
             'If any added user fields in CIS match by name and "U_" they will be populated to CIS from B1
             'E.g. "U_ExtraField"  >> CIS field "ExtraField"
             For Each OneAggField In FieldList.Fields
+
+
                 sValue = ""
                 sFieldName = OneAggField.Name
-                sFieldNameB1 = "U_" & sFieldName.Trim
+
+
+                If sFieldName = "ReportHide" Then
+                    sFieldNameB1 = "U_JC1_ReportHide"
+                Else
+                    sFieldNameB1 = "U_" & sFieldName.Trim
+                End If
 
                 Try
                     sValue = oItemSAP.UserFields.Fields.Item(sFieldNameB1).Value.ToString
@@ -3021,6 +3035,8 @@ next_Item:
                 OneExtraField = New CIS_API.T_FIELDDATA
                 OneExtraField.Name = sFieldName
                 OneExtraField.Value = sValue
+
+
                 If oFIELDDATA Is Nothing Then
                     ReDim oFIELDDATA(0)
                 Else
@@ -6301,7 +6317,9 @@ Next_Field:
                     sBOM = oPPSOne.GetOrCreateArticle(oProducListConfig, dPrice, dCost)
                     AnswerLineText = oPPSOne.AnswerText
 
+                ElseIf bIntegration = True And sIntegration.Trim = "ProductionOne" Then
 
+                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "")
 
                 ElseIf bIntegration = True And sIntegration.Trim <> "BXP" Then
 
