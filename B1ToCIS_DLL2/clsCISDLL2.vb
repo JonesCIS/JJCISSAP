@@ -75,6 +75,7 @@ Public Class clsCISDLL2
     Private Const UNAPPROVED As String = "UNAPPROVED"
     Private Const OP_B1Test As String = "TEST"
     Public Const FIRSTITEMGROUP = "@FIRSTITEM"
+    Public Const B1EXPAND = "B1EXPAND"
     Public dtCallStart As Date
     Public BatchCode As String = ""
     Public BatchData As String = ""
@@ -2041,8 +2042,12 @@ Curr_return:
 
 
             SetBatchManagement(sMngSerBt)
+            Try
+                CreateAlState()
+            Catch ex As Exception
 
-            CreateAlState()
+            End Try
+
             CreateDiCurrency()
 
 
@@ -2107,15 +2112,20 @@ Curr_return:
             alState = New ArrayList
 
             If bServiceLayer = True Then
-                stateList = Get_PostJson("POST", "StatesService_GetStateList")
-                arStateList = stateList("StatesParams")
-                If arStateList Is Nothing Then
-                    arStateList = stateList("value")
-                End If
+                Try
+                    stateList = Get_PostJson("POST", "StatesService_GetStateList")
+                    arStateList = stateList("StatesParams")
+                    If arStateList Is Nothing Then
+                        arStateList = stateList("value")
+                    End If
 
-                For Each oneState In arStateList
-                    alState.Add(oneState("Code"))
-                Next
+                    For Each oneState In arStateList
+                        alState.Add(oneState("Code"))
+                    Next
+                Catch ex As Exception
+
+                End Try
+
             Else
 
                 rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
@@ -2131,7 +2141,7 @@ Curr_return:
 
 
         Catch ex As Exception
-            Throw ex
+            'Throw ex
         End Try
 
     End Sub
@@ -5172,7 +5182,21 @@ InvalidCustomer:
         Dim oBomContents As CIS_API.clsProductListQuestion(), DescriptionOverwrite As String
         Dim oQuestions As CIS_API.clsProductListQuestion()
         Dim oQuestionPart As CIS_API.clsProductListPartQuestion
-        Dim oThisLine As Jayrock.Json.JsonObject, DocumentLines As Jayrock.Json.JsonArray
+        Dim oThisLine As Jayrock.Json.JsonObject, DocumentLines As Jayrock.Json.JsonArray, sBOMTypeCIS As String
+
+        ''Structure
+        'For Each oProducListItem In oQuoteProductList.Contents
+        '   If oProducListItem.Type = CIS_API.ProductListItemType.AGGREGATE_TYPE Then
+        '        If sConfigParent.Trim <> ""
+        '		If oProductListPartAggregate.IsExpandedSubItem = False Then
+        '			If UCase(sBomType) <> "NONE" Then
+        '        Else ''A normal stand alone aggregate line item on the quote
+        '        End                               
+        '   ElseIf oProducListItem.Type = CIS_API.ProductListItemType.CUSTOMPART_TYPE Then
+        '   ElseIf oProducListItem.Type = CIS_API.ProductListItemType.CONFIG_TYPE Then
+        '   ElseIf oProducListItem.Type = CIS_API.ProductListItemType.QUESTION_TYPE Then
+        '   ElseIf oProducListItem.Type = CIS_API.ProductListItemType.QUESTIONPART_TYPE Then
+        '   Else -- Invalid
 
 
         Try
@@ -5197,12 +5221,7 @@ InvalidCustomer:
 
                     'Is it an item or a configuration?
 
-
-
                     If oProducListItem.Type = CIS_API.ProductListItemType.AGGREGATE_TYPE Then
-
-
-
 
                         oProductListPartAggregate = oProducListItem
 
@@ -5211,11 +5230,14 @@ InvalidCustomer:
                         End If
 
                         If sConfigParent.Trim <> "" Then
+                            'This has a parent 
                             If oProductListPartAggregate.IsExpandedSubItem = False Then
+                                'It is a configuration
 
 
 
                                 If UCase(sBomType) <> "NONE" Then
+                                    'NOT "NONE" means it will be added as a bom.
                                     CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode, 1)
 
                                     'this is a new stand alone aggregate so finish up the config item
@@ -5237,7 +5259,7 @@ InvalidCustomer:
 
                                 'HandleOneLineAggregateSL(oOrderJS, oThisLine, oProducListItem, bFirstLine, "", "", dHdrDiscountPct, oQuoteHeader
 
-                                InitializeItemContents(sConfigParent, sConfigItemCode, dConfigLineTotal, dConfigTotalPrice, dConfigTotalQty, oBomContents)
+                                InitializeItemContents(sConfigParent, sConfigItemCode, dConfigLineTotal, dConfigTotalPrice, dConfigTotalQty, oBomContents, sBOMTypeCIS)
 
 
                             Else ' UCase(sBomType) = "NONE", Autoexpand = true
@@ -5310,7 +5332,7 @@ InvalidCustomer:
 
 
                             'Set up this config item
-                            InitializeItemContents(sConfigParent, sConfigItemCode, dConfigLineTotal, dConfigTotalPrice, dConfigTotalQty, oBomContents)
+                            InitializeItemContents(sConfigParent, sConfigItemCode, dConfigLineTotal, dConfigTotalPrice, dConfigTotalQty, oBomContents, sBOMTypeCIS)
                             sConfigParent = oProducListConfig.QuoteProductId.ToString
                             dConfigTotalQty = oProducListConfig.Quantity
 
@@ -5321,8 +5343,9 @@ InvalidCustomer:
 
 
 
-                        ElseIf UCase(sBomType) = "NONE" Then 'And oProducListConfig.AutoExpandItems = False??
 
+
+                        ElseIf UCase(sBomType) = "NONE" Then
 
                             'AddOneTextLineSL(oOrderJS, oProducListConfig.ModelName)
 
@@ -5339,7 +5362,9 @@ InvalidCustomer:
 
                             End If
 
+                        ElseIf UCase(oProducListConfig.ModelTag1) = B1EXPAND Then
 
+                            ExpandItemsSL(oOrderJS, oProducListConfig, bFirstLine, "", "", sFactory, oQuoteHeader)
 
 
 
@@ -5405,17 +5430,15 @@ InvalidCustomer:
 
 
                                 'Initialize Configuration
-                                InitializeItemContents(sConfigParent, sConfigItemCode, dConfigLineTotal, dConfigTotalPrice, dConfigTotalQty, oBomContents)
+                                InitializeItemContents(sConfigParent, sConfigItemCode, dConfigLineTotal, dConfigTotalPrice, dConfigTotalQty, oBomContents, sBOMTypeCIS)
                                 sConfigParent = oProducListConfig.QuoteProductId.ToString
                                 dConfigTotalQty = oProducListConfig.Quantity
-                                If 1 = 2 Then
-                                    sConfigParent = "ConfigParent"
-                                    dConfigTotalQty = 3
-                                    '1234
-                                End If
                                 oProducListConfig_Prev = oProducListConfig
-
-
+                                Try
+                                    sBOMTypeCIS = oProducListConfig.ModelTag1
+                                Catch ex As Exception
+                                    sBOMTypeCIS = ""
+                                End Try
 
                             Else  'UCase(sBomType) <> "NONE" - CONFIG Type
 
@@ -9843,7 +9866,7 @@ Next_Bom_Item:
 
     End Sub
 
-    Private Sub InitializeItemContents(ByRef sConfigParent As String, ByRef sConfigItemCode As String, ByRef dConfigLineTotal As Double, ByRef dConfigTotalPrice As Double, ByRef dConfigTotalQty As Double, ByRef oBomContents As CIS_API.clsProductListQuestion())
+    Private Sub InitializeItemContents(ByRef sConfigParent As String, ByRef sConfigItemCode As String, ByRef dConfigLineTotal As Double, ByRef dConfigTotalPrice As Double, ByRef dConfigTotalQty As Double, ByRef oBomContents As CIS_API.clsProductListQuestion(), ByRef sBOMTypeCIS As String)
         Dim oQuestion As New CIS_API.clsProductListQuestion
         'oBomContents(0) is an array of 
 
@@ -9852,6 +9875,7 @@ Next_Bom_Item:
         dConfigLineTotal = 0
         dConfigTotalPrice = 0
         dConfigTotalQty = 0
+        sBOMTypeCIS = ""
 
         ReDim oBomContents(0)
         oQuestion.Type = CIS_API.ProductListItemType.QUESTION_TYPE
