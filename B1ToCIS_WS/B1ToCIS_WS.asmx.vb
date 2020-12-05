@@ -377,6 +377,8 @@ Public Class B1ToCIS_WS
                 '{"parameters":{"quoteid":10076,"customerid":2,"customernumber":"C20000","pricelist":"","date":"2020-11-03","customdata":"JCS_SBOTESTUS,1","currencycode":"USD","IncludeQuantityPricingData":false},"items":[{"clientid":"0","itemid":"C00005","quantity":1}]}
                 s = "yU4gzM1NvAHhjQNCNQEV%2bZUy8QSn8Rhyc%2fuQ85oB%2bz3maGvm9M8YSDMDc3JZWu4uF%2fcL7xYMAb2BEf2upry4Gawmev1hI7JpmIPnPTtDLj9xVofZRuv0%2bFC7A1x%2b1N72LrII4f9tSAoyBPNS%2frpznj%2bDdj9ibfo4VGZqLHHYdIF79eWxrvN%2ftkXlx4MWKiqLw0KNYJx3b%2bf03Cs3IdGbdu377ns7%2brBkJJvaiT%2b2uZymxflsOgKjWGjwkZ9ClRwiQcpmEmEQpliUiI4rwzQb5b0Rt9iCQ3PUC3WpdIz76a4zuqH96bJq2cgf1vEa%2fKgx3B81ZMxj9HtZHkH9hlbgE4pc8MHp7DLqJagZ4hV9SOU5hKhEzzMtm7yQzP8clvCM84d1dm7KIM3SfJETOfXjrQ%3d%3d"
 
+                s = "{""parameters"":{""quoteid"":10071,""customerid"":2,""customernumber"":""C20000"",""pricelist"":"""",""date"":""2020-12-04"",""customdata"":""JCS_SBOTESTUS"",""currencycode"":""USD"",""IncludeQuantityPricingData"":false},""items"":[{""clientid"":""0"",""itemid"":""80901"",""quantity"":1}]}"
+
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
                 'objParameters = ExtractParameters(obj, "")
@@ -510,7 +512,12 @@ process:
 
                 InsertJC1Log(operation, data, "SUBMIT")
 
-                obj = DecryptData(data)
+                obj = DecryptData(data, source)
+                If bDetailForceFile Then
+                    sw.Write("Decrypted: ")
+                    sw.WriteLine(obj.ToString)
+                End If
+
                 objParameters = obj("parameters")
 
                 If operation = OP_GETITEMINFO Then
@@ -547,7 +554,12 @@ process:
                 oCISDLL2.TestOperationEnabled(operation)
                 oCISDLL2.strCompanyDB = slCreds("SAPDBName")
 
-                obj = DecryptData(data)
+                obj = DecryptData(data, source)
+
+                If bDetailForceFile Then
+                    sw.Write("Decrypted: ")
+                    sw.WriteLine(obj.ToString)
+                End If
 
                 If operation = OP_GETITEMINFO Then
 
@@ -636,7 +648,13 @@ process:
                 sw.Flush()
             End If
 
-            Return s
+            If UCase(source) = "DEBUG" Then
+                Return sUnencrypted
+            Else
+                Return s
+            End If
+
+
 
         Catch ex As Exception
             EmitErrorBlock(w, ex.Message)
@@ -1705,24 +1723,8 @@ process:
                 dealeraccountnumber = ""
             End Try
 
-            Try
-                CardCode = objParameters("customernumber").ToString
-            Catch
-                Try
-                    CardCode = objParameters("customer").ToString
-                Catch
-                    CardCode = ""
-                End Try
 
-            End Try
-
-            Try
-                spricelist = objParameters("pricelist").ToString
-            Catch ex As Exception
-                spricelist = ""
-            End Try
-
-
+            CardCode = oCISDLL2.GetCardCodeAndPriceList(objParameters, PriceListToUse)
 
 
             Try
@@ -1731,20 +1733,6 @@ process:
                 icustomerid = 0
             End Try
 
-
-            If spricelist.Trim <> "" Then
-                PriceListToUse = spricelist.Trim
-            ElseIf CardCode.Trim = "" Then
-
-                customdata = objParameters("customdata").ToString
-                ar = customdata.Split(",")
-                Try
-                    PriceListToUse = ar(1)
-                Catch ex As Exception
-                    Dim ex1 As New Exception("Default price list must be set up in Data Field in CIS System Options for Business One Integration.")
-                    Throw ex1
-                End Try
-            End If
 
             iCount = data("items").length
 
@@ -2058,7 +2046,7 @@ process:
 
 
                     'Currency = ""
-                    If PricelistToUse = "" Then
+                    If PricelistToUse = "" Or PricelistToUse = "0" Then
 
                         'Get Pricelist for Customer
                         sSQL = "Select ""ListNum"", ""GroupCode"", ""Currency"" from ocrd where ""CardCode"" = '" & sCardCode & "'"
@@ -2122,6 +2110,8 @@ process:
                             If bOK Then Return True 'bOK will always return true - either normal or discounted price
 
                         End If
+                    Else
+                        sSQL = "select ""Price"" from itm1 where ""PriceList"" = " & PricelistToUse & " and ""ItemCode"" = '" & sItemCode.Trim & "'"
                     End If
 
                     '        'code to handle additional currencies if no special pricing
@@ -3226,7 +3216,7 @@ process:
         w.WriteEndObject()
 
     End Sub
-    Function DecryptData(ByRef data As String) As JsonObject
+    Function DecryptData(ByRef data As String, Optional source As String = "") As JsonObject
         Dim sParametersJson As String = String.Empty, sParametersDecoded As String = String.Empty, s As String
         Dim sDataDecoded As String, objItems As JsonArray, objData, objHeader, objParameters As JsonObject
         Dim sKey As String, btKey, btAuth As Byte(), ReturnJSON As JsonObject, sDataDecypted As String
@@ -3234,7 +3224,15 @@ process:
 
             sKey = oCISDLL2.ExtKey
 
-            If oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.DES Then
+
+
+            If UCase(source) = "DEBUG" Then
+
+                sDataDecoded = HttpUtility.UrlDecode(data)
+                ReturnJSON = CType(JsonConvert.Import(sDataDecoded), JsonObject)
+
+
+            ElseIf oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.DES Then
 
                 If (Not String.IsNullOrEmpty(sKey)) Then
                     objData = CType(JsonConvert.Import(data), JsonObject)

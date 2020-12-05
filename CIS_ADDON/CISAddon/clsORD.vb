@@ -89,6 +89,7 @@ Public Class clsORD
     Public bTreePricOn As Boolean
     Private Const Category_Resource = "B1_Resources"
     Private Const Category_Stage = "B1_Stages"
+    Public Const B1EXPAND = "B1EXPAND"
     Public bHANA As Boolean
     Private bLeads As Boolean
     Public sVersion As String
@@ -136,7 +137,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "16.37"
+            sVersion = "16.40"
 
 
             Msg$ = "Class_New.0.1 UI Application"
@@ -6038,7 +6039,7 @@ Next_Field:
         sbParam.Append(sDblQuote)
         sbParam.Append(",")
         sbParam.Append(sDblQuote)
-        sbParam.Append("customer")
+        sbParam.Append("customernumber")
         sbParam.Append(sDblQuote)
         sbParam.Append(":")
         sbParam.Append(sDblQuote)
@@ -6282,7 +6283,7 @@ Next_Field:
             Dim sYN As String, sValue As String
             GetOneConfigRec("BOMType", sYN, sValue)
 
-            If UCase(sValue) = "NONE" Then
+            If UCase(sValue) = "NONE" Or UCase(oProducListConfig.ModelTag1) = B1EXPAND Then
                 bAutoExpandItems = True
             Else
                 bAutoExpandItems = False

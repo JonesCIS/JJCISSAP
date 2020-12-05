@@ -401,6 +401,60 @@ Public Class clsCISDLL2
 
 
     End Function
+    Public Function GetCardCodeAndPriceList(objparameters As JsonObject, ByRef PriceListToUse As String) As String
+        Dim CardCode As String, customdata As String
+        Dim spricelistlocal As String, ar() As String
+
+        Try
+            CardCode = objparameters("customernumber").ToString
+        Catch
+            Try
+                CardCode = objparameters("customer").ToString
+            Catch
+                CardCode = ""
+            End Try
+        End Try
+
+        PriceListToUse = "0"
+        Try
+            spricelistlocal = objparameters("pricelist").ToString
+        Catch ex As Exception
+            spricelistlocal = "0"
+        End Try
+        If Not IsNumeric(spricelistlocal) Then
+            spricelistlocal = "0"
+        End If
+        If CInt(spricelistlocal) <> 0 Then
+            PriceListToUse = spricelistlocal
+        End If
+
+        '3. If B1 config PriceLst <> "" then use it - Global override from config table
+        If IsNumeric(sPriceList) Then
+            If CInt(sPriceList) <> 0 Then
+                PriceListToUse = sPriceList
+            End If
+        End If
+
+
+        If PriceListToUse = "0" And CardCode.Trim = "" Then
+            'Try to get price list from customdata
+            'E.g. call might be coming from configurator run from modelbuilder
+
+            customdata = objparameters("customdata").ToString
+            ar = customdata.Split(",")
+            Try
+                PriceListToUse = ar(1)
+            Catch ex As Exception
+                'This would only happen if CardCode = "" - such as coming from modelbuilder/configurator
+                'If price list is blank but not customer then just use price list 1 - usually base price
+                PriceListToUse = "1"
+            End Try
+
+        End If
+
+        Return CardCode
+
+    End Function
     Public Function GetItemInfoSL(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, iMSRP_PRICELIST As Integer)
         Dim dPrice As Double, s, itemcode, cardcode As String, dDate As Date, currency As String, sData As String
         Dim objparameters, objItem As JsonObject, iCount As Integer, objitems As JsonArray, dB1Price As Double
@@ -410,7 +464,7 @@ Public Class clsCISDLL2
         Dim EvalSystem, VATLiable As String, LstEvlPric, AvgPrice As Double, oJsonReturn As Jayrock.Json.JsonObject
         Dim ItemPriceReturnParams As New Jayrock.Json.JsonObject, sB1Currency As String, sb As StringBuilder
         Dim jsBP, jsObj, jsOITM As JsonObject, sCommand, sBatch, sBatchID, sContentType As String, d1 As Double
-        Dim spricelistlocal As String, iPriceListNum As Integer
+        Dim spricelistlocal As String
         Dim arParse(), firstLine, oneResponse, sVatLiable As String, sr As StringReader, j, k, iStart, iEnd, ilength As Integer, price, AvgStdPrice As Double, jsResponse As JsonObject
         Dim dtstart, dtend As Date, sLoc As String = "", oPriceBreaks As JsonObject
         Dim ItemParamObject, ItemParams As Jayrock.Json.JsonObject, sUrlArg As String
@@ -443,19 +497,7 @@ Public Class clsCISDLL2
 
             sLoc = "1"
 
-            Try
-                cardcode = objparameters("customernumber").ToString
-            Catch ex As Exception
-                Dim ex1 As New Exception("customernumber parameter missing.")
-                cardcode = ""
-            End Try
-
-
-            If cardcode.Trim = "" Then
-                'This would normally happen if the price is being called from configurator or modelbuilder
-
-            End If
-
+            cardcode = GetCardCodeAndPriceList(objparameters, PricelistToUse)
 
 
             sLoc = "1.1"
@@ -499,30 +541,19 @@ Public Class clsCISDLL2
             sLoc = "2"
 
             sCustomerTaxable = "N"
-            iPriceListNum = 0
             If cardcode.Trim <> "" Then
                 sCommand = "BusinessPartners('" & cardcode & "')?$select=VatLiable,PriceListNum"
                 jsBP = Get_PostJson("GET", sCommand)
                 If jsBP("VatLiable") = "vLiable" Then
                     sCustomerTaxable = "Y"
                 End If
-                s = jsBP("PriceListNum").ToString
-                iPriceListNum = CInt(s)
+                's = jsBP("PriceListNum").ToString
             End If
 
             sLoc = "3.1"
 
 
-            'Price list logic priority
-            '1. If CIS passes a pricelist parameter use that
-            PricelistToUse = "0"
-            spricelistlocal = objparameters("pricelist")
-            If Not IsNumeric(spricelistlocal) Then
-                spricelistlocal = "0"
-            End If
-            If CInt(spricelistlocal) <> 0 Then
-                PricelistToUse = spricelistlocal
-            End If
+
 
             sLoc = "3.2 "
             '2. If dealerid <> 1 and MSRP not blank then use MSRP
@@ -536,50 +567,6 @@ Public Class clsCISDLL2
                     PricelistToUse = iMSRP_PRICELIST.ToString
                 End If
             End If
-
-
-
-            sLoc = "3.3"
-            '3. If B1 config PriceLst <> "" then use it - Global override from config table
-            If IsNumeric(sPriceList) Then
-                If CInt(sPriceList) > 0 Then
-                    PricelistToUse = sPriceList
-                End If
-            End If
-
-
-            sLoc = "3.4"
-            '4. Else use the default pr list for the customer - leave the B1 parameter blank
-            If cardcode.Trim = "" Then
-                'CIS is calling without a price list or a customer
-                'from configurator or modelbuilder
-                If IsNumeric(PricelistToUse) Then
-                    If CInt(PricelistToUse) > 0 Then
-                        'no problem - a valid price lsit
-                    Else
-                        PricelistToUse = "0"
-                    End If
-                Else
-                    customdata = objparameters("customdata").ToString
-                    ar = customdata.Split(",")
-                    Try
-                        PricelistToUse = ar(1)
-                    Catch ex As Exception
-                        'just default 0  - no prices will come through
-                        PricelistToUse = "0"
-                    End Try
-                End If
-
-            Else
-                'if the cardcode is not blank then no problem - customer price list will be used if PriceListToUse is blank or zero
-                'If PriceListToUse is > 0 then it will override the customer's pricing.
-            End If
-
-
-            If PricelistToUse = Nothing Then
-                PricelistToUse = "0"
-            End If
-
 
 
 
