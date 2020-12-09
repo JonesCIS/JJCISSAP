@@ -233,6 +233,9 @@ C:\Download\GitLocal\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test
 C:\Download\GitLocal\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.exe
 C:\Download\GitLocal\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.xml
 C:\Download\GitLocal\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.pdb
+E:\GitLocalRepo\v9\cis_source1\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe.config
+E:\GitLocalRepo\v9\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\Interop.SAPbobsCOM.dll
+E:\GitLocalRepo\v9\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.ResolveComReference.cache
 C:\Users\mel\git\cis_source1\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe.config
 C:\Users\mel\git\cis_source1\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe
 C:\Users\mel\git\cis_source1\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.pdb
@@ -252,6 +255,3 @@ C:\Users\mel\git\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbp
 C:\Users\mel\git\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.exe
 C:\Users\mel\git\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.xml
 C:\Users\mel\git\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.pdb
-E:\GitLocalRepo\v9\cis_source1\B1ToCIS_WCF_Test\bin\B1ToCIS_WCF_Test.exe.config
-E:\GitLocalRepo\v9\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\Interop.SAPbobsCOM.dll
-E:\GitLocalRepo\v9\cis_source1\B1ToCIS_WCF_Test\obj\x86\Debug\B1ToCIS_WCF_Test.vbproj.ResolveComReference.cache

@@ -89,7 +89,7 @@ Public Class clsORD
     Public bTreePricOn As Boolean
     Private Const Category_Resource = "B1_Resources"
     Private Const Category_Stage = "B1_Stages"
-    Public Const B1EXPAND = "B1EXPAND"
+    Public Const B1EXPAND = "@B1EXPAND"
     Public bHANA As Boolean
     Private bLeads As Boolean
     Public sVersion As String
@@ -137,7 +137,7 @@ Public Class clsORD
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "16.40"
+            sVersion = "16.42"
 
 
             Msg$ = "Class_New.0.1 UI Application"

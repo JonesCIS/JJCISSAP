@@ -75,7 +75,7 @@ Public Class clsCISDLL2
     Private Const UNAPPROVED As String = "UNAPPROVED"
     Private Const OP_B1Test As String = "TEST"
     Public Const FIRSTITEMGROUP = "@FIRSTITEM"
-    Public Const B1EXPAND = "B1EXPAND"
+    Public Const B1EXPAND = "@B1EXPAND"
     Public dtCallStart As Date
     Public BatchCode As String = ""
     Public BatchData As String = ""
@@ -223,7 +223,7 @@ Public Class clsCISDLL2
                 Case "2017"
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2017
                 Case "2019"
-                    'oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2019
+                    oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2019
                 Case "HANADB"
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_HANADB
             End Select
@@ -5357,8 +5357,8 @@ InvalidCustomer:
 
                         Else
 
-                            If bIntegration = True Then
-
+                            If bIntegration = True And sIntegration.Trim <> "ProductionOne" Then
+                                'Production One is handled normally
 
                                 Select Case sIntegration.Trim
 
@@ -5372,7 +5372,7 @@ InvalidCustomer:
                                         sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, DescriptionOverwrite)
 
                                         'AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
-                                    Case "ProductionOne"
+                                        'Case "ProductionOne"
                                         'OK
                                     Case Else
 
@@ -7363,6 +7363,9 @@ Next_Bom_Item:
                 oBOM.Quantity = 1
                 oBOM.TreeCode = sBom
                 oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
+                If IsNumeric(sBomDfltPrc) Then
+                    oBOM.PriceList = sBomDfltPrc.ToString
+                End If
 
 
                 Select Case sBomType
@@ -7394,9 +7397,6 @@ Next_Bom_Item:
                 s = oBOM.GetAsXML
 
 
-                If IsNumeric(sBomDfltPrc) Then
-                    oBOM.PriceList = CInt(sBomDfltPrc)
-                End If
 
                 SetStatusBarMessage(oApplication, "oBOM.Add ")
 
@@ -8789,6 +8789,9 @@ Next_For:
                                                 SetStatusBarMessage(oApplication, "sIntegration  " & sIntegration.Trim)
                                                 oBOM.Items.ItemCode = sItemCode.Trim
                                                 oBOM.Items.Quantity = dQuantity
+                                                If IsNumeric(sBomDfltPrc) Then
+                                                    oBOM.Items.PriceList = sBomDfltPrc.ToString
+                                                End If
                                                 If bIntegration = True Then
                                                     If sIntegration = "ProductionOne" Then
                                                         oBOM.Items.UserFields.Fields.Item("U_NBS_MatlQty").Value = dQuantity
