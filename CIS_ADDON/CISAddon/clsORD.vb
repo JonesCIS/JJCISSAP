@@ -139,6 +139,7 @@ Public Class clsORD
         Try
             sVersion = "16.42"
 
+            'version 10
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
