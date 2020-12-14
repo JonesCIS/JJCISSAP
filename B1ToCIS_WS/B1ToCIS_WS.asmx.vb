@@ -620,52 +620,66 @@ process:
                 InsertJC1Log(operation, s, "RESULT")
             End If
 
-            sUnencrypted = ""
-            If oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.AES Then
-                sUnencrypted = s
-                s = clsCISDLL2.EncryptAES(s, oCISDLL2.ExtKeyCrypt, oCISDLL2.ExtKeyAuth)
-            End If
-            s = HttpUtility.UrlEncode(s)
+            s = HandleReturnString(s, sw, source, sTime)
+            Return s
 
-            If bDetailForceFile Then
-                If bSERVICE_LAYER Then
-                    If oCISDLL2.BatchCode.Trim <> "" Then
-                        sw.WriteLine("BATCH CODE:" & oCISDLL2.BatchCode)
-                        sw.WriteLine()
-                        sw.WriteLine("BATCH DATA:" & oCISDLL2.BatchData)
-                        sw.WriteLine()
-                    End If
-                End If
+            'sUnencrypted = ""
+            'If oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.AES Then
+            '    sUnencrypted = s
+            '    s = clsCISDLL2.EncryptAES(s, oCISDLL2.ExtKeyCrypt, oCISDLL2.ExtKeyAuth)
+            'End If
+            's = HttpUtility.UrlEncode(s)
 
-                sw.WriteLine(s)
-                If sUnencrypted.Trim <> "" Then
-                    sw.WriteLine("Decrypted: ")
-                    sw.WriteLine(sUnencrypted)
-                End If
-                If sTime.Trim <> "" Then
-                    sw.WriteLine(sTime)
-                End If
-                sw.Flush()
-            End If
+            'If bDetailForceFile Then
+            '    If bSERVICE_LAYER Then
+            '        If oCISDLL2.BatchCode.Trim <> "" Then
+            '            sw.WriteLine("BATCH CODE:" & oCISDLL2.BatchCode)
+            '            sw.WriteLine()
+            '            sw.WriteLine("BATCH DATA:" & oCISDLL2.BatchData)
+            '            sw.WriteLine()
+            '        End If
+            '    End If
 
-            If UCase(source) = "DEBUG" Then
-                Return sUnencrypted
-            Else
-                Return s
-            End If
+            '    sw.WriteLine(s)
+            '    If sUnencrypted.Trim <> "" Then
+            '        sw.WriteLine("Decrypted: ")
+            '        sw.WriteLine(sUnencrypted)
+            '    End If
+            '    If sTime.Trim <> "" Then
+            '        sw.WriteLine(sTime)
+            '    End If
+            '    sw.Flush()
+            'End If
+
+            'If UCase(source) = "DEBUG" Then
+            '    Return sUnencrypted
+            'Else
+            '    Return s
+            'End If
 
 
 
         Catch ex As Exception
+
+
             EmitErrorBlock(w, ex.Message)
 
+
+
+
             Try
+
+
+
                 If bDetailForceFile Then
                     sw.WriteLine(ex.Message & " " & ex.StackTrace)
                     sw.Flush()
                 End If
                 'InsertJC1Log(operation, ex.Message, "ERROR")
-                Return w.ToString
+
+                s = HandleReturnString(w.ToString, sw, source, sTime)
+                Return s
+
             Catch ex1 As Exception
                 EmitErrorBlock(w, ex1.Message)
                 Return w.ToString
@@ -680,6 +694,43 @@ process:
 
         End Try
 
+    End Function
+    Private Function HandleReturnString(s As String, sw As StreamWriter, source As String, sTime As String) As String
+        Dim sUnencrypted As String = ""
+
+
+        If oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.AES Then
+            sUnencrypted = s
+            s = clsCISDLL2.EncryptAES(s, oCISDLL2.ExtKeyCrypt, oCISDLL2.ExtKeyAuth)
+        End If
+        s = HttpUtility.UrlEncode(s)
+
+        If bDetailForceFile Then
+            If bSERVICE_LAYER Then
+                If oCISDLL2.BatchCode.Trim <> "" Then
+                    sw.WriteLine("BATCH CODE:" & oCISDLL2.BatchCode)
+                    sw.WriteLine()
+                    sw.WriteLine("BATCH DATA:" & oCISDLL2.BatchData)
+                    sw.WriteLine()
+                End If
+            End If
+
+            sw.WriteLine(s)
+            If sUnencrypted.Trim <> "" Then
+                sw.WriteLine("Decrypted: ")
+                sw.WriteLine(sUnencrypted)
+            End If
+            If sTime.Trim <> "" Then
+                sw.WriteLine(sTime)
+            End If
+            sw.Flush()
+        End If
+
+        If UCase(source) = "DEBUG" Then
+            Return sUnencrypted
+        Else
+            Return s
+        End If
     End Function
     Private Sub InitializeServiceLayer(dtCallStart As Date)
 
@@ -3288,7 +3339,7 @@ process:
             'Return CType(JsonConvert.Import(sParametersDecoded), JsonObject)
         Catch ex As Exception
             s = ex.Message
-            Dim ex1 As New Exception("Error in ExtractParameters: " & s)
+            Dim ex1 As New Exception("Error in DecryptData: " & s & " Check Encryption Keys")
             Throw ex1
             Return Nothing
         End Try

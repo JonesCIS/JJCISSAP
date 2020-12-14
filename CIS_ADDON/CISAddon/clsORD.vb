@@ -130,16 +130,13 @@ Public Class clsORD
         Dim oMenu, oMenuItem As SAPbouiCOM.MenuItem, oUTMD As SAPbobsCOM.UserTablesMD, oUT As SAPbobsCOM.UserTable
         Dim al As New ArrayList, sTemp As String, iResult As Microsoft.VisualBasic.MsgBoxResult
         Dim sTname As String, o As Object, dVendCost As Double
-        Dim ierr As Integer, serr As String, sPath As String
+        Dim ierr As Integer, serr As String, sPath, sCurrentVersion As String
         Dim ar(), s, s2 As String, bUpdate As Boolean, j As Integer
         Dim VendorSmartPart As String, ErrMsg, sItemCode As String, dQty As Double
         '*************************************************************
         ' set oApplication with an initialized application object
         '*************************************************************
         Try
-            sVersion = "16.42"
-
-            'version 10
 
             Msg$ = "Class_New.0.1 UI Application"
             '// set SBO_Application with an initialized application object
@@ -158,6 +155,7 @@ Public Class clsORD
             oCISDLL2 = New clsCISDLL2("")
             oCISDLL2.oCompany = oCompany
             oCISDLL2.bVAT = CheckVat()
+            sVersion = oCISDLL2.sVersion
 
 
             Try
@@ -195,12 +193,12 @@ Public Class clsORD
 
 
             Try
-                GetOneConfigRec("_Version", sYN, sValue)
+                GetOneConfigRec("_Version", sYN, sCurrentVersion)
             Catch ex As Exception
-                sValue = ""
+                sCurrentVersion = ""
             End Try
 
-            If sValue.Trim <> "" Then
+            If sCurrentVersion.Trim <> "" Then
                 Msg$ = "Class_New.0.2.2 - Product Integration"
                 GetOneConfigRec("ProdIntg", sYN, sIntegration)
                 If sYN = "Y" Then
@@ -226,7 +224,7 @@ Public Class clsORD
             End If
 
 
-            If sValue.Trim <> sVersion Then
+            If sCurrentVersion.Trim <> sVersion Then
                 bUpdate = True
                 'Do The upgrade
                 oApplication.SetStatusBarMessage("CIS Connector Upgrading ", SAPbouiCOM.BoMessageTime.bmt_Long, False)

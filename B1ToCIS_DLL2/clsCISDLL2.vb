@@ -103,6 +103,7 @@ Public Class clsCISDLL2
     Public bCustItemDesc As Boolean
     Public bClientMessages As Boolean = True
     Public sBomDfltPrc As String
+    Public sVersion As String
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -115,6 +116,8 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
+
+        sVersion = "16.43"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -544,6 +547,10 @@ Public Class clsCISDLL2
             If cardcode.Trim <> "" Then
                 sCommand = "BusinessPartners('" & cardcode & "')?$select=VatLiable,PriceListNum"
                 jsBP = Get_PostJson("GET", sCommand)
+                If IsNothing(jsBP) Then
+                    Dim ex As New Exception("Invalid Cusomer: " & cardcode)
+                    Throw ex
+                End If
                 If jsBP("VatLiable") = "vLiable" Then
                     sCustomerTaxable = "Y"
                 End If
@@ -920,7 +927,7 @@ Public Class clsCISDLL2
 
         Catch ex As Exception
             If Not IsNothing(itemidResponse) Then
-                sLoc = "Item:" & itemidResponse & " Location:" & sLoc
+                sLoc = "Error Item:" & itemidResponse & " !!! Location:" & sLoc
             End If
 
             Dim ex1 As New Exception("CISDLL2.GETITEMINFO " & sLoc & " " & ex.Message & " | " & ex.StackTrace)
@@ -3662,7 +3669,7 @@ return_success:
                 End If
 
             Catch ex As Exception
-                Dim ex1 As New Exception("Error DoesOrderExist. Quote Number: " & QuoteNum)
+                Dim ex1 As New Exception("Error DoesOrderExist. Quote Number: " & QuoteNum & " " & ex.Message & ex.InnerException.StackTrace)
                 Throw ex1
                 Return False
             End Try
@@ -3802,7 +3809,8 @@ return_success:
             Return oDocJS
 
         Catch ex As Exception
-            Throw ex
+            Dim ex1 As New Exception(ex.StackTrace)
+            Throw ex1
         End Try
 
     End Function
