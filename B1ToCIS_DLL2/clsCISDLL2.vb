@@ -117,7 +117,7 @@ Public Class clsCISDLL2
     End Enum
     Public Sub New(_CurrentServiceURL As String)
 
-        sVersion = "16.43"
+        sVersion = "16.44"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
