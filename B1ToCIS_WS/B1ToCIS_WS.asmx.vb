@@ -664,12 +664,7 @@ process:
 
             EmitErrorBlock(w, ex.Message)
 
-
-
-
             Try
-
-
 
                 If bDetailForceFile Then
                     sw.WriteLine(ex.Message & " " & ex.StackTrace)
@@ -745,7 +740,6 @@ process:
             SAPDBName = slCreds("SAPDBName")
             SAPUser = slCreds("SAPUser")
             SAPPassword = slCreds("SAPPassword")
-
 
             Try
                 sSession = HttpContext.Current.Application(company)
@@ -998,12 +992,13 @@ process:
 
             ConnectionString_B1 = BuildConnectionString(sqluser, sqlpassword, sqlserver, DBNAME, HANA)
 
+
             If sSQL.Trim <> "" Then
                 'Use the passed in SQL
             ElseIf bHANA Then
-                sSQL = " select ""Code"", ""U_Value"", ""U_OnOff"" from ""@JC1_CONFIG"" where ""Code"" in ('PriceLst', 'PriceWH', 'CostList', 'CostType', 'CostWH', 'mPlaceOr','mSUBQuot','mUpdQuot','mUpdtOrd','CISIncQtyBr','CISAPIEncr', 'ExtKeyCrypt','ExtKeyAuth')"
+                sSQL = " select ""Code"", ""U_Value"", ""U_OnOff"" from ""@JC1_CONFIG"" where ""Code"" in ('PriceLst', 'PriceWH', 'CostList', 'CostType', 'CostWH', 'mPlaceOr','mSUBQuot','mUpdQuot','mUpdtOrd','CISIncQtyBr','CISAPIEncr', 'ExtKeyCrypt','ExtKeyAuth', 'CADCode')"
             Else
-                sSQL = "select Code, U_Value, U_OnOff from [@JC1_CONFIG] where Code in ('PriceLst', 'PriceWH', 'CostList', 'CostType', 'CostWH', 'mPlaceOr','mSUBQuot','mUpdQuot','mUpdtOrd','CISIncQtyBr','CISAPIEncr', 'ExtKeyCrypt','ExtKeyAuth')"
+                sSQL = "select Code, U_Value, U_OnOff from [@JC1_CONFIG] where Code in ('PriceLst', 'PriceWH', 'CostList', 'CostType', 'CostWH', 'mPlaceOr','mSUBQuot','mUpdQuot','mUpdtOrd','CISIncQtyBr','CISAPIEncr', 'ExtKeyCrypt','ExtKeyAuth', 'CADCode')"
             End If
 
             al = ExecuteReaderList(sSQL, 3)
@@ -1042,6 +1037,8 @@ process:
                         oCISDLL2.ExtKeyCrypt = sValue
                     Case "ExtKeyAuth"
                         oCISDLL2.ExtKeyAuth = sValue
+                    Case "CADCode"
+                        oCISDLL2.CADCode = sValue
                 End Select
 
             Next
@@ -1075,6 +1072,9 @@ process:
         If bHANA Then
             sb.Append(";")
             sb.Append(HANA)
+            'sb.Append(";Current Schema=")
+        Else
+
         End If
         sb.Append(";initial catalog=")
         sb.Append(company)
@@ -1736,25 +1736,36 @@ process:
                 dealerid = "1"
             End Try
 
-            Try
-                sCurrency = objParameters("currencycode").ToString
+            sCurrency = objParameters("currencycode").ToString
+
+            'Special Handling when B1 Currency if non-standar "CAN" for "CAD"
+            If oCISDLL2.CADCode.Trim <> "" Then
+                    If sCurrency.Trim = "CAD" Then
+                        sCurrency = oCISDLL2.CADCode.Trim
+                    End If
+                End If
 
 
                 sSQL = " Select ""CurrCode"" from OCRN where ""DocCurrCod"" = '" & sCurrency & "'"
                 al = ExecuteReaderList(sSQL, 3)
 
                 If al.Count > 0 Then
-                    'no problem it exists
+                    'No Problem - It exists in both systems
                 Else
-                    sCurrency = "$"
+
+                    'If not a dollar currency then it must exist
+                    Select Case sCurrency
+                        Case "USD", "AUD", "NZD", "CAD", "CAN", "SGD", "TWD", "HKD"
+                            sCurrency = "$"
+                        Case ""
+                            'blank - not a problem
+                        Case Else
+                        Dim ex1 As New Exception("Invalid Currency: " & sCurrency)
+                        Throw ex1
+                    End Select
                 End If
 
-            Catch ex As Exception
-                sCurrency = ""
-            End Try
-
-
-            sIncludeQuantityPricingData = ""
+                sIncludeQuantityPricingData = ""
             bIncludeQuantityPricingData = False
             If oCISDLL2.bCISIncQtyBr Then
                 Try
@@ -2321,33 +2332,32 @@ process:
             bOK = ExecuteReader(sSQL, ar, 1)
             sMainCurncy = ar(0)
 
-            If sMainCurncy = sCurrency Then
-
-                Return rate
-
-            End If
+            If sMainCurncy <> sCurrency Then
+                'Look up the exchange rate for this currency
 
 
-            sSQL = " Select ""Rate"" from ORTT"
-            sSQL &= " Where ""RateDate"" = '" & dtDate.ToString("yyyy-MM-dd") & "'"
-            sSQL &= " and ""Currency"" = '" & sCurrency & "'"
+                sSQL = " Select ""Rate"" from ORTT"
+                sSQL &= " Where ""RateDate"" = '" & dtDate.ToString("yyyy-MM-dd") & "'"
+                sSQL &= " and ""Currency"" = '" & sCurrency & "'"
 
-            bOK = ExecuteReader(sSQL, ar, 1)
-            If bOK Then
-                rate = ar(0)
-                'rate = Math.Round(rate, 2)
-                Return rate
+                bOK = ExecuteReader(sSQL, ar, 1)
+                If bOK Then
+                    rate = ar(0)
+                    'rate = Math.Round(rate, 2)
+                    Return rate
 
-            Else
+                Else
 
-                Return rate ' 1.0
 
-                's = "Exchange rate not found! Currency: " & sCurrency & " Date: " & dtDate.ToString("yyyy-MM-dd")
-                'Dim ex As New Exception(s)
-                'Throw ex
+                    s = "Exchange rate not found! Currency: " & sCurrency & " Date: " & dtDate.ToString("yyyy-MM-dd")
+                    Dim ex As New Exception(s)
+                    Throw ex
+
+                End If
 
             End If
 
+            Return rate
 
 
         Catch ex As Exception

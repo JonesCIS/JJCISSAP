@@ -103,6 +103,7 @@ Public Class clsORD
     Public bCustItemDesc As Boolean
     Public bOrdrDraft As Boolean
     Public CISAPIEncr As CISAPIEncrType
+    Public CADCode As String
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -359,6 +360,8 @@ Public Class clsORD
                     AddOneConfigRecord("mSUBQuot", "SUBMITQUOTE method", "N", sTname, "")
                     AddOneConfigRecord("mUpdQuot", "UPDATESUBMITTED method", "N", sTname, "")
                     AddOneConfigRecord("TempFld", "Temporary Folder", "N", sTname, "C:\Temp\")
+                    AddOneConfigRecord("CADCode", "CAD Code Mapping", "N", sTname, "")
+
 
 
 
@@ -562,6 +565,12 @@ Public Class clsORD
             CISAPIEncr = sValue
             oCISDLL2.CISAPIEncr = CISAPIEncr
 
+            'CADCode
+            GetOneConfigRec("CADCode", sYN, sValue)
+            If sValue.Trim <> "" Then
+                CADCode = sValue
+                oCISDLL2.CADCode = CADCode
+            End If
 
             'CancelQt
             GetOneConfigRec("CancelQt", sYN, sValue)

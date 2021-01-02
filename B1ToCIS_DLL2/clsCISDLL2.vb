@@ -94,6 +94,7 @@ Public Class clsCISDLL2
     Public bCancelQt As Boolean
     Public bOrdrDraft As Boolean
     Public CISAPIEncr As CISAPIEncrType
+    Public CADCode As String
     Public ExtKey As String
     Public ExtKeyAuth As String
     Public ExtKeyCrypt As String
@@ -104,6 +105,7 @@ Public Class clsCISDLL2
     Public bClientMessages As Boolean = True
     Public sBomDfltPrc As String
     Public sVersion As String
+    Public Admininfo As Jayrock.Json.JsonObject
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -117,7 +119,7 @@ Public Class clsCISDLL2
     End Enum
     Public Sub New(_CurrentServiceURL As String)
 
-        sVersion = "16.44"
+        sVersion = "16.45"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -286,7 +288,7 @@ Public Class clsCISDLL2
 
                 request = DirectCast(WebRequest.Create(cmdQuery), HttpWebRequest)
                 request.Method = sMethod
-                request.ContentType = "text/plain" '"application/json;odata=minimalmetadata;charset=utf8"
+                request.ContentType = "application/json;odata=minimalmetadata;charset=utf8" '"text/plain"
                 request.ContentLength = lenBody
 
                 request.Accept = "application/json;odata=minimalmetadata"
@@ -471,7 +473,8 @@ Public Class clsCISDLL2
         Dim arParse(), firstLine, oneResponse, sVatLiable As String, sr As StringReader, j, k, iStart, iEnd, ilength As Integer, price, AvgStdPrice As Double, jsResponse As JsonObject
         Dim dtstart, dtend As Date, sLoc As String = "", oPriceBreaks As JsonObject
         Dim ItemParamObject, ItemParams As Jayrock.Json.JsonObject, sUrlArg As String
-        Dim strBatchRequest
+        Dim strBatchRequest As String, xrate As Double
+        Dim sPriceCurrency As String
         dtstart = Now
         itemidResponse = ""
 
@@ -525,6 +528,13 @@ Public Class clsCISDLL2
 
 
             currency = objparameters("currencycode")
+            'Special Handling when B1 Currency if non-standar "CAN" for "CAD"
+            If CADCode.Trim <> "" Then
+                If currency.Trim = "CAD" Then
+                    currency = CADCode.Trim
+                End If
+            End If
+
 
             Dim sIncludeQuantityPricingData As String, bIncludeQuantityPricingData As Boolean
             sIncludeQuantityPricingData = ""
@@ -772,7 +782,7 @@ Public Class clsCISDLL2
 
             strBatchRequest = sb.ToString
 
-
+            xrate = GetExchangeRateSL(sB1Currency, dDate)
             sContentType = "multipart/mixed;boundary=" & sBatchID
             oJsonReturn = Get_PostJson("POST", "$batch", strBatchRequest, sContentType)
             BatchCode = sb.ToString
@@ -858,6 +868,11 @@ Public Class clsCISDLL2
 
                     Case 1
                         price = jsResponse("Price").ToString
+                        sPriceCurrency = jsResponse("Currency")
+                        If sPriceCurrency <> sB1Currency Then
+                            price = Math.Round(price / xrate, 3)
+                        End If
+
 
                         j = 2
 
@@ -934,6 +949,61 @@ Public Class clsCISDLL2
             Throw ex1
 
         End Try
+
+    End Function
+    Public Function GetExchangeRateSL(sCurrency As String, dtDate As Date) As Double
+        Dim s, sMainCurncy As String
+        Dim sSQL As String, bOK As Boolean, ar() As String, rate As Double
+        Dim CurrencyInfo As Jayrock.Json.JsonObject, sBody As String
+        Dim obj As JsonObject = Nothing, data As JsonObject, sRate As String
+
+        Try
+
+            rate = 1.0
+
+            sMainCurncy = Admininfo("SystemCurrency")
+
+            If sMainCurncy = sCurrency Then
+                'Currencies match
+                Return rate '1.0
+            Else
+                'Look up the exchange rate for this currency
+                obj = New JsonObject
+                obj.Add("Currency", sCurrency)
+                obj.Add("Date", dtDate.ToString("yyyyMMdd"))
+                sBody = obj.ToString
+                CurrencyInfo = Get_PostJson("POST", "SBOBobService_GetCurrencyRate", sBody, "text/plain")
+                If Not IsNothing(CurrencyInfo) Then
+                    sRate = CurrencyInfo("data")
+                End If
+
+                If IsNumeric(sRate) Then
+                    rate = CDbl(sRate)
+                Else
+                    If sMainCurncy = "$" Then
+                        'Could happen if CIS has a dollar currency such as AUD, CAD, USD
+                        Return rate '1.0
+                    Else
+                        s = "Exchange rate not found! Currency: " & sCurrency & " Date: " & dtDate.ToString("yyyy-MM-dd")
+                        Dim ex As New Exception(s)
+                        Throw ex
+                    End If
+
+                End If
+
+            End If
+
+            Return rate
+
+
+        Catch ex As Exception
+            s = "Error in GetExchangeRateSL: " & sCurrency & " " & ex.Message
+            Dim ex1 As New Exception(s)
+            Throw ex1
+        End Try
+
+
+
 
     End Function
     Public Function ParseResponse(strParse As String) As JsonObject
@@ -1052,6 +1122,11 @@ Public Class clsCISDLL2
         sFilter = "DocumentsCode eq '" & sCurrencyIn & "'"
         sSQL = " Select ""CurrCode"" from OCRN where ""DocCurrCod"" = '" & sCurrencyIn & "'"
         sCurrency = FetchB1Currency(oCompany, sFilter, sSQL)
+        If sCurrency = sCurrencyIn Then
+            'This is a valid currency in both systems
+            Return sCurrency
+        End If
+
         If sCurrency = "" Then
             sCurrency = sCurrencyIn
         End If
@@ -1609,8 +1684,8 @@ Curr_return:
                         Dim ex2 As New Exception("http error:  " & strError)
                         Throw ex2
 
-                    Catch ex2 As Exception
-                        Throw ex 'the original error
+                    Catch ex3 As Exception
+                        Throw ex3 '
                     End Try
 
 
@@ -1631,7 +1706,12 @@ Curr_return:
 
 
         Catch ex As Exception
-            s = "Get_PostJson: " & ex.Message & " " & sMethod & " " & strError & " Inner Exception: " & ex.InnerException.Message
+
+            s = "Get_PostJson: " & ex.Message & " " & sMethod & " " & strError
+            Try
+                s &= " Inner Exception: " & ex.InnerException.Message
+            Catch
+            End Try
             Dim ex1 As New Exception(s)
             Throw ex1
         End Try
@@ -1980,7 +2060,7 @@ Curr_return:
     Public Sub InitConstantsSL()
         'Retrieve the B1 Configurator Setup table.
         Dim listConfigItems, listBatchItems As ArrayList, Code As String, sYN, s, sValue As String, o As Object
-        Dim Admininfo As Jayrock.Json.JsonObject
+        'Dim Admininfo As Jayrock.Json.JsonObject
         Dim PathAdmin As Jayrock.Json.JsonObject
         Dim Config, ConfigItem As JsonObject, ConfigItems As JsonArray
 
@@ -2284,7 +2364,9 @@ Curr_return:
                 Case "CISAPIEncr"
                     CISAPIEncr = sValue
                 Case "BomDfltPrc"
-
+                    sBomDfltPrc = sValue
+                Case "CADCode"
+                    CADCode = sValue
             End Select
 
 
@@ -7948,6 +8030,7 @@ Next_Bom_Item:
 
 
 
+
     End Sub
     Private Function ValidateCISDefaultSalesID(oCustomer As CIS_API.clsCustomer) As String
         Dim sCISB1ExternalKey, sCISResponse, sResponse As String
@@ -8207,7 +8290,7 @@ Next_Bom_Item:
                             sCISLocale = "en-IE"
                         Case "AUD"
                             sCISLocale = "en-AU"
-                        Case "CAD"
+                        Case "CAD", "CAN" 'Note: customer Hydmech uses non-standard code "CAN" for CAD
                             sCISLocale = "en-CA"
                         Case "GBP"
                             sCISLocale = "en-GB"
