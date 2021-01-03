@@ -166,13 +166,13 @@ Public Class Form1
 
                 s = "{""parameters"":""%7b%22quoteid%22%3a10062%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""10062"",""prodmode"":true,""debug"":false}"
 
-                TextBox1.Text = s
+
 
                 'B1UAT
 
-                s = "{""parameters"":""%7b%22quoteid%22%3a10076%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""10076"",""prodmode"":true,""debug"":false}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a10082%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""10082"",""prodmode"":true,""debug"":false}"
 
-
+                TextBox1.Text = s
             Case "SUBMITQUOTE"
 
                 s = "{""parameters"":""%7b%22quoteid%22%3a1002%2c%22customerid%22%3a5%2c%22customernumber%22%3a%22C40000%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222019-10-22%22%2c%22customdata%22%3a  %22JCS_SBOTESTUS%2c1%22%2c%22currencycode%22%3a%22USD%22%7d"",""quoteid"":""100"",""prodmode"":true,""debug"":false}"

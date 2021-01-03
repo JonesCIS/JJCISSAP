@@ -691,23 +691,37 @@ process:
 
     End Function
     Private Function HandleReturnString(s As String, sw As StreamWriter, source As String, sTime As String) As String
-        Dim sUnencrypted As String = ""
+        Dim sUnencrypted As String = "", CISAPIEncr As clsCISDLL2.CISAPIEncrType
 
 
-        If oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.AES Then
+
+        Try
+            CISAPIEncr = oCISDLL2.CISAPIEncr
+        Catch ex As Exception
+            CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE
+        End Try
+
+        Try
             sUnencrypted = s
             s = clsCISDLL2.EncryptAES(s, oCISDLL2.ExtKeyCrypt, oCISDLL2.ExtKeyAuth)
-        End If
+        Catch ex As Exception
+            sUnencrypted = ""
+            'no encryption
+        End Try
         s = HttpUtility.UrlEncode(s)
 
         If bDetailForceFile Then
             If bSERVICE_LAYER Then
-                If oCISDLL2.BatchCode.Trim <> "" Then
-                    sw.WriteLine("BATCH CODE:" & oCISDLL2.BatchCode)
-                    sw.WriteLine()
-                    sw.WriteLine("BATCH DATA:" & oCISDLL2.BatchData)
-                    sw.WriteLine()
-                End If
+                Try
+                    If oCISDLL2.BatchCode.Trim <> "" Then
+                        sw.WriteLine("BATCH CODE:" & oCISDLL2.BatchCode)
+                        sw.WriteLine()
+                        sw.WriteLine("BATCH DATA:" & oCISDLL2.BatchData)
+                        sw.WriteLine()
+                    End If
+                Catch ex As Exception
+                End Try
+
             End If
 
             sw.WriteLine(s)
@@ -722,7 +736,11 @@ process:
         End If
 
         If UCase(source) = "DEBUG" Then
-            Return sUnencrypted
+            If sUnencrypted = "" Then
+                Return s
+            Else
+                Return sUnencrypted
+            End If
         Else
             Return s
         End If

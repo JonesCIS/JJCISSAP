@@ -118,7 +118,6 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-
         sVersion = "16.45"
 
         strCurrentServiceURL = _CurrentServiceURL
@@ -440,7 +439,6 @@ Public Class clsCISDLL2
             End If
         End If
 
-
         If PriceListToUse = "0" And CardCode.Trim = "" Then
             'Try to get price list from customdata
             'E.g. call might be coming from configurator run from modelbuilder
@@ -458,6 +456,20 @@ Public Class clsCISDLL2
         End If
 
         Return CardCode
+
+    End Function
+    Public Function CheckCadCode(CurrencyIn As String) As String
+        Dim sCurrency As String
+
+        sCurrency = CurrencyIn
+        'Special Handling when B1 Currency if non-standard "CAN" for "CAD"
+        If CADCode.Trim <> "" Then
+            If CurrencyIn.Trim = "CAD" Then
+                sCurrency = CADCode.Trim
+            End If
+        End If
+
+        Return sCurrency
 
     End Function
     Public Function GetItemInfoSL(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, iMSRP_PRICELIST As Integer)
@@ -528,12 +540,7 @@ Public Class clsCISDLL2
 
 
             currency = objparameters("currencycode")
-            'Special Handling when B1 Currency if non-standar "CAN" for "CAD"
-            If CADCode.Trim <> "" Then
-                If currency.Trim = "CAD" Then
-                    currency = CADCode.Trim
-                End If
-            End If
+            currency = CheckCadCode(currency)
 
 
             Dim sIncludeQuantityPricingData As String, bIncludeQuantityPricingData As Boolean
@@ -1113,9 +1120,19 @@ Public Class clsCISDLL2
     Public Function CheckDollarCurrency(sCurrencyIn As String)
         Dim sFilter, sCurrency, sSQL As String
 
+
+        sCurrencyIn = CheckCadCode(sCurrencyIn)
+
         If sCurrencyIn.Trim = "" Then
             'if blank in CIS the just let B1 use the default
             Return sCurrencyIn.Trim
+        End If
+
+        If 1 = 1 Then
+            'sCurrencyIn = "AUD"
+            'sCurrencyIn = "JPY"
+            'sCurrencyIn = "NZD"
+            'sCurrencyIn = "CAN"
         End If
 
         'Is this valid B1 Currency?
@@ -4423,9 +4440,6 @@ InvalidCustomer:
                     sCurrency = ""
                 End Try
             End Try
-            If 1 = 2 Then
-                sCurrency = "GBP"
-            End If
             If sCurrency.Trim <> "" Then
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "DocCurrency", sCurrency) '
             End If
