@@ -95,6 +95,7 @@ Public Class clsCISDLL2
     Public bOrdrDraft As Boolean
     Public CISAPIEncr As CISAPIEncrType
     Public CADCode As String
+    Public EURLocale As String
     Public ExtKey As String
     Public ExtKeyAuth As String
     Public ExtKeyCrypt As String
@@ -118,7 +119,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.45"
+        sVersion = "16.46"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -2384,8 +2385,9 @@ Curr_return:
                     sBomDfltPrc = sValue
                 Case "CADCode"
                     CADCode = sValue
+                Case "EURLocale"
+                    EURLocale = sValue
             End Select
-
 
         Catch ex As Exception
 
@@ -8301,7 +8303,11 @@ Next_Bom_Item:
                     Select Case sB1CurrencyCode
 
                         Case "EUR", "€"
-                            sCISLocale = "en-IE"
+                            If EURLocale.Trim = "" Then
+                                sCISLocale = "en-IE"
+                            Else
+                                sCISLocale = EURLocale
+                            End If
                         Case "AUD"
                             sCISLocale = "en-AU"
                         Case "CAD", "CAN" 'Note: customer Hydmech uses non-standard code "CAN" for CAD

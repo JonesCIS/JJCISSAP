@@ -104,6 +104,7 @@ Public Class clsORD
     Public bOrdrDraft As Boolean
     Public CISAPIEncr As CISAPIEncrType
     Public CADCode As String
+    Public EURLocale As String
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -361,13 +362,10 @@ Public Class clsORD
                     AddOneConfigRecord("mUpdQuot", "UPDATESUBMITTED method", "N", sTname, "")
                     AddOneConfigRecord("TempFld", "Temporary Folder", "N", sTname, "C:\Temp\")
                     AddOneConfigRecord("CADCode", "CAD Code Mapping", "N", sTname, "")
-
-
-
+                    AddOneConfigRecord("EURLocale", "EUR Locale for CIS", "N", sTname, "de")
 
                     Msg$ = "Class_New.0.5 User Field Data"
                     'oApplication.StatusBar.SetText("SC1 Addon Initializing ", SAPbouiCOM.BoMessageTime.bmt_Long, SAPbouiCOM.BoStatusBarMessageType.smt_None)
-
                     AddAlphaField("OITM", "JC1Synch", "CIS Sync", 1, "Y,N", "Yes, No", "Y")
                     AddAlphaField("OITM", "JC1_B1Price", "Use B1 Pricing in CIS", 1, "Y,N", "Yes, No", "Y")
                     AddAlphaField("OITM", "JC1_ReportHide", "Hide Item in Report", 100)
@@ -570,6 +568,15 @@ Public Class clsORD
             If sValue.Trim <> "" Then
                 CADCode = sValue
                 oCISDLL2.CADCode = CADCode
+            End If
+
+            'EURLocale
+
+            'EURLocale
+            GetOneConfigRec("EURLocale", sYN, sValue)
+            If sValue.Trim <> "" Then
+                EURLocale = sValue
+                oCISDLL2.EURLocale = EURLocale
             End If
 
             'CancelQt

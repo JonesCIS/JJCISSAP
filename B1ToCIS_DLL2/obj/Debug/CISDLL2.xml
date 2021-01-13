@@ -1667,6 +1667,21 @@ CISDLL2
 <member name="F:CISDLL2.CIS_API.QuoteProductResponsibility.DEALER">
 <remarks/>
 </member>
+<member name="T:CISDLL2.CIS_API.clsProductListPartAggregate">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.AggregateType">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.Features">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.ExtraFieldData">
+<remarks/>
+</member>
+<member name="T:CISDLL2.CIS_API.clsProductListPartCustom">
+<remarks/>
+</member>
 <member name="T:CISDLL2.CIS_API.clsProductListPartQuestion">
 <remarks/>
 </member>
@@ -1689,21 +1704,6 @@ CISDLL2
 <remarks/>
 </member>
 <member name="P:CISDLL2.CIS_API.clsProductListPartQuestion.RollupFieldData">
-<remarks/>
-</member>
-<member name="T:CISDLL2.CIS_API.clsProductListPartCustom">
-<remarks/>
-</member>
-<member name="T:CISDLL2.CIS_API.clsProductListPartAggregate">
-<remarks/>
-</member>
-<member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.AggregateType">
-<remarks/>
-</member>
-<member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.Features">
-<remarks/>
-</member>
-<member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.ExtraFieldData">
 <remarks/>
 </member>
 <member name="T:CISDLL2.CIS_API.clsProductList">
@@ -1880,10 +1880,22 @@ CISDLL2
 <member name="P:CISDLL2.CIS_API.clsQuote.OrderDate">
 <remarks/>
 </member>
+<member name="P:CISDLL2.CIS_API.clsQuote.OrderedById">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsQuote.OrderedByName">
+<remarks/>
+</member>
 <member name="P:CISDLL2.CIS_API.clsQuote.SubmitNumber">
 <remarks/>
 </member>
 <member name="P:CISDLL2.CIS_API.clsQuote.SubmitDate">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsQuote.SubmittedById">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsQuote.SubmittedByName">
 <remarks/>
 </member>
 <member name="P:CISDLL2.CIS_API.clsQuote.AckRequested">

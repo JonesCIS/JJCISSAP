@@ -623,42 +623,6 @@ process:
             s = HandleReturnString(s, sw, source, sTime)
             Return s
 
-            'sUnencrypted = ""
-            'If oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.AES Then
-            '    sUnencrypted = s
-            '    s = clsCISDLL2.EncryptAES(s, oCISDLL2.ExtKeyCrypt, oCISDLL2.ExtKeyAuth)
-            'End If
-            's = HttpUtility.UrlEncode(s)
-
-            'If bDetailForceFile Then
-            '    If bSERVICE_LAYER Then
-            '        If oCISDLL2.BatchCode.Trim <> "" Then
-            '            sw.WriteLine("BATCH CODE:" & oCISDLL2.BatchCode)
-            '            sw.WriteLine()
-            '            sw.WriteLine("BATCH DATA:" & oCISDLL2.BatchData)
-            '            sw.WriteLine()
-            '        End If
-            '    End If
-
-            '    sw.WriteLine(s)
-            '    If sUnencrypted.Trim <> "" Then
-            '        sw.WriteLine("Decrypted: ")
-            '        sw.WriteLine(sUnencrypted)
-            '    End If
-            '    If sTime.Trim <> "" Then
-            '        sw.WriteLine(sTime)
-            '    End If
-            '    sw.Flush()
-            'End If
-
-            'If UCase(source) = "DEBUG" Then
-            '    Return sUnencrypted
-            'Else
-            '    Return s
-            'End If
-
-
-
         Catch ex As Exception
 
 
