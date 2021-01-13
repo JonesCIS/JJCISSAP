@@ -103,6 +103,7 @@ Public Class clsCISDLL2
     Public CISAPIKeyAuth As String
     Public CISAPIKeyCrypt As String
     Public bCustItemDesc As Boolean
+    Public SCustItemDesc As String
     Public bClientMessages As Boolean = True
     Public sBomDfltPrc As String
     Public sVersion As String
@@ -2367,6 +2368,7 @@ Curr_return:
                     bOrdrDraft = SetTrueFalse(sYN)
                 Case "CustItemDesc"
                     bCustItemDesc = SetTrueFalse(sYN)
+                    SCustItemDesc = sValue
                 Case "ExtKey"
                     ExtKey = sValue
                 Case "ExtKeyAuth"
@@ -6366,7 +6368,11 @@ next_item:
                 'End If
 
                 If bCustItemDesc Then
-                    sDescription = oProducListConfig.ModelName & " - " & sFirstItemDesc
+                    If UCase(SCustItemDesc) = "SMARTPART" Then
+                        sDescription = oProducListConfig.ModelName & " - " & oProducListConfig.SmartPart
+                    Else
+                        sDescription = oProducListConfig.ModelName & " - " & sFirstItemDesc
+                    End If
                 Else
                     sDescription = oProducListConfig.ModelName & " - " & sBOM
                 End If
