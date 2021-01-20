@@ -117,7 +117,7 @@
       <CustomToolNamespace>My</CustomToolNamespace>
       <LastGenOutput>Settings.Designer.vb</LastGenOutput>
     </None>
-    <None Include="Web References\CIS_API\cis_api5.wsdl" />
+    <None Include="Web References\CIS_API\cis_api4.wsdl" />
     <None Include="Web References\CIS_API\clsAggQueryResponse.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
@@ -256,10 +256,10 @@
     <WebReferences Include="Web References\" />
   </ItemGroup>
   <ItemGroup>
-    <WebReferenceUrl Include="http://sapb1qb.cisuat2.com/WebServices/cis_api5.asmx">
+    <WebReferenceUrl Include="http://sapb1qb.cisuat2.com/WebServices/cis_api4.asmx">
       <UrlBehavior>Dynamic</UrlBehavior>
       <RelPath>Web References\CIS_API\</RelPath>
-      <UpdateFromURL>http://sapb1qb.cisuat2.com/WebServices/cis_api5.asmx</UpdateFromURL>
+      <UpdateFromURL>http://sapb1qb.cisuat2.com/WebServices/cis_api4.asmx</UpdateFromURL>
       <ServiceLocationURL>
       </ServiceLocationURL>
       <CachedDynamicPropName>
@@ -267,9 +267,6 @@
       <CachedAppSettingsObjectName>MySettings</CachedAppSettingsObjectName>
       <CachedSettingsPropName>CISDLL2_CIS_API_CIS_API4</CachedSettingsPropName>
     </WebReferenceUrl>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Web References\CIS_API\cis_api5.disco" />
   </ItemGroup>
   <ItemGroup>
     <COMReference Include="SAPbobsCOM">
@@ -290,6 +287,9 @@
       <Isolated>False</Isolated>
       <EmbedInteropTypes>True</EmbedInteropTypes>
     </COMReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Web References\CIS_API\cis_api4.disco" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

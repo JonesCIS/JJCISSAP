@@ -66,7 +66,7 @@ Public Class clsCISDLL2
     Public oCompany As SAPbobsCOM.Company
     Public oApplication As SAPbouiCOM.Application
     Public bServiceLayer As Boolean
-    Public oCIS_API As CIS_API.CIS_API5
+    Public oCIS_API As CIS_API.CIS_API4
     Public oPPSOne As clsPPSOne
     Private Const OP_PLACEORDER As String = "PLACEORDER"
     Private Const OP_SUBMITQUOTE As String = "SUBMITQUOTE"
@@ -503,16 +503,8 @@ Public Class clsCISDLL2
 
             sLoc = "0"
 
-            'If Me.CISAPIEncr = CISAPIEncrType.AES Then
-            '    objparameters = obj("parameters")
-            'Else
-            '    objparameters = obj
-            'End If
-
             objparameters = obj("parameters")
             objitems = obj("items")
-
-
 
 
             sLoc = "1"
@@ -1748,6 +1740,8 @@ Curr_return:
         Dim oCompanyService As SAPbobsCOM.CompanyService
         Dim oPathAdmin As SAPbobsCOM.PathAdmin
 
+        CADCode = ""
+
         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
         sSQL = "Select ""Code"", ""U_Value"", ""U_OnOff"" from ""@JC1_CONFIG"""
         rs.DoQuery(sSQL)
@@ -2088,6 +2082,7 @@ Curr_return:
 
             sGenericItemGroup = ""
             sDfltBrch = ""
+            CADCode = ""
 
             Admininfo = Get_PostJson("POST", "CompanyService_GetAdminInfo")
             sGenericItemGroup = ""
@@ -3242,7 +3237,7 @@ return_success:
     '    Dim oQuoteHeader As CIS_API.clsQuote
     '    Dim oQuotePackage As CIS_API.clsQuotePackage
     '    Dim oQuoteProductList As CIS_API.clsProductList
-    '    Dim oCIS_API As CIS_API.CIS_API5
+    '    Dim oCIS_API As CIS_API.CIS_API4
     '    Dim oQuoteResponse As CIS_API.clsGetQuoteResponse
     '    Dim oProducListItem As CIS_API.clsProductListItem
     '    Dim oProducListConfig As CIS_API.clsProductListConfig
@@ -3507,7 +3502,7 @@ return_success:
         Return bFound
 
     End Function
-    Public Function Init_CIS_API(oCompany As SAPbobsCOM.Company) As CIS_API.CIS_API5
+    Public Function Init_CIS_API(oCompany As SAPbobsCOM.Company) As CIS_API.CIS_API4
         Dim sYN As String
         Dim Msg As String = ""
         Dim CISKey, CISUser, CISPwd, CIS_APIUrl As String
@@ -3581,32 +3576,34 @@ return_success:
             GetOneConfigRec("CISAPIUrl", sYN, CIS_APIUrl, oCompany)
 
 
-            oCIS_API = New CIS_API.CIS_API5
+            oCIS_API = New CIS_API.CIS_API4
             oCIS_API.Url = CIS_APIUrl
 
-            If CISAPIEncr = CISAPIEncrType.DES Then
+            oCIS_API = CISAPIHandleCreds(oCIS_API)
 
-                Dim creds As New CIS_API.UserCredentials
-                CISUserEncrypted = Encrypt(CISKey, CISUser)
-                CISPwdEncrypted = Encrypt(CISKey, CISPwd)
-                creds.userName = CISUserEncrypted
-                creds.password = CISPwdEncrypted
-                'oCIS_API.UserCredentialsValue = creds
-
-            Else
+            'If CISAPIEncr = CISAPIEncrType.AES Then
 
 
-                Dim AESCreds As New CIS_API.APICredentials
+            '    'Dim AESCreds As New CIS_API.APICredentials
 
-                Dim oJ = New JsonObject
-                oJ.Add("userName", CISUser)
-                oJ.Add("password", CISPwd)
+            '    Dim oJ = New JsonObject
+            '    oJ.Add("userName", CISUser)
+            '    oJ.Add("password", CISPwd)
 
-                Dim s = oJ.ToString
+            '    Dim s = oJ.ToString
 
-                AESCreds.data = EncryptAES(s, CISAPIKeyCrypt, CISAPIKeyAuth)
-                oCIS_API.APICredentialsValue = AESCreds
-            End If
+            '    'AESCreds.data = EncryptAES(s, CISAPIKeyCrypt, CISAPIKeyAuth)
+            '    'oCIS_API.APICredentialsValue = AESCreds
+
+            'Else
+
+            '    Dim creds As New CIS_API.UserCredentials
+            '    CISUserEncrypted = Encrypt(CISKey, CISUser)
+            '    CISPwdEncrypted = Encrypt(CISKey, CISPwd)
+            '    creds.userName = CISUserEncrypted
+            '    creds.password = CISPwdEncrypted
+            '    oCIS_API.UserCredentialsValue = creds
+            'End If
 
 
 
@@ -3651,12 +3648,12 @@ return_success:
         End Try
 
     End Sub
-    Public Function Init_CIS_API_SL() As CIS_API.CIS_API5
+    Public Function Init_CIS_API_SL() As CIS_API.CIS_API4
         Dim sYN, s As String
         Dim Msg As String = ""
         'Dim CISKey, CISUser, CISPwd, CIS_APIUrl As String
         Dim creds As New CIS_API.UserCredentials
-        Dim AESCreds As New CIS_API.APICredentials
+        'Dim AESCreds As New CIS_API.APICredentials
         Dim CISUserEncrypted As String, CISPwdEncrypted As String
         Dim oJ As JsonObject
         'Dim oCompanyService As SAPbobsCOM.CompanyService
@@ -3664,42 +3661,45 @@ return_success:
 
         ''FOR DES
         'Change web reference to cis_api4
-        'Replace  CIS_API.CIS_API5 CIS_API.CIS_API5
+        'Replace  CIS_API.CIS_API5 CIS_API.CIS_API4
         'Comment compile errors for API5
         'uncomment code for oCIS_API.UserCredentialsValue
         'Change CISAPIEncr to 2, cisapiurl in config to cis_api4.asmx
 
         ''For AES
         'Change web reference to cis_api5
-        'Replace  CIS_API.CIS_API5 CIS_API.CIS_API5
+        'Replace  CIS_API.CIS_API4 CIS_API.CIS_API5
         ''Comment compile errors for API5
         'AESCreds.data = EncryptAES(s, CISAPIKeyCrypt, CISAPIKeyAuth)
         'uncomment code for  AESCreds variables
         'Change ISAPIEncr to 1,cisapiurl in config to cis_api4.asmx
         Try
 
-            oCIS_API = New CIS_API.CIS_API5
+            oCIS_API = New CIS_API.CIS_API4
             oCIS_API.Url = CIS_APIUrl
 
-            If CISAPIEncr = CISAPIEncrType.DES Then
+            oCIS_API = CISAPIHandleCreds(oCIS_API)
 
-                CISUserEncrypted = Encrypt(CISKey, CISUser)
-                CISPwdEncrypted = Encrypt(CISKey, CISPwd)
-                creds.userName = CISUserEncrypted
-                creds.password = CISPwdEncrypted
-                'oCIS_API.UserCredentialsValue = creds
+            'If CISAPIEncr = CISAPIEncrType.AES Then
 
-            Else
+            '    oJ = New JsonObject
+            '    oJ.Add("userName", CISUser)
+            '    oJ.Add("password", CISPwd)
 
-                oJ = New JsonObject
-                oJ.Add("userName", CISUser)
-                oJ.Add("password", CISPwd)
+            '    s = oJ.ToString
 
-                s = oJ.ToString
+            '    'AESCreds.data = EncryptAES(s, CISAPIKeyCrypt, CISAPIKeyAuth)
+            '    'oCIS_API.APICredentialsValue = AESCreds
 
-                AESCreds.data = EncryptAES(s, CISAPIKeyCrypt, CISAPIKeyAuth)
-                oCIS_API.APICredentialsValue = AESCreds
-            End If
+            'Else
+
+            '    CISUserEncrypted = Encrypt(CISKey, CISUser)
+            '    CISPwdEncrypted = Encrypt(CISKey, CISPwd)
+            '    creds.userName = CISUserEncrypted
+            '    creds.password = CISPwdEncrypted
+            '    oCIS_API.UserCredentialsValue = creds
+
+            'End If
 
             Return oCIS_API
 
@@ -3709,9 +3709,52 @@ return_success:
         End Try
 
     End Function
+    Public Function CISAPIHandleCreds(oCIS_API As CIS_API.CIS_API4) As CIS_API.CIS_API4
+        Dim CISUserEncrypted As String, CISPwdEncrypted As String
+        Dim oJ As JsonObject, s As String
+        Dim creds As New CIS_API.UserCredentials
 
+        ''FOR DES
+        'Change web reference to cis_api4
+        'Replace  CIS_API.CIS_API5 CIS_API.CIS_API4
+        'Comment compile errors for API5
+        'uncomment code for oCIS_API.UserCredentialsValue
+        'Change CISAPIEncr to 2, cisapiurl in config to cis_api4.asmx
 
-    Public Function GetCIS_Quote_SL(iQuote As Integer, ByRef oQuoteResponse As CIS_API.clsGetQuoteResponse, ByRef oQuotePackage As CIS_API.clsQuotePackage, ByRef oQuoteHeader As CIS_API.clsQuote, ByRef oQuoteProductList As CIS_API.clsProductList) As CIS_API.CIS_API5
+        ''For AES
+        'Change web reference to cis_api5
+        'Replace  CIS_API.CIS_API4 CIS_API.CIS_API5
+        ''Comment compile errors for API5
+        'AESCreds.data = EncryptAES(s, CISAPIKeyCrypt, CISAPIKeyAuth)
+        'uncomment code for  AESCreds variables
+        'Change ISAPIEncr to 1,cisapiurl in config to cis_api4.asmx
+
+        If CISAPIEncr = CISAPIEncrType.AES Then
+
+            oJ = New JsonObject
+            oJ.Add("userName", CISUser)
+            oJ.Add("password", CISPwd)
+
+            s = oJ.ToString
+
+            'AESCreds.data = EncryptAES(s, CISAPIKeyCrypt, CISAPIKeyAuth)
+            'oCIS_API.APICredentialsValue = AESCreds
+
+        Else
+
+            CISUserEncrypted = Encrypt(CISKey, CISUser)
+            CISPwdEncrypted = Encrypt(CISKey, CISPwd)
+            creds.userName = CISUserEncrypted
+            creds.password = CISPwdEncrypted
+            oCIS_API.UserCredentialsValue = creds
+
+        End If
+
+        Return oCIS_API
+
+    End Function
+
+    Public Function GetCIS_Quote_SL(iQuote As Integer, ByRef oQuoteResponse As CIS_API.clsGetQuoteResponse, ByRef oQuotePackage As CIS_API.clsQuotePackage, ByRef oQuoteHeader As CIS_API.clsQuote, ByRef oQuoteProductList As CIS_API.clsProductList) As CIS_API.CIS_API4
         Dim sStr As String
         Dim Msg As String = ""
         'Dim oClientFieldValues() As CIS_API.DictionaryEntry
@@ -3980,7 +4023,7 @@ return_success:
 
         End If
     End Sub
-    Private Function ValidateCISCustomer(oQuoteHeader As CIS_API.clsQuote, ByRef oOCRD As SAPbobsCOM.BusinessPartners, oCIS_API As CIS_API.CIS_API5, ByRef jsBP As JsonObject) As Boolean
+    Private Function ValidateCISCustomer(oQuoteHeader As CIS_API.clsQuote, ByRef oOCRD As SAPbobsCOM.BusinessPartners, oCIS_API As CIS_API.CIS_API4, ByRef jsBP As JsonObject) As Boolean
         Dim sCardCode As String, bFound, bFoundShipTo As Boolean, sShipToName As String, i As Integer
         Dim rs As SAPbobsCOM.Recordset, sSQL As String, iRet, iErr As Integer, sErr, sCommand As String
         Dim IDList() As Integer, oDealer As CIS_API.clsDealer, bShiptoFound As Boolean, jsBPAddresses As JsonArray
@@ -4106,7 +4149,7 @@ InvalidCustomer:
         End Try
 
     End Function
-    Private Sub UpdateOnriteFields(oOrdr As SAPbobsCOM.Documents, sQuoteID As String, oCIS_API As CIS_API.CIS_API5, oOCRD As SAPbobsCOM.BusinessPartners)
+    Private Sub UpdateOnriteFields(oOrdr As SAPbobsCOM.Documents, sQuoteID As String, oCIS_API As CIS_API.CIS_API4, oOCRD As SAPbobsCOM.BusinessPartners)
         Dim sCartonID, sConfirmation As String, sEmailFlag As String
 
         sCartonID = oOrdr.UserFields.Fields.Item("U_JC1_Carton").Value.ToString.Trim
@@ -4121,7 +4164,7 @@ InvalidCustomer:
         UpdateCISFields(sCartonID, sConfirmation, sQuoteID, sEmailFlag.ToString, oCIS_API)
 
     End Sub
-    Public Shared Sub UpdateCISFields(sCartonID As String, sConfirmationNumber As String, sQuoteID As String, sEmailFlag As String, oCIS_API As CIS_API.CIS_API5)
+    Public Shared Sub UpdateCISFields(sCartonID As String, sConfirmationNumber As String, sQuoteID As String, sEmailFlag As String, oCIS_API As CIS_API.CIS_API4)
         Dim QuoteUpdateDataInputs As CIS_API.clsQuoteUpdateDataInputs
         Dim oClientFieldData(2) As CIS_API.DictionaryEntry
         Dim oEntry As CIS_API.DictionaryEntry, oResponse As CIS_API.clsUpdateQuoteDataResponse
@@ -4154,7 +4197,7 @@ InvalidCustomer:
         End If
 
     End Sub
-    Public Function CISDealerQuery(oCIS_API As CIS_API.CIS_API5, sKey As String, ByRef oDealer As CIS_API.clsDealer, ByRef IDList() As Integer, Optional LocationField As CIS_API.LocationField = CIS_API.LocationField.ACCOUNTNUM) As Boolean
+    Public Function CISDealerQuery(oCIS_API As CIS_API.CIS_API4, sKey As String, ByRef oDealer As CIS_API.clsDealer, ByRef IDList() As Integer, Optional LocationField As CIS_API.LocationField = CIS_API.LocationField.ACCOUNTNUM) As Boolean
         Dim qryInput As New CIS_API.clsLocationQueryInput
         Dim FilterList(0) As CIS_API.clsLocationFilter
         Dim s As String
@@ -5044,7 +5087,7 @@ InvalidCustomer:
         End Try
 
     End Function
-    Public Function GetCIS_Configuration(oCompany As SAPbobsCOM.Company, sCID As String, ByRef oConfigResponse As CIS_API.clsGetProductListResponse) As CIS_API.CIS_API5
+    Public Function GetCIS_Configuration(oCompany As SAPbobsCOM.Company, sCID As String, ByRef oConfigResponse As CIS_API.clsGetProductListResponse) As CIS_API.CIS_API4
         Dim sStr As String
         Dim Msg As String = ""
 
@@ -8217,7 +8260,7 @@ Next_Bom_Item:
         Return sPayTerms
 
     End Function
-    Public Function CISCustomerQuery(oCIS_API As CIS_API.CIS_API5, sKey As String, ByRef oCustomer As CIS_API.clsCustomer, ByRef IDList() As Integer, Optional LocationField As CIS_API.LocationField = CIS_API.LocationField.CUSTNUMBER) As Boolean
+    Public Function CISCustomerQuery(oCIS_API As CIS_API.CIS_API4, sKey As String, ByRef oCustomer As CIS_API.clsCustomer, ByRef IDList() As Integer, Optional LocationField As CIS_API.LocationField = CIS_API.LocationField.CUSTNUMBER) As Boolean
         Dim qryInput As New CIS_API.clsLocationQueryInput
         Dim FilterList(0) As CIS_API.clsLocationFilter
         Dim s As String
@@ -8519,7 +8562,7 @@ Next_For:
         End Try
 
     End Sub
-    Private Function CISContactQueryByName(oCIS_API As CIS_API.CIS_API5, sCISCustId As String, sName As String) As String
+    Private Function CISContactQueryByName(oCIS_API As CIS_API.CIS_API4, sCISCustId As String, sName As String) As String
         Dim qryInput As New CIS_API.clsLocationQueryInput
         Dim FilterList(0) As CIS_API.clsLocationFilter
         Dim sContactID As String, i As Integer
@@ -8551,7 +8594,7 @@ Next_For:
 
         Return sContactID
     End Function
-    Private Function CISContactQuery(oCIS_API As CIS_API.CIS_API5, sCISCustId As String, sInternalCode As String) As String
+    Private Function CISContactQuery(oCIS_API As CIS_API.CIS_API4, sCISCustId As String, sInternalCode As String) As String
         Dim qryInput As New CIS_API.clsLocationQueryInput
         Dim FilterList(1) As CIS_API.clsLocationFilter
         Dim sContactID As String
@@ -8591,7 +8634,7 @@ Next_For:
 
         Return sContactID
     End Function
-    Private Function CISShipToQuery(oCIS_API As CIS_API.CIS_API5, sCISCustId As String, sShipTo As String, bIsDealer As Boolean) As String
+    Private Function CISShipToQuery(oCIS_API As CIS_API.CIS_API4, sCISCustId As String, sShipTo As String, bIsDealer As Boolean) As String
         Dim qryInput As New CIS_API.clsLocationQueryInput
         Dim FilterList(2) As CIS_API.clsLocationFilter
         Dim s As String
@@ -9034,7 +9077,7 @@ Next_Bom_Item:
                 ssql = "select ""ItemCode"", ""ItmsGrpCod"", ""U_JC1_BOMItmGrp"" from oitm where ""ItemCode"" =  '" & sItemCode & "'"
                 oRecset.DoQuery(ssql)
                 iCount = oRecset.RecordCount
-               
+
                 If iCount > 0 Then
                     sThisItemGroup = oRecset.Fields.Item(1).Value
                     sBomItemGrp = oRecset.Fields.Item(2).Value
@@ -9055,7 +9098,7 @@ Next_Bom_Item:
                     sItemCode = jsItem("ItemCode")
                     sThisItemGroup = jsItem("ItemsGroupCode")
                     sBomItemGrp = jsItem("U_JC1_BOMItmGrp")
-                   
+
                 End If
 
             End If
@@ -10017,7 +10060,7 @@ Next_Bom_Item:
 
         Dim dAdjustment, dUprice As Double, i As Integer, sb As StringBuilder
         Dim dt As DataTable
-        Dim oCIS_API As CIS_API.CIS_API5, oConfigResponse As CIS_API.clsGetProductListResponse
+        Dim oCIS_API As CIS_API.CIS_API4, oConfigResponse As CIS_API.clsGetProductListResponse
         '
         Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oProducListAggregate As CIS_API.clsProductListPartAggregate

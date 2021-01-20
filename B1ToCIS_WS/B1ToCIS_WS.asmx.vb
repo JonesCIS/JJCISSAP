@@ -672,7 +672,11 @@ process:
             sUnencrypted = ""
             'no encryption
         End Try
-        s = HttpUtility.UrlEncode(s)
+        If CISAPIEncr = clsCISDLL2.CISAPIEncrType.AES Then
+
+            s = HttpUtility.UrlEncode(s)
+        End If
+
 
         If bDetailForceFile Then
             If bSERVICE_LAYER Then
@@ -1021,9 +1025,14 @@ process:
                         oCISDLL2.ExtKeyAuth = sValue
                     Case "CADCode"
                         oCISDLL2.CADCode = sValue
+
                 End Select
 
             Next
+
+            If IsNothing(oCISDLL2.CADCode) Then
+                oCISDLL2.CADCode = ""
+            End If
 
             If sPriceList = "USECOST" Then
                 bUSECOST = True
@@ -3266,6 +3275,10 @@ process:
         Try
 
             sKey = oCISDLL2.ExtKey
+            If sKey.Trim <> "" And oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE Then
+                oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.DES
+            End If
+
 
 
 
