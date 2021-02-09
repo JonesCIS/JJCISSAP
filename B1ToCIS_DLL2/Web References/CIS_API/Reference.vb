@@ -27,15 +27,16 @@ Namespace CIS_API
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.8.4084.0"),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Web.Services.WebServiceBindingAttribute(Name:="CIS_API4", [Namespace]:="http://CISBuilder/CIS_API4"),  _
+     System.Web.Services.WebServiceBindingAttribute(Name:="CIS_API5", [Namespace]:="http://CISBuilder/CIS_API5"),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsApiResponse1)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(UserCredentials)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsQuoteAdjustment)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsSearchableBase)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsApiResponse))>  _
-    Partial Public Class CIS_API4
+    Partial Public Class CIS_API5
         Inherits System.Web.Services.Protocols.SoapHttpClientProtocol
         
-        Private userCredentialsValueField As UserCredentials
+        Private aPICredentialsValueField As APICredentials
         
         Private GetVersionOperationCompleted As System.Threading.SendOrPostCallback
         
@@ -147,12 +148,12 @@ Namespace CIS_API
             End If
         End Sub
         
-        Public Property UserCredentialsValue() As UserCredentials
+        Public Property APICredentialsValue() As APICredentials
             Get
-                Return Me.userCredentialsValueField
+                Return Me.aPICredentialsValueField
             End Get
             Set
-                Me.userCredentialsValueField = value
+                Me.aPICredentialsValueField = value
             End Set
         End Property
         
@@ -325,8 +326,8 @@ Namespace CIS_API
         Public Event CreateConfigurationFromJSONTemplateDataCompleted As CreateConfigurationFromJSONTemplateDataCompletedEventHandler
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetVersion", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetVersion", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function GetVersion() As clsGetVersionResponse
             Dim results() As Object = Me.Invoke("GetVersion", New Object(-1) {})
             Return CType(results(0),clsGetVersionResponse)
@@ -353,8 +354,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetQuotePriceFields", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetQuotePriceFields", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function GetQuotePriceFields() As clsGetQuotePriceFieldsResponse
             Dim results() As Object = Me.Invoke("GetQuotePriceFields", New Object(-1) {})
             Return CType(results(0),clsGetQuotePriceFieldsResponse)
@@ -381,8 +382,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetQuoteHeader", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetQuoteHeader", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function GetQuoteHeader(ByVal iQuote As Integer, ByVal optionList() As String) As clsGetQuoteHeaderResponse
             Dim results() As Object = Me.Invoke("GetQuoteHeader", New Object() {iQuote, optionList})
             Return CType(results(0),clsGetQuoteHeaderResponse)
@@ -409,8 +410,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetQuoteProductList", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetQuoteProductList", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function GetQuoteProductList(ByVal iQuote As Integer, ByVal optionList() As String) As clsGetProductListResponse
             Dim results() As Object = Me.Invoke("GetQuoteProductList", New Object() {iQuote, optionList})
             Return CType(results(0),clsGetProductListResponse)
@@ -437,8 +438,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetConfigProductList", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetConfigProductList", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function GetConfigProductList(ByVal configId As String, ByVal optionList() As String) As clsGetProductListResponse
             Dim results() As Object = Me.Invoke("GetConfigProductList", New Object() {configId, optionList})
             Return CType(results(0),clsGetProductListResponse)
@@ -465,8 +466,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetQuote", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetQuote", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function GetQuote(ByVal iQuote As Integer, ByRef optionList() As String) As clsGetQuoteResponse
             Dim results() As Object = Me.Invoke("GetQuote", New Object() {iQuote, optionList})
             optionList = CType(results(1),String())
@@ -494,8 +495,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetQuoteExtended", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetQuoteExtended", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function GetQuoteExtended(ByVal iQuote As Integer, ByVal optionList() As String) As clsGetQuoteExtResponse
             Dim results() As Object = Me.Invoke("GetQuoteExtended", New Object() {iQuote, optionList})
             Return CType(results(0),clsGetQuoteExtResponse)
@@ -522,8 +523,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetQuotes", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetQuotes", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function GetQuotes(ByVal iQuotes() As Integer, ByVal optionList() As String) As clsGetQuotesResponse
             Dim results() As Object = Me.Invoke("GetQuotes", New Object() {iQuotes, optionList})
             Return CType(results(0),clsGetQuotesResponse)
@@ -550,8 +551,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetQuotesExtended", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetQuotesExtended", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function GetQuotesExtended(ByVal iQuotes() As Integer, ByVal optionList() As String) As clsGetQuotesExtResponse
             Dim results() As Object = Me.Invoke("GetQuotesExtended", New Object() {iQuotes, optionList})
             Return CType(results(0),clsGetQuotesExtResponse)
@@ -578,8 +579,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetQuoteIds", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetQuoteIds", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function GetQuoteIds(ByVal status() As QuoteStatus, ByVal dateType As DateType, ByVal dateFrom As Date, ByVal dateTo As Date, ByVal optionList() As String) As clsGetQuoteIdsResponse
             Dim results() As Object = Me.Invoke("GetQuoteIds", New Object() {status, dateType, dateFrom, dateTo, optionList})
             Return CType(results(0),clsGetQuoteIdsResponse)
@@ -606,8 +607,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/QueryQuoteIds", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/QueryQuoteIds", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function QueryQuoteIds(ByVal status() As QuoteStatus, ByVal dateType As DateType, ByVal dateFrom As Date, ByVal dateTo As Date, ByVal qryInput As clsLocationQueryInput, ByVal optionList() As String) As clsQueryQuoteIdsResponse
             Dim results() As Object = Me.Invoke("QueryQuoteIds", New Object() {status, dateType, dateFrom, dateTo, qryInput, optionList})
             Return CType(results(0),clsQueryQuoteIdsResponse)
@@ -634,8 +635,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/UpdateQuoteStatus", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/UpdateQuoteStatus", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function UpdateQuoteStatus(ByVal iQuote As Integer, ByVal iStatus As QuoteStatus, ByVal placeOrderInputs As clsQuotePlaceOrderInputs, ByVal optionList() As String) As clsUpdateQuoteStatusResponse
             Dim results() As Object = Me.Invoke("UpdateQuoteStatus", New Object() {iQuote, iStatus, placeOrderInputs, optionList})
             Return CType(results(0),clsUpdateQuoteStatusResponse)
@@ -662,8 +663,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetQuoteAttachment", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetQuoteAttachment", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function GetQuoteAttachment(ByVal iQuote As Integer, ByVal iAttachmentId As Integer, ByVal optionList() As String) As clsGetQuoteAttachmentResponse
             Dim results() As Object = Me.Invoke("GetQuoteAttachment", New Object() {iQuote, iAttachmentId, optionList})
             Return CType(results(0),clsGetQuoteAttachmentResponse)
@@ -690,8 +691,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/UpdateQuoteData", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/UpdateQuoteData", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function UpdateQuoteData(ByVal iQuote As Integer, ByVal updateInputs As clsQuoteUpdateDataInputs, ByVal optionList() As String) As clsUpdateQuoteDataResponse
             Dim results() As Object = Me.Invoke("UpdateQuoteData", New Object() {iQuote, updateInputs, optionList})
             Return CType(results(0),clsUpdateQuoteDataResponse)
@@ -718,8 +719,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetAggregate", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetAggregate", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function GetAggregate(ByVal ID As String, ByVal optionList() As String) As clsGetAggregateResponse
             Dim results() As Object = Me.Invoke("GetAggregate", New Object() {ID, optionList})
             Return CType(results(0),clsGetAggregateResponse)
@@ -746,8 +747,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetAggregateById", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetAggregateById", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function GetAggregateById(ByVal AggregateID As Integer, ByVal optionList() As String) As clsGetAggregateResponse
             Dim results() As Object = Me.Invoke("GetAggregateById", New Object() {AggregateID, optionList})
             Return CType(results(0),clsGetAggregateResponse)
@@ -774,8 +775,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/CreateAggregate", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/CreateAggregate", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function CreateAggregate(ByVal Agg As clsAggregate, ByVal optionList() As String) As clsCreateAggregateResponse
             Dim results() As Object = Me.Invoke("CreateAggregate", New Object() {Agg, optionList})
             Return CType(results(0),clsCreateAggregateResponse)
@@ -802,8 +803,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/UpdateAggregate", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/UpdateAggregate", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function UpdateAggregate(ByVal AggInput As clsUpdateAggregateInput, ByVal optionList() As String) As clsUpdateAggregateResponse
             Dim results() As Object = Me.Invoke("UpdateAggregate", New Object() {AggInput, optionList})
             Return CType(results(0),clsUpdateAggregateResponse)
@@ -830,8 +831,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/DeleteAggregate", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/DeleteAggregate", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function DeleteAggregate(ByVal oDelAggInput As clsDeleteAggregateInput, ByVal optionList() As String) As clsDeleteAggregateResponse
             Dim results() As Object = Me.Invoke("DeleteAggregate", New Object() {oDelAggInput, optionList})
             Return CType(results(0),clsDeleteAggregateResponse)
@@ -858,8 +859,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetAggregateFieldList", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetAggregateFieldList", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function GetAggregateFieldList() As clsGetAggregateFieldsResponse
             Dim results() As Object = Me.Invoke("GetAggregateFieldList", New Object(-1) {})
             Return CType(results(0),clsGetAggregateFieldsResponse)
@@ -886,8 +887,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/QueryAggregates", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/QueryAggregates", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function QueryAggregates(ByVal oAggQryInp As clsAggQueryInput, ByVal optionList() As String) As clsAggQueryResponse
             Dim results() As Object = Me.Invoke("QueryAggregates", New Object() {oAggQryInp, optionList})
             Return CType(results(0),clsAggQueryResponse)
@@ -914,8 +915,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/QueryQuoteBuilderUsers", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/QueryQuoteBuilderUsers", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function QueryQuoteBuilderUsers(ByVal qryInput As clsLocationQueryInput, ByVal optionList() As String) As clsQuoteBuilderUserQueryResponse
             Dim results() As Object = Me.Invoke("QueryQuoteBuilderUsers", New Object() {qryInput, optionList})
             Return CType(results(0),clsQuoteBuilderUserQueryResponse)
@@ -942,8 +943,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetCustomer", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetCustomer", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function GetCustomer(ByVal CustomerId As Integer, ByVal optionList() As String) As clsGetCustomerResponse
             Dim results() As Object = Me.Invoke("GetCustomer", New Object() {CustomerId, optionList})
             Return CType(results(0),clsGetCustomerResponse)
@@ -970,8 +971,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/CreateCustomer", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/CreateCustomer", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function CreateCustomer(ByVal oCust As clsCustomer, ByVal optionList() As String) As clsCreateCustomerResponse
             Dim results() As Object = Me.Invoke("CreateCustomer", New Object() {oCust, optionList})
             Return CType(results(0),clsCreateCustomerResponse)
@@ -998,8 +999,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/UpdateCustomer", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/UpdateCustomer", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function UpdateCustomer(ByVal Customer As clsCustomer, ByVal optionList() As String) As clsUpdateCustomerResponse
             Dim results() As Object = Me.Invoke("UpdateCustomer", New Object() {Customer, optionList})
             Return CType(results(0),clsUpdateCustomerResponse)
@@ -1026,8 +1027,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/QueryCustomers", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/QueryCustomers", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function QueryCustomers(ByVal qryInput As clsLocationQueryInput, ByVal optionList() As String) As clsCustomerQueryResponse
             Dim results() As Object = Me.Invoke("QueryCustomers", New Object() {qryInput, optionList})
             Return CType(results(0),clsCustomerQueryResponse)
@@ -1054,8 +1055,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/DeleteCustomer", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/DeleteCustomer", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function DeleteCustomer(ByVal CustomerId As Integer, ByVal optionList() As String) As clsDeleteLocationResponse
             Dim results() As Object = Me.Invoke("DeleteCustomer", New Object() {CustomerId, optionList})
             Return CType(results(0),clsDeleteLocationResponse)
@@ -1082,8 +1083,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetDealer", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetDealer", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function GetDealer(ByVal DealerId As Integer, ByVal optionList() As String) As clsGetDealerResponse
             Dim results() As Object = Me.Invoke("GetDealer", New Object() {DealerId, optionList})
             Return CType(results(0),clsGetDealerResponse)
@@ -1110,8 +1111,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/CreateDealer", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/CreateDealer", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function CreateDealer(ByVal oDlr As clsDealer, ByVal optionList() As String) As clsCreateDealerResponse
             Dim results() As Object = Me.Invoke("CreateDealer", New Object() {oDlr, optionList})
             Return CType(results(0),clsCreateDealerResponse)
@@ -1138,8 +1139,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/UpdateDealer", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/UpdateDealer", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function UpdateDealer(ByVal Dealer As clsDealer, ByVal optionList() As String) As clsUpdateDealerResponse
             Dim results() As Object = Me.Invoke("UpdateDealer", New Object() {Dealer, optionList})
             Return CType(results(0),clsUpdateDealerResponse)
@@ -1166,8 +1167,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/QueryDealers", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/QueryDealers", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function QueryDealers(ByVal qryInput As clsLocationQueryInput, ByVal optionList() As String) As clsDealerQueryResponse
             Dim results() As Object = Me.Invoke("QueryDealers", New Object() {qryInput, optionList})
             Return CType(results(0),clsDealerQueryResponse)
@@ -1194,8 +1195,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/DeleteDealer", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/DeleteDealer", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function DeleteDealer(ByVal DealerId As Integer, ByVal optionList() As String) As clsDeleteLocationResponse
             Dim results() As Object = Me.Invoke("DeleteDealer", New Object() {DealerId, optionList})
             Return CType(results(0),clsDeleteLocationResponse)
@@ -1222,8 +1223,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetShipTo", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetShipTo", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function GetShipTo(ByVal ShipToId As Integer, ByVal optionList() As String) As clsGetShipToResponse
             Dim results() As Object = Me.Invoke("GetShipTo", New Object() {ShipToId, optionList})
             Return CType(results(0),clsGetShipToResponse)
@@ -1250,8 +1251,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/CreateShipTo", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/CreateShipTo", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function CreateShipTo(ByVal oShipTo As clsShipTo, ByVal optionList() As String) As clsCreateShipToResponse
             Dim results() As Object = Me.Invoke("CreateShipTo", New Object() {oShipTo, optionList})
             Return CType(results(0),clsCreateShipToResponse)
@@ -1278,8 +1279,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/UpdateShipTo", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/UpdateShipTo", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function UpdateShipTo(ByVal ShipTo As clsShipTo, ByVal optionList() As String) As clsUpdateShipToResponse
             Dim results() As Object = Me.Invoke("UpdateShipTo", New Object() {ShipTo, optionList})
             Return CType(results(0),clsUpdateShipToResponse)
@@ -1306,8 +1307,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/QueryShipTos", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/QueryShipTos", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function QueryShipTos(ByVal qryInput As clsLocationQueryInput, ByVal optionList() As String) As clsShipToQueryResponse
             Dim results() As Object = Me.Invoke("QueryShipTos", New Object() {qryInput, optionList})
             Return CType(results(0),clsShipToQueryResponse)
@@ -1334,8 +1335,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/DeleteShipTo", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/DeleteShipTo", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function DeleteShipTo(ByVal ShipToId As Integer, ByVal optionList() As String) As clsDeleteLocationResponse
             Dim results() As Object = Me.Invoke("DeleteShipTo", New Object() {ShipToId, optionList})
             Return CType(results(0),clsDeleteLocationResponse)
@@ -1362,8 +1363,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetContact", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetContact", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function GetContact(ByVal ContactId As Integer, ByVal optionList() As String) As clsGetContactResponse
             Dim results() As Object = Me.Invoke("GetContact", New Object() {ContactId, optionList})
             Return CType(results(0),clsGetContactResponse)
@@ -1390,8 +1391,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/CreateContact", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/CreateContact", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function CreateContact(ByVal oContact As clsContact, ByVal optionList() As String) As clsCreateContactResponse
             Dim results() As Object = Me.Invoke("CreateContact", New Object() {oContact, optionList})
             Return CType(results(0),clsCreateContactResponse)
@@ -1418,8 +1419,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/UpdateContact", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/UpdateContact", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function UpdateContact(ByVal Contact As clsContact, ByVal optionList() As String) As clsUpdateContactResponse
             Dim results() As Object = Me.Invoke("UpdateContact", New Object() {Contact, optionList})
             Return CType(results(0),clsUpdateContactResponse)
@@ -1446,8 +1447,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/QueryContacts", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/QueryContacts", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function QueryContacts(ByVal qryInput As clsLocationQueryInput, ByVal optionList() As String) As clsContactQueryResponse
             Dim results() As Object = Me.Invoke("QueryContacts", New Object() {qryInput, optionList})
             Return CType(results(0),clsContactQueryResponse)
@@ -1474,8 +1475,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/DeleteContact", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/DeleteContact", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function DeleteContact(ByVal ContactId As Integer, ByVal optionList() As String) As clsDeleteLocationResponse
             Dim results() As Object = Me.Invoke("DeleteContact", New Object() {ContactId, optionList})
             Return CType(results(0),clsDeleteLocationResponse)
@@ -1502,8 +1503,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetReportNames", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetReportNames", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function GetReportNames(ByVal optionList() As String) As clsReportNameList
             Dim results() As Object = Me.Invoke("GetReportNames", New Object() {optionList})
             Return CType(results(0),clsReportNameList)
@@ -1530,8 +1531,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetQuoteReport", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetQuoteReport", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function GetQuoteReport(ByVal iQuote As Integer, ByVal rptName As String, ByVal optionList() As String) As clsGetQuoteReportResponse
             Dim results() As Object = Me.Invoke("GetQuoteReport", New Object() {iQuote, rptName, optionList})
             Return CType(results(0),clsGetQuoteReportResponse)
@@ -1558,8 +1559,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetQuoteReports", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetQuoteReports", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function GetQuoteReports(ByVal requests() As clsReportRequest, ByVal optionList() As String) As clsGetQuoteReportsResponse
             Dim results() As Object = Me.Invoke("GetQuoteReports", New Object() {requests, optionList})
             Return CType(results(0),clsGetQuoteReportsResponse)
@@ -1586,8 +1587,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/GetConfigurationTemplateData", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetConfigurationTemplateData", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function GetConfigurationTemplateData(ByVal modelId As String, ByVal optionList() As String) As clsGetConfigurationTemplateDataResponse
             Dim results() As Object = Me.Invoke("GetConfigurationTemplateData", New Object() {modelId, optionList})
             Return CType(results(0),clsGetConfigurationTemplateDataResponse)
@@ -1614,8 +1615,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/CreateConfigurationFromTemplateData", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/CreateConfigurationFromTemplateData", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function CreateConfigurationFromTemplateData(ByVal quoteId As Integer, ByVal customerId As Integer, ByVal templateData As clsConfigurationTemplateData, ByVal optionList() As String) As clsCreateConfigurationFromTemplateDataResponse
             Dim results() As Object = Me.Invoke("CreateConfigurationFromTemplateData", New Object() {quoteId, customerId, templateData, optionList})
             Return CType(results(0),clsCreateConfigurationFromTemplateDataResponse)
@@ -1642,8 +1643,8 @@ Namespace CIS_API
         End Sub
         
         '''<remarks/>
-        <System.Web.Services.Protocols.SoapHeaderAttribute("UserCredentialsValue"),  _
-         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API4/CreateConfigurationFromJSONTemplateData", RequestNamespace:="http://CISBuilder/CIS_API4", ResponseNamespace:="http://CISBuilder/CIS_API4", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/CreateConfigurationFromJSONTemplateData", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
         Public Function CreateConfigurationFromJSONTemplateData(ByVal quoteId As Integer, ByVal customerId As Integer, ByVal templateJSON As String, ByVal optionList() As String) As clsCreateConfigurationFromTemplateDataResponse
             Dim results() As Object = Me.Invoke("CreateConfigurationFromJSONTemplateData", New Object() {quoteId, customerId, templateJSON, optionList})
             Return CType(results(0),clsCreateConfigurationFromTemplateDataResponse)
@@ -1693,34 +1694,22 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4"),  _
-     System.Xml.Serialization.XmlRootAttribute([Namespace]:="http://CISBuilder/CIS_API4", IsNullable:=false)>  _
-    Partial Public Class UserCredentials
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5"),  _
+     System.Xml.Serialization.XmlRootAttribute([Namespace]:="http://CISBuilder/CIS_API5", IsNullable:=false)>  _
+    Partial Public Class APICredentials
         Inherits System.Web.Services.Protocols.SoapHeader
         
-        Private userNameField As String
-        
-        Private passwordField As String
+        Private dataField As String
         
         Private anyAttrField() As System.Xml.XmlAttribute
         
         '''<remarks/>
-        Public Property userName() As String
+        Public Property data() As String
             Get
-                Return Me.userNameField
+                Return Me.dataField
             End Get
             Set
-                Me.userNameField = value
-            End Set
-        End Property
-        
-        '''<remarks/>
-        Public Property password() As String
-            Get
-                Return Me.passwordField
-            End Get
-            Set
-                Me.passwordField = value
+                Me.dataField = value
             End Set
         End Property
         
@@ -1957,7 +1946,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsAggQueryInput
         
         Private isShallowField As Boolean
@@ -1990,7 +1979,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsAggFilter
         
         Private valueField As String
@@ -2057,7 +2046,7 @@ Namespace CIS_API
     '''<remarks/>
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.4084.0"),  _
      System.SerializableAttribute(),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Public Enum AggQueryOp
         
         '''<remarks/>
@@ -2085,7 +2074,7 @@ Namespace CIS_API
     '''<remarks/>
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.4084.0"),  _
      System.SerializableAttribute(),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Public Enum AggFilterType
         
         '''<remarks/>
@@ -2119,7 +2108,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsAggIdentifier
         
         Private aggregateIdField As Integer
@@ -2152,7 +2141,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsDeleteAggregateInput
         Inherits clsAggIdentifier
     End Class
@@ -2162,7 +2151,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsAggField
         
         Private nameField As String
@@ -2241,7 +2230,7 @@ Namespace CIS_API
     '''<remarks/>
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.4084.0"),  _
      System.SerializableAttribute(),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Public Enum FieldFormat
         
         '''<remarks/>
@@ -2284,7 +2273,7 @@ Namespace CIS_API
     '''<remarks/>
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.4084.0"),  _
      System.SerializableAttribute(),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Public Enum HideType
         
         '''<remarks/>
@@ -2308,7 +2297,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsUpdateAggregateInput
         
         Private replaceAllField As Boolean
@@ -2341,7 +2330,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsAggregate
         
         Private aggregateIdField As Integer
@@ -2636,7 +2625,7 @@ Namespace CIS_API
     '''<remarks/>
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.4084.0"),  _
      System.SerializableAttribute(),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Public Enum AggregateType
         
         '''<remarks/>
@@ -2658,7 +2647,7 @@ Namespace CIS_API
     '''<remarks/>
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.4084.0"),  _
      System.SerializableAttribute(),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Public Enum DisplayType
         
         '''<remarks/>
@@ -2682,7 +2671,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class T_FIELDDATA
         
         Private nameField As String
@@ -2727,7 +2716,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsAggregateFeatureList
         
         Private featuresField() As clsAggregateFeature
@@ -2748,7 +2737,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsAggregateFeature
         
         Private featureField As String
@@ -2781,7 +2770,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsAggregateTranslations
         
         Private descriptionField() As clsTranslation
@@ -2814,7 +2803,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsTranslation
         
         Private localeField As clsLocale
@@ -2847,7 +2836,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsLocale
         
         Private localeKeyField As String
@@ -2880,7 +2869,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsQuoteUpdateDataInputs
         
         Private updateOrderNumberField As Boolean
@@ -2950,7 +2939,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class DictionaryEntry
         
         Private keyField As Object
@@ -2983,7 +2972,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsQuotePlaceOrderInputs
         
         Private orderNumberField As String
@@ -3016,7 +3005,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsLocationQueryInput
         
         Private filterListField() As clsLocationFilter
@@ -3037,7 +3026,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsLocationFilter
         
         Private relationField As QueryRelation
@@ -3092,7 +3081,7 @@ Namespace CIS_API
     '''<remarks/>
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.4084.0"),  _
      System.SerializableAttribute(),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Public Enum QueryRelation
         
         '''<remarks/>
@@ -3120,7 +3109,7 @@ Namespace CIS_API
     '''<remarks/>
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.4084.0"),  _
      System.SerializableAttribute(),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Public Enum LocationField
         
         '''<remarks/>
@@ -3249,7 +3238,40 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
+    Partial Public Class UserCredentials
+        
+        Private userNameField As String
+        
+        Private passwordField As String
+        
+        '''<remarks/>
+        Public Property userName() As String
+            Get
+                Return Me.userNameField
+            End Get
+            Set
+                Me.userNameField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property password() As String
+            Get
+                Return Me.passwordField
+            End Get
+            Set
+                Me.passwordField = value
+            End Set
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.4084.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsUserSignature
         
         Private userIdField As Integer
@@ -3295,7 +3317,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsAttachmentFlagValue
         
         Private flagNameField As String
@@ -3328,7 +3350,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsAttachmentRecord
         
         Private attachmentIdField As Integer
@@ -3457,7 +3479,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsCompositeImageList
         
         Private baseImagesField() As String
@@ -3526,7 +3548,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class ResolvedPriceValue
         
         Private quoteProductIdField As Integer
@@ -3571,7 +3593,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class CAnswerText
         
         Private labelField As String
@@ -3628,13 +3650,13 @@ Namespace CIS_API
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListQuestion)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPart)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartAggregate)),  _
-     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartQuestion)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartCustom)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartQuestion)),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.4084.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public MustInherit Class clsProductListItem
         
         Private typeField As ProductListItemType
@@ -3701,7 +3723,7 @@ Namespace CIS_API
     '''<remarks/>
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.4084.0"),  _
      System.SerializableAttribute(),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Public Enum ProductListItemType
         
         '''<remarks/>
@@ -3726,7 +3748,7 @@ Namespace CIS_API
     '''<remarks/>
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.4084.0"),  _
      System.SerializableAttribute(),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Public Enum ProductStatusCode
         
         '''<remarks/>
@@ -3741,7 +3763,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsProductListConfig
         Inherits clsProductListItem
         
@@ -4097,7 +4119,7 @@ Namespace CIS_API
     '''<remarks/>
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.4084.0"),  _
      System.SerializableAttribute(),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Public Enum ItemAdjustmentMode
         
         '''<remarks/>
@@ -4112,7 +4134,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsProductListQuestion
         Inherits clsProductListItem
         
@@ -4167,13 +4189,13 @@ Namespace CIS_API
     
     '''<remarks/>
     <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartAggregate)),  _
-     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartQuestion)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartCustom)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsProductListPartQuestion)),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.4084.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public MustInherit Class clsProductListPart
         Inherits clsProductListItem
         
@@ -4541,7 +4563,7 @@ Namespace CIS_API
     '''<remarks/>
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.4084.0"),  _
      System.SerializableAttribute(),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Public Enum QuoteProductType
         
         '''<remarks/>
@@ -4566,7 +4588,7 @@ Namespace CIS_API
     '''<remarks/>
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.4084.0"),  _
      System.SerializableAttribute(),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Public Enum QuoteProductResponsibility
         
         '''<remarks/>
@@ -4581,7 +4603,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsProductListPartAggregate
         Inherits clsProductListPart
         
@@ -4627,7 +4649,17 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
+    Partial Public Class clsProductListPartCustom
+        Inherits clsProductListPart
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.4084.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsProductListPartQuestion
         Inherits clsProductListPart
         
@@ -4721,17 +4753,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
-    Partial Public Class clsProductListPartCustom
-        Inherits clsProductListPart
-    End Class
-    
-    '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.4084.0"),  _
-     System.SerializableAttribute(),  _
-     System.Diagnostics.DebuggerStepThroughAttribute(),  _
-     System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsProductList
         
         Private localeField As String
@@ -4813,7 +4835,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsQuotePackage
         
         Private quoteField As clsQuote
@@ -4906,7 +4928,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsQuote
         Inherits clsCISApplicationBase
         
@@ -6478,7 +6500,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsContact
         
         Private contactFirstNameField As String
@@ -6821,7 +6843,7 @@ Namespace CIS_API
     '''<remarks/>
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.4084.0"),  _
      System.SerializableAttribute(),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Public Enum QuoteStatus
         
         '''<remarks/>
@@ -6866,7 +6888,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class QuoteAdjustment
         Inherits clsQuoteAdjustment
     End Class
@@ -6877,7 +6899,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsQuoteAdjustment
         
         Private amountField As Decimal
@@ -6970,7 +6992,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class ClientFieldDefinition
         
         Private keyField As String
@@ -7001,7 +7023,7 @@ Namespace CIS_API
     '''<remarks/>
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.4084.0"),  _
      System.SerializableAttribute(),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Public Enum LoadOptions
         
         '''<remarks/>
@@ -7030,7 +7052,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public MustInherit Class clsCISApplicationBase
         Inherits clsSearchableBase
     End Class
@@ -7043,7 +7065,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public MustInherit Class clsSearchableBase
     End Class
     
@@ -7052,7 +7074,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsShipTo
         Inherits clsCISApplicationBase
         
@@ -7398,7 +7420,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsQuotePackageExt
         Inherits clsQuotePackage
         
@@ -7420,7 +7442,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class QuoteExtProperties
         
         Private totalQuoteLevelAdjustmentsField As Decimal
@@ -7477,7 +7499,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsQuoteBuilderUser
         
         Private userIDField As Integer
@@ -7702,7 +7724,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class FieldIndex
         
         Private fieldNameField As String
@@ -7736,7 +7758,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsCustomer
         
         Private customerIdField As Integer
@@ -8187,7 +8209,7 @@ Namespace CIS_API
     '''<remarks/>
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.4084.0"),  _
      System.SerializableAttribute(),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Public Enum CustomerStatus
         
         '''<remarks/>
@@ -8217,7 +8239,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsDealer
         
         Private dealerIdField As Integer
@@ -8598,7 +8620,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class NumericData
         
         Private numericIdField As Integer
@@ -8643,7 +8665,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class AnswerData
         
         Private answerTagField As String
@@ -8664,7 +8686,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class QuestionData
         
         Private pathIndexField As Integer
@@ -8757,7 +8779,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsConfigurationTemplateData
         
         Private isValidField As Boolean
@@ -8865,7 +8887,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public MustInherit Class clsApiResponse
         
         Private successField As Boolean
@@ -8898,7 +8920,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsCreateConfigurationFromTemplateDataResponse
         Inherits clsApiResponse
         
@@ -8920,7 +8942,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsGetConfigurationTemplateDataResponse
         Inherits clsApiResponse
         
@@ -8942,7 +8964,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsContactQueryResponse
         Inherits clsApiResponse
         
@@ -9000,7 +9022,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsUpdateContactResponse
         Inherits clsApiResponse
     End Class
@@ -9010,7 +9032,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsCreateContactResponse
         Inherits clsApiResponse
         
@@ -9032,7 +9054,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsGetContactResponse
         Inherits clsApiResponse
         
@@ -9054,7 +9076,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsShipToQueryResponse
         Inherits clsApiResponse
         
@@ -9112,7 +9134,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsUpdateShipToResponse
         Inherits clsApiResponse
     End Class
@@ -9122,7 +9144,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsCreateShipToResponse
         Inherits clsApiResponse
         
@@ -9144,7 +9166,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsGetShipToResponse
         Inherits clsApiResponse
         
@@ -9166,7 +9188,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsDealerQueryResponse
         Inherits clsApiResponse
         
@@ -9224,7 +9246,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsUpdateDealerResponse
         Inherits clsApiResponse
     End Class
@@ -9234,7 +9256,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsCreateDealerResponse
         Inherits clsApiResponse
         
@@ -9256,7 +9278,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsGetDealerResponse
         Inherits clsApiResponse
         
@@ -9278,7 +9300,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsDeleteLocationResponse
         Inherits clsApiResponse
     End Class
@@ -9288,7 +9310,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsCustomerQueryResponse
         Inherits clsApiResponse
         
@@ -9346,7 +9368,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsUpdateCustomerResponse
         Inherits clsApiResponse
     End Class
@@ -9356,7 +9378,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsCreateCustomerResponse
         Inherits clsApiResponse
         
@@ -9378,7 +9400,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsGetCustomerResponse
         Inherits clsApiResponse
         
@@ -9400,7 +9422,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsQuoteBuilderUserQueryResponse
         Inherits clsApiResponse
         
@@ -9458,7 +9480,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsAggQueryResponse
         Inherits clsApiResponse
         
@@ -9528,7 +9550,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsGetAggregateFieldsResponse
         Inherits clsApiResponse
         
@@ -9550,7 +9572,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsDeleteAggregateResponse
         Inherits clsApiResponse
     End Class
@@ -9560,7 +9582,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsUpdateAggregateResponse
         Inherits clsApiResponse
     End Class
@@ -9570,7 +9592,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsCreateAggregateResponse
         Inherits clsApiResponse
         
@@ -9592,7 +9614,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsGetAggregateResponse
         Inherits clsApiResponse
         
@@ -9614,7 +9636,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsUpdateQuoteDataResponse
         Inherits clsApiResponse
     End Class
@@ -9624,7 +9646,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsGetQuoteAttachmentResponse
         Inherits clsApiResponse
         
@@ -9706,7 +9728,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsUpdateQuoteStatusResponse
         Inherits clsApiResponse
         
@@ -9740,7 +9762,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsQueryQuoteIdsResponse
         Inherits clsApiResponse
         
@@ -9762,7 +9784,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsGetQuoteIdsResponse
         Inherits clsApiResponse
         
@@ -9784,7 +9806,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsGetQuotesExtResponse
         Inherits clsApiResponse
         
@@ -9806,7 +9828,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsGetQuotesResponse
         Inherits clsApiResponse
         
@@ -9828,7 +9850,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsGetQuoteExtResponse
         Inherits clsApiResponse
         
@@ -9850,7 +9872,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsGetQuoteResponse
         Inherits clsApiResponse
         
@@ -9872,7 +9894,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsGetProductListResponse
         Inherits clsApiResponse
         
@@ -9894,7 +9916,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsGetQuoteHeaderResponse
         Inherits clsApiResponse
         
@@ -9916,7 +9938,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsGetQuotePriceFieldsResponse
         Inherits clsApiResponse
         
@@ -9950,7 +9972,7 @@ Namespace CIS_API
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Partial Public Class clsGetVersionResponse
         Inherits clsApiResponse
         
@@ -9994,7 +10016,7 @@ Namespace CIS_API
     '''<remarks/>
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.4084.0"),  _
      System.SerializableAttribute(),  _
-     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API4")>  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
     Public Enum DateType
         
         '''<remarks/>

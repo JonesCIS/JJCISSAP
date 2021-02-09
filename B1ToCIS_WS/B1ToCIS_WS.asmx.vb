@@ -1721,11 +1721,19 @@ process:
                 Throw ex1
             End Try
 
-            Try
-                dealerid = objParameters("dealerid").ToString
-            Catch ex As Exception
+
+            If String.IsNullOrEmpty(objParameters("dealerid")) Then
                 dealerid = "1"
-            End Try
+            Else
+                dealerid = objParameters("dealerid").ToString
+
+            End If
+
+            'Try
+            '    dealerid = objParameters("dealerid").ToString
+            'Catch ex As Exception
+            '    dealerid = "1"
+            'End Try
 
             sCurrency = objParameters("currencycode").ToString
 
@@ -1770,11 +1778,13 @@ process:
             End If
 
 
-            Try
-                dealeraccountnumber = objParameters("dealeraccountnumber").ToString
-            Catch ex As Exception
+
+            If String.IsNullOrEmpty(objParameters("dealeraccountnumber")) Then
                 dealeraccountnumber = ""
-            End Try
+            Else
+
+                dealeraccountnumber = objParameters("dealeraccountnumber").ToString
+            End If
 
 
             CardCode = oCISDLL2.GetCardCodeAndPriceList(objParameters, PriceListToUse)
@@ -1981,7 +1991,7 @@ process:
         Dim w As Jayrock.Json.JsonTextWriter
         Dim obj As JsonObject, SpecialPrice, xrate, PrimaryPrice, DiscGroupPrice, DiscGroupXrate As Double
         Dim sCurrency1, sCurrency2 As String
-        Dim MainCurncy As String, AddPrice1 As Double, Currency1 As String, AddPrice2 As Double, Currency2 As String
+        Dim MainCurncy As String, AddPrice1 As Double, Currency0, Currency1 As String, AddPrice2 As Double, Currency2 As String
 
         Try
 
@@ -2121,7 +2131,10 @@ process:
 
                         'Look up the exchange Rate
                         xrate = GetExchangeRate(Currency, dtDate)
-                        PrimaryPrice = GetPrimaryPrice(PricelistToUse, sItemCode, AddPrice1, Currency1, AddPrice2, Currency2)
+                        PrimaryPrice = GetPrimaryPrice(PricelistToUse, sItemCode, Currency0, AddPrice1, Currency1, AddPrice2, Currency2)
+                        If Currency = Currency0 Then
+                            xrate = 1
+                        End If
 
                         'Check for Special Pricing
                         sSQL = " Select ""Price"", ""Discount"" from OSPP where "
@@ -2266,15 +2279,15 @@ process:
 
 
     End Function
-    Private Function GetPrimaryPrice(sPriceList As String, sItemCode As String, ByRef AddPrice1 As Double, ByRef Currency1 As String, ByRef AddPrice2 As Double, ByRef Currency2 As String) As Double
+    Private Function GetPrimaryPrice(sPriceList As String, sItemCode As String, ByRef Currency0 As String, ByRef AddPrice1 As Double, ByRef Currency1 As String, ByRef AddPrice2 As Double, ByRef Currency2 As String) As Double
         Dim s, sSQL As String, bOK As Boolean, ar() As String, Price As Double
 
 
         Try
 
-            sSQL = "select ""Price"",  ""AddPrice1"", ""Currency1"", ""AddPrice2"", ""Currency2"" from ""ITM1"" where ""PriceList"" = " & sPriceList.Trim & " and ""ItemCode"" = '" & sItemCode.Trim & "'"
+            sSQL = "select ""Price"",  ""AddPrice1"", ""Currency1"", ""AddPrice2"", ""Currency2"", ""Currency"" from ""ITM1"" where ""PriceList"" = " & sPriceList.Trim & " and ""ItemCode"" = '" & sItemCode.Trim & "'"
 
-            bOK = ExecuteReader(sSQL, ar, 5)
+            bOK = ExecuteReader(sSQL, ar, 6)
 
             Price = 0
             AddPrice1 = 0
@@ -2298,6 +2311,7 @@ process:
                 End Try
 
                 Currency2 = ar(4)
+                Currency0 = ar(5)
             End If
 
             Return Price
@@ -2748,15 +2762,21 @@ process:
             Throw ex1
         Finally
             Try
-                ODBCReader.Close()
-                ODBCConnection.Close()
-                ODBCConnection.Dispose()
+                If bHANA Then
+                    ODBCReader.Close()
+                    ODBCConnection.Close()
+                    ODBCConnection.Dispose()
+                End If
+
             Catch ex As Exception
             End Try
             Try
-                SQLReader.Close()
-                DBConnectionB1.Close()
-                DBConnectionB1.Dispose()
+                If Not bHANA Then
+                    SQLReader.Close()
+                    DBConnectionB1.Close()
+                    DBConnectionB1.Dispose()
+                End If
+
             Catch ex As Exception
             End Try
 
@@ -2852,15 +2872,21 @@ process:
             Throw ex
         Finally
             Try
-                ODBCReader.Close()
-                ODBCConnection.Close()
-                ODBCConnection.Dispose()
+                If bHANA = True Then
+                    ODBCReader.Close()
+                    ODBCConnection.Close()
+                    ODBCConnection.Dispose()
+                End If
+
             Catch ex As Exception
             End Try
             Try
-                SQLReader.Close()
-                DBConnectionB1.Close()
-                DBConnectionB1.Dispose()
+                If bHANA = False Then
+                    SQLReader.Close()
+                    DBConnectionB1.Close()
+                    DBConnectionB1.Dispose()
+                End If
+
             Catch ex As Exception
             End Try
 
@@ -3275,7 +3301,7 @@ process:
         Try
 
             sKey = oCISDLL2.ExtKey
-            If sKey.Trim <> "" And oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE Then
+            If String.IsNullOrEmpty(sKey) And oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE Then
                 oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.DES
             End If
 

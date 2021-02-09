@@ -12,9 +12,9 @@ Imports System.Runtime.InteropServices
 <Assembly: AssemblyCompany("Microsoft")> 
 <Assembly: AssemblyProduct("B1ToCIS_WS")> 
 <Assembly: AssemblyCopyright("Copyright © Microsoft 2012")> 
-<Assembly: AssemblyTrademark("")> 
+<Assembly: AssemblyTrademark("")>
 
-<Assembly: ComVisible(True)> 
+<Assembly: ComVisible(False)>
 
 'The following GUID is for the ID of the typelib if this project is exposed to COM
 <Assembly: Guid("334e9cee-0d47-4d70-924b-b5098a3432cb")> 

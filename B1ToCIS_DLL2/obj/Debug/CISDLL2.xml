@@ -77,601 +77,598 @@ CISDLL2
  <param name="nonSecretPayloadLength">Length of the non secret payload.</param>
  <returns>Decrypted Message</returns>
 </member>
-<member name="T:CISDLL2.CIS_API.CIS_API4">
+<member name="T:CISDLL2.CIS_API.CIS_API5">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.#ctor">
+<member name="M:CISDLL2.CIS_API.CIS_API5.#ctor">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.GetVersionCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetVersionCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.GetQuotePriceFieldsCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetQuotePriceFieldsCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.GetQuoteHeaderCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetQuoteHeaderCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.GetQuoteProductListCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetQuoteProductListCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.GetConfigProductListCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetConfigProductListCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.GetQuoteCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetQuoteCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.GetQuoteExtendedCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetQuoteExtendedCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.GetQuotesCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetQuotesCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.GetQuotesExtendedCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetQuotesExtendedCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.GetQuoteIdsCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetQuoteIdsCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.QueryQuoteIdsCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.QueryQuoteIdsCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.UpdateQuoteStatusCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.UpdateQuoteStatusCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.GetQuoteAttachmentCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetQuoteAttachmentCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.UpdateQuoteDataCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.UpdateQuoteDataCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.GetAggregateCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetAggregateCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.GetAggregateByIdCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetAggregateByIdCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.CreateAggregateCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.CreateAggregateCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.UpdateAggregateCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.UpdateAggregateCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.DeleteAggregateCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.DeleteAggregateCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.GetAggregateFieldListCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetAggregateFieldListCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.QueryAggregatesCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.QueryAggregatesCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.QueryQuoteBuilderUsersCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.QueryQuoteBuilderUsersCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.GetCustomerCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetCustomerCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.CreateCustomerCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.CreateCustomerCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.UpdateCustomerCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.UpdateCustomerCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.QueryCustomersCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.QueryCustomersCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.DeleteCustomerCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.DeleteCustomerCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.GetDealerCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetDealerCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.CreateDealerCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.CreateDealerCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.UpdateDealerCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.UpdateDealerCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.QueryDealersCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.QueryDealersCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.DeleteDealerCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.DeleteDealerCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.GetShipToCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetShipToCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.CreateShipToCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.CreateShipToCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.UpdateShipToCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.UpdateShipToCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.QueryShipTosCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.QueryShipTosCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.DeleteShipToCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.DeleteShipToCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.GetContactCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetContactCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.CreateContactCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.CreateContactCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.UpdateContactCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.UpdateContactCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.QueryContactsCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.QueryContactsCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.DeleteContactCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.DeleteContactCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.GetReportNamesCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetReportNamesCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.GetQuoteReportCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetQuoteReportCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.GetQuoteReportsCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetQuoteReportsCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.GetConfigurationTemplateDataCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetConfigurationTemplateDataCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.CreateConfigurationFromTemplateDataCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.CreateConfigurationFromTemplateDataCompleted">
 <remarks/>
 </member>
-<member name="E:CISDLL2.CIS_API.CIS_API4.CreateConfigurationFromJSONTemplateDataCompleted">
+<member name="E:CISDLL2.CIS_API.CIS_API5.CreateConfigurationFromJSONTemplateDataCompleted">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetVersion">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetVersion">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetVersionAsync">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetVersionAsync">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetVersionAsync(System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetVersionAsync(System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuotePriceFields">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuotePriceFields">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuotePriceFieldsAsync">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuotePriceFieldsAsync">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuotePriceFieldsAsync(System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuotePriceFieldsAsync(System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteHeader(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteHeader(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteHeaderAsync(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteHeaderAsync(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteHeaderAsync(System.Int32,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteHeaderAsync(System.Int32,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteProductList(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteProductList(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteProductListAsync(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteProductListAsync(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteProductListAsync(System.Int32,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteProductListAsync(System.Int32,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetConfigProductList(System.String,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetConfigProductList(System.String,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetConfigProductListAsync(System.String,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetConfigProductListAsync(System.String,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetConfigProductListAsync(System.String,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetConfigProductListAsync(System.String,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuote(System.Int32,System.String[]@)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuote(System.Int32,System.String[]@)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteAsync(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteAsync(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteAsync(System.Int32,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteAsync(System.Int32,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteExtended(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteExtended(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteExtendedAsync(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteExtendedAsync(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteExtendedAsync(System.Int32,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteExtendedAsync(System.Int32,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuotes(System.Int32[],System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuotes(System.Int32[],System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuotesAsync(System.Int32[],System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuotesAsync(System.Int32[],System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuotesAsync(System.Int32[],System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuotesAsync(System.Int32[],System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuotesExtended(System.Int32[],System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuotesExtended(System.Int32[],System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuotesExtendedAsync(System.Int32[],System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuotesExtendedAsync(System.Int32[],System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuotesExtendedAsync(System.Int32[],System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuotesExtendedAsync(System.Int32[],System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteIds(CISDLL2.CIS_API.QuoteStatus[],CISDLL2.CIS_API.DateType,System.DateTime,System.DateTime,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteIds(CISDLL2.CIS_API.QuoteStatus[],CISDLL2.CIS_API.DateType,System.DateTime,System.DateTime,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteIdsAsync(CISDLL2.CIS_API.QuoteStatus[],CISDLL2.CIS_API.DateType,System.DateTime,System.DateTime,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteIdsAsync(CISDLL2.CIS_API.QuoteStatus[],CISDLL2.CIS_API.DateType,System.DateTime,System.DateTime,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteIdsAsync(CISDLL2.CIS_API.QuoteStatus[],CISDLL2.CIS_API.DateType,System.DateTime,System.DateTime,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteIdsAsync(CISDLL2.CIS_API.QuoteStatus[],CISDLL2.CIS_API.DateType,System.DateTime,System.DateTime,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.QueryQuoteIds(CISDLL2.CIS_API.QuoteStatus[],CISDLL2.CIS_API.DateType,System.DateTime,System.DateTime,CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.QueryQuoteIds(CISDLL2.CIS_API.QuoteStatus[],CISDLL2.CIS_API.DateType,System.DateTime,System.DateTime,CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.QueryQuoteIdsAsync(CISDLL2.CIS_API.QuoteStatus[],CISDLL2.CIS_API.DateType,System.DateTime,System.DateTime,CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.QueryQuoteIdsAsync(CISDLL2.CIS_API.QuoteStatus[],CISDLL2.CIS_API.DateType,System.DateTime,System.DateTime,CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.QueryQuoteIdsAsync(CISDLL2.CIS_API.QuoteStatus[],CISDLL2.CIS_API.DateType,System.DateTime,System.DateTime,CISDLL2.CIS_API.clsLocationQueryInput,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.QueryQuoteIdsAsync(CISDLL2.CIS_API.QuoteStatus[],CISDLL2.CIS_API.DateType,System.DateTime,System.DateTime,CISDLL2.CIS_API.clsLocationQueryInput,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.UpdateQuoteStatus(System.Int32,CISDLL2.CIS_API.QuoteStatus,CISDLL2.CIS_API.clsQuotePlaceOrderInputs,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.UpdateQuoteStatus(System.Int32,CISDLL2.CIS_API.QuoteStatus,CISDLL2.CIS_API.clsQuotePlaceOrderInputs,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.UpdateQuoteStatusAsync(System.Int32,CISDLL2.CIS_API.QuoteStatus,CISDLL2.CIS_API.clsQuotePlaceOrderInputs,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.UpdateQuoteStatusAsync(System.Int32,CISDLL2.CIS_API.QuoteStatus,CISDLL2.CIS_API.clsQuotePlaceOrderInputs,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.UpdateQuoteStatusAsync(System.Int32,CISDLL2.CIS_API.QuoteStatus,CISDLL2.CIS_API.clsQuotePlaceOrderInputs,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.UpdateQuoteStatusAsync(System.Int32,CISDLL2.CIS_API.QuoteStatus,CISDLL2.CIS_API.clsQuotePlaceOrderInputs,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteAttachment(System.Int32,System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteAttachment(System.Int32,System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteAttachmentAsync(System.Int32,System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteAttachmentAsync(System.Int32,System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteAttachmentAsync(System.Int32,System.Int32,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteAttachmentAsync(System.Int32,System.Int32,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.UpdateQuoteData(System.Int32,CISDLL2.CIS_API.clsQuoteUpdateDataInputs,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.UpdateQuoteData(System.Int32,CISDLL2.CIS_API.clsQuoteUpdateDataInputs,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.UpdateQuoteDataAsync(System.Int32,CISDLL2.CIS_API.clsQuoteUpdateDataInputs,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.UpdateQuoteDataAsync(System.Int32,CISDLL2.CIS_API.clsQuoteUpdateDataInputs,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.UpdateQuoteDataAsync(System.Int32,CISDLL2.CIS_API.clsQuoteUpdateDataInputs,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.UpdateQuoteDataAsync(System.Int32,CISDLL2.CIS_API.clsQuoteUpdateDataInputs,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetAggregate(System.String,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetAggregate(System.String,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetAggregateAsync(System.String,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetAggregateAsync(System.String,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetAggregateAsync(System.String,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetAggregateAsync(System.String,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetAggregateById(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetAggregateById(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetAggregateByIdAsync(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetAggregateByIdAsync(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetAggregateByIdAsync(System.Int32,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetAggregateByIdAsync(System.Int32,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.CreateAggregate(CISDLL2.CIS_API.clsAggregate,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.CreateAggregate(CISDLL2.CIS_API.clsAggregate,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.CreateAggregateAsync(CISDLL2.CIS_API.clsAggregate,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.CreateAggregateAsync(CISDLL2.CIS_API.clsAggregate,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.CreateAggregateAsync(CISDLL2.CIS_API.clsAggregate,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.CreateAggregateAsync(CISDLL2.CIS_API.clsAggregate,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.UpdateAggregate(CISDLL2.CIS_API.clsUpdateAggregateInput,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.UpdateAggregate(CISDLL2.CIS_API.clsUpdateAggregateInput,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.UpdateAggregateAsync(CISDLL2.CIS_API.clsUpdateAggregateInput,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.UpdateAggregateAsync(CISDLL2.CIS_API.clsUpdateAggregateInput,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.UpdateAggregateAsync(CISDLL2.CIS_API.clsUpdateAggregateInput,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.UpdateAggregateAsync(CISDLL2.CIS_API.clsUpdateAggregateInput,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.DeleteAggregate(CISDLL2.CIS_API.clsDeleteAggregateInput,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.DeleteAggregate(CISDLL2.CIS_API.clsDeleteAggregateInput,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.DeleteAggregateAsync(CISDLL2.CIS_API.clsDeleteAggregateInput,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.DeleteAggregateAsync(CISDLL2.CIS_API.clsDeleteAggregateInput,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.DeleteAggregateAsync(CISDLL2.CIS_API.clsDeleteAggregateInput,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.DeleteAggregateAsync(CISDLL2.CIS_API.clsDeleteAggregateInput,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetAggregateFieldList">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetAggregateFieldList">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetAggregateFieldListAsync">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetAggregateFieldListAsync">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetAggregateFieldListAsync(System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetAggregateFieldListAsync(System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.QueryAggregates(CISDLL2.CIS_API.clsAggQueryInput,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.QueryAggregates(CISDLL2.CIS_API.clsAggQueryInput,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.QueryAggregatesAsync(CISDLL2.CIS_API.clsAggQueryInput,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.QueryAggregatesAsync(CISDLL2.CIS_API.clsAggQueryInput,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.QueryAggregatesAsync(CISDLL2.CIS_API.clsAggQueryInput,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.QueryAggregatesAsync(CISDLL2.CIS_API.clsAggQueryInput,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.QueryQuoteBuilderUsers(CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.QueryQuoteBuilderUsers(CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.QueryQuoteBuilderUsersAsync(CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.QueryQuoteBuilderUsersAsync(CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.QueryQuoteBuilderUsersAsync(CISDLL2.CIS_API.clsLocationQueryInput,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.QueryQuoteBuilderUsersAsync(CISDLL2.CIS_API.clsLocationQueryInput,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetCustomer(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetCustomer(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetCustomerAsync(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetCustomerAsync(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetCustomerAsync(System.Int32,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetCustomerAsync(System.Int32,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.CreateCustomer(CISDLL2.CIS_API.clsCustomer,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.CreateCustomer(CISDLL2.CIS_API.clsCustomer,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.CreateCustomerAsync(CISDLL2.CIS_API.clsCustomer,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.CreateCustomerAsync(CISDLL2.CIS_API.clsCustomer,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.CreateCustomerAsync(CISDLL2.CIS_API.clsCustomer,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.CreateCustomerAsync(CISDLL2.CIS_API.clsCustomer,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.UpdateCustomer(CISDLL2.CIS_API.clsCustomer,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.UpdateCustomer(CISDLL2.CIS_API.clsCustomer,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.UpdateCustomerAsync(CISDLL2.CIS_API.clsCustomer,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.UpdateCustomerAsync(CISDLL2.CIS_API.clsCustomer,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.UpdateCustomerAsync(CISDLL2.CIS_API.clsCustomer,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.UpdateCustomerAsync(CISDLL2.CIS_API.clsCustomer,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.QueryCustomers(CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.QueryCustomers(CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.QueryCustomersAsync(CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.QueryCustomersAsync(CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.QueryCustomersAsync(CISDLL2.CIS_API.clsLocationQueryInput,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.QueryCustomersAsync(CISDLL2.CIS_API.clsLocationQueryInput,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.DeleteCustomer(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.DeleteCustomer(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.DeleteCustomerAsync(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.DeleteCustomerAsync(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.DeleteCustomerAsync(System.Int32,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.DeleteCustomerAsync(System.Int32,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetDealer(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetDealer(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetDealerAsync(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetDealerAsync(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetDealerAsync(System.Int32,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetDealerAsync(System.Int32,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.CreateDealer(CISDLL2.CIS_API.clsDealer,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.CreateDealer(CISDLL2.CIS_API.clsDealer,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.CreateDealerAsync(CISDLL2.CIS_API.clsDealer,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.CreateDealerAsync(CISDLL2.CIS_API.clsDealer,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.CreateDealerAsync(CISDLL2.CIS_API.clsDealer,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.CreateDealerAsync(CISDLL2.CIS_API.clsDealer,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.UpdateDealer(CISDLL2.CIS_API.clsDealer,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.UpdateDealer(CISDLL2.CIS_API.clsDealer,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.UpdateDealerAsync(CISDLL2.CIS_API.clsDealer,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.UpdateDealerAsync(CISDLL2.CIS_API.clsDealer,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.UpdateDealerAsync(CISDLL2.CIS_API.clsDealer,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.UpdateDealerAsync(CISDLL2.CIS_API.clsDealer,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.QueryDealers(CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.QueryDealers(CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.QueryDealersAsync(CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.QueryDealersAsync(CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.QueryDealersAsync(CISDLL2.CIS_API.clsLocationQueryInput,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.QueryDealersAsync(CISDLL2.CIS_API.clsLocationQueryInput,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.DeleteDealer(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.DeleteDealer(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.DeleteDealerAsync(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.DeleteDealerAsync(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.DeleteDealerAsync(System.Int32,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.DeleteDealerAsync(System.Int32,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetShipTo(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetShipTo(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetShipToAsync(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetShipToAsync(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetShipToAsync(System.Int32,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetShipToAsync(System.Int32,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.CreateShipTo(CISDLL2.CIS_API.clsShipTo,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.CreateShipTo(CISDLL2.CIS_API.clsShipTo,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.CreateShipToAsync(CISDLL2.CIS_API.clsShipTo,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.CreateShipToAsync(CISDLL2.CIS_API.clsShipTo,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.CreateShipToAsync(CISDLL2.CIS_API.clsShipTo,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.CreateShipToAsync(CISDLL2.CIS_API.clsShipTo,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.UpdateShipTo(CISDLL2.CIS_API.clsShipTo,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.UpdateShipTo(CISDLL2.CIS_API.clsShipTo,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.UpdateShipToAsync(CISDLL2.CIS_API.clsShipTo,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.UpdateShipToAsync(CISDLL2.CIS_API.clsShipTo,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.UpdateShipToAsync(CISDLL2.CIS_API.clsShipTo,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.UpdateShipToAsync(CISDLL2.CIS_API.clsShipTo,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.QueryShipTos(CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.QueryShipTos(CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.QueryShipTosAsync(CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.QueryShipTosAsync(CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.QueryShipTosAsync(CISDLL2.CIS_API.clsLocationQueryInput,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.QueryShipTosAsync(CISDLL2.CIS_API.clsLocationQueryInput,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.DeleteShipTo(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.DeleteShipTo(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.DeleteShipToAsync(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.DeleteShipToAsync(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.DeleteShipToAsync(System.Int32,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.DeleteShipToAsync(System.Int32,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetContact(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetContact(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetContactAsync(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetContactAsync(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetContactAsync(System.Int32,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetContactAsync(System.Int32,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.CreateContact(CISDLL2.CIS_API.clsContact,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.CreateContact(CISDLL2.CIS_API.clsContact,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.CreateContactAsync(CISDLL2.CIS_API.clsContact,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.CreateContactAsync(CISDLL2.CIS_API.clsContact,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.CreateContactAsync(CISDLL2.CIS_API.clsContact,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.CreateContactAsync(CISDLL2.CIS_API.clsContact,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.UpdateContact(CISDLL2.CIS_API.clsContact,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.UpdateContact(CISDLL2.CIS_API.clsContact,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.UpdateContactAsync(CISDLL2.CIS_API.clsContact,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.UpdateContactAsync(CISDLL2.CIS_API.clsContact,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.UpdateContactAsync(CISDLL2.CIS_API.clsContact,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.UpdateContactAsync(CISDLL2.CIS_API.clsContact,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.QueryContacts(CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.QueryContacts(CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.QueryContactsAsync(CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.QueryContactsAsync(CISDLL2.CIS_API.clsLocationQueryInput,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.QueryContactsAsync(CISDLL2.CIS_API.clsLocationQueryInput,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.QueryContactsAsync(CISDLL2.CIS_API.clsLocationQueryInput,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.DeleteContact(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.DeleteContact(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.DeleteContactAsync(System.Int32,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.DeleteContactAsync(System.Int32,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.DeleteContactAsync(System.Int32,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.DeleteContactAsync(System.Int32,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetReportNames(System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetReportNames(System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetReportNamesAsync(System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetReportNamesAsync(System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetReportNamesAsync(System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetReportNamesAsync(System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteReport(System.Int32,System.String,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteReport(System.Int32,System.String,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteReportAsync(System.Int32,System.String,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteReportAsync(System.Int32,System.String,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteReportAsync(System.Int32,System.String,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteReportAsync(System.Int32,System.String,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteReports(CISDLL2.CIS_API.clsReportRequest[],System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteReports(CISDLL2.CIS_API.clsReportRequest[],System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteReportsAsync(CISDLL2.CIS_API.clsReportRequest[],System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteReportsAsync(CISDLL2.CIS_API.clsReportRequest[],System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetQuoteReportsAsync(CISDLL2.CIS_API.clsReportRequest[],System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetQuoteReportsAsync(CISDLL2.CIS_API.clsReportRequest[],System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetConfigurationTemplateData(System.String,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetConfigurationTemplateData(System.String,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetConfigurationTemplateDataAsync(System.String,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetConfigurationTemplateDataAsync(System.String,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.GetConfigurationTemplateDataAsync(System.String,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetConfigurationTemplateDataAsync(System.String,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.CreateConfigurationFromTemplateData(System.Int32,System.Int32,CISDLL2.CIS_API.clsConfigurationTemplateData,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.CreateConfigurationFromTemplateData(System.Int32,System.Int32,CISDLL2.CIS_API.clsConfigurationTemplateData,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.CreateConfigurationFromTemplateDataAsync(System.Int32,System.Int32,CISDLL2.CIS_API.clsConfigurationTemplateData,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.CreateConfigurationFromTemplateDataAsync(System.Int32,System.Int32,CISDLL2.CIS_API.clsConfigurationTemplateData,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.CreateConfigurationFromTemplateDataAsync(System.Int32,System.Int32,CISDLL2.CIS_API.clsConfigurationTemplateData,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.CreateConfigurationFromTemplateDataAsync(System.Int32,System.Int32,CISDLL2.CIS_API.clsConfigurationTemplateData,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.CreateConfigurationFromJSONTemplateData(System.Int32,System.Int32,System.String,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.CreateConfigurationFromJSONTemplateData(System.Int32,System.Int32,System.String,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.CreateConfigurationFromJSONTemplateDataAsync(System.Int32,System.Int32,System.String,System.String[])">
+<member name="M:CISDLL2.CIS_API.CIS_API5.CreateConfigurationFromJSONTemplateDataAsync(System.Int32,System.Int32,System.String,System.String[])">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.CreateConfigurationFromJSONTemplateDataAsync(System.Int32,System.Int32,System.String,System.String[],System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.CreateConfigurationFromJSONTemplateDataAsync(System.Int32,System.Int32,System.String,System.String[],System.Object)">
 <remarks/>
 </member>
-<member name="M:CISDLL2.CIS_API.CIS_API4.CancelAsync(System.Object)">
+<member name="M:CISDLL2.CIS_API.CIS_API5.CancelAsync(System.Object)">
 <remarks/>
 </member>
-<member name="T:CISDLL2.CIS_API.UserCredentials">
+<member name="T:CISDLL2.CIS_API.APICredentials">
 <remarks/>
 </member>
-<member name="P:CISDLL2.CIS_API.UserCredentials.userName">
+<member name="P:CISDLL2.CIS_API.APICredentials.data">
 <remarks/>
 </member>
-<member name="P:CISDLL2.CIS_API.UserCredentials.password">
-<remarks/>
-</member>
-<member name="P:CISDLL2.CIS_API.UserCredentials.AnyAttr">
+<member name="P:CISDLL2.CIS_API.APICredentials.AnyAttr">
 <remarks/>
 </member>
 <member name="T:CISDLL2.CIS_API.clsApiResponse1">
@@ -1277,6 +1274,15 @@ CISDLL2
 <member name="F:CISDLL2.CIS_API.LocationField.FORMATTEDADDRESSRAW">
 <remarks/>
 </member>
+<member name="T:CISDLL2.CIS_API.UserCredentials">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.UserCredentials.userName">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.UserCredentials.password">
+<remarks/>
+</member>
 <member name="T:CISDLL2.CIS_API.clsUserSignature">
 <remarks/>
 </member>
@@ -1673,6 +1679,9 @@ CISDLL2
 <member name="P:CISDLL2.CIS_API.clsProductListPartAggregate.ExtraFieldData">
 <remarks/>
 </member>
+<member name="T:CISDLL2.CIS_API.clsProductListPartCustom">
+<remarks/>
+</member>
 <member name="T:CISDLL2.CIS_API.clsProductListPartQuestion">
 <remarks/>
 </member>
@@ -1695,9 +1704,6 @@ CISDLL2
 <remarks/>
 </member>
 <member name="P:CISDLL2.CIS_API.clsProductListPartQuestion.RollupFieldData">
-<remarks/>
-</member>
-<member name="T:CISDLL2.CIS_API.clsProductListPartCustom">
 <remarks/>
 </member>
 <member name="T:CISDLL2.CIS_API.clsProductList">
