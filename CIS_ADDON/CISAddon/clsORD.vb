@@ -163,6 +163,7 @@ Public Class clsORD
             Try
                 GetOneConfigRec("ExtKey", sYN, sExtKey)
                 oCISDLL2.sExtKey = sExtKey
+                oCISDLL2.sExtKey = sExtKeylead
             Catch ex As Exception
                 oCISDLL2.sExtKey = ""
             End Try
@@ -2933,6 +2934,11 @@ next_Item:
                 oAggregate.Type = CIS_API.AggregateType.Item
             End If
 
+            Try
+                'oAggregate.??? = oItemSAP.LeadTime
+            Catch ex As Exception
+
+            End Try
 
             'Handle Stand Alone Flag 
             Try
