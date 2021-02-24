@@ -108,6 +108,7 @@ Public Class clsCISDLL2
     Public sBomDfltPrc As String
     Public sVersion As String
     Public Admininfo As Jayrock.Json.JsonObject
+    Public SkipShipTo As Boolean
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -120,7 +121,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.46"
+        sVersion = "16.47"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -2364,6 +2365,8 @@ Curr_return:
                 Case "CustItemDesc"
                     bCustItemDesc = SetTrueFalse(sYN)
                     SCustItemDesc = sValue
+                Case "SkipShipTo"
+                    SkipShipTo = SetTrueFalse(sYN)
                 Case "ExtKey"
                     ExtKey = sValue
                 Case "ExtKeyAuth"
@@ -4395,7 +4398,9 @@ InvalidCustomer:
         Dim arBytes As Byte(), sFileName As String, sFullPath, sReceivedDate As String, dtReceived As Date, sCurrency As String
         Dim oClientFieldValues() As CIS_API.DictionaryEntry, oClientFieldValue As CIS_API.DictionaryEntry, sB1_UFieldName As String
         Dim iSlsPerId As Integer, s, sReference, sRevStat As String, iPayterms As Integer
-        Dim DocumentLines, DocumentSpecialLines As Jayrock.Json.JsonArray
+        Dim DocumentLines, DocumentSpecialLines As Jayrock.Json.JsonArray, dFreight As Double
+        Dim DocumentAdditionalExpenses = New Jayrock.Json.JsonArray
+        Dim OneExpenseLine As Jayrock.Json.JsonObject
 
 
         oClientFieldValues = oQuoteHeader.ClientFieldValues
@@ -4448,15 +4453,12 @@ InvalidCustomer:
             'oOrderJS.Add("Confirmed", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
             AddOrUpdateJSONField(oOrderJS, bUpdate, "Confirmed", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
 
-
-
-
-            'oOrderJS.Add("U_JC1_QNOTES", oQuoteHeader.Notes1)
             AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_QNOTES", oQuoteHeader.Notes1) '
             'oOrderJS.Add("U_JC1_ShortDesc", Left(oQuoteHeader.ShortDescription, 254))
             AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_ShortDesc", Left(oQuoteHeader.ShortDescription, 254))
-            'oOrderJS.Add("ShipToCode", oQuoteHeader.ShipName)
-            AddOrUpdateJSONField(oOrderJS, bUpdate, "ShipToCode", oQuoteHeader.ShipName)
+            If Not SkipShipTo Then
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "ShipToCode", oQuoteHeader.ShipName)
+            End If
             'oOrderJS.Add("NumAtCard", oQuoteHeader.ReferenceNumber)
             AddOrUpdateJSONField(oOrderJS, bUpdate, "NumAtCard", oQuoteHeader.ReferenceNumber)
 
@@ -4752,9 +4754,24 @@ InvalidCustomer:
                 'null it out - will rebuild in processorderlinessl
                 oOrderJS("DocumentLines") = DocumentLines
                 oOrderJS("DocumentSpecialLines") = DocumentSpecialLines
+                oOrderJS("DocumentAdditionalExpenses") = DocumentAdditionalExpenses
             Else
                 oOrderJS.Add("DocumentLines", DocumentLines)
                 oOrderJS.Add("DocumentSpecialLines", DocumentSpecialLines)
+                oOrderJS.Add("DocumentAdditionalExpenses", DocumentAdditionalExpenses)
+            End If
+
+            'Freight
+            dFreight = 10.23
+
+            If dFreight <> 0 Then
+                OneExpenseLine = New Jayrock.Json.JsonObject
+                OneExpenseLine.Add("ExpenseCode", "1")
+                OneExpenseLine.Add("LineGross", dFreight)
+                OneExpenseLine.Add("DistributionMethod", "aedm_RowTotal")
+                OneExpenseLine.Add("TaxLiable", "tNO")
+                DocumentAdditionalExpenses.Add(OneExpenseLine)
+
             End If
 
         Catch ex As Exception
@@ -5348,8 +5365,10 @@ InvalidCustomer:
             s = ""
             i = 0
 
+            If Not SkipShipTo Then
+                ValidateShipTo(oOrderJS("CardCode"), oOrderJS("ShipToCode"), sTaxCode, bTaxLiable, jsBP)
+            End If
 
-            ValidateShipTo(oOrderJS("CardCode"), oOrderJS("ShipToCode"), sTaxCode, bTaxLiable, jsBP)
 
 
             For Each oProducListItem In oQuoteProductList.Contents
@@ -9183,9 +9202,10 @@ Next_Bom_Item:
     Sub PopulateB1Object(oOrderJS As Jayrock.Json.JsonObject, ByRef oOrdr As SAPbobsCOM.Documents, bUpdate As Boolean, bB1Quote As Boolean)
         Dim o As Object
         Dim DocumentLine As Jayrock.Json.JsonObject, bFirst As Boolean
-        Dim DocumentSpecialLine As Jayrock.Json.JsonObject
+        Dim DocumentSpecialLine, DocumentAdditionalExpense As Jayrock.Json.JsonObject
         Dim UFieldName As String, jsItem As Jayrock.Json.JsonMember, iPayterms, iShippingType As Integer
         Dim iShippingMethod As Integer
+
 
 
         Try
@@ -9210,7 +9230,11 @@ Next_Bom_Item:
             End Try
 
             oOrdr.Comments = oOrderJS("Comments")
-            oOrdr.ShipToCode = oOrderJS("ShipToCode")
+            Dim sShipToCode = oOrderJS("ShipToCode")
+            If Not String.IsNullOrEmpty(sShipToCode) Then
+                oOrdr.ShipToCode = sShipToCode
+            End If
+
             oOrdr.NumAtCard = oOrderJS("NumAtCard")
             oOrdr.SalesPersonCode = oOrderJS("SalesPersonCode")
             oOrdr.DocCurrency = oOrderJS("DocCurrency")
@@ -9373,6 +9397,29 @@ Next_Bom_Item:
 
             Next
 
+            bFirst = True
+            If bUpdate Then
+                For i = 1 To oOrdr.
+                    oOrdr.SpecialLines.SetCurrentLine(0)
+                    oOrdr.SpecialLines.Delete()
+                Next
+            End If
+
+            For Each DocumentAdditionalExpense In oOrderJS("DocumentAdditionalExpenses")
+
+
+                If bFirst = True Then
+                    bFirst = False
+                Else
+                    oOrdr.Document_LinesAdditionalExpenses.Add()
+                End If
+
+                oOrdr.Document_LinesAdditionalExpenses.ExpenseCode = DocumentAdditionalExpense("ExpenseCode")
+                oOrdr.Document_LinesAdditionalExpenses.LineTotal = DocumentAdditionalExpense("LineGross")
+                oOrdr.Document_LinesAdditionalExpenses.TaxLiable = DocumentAdditionalExpense("TaxLiable")
+                '???? oOrdr.Document_LinesAdditionalExpenses.TaxLiable = DocumentSpecialLine("DistributionMethod")
+
+            Next
 
         Catch ex As Exception
             Dim ex1 As New Exception("PopulateB1Object: " & ex.Message & " " & ex.StackTrace)

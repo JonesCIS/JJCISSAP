@@ -364,6 +364,7 @@ Public Class clsORD
                     AddOneConfigRecord("TempFld", "Temporary Folder", "N", sTname, "C:\Temp\")
                     AddOneConfigRecord("CADCode", "CAD Code Mapping", "N", sTname, "")
                     AddOneConfigRecord("EURLocale", "EUR Locale for CIS", "N", sTname, "de")
+                    AddOneConfigRecord("SkipShipTo", "Skip ShipTo Validation", "N", sTname, "")
 
                     Msg$ = "Class_New.0.5 User Field Data"
                     'oApplication.StatusBar.SetText("SC1 Addon Initializing ", SAPbouiCOM.BoMessageTime.bmt_Long, SAPbouiCOM.BoStatusBarMessageType.smt_None)
