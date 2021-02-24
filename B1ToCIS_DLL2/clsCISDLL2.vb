@@ -121,7 +121,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.47"
+        sVersion = "16.48"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -4060,25 +4060,27 @@ return_success:
                 Catch ex1 As Exception
                     GoTo InvalidCustomer
                 End Try
-
-                'Validate the Shipto?
-                sShipToName = oQuoteHeader.ShipName.Trim
-                bShiptoFound = False
-                jsBPAddresses = jsBP("BPAddresses")
-                For Each jsAddr In jsBPAddresses
-                    If jsAddr("AddressType") = "bo_ShipTo" Then
-                        If jsAddr("AddressName") = sShipToName Then
-                            bShiptoFound = True
-                            Exit For
+                If Not SkipShipTo Then
+                    'Validate the Shipto?
+                    sShipToName = oQuoteHeader.ShipName.Trim
+                    bShiptoFound = False
+                    jsBPAddresses = jsBP("BPAddresses")
+                    For Each jsAddr In jsBPAddresses
+                        If jsAddr("AddressType") = "bo_ShipTo" Then
+                            If jsAddr("AddressName") = sShipToName Then
+                                bShiptoFound = True
+                                Exit For
+                            End If
                         End If
+                    Next
+
+
+                    If bShiptoFound = False Then
+                        Dim ex1 As New Exception(" Shipto Address not found: Customer: " & sCardCode & " Shipto: " & sShipToName)
+                        Throw ex1
                     End If
-                Next
-
-
-                If bShiptoFound = False Then
-                    Dim ex1 As New Exception(" Shipto Address not found: Customer: " & sCardCode & " Shipto: " & sShipToName)
-                    Throw ex1
                 End If
+
 
 
             Else 'DIAP
@@ -4397,6 +4399,7 @@ InvalidCustomer:
         Dim sShipType, sTranspCode, sOrderType, sIntlDirect, sCartonID As String, iContactCode As Integer, dDiscountAmt, dOrderTotal As Double
         Dim arBytes As Byte(), sFileName As String, sFullPath, sReceivedDate As String, dtReceived As Date, sCurrency As String
         Dim oClientFieldValues() As CIS_API.DictionaryEntry, oClientFieldValue As CIS_API.DictionaryEntry, sB1_UFieldName As String
+        Dim PostTaxAdjustments() As CIS_API.QuoteAdjustment, oPostTaxAdjustmentdValue As CIS_API.QuoteAdjustment
         Dim iSlsPerId As Integer, s, sReference, sRevStat As String, iPayterms As Integer
         Dim DocumentLines, DocumentSpecialLines As Jayrock.Json.JsonArray, dFreight As Double
         Dim DocumentAdditionalExpenses = New Jayrock.Json.JsonArray
@@ -4404,6 +4407,7 @@ InvalidCustomer:
 
 
         oClientFieldValues = oQuoteHeader.ClientFieldValues
+        PostTaxAdjustments = oQuoteHeader.PostTaxAdjustments
 
         Try
             If bUpdate = False Then
@@ -4518,6 +4522,8 @@ InvalidCustomer:
 
             'End If
 
+
+
             sShipType = ""
             sReceivedDate = ""
             sOrderType = ""
@@ -4574,9 +4580,9 @@ InvalidCustomer:
                     End If
                 End If
             End If
-            If IsNumeric(sShipType) Then
-                If CInt(sShipType) <> 0 Then
-                    AddOrUpdateJSONField(oOrderJS, bUpdate, "TransportationCode", sShipType) '
+            If IsNumeric(sTranspCode) Then
+                If CInt(sTranspCode) <> 0 Then
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "TransportationCode", sTranspCode) '
                 End If
             End If
 
@@ -4762,7 +4768,16 @@ InvalidCustomer:
             End If
 
             'Freight
-            dFreight = 10.23
+            dFreight = 0
+
+            For Each PostTaxAdjustment In PostTaxAdjustments
+
+                If PostTaxAdjustment.Name = "Freight" Then
+                    dFreight = PostTaxAdjustment.Amount
+                End If
+
+
+            Next
 
             If dFreight <> 0 Then
                 OneExpenseLine = New Jayrock.Json.JsonObject
@@ -5204,7 +5219,7 @@ InvalidCustomer:
     End Function
     Public Function GetBusinessShippingCode(sShipname As String) As String
         Dim listCodes As ArrayList = New ArrayList()
-        Dim ShipCode As String
+        Dim ShipCode As String = ""
         Dim jsObj, jsItem As JsonObject, sCommand As String, jsArr As JsonArray
 
         Try
@@ -5216,13 +5231,16 @@ InvalidCustomer:
             jsArr = jsObj("value")
             If jsArr.Count > 0 Then
                 jsItem = jsArr(0)
-                ShipCode = jsItem("Code")
+                ShipCode = jsItem("Code").ToString
+                Return ShipCode
+            Else
+                Return "0"
             End If
 
-            Return ShipCode
+
 
         Catch ex As Exception
-            Dim ex1 As New Exception("GetBusinessShippingCode" & ex.Message)
+            Dim ex1 As New Exception("GetBusinessShippingCode " & ex.Message)
             Throw ex1
         End Try
 
@@ -5367,6 +5385,8 @@ InvalidCustomer:
 
             If Not SkipShipTo Then
                 ValidateShipTo(oOrderJS("CardCode"), oOrderJS("ShipToCode"), sTaxCode, bTaxLiable, jsBP)
+            Else
+                oOrderJS("ShipToCode") = ""
             End If
 
 
@@ -9411,12 +9431,14 @@ Next_Bom_Item:
                 If bFirst = True Then
                     bFirst = False
                 Else
-                    oOrdr.Document_LinesAdditionalExpenses.Add()
+                    oOrdr.Expenses.Add()
                 End If
 
-                oOrdr.Document_LinesAdditionalExpenses.ExpenseCode = DocumentAdditionalExpense("ExpenseCode")
-                oOrdr.Document_LinesAdditionalExpenses.LineTotal = DocumentAdditionalExpense("LineGross")
-                oOrdr.Document_LinesAdditionalExpenses.TaxLiable = DocumentAdditionalExpense("TaxLiable")
+                oOrdr.Expenses.ExpenseCode = DocumentAdditionalExpense("ExpenseCode")
+                oOrdr.Expenses.LineTotal = DocumentAdditionalExpense("LineGross")
+                oOrdr.Expenses.TaxCode = sTaxExemptCode
+
+                'oOrdr.Expenses.TaxLiable = DocumentAdditionalExpense("TaxLiable")
                 '???? oOrdr.Document_LinesAdditionalExpenses.TaxLiable = DocumentSpecialLine("DistributionMethod")
 
             Next

@@ -163,7 +163,7 @@ Public Class clsORD
             Try
                 GetOneConfigRec("ExtKey", sYN, sExtKey)
                 oCISDLL2.sExtKey = sExtKey
-                oCISDLL2.sExtKey = sExtKeylead
+                'oCISDLL2.sExtKey = sExtKeylead
             Catch ex As Exception
                 oCISDLL2.sExtKey = ""
             End Try

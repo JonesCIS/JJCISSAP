@@ -170,7 +170,7 @@ Public Class Form1
 
                 'B1UAT
 
-                s = "{""parameters"":""%7b%22quoteid%22%3a10082%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""10082"",""prodmode"":true,""debug"":false}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a10086%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""10086"",""prodmode"":true,""debug"":false}"
 
                 TextBox1.Text = s
             Case "SUBMITQUOTE"
