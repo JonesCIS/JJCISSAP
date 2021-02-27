@@ -1696,7 +1696,7 @@ process:
         Dim objItem, objItems As JsonObject, ar() As String, sCustomerTaxable, spricelist, dealerid, dealeraccountnumber As String
         Dim iCount, i As Integer, EnUS As System.Globalization.CultureInfo, dealerprice As Double, s, sIncludeQuantityPricingData As String, newdata As JsonObject
         Dim dtend, dtstart As Date, bIncludeQuantityPricingData As Boolean, dSinglePrice As Double, oPriceBreaks As JsonObject, sCurrency As String
-        Dim iCustomerPriceList As Integer, sSQL As String, al As ArrayList
+        Dim iCustomerPriceList As Integer, sSQL As String, al As ArrayList, sLoc As String
 
 
         dtstart = Now
@@ -1722,18 +1722,27 @@ process:
             End Try
 
 
-            If String.IsNullOrEmpty(objParameters("dealerid")) Then
-                dealerid = "1"
-            Else
-                dealerid = objParameters("dealerid").ToString
+            'sLoc = "1"
 
-            End If
-
-            'Try
-            '    dealerid = objParameters("dealerid").ToString
-            'Catch ex As Exception
+            'If String.IsNullOrEmpty(objParameters("dealerid")) Then
             '    dealerid = "1"
-            'End Try
+            'Else
+            '    Try
+            '        dealerid = CInt(objParameters("dealerid"))
+            '    Catch ex As Exception
+            '        dealerid = objParameters("dealerid").ToString
+            '    End Try
+
+
+            'End If
+
+            'sLoc = "1"
+
+            Try
+                dealerid = objParameters("dealerid").ToString
+            Catch ex As Exception
+                dealerid = "1"
+            End Try
 
             sCurrency = objParameters("currencycode").ToString
 
@@ -1905,7 +1914,9 @@ process:
 
         Catch ex As Exception
 
-            Throw ex
+            sErrorMsg = "GetItemInfo " & ex.Message & " " & ex.StackTrace
+            Dim ex1 As New Exception(sErrorMsg)
+            Throw ex1
 
         End Try
 
@@ -2171,7 +2182,7 @@ process:
                                 DiscGroupXrate = xrate 'use the system price and convert by rate.
                             End If
 
-
+                            ''EDG1 discount no longer supported for DI-API - 
                             bOK = GetEDG1_Discount(sCardCode.Trim, GroupCode.Trim, sItemCode.Trim, ItmsGrpCod.Trim, DiscGroupPrice, DiscGroupXrate, price)
                             If bOK Then Return True 'bOK will always return true - either normal or discounted price
 
@@ -2230,6 +2241,11 @@ process:
     Private Function GetEDG1_Discount(CardCode As String, GroupCode As String, ItemCode As String, ItmGrpCod As String, PrimaryPrice As Double, xrate As Double, ByRef price As Double) As Boolean
         Dim sSQL, ar() As String, bOK As Boolean, discount, SpecialPrice As Double
 
+
+        'This routine deprecated and just returns price calculated divided by price rate
+        'these special prices only supported in service layer
+
+
         't0."Type"  ---(Customer Group,Specific, All,Vendor)
         't0.ObjType --  (10 = Customer Group, 2 = BP Customer)
         't0."ObjCode"  --(if Customer Group then Code for Group ocrg, if Specific then OCRD)
@@ -2240,37 +2256,37 @@ process:
 
         discount = 0
 
-        sSQL = " Select MIN(T1.""Discount"") from OEDG T0 "
-        sSQL &= " inner join EDG1 T1 on T1.""AbsEntry"" = T0.""AbsEntry"""
-        sSQL &= " where "
-        sSQL &= " (t0.""Type"" = 'A' and t0.""ObjCode"" = '0' " 'All Customers
-        sSQL &= " 	and ((t1.""ObjType"" = '52' "
-        sSQL &= " 		and t1.""ObjKey"" = '" & ItmGrpCod & "')" 'Item Group
-        sSQL &= " 	or (t1.""ObjType"" = '4' "
-        sSQL &= " 		and t1.""ObjKey"" = '" & ItemCode & "')))" 'ItemCode
+        'sSQL = " Select MIN(T1.""Discount"") from OEDG T0 "
+        'sSQL &= " inner join EDG1 T1 on T1.""AbsEntry"" = T0.""AbsEntry"""
+        'sSQL &= " where "
+        'sSQL &= " (t0.""Type"" = 'A' and t0.""ObjCode"" = '0' " 'All Customers
+        'sSQL &= " 	and ((t1.""ObjType"" = '52' "
+        'sSQL &= " 		and t1.""ObjKey"" = '" & ItmGrpCod & "')" 'Item Group
+        'sSQL &= " 	or (t1.""ObjType"" = '4' "
+        'sSQL &= " 		and t1.""ObjKey"" = '" & ItemCode & "')))" 'ItemCode
 
-        sSQL &= " or"
-        sSQL &= " (t0.""Type"" = 'S' and t0.""ObjCode"" = '" & CardCode.Trim & "'" 'Specific Customer
-        sSQL &= " 	and ((t1.""ObjType"" = '52' "
-        sSQL &= " 		and t1.""ObjKey"" = '" & ItmGrpCod & "')" 'Item Group
-        sSQL &= " 	or (t1.""ObjType"" = '4' "
-        sSQL &= " 		and t1.""ObjKey"" = '" & ItemCode & "')))" 'ItemCode
+        'sSQL &= " or"
+        'sSQL &= " (t0.""Type"" = 'S' and t0.""ObjCode"" = '" & CardCode.Trim & "'" 'Specific Customer
+        'sSQL &= " 	and ((t1.""ObjType"" = '52' "
+        'sSQL &= " 		and t1.""ObjKey"" = '" & ItmGrpCod & "')" 'Item Group
+        'sSQL &= " 	or (t1.""ObjType"" = '4' "
+        'sSQL &= " 		and t1.""ObjKey"" = '" & ItemCode & "')))" 'ItemCode
 
-        sSQL &= " or"
-        sSQL &= " (t0.""Type"" = 'C' and t0.""ObjCode"" = '" & GroupCode.Trim & "'" 'Customer Group
-        sSQL &= " and ((t1.""ObjType"" = '52' "
-        sSQL &= " 	and t1.""ObjKey"" = '" & ItmGrpCod & "')" 'Item Group
-        sSQL &= " 	or (t1.""ObjType"" = '4' "
-        sSQL &= " 		and t1.""ObjKey"" = '" & ItemCode & "')))" 'ItemCode
+        'sSQL &= " or"
+        'sSQL &= " (t0.""Type"" = 'C' and t0.""ObjCode"" = '" & GroupCode.Trim & "'" 'Customer Group
+        'sSQL &= " and ((t1.""ObjType"" = '52' "
+        'sSQL &= " 	and t1.""ObjKey"" = '" & ItmGrpCod & "')" 'Item Group
+        'sSQL &= " 	or (t1.""ObjType"" = '4' "
+        'sSQL &= " 		and t1.""ObjKey"" = '" & ItemCode & "')))" 'ItemCode
 
-        bOK = ExecuteReader(sSQL, ar, 1)
-        If bOK = True Then
-            Try
-                discount = ar(0)
-            Catch ex As Exception
-                discount = 0
-            End Try
-        End If
+        'bOK = ExecuteReader(sSQL, ar, 1)
+        'If bOK = True Then
+        '    Try
+        '        discount = ar(0)
+        '    Catch ex As Exception
+        '        discount = 0
+        '    End Try
+        'End If
 
         SpecialPrice = Math.Round(PrimaryPrice * ((100 - discount) / 100), 2)
         price = SpecialPrice / xrate

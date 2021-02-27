@@ -230,7 +230,7 @@ Public Class clsCISDLL2
                 Case "2017"
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2017
                 Case "2019"
-                    oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2019
+                    'oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2019
                 Case "HANADB"
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_HANADB
             End Select
@@ -4466,6 +4466,11 @@ InvalidCustomer:
             'oOrderJS.Add("NumAtCard", oQuoteHeader.ReferenceNumber)
             AddOrUpdateJSONField(oOrderJS, bUpdate, "NumAtCard", oQuoteHeader.ReferenceNumber)
 
+
+            If IsNumeric(sDfltBrch) Then
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "BPL_IDAssignedToInvoice", sDfltBrch)
+            End If
+
             iSlsPerId = -1
             If UCase(sCompanyCustomized) = "RAZ" Or UCase(sCompanyCustomized) = "BOGEN" Then
                 'RAZ/Bogen Customization 
@@ -6607,10 +6612,12 @@ next_item:
     Private Sub CheckSmartPartProductList(sItemCode As String, sJC1BOM As String, oCompany As SAPbobsCOM.Company, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), bIntegration As Boolean, sIntegration As String, sBOMType As String)
         Dim sSQL, sJC1BOMNew As String, rs As SAPbobsCOM.Recordset, sBOM
         Dim iRet, ierr As Integer, sErr As String, bFound As Boolean, i As Integer
-        Dim bBOM_OK As Boolean, sBody As String
+        Dim bBOM_OK As Boolean, sBody As String, bFirst As Boolean
         Dim oOITM As SAPbobsCOM.Items, oBOM As SAPbobsCOM.ProductTrees
         Dim jsItem, jsBOM, ProductTreeStage As JsonObject, ProductTreeStages, ProductTreeLines As JsonArray
 
+
+        oOITM = oCompany.GetBusinessObject(BoObjectTypes.oItems)
 
 
         Try
@@ -6658,6 +6665,8 @@ next_item:
 
             Else
 
+
+
                 ''''Copy the lines to the Bom
                 ProductTreeStages = jsBOM("ProductTreeStages")
                 For Each ProductTreeStage In ProductTreeStages
@@ -6670,29 +6679,52 @@ next_item:
 
                 ProductTreeLines = jsBOM("ProductTreeLines")
                 For Each ProductTreeLine In ProductTreeLines
+                    If String.IsNullOrEmpty(ProductTreeLine("ItemCode")) Then
 
+                    End If
+
+                    bFirst = True
 
                     If ProductTreeLine("ItemType") = ProductionItemType.pit_Item.ToString Then
 
-                        oBOM.Items.Add()
+                        If bFirst Then
+                            bFirst = False
+                        Else
+                            oBOM.Items.Add()
+                        End If
+
                         oBOM.Items.SetCurrentLine(oBOM.Items.Count - 1)
                         oBOM.Items.ItemCode = ProductTreeLine("ItemCode")
                         oBOM.Items.Quantity = ProductTreeLine("Quantity")
-                        oBOM.Items.StageID = ProductTreeLine("StageID")
+                        If IsNumeric(ProductTreeLine("StageID")) Then
+                            oBOM.Items.StageID = CInt(ProductTreeLine("StageID"))
+                        End If
+
                         oBOM.Items.ItemType = ProductionItemType.pit_Item
 
                     ElseIf ProductTreeLine("ItemType") = ProductionItemType.pit_Resource.ToString Then
 
-                        oBOM.Items.Add()
+                        If bFirst Then
+                            bFirst = False
+                        Else
+                            oBOM.Items.Add()
+                        End If
                         oBOM.Items.SetCurrentLine(oBOM.Items.Count - 1)
                         oBOM.Items.ItemCode = ProductTreeLine("ItemCode")
                         oBOM.Items.Quantity = ProductTreeLine("Quantity")
-                        oBOM.Items.StageID = ProductTreeLine("StageID")
+                        If IsNumeric(ProductTreeLine("StageID")) Then
+                            oBOM.Items.StageID = CInt(ProductTreeLine("StageID"))
+                        End If
                         oBOM.Items.ItemType = ProductionItemType.pit_Resource
+                        Trace.WriteLine(oBOM.Items.ItemCode)
 
                     ElseIf ProductTreeLine("ItemType") = ProductionItemType.pit_Text.ToString Then
 
-                        oBOM.Items.Add()
+                        If bFirst Then
+                            bFirst = False
+                        Else
+                            oBOM.Items.Add()
+                        End If
                         oBOM.Items.SetCurrentLine(oBOM.Items.Count - 1)
                         oBOM.Items.ItemType = ProductionItemType.pit_Text
                         oBOM.Items.LineText = ProductTreeLine("LineText")
@@ -6703,34 +6735,49 @@ next_item:
 
 
                 'Update the BOM
+                Trace.WriteLine("Update the BOM")
+                Dim s As String = oBOM.GetAsXML
+                Trace.WriteLine("")
+                Trace.WriteLine(s)
+                Trace.WriteLine("")
+
                 iRet = oBOM.Update
                 If iRet <> 0 Then
+
                     oCompany.GetLastError(ierr, sErr)
+                    Trace.WriteLine("Error - Update the BOM " & sErr)
+
                     Dim ex As New Exception(sErr)
                     Throw ex
                 End If
 
+                Trace.WriteLine("Item Not Found")
                 bFound = oOITM.GetByKey(sItemCode.Trim)
                 If bFound = False Then
                     Dim ex As New Exception(" Item Not Found: " & sItemCode.Trim & " ")
+
                     Throw ex
                 End If
 
                 'Update the Item
+                Trace.WriteLine("Update the Item")
                 oOITM.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOMNew.Trim
                 iRet = oOITM.Update
                 If iRet <> 0 Then
                     oCompany.GetLastError(ierr, sErr)
                     Dim ex As New Exception(sErr)
+
                     Throw ex
                 End If
+
+                Trace.WriteLine("After Update the Item")
 
             End If
 
 
 
         Catch ex As Exception
-            Dim ex1 As New Exception("Error in CheckSmartPartProductList: " & ex.Message)
+            Dim ex1 As New Exception("Error in CheckSmartPartProductList: " & ex.Message & " " & sBOM & " " & sJC1BOMNew & " " & ProductTreeLines.ToString)
             Throw ex1
 
         End Try
@@ -9224,7 +9271,7 @@ Next_Bom_Item:
         Dim DocumentLine As Jayrock.Json.JsonObject, bFirst As Boolean
         Dim DocumentSpecialLine, DocumentAdditionalExpense As Jayrock.Json.JsonObject
         Dim UFieldName As String, jsItem As Jayrock.Json.JsonMember, iPayterms, iShippingType As Integer
-        Dim iShippingMethod As Integer
+        Dim iShippingMethod, iBranch As Integer
 
 
 
@@ -9269,10 +9316,19 @@ Next_Bom_Item:
             End If
 
             Try
+                iBranch = oOrderJS("BPL_IDAssignedToInvoice")
+                oOrdr.BPL_IDAssignedToInvoice = iBranch
+            Catch ex As Exception
+                'just skip if not numeric
+            End Try
+
+            Try
                 iShippingType = CInt(oOrderJS("TransportationCode"))
                 If iShippingType <> 0 Then
                     oOrdr.TransportationCode = iShippingType
                 End If
+
+
 
                 'If oOrderJS("TransportationCode").trim = "" Then
                 '    ' do nothing
@@ -9360,16 +9416,18 @@ Next_Bom_Item:
 
                 Try
                     iShippingMethod = CInt(DocumentLine("ShippingMethod"))
-
-                    oOrdr.Lines.ShippingMethod = DocumentLine("ShippingMethod")
-                Catch ex As Exception
-                    Try
-                        iShippingMethod = iShippingType
+                    If iShippingMethod <> 0 Then
                         oOrdr.Lines.ShippingMethod = iShippingMethod
-                    Catch ex1 As Exception
-                        Dim ex2 As New Exception("Error in populating line shipping type!")
-                        Throw ex2
-                    End Try
+                    End If
+
+                Catch ex As Exception
+                    'Try
+                    '    iShippingMethod = iShippingType
+                    '    oOrdr.Lines.ShippingMethod = iShippingMethod
+                    'Catch ex1 As Exception
+                    '    Dim ex2 As New Exception("Error in populating line shipping type!")
+                    '    Throw ex2
+                    'End Try
 
                 End Try
 
