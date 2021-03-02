@@ -3064,6 +3064,12 @@ return_success:
                 Trace.WriteLine(ex.StackTrace)
             Catch
             End Try
+            Try
+                Trace.WriteLine("Product List: ")
+                Trace.WriteLine(oQuoteProductList.ToString)
+            Catch
+
+            End Try
             Throw ex1
         Finally
 
@@ -3088,6 +3094,8 @@ return_success:
                 GC.Collect()
             Catch
             End Try
+
+            Trace.Flush()
 
         End Try
 
@@ -6380,6 +6388,14 @@ next_item:
                     If bVndSmtPt Then
                         CheckSmartPartProductList(sSmartPartItemCode.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType)
                     Else
+
+
+                        Trace.WriteLine("Start")
+                        Trace.WriteLine(sBomType)
+                        Trace.WriteLine(sJC1BOM)
+                        Trace.WriteLine(oProducListConfig.ToString)
+                        Trace.WriteLine(oProducListConfigContents.Length.ToString)
+
                         CheckSmartPartProductList(oProducListConfig.SmartPart.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType)
                     End If
 
@@ -6490,6 +6506,10 @@ next_item:
             sMsg = "GetOrCreateBOM_API: " & ex.Message & " "
             Trace.WriteLine(sMsg)
             Trace.WriteLine("Stacktrace: " & ex.StackTrace)
+            If Not IsNothing(oProducListConfig) Then
+                Trace.Write("Product list: ")
+                Trace.WriteLine(oProducListConfig.ToString)
+            End If
             Trace.Flush()
             Dim ex1 As New Exception(sMsg) ' & " " & sFieldName)
             Throw ex1
@@ -6615,6 +6635,7 @@ next_item:
         Dim bBOM_OK As Boolean, sBody As String, bFirst As Boolean
         Dim oOITM As SAPbobsCOM.Items, oBOM As SAPbobsCOM.ProductTrees
         Dim jsItem, jsBOM, ProductTreeStage As JsonObject, ProductTreeStages, ProductTreeLines As JsonArray
+        Dim bAddBom As Boolean
 
 
         oOITM = oCompany.GetBusinessObject(BoObjectTypes.oItems)
@@ -6634,9 +6655,15 @@ next_item:
 
             sJC1BOMNew = ""
 
-            jsBOM = GetOneBOM(oCompany, sItemCode, oBOM)
+            Trace.WriteLine(sItemCode)
+
+            jsBOM = GetOneBOM(oCompany, sItemCode, oBOM, bAddBom)
+
+
 
             HandleBOMItemsSL(jsBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany)
+
+            Trace.WriteLine("Handle")
 
             Dim ProductTreeLine As JsonObject
             Dim sSeg As String
@@ -6655,8 +6682,6 @@ next_item:
 
             '
             If bServiceLayer Then
-
-                'HandleBOMItemsSL(jsBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany)
 
                 'PUT the new BOM for overwrite
                 Dim oJson As JsonObject
@@ -6677,13 +6702,14 @@ next_item:
 
                 Next
 
+                bFirst = True
                 ProductTreeLines = jsBOM("ProductTreeLines")
                 For Each ProductTreeLine In ProductTreeLines
                     If String.IsNullOrEmpty(ProductTreeLine("ItemCode")) Then
 
                     End If
 
-                    bFirst = True
+
 
                     If ProductTreeLine("ItemType") = ProductionItemType.pit_Item.ToString Then
 
@@ -6741,11 +6767,17 @@ next_item:
                 Trace.WriteLine(s)
                 Trace.WriteLine("")
 
-                iRet = oBOM.Update
+
+                If bAddBom = True Then
+                    iRet = oBOM.Add
+                Else
+                    iRet = oBOM.Update
+                End If
+
                 If iRet <> 0 Then
 
                     oCompany.GetLastError(ierr, sErr)
-                    Trace.WriteLine("Error - Update the BOM " & sErr)
+                    Trace.WriteLine("Error - Add/Update the BOM " & sErr)
 
                     Dim ex As New Exception(sErr)
                     Throw ex
@@ -6777,55 +6809,73 @@ next_item:
 
 
         Catch ex As Exception
-            Dim ex1 As New Exception("Error in CheckSmartPartProductList: " & ex.Message & " " & sBOM & " " & sJC1BOMNew & " " & ProductTreeLines.ToString)
+            Dim ex1 As New Exception("Error in CheckSmartPartProductList: " & ex.Message & " " & ex.StackTrace)
+            'Dim ex1 As New Exception("Error in CheckSmartPartProductList: " & ex.Message & " " & sBOM & " " & sJC1BOMNew & " " & ProductTreeLines.ToString)
             Throw ex1
 
         End Try
 
     End Sub
-    Public Function GetOneBOM(oCompany As SAPbobsCOM.Company, sBOM As String, ByRef oBOM As SAPbobsCOM.ProductTrees) As JsonObject
+    Public Function GetOneBOM(oCompany As SAPbobsCOM.Company, sBOM As String, ByRef oBOM As SAPbobsCOM.ProductTrees, ByRef bAddBom As Boolean) As JsonObject
         Dim oOITM As SAPbobsCOM.Items, rs As SAPbobsCOM.Recordset
         Dim jsBOM As Jayrock.Json.JsonObject, bFound As Boolean, sCommand, sTreeCode As String
 
+        Try
 
-        If bServiceLayer = True Then
-            'oBOM_SL = currentOdataService.GetOneBOM(sBOM, "TreeCode,ProductTreeLines,ProductTreeStages") '"TreeCode, ProductTreeLines"
-            'oBOM_SL.ProductTreeStages = New System.Collections.ObjectModel.ObservableCollection(Of B1ServiceLayer_1.SAPB1.ProductTreeStage)
-            'oBOM_SL.ProductTreeLines = New System.Collections.ObjectModel.ObservableCollection(Of B1ServiceLayer_1.SAPB1.ProductTreeLine)
+            bAddBom = False
 
-            'ProductTrees('CBM1000001')?$select=TreeCode,ProductTreeLines
-            sCommand = "ProductTrees('" & sBOM & "')?$select=TreeCode,ProductTreeLines,ProductTreeStages"
-            jsBOM = Get_PostJson("GET", sCommand)
-            Try
-                sTreeCode = jsBOM("TreeCode")
-            Catch ex As Exception
-                Dim ex1 As New Exception(" BOM Not Found: " & sBOM.Trim & " ")
-                Throw ex1
-            End Try
+            If bServiceLayer = True Then
+                'oBOM_SL = currentOdataService.GetOneBOM(sBOM, "TreeCode,ProductTreeLines,ProductTreeStages") '"TreeCode, ProductTreeLines"
+                'oBOM_SL.ProductTreeStages = New System.Collections.ObjectModel.ObservableCollection(Of B1ServiceLayer_1.SAPB1.ProductTreeStage)
+                'oBOM_SL.ProductTreeLines = New System.Collections.ObjectModel.ObservableCollection(Of B1ServiceLayer_1.SAPB1.ProductTreeLine)
 
-        Else
-            oBOM = oCompany.GetBusinessObject(BoObjectTypes.oProductTrees)
-            oOITM = oCompany.GetBusinessObject(BoObjectTypes.oItems)
-            rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+                'ProductTrees('CBM1000001')?$select=TreeCode,ProductTreeLines
+                sCommand = "ProductTrees('" & sBOM & "')?$select=TreeCode,ProductTreeLines,ProductTreeStages"
+                jsBOM = Get_PostJson("GET", sCommand)
+                Try
+                    sTreeCode = jsBOM("TreeCode")
+                Catch ex As Exception
+                    Dim ex1 As New Exception(" BOM Not Found: " & sBOM.Trim & " ")
+                    Throw ex1
+                End Try
 
-            '' Get The BOM and clear the items
-            bFound = oBOM.GetByKey(sBOM.Trim)
-            If bFound = False Then
-                Dim ex As New Exception(" BOM Not Found: " & sBOM.Trim & " ")
-                Throw ex
+            Else
+                oBOM = oCompany.GetBusinessObject(BoObjectTypes.oProductTrees)
+                oOITM = oCompany.GetBusinessObject(BoObjectTypes.oItems)
+                rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+
+
+                bFound = oBOM.GetByKey(sBOM.Trim)
+                If bFound = True Then
+                    'Clear the items
+                    For i = 0 To oBOM.Items.Count - 1
+                        oBOM.Items.SetCurrentLine(0)
+                        oBOM.Items.Delete()
+                    Next
+
+                Else
+                    'The BOM Header is missing so create it
+                    oBOM = oCompany.GetBusinessObject(BoObjectTypes.oProductTrees)
+                    CreateBOMHeader(oBOM, sBOM.Trim)
+                    bAddBom = True
+                End If
+
+
+                jsBOM = New JsonObject
+                jsBOM.Add("TreeCode", oBOM.TreeCode)
+                jsBOM.Add("ProductDescription", oBOM.ProductDescription)
+                'Other fields as needed
             End If
-            For i = 0 To oBOM.Items.Count - 1
-                oBOM.Items.SetCurrentLine(0)
-                oBOM.Items.Delete()
-            Next
 
-            jsBOM = New JsonObject
-            jsBOM.Add("TreeCode", oBOM.TreeCode)
-            jsBOM.Add("ProductDescription", oBOM.ProductDescription)
-            'Other fields as needed
-        End If
+            Return jsBOM
 
-        Return jsBOM
+
+        Catch ex As Exception
+
+            Dim ex1 As New Exception("GetOneBOM " & ex.Message)
+            Throw ex
+
+        End Try
 
 
     End Function
@@ -7601,34 +7651,35 @@ Next_Bom_Item:
                 Get_PostJson("POST", "ProductTrees", jsBom.ToString)
             Else
 
-                oBOM = oCompany.GetBusinessObject(BoObjectTypes.oProductTrees)
-                oBOM.Quantity = 1
-                oBOM.TreeCode = sBom
-                oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
-                If IsNumeric(sBomDfltPrc) Then
-                    oBOM.PriceList = sBomDfltPrc.ToString
-                End If
+                CreateBOMHeader(oBOM, sBom)
+                'oBOM = oCompany.GetBusinessObject(BoObjectTypes.oProductTrees)
+                'oBOM.Quantity = 1
+                'oBOM.TreeCode = sBom
+                'oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
+                'If IsNumeric(sBomDfltPrc) Then
+                '    oBOM.PriceList = sBomDfltPrc.ToString
+                'End If
 
 
-                Select Case sBomType
-                    Case "Sales"
-                        oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iSalesTree
-                    Case "Assembly"
-                        oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iAssemblyTree
-                    Case "Template"
-                        oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iTemplateTree
-                    Case Else 'Production
-                        oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
-                End Select
+                'Select Case sBomType
+                '    Case "Sales"
+                '        oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iSalesTree
+                '    Case "Assembly"
+                '        oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iAssemblyTree
+                '    Case "Template"
+                '        oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iTemplateTree
+                '    Case Else 'Production
+                '        oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
+                'End Select
 
-                If bIntegration = True Then
-                    If sIntegration = "ProductionOne" Then
-                        oBOM.UserFields.Fields.Item("U_NBS_Lot").Value = "N"
-                        oBOM.UserFields.Fields.Item("U_NBS_OutDays").Value = "0"
-                        oBOM.UserFields.Fields.Item("U_NBS_DwgFile").Value = ""
-                        oBOM.UserFields.Fields.Item("U_NBS_ECNRev").Value = ""
-                    End If
-                End If
+                'If bIntegration = True Then
+                '    If sIntegration = "ProductionOne" Then
+                '        oBOM.UserFields.Fields.Item("U_NBS_Lot").Value = "N"
+                '        oBOM.UserFields.Fields.Item("U_NBS_OutDays").Value = "0"
+                '        oBOM.UserFields.Fields.Item("U_NBS_DwgFile").Value = ""
+                '        oBOM.UserFields.Fields.Item("U_NBS_ECNRev").Value = ""
+                '    End If
+                'End If
 
                 bFirst = True
 
@@ -7637,8 +7688,6 @@ Next_Bom_Item:
 
 
                 s = oBOM.GetAsXML
-
-
 
                 SetStatusBarMessage(oApplication, "oBOM.Add ")
 
@@ -7668,6 +7717,39 @@ Next_Bom_Item:
 
 
     End Sub
+    Public Sub CreateBOMHeader(ByRef oBOM As SAPbobsCOM.ProductTrees, sBOM As String)
+
+        oBOM = oCompany.GetBusinessObject(BoObjectTypes.oProductTrees)
+        oBOM.Quantity = 1
+        oBOM.TreeCode = sBOM
+        oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
+        If IsNumeric(sBomDfltPrc) Then
+            oBOM.PriceList = sBomDfltPrc.ToString
+        End If
+
+
+        Select Case sBomType
+            Case "Sales"
+                oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iSalesTree
+            Case "Assembly"
+                oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iAssemblyTree
+            Case "Template"
+                oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iTemplateTree
+            Case Else 'Production
+                oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
+        End Select
+
+        If bIntegration = True Then
+            If sIntegration = "ProductionOne" Then
+                oBOM.UserFields.Fields.Item("U_NBS_Lot").Value = "N"
+                oBOM.UserFields.Fields.Item("U_NBS_OutDays").Value = "0"
+                oBOM.UserFields.Fields.Item("U_NBS_DwgFile").Value = ""
+                oBOM.UserFields.Fields.Item("U_NBS_ECNRev").Value = ""
+            End If
+        End If
+
+    End Sub
+
     Public Sub HandleOneDealer(sCardCode As String, sUpdateShipTo As String, oCompany As SAPbobsCOM.Company)
         Dim qryInput As New CIS_API.clsLocationQueryInput
         Dim FilterList(0) As CIS_API.clsLocationFilter
@@ -9392,9 +9474,6 @@ Next_Bom_Item:
                 Catch ex As Exception
                     'do nothing
                 End Try
-
-
-
 
 
                 oOrdr.Lines.DiscountPercent = DocumentLine("DiscountPercent")

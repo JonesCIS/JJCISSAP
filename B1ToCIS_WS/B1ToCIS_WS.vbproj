@@ -102,7 +102,6 @@
   <ItemGroup>
     <Content Include="B1ToCIS_WS.asmx" />
     <Content Include="B1ToCIS_WS_url.sql" />
-    <Content Include="XMLFile1.xml" />
     <None Include="Service References\B1ToCISAPI_WCF\configuration91.svcinfo" />
     <None Include="Service References\B1ToCISAPI_WCF\configuration.svcinfo" />
     <None Include="Service References\B1ToCISAPI_WCF\Reference.svcmap">
