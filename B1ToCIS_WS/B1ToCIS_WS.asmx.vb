@@ -94,6 +94,19 @@ Public Class B1ToCIS_WS
         'End Try
 
 
+        If UCase(handshake) = "DECRYPT" Then
+            Dim sDataDecoded As String, objItems As JsonArray
+            Dim btKey, btAuth As Byte(), ReturnJSON As JsonObject, sDataDecypted As String
+
+            btAuth = Encryption.AESThenHMAC.HexStringToBytes(source)
+            btKey = Encryption.AESThenHMAC.HexStringToBytes(operation)
+
+            sDataDecoded = HttpUtility.UrlDecode(data)
+            sDataDecypted = Encryption.AESThenHMAC.SimpleDecrypt(sDataDecoded, btKey, btAuth)
+            Return sDataDecypted
+
+        End If
+
         Try
 
 
@@ -3330,6 +3343,8 @@ process:
                 ReturnJSON = CType(JsonConvert.Import(sDataDecoded), JsonObject)
 
 
+            ElseIf UCase(source) = "DECRYPTEXTERNAL" Then
+            ElseIf UCase(source) = "DECRYPTAPI" Then
             ElseIf oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.DES Then
 
                 If (Not String.IsNullOrEmpty(sKey)) Then

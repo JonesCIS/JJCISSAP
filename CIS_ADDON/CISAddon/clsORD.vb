@@ -6092,9 +6092,10 @@ Next_Field:
         sbParam.Append("}")
 
 
+
         sParam = sbParam.ToString
         If CISAPIEncr = CISAPIEncrType.AES Then
-            sEncryptedParam = oCISDLL2.EncryptAES(sParam, oCISDLL2.CISAPIKeyCrypt, oCISDLL2.CISAPIKeyAuth)
+            sEncryptedParam = oCISDLL2.EncryptAES(sParam, oCISDLL2.ExtKeyCrypt, oCISDLL2.ExtKeyAuth)
             sEncryptedParam = HttpUtility.UrlEncode(sEncryptedParam)
         Else
             sEncodedParam = HttpUtility.UrlEncode(sParam)

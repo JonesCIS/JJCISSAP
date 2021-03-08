@@ -161,17 +161,20 @@ Public Class clsCISDLL2
                 SAPPassword = "Duffy01!"
 
             End If
+
+            bUseTrusted = False
             Try
                 sUseTrusted = System.Configuration.ConfigurationManager.AppSettings("UseTrusted")
-                If UCase(sUseTrusted.Trim) = "TRUE" Then
-                    bUseTrusted = True
-                Else
-                    bUseTrusted = False
+                If Not IsNothing(sUseTrusted) Then
+                    If UCase(sUseTrusted.Trim) = "TRUE" Then
+                        bUseTrusted = True
+                    Else
+                        bUseTrusted = False
+                    End If
                 End If
             Catch ex As Exception
                 bUseTrusted = False
             End Try
-
 
             Trace.WriteLine("Connecting B1. Company: " & SAPDBName.Trim & " User: " & SAPUser.Trim)
 
@@ -230,7 +233,7 @@ Public Class clsCISDLL2
                 Case "2017"
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2017
                 Case "2019"
-                    'oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2019
+                    oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2019
                 Case "HANADB"
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_HANADB
             End Select
@@ -3075,23 +3078,33 @@ return_success:
 
 
             Try
-                System.Runtime.InteropServices.Marshal.ReleaseComObject(oOrdr)
-                GC.Collect()
+                If Not IsNothing(oOrdr) Then
+                    System.Runtime.InteropServices.Marshal.ReleaseComObject(oOrdr)
+                    GC.Collect()
+                End If
+
             Catch
             End Try
             Try
-                System.Runtime.InteropServices.Marshal.ReleaseComObject(oOPOR)
-                GC.Collect()
+                If Not IsNothing(oOPOR) Then
+                    System.Runtime.InteropServices.Marshal.ReleaseComObject(oOrdr)
+                    GC.Collect()
+                End If
+
             Catch
             End Try
             Try
-                System.Runtime.InteropServices.Marshal.ReleaseComObject(oCEC)
-                GC.Collect()
+                If Not IsNothing(oCEC) Then
+                    System.Runtime.InteropServices.Marshal.ReleaseComObject(oOrdr)
+                    GC.Collect()
+                End If
             Catch
             End Try
             Try
-                System.Runtime.InteropServices.Marshal.ReleaseComObject(oSVC)
-                GC.Collect()
+                If Not IsNothing(oSVC) Then
+                    System.Runtime.InteropServices.Marshal.ReleaseComObject(oOrdr)
+                    GC.Collect()
+                End If
             Catch
             End Try
 
@@ -3583,6 +3596,8 @@ return_success:
             GetOneConfigRec("CISAPIPwd", sYN, CISPwd, oCompany)
             GetOneConfigRec("CISAPIKeyCrypt", sYN, CISAPIKeyCrypt, oCompany)
             GetOneConfigRec("CISAPIKeyAuth", sYN, CISAPIKeyAuth, oCompany)
+            GetOneConfigRec("ExtKeyCrypt", sYN, ExtKeyCrypt, oCompany)
+            GetOneConfigRec("ExtKeyAuth", sYN, ExtKeyAuth, oCompany)
             GetOneConfigRec("CISAPIUrl", sYN, CIS_APIUrl, oCompany)
             GetOneConfigRec("CISAPIUrl", sYN, CIS_APIUrl, oCompany)
 
@@ -4515,13 +4530,20 @@ InvalidCustomer:
 
             'set contact person to default
             Try
-                s = oQuoteHeader.Contact.ExternalReference1
-                If IsNumeric(s) Then
-                    iContactCode = CInt(s)
-                    AddOrUpdateJSONField(oOrderJS, bUpdate, "ContactPersonCode", iContactCode) '
-                Else
-                    'Do nothing - just leave it blank
+                s = ""
+                If Not IsNothing(oQuoteHeader.Contact) Then
+                    If Not IsNothing(oQuoteHeader.Contact.ExternalReference1) Then
+                        s = oQuoteHeader.Contact.ExternalReference1
+                        If IsNumeric(s) Then
+                            iContactCode = CInt(s)
+                            AddOrUpdateJSONField(oOrderJS, bUpdate, "ContactPersonCode", iContactCode) '
+                        Else
+                            'Do nothing - just leave it blank
+                        End If
+                    End If
                 End If
+
+
             Catch ex As Exception
                 'Do nothing - just leave it blank
             End Try
@@ -5549,13 +5571,9 @@ InvalidCustomer:
                                 'CIS has not expanded the items but they should be expanded for B1
 
                                 AddOneTextLineSL(oOrderJS, oProducListConfig.ModelName)
-                                ExpandItemsSL(oOrderJS, oProducListConfig, bFirstLine, "", "", sFactory, oQuoteHeader)
+                                ExpandItemsSL(oOrderJS, oProducListConfig, bFirstLine, "", "", sFactory, oQuoteHeader, Nothing)
 
                             End If
-
-                        ElseIf UCase(oProducListConfig.ModelTag1) = B1EXPAND Then
-
-                            ExpandItemsSL(oOrderJS, oProducListConfig, bFirstLine, "", "", sFactory, oQuoteHeader)
 
 
 
@@ -5602,7 +5620,13 @@ InvalidCustomer:
                                     'oQuestion.Contents = oBomContents
                                     'oQuestions(0) = oQuestion
 
-                                    CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig_Prev, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode, oProducListConfig_Prev.Quantity)
+                                    If UCase(oProducListConfig_Prev.ModelTag1) = B1EXPAND Then
+                                        ExpandItemsSL(oOrderJS, oProducListConfig_Prev, bFirstLine, "", "", sFactory, oQuoteHeader, oBomContents)
+                                    Else
+                                        CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig_Prev, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode, oProducListConfig_Prev.Quantity)
+                                    End If
+
+
 
                                     'sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oBomContents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
 
@@ -5747,8 +5771,17 @@ Next_line:
 
                     'Create the new BOM and add to order
 
+                    s = oProducListConfig_Prev.ModelTag1
 
-                    CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig_Prev, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode, oProducListConfig_Prev.Quantity)
+                    If UCase(oProducListConfig_Prev.ModelTag1) = B1EXPAND Then
+                        ExpandItemsSL(oOrderJS, oProducListConfig_Prev, bFirstLine, "", "", sFactory, oQuoteHeader, oBomContents)
+
+                    Else
+                        CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig_Prev, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode, oProducListConfig_Prev.Quantity)
+                    End If
+
+
+
 
 
                     ' ''ReDim oQuestions(0)
@@ -10195,12 +10228,10 @@ Next_Bom_Item:
 
             UpdateLineFieldsSL(oOrderJS, newLine, sItemCode, sLineDescription, dQty, dPrice, iQuoteProductID, sTaxCode, sWarehouse, dAdjustment, sAnswerText, bTaxable, dDiscountPct, sUniqueID, sCartonID, sSmartPart, oQuoteHeader, sJC1CISItm, bAlternate)
 
-            Try
+            bUpdate = False
+            If Not IsNothing(oOrderJS("DocEntry")) Then
                 sDocentry = oOrderJS("DocEntry").ToString
-                bUpdate = True
-            Catch ex As Exception
-                bUpdate = False
-            End Try
+            End If
 
             DocumentLines = oOrderJS("DocumentLines")
 
@@ -10263,7 +10294,7 @@ Next_Bom_Item:
 
 
     End Sub
-    Private Sub ExpandItemsSL(oOrderSL As Jayrock.Json.JsonObject, oProducListConfig As CIS_API.clsProductListConfig, ByRef bFirstLine As Boolean, sTaxCode As String, sWarehouse As String, ByRef sFactory As String, oQuoteHeader As CIS_API.clsQuote)
+    Private Sub ExpandItemsSL(oOrderSL As Jayrock.Json.JsonObject, oProducListConfig As CIS_API.clsProductListConfig, ByRef bFirstLine As Boolean, sTaxCode As String, sWarehouse As String, ByRef sFactory As String, oQuoteHeader As CIS_API.clsQuote, oBomContents As CIS_API.clsProductListQuestion())
 
         Dim dAdjustment, dUprice As Double, i As Integer, sb As StringBuilder
         Dim dt As DataTable
@@ -10278,12 +10309,20 @@ Next_Bom_Item:
         Dim oCAnswerText As CIS_API.CAnswerText
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
         Dim sItemCode, s As String, dQuantity As Double
+        Dim oProducListConfigContents As CIS_API.clsProductListQuestion()
+
+        If oBomContents Is Nothing Then
+            'Question array from unexpanded product list
+            oProducListConfigContents = oProducListConfig.Contents
+        Else
+            oProducListConfigContents = oBomContents
+        End If
 
 
         Try
 
             i = 0
-            For Each oProductListItem In oProducListConfig.Contents
+            For Each oProductListItem In oProducListConfigContents
 
 
                 Select Case oProductListItem.Type
