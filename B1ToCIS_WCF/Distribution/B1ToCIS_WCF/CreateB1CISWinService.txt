@@ -7,7 +7,7 @@ Note: If B1 DIAPI is installed on a client without the B1 UI client IT MUST BE T
 
 
 
-sc create B1ToCIS_WCF binPath="C:\Program Files (x86)\JCS\B1ToCIS_WCF\WCFWinService.exe"
+sc create B1ToCIS_WCF binPath= "C:\Program Files (x86)\JCS\B1ToCIS_WCF\WCFWinService.exe"
 
 Or
 

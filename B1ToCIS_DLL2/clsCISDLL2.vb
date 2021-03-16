@@ -6149,8 +6149,8 @@ Next_line:
         If dQtyDiv = 0 Then 'oProducListConfig.Quantity
             dQtyDiv = 1
 
-            'Else
-            '    dQtyDiv = oProducListConfig.Quantity
+        Else
+            dQtyDiv = oProducListConfig.Quantity
 
         End If
 
@@ -6419,7 +6419,7 @@ next_item:
                 If bBOMSmtPt = True Then
                     'Check if the product list has changed
                     If bVndSmtPt Then
-                        CheckSmartPartProductList(sSmartPartItemCode.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType)
+                        CheckSmartPartProductList(sSmartPartItemCode.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType, dQtyDivide)
                     Else
 
 
@@ -6429,7 +6429,7 @@ next_item:
                         Trace.WriteLine(oProducListConfig.ToString)
                         Trace.WriteLine(oProducListConfigContents.Length.ToString)
 
-                        CheckSmartPartProductList(oProducListConfig.SmartPart.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType)
+                        CheckSmartPartProductList(oProducListConfig.SmartPart.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType, dQtyDivide)
                     End If
 
                 End If
@@ -6662,7 +6662,7 @@ next_item:
 
         End If
     End Function
-    Private Sub CheckSmartPartProductList(sItemCode As String, sJC1BOM As String, oCompany As SAPbobsCOM.Company, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), bIntegration As Boolean, sIntegration As String, sBOMType As String)
+    Private Sub CheckSmartPartProductList(sItemCode As String, sJC1BOM As String, oCompany As SAPbobsCOM.Company, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), bIntegration As Boolean, sIntegration As String, sBOMType As String, dQtyDivide As Decimal)
         Dim sSQL, sJC1BOMNew As String, rs As SAPbobsCOM.Recordset, sBOM
         Dim iRet, ierr As Integer, sErr As String, bFound As Boolean, i As Integer
         Dim bBOM_OK As Boolean, sBody As String, bFirst As Boolean
@@ -6694,8 +6694,7 @@ next_item:
 
 
 
-            HandleBOMItemsSL(jsBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany)
-
+            HandleBOMItemsSL(jsBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany, dQtyDivide)
             Trace.WriteLine("Handle")
 
             Dim ProductTreeLine As JsonObject
@@ -6912,7 +6911,7 @@ next_item:
 
 
     End Function
-    Public Sub HandleBOMItemsSL(ByRef jsBOM As JsonObject, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), bIntegration As Boolean, sIntegration As String, oCompany As SAPbobsCOM.Company)
+    Public Sub HandleBOMItemsSL(ByRef jsBOM As JsonObject, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), bIntegration As Boolean, sIntegration As String, oCompany As SAPbobsCOM.Company, dQtyDivide As Decimal)
         Dim bOK As Boolean, iRet, iErr, i As Integer, sErr, spartnumber As String
         Dim bFirst, bFirstStage As Boolean, smsg As String
         Dim oProductListItem2 As CIS_API.clsProductListItem
@@ -6983,7 +6982,7 @@ next_item:
 
                                 oProductListPartAggregate = oProductListItem2
                                 sItemCode = oProductListPartAggregate.ItemName
-                                dQuantity = oProductListPartAggregate.Quantity
+                                dQuantity = oProductListPartAggregate.Quantity / dQtyDivide
 
                                 sCategory = oProductListPartAggregate.Category
 
@@ -7016,7 +7015,7 @@ next_item:
                                     ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Item Then
 
                                         If dQuantity = 0 Then
-                                            GoTo Next_BOM_Item
+                                            GoTo Next_Bom_Item
                                         End If
 
                                         If sItemCode.Trim <> "" Then
@@ -7087,7 +7086,7 @@ next_item:
 
                                         End If
                                     Else
-                                        GoTo Next_BOM_Item
+                                        GoTo Next_Bom_Item
                                     End If
 
 
@@ -7677,7 +7676,7 @@ Next_Bom_Item:
                 End If
 
                 SetStatusBarMessage(oApplication, "HandleBOMItemsSL ")
-                HandleBOMItemsSL(jsBom, oProducListConfig, oContents, bIntegration, sIntegration, oCompany)
+                HandleBOMItemsSL(jsBom, oProducListConfig, oContents, bIntegration, sIntegration, oCompany, dQtyDivide)
 
                 sErr = jsBom.ToString
 
