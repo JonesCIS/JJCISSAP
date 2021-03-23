@@ -105,6 +105,7 @@ Public Class clsCISDLL2
     Public bCustItemDesc As Boolean
     Public SCustItemDesc As String
     Public bClientMessages As Boolean = True
+    Public bPreTaxLineAdj As Boolean = False
     Public sBomDfltPrc As String
     Public sVersion As String
     Public Admininfo As Jayrock.Json.JsonObject
@@ -121,7 +122,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.48"
+        sVersion = "16.49"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -233,7 +234,7 @@ Public Class clsCISDLL2
                 Case "2017"
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2017
                 Case "2019"
-                    oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2019
+                    'oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2019
                 Case "HANADB"
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_HANADB
             End Select
@@ -2370,6 +2371,8 @@ Curr_return:
                     SCustItemDesc = sValue
                 Case "SkipShipTo"
                     SkipShipTo = SetTrueFalse(sYN)
+                Case "PreTaxLineAdj"
+                    bPreTaxLineAdj = SetTrueFalse(sYN)
                 Case "ExtKey"
                     ExtKey = sValue
                 Case "ExtKeyAuth"
@@ -4644,8 +4647,17 @@ InvalidCustomer:
             End If
 
             '
+
+
+
+
             dOrderTotal = oQuoteHeader.CustomerBasePriceNonTaxable + oQuoteHeader.CustomerBasePriceTaxable
-            dDiscountAmt = oQuoteHeader.PreTaxAdjustmentTotal * -1
+            If bPreTaxLineAdj = False Then
+                dDiscountAmt = oQuoteHeader.PreTaxAdjustmentTotal * -1
+            Else
+                dDiscountAmt = 0
+            End If
+
             If dDiscountAmt <> 0 Then
                 dDiscountPct = dDiscountAmt / dOrderTotal
                 dDiscountPct = Math.Round(dDiscountPct * 100, 6)
@@ -10075,9 +10087,20 @@ Next_Bom_Item:
 
     End Function
     Private Sub UpdateLineFieldsSL(oOrderJS As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dHdrDiscpct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, Optional bAlternate As Boolean = False)
-        Dim dDiscPct As Double, sEndCust, sPO As String, dtShip As Date, iShippingCode As Integer
+        Dim dDiscPct As Double, sEndCust, sPO As String, dtShip As Date, iShippingCode As Integer, dPreTaxAdjTotal, dPreTaxTotal, dMarginRatio, dCalcPrice As Double
 
         Try
+
+            dMarginRatio = 1.0
+            If bPreTaxLineAdj = True Then
+                dPreTaxAdjTotal = oQuoteHeader.PreTaxAdjustmentTotal
+                dPreTaxTotal = oQuoteHeader.CustomerBasePriceTaxable + oQuoteHeader.CustomerBasePriceNonTaxable
+                If dPreTaxAdjTotal <> 0 Then
+                    dMarginRatio = (dPreTaxAdjTotal / dPreTaxTotal) + 1
+                End If
+            End If
+
+            dCalcPrice = dMarginRatio * dPrice
 
             If bAlternate = True Then
                 oThisLine.Add("LineType", BoDocLineType.dlt_Alternative.ToString)
@@ -10087,12 +10110,6 @@ Next_Bom_Item:
 
             dDiscPct = GetLineDiscount(dAdjustment)
 
-
-            'Try
-            '    dDiscPct = dDiscPct / dQty
-            'Catch ex As Exception
-            '    dDiscPct = 0
-            'End Try
 
             oThisLine.Add("DiscountPercent", dDiscPct)
 
@@ -10104,7 +10121,9 @@ Next_Bom_Item:
             If sLineDescription.Trim <> "" Then
                 oThisLine.Add("ItemDescription", Left(sLineDescription, 100))
             End If
-            oThisLine.Add("UnitPrice", dPrice)
+
+
+            oThisLine.Add("UnitPrice", dCalcPrice)
             If sTaxCode.Trim <> "" Then
                 oThisLine("TaxCode") = sTaxCode
             End If

@@ -365,6 +365,7 @@ Public Class clsORD
                     AddOneConfigRecord("CADCode", "CAD Code Mapping", "N", sTname, "")
                     AddOneConfigRecord("EURLocale", "EUR Locale for CIS", "N", sTname, "de")
                     AddOneConfigRecord("SkipShipTo", "Skip ShipTo Validation", "N", sTname, "")
+                    AddOneConfigRecord("PreTaxLineAdj", "Mark up line with Adjusment ", "N", sTname, "")
 
                     Msg$ = "Class_New.0.5 User Field Data"
                     'oApplication.StatusBar.SetText("SC1 Addon Initializing ", SAPbouiCOM.BoMessageTime.bmt_Long, SAPbouiCOM.BoStatusBarMessageType.smt_None)
@@ -7982,12 +7983,17 @@ Next_Expanded_Item:
 
     End Sub
     Public Sub ReleaseMDObject(ByRef myobject As Object)
-        Try
-            System.Runtime.InteropServices.Marshal.ReleaseComObject(myobject)
 
-        Catch ex As Exception
+        If Not IsNothing(myobject) Then
+            Try
+                System.Runtime.InteropServices.Marshal.ReleaseComObject(myobject)
 
-        End Try
+            Catch ex As Exception
+
+            End Try
+
+        End If
+
 
         myobject = Nothing
         GC.Collect()

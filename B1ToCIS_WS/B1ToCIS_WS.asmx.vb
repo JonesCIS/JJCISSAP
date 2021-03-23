@@ -56,7 +56,6 @@ Public Class B1ToCIS_WS
     Public dtCallStart As Date
     Private slCreds As Dictionary(Of String, String)
     Private bPLACEORDER, bUPDATEORDER, bSUBMITQUOTE, bUPDATESUBMITTED
-
     'Private oPerform As clsPerform
 
     'Private Shared logfile As New TextWriterTraceListener("C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\LogFile.txt")
@@ -716,7 +715,7 @@ process:
             sw.Flush()
         End If
 
-        If UCase(source) = "DEBUG" Then
+        If UCase(source) = "DEBUG" Or UCase(source) = "TEST" Then
             If sUnencrypted = "" Then
                 Return s
             Else
@@ -1751,11 +1750,21 @@ process:
 
             'sLoc = "1"
 
-            Try
-                dealerid = objParameters("dealerid").ToString
-            Catch ex As Exception
+            If IsNothing(objParameters("dealerid")) Then
+                dealerid = ""
+            Else
+                objParameters("dealerid").ToString()
+            End If
+            If dealerid.Trim = "" Then
                 dealerid = "1"
-            End Try
+            End If
+
+
+            'Try
+            '    dealerid = objParameters("dealerid").ToString
+            'Catch ex As Exception
+
+            'End Try
 
             sCurrency = objParameters("currencycode").ToString
 
