@@ -72,7 +72,6 @@ E:\GitLocalRepo\cis_source1\B1ToCIS_DLL2\bin\Debug\CISDLL2.dll
 E:\GitLocalRepo\cis_source1\B1ToCIS_DLL2\bin\Debug\CISDLL2.pdb
 E:\GitLocalRepo\cis_source1\B1ToCIS_DLL2\bin\Debug\CISDLL2.xml
 E:\GitLocalRepo\cis_source1\B1ToCIS_DLL2\bin\Debug\Jayrock.Json.dll
-E:\GitLocalRepo\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.vbprojAssemblyReference.cache
 E:\GitLocalRepo\cis_source1\B1ToCIS_DLL2\obj\Debug\Interop.SAPbobsCOM.dll
 E:\GitLocalRepo\cis_source1\B1ToCIS_DLL2\obj\Debug\Interop.SAPbouiCOM.dll
 E:\GitLocalRepo\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.vbproj.ResolveComReference.cache
