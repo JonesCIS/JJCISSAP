@@ -234,7 +234,7 @@ Public Class clsCISDLL2
                 Case "2017"
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2017
                 Case "2019"
-                    'oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2019
+                    oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_MSSQL2019
                 Case "HANADB"
                     oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_HANADB
             End Select
@@ -4563,6 +4563,7 @@ InvalidCustomer:
 
 
             sShipType = ""
+            sTranspCode = ""
             sReceivedDate = ""
             sOrderType = ""
             iPayterms = 0
@@ -4597,34 +4598,40 @@ InvalidCustomer:
 
             Next
 
-            If sShipType <> "" Then
+            If Not String.IsNullOrEmpty(sShipType.Trim) Then
                 sTranspCode = GetTransportationCode(sShipType)
                 If sTranspCode.Trim = "" Then
-                    Dim ex As New Exception("CIS Shipping Type Not Found in Business One")
+                    Dim ex As New Exception("CIS Shipping Type Not Found in Business One: " & sShipType)
                     Throw ex
                 End If
+
             Else
                 'Use the default from the customer
+
                 Try
                     sShipType = jsBP("ShippingType").ToString
                 Catch ex As Exception
                     sShipType = ""
                 End Try
-                If Not IsNumeric(sShipType) Then
-                    sShipType = "-1"
-                Else
-                    If CInt(sShipType) = 0 Then
-                        sShipType = "-1"
+                If IsNumeric(sShipType) Then
+                    If CInt(sShipType) > 0 Then
+                        sTranspCode = sShipType
                     End If
+                Else
+                    sTranspCode = ""
+
                 End If
+
             End If
+
+
             If IsNumeric(sTranspCode) Then
-                If CInt(sTranspCode) <> 0 Then
+                If CInt(sTranspCode) > 0 Then
                     AddOrUpdateJSONField(oOrderJS, bUpdate, "TransportationCode", sTranspCode) '
                 End If
             End If
 
-            If sReceivedDate.Trim <> "" Then
+                If sReceivedDate.Trim <> "" Then
                 Try
                     dtReceived = CDate(sReceivedDate)
                     sReceivedDate = dtReceived.ToString("yyyy-MM-dd")
@@ -9944,7 +9951,7 @@ Next_Bom_Item:
                 End If
             End If
 
-            If oOrdr.TransportationCode = 0 Then
+            If oOrdr.TransportationCode > 0 Then
                 'do nothing
             Else
                 oOrdr.Lines.ShippingMethod = oOrdr.TransportationCode
@@ -10141,21 +10148,12 @@ Next_Bom_Item:
                 End If
             End If
 
-            Try
+            If IsNumeric(oOrderJS("TransportationCode")) Then
                 iShippingCode = CInt(oOrderJS("TransportationCode"))
-            Catch ex As Exception
-                'should never error - header should be populated from CIS or BP Default
-                Dim ex1 As New Exception("Error in B1 Shipping Type!")
-                Throw ex1
-            End Try
-            Try
-                oThisLine.Add("ShippingMethod", iShippingCode.ToString)
-            Catch ex As Exception
-                'should never error - header should be populated from CIS or BP Default
-                Dim ex1 As New Exception("Error in B1 Shipping Type!")
-                Throw ex1
-            End Try
-
+                If iShippingCode > 0 Then
+                    oThisLine.Add("ShippingMethod", iShippingCode.ToString)
+                End If
+            End If
 
 
 
