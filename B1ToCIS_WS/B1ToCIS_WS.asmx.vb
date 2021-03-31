@@ -1753,7 +1753,7 @@ process:
             If IsNothing(objParameters("dealerid")) Then
                 dealerid = ""
             Else
-                objParameters("dealerid").ToString()
+                dealerid = objParameters("dealerid").ToString()
             End If
             If dealerid.Trim = "" Then
                 dealerid = "1"
@@ -1850,7 +1850,7 @@ process:
                     End If
                 Else
                     s = GetCardCode(CardCode, sCustomerTaxable, iCustomerPriceList)
-                    If s.Trim = "" Then
+                    If s.Trim = "" And dealerid = 1 Then
                         Dim ex1 As New Exception("Customer not Found! " & CardCode)
                         Throw ex1
                     End If
