@@ -5590,7 +5590,7 @@ InvalidCustomer:
                                 'CIS has not expanded the items but they should be expanded for B1
 
                                 AddOneTextLineSL(oOrderJS, oProducListConfig.ModelName)
-                                ExpandItemsSL(oOrderJS, oProducListConfig, bFirstLine, "", "", sFactory, oQuoteHeader, Nothing)
+                                ExpandItemsSL(oOrderJS, oProducListConfig, bFirstLine, sTaxCode, "", sFactory, oQuoteHeader, Nothing)
 
                             End If
 
@@ -5640,7 +5640,7 @@ InvalidCustomer:
                                     'oQuestions(0) = oQuestion
 
                                     If UCase(oProducListConfig_Prev.ModelTag1) = B1EXPAND Then
-                                        ExpandItemsSL(oOrderJS, oProducListConfig_Prev, bFirstLine, "", "", sFactory, oQuoteHeader, oBomContents)
+                                        ExpandItemsSL(oOrderJS, oProducListConfig_Prev, bFirstLine, sTaxCode, "", sFactory, oQuoteHeader, oBomContents)
                                     Else
                                         CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig_Prev, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode, oProducListConfig_Prev.Quantity)
                                     End If
@@ -5793,7 +5793,7 @@ Next_line:
                     s = oProducListConfig_Prev.ModelTag1
 
                     If UCase(oProducListConfig_Prev.ModelTag1) = B1EXPAND Then
-                        ExpandItemsSL(oOrderJS, oProducListConfig_Prev, bFirstLine, "", "", sFactory, oQuoteHeader, oBomContents)
+                        ExpandItemsSL(oOrderJS, oProducListConfig_Prev, bFirstLine, sTaxCode, "", sFactory, oQuoteHeader, oBomContents)
 
                     Else
                         CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig_Prev, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode, oProducListConfig_Prev.Quantity)
@@ -6106,11 +6106,14 @@ Next_line:
 
 
                 If bFound Then
-                    Try
+                    If ShipAddress("TaxCode") Then
                         sTaxCode = ShipAddress("TaxCode").Trim
-                    Catch ex As Exception
-                    End Try
-                    sTaxCode = ""
+                        If sTaxCode = "" Then
+                            sTaxCode = sTaxExemptCode
+                        End If
+                    Else
+                        sTaxCode = sTaxExemptCode
+                    End If
                     Return True
                 Else
                     sTaxCode = ""
@@ -6145,6 +6148,10 @@ Next_line:
                 If rs.RecordCount > 0 Then
                     sTaxCode = rs.Fields.Item(0).Value
                     sTaxCode = sTaxCode.Trim
+                    If sTaxCode = "" Then
+                        sTaxCode = sTaxExemptCode
+                    End If
+
                     Return True
                 Else
                     sTaxCode = ""
