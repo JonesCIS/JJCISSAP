@@ -2637,16 +2637,19 @@ Curr_return:
 
                         If UCase(sCompanyCustomized) = "ONRITE" Then 'update the CISFields
 
-                            If bServiceLayer = False Then
-                                ValidateCISCustomer(oQuoteHeader, oOCRD, oCIS_API, jsBP)
-                                UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD)
-                            Else
-                                Dim ex As New Exception("Service Layer not supported for ONRITE")
-                                Throw ex
-                            End If
+                            'If bServiceLayer = False Then
+                            ValidateCISCustomer(oQuoteHeader, oOCRD, oCIS_API, jsBP)
+                            UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD, oOrderJS, jsBP)
+                            'Else
+                            '    ValidateCISCustomer(oQuoteHeader, oOCRD, oCIS_API, jsBP)
+                            '    UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD)
+                            '    'Dim ex As New Exception("Service Layer not supported for ONRITE")
+                            '    'Throw ex
 
-
+                            'End If
                         End If
+
+
 
                         If bOrdrDraft Then
                             sDocnum = UNAPPROVED
@@ -2741,13 +2744,13 @@ Curr_return:
 
 
             If UCase(sCompanyCustomized) = "ONRITE" And Not bServiceLayer Then
-                If bServiceLayer Then
-                    Dim ex As New Exception("Service Layer not supported for ONRITE")
-                    Throw ex
-                Else
-                    oCompany.StartTransaction()
-                    Trace.WriteLine("Transaction Started: " & Now.ToString("yyyyMMdd:hh-mm:ss"))
-                End If
+                'If bServiceLayer Then
+                'Dim ex As New Exception("Service Layer not supported for ONRITE")
+                'Throw ex
+                'Else
+                '    oCompany.StartTransaction()
+                '    Trace.WriteLine("Transaction Started: " & Now.ToString("yyyyMMdd:hh-mm:ss"))
+                'End If
 
             End If
 
@@ -3007,17 +3010,21 @@ Curr_return:
                     oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_RollBack)
                 Else
                     If UCase(sCompanyCustomized) = "ONRITE" Then
-                        Try
-                            oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_Commit)
-                        Catch ex As Exception
-                            Dim ex1 As New Exception("EndTransaction Failed: " & ex.Message)
-                            Throw ex1
-                        End Try
+                        If Not bServiceLayer Then
 
-                        Trace.WriteLine("End Transaction" & Now.ToString("yyyyMMdd:hh-mm:ss"))
+                            Try
+                                oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_Commit)
+                            Catch ex As Exception
+                                Dim ex1 As New Exception("EndTransaction Failed: " & ex.Message)
+                                Throw ex1
+                            End Try
+
+                            Trace.WriteLine("End Transaction" & Now.ToString("yyyyMMdd:hh-mm:ss"))
+                        End If
+
 
                         tMsg = " t0.3.2"
-                        UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD)
+                        UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD, oOrderJS, jsBP)
                         tMsg = " t0.3.3"
                         Trace.WriteLine("Onrite - CIS Updated")
 
@@ -4181,12 +4188,20 @@ InvalidCustomer:
         End Try
 
     End Function
-    Private Sub UpdateOnriteFields(oOrdr As SAPbobsCOM.Documents, sQuoteID As String, oCIS_API As CIS_API.CIS_API5, oOCRD As SAPbobsCOM.BusinessPartners)
+    Private Sub UpdateOnriteFields(oOrdr As SAPbobsCOM.Documents, sQuoteID As String, oCIS_API As CIS_API.CIS_API5, oOCRD As SAPbobsCOM.BusinessPartners, oOrderJS As JsonObject, jsBP As JsonObject)
         Dim sCartonID, sConfirmation As String, sEmailFlag As String
 
-        sCartonID = oOrdr.UserFields.Fields.Item("U_JC1_Carton").Value.ToString.Trim
-        sConfirmation = oOrdr.UserFields.Fields.Item("U_JC1_UniqID").Value.ToString.Trim
-        sEmailFlag = oOCRD.UserFields.Fields.Item("U_JC1_EmailConf").Value
+        If bServiceLayer Then
+            sCartonID = oOrderJS("U_JC1_Carton").ToString
+            sConfirmation = oOrderJS("U_JC1_UniqID").ToString
+            sEmailFlag = jsBP("U_JC1_EmailConf").ToString
+        Else
+            sCartonID = oOrdr.UserFields.Fields.Item("U_JC1_Carton").Value.ToString.Trim
+            sConfirmation = oOrdr.UserFields.Fields.Item("U_JC1_UniqID").Value.ToString.Trim
+            sEmailFlag = oOCRD.UserFields.Fields.Item("U_JC1_EmailConf").Value
+        End If
+
+
         If sEmailFlag = "Y" Then
             sEmailFlag = "yes"
         Else
@@ -6104,9 +6119,12 @@ Next_line:
                     End If
                 Next
 
+                If String.IsNullOrEmpty(sTaxCode) Then
+                    sTaxCode = ""
+                End If
 
                 If bFound Then
-                    If ShipAddress("TaxCode") Then
+                    If Not IsNothing(ShipAddress("TaxCode")) Then
                         sTaxCode = ShipAddress("TaxCode").Trim
                         If sTaxCode = "" Then
                             sTaxCode = sTaxExemptCode
@@ -6116,7 +6134,6 @@ Next_line:
                     End If
                     Return True
                 Else
-                    sTaxCode = ""
                     Return False
                 End If
 
@@ -9830,26 +9847,41 @@ Next_Bom_Item:
         Dim sSQL As String, rs As SAPbobsCOM.Recordset, iWeekOfYear, iYear As Integer
         Dim iOrders As Integer, iUnits As Integer
 
-        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+        If bServiceLayer Then
+
+            'Count the orders for this carton
+
+            'Count the units for this carton
+
+            'Update the record for this carton
 
 
-        sSQL = "Select isnull(count(*),0) from ordr  with(NOLOCK)  where ordr.U_JC1_Carton = '" & sCode & "'"
-        rs.DoQuery(sSQL)
-        iOrders = rs.Fields.Item(0).Value
-
-        sSQL = "select isnull(Sum(Quantity),0) from rdr1  with(NOLOCK) where rdr1.U_JC1_Carton = '" & sCode & "'"
-        rs.DoQuery(sSQL)
-        iUnits = rs.Fields.Item(0).Value
+        Else
+            rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
 
 
-        sSQL = "UPDATE [@CON_CIS_CARTON]"
-        sSQL &= " SET "
-        sSQL &= "       [U_CON_Orders] = " & iOrders.ToString
-        sSQL &= "       ,[U_CON_Units] = " & iUnits.ToString
-        sSQL &= "  WHERE Code = '" & sCode & "'"
+            sSQL = "Select isnull(count(*),0) from ordr  with(NOLOCK)  where ordr.U_JC1_Carton = '" & sCode & "'"
+            rs.DoQuery(sSQL)
+            iOrders = rs.Fields.Item(0).Value
 
-        rs.DoQuery(sSQL)
+            sSQL = "select isnull(Sum(Quantity),0) from rdr1  with(NOLOCK) where rdr1.U_JC1_Carton = '" & sCode & "'"
+            rs.DoQuery(sSQL)
+            iUnits = rs.Fields.Item(0).Value
+
+
+
+            sSQL = "UPDATE [@CON_CIS_CARTON]"
+            sSQL &= " SET "
+            sSQL &= "       [U_CON_Orders] = " & iOrders.ToString
+            sSQL &= "       ,[U_CON_Units] = " & iUnits.ToString
+            sSQL &= "  WHERE Code = '" & sCode & "'"
+
+            rs.DoQuery(sSQL)
+        End If
+
+
 
     End Sub
     Private Sub HandleOneLinePartCustom(oOrderSL As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, oProductListPartCustom As CIS_API.clsProductListPartCustom, ByRef bFirstLine As Boolean, sTaxCode As String, sWarehouse As String, dHdrDiscPct As Double, oQuoteHeader As CIS_API.clsQuote)
