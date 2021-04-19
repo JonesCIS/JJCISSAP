@@ -36,6 +36,7 @@ Public Class B1ToCIS_WS
     Private Const OP_SYNCITEMS As String = "SYNCITEMS"
     Private Const OP_SUBMITQUOTE As String = "SUBMITQUOTE"
     Private Const OP_UPDATESUBMITTED As String = "UPDATESUBMITTED"
+    Private Const OP_UNITTEST As String = "UNITTEST"
     'Private Const OP_SPECIALPRICING = "SPECIALPRICING"
     Private ConnectionString_B1 As String
     Private company As String
@@ -610,6 +611,10 @@ process:
 
                     s = oCISDLL2.PlaceOrder(source, w, obj, True, True, operation)
 
+                ElseIf operation = OP_UNITTEST Then
+
+                    s = oCISDLL2.UpdateCarton("01")
+                    Return s
                 Else
 
                     Dim ex1 As New Exception("ERROR_UNSUPPORTED (-1) " & operation & " Invalid Method")
@@ -3343,12 +3348,12 @@ process:
                 oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.DES
             End If
 
-
-
-
             If UCase(source) = "DEBUG" Then
 
                 sDataDecoded = HttpUtility.UrlDecode(data)
+                If String.IsNullOrEmpty(sDataDecoded) Then
+                    sDataDecoded = "{}"
+                End If
                 ReturnJSON = CType(JsonConvert.Import(sDataDecoded), JsonObject)
 
 

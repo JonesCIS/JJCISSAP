@@ -256,10 +256,10 @@
     <WebReferences Include="Web References\" />
   </ItemGroup>
   <ItemGroup>
-    <WebReferenceUrl Include="http://monarchqb.cisuat2.com/WebServices/cis_api5.asmx">
+    <WebReferenceUrl Include="https://sapb1qb.cisuat2.com/webservices/cis_api5.asmx">
       <UrlBehavior>Dynamic</UrlBehavior>
       <RelPath>Web References\CIS_API\</RelPath>
-      <UpdateFromURL>http://monarchqb.cisuat2.com/WebServices/cis_api5.asmx</UpdateFromURL>
+      <UpdateFromURL>https://sapb1qb.cisuat2.com/webservices/cis_api5.asmx</UpdateFromURL>
       <ServiceLocationURL>
       </ServiceLocationURL>
       <CachedDynamicPropName>

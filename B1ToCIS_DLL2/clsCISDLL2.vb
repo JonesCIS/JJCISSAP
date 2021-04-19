@@ -122,7 +122,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.49"
+        sVersion = "16.50"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -2807,6 +2807,17 @@ Curr_return:
             sAttachmentEntry = "0"
             If bServiceLayer Then
 
+
+                If UCase(sCompanyCustomized) = "ONRITE" Then 'update the carton id
+                    'HandleOnRiteCarton(oOrdr, sConfigItemCode, dConfigTotalQty, sFactory, sCartonID, sSalesItem)
+
+
+
+                    UpdateOnriteLinesSL(oOrderJS)
+
+                End If
+
+
                 tMsg = " t0 Service Layer"
                 sDocnum = AddNewOrder_1(oOrderJS, bUpate, bB1Quote, sDocentry)
 
@@ -2933,10 +2944,7 @@ Curr_return:
                 tMsg = " t0.1"
 
                 If UCase(sCompanyCustomized) = "ONRITE" Then 'update the carton id
-                    'HandleOnRiteCarton(oOrdr, sConfigItemCode, dConfigTotalQty, sFactory, sCartonID, sSalesItem)
-
                     UpdateOnriteLines(oOrdr)
-
                 End If
 
                 tMsg = " t0.2"
@@ -4211,6 +4219,8 @@ InvalidCustomer:
         UpdateCISFields(sCartonID, sConfirmation, sQuoteID, sEmailFlag.ToString, oCIS_API)
 
     End Sub
+
+
     Public Shared Sub UpdateCISFields(sCartonID As String, sConfirmationNumber As String, sQuoteID As String, sEmailFlag As String, oCIS_API As CIS_API.CIS_API5)
         Dim QuoteUpdateDataInputs As CIS_API.clsQuoteUpdateDataInputs
         Dim oClientFieldData(2) As CIS_API.DictionaryEntry
@@ -4646,7 +4656,7 @@ InvalidCustomer:
                 End If
             End If
 
-                If sReceivedDate.Trim <> "" Then
+            If sReceivedDate.Trim <> "" Then
                 Try
                     dtReceived = CDate(sReceivedDate)
                     sReceivedDate = dtReceived.ToString("yyyy-MM-dd")
@@ -5897,55 +5907,67 @@ Next_line:
     End Sub
     Private Function HandleCartonID(sFactory As String, dQty As Double, ByRef dtCarton As Date, bIncrementOrders As Boolean) As String
         Dim rs As SAPbobsCOM.Recordset, sSQL, sCode As String, iOrders, iUnits, iNumber As Integer
+        Dim sCommand As String, jsCartons, jsCarton As JsonObject, jsArray As JsonArray
 
-        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+        If bServiceLayer Then
 
-        If oCompany.DbServerType = BoDataServerTypes.dst_HANADB Then
-            sSQL = "Select Top 1 ""Code"", ""U_CON_DATE"", ""U_CON_Orders"",""U_CON_Units"",""U_CON_Number""  from ""@CON_CIS_CARTON"" Where ""U_CON_Factory"" = '" & sFactory & "'"
-            sSQL &= " order by CAST(""U_CON_Year"" As Integer) desc, CAST(""U_CON_Week"" as Integer) desc, ""U_CON_DATE"" desc, ""Code"" Desc"
-
-        Else
-
-            sSQL = "Select Top 1 ""Code"", ""U_CON_DATE"", ""U_CON_Orders"",""U_CON_Units"",""U_CON_Number""  from [@CON_CIS_CARTON] Where ""U_CON_Factory"" = '" & sFactory & "'"
-            sSQL &= " order by Convert(Int,""U_CON_Year"") desc, Convert(Int,""U_CON_Week"") desc, ""U_CON_DATE"" desc, ""Code"" Desc"
-        End If
-
-
-
-
-
-
-        rs.DoQuery(sSQL)
-        If rs.RecordCount > 0 Then
-
-            sCode = rs.Fields.Item(0).Value
-            dtCarton = rs.Fields.Item(1).Value
-            iOrders = rs.Fields.Item(2).Value
-            iUnits = rs.Fields.Item(3).Value
-            iNumber = rs.Fields.Item(4).Value
-
-            'If dtDate = dDocDate Then 'already a carton for today for this factory
-            'Update this carton 
-            If bIncrementOrders = True Then
-                iOrders += 1
+            sCommand = "U_CON_CIS_CARTON?$filter=U_CON_Factory eq '" & sFactory & "'&$orderby=U_CON_Year desc,U_CON_Week desc,U_CON_DATE desc&$top=1"
+            jsCartons = Get_PostJson("GET", sCommand)
+            jsArray = jsCartons("value")
+            If jsArray.Length > 0 Then
+                jsCarton = jsArray(0)
+                sCode = jsCarton("Code")
+                dtCarton = jsCarton("U_CON_DATE")
+            Else
+                Dim ex As New Exception("Carton does not exist for factory " & sFactory)
+                Throw ex
             End If
-            iUnits = iUnits + CInt(dQty)
-
-            'Else
-            '    'Create a Carton for today
-            '    sCode = InsertNewCarton(dDocDate, sFactory, 1, CInt(dQty), iNumber + 1)
-            'End If
 
         Else
-            Dim ex As New Exception("Carton does not exist for factory " & sFactory)
-            Throw ex
-            'Create the First Carton for This Factory
-            'sCode = InsertNewCarton(dDocDate, sFactory, 1, CInt(dQty), 1)
+            rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+            If oCompany.DbServerType = BoDataServerTypes.dst_HANADB Then
+                sSQL = "Select Top 1 ""Code"", ""U_CON_DATE"", ""U_CON_Orders"",""U_CON_Units"",""U_CON_Number""  from ""@CON_CIS_CARTON"" Where ""U_CON_Factory"" = '" & sFactory & "'"
+                sSQL &= " order by CAST(""U_CON_Year"" As Integer) desc, CAST(""U_CON_Week"" as Integer) desc, ""U_CON_DATE"" desc, ""Code"" Desc"
+
+            Else
+
+                sSQL = "Select Top 1 ""Code"", ""U_CON_DATE"", ""U_CON_Orders"",""U_CON_Units"",""U_CON_Number""  from [@CON_CIS_CARTON] Where ""U_CON_Factory"" = '" & sFactory & "'"
+                sSQL &= " order by Convert(Int,""U_CON_Year"") desc, Convert(Int,""U_CON_Week"") desc, ""U_CON_DATE"" desc, ""Code"" Desc"
+            End If
+
+            rs.DoQuery(sSQL)
+            If rs.RecordCount > 0 Then
+
+                sCode = rs.Fields.Item(0).Value
+                dtCarton = rs.Fields.Item(1).Value
+                iOrders = rs.Fields.Item(2).Value
+                iUnits = rs.Fields.Item(3).Value
+                iNumber = rs.Fields.Item(4).Value
+
+                'If dtDate = dDocDate Then 'already a carton for today for this factory
+                'Update this carton 
+                If bIncrementOrders = True Then
+                    iOrders += 1
+                End If
+                iUnits = iUnits + CInt(dQty)
+
+                'Else
+                '    'Create a Carton for today
+                '    sCode = InsertNewCarton(dDocDate, sFactory, 1, CInt(dQty), iNumber + 1)
+                'End If
+
+            Else
+                Dim ex As New Exception("Carton does not exist for factory " & sFactory)
+                Throw ex
+                'Create the First Carton for This Factory
+                'sCode = InsertNewCarton(dDocDate, sFactory, 1, CInt(dQty), 1)
+
+            End If
 
         End If
 
         Return sCode
-
 
     End Function
 
@@ -9175,7 +9197,7 @@ Next_For:
                                             SetStatusBarMessage(oApplication, "Item " & sItemCode.Trim)
 
                                             If dQuantity = 0 Then
-                                                GoTo Next_BOM_Item
+                                                GoTo Next_Bom_Item
                                             End If
 
 
@@ -9258,7 +9280,7 @@ Next_For:
                                                 End If
                                             End If
                                         Else
-                                            GoTo Next_BOM_Item
+                                            GoTo Next_Bom_Item
                                         End If
 
 
@@ -9804,6 +9826,29 @@ Next_Bom_Item:
 
 
     End Function
+    Private Sub UpdateOnriteLinesSL(jsOrd As JsonObject)
+        Dim sCartonID As String
+        Dim sConfirmation, sConfirmationLine, sEndCust As String, i As Integer
+        Dim arDocLines As JsonArray, jsLine As JsonObject
+        sCartonID = jsOrd("U_JC1_Carton").ToString
+        sConfirmation = jsOrd("U_JC1_UniqID").ToString
+        sEndCust = jsOrd("U_JC1_EndCust").ToString
+        arDocLines = jsOrd("DocumentLines")
+
+        For i = 0 To arDocLines.Length - 1
+            jsLine = arDocLines(i)
+
+
+            jsLine("U_JC1_Carton") = sCartonID
+            sConfirmationLine = sConfirmation & "-" & Microsoft.VisualBasic.Format((i + 1), "000")
+            jsLine("U_JC1_UniqID") = sConfirmationLine
+            jsLine("ShipToCode") = jsOrd("ShipToCode").ToString
+
+            jsLine("U_JC1_EndCust") = sEndCust
+
+        Next
+
+    End Sub
     Private Sub UpdateOnriteLines(oOrdr As SAPbobsCOM.Documents)
         Dim sCartonID As String
         Dim sConfirmation, sConfirmationLine, sEndCust As String, i As Integer
@@ -9821,6 +9866,7 @@ Next_Bom_Item:
             oOrdr.Lines.UserFields.Fields.Item("U_JC1_EndCust").Value = sEndCust
 
         Next
+
     End Sub
     Private Function GetDocnumByQuoteId(ByRef sQuoteId As String, bB1Quote As Boolean) As String
         Dim rs As SAPbobsCOM.Recordset, sSQL As String, sDocnum As String
@@ -9843,19 +9889,42 @@ Next_Bom_Item:
         End If
 
     End Function
-    Private Sub UpdateCarton(sCode As String)
-        Dim sSQL As String, rs As SAPbobsCOM.Recordset, iWeekOfYear, iYear As Integer
-        Dim iOrders As Integer, iUnits As Integer
+    Public Function UpdateCarton(sCode As String) As String
+        Dim sSQL, sCommand, s As String, rs As SAPbobsCOM.Recordset, iWeekOfYear, iYear As Integer
+        Dim iOrders, i, j As Integer, iUnits As Integer, jsORD, jsLine, jsBody As JsonObject
+        Dim jsDocLines, jsValue As JsonArray, dQty As Double
 
 
         If bServiceLayer Then
 
             'Count the orders for this carton
+            sCommand = "Orders?$inlinecount=allpages&$filter=U_JC1_Carton eq '" & sCode & "'"
+            jsORD = Get_PostJson("GET", sCommand)
+            iOrders = jsORD("@odata.count")
 
             'Count the units for this carton
+            iUnits = 0
+            jsValue = jsORD("value")
+            For i = 0 To jsValue.Length - 1
+                jsORD = jsValue(i)
+                jsDocLines = jsORD("DocumentLines")
+                For j = 0 To jsDocLines.Length - 1
+                    jsLine = jsDocLines(j)
+                    s = jsLine("Quantity").ToString
+                    If IsNumeric(s) Then
+                        iUnits = iUnits + CInt(s)
+                    End If
+                Next
+            Next
+
 
             'Update the record for this carton
-
+            jsBody = New JsonObject
+            jsBody("Code") = sCode
+            jsBody("U_CON_Orders") = iOrders.ToString
+            jsBody("U_CON_Units") = iUnits.ToString
+            sCommand = "U_CON_CIS_CARTON('" & sCode & "')"
+            jsORD = Get_PostJson("PATCH", sCommand, jsBody.ToString)
 
         Else
             rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
@@ -9881,9 +9950,9 @@ Next_Bom_Item:
             rs.DoQuery(sSQL)
         End If
 
+        Return ("UpdateCarton: " & iUnits.ToString)
 
-
-    End Sub
+    End Function
     Private Sub HandleOneLinePartCustom(oOrderSL As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, oProductListPartCustom As CIS_API.clsProductListPartCustom, ByRef bFirstLine As Boolean, sTaxCode As String, sWarehouse As String, dHdrDiscPct As Double, oQuoteHeader As CIS_API.clsQuote)
         Dim dAdjustment As Double, blinefound As Boolean, sItemDescription As String
 

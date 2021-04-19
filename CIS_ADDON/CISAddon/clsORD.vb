@@ -956,6 +956,10 @@ Public Class clsORD
 
             B1Synch()
 
+
+
+
+
             oApplication.SetStatusBarMessage("CIS Connector Initialized ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
         Catch ex As Exception
