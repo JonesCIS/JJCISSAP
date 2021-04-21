@@ -4775,7 +4775,7 @@ InvalidCustomer:
 
 
 
-            ElseIf UCase(sCompanyCustomized) = "ONRITE" And bServiceLayer = False Then
+            ElseIf UCase(sCompanyCustomized) = "ONRITE" Then
 
 
                 If bUpdate = False Then
@@ -5328,48 +5328,69 @@ InvalidCustomer:
     Private Function GetUniqueID(sOrderType) As String
         Dim oUserTable As SAPbobsCOM.UserTable, bFound As Boolean
         Dim i, iret, ierr As Integer, s, serr, sUniqueID As String
+        Dim sCommand As String, jsObj, jsBody As JsonObject, jsArray As JsonArray
 
-
+        bFound = False
         Try
 
+            If bServiceLayer Then
+
+                sCommand = "/U_CON_CIS_CONFIRM('" & sOrderType & "')"
+                jsObj = Get_PostJson("GET", sCommand)
+                If IsNothing(jsObj) Then
+                    bFound = False
+                Else
+                    s = jsObj("U_Seq_Nbr")
+                    bFound = True
+                End If
+
+            Else
+
+                oUserTable = oCompany.UserTables.Item("CON_CIS_CONFIRM")
+                bFound = oUserTable.GetByKey(sOrderType)
+                If bFound Then
+                    s = oUserTable.UserFields.Fields.Item("U_Seq_Nbr").Value
+                End If
+            End If
 
 
-            oUserTable = oCompany.UserTables.Item("CON_CIS_CONFIRM")
-            bFound = oUserTable.GetByKey(sOrderType)
             If bFound = False Then
                 Dim ex As New Exception("No Confirmation Number Series found for Order Type: " & sOrderType)
                 Throw ex
             End If
 
-            s = oUserTable.UserFields.Fields.Item("U_Seq_Nbr").Value
-
             i = CInt(s)
-
             i += 1
-
             s = i.ToString
 
             If s.Length <= 5 Then
                 s = Microsoft.VisualBasic.Format(i, "000000")
             End If
 
-            oUserTable.UserFields.Fields.Item("U_Seq_Nbr").Value = s
+            sUniqueID = sOrderType.trim & s.Trim
 
-            iret = oUserTable.Update()
-            If iret <> 0 Then
-                oCompany.GetLastError(ierr, serr)
-                Dim ex As New Exception(serr)
-                Throw ex
+            If bServiceLayer Then
+                sCommand = "/U_CON_CIS_CONFIRM('" & sOrderType & "')"
+                jsBody = New JsonObject
+                jsBody("U_Seq_Nbr") = s
+                jsObj = Get_PostJson("PATCH", sCommand, jsBody.ToString)
+
+            Else
+                oUserTable.UserFields.Fields.Item("U_Seq_Nbr").Value = s
+                iret = oUserTable.Update()
+                If iret <> 0 Then
+                    oCompany.GetLastError(ierr, serr)
+                    Dim ex As New Exception(serr)
+                    Throw ex
+                End If
             End If
 
-            '
-
-            sUniqueID = sOrderType.trim & s.Trim
 
             Return sUniqueID
 
         Catch ex As Exception
-            Throw ex
+            Dim ex1 As New Exception("GetUniqueID" & ex.Message)
+            Throw ex1
 
         End Try
 
@@ -5413,16 +5434,32 @@ InvalidCustomer:
     End Function
     Private Function GetUserName(sUserCode As String) As String
         Dim rs As SAPbobsCOM.Recordset, sSQL As String
+        Dim sCommand, sName As String, jsObj, jsBody As JsonObject, jsArray As JsonArray
 
-        sSQL = "Select ""U_NAME"" from ""OUSR"" Where ""USER_CODE"" = '" & sUserCode & "'"
-        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-        rs.DoQuery(sSQL)
 
-        If rs.RecordCount > 0 = True Then
-            Return rs.Fields.Item(0).Value.ToString.Trim
+        If bServiceLayer Then
+
+            sCommand = "Users('" & sUserCode & "')"
+            jsObj = Get_PostJson("GET", sCommand)
+            If IsNothing(jsObj) Then
+                Return sUserCode & " Not Found"
+            Else
+                sName = jsObj("U_NAME")
+                Return sName
+            End If
         Else
-            Return sUserCode & " Not Found"
+            sSQL = "Select ""U_NAME"" from ""OUSR"" Where ""USER_CODE"" = '" & sUserCode & "'"
+            rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+            rs.DoQuery(sSQL)
+
+            If rs.RecordCount > 0 = True Then
+                Return rs.Fields.Item(0).Value.ToString.Trim
+            Else
+                Return sUserCode & " Not Found"
+            End If
+
         End If
+
 
 
     End Function
@@ -5809,7 +5846,7 @@ Next_line:
                         End If
                     End If
 
-                    CloseOutOnriteConfigSL(oOrderJS, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable)
+                    CloseOutOnriteConfigSL(oOrderJS, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable, jsBP)
 
                 Else
 
@@ -5971,12 +6008,12 @@ Next_line:
 
     End Function
 
-    Private Sub CloseOutOnriteConfigSL(oOrderJS As Jayrock.Json.JsonObject, dConfigTotalQty As Double, dConfigTotalPrice As Double, sConfigItemCode As String, sConfigParent As String, sAnswerText As String, sTaxCode As String, sWarehouse As String, ByRef bFirstLine As Boolean, dHdrDiscPct As Double, bAdd As Boolean, oQuoteHeader As CIS_API.clsQuote, bTaxLiable As Boolean)
+    Private Sub CloseOutOnriteConfigSL(oOrderJS As Jayrock.Json.JsonObject, dConfigTotalQty As Double, dConfigTotalPrice As Double, sConfigItemCode As String, sConfigParent As String, sAnswerText As String, sTaxCode As String, sWarehouse As String, ByRef bFirstLine As Boolean, dHdrDiscPct As Double, bAdd As Boolean, oQuoteHeader As CIS_API.clsQuote, bTaxLiable As Boolean, jsBP As JsonObject)
         Dim dLinePrice As Double, sOrdType, sQuoteNbr, sUniqueID, s As String, i, iCount, iCount2, iNew, iExtra, j As Integer
         Dim oLines As SAPbobsCOM.Document_Lines
 
 
-        ValidateShipTo(oOrderJS("CardCode"), oOrderJS("ShipToCode"), sTaxCode, bTaxLiable)
+        ValidateShipTo(oOrderJS("CardCode"), oOrderJS("ShipToCode"), sTaxCode, bTaxLiable, jsBP)
 
 
 
@@ -10557,22 +10594,49 @@ Next_Expanded_Item:
 
     End Sub
     Public Function GetItemDesc(oCompany As SAPbobsCOM.Company, sItemCode As String, ByRef sCardCode As String, ByRef sSalesItem As String) As String
-        Dim rs As SAPbobsCOM.Recordset, sSQL As String
+        Dim rs As SAPbobsCOM.Recordset, sSQL, sItemName As String
+        Dim sCommand As String, jsObj As JsonObject
 
-        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+        sSalesItem = ""
+        sCardCode = ""
+        sItemName = ""
 
-        sSQL = "select ""ItemName"", ""CardCode"", ""SellItem""  from OITM where ""ItemCode"" = '" & sItemCode & "'"
-        rs.DoQuery(sSQL)
-        If rs.RecordCount > 0 Then
-            sCardCode = rs.Fields.Item(1).Value
-            sSalesItem = rs.Fields.Item(2).Value
-            Return rs.Fields.Item(0).Value
+        If bServiceLayer Then
+
+            sCommand = "Items('" & sItemCode & "')?$select=ItemName,Mainsupplier,SalesItem"
+            jsObj = Get_PostJson("GET", sCommand)
+            Try
+                sItemName = jsObj("ItemName")
+                sCardCode = jsObj("Mainsupplier")
+                sSalesItem = jsObj("SalesItem")
+                If sSalesItem = "tYES" Then
+                    sSalesItem = "Y"
+                Else
+                    sSalesItem = "N"
+                End If
+                Return sItemName
+            Catch ex As Exception
+                Return ""
+            End Try
+
 
         Else
-            sSalesItem = ""
-            sCardCode = ""
-            Return ""
+            rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+            sSQL = "select ""ItemName"", ""CardCode"", ""SellItem""  from OITM where ""ItemCode"" = '" & sItemCode & "'"
+            rs.DoQuery(sSQL)
+            If rs.RecordCount > 0 Then
+                sCardCode = rs.Fields.Item(1).Value
+                sSalesItem = rs.Fields.Item(2).Value
+                Return rs.Fields.Item(0).Value
+
+            Else
+
+                Return ""
+            End If
         End If
+
+
     End Function
 
     Public Function CreateBOM_Id(oCompany As SAPbobsCOM.Company) As String

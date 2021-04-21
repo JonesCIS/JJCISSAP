@@ -802,7 +802,7 @@ process:
 
 
             slCreds = New Dictionary(Of String, String)
-            For i = 0 To sCreds.Count - 1
+            For i = 0 To sCreds.Length - 1
                 sOneConfig = sCreds(i)
                 sOneSplit = sOneConfig.Split("=")
                 slCreds.Add(sOneSplit(0), sOneSplit(1))

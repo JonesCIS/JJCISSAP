@@ -71,6 +71,7 @@ C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\bin\Debug\CISDLL2.dll
 C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\bin\Debug\CISDLL2.pdb
 C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\bin\Debug\CISDLL2.xml
 C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\bin\Debug\Jayrock.Json.dll
+C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.vbprojAssemblyReference.cache
 C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\obj\Debug\Interop.SAPbobsCOM.dll
 C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\obj\Debug\Interop.SAPbouiCOM.dll
 C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.vbproj.ResolveComReference.cache
@@ -81,4 +82,3 @@ C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.vbproj.CopyComplete
 C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.dll
 C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.xml
 C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.pdb
-C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.vbprojAssemblyReference.cache
