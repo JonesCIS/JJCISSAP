@@ -4797,7 +4797,7 @@ InvalidCustomer:
 
                 s = Left(oOrderJS("U_JC1_ShortDesc"), 30)
                 'oOrderJS.Add("U_JC1_EndCust", s)
-                AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_ShortDesc", 30) '
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_EndCust", s) '
 
 
                 If Len(sIntlDirect) > 0 Then
@@ -5436,32 +5436,40 @@ InvalidCustomer:
         Dim rs As SAPbobsCOM.Recordset, sSQL As String
         Dim sCommand, sName As String, jsObj, jsBody As JsonObject, jsArray As JsonArray
 
+        Try
 
-        If bServiceLayer Then
 
-            sCommand = "Users('" & sUserCode & "')"
-            jsObj = Get_PostJson("GET", sCommand)
-            If IsNothing(jsObj) Then
-                Return sUserCode & " Not Found"
+
+            If bServiceLayer Then
+
+                sCommand = "Users?$filter=UserName eq '" & sUserCode & "'"
+                jsObj = Get_PostJson("GET", sCommand)
+                jsArray = jsObj("value")
+                If jsArray.Length > 0 Then
+                    sName = jsObj("U_NAME")
+                    Return sName
+                Else
+                    Return sUserCode & " Not Found"
+                End If
+
             Else
-                sName = jsObj("U_NAME")
-                Return sName
-            End If
-        Else
-            sSQL = "Select ""U_NAME"" from ""OUSR"" Where ""USER_CODE"" = '" & sUserCode & "'"
-            rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-            rs.DoQuery(sSQL)
+                sSQL = "Select ""U_NAME"" from ""OUSR"" Where ""USER_CODE"" = '" & sUserCode & "'"
+                rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+                rs.DoQuery(sSQL)
 
-            If rs.RecordCount > 0 = True Then
-                Return rs.Fields.Item(0).Value.ToString.Trim
-            Else
-                Return sUserCode & " Not Found"
+                If rs.RecordCount > 0 = True Then
+                    Return rs.Fields.Item(0).Value.ToString.Trim
+                Else
+                    Return sUserCode & " Not Found"
+                End If
+
             End If
 
-        End If
 
-
-
+        Catch ex As Exception
+            Dim ex1 As New Exception("GetUserName " & ex.Message)
+            Throw ex1
+        End Try
     End Function
     Private Sub ProcessOrderLinesSL(oQuoteProductList As CIS_API.clsProductList, oOrderJS As Jayrock.Json.JsonObject, ByRef sConfigItemCode As String, ByRef dConfigTotalQty As Double, sTaxCode As String, sWarehouse As String, dAdjustment As Double, bAdd As Boolean, dHdrDiscountPct As Double, oQuoteHeader As CIS_API.clsQuote, jsBP As JsonObject, bB1Quote As Boolean)
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate, bFirstLine As Boolean
@@ -5936,7 +5944,7 @@ Next_line:
 
 
         Catch ex As Exception
-            Dim ex1 As New Exception("HandleOnRiteCarton " & ex.Message)
+            Dim ex1 As New Exception("HandleOnRiteCartonSL " & ex.Message)
             Throw ex1
 
         End Try
