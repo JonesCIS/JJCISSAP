@@ -122,7 +122,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.50"
+        sVersion = "16.53"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -2640,13 +2640,8 @@ Curr_return:
                             'If bServiceLayer = False Then
                             ValidateCISCustomer(oQuoteHeader, oOCRD, oCIS_API, jsBP)
                             UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD, oOrderJS, jsBP)
-                            'Else
-                            '    ValidateCISCustomer(oQuoteHeader, oOCRD, oCIS_API, jsBP)
-                            '    UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD)
-                            '    'Dim ex As New Exception("Service Layer not supported for ONRITE")
-                            '    'Throw ex
 
-                            'End If
+
                         End If
 
 
@@ -2979,26 +2974,12 @@ Curr_return:
                     Throw ex
                 End If
 
+
+
+
                 tMsg = " t0.3"
 
-                If UCase(sCompanyCustomized) = "ONRITE" Then 'update the CISFields
 
-                    Try
-
-                        tMsg = " t0.3.1"
-                        UpdateCarton(sCartonID)
-                        'tMsg = " t0.3.2"
-                        'UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD)
-                        'tMsg = " t0.3.3"
-
-                    Catch ex As Exception
-
-                        Dim ex1 As New Exception("Error - Onrite Fields " & serr)
-                        Throw ex1
-
-                    End Try
-
-                End If
 
 
                 tMsg = " t1"
@@ -3032,13 +3013,34 @@ Curr_return:
 
 
                         tMsg = " t0.3.2"
-                        UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD, oOrderJS, jsBP)
+                        'UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD)
                         tMsg = " t0.3.3"
                         Trace.WriteLine("Onrite - CIS Updated")
 
                     End If
 
                 End If
+            End If 'Not Service Layer
+
+            If UCase(sCompanyCustomized) = "ONRITE" Then 'update the CISFields
+
+                Try
+
+                    tMsg = " t0.3.1"
+                    UpdateCarton(oOrderJS("U_JC1_Carton").ToString)
+                    'tMsg = " t0.3.2"
+
+                    UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD, oOrderJS, jsBP)
+                    tMsg = " t0.3.3"
+
+
+                Catch ex As Exception
+
+                    Dim ex1 As New Exception("Error - Onrite Fields " & serr)
+                    Throw ex1
+
+                End Try
+
             End If
 
             tMsg = " t3"
@@ -3987,7 +3989,7 @@ return_success:
             End If
 
             sCommand &= "$filter=U_JC1_CIS_Num eq '"
-            sCommand &= QuoteNum.Trim & "'&$select=DocEntry,DocNum,DocumentStatus,U_JC1_CIS_Id"
+            sCommand &= QuoteNum.Trim & "'&$select=DocEntry,DocNum,DocumentStatus,U_JC1_CIS_Id,U_JC1_UniqID,U_JC1_Carton"
             jsObj = Get_PostJson("GET", sCommand)
             jsArr = jsObj("value")
             Try
@@ -4202,7 +4204,12 @@ InvalidCustomer:
         If bServiceLayer Then
             sCartonID = oOrderJS("U_JC1_Carton").ToString
             sConfirmation = oOrderJS("U_JC1_UniqID").ToString
-            sEmailFlag = jsBP("U_JC1_EmailConf").ToString
+            If IsNothing(jsBP("U_JC1_EmailConf")) Then
+                sEmailFlag = "no"
+            Else
+                sEmailFlag = jsBP("U_JC1_EmailConf").ToString
+            End If
+
         Else
             sCartonID = oOrdr.UserFields.Fields.Item("U_JC1_Carton").Value.ToString.Trim
             sConfirmation = oOrdr.UserFields.Fields.Item("U_JC1_UniqID").Value.ToString.Trim
@@ -4482,14 +4489,14 @@ InvalidCustomer:
             AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_CIS_RevStat", sRevStat)
 
             If UCase(sCompanyCustomized) = "ONRITE" Then
-                If bUpdate = False Then
-                    'oOrderJS.Add("DocDueDate", Now.ToString("yyyy-MM-dd"))
-                    AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDueDate", Now.ToString("yyyy-MM-dd"))
-                    'oOrderJS.Add("U_JC1_CConfPrt", "N")
-                    AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_CConfPrt", "N")
-                    'oOrderJS.Add("U_JC1_FConfPrt", "N")
-                    AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_FConfPrt", "N")
-                End If
+                'If bUpdate = False Then
+                'oOrderJS.Add("DocDueDate", Now.ToString("yyyy-MM-dd"))
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDueDate", Now.ToString("yyyy-MM-dd"))
+                'oOrderJS.Add("U_JC1_CConfPrt", "N")
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_CConfPrt", "N")
+                'oOrderJS.Add("U_JC1_FConfPrt", "N")
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_FConfPrt", "N")
+                'End If
             Else 'standard handling    
 
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "Comments", Left(oQuoteHeader.Notes, 254))
@@ -7794,34 +7801,34 @@ Next_Bom_Item:
             Else
 
                 CreateBOMHeader(oBOM, sBom)
-                'oBOM = oCompany.GetBusinessObject(BoObjectTypes.oProductTrees)
-                'oBOM.Quantity = 1
-                'oBOM.TreeCode = sBom
-                'oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
-                'If IsNumeric(sBomDfltPrc) Then
-                '    oBOM.PriceList = sBomDfltPrc.ToString
-                'End If
+                oBOM = oCompany.GetBusinessObject(BoObjectTypes.oProductTrees)
+                oBOM.Quantity = 1
+                oBOM.TreeCode = sBom
+                oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
+                If IsNumeric(sBomDfltPrc) Then
+                    oBOM.PriceList = sBomDfltPrc.ToString
+                End If
 
 
-                'Select Case sBomType
-                '    Case "Sales"
-                '        oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iSalesTree
-                '    Case "Assembly"
-                '        oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iAssemblyTree
-                '    Case "Template"
-                '        oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iTemplateTree
-                '    Case Else 'Production
-                '        oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
-                'End Select
+                Select Case sBomType
+                    Case "Sales"
+                        oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iSalesTree
+                    Case "Assembly"
+                        oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iAssemblyTree
+                    Case "Template"
+                        oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iTemplateTree
+                    Case Else 'Production
+                        oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
+                End Select
 
-                'If bIntegration = True Then
-                '    If sIntegration = "ProductionOne" Then
-                '        oBOM.UserFields.Fields.Item("U_NBS_Lot").Value = "N"
-                '        oBOM.UserFields.Fields.Item("U_NBS_OutDays").Value = "0"
-                '        oBOM.UserFields.Fields.Item("U_NBS_DwgFile").Value = ""
-                '        oBOM.UserFields.Fields.Item("U_NBS_ECNRev").Value = ""
-                '    End If
-                'End If
+                If bIntegration = True Then
+                    If sIntegration = "ProductionOne" Then
+                        oBOM.UserFields.Fields.Item("U_NBS_Lot").Value = "N"
+                        oBOM.UserFields.Fields.Item("U_NBS_OutDays").Value = "0"
+                        oBOM.UserFields.Fields.Item("U_NBS_DwgFile").Value = ""
+                        oBOM.UserFields.Fields.Item("U_NBS_ECNRev").Value = ""
+                    End If
+                End If
 
                 bFirst = True
 
