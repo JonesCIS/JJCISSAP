@@ -4516,8 +4516,9 @@ InvalidCustomer:
             AddOrUpdateJSONField(oOrderJS, bUpdate, "Confirmed", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
 
             AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_QNOTES", oQuoteHeader.Notes1) '
-            'oOrderJS.Add("U_JC1_ShortDesc", Left(oQuoteHeader.ShortDescription, 254))
+
             AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_ShortDesc", Left(oQuoteHeader.ShortDescription, 254))
+
             If Not SkipShipTo Then
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "ShipToCode", oQuoteHeader.ShipName)
             End If
@@ -4803,7 +4804,6 @@ InvalidCustomer:
                 End If
 
                 s = Left(oOrderJS("U_JC1_ShortDesc"), 30)
-                'oOrderJS.Add("U_JC1_EndCust", s)
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_EndCust", s) '
 
 
@@ -4813,7 +4813,6 @@ InvalidCustomer:
                     sIntlDirect = ""
                 End If
                 Try
-                    'oOrderJS.Add("U_JC1_IntlDirect", Left(sIntlDirect, 1))
                     AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_IntlDirect", Left(sIntlDirect, 1)) '
                 Catch ex As Exception
 

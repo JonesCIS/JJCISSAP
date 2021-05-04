@@ -122,6 +122,7 @@ Public Class clsORD
         MyBase.New()
         Dim Msg As String = "", sDBVersion As String, dStart As Date, iret As Integer
         Dim sYN, sValue, sExtUrl As String, response 'As com.decisiondesign.cisb1uat_dbserv.clsDataSetResponse
+        Dim sYN, sValue, sExtUrl As String, response 'As com.decisiondesign.cisb1uat_dbserv.clsDataSetResponseend
         'Dim NQResponse As com.decisiondesign.cisb1uat_dbserv.clsNonQueryResponse
         'Dim nqresult As com.decisiondesign.cisb1uat_dbserv.clsNonQueryResponse
         Dim ds As DataSet, sSQL, sVersion As String
@@ -355,7 +356,6 @@ Public Class clsORD
                     AddOneConfigRecord("AltPrLst", "Alternate Price Lists", "N", sTname, "")
                     AddOneConfigRecord("SpeclPrc", "Special Pricing", "N", sTname, "")
                     AddOneConfigRecord("SlsRepCk", "Validate Default Sales Rep in CIS", "N", sTname, "")
-                    AddOneConfigRecord("MsrpPriceList", "Msrp Price List", "N", sTname, "")
                     AddOneConfigRecord("MsrpPriceList", "Msrp Price List", "N", sTname, "")
                     AddOneConfigRecord("mPlaceOr", "PLACEORDER method", "Y", sTname, "")
                     AddOneConfigRecord("mUpdtOrd", "UPDATEORDER method", "N", sTname, "")
@@ -5293,6 +5293,7 @@ Next_Field:
                     End If
 
                     If oCISDLL2.sCustomerConfirmation.Trim = "Y" Then
+
                         oItem = oForm.Items.Add("btnCustCnf", it_BUTTON)
                         oBtn = oItem.Specific
                         oBtn.Caption = "Customer Confirmation"
