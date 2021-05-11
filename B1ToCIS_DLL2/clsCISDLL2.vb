@@ -4566,6 +4566,12 @@ InvalidCustomer:
 
             'set contact person to default
             Try
+                iContactCode = GetContactPersonCode(jsBP("CardCode"), jsBP("ContactPerson"), jsBP)
+            Catch ex As Exception
+                iContactCode = 0
+            End Try
+
+            Try
                 s = ""
                 If Not IsNothing(oQuoteHeader.Contact) Then
                     If Not IsNothing(oQuoteHeader.Contact.ExternalReference1) Then
@@ -4584,15 +4590,9 @@ InvalidCustomer:
                 'Do nothing - just leave it blank
             End Try
 
-
-
-
-            'iContactCode = GetContactPersonCode(jsBP("CardCode"), jsBP("ContactPerson"), jsBP)
-            'If iContactCode <> -1 Then
-            '    'oOrderJS.Add("ContactPersonCode", iContactCode)
-
-            'End If
-
+            If iContactCode > 0 Then
+                oOrderJS.Add("ContactPersonCode", iContactCode)
+            End If
 
 
             sShipType = ""
@@ -9497,26 +9497,23 @@ Next_Bom_Item:
 
     End Function
     Sub PopulateB1Object(oOrderJS As Jayrock.Json.JsonObject, ByRef oOrdr As SAPbobsCOM.Documents, bUpdate As Boolean, bB1Quote As Boolean)
-        Dim o As Object
+        Dim o As Object, s As String
         Dim DocumentLine As Jayrock.Json.JsonObject, bFirst As Boolean
         Dim DocumentSpecialLine, DocumentAdditionalExpense As Jayrock.Json.JsonObject
         Dim UFieldName As String, jsItem As Jayrock.Json.JsonMember, iPayterms, iShippingType As Integer
-        Dim iShippingMethod, iBranch As Integer
-
-
+        Dim iShippingMethod, iBranch As Integer, iContactCode As Integer
 
         Try
 
-            If bUpdate = False Then
+            If bUpdate Then
+                s = oOrdr.DocEntry.ToString
+            Else
                 If bB1Quote Then
-
                     oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oQuotations)
                 Else
                     oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
                 End If
             End If
-
-
 
             oOrdr.CardCode = oOrderJS("CardCode")
             oOrdr.DocDate = oOrderJS("DocDate")
@@ -9535,7 +9532,16 @@ Next_Bom_Item:
             oOrdr.NumAtCard = oOrderJS("NumAtCard")
             oOrdr.SalesPersonCode = oOrderJS("SalesPersonCode")
             oOrdr.DocCurrency = oOrderJS("DocCurrency")
-            oOrdr.ContactPersonCode = oOrderJS("ContactPersonCode")
+
+            Try
+                iContactCode = oOrderJS("ContactPersonCode")
+            Catch ex As Exception
+                iContactCode = 0
+            End Try
+            If iContactCode > 0 Then
+                oOrdr.ContactPersonCode = iContactCode
+            End If
+
             If IsNumeric(oOrderJS("PaymentGroupCode")) Then
                 iPayterms = oOrderJS("PaymentGroupCode")
             Else
@@ -9703,30 +9709,41 @@ Next_Bom_Item:
             Next
 
             bFirst = True
+
             If bUpdate Then
-                For i = 1 To oOrdr.
-                    oOrdr.SpecialLines.SetCurrentLine(0)
-                    oOrdr.SpecialLines.Delete()
+
+                'THIS WON'T WORK - THERE IS NO DELETE METHOD FOR EXPENSES
+                'For i = 1 To oOrdr.Expenses.Count
+                '    oOrdr.Expenses.SetCurrentLine(0)
+                '    oOrdr.Expenses.Delete
+                'Next
+
+
+
+            Else
+
+                'For Add only
+
+                For Each DocumentAdditionalExpense In oOrderJS("DocumentAdditionalExpenses")
+
+
+                    If bFirst = True Then
+                        bFirst = False
+                    Else
+                        oOrdr.Expenses.Add()
+                    End If
+
+                    oOrdr.Expenses.ExpenseCode = DocumentAdditionalExpense("ExpenseCode")
+                    oOrdr.Expenses.LineTotal = DocumentAdditionalExpense("LineGross")
+                    oOrdr.Expenses.TaxCode = sTaxExemptCode
+
+                    'oOrdr.Expenses.TaxLiable = DocumentAdditionalExpense("TaxLiable")
+                    '???? oOrdr.Document_LinesAdditionalExpenses.TaxLiable = DocumentSpecialLine("DistributionMethod")
                 Next
+
             End If
 
-            For Each DocumentAdditionalExpense In oOrderJS("DocumentAdditionalExpenses")
 
-
-                If bFirst = True Then
-                    bFirst = False
-                Else
-                    oOrdr.Expenses.Add()
-                End If
-
-                oOrdr.Expenses.ExpenseCode = DocumentAdditionalExpense("ExpenseCode")
-                oOrdr.Expenses.LineTotal = DocumentAdditionalExpense("LineGross")
-                oOrdr.Expenses.TaxCode = sTaxExemptCode
-
-                'oOrdr.Expenses.TaxLiable = DocumentAdditionalExpense("TaxLiable")
-                '???? oOrdr.Document_LinesAdditionalExpenses.TaxLiable = DocumentSpecialLine("DistributionMethod")
-
-            Next
 
         Catch ex As Exception
             Dim ex1 As New Exception("PopulateB1Object: " & ex.Message & " " & ex.StackTrace)

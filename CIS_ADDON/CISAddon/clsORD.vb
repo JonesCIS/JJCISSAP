@@ -122,7 +122,6 @@ Public Class clsORD
         MyBase.New()
         Dim Msg As String = "", sDBVersion As String, dStart As Date, iret As Integer
         Dim sYN, sValue, sExtUrl As String, response 'As com.decisiondesign.cisb1uat_dbserv.clsDataSetResponse
-        Dim sYN, sValue, sExtUrl As String, response 'As com.decisiondesign.cisb1uat_dbserv.clsDataSetResponseend
         'Dim NQResponse As com.decisiondesign.cisb1uat_dbserv.clsNonQueryResponse
         'Dim nqresult As com.decisiondesign.cisb1uat_dbserv.clsNonQueryResponse
         Dim ds As DataSet, sSQL, sVersion As String
