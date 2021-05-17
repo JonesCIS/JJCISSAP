@@ -2743,7 +2743,7 @@ Curr_return:
                 'Dim ex As New Exception("Service Layer not supported for ONRITE")
                 'Throw ex
                 'Else
-                '    oCompany.StartTransaction()
+                oCompany.StartTransaction()
                 '    Trace.WriteLine("Transaction Started: " & Now.ToString("yyyyMMdd:hh-mm:ss"))
                 'End If
 
@@ -3931,13 +3931,17 @@ return_success:
                 oDoc.Browser.MoveFirst()
 
                 oDocJS = New Jayrock.Json.JsonObject
-                oDocJS.Add("DocumentStatus", oDoc.DocumentStatus.ToString)
-                oDocJS.Add("U_JC1_CIS_Num", oDoc.UserFields.Fields.Item("U_JC1_CIS_Num").Value)
-                oDocJS.Add("U_JC1_CIS_Id", sQuoteID)
                 oDocJS.Add("DocNum", oDoc.DocNum)
+                oDocJS.Add("DocumentStatus", oDoc.DocumentStatus.ToString)
+                oDocJS.Add("U_JC1_CIS_Id", sQuoteID)
+                oDocJS.Add("U_JC1_CIS_Num", oDoc.UserFields.Fields.Item("U_JC1_CIS_Num").Value)
+                oDocJS.Add("U_JC1_Carton", oDoc.UserFields.Fields.Item("U_JC1_Carton").Value)
+                oDocJS.Add("U_JC1_UniqID", oDoc.UserFields.Fields.Item("U_JC1_UniqID").Value)
+
                 oDocJS.Add("Cancelled", oDoc.Cancelled.ToString)
 
                 sDocentry = oDoc.DocEntry.ToString
+
                 Return True
             Else
                 oDoc = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
@@ -4489,17 +4493,15 @@ InvalidCustomer:
             AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_CIS_RevStat", sRevStat)
 
             If UCase(sCompanyCustomized) = "ONRITE" Then
-                'If bUpdate = False Then
-                'oOrderJS.Add("DocDueDate", Now.ToString("yyyy-MM-dd"))
+
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDueDate", Now.ToString("yyyy-MM-dd"))
-                'oOrderJS.Add("U_JC1_CConfPrt", "N")
-                AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_CConfPrt", "N")
-                'oOrderJS.Add("U_JC1_FConfPrt", "N")
-                AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_FConfPrt", "N")
-                'End If
+                If bUpdate = False Then
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_CConfPrt", "N")
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_FConfPrt", "N")
+                End If
             Else 'standard handling    
 
-                AddOrUpdateJSONField(oOrderJS, bUpdate, "Comments", Left(oQuoteHeader.Notes, 254))
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "Comments", Left(oQuoteHeader.Notes, 254))
 
                 If UCase(sCompanyCustomized) = "LECO" Then
                     AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDueDate", oQuoteHeader.ValidUntilDate.ToString("yyyy-MM-dd"))
@@ -4591,7 +4593,7 @@ InvalidCustomer:
             End Try
 
             If iContactCode > 0 Then
-                oOrderJS.Add("ContactPersonCode", iContactCode)
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "ContactPersonCode", iContactCode)
             End If
 
 
@@ -5157,7 +5159,7 @@ InvalidCustomer:
 
     End Function
     Private Function GetContactPersonCode(sCardCode As String, sContactName As String, Optional jsBP As JsonObject = Nothing) As Integer
-        Dim sSQL As String, rs As SAPbobsCOM.Recordset, sErrorMsg As String, iCode As Integer, sName As String
+        Dim sSQL As String, rs As SAPbobsCOM.Recordset, sErrorMsg, s As String, iCode As Integer, sName As String
         Dim jsArr As JsonArray, jsItem, jsArrayItem As JsonObject
 
 
@@ -5166,16 +5168,19 @@ InvalidCustomer:
             iCode = -1
 
             If bServiceLayer Then
+
                 If Not IsNothing(jsBP) Then
                     '''!!!This is not working???
 
 
-                    'jsArr = jsBP("ContactEmployees")
-                    'For Each jsItem In jsArr
-                    '    If jsItem("Name") = sContactName Then
-                    '        iCode = jsItem("InternalCode")
-                    '    End If
-                    'Next
+                    jsArr = jsBP("ContactEmployees")
+                    s = jsArr.ToString
+
+                    For Each jsItem In jsArr
+                        If jsItem("Name") = sContactName Then
+                            iCode = jsItem("InternalCode").ToString
+                        End If
+                    Next
                 End If
 
             Else
@@ -5944,9 +5949,19 @@ Next_line:
             sComments = sFactory & " " & oOrderJS("Comments")
             oOrderJS("Comments") = Left(sComments, 254)
 
-            sCartonID = HandleCartonID(sFactory, dConfigTotalQty, dtCarton, True)
-            oOrderJS.Add("U_JC1_Carton", sCartonID)
-            oOrderJS.Add("U_CON_CartonShipdat", dtCarton.ToString("yyyy-MM-dd"))
+            Try
+                sCartonID = oOrderJS("U_JC1_Carton")
+            Catch ex As Exception
+                sCartonID = ""
+            End Try
+
+            If sCartonID = "" Then
+                sCartonID = HandleCartonID(sFactory, dConfigTotalQty, dtCarton, True)
+                oOrderJS.Add("U_JC1_Carton", sCartonID)
+                oOrderJS.Add("U_CON_CartonShipdat", dtCarton.ToString("yyyy-MM-dd"))
+            End If
+
+
 
 
         Catch ex As Exception
@@ -9583,6 +9598,8 @@ Next_Bom_Item:
             '"TotalDiscount"
             'oOrdr.TotalDiscount = oOrderJS("TotalDiscount") 'Read only - wont work
             oOrdr.DiscountPercent = oOrderJS("DiscountPercent")
+
+
             If oOrderJS("Confirmed") = SAPbobsCOM.BoYesNoEnum.tNO.ToString.ToString Then
                 oOrdr.Confirmed = SAPbobsCOM.BoYesNoEnum.tNO
             Else
