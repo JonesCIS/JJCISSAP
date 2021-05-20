@@ -776,7 +776,7 @@ Public Class clsORD
                     addField("ORDR", "CON_CartonShipdat", "Carton Ship Date", db_Date, 14, st_None, "", "", "")
                     AddAlphaField("ORDR", "JC1_IntlDirect", "International Direct", 1, "Y,N", "Yes, No", "Y")
                     AddAlphaField("ORDR", "CON_OrdKeyer", "Order Keyer", 20)
-                    addField("ORDR", "CON_ShippingNt", "Carton ID", db_Memo, 9000, st_None, "", "", "")
+                    addField("ORDR", "CON_ShippingNt", "Shipping Note", db_Memo, 9000, st_None, "", "", "")
                     AddAlphaField("ORDR", "CON_Stock", "Stock Order", 1, "Y,N", "Yes, No", "Y")
 
                     addField("RDR1", "JC1_UniqID", "Unique ID", db_Alpha, 30, st_None, "", "", "")

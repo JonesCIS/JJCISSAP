@@ -4227,7 +4227,11 @@ InvalidCustomer:
             sEmailFlag = "no"
         End If
 
-        UpdateCISFields(sCartonID, sConfirmation, sQuoteID, sEmailFlag.ToString, oCIS_API)
+        If oCompany.CompanyName <> "SBOTESTUS" Then
+            UpdateCISFields(sCartonID, sConfirmation, sQuoteID, sEmailFlag.ToString, oCIS_API)
+        End If
+
+
 
     End Sub
 
@@ -4501,7 +4505,7 @@ InvalidCustomer:
                 End If
             Else 'standard handling    
 
-                    AddOrUpdateJSONField(oOrderJS, bUpdate, "Comments", Left(oQuoteHeader.Notes, 254))
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "Comments", Left(oQuoteHeader.Notes, 254))
 
                 If UCase(sCompanyCustomized) = "LECO" Then
                     AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDueDate", oQuoteHeader.ValidUntilDate.ToString("yyyy-MM-dd"))
@@ -4715,20 +4719,14 @@ InvalidCustomer:
                 'End If
 
             End If
-            'oOrderJS.Add("DiscountPercent", dDiscountPct)
-            AddOrUpdateJSONField(oOrderJS, bUpdate, "DiscountPercent", dDiscountPct) '
+            AddOrUpdateJSONField(oOrderJS, bUpdate, "DiscountPercent", dDiscountPct) 'oOrderJS("DiscountPercent")
 
 
             If UCase(sCompanyCustomized) = "BOGEN" Then
-                'oOrderJS.Add("U_V33_ORDR_TAKER", "CIS")
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "U_V33_ORDR_TAKER", "CIS") '
-                'oOrderJS.Add("U_V33_CSR_HOLD2", "Yes")
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "U_V33_CSR_HOLD2", "Yes") '
-                'oOrderJS.Add("U_V33_SO_TYPE", "Finished Goods")
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "U_V33_SO_TYPE", "Finished Goods") '
-                'oOrderJS.Add("U_BGN_SO_CNTCT_TYPE", "CIS")
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "U_BGN_SO_CNTCT_TYPE", "CIS") '
-                'oOrderJS("Confirmed") = BoYesNoEnum.tNO.ToString
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "Confirmed", BoYesNoEnum.tNO.ToString) '
 
 
@@ -4837,7 +4835,7 @@ InvalidCustomer:
                 End If
 
                 'oOrderJS("DiscountPercent") = 0
-                AddOrUpdateJSONField(oOrderJS, bUpdate, "DiscountPercent", 0) '
+
             End If
 
 
@@ -5343,6 +5341,11 @@ InvalidCustomer:
 
         bFound = False
         Try
+
+
+            If oCompany.CompanyName = "SBOTESTUS" Then
+                sOrderType = "ZZ"
+            End If
 
             If bServiceLayer Then
 
@@ -5933,8 +5936,14 @@ Next_line:
 
 
             If sConfigItemCode.Trim = "" Then
-                Dim ex As New Exception("Generic Item not defined for this model.")
-                Throw ex
+                If oCompany.CompanyName = "SBOTESTUS" Then
+                    sConfigItemCode = "GENERIC"
+
+                Else
+                    Dim ex As New Exception("Generic Item not defined for this model.")
+                    Throw ex
+                End If
+
             End If
 
             GetItemDesc(oCompany, sConfigItemCode, sFactory, sSalesitem)
@@ -9620,86 +9629,200 @@ Next_Bom_Item:
 
             bFirst = True
             If bUpdate Then
-                For i = 1 To oOrdr.Lines.Count
-                    oOrdr.Lines.SetCurrentLine(0)
-                    oOrdr.Lines.Delete()
+                If sCompanyCustomized = "ONRITE" Then
+                    'OnRite just splits out items so the qantities will always be 1.
+                    'The price is always the same
+                    'If the Quantity has changed then there will be a different number of lines
+                    'The there are additional line items then add them and increment the unique id
+                    Dim iOrderLines As Integer = oOrdr.Lines.Count, QuoteLineArray As JsonArray, sCarton, sUniqueID As String
+                    QuoteLineArray = oOrderJS("DocumentLines")
+                    Dim iQuoteLines As Integer = QuoteLineArray.Count, iLoops, i, j As Integer
+                    If iQuoteLines > iOrderLines Then
+                        iLoops = iOrderLines
+                        'copy then add the extra
+
+                    ElseIf iOrderLines > iQuoteLines Then
+                        'delete the extra order lines
+                        iLoops = iQuoteLines
+
+                        For j = iQuoteLines To iOrderLines - 1
+                            oOrdr.Lines.SetCurrentLine(j)
+                            oOrdr.Lines.Delete()
+                        Next
+
+                    Else 'they are the same
+                        iLoops = iOrderLines
+                    End If
+
+
+
+                    For i = 0 To iLoops - 1
+                        oOrdr.Lines.SetCurrentLine(i)
+                        DocumentLine = QuoteLineArray(i)
+                        oOrdr.Lines.UnitPrice = DocumentLine("UnitPrice")
+                        oOrdr.Lines.DiscountPercent = DocumentLine("DiscountPercent")
+                        If Not IsNothing(DocumentLine("ItemDescription")) Then
+                            If DocumentLine("ItemDescription").Trim <> "" Then
+                                oOrdr.Lines.ItemDescription = DocumentLine("ItemDescription")
+                            End If
+                        End If
+                        oOrdr.Lines.Quantity = DocumentLine("Quantity")
+
+                        sCarton = DocumentLine("U_JC1_Carton")
+
+                    Next
+
+                    sUniqueID = oOrdr.Lines.UserFields.Fields.Item("U_JC1_UniqID").Value
+                    sCarton = oOrdr.Lines.UserFields.Fields.Item("U_JC1_Carton").Value
+
+
+                    If iQuoteLines > iOrderLines Then
+                        DocumentLine = QuoteLineArray(i - 1)
+                        Dim arU() As String, sSuffix, sPrefix, sNewSuffix, sNewUniqueID As String, iNum As Integer
+                        sUniqueID = DocumentLine("U_JC1_UniqID")
+                        arU = sUniqueID.Split("-")
+                        sPrefix = arU(0)
+                        sSuffix = arU(1)
+                        iNum = CInt(sSuffix)
+                        For j = 1 To iQuoteLines - iOrderLines
+
+                            'Add the new lines here
+                            oOrdr.Lines.Add()
+                            oOrdr.Lines.DiscountPercent = DocumentLine("DiscountPercent")
+                            oOrdr.Lines.ItemCode = DocumentLine("ItemCode")
+                            If Not IsNothing(DocumentLine("ItemDescription")) Then
+                                If DocumentLine("ItemDescription").Trim <> "" Then
+                                    oOrdr.Lines.ItemDescription = DocumentLine("ItemDescription")
+                                End If
+                            End If
+                            oOrdr.Lines.UnitPrice = DocumentLine("UnitPrice")
+                            If Not String.IsNullOrEmpty(DocumentLine("TaxCode")) Then
+                                oOrdr.Lines.TaxCode = DocumentLine("TaxCode")
+                            ElseIf sTaxExemptCode.Trim <> "" Then
+                                oOrdr.Lines.TaxCode = sTaxExemptCode.Trim
+                            End If
+
+                            Try
+                                iShippingMethod = CInt(DocumentLine("ShippingMethod"))
+                                If iShippingMethod <> 0 Then
+                                    oOrdr.Lines.ShippingMethod = iShippingMethod
+                                End If
+                            Catch ex As Exception
+                            End Try
+
+                            Try
+                                oOrdr.Lines.ShipDate = DocumentLine("ShipDate")
+                            Catch ex As Exception
+                            End Try
+                            oOrdr.Lines.Quantity = DocumentLine("Quantity")
+
+
+
+                            For Each jsItem In DocumentLine
+                                If Left(jsItem.Name, 2) = "U_" Then
+                                    If jsItem.Name = "U_JC1_UniqID" Then
+                                        iNum = iNum + 1
+
+                                        sNewSuffix = Microsoft.VisualBasic.Format(iNum, "000")
+                                        sNewUniqueID = sPrefix + "-" + sNewSuffix
+                                        oOrdr.Lines.UserFields.Fields.Item("U_JC1_UniqID").Value = sNewUniqueID
+                                    Else
+                                        Try
+                                            oOrdr.Lines.UserFields.Fields.Item(jsItem.Name).Value = jsItem.Value
+                                        Catch ex As Exception
+                                            o = o
+                                        End Try
+                                    End If
+                                End If
+                            Next
+
+                        Next
+
+                    End If
+
+
+                End If 'Onrite
+
+
+
+
+            Else
+
+                For Each DocumentLine In oOrderJS("DocumentLines")
+
+                    If bFirst = True Then
+                        bFirst = False
+                    Else
+                        oOrdr.Lines.Add()
+                    End If
+
+
+                    oOrdr.Lines.LineType = BoDocLineType.dlt_Regular
+                    Try
+                        If DocumentLine("LineType") = BoDocLineType.dlt_Alternative.ToString Then
+                            oOrdr.Lines.LineType = BoDocLineType.dlt_Alternative
+                        End If
+                    Catch ex As Exception
+                        'do nothing
+                    End Try
+
+
+                    oOrdr.Lines.DiscountPercent = DocumentLine("DiscountPercent")
+                    oOrdr.Lines.ItemCode = DocumentLine("ItemCode")
+
+                    If Not IsNothing(DocumentLine("ItemDescription")) Then
+                        If DocumentLine("ItemDescription").Trim <> "" Then
+                            oOrdr.Lines.ItemDescription = DocumentLine("ItemDescription")
+                        End If
+                    End If
+
+                    oOrdr.Lines.UnitPrice = DocumentLine("UnitPrice")
+                    If Not String.IsNullOrEmpty(DocumentLine("TaxCode")) Then
+                        oOrdr.Lines.TaxCode = DocumentLine("TaxCode")
+                    ElseIf sTaxExemptCode.Trim <> "" Then
+                        oOrdr.Lines.TaxCode = sTaxExemptCode.Trim
+                    End If
+
+
+                    Try
+                        iShippingMethod = CInt(DocumentLine("ShippingMethod"))
+                        If iShippingMethod <> 0 Then
+                            oOrdr.Lines.ShippingMethod = iShippingMethod
+                        End If
+
+                    Catch ex As Exception
+                        'Try
+                        '    iShippingMethod = iShippingType
+                        '    oOrdr.Lines.ShippingMethod = iShippingMethod
+                        'Catch ex1 As Exception
+                        '    Dim ex2 As New Exception("Error in populating line shipping type!")
+                        '    Throw ex2
+                        'End Try
+
+                    End Try
+
+                    Try
+                        oOrdr.Lines.ShipDate = DocumentLine("ShipDate")
+                    Catch ex As Exception
+                    End Try
+
+                    oOrdr.Lines.Quantity = DocumentLine("Quantity")
+
+
+
+                    For Each jsItem In DocumentLine
+                        If Left(jsItem.Name, 2) = "U_" Then
+                            Try
+                                oOrdr.Lines.UserFields.Fields.Item(jsItem.Name).Value = jsItem.Value
+                            Catch ex As Exception
+                                o = o
+                            End Try
+                        End If
+                    Next
                 Next
+
             End If
 
-
-
-            For Each DocumentLine In oOrderJS("DocumentLines")
-
-                If bFirst = True Then
-                    bFirst = False
-                Else
-                    oOrdr.Lines.Add()
-                End If
-
-
-                oOrdr.Lines.LineType = BoDocLineType.dlt_Regular
-                Try
-                    If DocumentLine("LineType") = BoDocLineType.dlt_Alternative.ToString Then
-                        oOrdr.Lines.LineType = BoDocLineType.dlt_Alternative
-                    End If
-                Catch ex As Exception
-                    'do nothing
-                End Try
-
-
-                oOrdr.Lines.DiscountPercent = DocumentLine("DiscountPercent")
-                oOrdr.Lines.ItemCode = DocumentLine("ItemCode")
-
-                If Not IsNothing(DocumentLine("ItemDescription")) Then
-                    If DocumentLine("ItemDescription").Trim <> "" Then
-                        oOrdr.Lines.ItemDescription = DocumentLine("ItemDescription")
-                    End If
-                End If
-
-                oOrdr.Lines.UnitPrice = DocumentLine("UnitPrice")
-                If Not String.IsNullOrEmpty(DocumentLine("TaxCode")) Then
-                    oOrdr.Lines.TaxCode = DocumentLine("TaxCode")
-                ElseIf sTaxExemptCode.Trim <> "" Then
-                    oOrdr.Lines.TaxCode = sTaxExemptCode.Trim
-                End If
-
-
-                Try
-                    iShippingMethod = CInt(DocumentLine("ShippingMethod"))
-                    If iShippingMethod <> 0 Then
-                        oOrdr.Lines.ShippingMethod = iShippingMethod
-                    End If
-
-                Catch ex As Exception
-                    'Try
-                    '    iShippingMethod = iShippingType
-                    '    oOrdr.Lines.ShippingMethod = iShippingMethod
-                    'Catch ex1 As Exception
-                    '    Dim ex2 As New Exception("Error in populating line shipping type!")
-                    '    Throw ex2
-                    'End Try
-
-                End Try
-
-                Try
-                    oOrdr.Lines.ShipDate = DocumentLine("ShipDate")
-                Catch ex As Exception
-                End Try
-
-                oOrdr.Lines.Quantity = DocumentLine("Quantity")
-
-
-
-                For Each jsItem In DocumentLine
-                    If Left(jsItem.Name, 2) = "U_" Then
-                        Try
-                            oOrdr.Lines.UserFields.Fields.Item(jsItem.Name).Value = jsItem.Value
-                        Catch ex As Exception
-                            o = o
-                        End Try
-                    End If
-                Next
-            Next
 
 
             bFirst = True
@@ -10016,13 +10139,34 @@ Next_Bom_Item:
 
 
 
-            sSQL = "Select isnull(count(*),0) from ordr  with(NOLOCK)  where ordr.U_JC1_Carton = '" & sCode & "'"
+            Dim bHANA As Boolean 'Where is this?
+            If oCompany.CompanyName = "SBOTESTUS" Then
+                bHANA = True
+            End If
+
+            If bHANA Then
+                sSQL = "Select IFNULL(count(*),0) from ordr  where ordr.""U_JC1_Carton"" = '" & sCode & "'"
+            Else
+                sSQL = "Select isnull(count(*),0) from ordr  with(NOLOCK)  where ordr.U_JC1_Carton = '" & sCode & "'"
+            End If
+
             rs.DoQuery(sSQL)
             iOrders = rs.Fields.Item(0).Value
+            If bHANA Then
+                sSQL = "Select IFNULL(Sum(""Quantity""),0)  from rdr1  where rdr1.""U_JC1_Carton"" = '" & sCode & "'"
+            Else
+                sSQL = "select isnull(Sum(Quantity),0) from rdr1  with(NOLOCK) where rdr1.U_JC1_Carton = '" & sCode & "'"
+            End If
 
-            sSQL = "select isnull(Sum(Quantity),0) from rdr1  with(NOLOCK) where rdr1.U_JC1_Carton = '" & sCode & "'"
+
+
             rs.DoQuery(sSQL)
-            iUnits = rs.Fields.Item(0).Value
+            Try
+                iUnits = rs.Fields.Item(0).Value
+            Catch ex As Exception
+                iUnits = 0
+            End Try
+
 
 
 
@@ -10318,10 +10462,6 @@ Next_Bom_Item:
                 sLineDescription = ""
             End If
 
-            If sLineDescription.Trim <> "" Then
-                oThisLine.Add("ItemDescription", Left(sLineDescription, 100))
-            End If
-
 
             oThisLine.Add("UnitPrice", dCalcPrice)
             If sTaxCode.Trim <> "" Then
@@ -10388,10 +10528,18 @@ Next_Bom_Item:
                 sPO = oOrderJS("NumAtCard")
 
 
-                If sPO.Trim = "CUSTOM" Then
-                    oThisLine.Add("ItemDescription", sEndCust)
+                If UCase(sCompanyCustomized) = "ONRITE" Then
+
+                    If sPO.Trim = "CUSTOM" Then
+                        oThisLine.Add("ItemDescription", sEndCust)
+                    Else
+                        oThisLine.Add("ItemDescription", sEndCust & " " & sPO)
+                    End If
                 Else
-                    oThisLine.Add("ItemDescription", sEndCust & " " & sPO)
+                    If sLineDescription.Trim <> "" Then
+                        oThisLine.Add("ItemDescription", Left(sLineDescription, 100))
+                    End If
+
                 End If
 
                 Try
