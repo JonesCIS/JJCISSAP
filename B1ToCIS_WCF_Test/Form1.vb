@@ -212,7 +212,7 @@ Public Class Form1
                 'TextBox1.Text = "{""quoteid"":""10065"",""prodmode"":False}"
                 'TextBox1.Text = "{""parameters"":""%7b%22quoteid%22%3a100030%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22CIS_API%2c1%22%7d"",""quoteid"":""100030"",""prodmode"":true,""debug"":false}"
                 'TextBox1.Text = "{""quoteid"":""100527"",""prodmode"":True}"
-                TextBox1.Text = "{""parameters"":""%7b%22quoteid%22%3a10094%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""10094"",""prodmode"":true,""debug"":false}"
+                TextBox1.Text = "{""parameters"":""%7b%22quoteid%22%3a10063%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22SBOTESTUS%2c1%22%7d"",""quoteid"":""10063"",""prodmode"":true,""debug"":false}"
             Case "UPDATECUSTOMER"
                 TextBox1.Text = "{""cardcode"":""1130641"",""prodmode"":True}"
             Case "UPDATEORDERTEST"
