@@ -9636,7 +9636,7 @@ Next_Bom_Item:
                     'The there are additional line items then add them and increment the unique id
                     Dim iOrderLines As Integer = oOrdr.Lines.Count, QuoteLineArray As JsonArray, sCarton, sUniqueID As String
                     QuoteLineArray = oOrderJS("DocumentLines")
-                    Dim iQuoteLines As Integer = QuoteLineArray.Count, iLoops, i, j As Integer
+                    Dim iQuoteLines As Integer = QuoteLineArray.Count, iLoops, iToDelete, iStartDelete, iEndDelete, i, j As Integer
                     If iQuoteLines > iOrderLines Then
                         iLoops = iOrderLines
                         'copy then add the extra
@@ -9644,8 +9644,11 @@ Next_Bom_Item:
                     ElseIf iOrderLines > iQuoteLines Then
                         'delete the extra order lines
                         iLoops = iQuoteLines
+                        iToDelete = iOrderLines - iQuoteLines '3
+                        iStartDelete = iOrderLines - 1 'The last line index: 4 - 1 = 3
+                        iEndDelete = iStartDelete - iToDelete + 1 'The Last Line to delete = 1: 3 - 3 + 1
 
-                        For j = iQuoteLines To iOrderLines - 1
+                        For j = iStartDelete To iEndDelete Step -1
                             oOrdr.Lines.SetCurrentLine(j)
                             oOrdr.Lines.Delete()
                         Next
@@ -9679,7 +9682,6 @@ Next_Bom_Item:
                     If iQuoteLines > iOrderLines Then
                         DocumentLine = QuoteLineArray(i - 1)
                         Dim arU() As String, sSuffix, sPrefix, sNewSuffix, sNewUniqueID As String, iNum As Integer
-                        sUniqueID = DocumentLine("U_JC1_UniqID")
                         arU = sUniqueID.Split("-")
                         sPrefix = arU(0)
                         sSuffix = arU(1)
@@ -10168,13 +10170,21 @@ Next_Bom_Item:
             End Try
 
 
+            If bHANA Then
+                sSQL = "UPDATE ""@CON_CIS_CARTON"""
+                sSQL &= " SET "
+                sSQL &= "       ""U_CON_Orders"" = " & iOrders.ToString
+                sSQL &= "       ,""U_CON_Units"" = " & iUnits.ToString
+                sSQL &= "  WHERE ""Code"" = '" & sCode & "'"
+            Else
 
+                sSQL = "UPDATE [@CON_CIS_CARTON]"
+                sSQL &= " SET "
+                sSQL &= "       [U_CON_Orders] = " & iOrders.ToString
+                sSQL &= "       ,[U_CON_Units] = " & iUnits.ToString
+                sSQL &= "  WHERE Code = '" & sCode & "'"
+            End If
 
-            sSQL = "UPDATE [@CON_CIS_CARTON]"
-            sSQL &= " SET "
-            sSQL &= "       [U_CON_Orders] = " & iOrders.ToString
-            sSQL &= "       ,[U_CON_Units] = " & iUnits.ToString
-            sSQL &= "  WHERE Code = '" & sCode & "'"
 
             rs.DoQuery(sSQL)
         End If
