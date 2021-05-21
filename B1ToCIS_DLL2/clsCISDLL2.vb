@@ -4487,7 +4487,8 @@ InvalidCustomer:
             'oOrderJS.Add("U_JC1_CIS_Id", oQuoteHeader.QuoteId.ToString)
             AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_CIS_Id", oQuoteHeader.QuoteId.ToString)
             'oOrderJS.Add("DocDate", Now.ToString("yyyy-MM-dd"))
-            AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDate", Now.ToString("yyyy-MM-dd"))
+
+
             AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_CIS_RevNbr", oQuoteHeader.QuoteRevision.ToString)
             If oQuoteHeader.Status = CIS_API.QuoteStatus.SUPERCEDE Then
                 sRevStat = "R"
@@ -4497,28 +4498,20 @@ InvalidCustomer:
             AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_CIS_RevStat", sRevStat)
 
             If UCase(sCompanyCustomized) = "ONRITE" Then
-
-                AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDueDate", Now.ToString("yyyy-MM-dd"))
                 If bUpdate = False Then
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDueDate", Now.ToString("yyyy-MM-dd"))
                     AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_CConfPrt", "N")
                     AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_FConfPrt", "N")
                 End If
             Else 'standard handling    
-
-                AddOrUpdateJSONField(oOrderJS, bUpdate, "Comments", Left(oQuoteHeader.Notes, 254))
-
                 If UCase(sCompanyCustomized) = "LECO" Then
                     AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDueDate", oQuoteHeader.ValidUntilDate.ToString("yyyy-MM-dd"))
                 Else
                     AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDueDate", oQuoteHeader.DeliveryDueDate.ToString("yyyy-MM-dd"))
                 End If
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "Comments", Left(oQuoteHeader.Notes, 254))
             End If
 
-
-            'AddOrUpdateJSONField(oOrderJS, bUpdate, "", sValue)
-            'oOrderJS.Add("TransportationCode", "0")
-            'AddOrUpdateJSONField(oOrderJS, bUpdate, "TransportationCode", "0")
-            'oOrderJS.Add("Confirmed", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
             AddOrUpdateJSONField(oOrderJS, bUpdate, "Confirmed", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
 
             AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_QNOTES", oQuoteHeader.Notes1) '
@@ -4528,7 +4521,6 @@ InvalidCustomer:
             If Not SkipShipTo Then
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "ShipToCode", oQuoteHeader.ShipName)
             End If
-            'oOrderJS.Add("NumAtCard", oQuoteHeader.ReferenceNumber)
             AddOrUpdateJSONField(oOrderJS, bUpdate, "NumAtCard", oQuoteHeader.ReferenceNumber)
 
 
@@ -4551,7 +4543,6 @@ InvalidCustomer:
                     End If
                 End If
             End If
-            'oOrderJS.Add("SalesPersonCode", iSlsPerId)
             AddOrUpdateJSONField(oOrderJS, bUpdate, "SalesPersonCode", iSlsPerId) '
 
             'Currency
@@ -9537,15 +9528,20 @@ Next_Bom_Item:
                 Else
                     oOrdr = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oOrders)
                 End If
+
+                'Do not change dates on update
+                oOrdr.DocDate = oOrderJS("DocDate")
+                Try
+                    oOrdr.DocDueDate = oOrderJS("DocDueDate")
+                Catch ex As Exception
+                    oOrdr.DocDueDate = oOrdr.DocDate
+                End Try
             End If
 
             oOrdr.CardCode = oOrderJS("CardCode")
-            oOrdr.DocDate = oOrderJS("DocDate")
-            Try
-                oOrdr.DocDueDate = oOrderJS("DocDueDate")
-            Catch ex As Exception
-                oOrdr.DocDueDate = oOrdr.DocDate
-            End Try
+
+
+
 
             oOrdr.Comments = oOrderJS("Comments")
             Dim sShipToCode = oOrderJS("ShipToCode")

@@ -157,20 +157,6 @@ E:\GitLocalRepo\v9\cis_source1\B1ToCIS_WCF\obj\x86\Debug\Interop.SAPbobsCOM.dll
 E:\GitLocalRepo\v9\cis_source1\B1ToCIS_WCF\obj\x86\Debug\B1ToCIS_WCF.vbproj.ResolveComReference.cache
 E:\GitLocalRepo\v9\cis_source1\B1ToCIS_WCF\obj\x86\Debug\WCFWinService.exe
 E:\GitLocalRepo\v9\cis_source1\B1ToCIS_WCF\obj\x86\Debug\WCFWinService.pdb
-C:\Users\mel\git\cis_source1\B1ToCIS_WCF\bin\WCFWinService.exe.config
-C:\Users\mel\git\cis_source1\B1ToCIS_WCF\bin\WCFWinService.exe
-C:\Users\mel\git\cis_source1\B1ToCIS_WCF\bin\WCFWinService.pdb
-C:\Users\mel\git\cis_source1\B1ToCIS_WCF\bin\CISDLL2.dll
-C:\Users\mel\git\cis_source1\B1ToCIS_WCF\bin\CISDLL2.pdb
-C:\Users\mel\git\cis_source1\B1ToCIS_WCF\bin\CISDLL2.xml
-C:\Users\mel\git\cis_source1\B1ToCIS_WCF\bin\CISDLL2.dll.config
-C:\Users\mel\git\cis_source1\B1ToCIS_WCF\obj\x86\Debug\B1ToCIS_WCF.vbprojAssemblyReference.cache
-C:\Users\mel\git\cis_source1\B1ToCIS_WCF\obj\x86\Debug\Interop.SAPbobsCOM.dll
-C:\Users\mel\git\cis_source1\B1ToCIS_WCF\obj\x86\Debug\B1ToCIS_WCF.vbproj.ResolveComReference.cache
-C:\Users\mel\git\cis_source1\B1ToCIS_WCF\obj\x86\Debug\B1ToCIS_WCF.vbproj.CoreCompileInputs.cache
-C:\Users\mel\git\cis_source1\B1ToCIS_WCF\obj\x86\Debug\B1ToCIS_WCF.vbproj.CopyComplete
-C:\Users\mel\git\cis_source1\B1ToCIS_WCF\obj\x86\Debug\WCFWinService.exe
-C:\Users\mel\git\cis_source1\B1ToCIS_WCF\obj\x86\Debug\WCFWinService.pdb
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\bin\WCFWinService.exe.config
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\bin\WCFWinService.exe
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\bin\WCFWinService.pdb
@@ -185,3 +171,6 @@ E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\obj\x86\Debug\B1ToCIS_WCF.vbproj.CoreCom
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\obj\x86\Debug\B1ToCIS_WCF.vbproj.CopyComplete
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\obj\x86\Debug\WCFWinService.exe
 E:\GitLocalRepo\cis_source1\B1ToCIS_WCF\obj\x86\Debug\WCFWinService.pdb
+C:\Users\mel\git\cis_source1\B1ToCIS_WCF\obj\x86\Debug\B1ToCIS_WCF.vbprojAssemblyReference.cache
+C:\Users\mel\git\cis_source1\B1ToCIS_WCF\obj\x86\Debug\B1ToCIS_WCF.vbproj.ResolveComReference.cache
+C:\Users\mel\git\cis_source1\B1ToCIS_WCF\obj\x86\Debug\B1ToCIS_WCF.vbproj.CoreCompileInputs.cache
