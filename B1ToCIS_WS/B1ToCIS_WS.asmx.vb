@@ -2175,12 +2175,22 @@ process:
                         End If
 
                         'Check for Special Pricing
-                        sSQL = " Select ""Price"", ""Discount"" from OSPP where "
-                        'sSQL &= " (""ListNum"" = 0 or ""ListNum"" = " & PricelistToUse.Trim & ") and "
-                        sSQL &= " (""ItemCode"" = '" & sItemCode.Trim & "'"
-                        sSQL &= " and ""CardCode"" =  '" & sCardCode & "'"
-                        sSQL &= ") order by ""ListNum"""
-                        bOK = ExecuteReader(sSQL, ar, 2)
+                        Dim sSP As String
+                        sSQL = " Select ""ApyBsActSP"" from OADM "
+                        bOK = ExecuteReader(sSQL, ar, 1)
+                        sSP = ar(0).Trim
+
+                        If sSP = "Y" Then
+                            sSQL = " Select ""Price"", ""Discount"" from OSPP where "
+                            'sSQL &= " (""ListNum"" = 0 or ""ListNum"" = " & PricelistToUse.Trim & ") and "
+                            sSQL &= " (""ItemCode"" = '" & sItemCode.Trim & "'"
+                            sSQL &= " and ""CardCode"" =  '" & sCardCode & "'"
+                            sSQL &= ") order by ""ListNum"""
+                            bOK = ExecuteReader(sSQL, ar, 2)
+                        Else
+                            bOK = False
+                        End If
+
                         If bOK Then ' A Special override price has been found so use it
                             SpecialPrice = ar(0) 'Discounted - caution - price in ospp may not be up to date
                             'discount = ar(1)

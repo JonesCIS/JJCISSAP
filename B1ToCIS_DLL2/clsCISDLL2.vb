@@ -8224,6 +8224,12 @@ Next_Bom_Item:
         ExternalReference2 = ""
         ExternalReference3 = ""
 
+        'ExternalReference1
+        Try
+            ExternalReference1 = GetShipName(oCompany, oBP.ShippingType)
+        Catch
+        End Try
+
         If UCase(sCompanyCustomized) = "ONRITE" Then
 
             ExternalReference2 = oBP.UserFields.Fields.Item("U_CON_SHPNOTE").Value
@@ -8239,11 +8245,7 @@ Next_Bom_Item:
                 ExternalReference3 = "N"
             End If
         Else
-            'ExternalReference1
-            Try
-                ExternalReference1 = GetShipName(oCompany, oBP.ShippingType)
-            Catch
-            End Try
+
 
 
             'ExternalReference2
@@ -8263,7 +8265,7 @@ Next_Bom_Item:
             Catch
             End Try
 
-            'ExternalReference1
+            'ExternalReference3
             Try
                 ExternalReference3 = oBP.UserFields.Fields.Item("U_JC1_PORequired").Value
             Catch
