@@ -122,7 +122,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.53"
+        sVersion = "16.54"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -3993,7 +3993,12 @@ return_success:
             End If
 
             sCommand &= "$filter=U_JC1_CIS_Num eq '"
-            sCommand &= QuoteNum.Trim & "'&$select=DocEntry,DocNum,DocumentStatus,U_JC1_CIS_Id,U_JC1_UniqID,U_JC1_Carton"
+            If sCompanyCustomized = "ONRITE" Then
+                sCommand &= QuoteNum.Trim & "'&$select=DocEntry,DocNum,DocumentStatus,U_JC1_CIS_Id,U_JC1_UniqID,U_JC1_Carton"
+            Else
+                sCommand &= QuoteNum.Trim & "'&$select=DocEntry,DocNum,DocumentStatus,U_JC1_CIS_Id"
+            End If
+
             jsObj = Get_PostJson("GET", sCommand)
             jsArr = jsObj("value")
             Try
