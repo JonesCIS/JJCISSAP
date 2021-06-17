@@ -9547,9 +9547,6 @@ Next_Bom_Item:
 
             oOrdr.CardCode = oOrderJS("CardCode")
 
-
-
-
             oOrdr.Comments = oOrderJS("Comments")
             Dim sShipToCode = oOrderJS("ShipToCode")
             If Not String.IsNullOrEmpty(sShipToCode) Then
