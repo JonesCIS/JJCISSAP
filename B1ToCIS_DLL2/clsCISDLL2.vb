@@ -122,7 +122,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.54"
+        sVersion = "16.55"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -4548,7 +4548,14 @@ InvalidCustomer:
                     End If
                 End If
             End If
-            AddOrUpdateJSONField(oOrderJS, bUpdate, "SalesPersonCode", iSlsPerId) '
+
+            If UCase(sCompanyCustomized) = "ONRITE" Then
+                'Do nothing - skip slsper
+            Else
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "SalesPersonCode", iSlsPerId) '
+            End If
+
+
 
             'Currency
             Try
@@ -9554,7 +9561,13 @@ Next_Bom_Item:
             End If
 
             oOrdr.NumAtCard = oOrderJS("NumAtCard")
-            oOrdr.SalesPersonCode = oOrderJS("SalesPersonCode")
+
+            If UCase(sCompanyCustomized) = "ONRITE" Then
+                'Do nothing - skip slsper
+            Else
+                oOrdr.SalesPersonCode = oOrderJS("SalesPersonCode")
+            End If
+
             oOrdr.DocCurrency = oOrderJS("DocCurrency")
 
             Try
