@@ -122,7 +122,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.55"
+        sVersion = "16.56"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -3024,22 +3024,29 @@ Curr_return:
 
             If UCase(sCompanyCustomized) = "ONRITE" Then 'update the CISFields
 
-                Try
+                If oCompany.CompanyName = "SBOTESTUS" Then
+                    'Skip this if in test company
+                Else
+                    Try
 
-                    tMsg = " t0.3.1"
-                    UpdateCarton(oOrderJS("U_JC1_Carton").ToString)
-                    'tMsg = " t0.3.2"
+                        tMsg = " t0.3.1"
+                        UpdateCarton(oOrderJS("U_JC1_Carton").ToString)
+                        'tMsg = " t0.3.2"
 
-                    UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD, oOrderJS, jsBP)
-                    tMsg = " t0.3.3"
+                        UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD, oOrderJS, jsBP)
+                        tMsg = " t0.3.3"
 
 
-                Catch ex As Exception
+                    Catch ex As Exception
 
-                    Dim ex1 As New Exception("Error - Onrite Fields " & serr)
-                    Throw ex1
+                        Dim ex1 As New Exception("Error - Onrite Fields " & serr)
+                        Throw ex1
 
-                End Try
+                    End Try
+
+                End If
+
+
 
             End If
 
@@ -5644,8 +5651,11 @@ InvalidCustomer:
 
                                 'Close out the onrite config
 
-                                ''''CloseOutOnriteConfig(oOrdr, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable)
 
+
+                                'CloseOutOnriteConfig(oOrdr, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable)
+
+                                CloseOutOnriteConfigSL(oOrderJS, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable, jsBP)
                             End If
 
 
@@ -5654,7 +5664,6 @@ InvalidCustomer:
                             InitializeItemContents(sConfigParent, sConfigItemCode, dConfigLineTotal, dConfigTotalPrice, dConfigTotalQty, oBomContents, sBOMTypeCIS)
                             sConfigParent = oProducListConfig.QuoteProductId.ToString
                             dConfigTotalQty = oProducListConfig.Quantity
-
 
                             'ElseIf oProducListConfig.IsExpandedConfig = True Then
                             'sConfigParent = oProducListConfig.QuoteProductId
@@ -6064,6 +6073,17 @@ Next_line:
 
         'Close out the onrite config
         dLinePrice = Math.Round(dConfigTotalPrice / dConfigTotalQty, 2)
+
+        If sConfigItemCode.Trim = "" Then
+            If oCompany.CompanyName = "SBOTESTUS" Then
+                sConfigItemCode = "GENERIC"
+
+            Else
+                Dim ex As New Exception("Generic Item not defined for this model.")
+                Throw ex
+            End If
+
+        End If
 
 
 
