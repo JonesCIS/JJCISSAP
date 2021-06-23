@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<AddOnRegData xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" SlientInstallation="No" SlientUpgrade="No" Partnernmsp="JC1" SchemaVersion="3.0" Type="" MultipleVersion="false" OnDemand="" OnPremise="" ExtName="CIS Configurator" ExtVersion="16.51" Contdata="" Partner="CIS " DBType="Both" ClientType="W">
+<AddOnRegData xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" SlientInstallation="No" SlientUpgrade="No" Partnernmsp="JC1" SchemaVersion="3.0" Type="" MultipleVersion="false" OnDemand="" OnPremise="" ExtName="CIS Configurator" ExtVersion="16.56" Contdata="" Partner="CIS " DBType="Both" ClientType="W">
   <Validity>
     <SBOCompatibility>
       <Version From="1000.000.00" To="1099.999.99" />
@@ -26,7 +26,7 @@
           <Files />
         </Uninstallation>
       </x86>
-      <x64 AddonExe="C:\Users\mel\git\cis_source1\Distribution\Lightweight_Distrib\64\CISAddon.exe" AddonSig="">
+      <x64 AddonExe="E:\GitLocalRepo\cis_source1\Distribution\Lightweight_Distrib\64\CISAddon.exe" AddonSig="">
         <Installation>
           <Files>
             <File FileName="CartonID.srf">

@@ -7852,7 +7852,12 @@ Next_Bom_Item:
                 oBOM.TreeCode = sBom
                 oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
                 If IsNumeric(sBomDfltPrc) Then
-                    oBOM.PriceList = sBomDfltPrc.ToString
+                    Try
+                        oBOM.PriceList = CInt(sBomDfltPrc)
+                    Catch ex As Exception
+
+                    End Try
+
                 End If
 
 
@@ -7904,8 +7909,11 @@ Next_Bom_Item:
             End If
 
         Catch ex As Exception
+            If IsNothing(sBomDfltPrc) Then
+                sBomDfltPrc = "00"
+            End If
 
-            Dim ex1 As New Exception("Error in CreateBOM: " & ex.Message & " " & ex.StackTrace)
+            Dim ex1 As New Exception("Error in CreateBOM: " & sBomDfltPrc.ToString & " " & ex.Message & " " & ex.StackTrace)
             Throw ex1
 
         End Try
@@ -9367,6 +9375,9 @@ Next_For:
                                         ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Resource Then
 
                                             If sItemCode.Trim <> "" Then
+                                                If dQuantity = 0 Then
+                                                    GoTo Next_Bom_Item
+                                                End If
                                                 If bFirst = True Then
                                                     bFirst = False
                                                 Else
@@ -9396,7 +9407,7 @@ Next_Bom_Item:
 
                 End Select
 
-            Next
+            Next 'items product list
 
             SetStatusBarMessage(oApplication, "HandleBomItems end ")
 
