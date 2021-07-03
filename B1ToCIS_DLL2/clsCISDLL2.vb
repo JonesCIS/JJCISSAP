@@ -453,7 +453,7 @@ Public Class clsCISDLL2
             customdata = objparameters("customdata").ToString
             ar = customdata.Split(",")
             Try
-                PriceListToUse = ar(1)
+                PriceListToUse = ar(1).Trim
             Catch ex As Exception
                 'This would only happen if CardCode = "" - such as coming from modelbuilder/configurator
                 'If price list is blank but not customer then just use price list 1 - usually base price
@@ -732,7 +732,8 @@ Public Class clsCISDLL2
                 'ItemPriceParams.UoMEntry = "" 'if different from Inventory UOM and available
                 ItemParams("UoMQuantity") = quantity 'This will discount by the quantity/price break if any
                 'ItemPriceParams.InventoryQuantity = Quantity this bill cause quantity to be muliplied by price
-                ItemParams("PriceList") = "0"   'non-zero price list will overwrite customer default price list
+
+                ItemParams("PriceList") = "1"   'non-zero price list will overwrite customer default price list
                 ItemParamObject("ItemPriceParams") = ItemParams
 
                 sb.AppendLine("Content-Type: application/http")
