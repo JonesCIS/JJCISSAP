@@ -110,6 +110,9 @@ Public Class clsCISDLL2
     Public sVersion As String
     Public Admininfo As Jayrock.Json.JsonObject
     Public SkipShipTo As Boolean
+    Public bBOMDebug As Boolean
+    Public bShipToCreate As Boolean
+    Public bDropShip As Boolean
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -122,7 +125,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.56"
+        sVersion = "16.57"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -2394,6 +2397,10 @@ Curr_return:
                     CADCode = sValue
                 Case "EURLocale"
                     EURLocale = sValue
+                Case "BomDebug"
+                    bBOMDebug = SetTrueFalse(sYN)
+                Case "ShipToCreate"
+                    bShipToCreate = SetTrueFalse(sYN)
             End Select
 
         Catch ex As Exception
@@ -4089,7 +4096,7 @@ return_success:
     End Sub
     Private Function ValidateCISCustomer(oQuoteHeader As CIS_API.clsQuote, ByRef oOCRD As SAPbobsCOM.BusinessPartners, oCIS_API As CIS_API.CIS_API5, ByRef jsBP As JsonObject) As Boolean
         Dim sCardCode As String, bFound, bFoundShipTo As Boolean, sShipToName As String, i As Integer
-        Dim rs As SAPbobsCOM.Recordset, sSQL As String, iRet, iErr As Integer, sErr, sCommand As String
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String, iRet, iErr As Integer, sErr, sCommand As String, oShipTo As CIS_API.clsShipTo
         Dim IDList() As Integer, oDealer As CIS_API.clsDealer, bShiptoFound As Boolean, jsBPAddresses As JsonArray
 
 
@@ -4107,6 +4114,22 @@ return_success:
                 End If
             End If
 
+            'Is this a "quote specific" Ship to, i.e. a drop ship?
+            bDropShip = False
+            If bShipToCreate Then
+                oShipTo = CISShipToQueryByID(oCIS_API, oQuoteHeader.ShipToId)
+                If IsNothing(oShipTo.SpecificQuoteId) Then
+                    'Then this is regular ShipTo
+                    'It must be validated
+                Else
+                    'this is a quote specific ship to 
+                    'The address will be populated to the sales order only
+                    bDropShip = True
+                End If
+            End If
+
+
+
 
             If bServiceLayer = True Then
 
@@ -4121,24 +4144,26 @@ return_success:
                     GoTo InvalidCustomer
                 End Try
                 If Not SkipShipTo Then
-                    'Validate the Shipto?
-                    sShipToName = oQuoteHeader.ShipName.Trim
-                    bShiptoFound = False
-                    jsBPAddresses = jsBP("BPAddresses")
-                    For Each jsAddr In jsBPAddresses
-                        If jsAddr("AddressType") = "bo_ShipTo" Then
-                            If jsAddr("AddressName") = sShipToName Then
-                                bShiptoFound = True
-                                Exit For
+                    If Not bDropShip Then
+                        'Validate the Shipto?
+                        sShipToName = oQuoteHeader.ShipName.Trim
+                        bShiptoFound = False
+                        jsBPAddresses = jsBP("BPAddresses")
+                        For Each jsAddr In jsBPAddresses
+                            If jsAddr("AddressType") = "bo_ShipTo" Then
+                                If jsAddr("AddressName") = sShipToName Then
+                                    bShiptoFound = True
+                                    Exit For
+                                End If
                             End If
+                        Next
+
+                        If bShiptoFound = False Then
+                            Dim ex1 As New Exception(" Shipto Address not found: Customer: " & sCardCode & " Shipto: " & sShipToName)
+                            Throw ex1
                         End If
-                    Next
-
-
-                    If bShiptoFound = False Then
-                        Dim ex1 As New Exception(" Shipto Address not found: Customer: " & sCardCode & " Shipto: " & sShipToName)
-                        Throw ex1
                     End If
+
                 End If
 
 
@@ -4448,6 +4473,31 @@ InvalidCustomer:
 
 
     End Function
+    Public Sub AddOrUpdateJSONField(oOrderJS As Jayrock.Json.JsonObject, bUpdate As Boolean, FieldName As String, Value As Jayrock.Json.JsonObject)
+        Try
+
+            If bUpdate Then
+                Try
+                    oOrderJS(FieldName) = Value
+                Catch ex As Exception
+                    'in case it does not exist then create it
+                    oOrderJS.Add(FieldName, Value)
+                End Try
+            Else
+                Try
+                    oOrderJS.Add(FieldName, Value)
+                Catch ex As Exception
+                    oOrderJS(FieldName) = Value
+                End Try
+
+            End If
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("AddOrUpdateJSONField: " & ex.Message)
+            Throw ex1
+        End Try
+
+    End Sub
     Public Sub AddOrUpdateJSONField(oOrderJS As Jayrock.Json.JsonObject, bUpdate As Boolean, FieldName As String, Value As String)
         Try
 
@@ -4482,7 +4532,7 @@ InvalidCustomer:
         Dim iSlsPerId As Integer, s, sReference, sRevStat As String, iPayterms As Integer
         Dim DocumentLines, DocumentSpecialLines As Jayrock.Json.JsonArray, dFreight As Double
         Dim DocumentAdditionalExpenses = New Jayrock.Json.JsonArray
-        Dim OneExpenseLine As Jayrock.Json.JsonObject
+        Dim OneExpenseLine As Jayrock.Json.JsonObject, CRLF = Chr(13) & Chr(10)
 
 
         oClientFieldValues = oQuoteHeader.ClientFieldValues
@@ -4531,7 +4581,29 @@ InvalidCustomer:
 
             AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_ShortDesc", Left(oQuoteHeader.ShortDescription, 254))
 
-            If Not SkipShipTo Then
+            If SkipShipTo Then
+                'do nothing
+            ElseIf bDropShip Then
+                'Populate the sales order ship to address. 
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "ShipToCode", "")
+                Dim oAddressExtension = New Jayrock.Json.JsonObject
+
+
+                '"Joe Schmoe\r123 Main St.\rSunnyvale   94586\rUSA"
+                Dim sAddress = oQuoteHeader.ShipName & CRLF & oQuoteHeader.ShipAddress1 & CRLF & oQuoteHeader.ShipCity & "   " & oQuoteHeader.ShipZipCode & CRLF & oQuoteHeader.ShipCountry
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "Address2", sAddress)
+
+                'AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToStreet", oQuoteHeader.ShipName)
+                'AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToBlock", oQuoteHeader.ShipAddress1)
+                'AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToCity", oQuoteHeader.ShipCity)
+                'AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToZipCode", oQuoteHeader.ShipZipCode)
+                'AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipCountry", oQuoteHeader.ShipCountry)
+
+                'AddOrUpdateJSONField(oOrderJS, bUpdate, "AddressExtension", oAddressExtension)
+
+                'Dim sJ = Jayrock.Json.Conversion.JsonConvert.ExportToString(oOrderJS)
+
+            Else
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "ShipToCode", oQuoteHeader.ShipName)
             End If
             AddOrUpdateJSONField(oOrderJS, bUpdate, "NumAtCard", oQuoteHeader.ReferenceNumber)
@@ -7839,7 +7911,7 @@ Next_Bom_Item:
                     End If
                 End If
 
-                SetStatusBarMessage(oApplication, "HandleBOMItemsSL ")
+                If bBOMDebug Then SetStatusBarMessage(oApplication, "HandleBOMItemsSL ")
                 HandleBOMItemsSL(jsBom, oProducListConfig, oContents, bIntegration, sIntegration, oCompany, dQtyDivide)
 
                 sErr = jsBom.ToString
@@ -7884,13 +7956,13 @@ Next_Bom_Item:
 
                 bFirst = True
 
-                SetStatusBarMessage(oApplication, "HandleBOMItems ")
+                If bBOMDebug Then SetStatusBarMessage(oApplication, "HandleBOMItems ")
                 HandleBOMItems(oBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany, dQtyDivide)
 
 
                 s = oBOM.GetAsXML
 
-                SetStatusBarMessage(oApplication, "oBOM.Add ")
+                If bBOMDebug Then SetStatusBarMessage(oApplication, "oBOM.Add ")
 
                 iRet = oBOM.Add()
                 If iRet <> 0 Then
@@ -9009,6 +9081,23 @@ Next_For:
 
         Return sContactID
     End Function
+    Private Function CISShipToQueryByID(oCIS_API As CIS_API.CIS_API5, sCISId As String) As CIS_API.clsShipTo
+        Dim qryInput As New CIS_API.clsLocationQueryInput
+        Dim FilterList(2) As CIS_API.clsLocationFilter
+        Dim s As String
+        Dim oqryResponse As CIS_API.clsGetShipToResponse, oShipTo As CIS_API.clsShipTo
+
+
+        oqryResponse = oCIS_API.GetShipTo(sCISId, Nothing)
+
+        If oqryResponse.success = True Then
+
+            oShipTo = oqryResponse.ShipTo
+
+        End If
+
+        Return oShipTo
+    End Function
     Private Function CISShipToQuery(oCIS_API As CIS_API.CIS_API5, sCISCustId As String, sShipTo As String, bIsDealer As Boolean) As String
         Dim qryInput As New CIS_API.clsLocationQueryInput
         Dim FilterList(2) As CIS_API.clsLocationFilter
@@ -9046,6 +9135,7 @@ Next_For:
 
         Return s
     End Function
+
     Private Sub CISContactFields(oContact As CIS_API.clsContact, oBP As SAPbobsCOM.BusinessPartners, sCISCustID As String)
         Dim s As String
 
@@ -9254,12 +9344,12 @@ Next_For:
                 sTrace = "2"
             End If
 
-            SetStatusBarMessage(oApplication, "For Each oProductListItem " & sTrace)
+            If bBOMDebug Then SetStatusBarMessage(oApplication, "For Each oProductListItem " & sTrace)
 
             For Each oProductListItem In oProducListConfigContents 'oProducListConfig.Contents
 
 
-                SetStatusBarMessage(oApplication, "oProductListItem.Type =  " & oProductListItem.Type.ToString)
+                If bBOMDebug Then SetStatusBarMessage(oApplication, "oProductListItem.Type =  " & oProductListItem.Type.ToString)
 
                 Select Case oProductListItem.Type
 
@@ -9276,7 +9366,7 @@ Next_For:
                                 Case CIS_API.ProductListItemType.AGGREGATE_TYPE
 
                                     oProductListPartAggregate = oProductListItem2
-                                    SetStatusBarMessage(oApplication, "Aggregate " & oProductListPartAggregate.ItemName)
+                                    If bBOMDebug Then SetStatusBarMessage(oApplication, "Aggregate " & oProductListPartAggregate.ItemName)
 
 
                                     sItemCode = oProductListPartAggregate.ItemName
@@ -9286,7 +9376,7 @@ Next_For:
 
                                     Try
 
-                                        SetStatusBarMessage(oApplication, "AggregateType " & oProductListPartAggregate.AggregateType.ToString)
+                                        If bBOMDebug Then SetStatusBarMessage(oApplication, "AggregateType " & oProductListPartAggregate.AggregateType.ToString)
 
                                         If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Stage Then
                                             iStageEntry = GetStageEntry(sItemCode, oCompany)
@@ -9303,7 +9393,7 @@ Next_For:
 
                                         ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Item Then
 
-                                            SetStatusBarMessage(oApplication, "Item " & sItemCode.Trim)
+                                            If bBOMDebug Then SetStatusBarMessage(oApplication, "Item " & sItemCode.Trim)
 
                                             If dQuantity = 0 Then
                                                 GoTo Next_Bom_Item
@@ -9313,7 +9403,7 @@ Next_For:
 
                                             If sItemCode.Trim <> "" Then
 
-                                                SetStatusBarMessage(oApplication, "bFirst  " & bFirst.ToString)
+                                                If bBOMDebug Then SetStatusBarMessage(oApplication, "bFirst  " & bFirst.ToString)
 
                                                 If bFirst = True Then
                                                     bFirst = False
@@ -9321,7 +9411,7 @@ Next_For:
                                                     oBOM.Items.Add()
                                                 End If
 
-                                                SetStatusBarMessage(oApplication, "sIntegration  " & sIntegration.Trim)
+                                                If bBOMDebug Then SetStatusBarMessage(oApplication, "sIntegration  " & sIntegration.Trim)
                                                 oBOM.Items.ItemCode = sItemCode.Trim
                                                 oBOM.Items.Quantity = dQuantity
                                                 If IsNumeric(sBomDfltPrc) Then
@@ -9361,7 +9451,7 @@ Next_For:
                                                         End If
                                                     End If
                                                 End If
-                                                SetStatusBarMessage(oApplication, "iStage  " & iStage.ToString)
+                                                If bBOMDebug Then SetStatusBarMessage(oApplication, "iStage  " & iStage.ToString)
                                                 If iStage <> 0 Then
                                                     oBOM.Items.StageID = iStage
                                                 End If
@@ -9410,7 +9500,7 @@ Next_Bom_Item:
 
             Next 'items product list
 
-            SetStatusBarMessage(oApplication, "HandleBomItems end ")
+            If bBOMDebug Then SetStatusBarMessage(oApplication, "HandleBomItems end ")
 
         Catch ex As Exception
             s = "HandleBomItems " & ex.Message & " " & ex.StackTrace

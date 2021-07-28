@@ -413,6 +413,7 @@ Public Class B1ToCIS_WS
 
 
                 operation = OP_PLACEORDER
+
                 s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdvWdrm21Z+BW44EwCnzZIT/fUey6XJNVpkgt8i1KijvJua8duGo4LttUaTiXpGCBOnHkUnc97nt9UDOjotnHK4XJw9UdEjoLxl3h/RhoYZaKuuOOYBcGeFMk69AqqbFneQChAk80oQnSs+2KIoiXqHzF27u5Nw2HjVNFS8KO/QIpdPvlB+AU/XtXPXJS2mFJNEGnb3sUpTwZnq8ALCSBbDNRDDWMcSIK4Kqsy/51FjjVO2nIMCli9ar3zVlgpe9mVaIYVleO/mUUhk/6/+Ie1wtw="",""quoteid"":""10003"",""prodmode"":true,""debug"":false}"
                 s = "{""parameters"":""%7b%22quoteid%22%3a10006%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22BOGEN_BOGEN_DEV1%2c1%22%7d"",""quoteid"":""10003"",""prodmode"":true,""debug"":false}"
 
@@ -427,8 +428,8 @@ Public Class B1ToCIS_WS
 
 
                 'JCS_SBOTESTUS
-                s = "{""parameters"":""%7b%22quoteid%22%3a10094%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22JCS_SBOTESTUS%2c1%22%7d"",""quoteid"":""10094"",""prodmode"":true,""debug"":false}"
-
+                s = "{""parameters"":""%7b%22quoteid%22%3a10097%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22JCS_SBOTESTUS%2c1%22%7d"",""quoteid"":""10097"",""prodmode"":true,""debug"":false}"
+                s = "{""parameters"":{""quoteid"":10094,""customerid"":7,""date"":""2014-02-21"",""customdata"":""JCS_SBOTESTUS,1""},""quoteid"":""10094"",""prodmode"":true,""debug"":false}"
 
 
 

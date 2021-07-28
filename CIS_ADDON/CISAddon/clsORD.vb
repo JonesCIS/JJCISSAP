@@ -46,6 +46,8 @@ Public Class clsORD
     Public sPriceLst As String
     Public bPriceLst As Boolean
     Private bSalesOrder, bQuote, bInvoice As Boolean
+    Private bShipToCreate As Boolean
+    Private bBomDebug As Boolean
     Private bBomAnsDesc As Boolean
     Private bProdWO As Boolean
     Private bBOMConf As Boolean
@@ -319,6 +321,8 @@ Public Class clsORD
                     AddOneConfigRecord("ProdWO", "Enable Production Order", "N", sTname)
                     AddOneConfigRecord("BOMConf", "Enable BOM Configuration", "N", sTname)
                     AddOneConfigRecord("OrdrDraft", "Create Order as Draft", "N", sTname)
+                    AddOneConfigRecord("ShipToCreate", "Create ShipTo from CIS", "N", sTname)
+                    AddOneConfigRecord("BomDebug", "", "N", sTname)
 
 
                     'BOMConf
@@ -526,6 +530,20 @@ Public Class clsORD
                 bSalesOrder = True
             Else
                 bSalesOrder = False
+            End If
+            '
+            GetOneConfigRec("ShipToCreate", sYN, sValue)
+            If sYN = "Y" Then
+                bShipToCreate = True
+            Else
+                bShipToCreate = False
+            End If
+            '
+            GetOneConfigRec("BomDebug", sYN, sValue)
+            If sYN = "Y" Then
+                bBomDebug = True
+            Else
+                bBomDebug = False
             End If
             '
             GetOneConfigRec("Quote", sYN, sValue)
