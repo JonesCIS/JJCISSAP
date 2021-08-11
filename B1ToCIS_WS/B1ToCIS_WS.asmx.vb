@@ -429,7 +429,7 @@ Public Class B1ToCIS_WS
 
                 'JCS_SBOTESTUS
                 s = "{""parameters"":""%7b%22quoteid%22%3a10097%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22JCS_SBOTESTUS%2c1%22%7d"",""quoteid"":""10097"",""prodmode"":true,""debug"":false}"
-                s = "{""parameters"":{""quoteid"":10094,""customerid"":7,""date"":""2014-02-21"",""customdata"":""JCS_SBOTESTUS,1""},""quoteid"":""10094"",""prodmode"":true,""debug"":false}"
+                s = "{""parameters"":{""quoteid"":10103,""customerid"":7,""date"":""2014-02-21"",""customdata"":""JCS_SBOTESTUS,1""},""quoteid"":""10103"",""prodmode"":true,""debug"":false}"
 
 
 

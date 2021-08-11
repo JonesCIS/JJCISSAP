@@ -6907,7 +6907,7 @@ next_item:
         Dim bAddBom As Boolean
 
 
-        oOITM = oCompany.GetBusinessObject(BoObjectTypes.oItems)
+
 
 
         Try
@@ -6930,7 +6930,8 @@ next_item:
 
 
 
-            HandleBOMItemsSL(jsBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany, dQtyDivide)
+            Dim NewProductTreeLines As JsonArray = HandleBOMItemsSL(jsBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany, dQtyDivide)
+
             Trace.WriteLine("Handle")
 
             Dim ProductTreeLine As JsonObject
@@ -6953,11 +6954,13 @@ next_item:
 
                 'PUT the new BOM for overwrite
                 Dim oJson As JsonObject
-                oJson = Get_PostJson("PUT", "ProductTrees('CBM1000001'", jsBOM.ToString)
+                jsBOM("ProductTreeLines") = NewProductTreeLines
+                oJson = Get_PostJson("PUT", "ProductTrees('" & sItemCode & "')", jsBOM.ToString)
 
 
             Else
 
+                oOITM = oCompany.GetBusinessObject(BoObjectTypes.oItems)
 
 
                 ''''Copy the lines to the Bom
@@ -7147,7 +7150,7 @@ next_item:
 
 
     End Function
-    Public Sub HandleBOMItemsSL(ByRef jsBOM As JsonObject, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), bIntegration As Boolean, sIntegration As String, oCompany As SAPbobsCOM.Company, dQtyDivide As Decimal)
+    Public Function HandleBOMItemsSL(ByRef jsBOM As JsonObject, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), bIntegration As Boolean, sIntegration As String, oCompany As SAPbobsCOM.Company, dQtyDivide As Decimal) As JsonArray
         Dim bOK As Boolean, iRet, iErr, i As Integer, sErr, spartnumber As String
         Dim bFirst, bFirstStage As Boolean, smsg As String
         Dim oProductListItem2 As CIS_API.clsProductListItem
@@ -7165,27 +7168,39 @@ next_item:
         bFirstStage = True
         iStage = 0
 
-        Try
-            ProductTreeLines = jsBOM("ProductTreeLines")
-            If ProductTreeLines Is Nothing Then
+
+
+        If bServiceLayer Then
+            ProductTreeLines = New JsonArray
+            ProductTreeStages = New JsonArray
+
+        Else
+            Try
+                If ProductTreeLines Is Nothing Then
+                    ProductTreeLines = New JsonArray
+                    jsBOM.Add("ProductTreeLines", ProductTreeLines)
+                End If
+            Catch ex As Exception
                 ProductTreeLines = New JsonArray
                 jsBOM.Add("ProductTreeLines", ProductTreeLines)
-            End If
-        Catch ex As Exception
-            ProductTreeLines = New JsonArray
-            jsBOM.Add("ProductTreeLines", ProductTreeLines)
-        End Try
+            End Try
 
-        Try
-            ProductTreeStages = jsBOM("ProductTreeStages")
-            If ProductTreeStage Is Nothing Then
+            Try
+                ProductTreeStages = jsBOM("ProductTreeStages")
+                If ProductTreeStages Is Nothing Then
+                    ProductTreeStages = New JsonArray
+                    jsBOM.Add("ProductTreeStages", ProductTreeStages)
+                End If
+            Catch ex As Exception
                 ProductTreeStages = New JsonArray
                 jsBOM.Add("ProductTreeStages", ProductTreeStages)
-            End If
-        Catch ex As Exception
-            ProductTreeStages = New JsonArray
-            jsBOM.Add("ProductTreeStages", ProductTreeStages)
-        End Try
+            End Try
+
+        End If
+
+
+
+
 
 
         If oContents Is Nothing Then
@@ -7284,7 +7299,7 @@ next_item:
                                                 ProductTreeLine("ItemType") = ProductionItemType.pit_Item.ToString
                                             End If
 
-                                            ProductTreeLines = jsBOM("ProductTreeLines")
+                                            'ProductTreeLines = jsBOM("ProductTreeLines")
                                             ProductTreeLines.Add(ProductTreeLine)
 
                                         End If
@@ -7346,7 +7361,14 @@ Next_Bom_Item:
 
 
 
-    End Sub
+
+        jsBOM("ProductTreeLines") = ProductTreeLines
+        jsBOM("ProductTreeStages") = ProductTreeStages
+
+        Return ProductTreeLines
+
+
+    End Function
     Public Function GetStageEntry(sCode As String, oCompany As SAPbobsCOM.Company) As Integer
         Dim iStageEntry As Integer, sCommand As String, jsObj As JsonObject, s As String
 
