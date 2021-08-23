@@ -810,6 +810,13 @@ Public Class clsORD
                     sTname = "@" & sTname
                     addField(sTname, "Seq_Nbr", "Sequence Number", db_Alpha, 30, st_None, "", "", "")
 
+
+                    Msg$ = "Class_New.6.6 Onrite CUST REP TEAM"
+                    sTname = "CON_CUSTREPTEAM"
+                    CreateTable(sTname, "CUST REP TEAM", SAPbobsCOM.BoUTBTableType.bott_NoObject)
+                    sTname = "@" & sTname
+                    addField(sTname, "Con_Teamphone", "Customer Rep Phone", db_Alpha, 10, st_None, "", "", "")
+
                 ElseIf UCase(sCompanyCustomized.Trim) = "BOGEN" Then
 
 

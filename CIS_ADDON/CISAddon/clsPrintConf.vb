@@ -128,7 +128,7 @@ Public Class clsPrintConf
         dtOrders = oForm.DataSources.DataTables.Item("dtOrders")
         dtOrders.Clear()
         sSQL = "Select 'Y' ""Select"", ""OCRD"".""CardCode"" ""ID"" , ""OCRD"".""CardName"" ""Name"", ""DocNum"" ""Doc Number"", ""DocDate"" ""Date"", ""DocTotal"" ""Total"", ""ORDR"".""U_JC1_CIS_Num"" ""Quote"", ""ORDR"".""U_JC1_UniqID""  ""Confirmation Nbr"","
-        sSQL &= " ISNULL(""OCRD"".""U_JC1_EmailConf"", 'N') ""Email Conf"" , ""ORDR"".""U_JC1_CIS_Id"" ""CIS ID"", ""@CON_CUSTREPTEAM"".""Name"" ""Team"", ""ORDR"".""U_CON_OrdKeyer"" ""Order Keyer"" , ""ORDR"".""DocEntry""    "
+        sSQL &= " IFNULL(""OCRD"".""U_JC1_EmailConf"", 'N') ""Email Conf"" , ""ORDR"".""U_JC1_CIS_Id"" ""CIS ID"", ""@CON_CUSTREPTEAM"".""Name"" ""Team"", ""ORDR"".""U_CON_OrdKeyer"" ""Order Keyer"" , ""ORDR"".""DocEntry""    "
         sSQL &= " from ""ORDR"""
 
         If bCustomerConfirmation = True Then
