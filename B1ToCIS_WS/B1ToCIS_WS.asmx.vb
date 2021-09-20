@@ -432,6 +432,10 @@ Public Class B1ToCIS_WS
                 s = "{""parameters"":{""quoteid"":10103,""customerid"":7,""date"":""2014-02-21"",""customdata"":""JCS_SBOTESTUS,1""},""quoteid"":""10103"",""prodmode"":true,""debug"":false}"
 
 
+                'Muzo
+
+                s = "{""parameters"":{""quoteid"":10656,""customerid"":7,""date"":""2014-02-21"",""customdata"":""MUZO_MUZO_LIVE,1""},""quoteid"":""10656"",""prodmode"":true,""debug"":false}"
+
 
                 obj = CType(JsonConvert.Import(s), JsonObject)
 
