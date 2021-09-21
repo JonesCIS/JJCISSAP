@@ -4587,10 +4587,12 @@ InvalidCustomer:
                 'Populate the sales order ship to address. 
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "ShipToCode", "")
                 Dim oAddressExtension = New Jayrock.Json.JsonObject
+                Dim sCountry = oQuoteHeader.ShipCountry
+                If UCase(sCountry) = "US" Then
+                    sCountry = "USA"
+                End If
 
-
-                '"Joe Schmoe\r123 Main St.\rSunnyvale   94586\rUSA"
-                Dim sAddress = oQuoteHeader.ShipName & CRLF & oQuoteHeader.ShipAddress1 & CRLF & oQuoteHeader.ShipAddress2 & CRLF & oQuoteHeader.ShipCity & "," & oQuoteHeader.ShipState & "  " & oQuoteHeader.ShipZipCode & CRLF & oQuoteHeader.ShipCountry
+                Dim sAddress = oQuoteHeader.ShipName & CRLF & oQuoteHeader.ShipAddress1 & CRLF & oQuoteHeader.ShipAddress2 & CRLF & oQuoteHeader.ShipCity & ", " & oQuoteHeader.ShipState & "  " & oQuoteHeader.ShipZipCode & CRLF & sCountry
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "Address2", sAddress)
 
                 'AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToStreet", oQuoteHeader.ShipName)
