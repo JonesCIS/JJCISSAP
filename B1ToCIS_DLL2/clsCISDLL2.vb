@@ -2674,8 +2674,11 @@ Curr_return:
 
 
                     Else
-                        Dim ex As New Exception("B1 Document already exists  and not open for Quote: " & sQuoteID)
-                        Throw ex
+                        sDocnum = oOrderJS("DocNum").ToString
+                        GoTo return_success
+
+                        'Dim ex As New Exception("B1 Document already exists  and not open for Quote: " & sQuoteID)
+                        'Throw ex
                     End If
 
                 End If
