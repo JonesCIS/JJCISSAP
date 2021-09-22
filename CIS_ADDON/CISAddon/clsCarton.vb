@@ -315,7 +315,11 @@ Public Class clsCarton
         If sYear.Trim <> "" Then
             sSQL &= " and ""U_CON_Year"" = '" & sYear & "'"
         End If
-        sSQL &= " order by Convert(Int,U_CON_Year) desc, Convert(Int,U_CON_Week) desc, U_CON_DATE desc, Code Desc"
+        If clsORD.oOrd.bHANA Then
+            sSQL &= " order by TO_INT(""U_CON_Year"") desc, TO_INT(""U_CON_Week"") desc, ""U_CON_DATE"" desc, ""Code"" Desc"
+        Else
+            sSQL &= " order by Convert(Int,U_CON_Year) desc, Convert(Int,U_CON_Week) desc, U_CON_DATE desc, Code Desc"
+        End If
         rs.DoQuery(sSQL)
         If rs.RecordCount > 0 Then
 
