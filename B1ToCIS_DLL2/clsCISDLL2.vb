@@ -2587,7 +2587,7 @@ Curr_return:
             End If
 
             'InitConstantsSL()
-            sQuoteID = data("quoteid")
+            sQuoteID = data("quoteid").ToString
             oCIS_API = Init_CIS_API_SL()
 
 
@@ -6529,6 +6529,10 @@ Next_line:
                                         If bQuoteBuilder Then 'Quotebuilder
 
                                             dPrice = oProductListPartAggregate.BaseCost
+
+                                            If oProductListPartAggregate.ItemAdjustmentPercent <> 0 Then
+                                                dPrice = dPrice * oProductListPartAggregate.ItemAdjustmentPercent / 100
+                                            End If
 
                                             If iDealerId <> 1 Then
                                                 For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
