@@ -334,6 +334,7 @@ Public Class clsORD
                     AddOneConfigRecord("CISAPITO", "CIS API Time Out", "N", sTname, "300000")
                     AddOneConfigRecord("ProdIntg", "Production Integration", "N", sTname)
                     AddOneConfigRecord("MngSerBt", "Manage Serial,Batch,None", "Y", sTname, "Serial")
+                    AddOneConfigRecord("CISEURLocale", "CIS EUR Locale", "en-IE", sTname)
                     '
                     AddOneConfigRecord("PriceLst", "Price List", "N", sTname)
                     AddOneConfigRecord("PriceWH", "PriceWH", "N", sTname)

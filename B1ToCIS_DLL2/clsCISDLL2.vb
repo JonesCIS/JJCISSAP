@@ -125,7 +125,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.60"
+        sVersion = "16.61"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -8796,9 +8796,17 @@ Next_Bom_Item:
             End If
 
             sCISLocale = "en-US"
-            If diCurrency.ContainsKey(sB1CurrencyCode) Then
+            If sB1CurrencyCode = "EUR" Or sB1CurrencyCode = "€" Then
+
+                If EURLocale.Trim = "" Then
+                    sCISLocale = "en-IE"
+                Else
+                    sCISLocale = EURLocale
+                End If
+
+            ElseIf diCurrency.ContainsKey(sB1CurrencyCode) Then
+
                 sCISLocale = diCurrency(sB1CurrencyCode)
-                Return sCISLocale
 
             Else
 
