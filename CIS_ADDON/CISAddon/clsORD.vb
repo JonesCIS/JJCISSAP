@@ -334,7 +334,6 @@ Public Class clsORD
                     AddOneConfigRecord("CISAPITO", "CIS API Time Out", "N", sTname, "300000")
                     AddOneConfigRecord("ProdIntg", "Production Integration", "N", sTname)
                     AddOneConfigRecord("MngSerBt", "Manage Serial,Batch,None", "Y", sTname, "Serial")
-                    AddOneConfigRecord("CISEURLocale", "CIS EUR Locale", "en-IE", sTname)
                     '
                     AddOneConfigRecord("PriceLst", "Price List", "N", sTname)
                     AddOneConfigRecord("PriceWH", "PriceWH", "N", sTname)
@@ -445,7 +444,8 @@ Public Class clsORD
                 Catch ex As Exception
                     s = ex.Message
                     s2 = ex.StackTrace
-                    Throw ex
+                    Dim ex1 As New Exception(s & " " & s2)
+                    Throw ex1
                 End Try
             Else
                 bUpdate = False
