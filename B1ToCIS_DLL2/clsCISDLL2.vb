@@ -125,7 +125,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.63"
+        sVersion = "16.64"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -856,11 +856,14 @@ Public Class clsCISDLL2
             'Write Array of Items here from service layer data
 
             sLoc = "10 " & sData
-            Dim oItemJson As JsonObject
+            Dim oItemJson As JsonObject, ar1 As String(), strPrice, calcPrice, msg As String, iPos As Integer
+            strPrice = ""
+            msg = "start"
 
             j = 0
             k = 0
             For i = 0 To arParse.Count - 1
+
 
                 oneResponse = arParse(i)
                 jsResponse = ParseResponse(oneResponse)
@@ -877,9 +880,34 @@ Public Class clsCISDLL2
                         j = 1
 
                     Case 1
-                        price = jsResponse("Price").ToString
+
+                        strPrice = jsResponse("Price").ToString
+                        iPos = InStr(1, strPrice, "E", CompareMethod.Text)
+                        If iPos > 0 Then
+                            ar1 = strPrice.Split("E")
+                            'msg = ar1(0)
+                            calcPrice = Replace(ar1(0), ",", "")
+                            calcPrice = Replace(calcPrice, ".", "")
+                            price = calcPrice
+                            msg = "top " & calcPrice
+                        Else
+                            iPos = InStr(1, strPrice, ".", CompareMethod.Text)
+                            If iPos > 0 Then
+                                ar1 = strPrice.Split(".")
+                                strPrice = ar1(0) & "." & Left(ar1(1), 3)
+                                price = strPrice
+                                price = Math.Round(price, 3)
+                            Else
+                                price = strPrice
+                            End If
+                            msg = iPos.ToString & ": " & strPrice
+
+                        End If
+                        'price = jsResponse("Price").ToString
+                        'price = Math.Round(price, 4)
                         sPriceCurrency = jsResponse("Currency")
                         If sPriceCurrency <> sB1Currency Then
+                            'xrate = Math.Round(xrate, 4)
                             price = Math.Round(price / xrate, 3)
                         End If
 
@@ -906,7 +934,21 @@ Public Class clsCISDLL2
                         itemid = objItem("itemid").ToString
                         clientid = objItem("clientid").ToString
                         quantity = objItem("quantity").ToDouble
-                        dealerprice = jsResponse("Price").ToString
+                        'dealerprice = jsResponse("Price").ToString
+                        strPrice = jsResponse("Price").ToString
+                        iPos = InStr(1, strPrice, ".", CompareMethod.Text)
+                        If iPos > 0 Then
+                            ar1 = strPrice.Split(".")
+                            strPrice = ar1(0) & "." & Left(ar1(1), 3)
+                            price = strPrice
+                            dealerprice = Math.Round(price, 3)
+                        Else
+                            dealerprice = strPrice
+                        End If
+                        msg = iPos.ToString & ": " & strPrice
+
+
+                        'dealerprice = Math.Round(dealerprice, 4)
                         oPriceBreaks = jsResponse("PriceBreaks")
 
                         'If dealerid <> 1 And iMSRP_PRICELIST > 0 Then
@@ -915,7 +957,7 @@ Public Class clsCISDLL2
 
                         'End If
 
-                        WriteOneItem(w, clientid, itemid, False, quantity, description, price, dCost, sTaxable, dealerprice, oPriceBreaks)
+                        WriteOneItem(w, clientid, itemid, False, quantity, description, price, dCost, sTaxable, dealerprice, oPriceBreaks, msg)
 
                         j = 0
                         k = k + 1
@@ -1049,7 +1091,7 @@ Public Class clsCISDLL2
 
 
     End Function
-    Public Sub WriteOneItem(ByRef w As Jayrock.Json.JsonTextWriter, ByVal clientid As String, ByVal itemid As String, ByVal replacement As Boolean, ByVal quantity As String, description As String, Price As Double, dCost As Double, sTaxable As String, dealerprice As Double, oPriceBreaks As JsonObject)
+    Public Sub WriteOneItem(ByRef w As Jayrock.Json.JsonTextWriter, ByVal clientid As String, ByVal itemid As String, ByVal replacement As Boolean, ByVal quantity As String, description As String, Price As Double, dCost As Double, sTaxable As String, dealerprice As Double, oPriceBreaks As JsonObject, Optional msg As String = "")
         Dim iTaxable As Integer, s As String, oPriceBreak As JsonObject, oPriceBreaksArray As JsonArray
 
         w.WriteStartObject()
@@ -1108,6 +1150,11 @@ Public Class clsCISDLL2
         w.WriteNumber(dCost)
         w.WriteMember("DealerPrice")
         w.WriteNumber(dealerprice)
+        If Not String.IsNullOrEmpty(msg) Then
+            w.WriteMember("msg")
+            w.WriteString(msg)
+        End If
+
         ' w.WriteMember("Commission")
         ' w.WriteNumber(commission)
         ' w.WriteMember("Delta Cut")
