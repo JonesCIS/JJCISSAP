@@ -125,7 +125,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.64"
+        sVersion = "16.65"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -8126,11 +8126,13 @@ Next_Bom_Item:
             oBP = oCompany.GetBusinessObject(BoObjectTypes.oBusinessPartners)
             bOK = oBP.GetByKey(sCardCode)
 
+
             If bOK = False Then
                 Dim ex As New Exception("HandleOneBP. BP not found: " & sCardCode)
                 Throw ex
             End If
 
+            Dim sCISCurrencyLocale = GetCISCurrencyLocale(oCompany, oBP.Currency)
 
             If oBP.CardType <> SAPbobsCOM.BoCardTypes.cCustomer Then
                 Exit Sub 'Sync customers only
@@ -8226,12 +8228,11 @@ Next_Bom_Item:
 
 
 
-            'If sUpdateShipTo = "Y" Then
+            If sUpdateShipTo = "Y" Then
 
-            '    HandleShipTo(oBP, sCISDealerId, True)
+                HandleShipTo(oBP, sCISDealerId, True, sCISCurrencyLocale)
 
-
-            'End If
+            End If
 
 
             If sCompanyCustomized = "BOGEN" Then
