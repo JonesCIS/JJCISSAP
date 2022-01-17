@@ -107,6 +107,7 @@ Public Class clsORD
     Public CISAPIEncr As CISAPIEncrType
     Public CADCode As String
     Public EURLocale As String
+    Public bCISSyncd As String
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -280,6 +281,7 @@ Public Class clsORD
                     AddOneConfigRecord("CISSynST", "Synch ShipTo's To CIS", "Y", sTname)
                     AddOneConfigRecord("CISSynLd", "Synch Leads To CIS", "N", sTname)
                     AddOneConfigRecord("CISSynCn", "Synch BP Contacts To CIS", "N", sTname)
+                    AddOneConfigRecord("CISSyncd", "Create CIS Dealer Customers", "N", sTname)
                     AddOneConfigRecord("CISUrl", "CIS Web Service Url", "N", sTname)
                     AddOneConfigRecord("CISUser", "CIS user", "N", sTname)
                     AddOneConfigRecord("CISPwd", "CIS Password", "N", sTname)
@@ -634,6 +636,15 @@ Public Class clsORD
             Else
                 bCISSynCn = False
             End If
+
+
+            GetOneConfigRec("CISSyncd", sYN, sValue)
+            If sYN = "Y" Then
+                bCISSyncd = True
+            Else
+                bCISSyncd = False
+            End If
+            oCISDLL2.bCISSyncd = bCISSyncd
 
             '
             GetOneConfigRec("Invoice", sYN, sValue)

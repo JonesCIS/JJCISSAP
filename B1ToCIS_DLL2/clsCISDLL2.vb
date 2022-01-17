@@ -113,6 +113,7 @@ Public Class clsCISDLL2
     Public bBOMDebug As Boolean
     Public bShipToCreate As Boolean
     Public bDropShip As Boolean
+    Public bCISSyncd As String
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -8237,8 +8238,12 @@ Next_Bom_Item:
 
             If sCompanyCustomized = "BOGEN" Then
 
+                'This adds an extra customer to the dealer in CIS
                 HandleOneBP(sCardCode, sUpdateShipTo, oCompany, sCISDealerId, sErrMsg)
 
+            ElseIf bCISSyncd = True Then
+
+                HandleOneBP(sCardCode, "N", oCompany, sCISDealerId, sErrMsg)
 
             End If
 
