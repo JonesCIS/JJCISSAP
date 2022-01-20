@@ -373,7 +373,7 @@ Public Class B1ToCIS_WS
             ''End If
 
             '
-            If 1 = 2 Then
+            If 1 = 1 Then
                 operation = OP_VALIDATEADDRESS
 
                 s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%22C000001%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22CISUAT%2c26%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""1000001"",""quantity"":1},{""clientid"":""2"",""itemid"":""1000002"",""quantity"":1}]}"
@@ -415,7 +415,8 @@ Public Class B1ToCIS_WS
                 operation = OP_PLACEORDER
 
                 s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdvWdrm21Z+BW44EwCnzZIT/fUey6XJNVpkgt8i1KijvJua8duGo4LttUaTiXpGCBOnHkUnc97nt9UDOjotnHK4XJw9UdEjoLxl3h/RhoYZaKuuOOYBcGeFMk69AqqbFneQChAk80oQnSs+2KIoiXqHzF27u5Nw2HjVNFS8KO/QIpdPvlB+AU/XtXPXJS2mFJNEGnb3sUpTwZnq8ALCSBbDNRDDWMcSIK4Kqsy/51FjjVO2nIMCli9ar3zVlgpe9mVaIYVleO/mUUhk/6/+Ie1wtw="",""quoteid"":""10003"",""prodmode"":true,""debug"":false}"
-                s = "{""parameters"":""%7b%22quoteid%22%3a10006%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22BOGEN_BOGEN_DEV1%2c1%22%7d"",""quoteid"":""10003"",""prodmode"":true,""debug"":false}"
+                s = "{""parameters"":""%7b%22quoteid%22%3a10104%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22JCS_SBOTESTUS%2c1%22%7d"",""quoteid"":""10104"",""prodmode"":true,""debug"":false}"
+                '{"parameters":{"quoteid":10104,"customerid":2,"customernumber":"C20000","pricelist":"","date":"2022-01-19","customdata":"JCS_SBOTESTUS","currencycode":"USD","IncludeQuantityPricingData":false},"customerid":2,"customernumber":"C20000","shiptoid":2,"shiptoname":"Ship to"}
 
 
                 'Bogen Production
@@ -460,7 +461,7 @@ Public Class B1ToCIS_WS
 
                 s = "{""parameters"":""%7b%22quoteid%22%3a10062%2c%22customerid%22%3a46%2c%22customernumber%22%3a%22C20000%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22JCS_SBOTESTUS%2c26%22%7d"", ""customerid"":270,""customernumber"":""C20000"",""shiptoid"":100,""shiptoname"":""Ship to""}"
                 s = "%7b%22parameters%22%3a%7b%22quoteid%22%3a0%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22C20000%22%2c%22pricelist%22%3a%22%22%2c%22date%22%3a%222020-10-13%22%2c%22customdata%22%3a%22JCS_SBOTESTUS%2c1%22%2c%22currencycode%22%3a%22USD%22%2c%22IncludeQuantityPricingData%22%3afalse%7d%2c%22customerid%22%3a2%2c%22customernumber%22%3a%22C20000%22%2c%22shiptoid%22%3a1%2c%22shiptoname%22%3a%22Ship+to%22%7d"
-
+                '{"parameters":{"quoteid":0,"customerid":2,"customernumber":"C20000","pricelist":"","date":"2022-01-19","customdata":"JCS_SBOTESTUS","currencycode":"USD","IncludeQuantityPricingData":false},"customerid":2,"customernumber":"C20000","shiptoid":2,"shiptoname":"Ship to"}
 
                 '%2c%22customdata%22%3a%22raz_sandbox2%2c1%22%2c
                 obj = CType(JsonConvert.Import(s), JsonObject)

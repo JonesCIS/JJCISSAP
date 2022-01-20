@@ -1523,7 +1523,8 @@ Curr_return:
         Dim listCodes As ArrayList = New ArrayList(), sVatGrp As String
         Dim ShipCode, sFilter, s, taxcode As String, response As Object, taxrate As Double = 0
         'Dim bp As BusinessPartner, BPAddress As BPAddress
-        Dim jsBPs, jsBP, jsObj, jsAddr, jsVat, jsVatLine As JsonObject, jsBPAddresses, jsVatLines As JsonArray, sCommand As String, jsBPArray, jsVatArray As JsonArray
+        Dim jsBPs, jsBP, jsObj, jsAddr, jsVat, jsVatLine, jsRate As JsonObject, jsBPAddresses, jsVatLines As JsonArray, sCommand As String, jsBPArray, jsVatArray As JsonArray
+        Dim sRate As String
 
 
         If Not String.IsNullOrEmpty(SetCookieStr) Then
@@ -1556,6 +1557,9 @@ Curr_return:
                         If jsAddr("AddressType") = "bo_ShipTo" Then
                             If jsAddr("AddressName") = Address Then
                                 taxcode = jsAddr("TaxCode")
+                                If IsNothing(taxcode) Then
+                                    taxcode = ""
+                                End If
                                 If taxcode.Trim <> "" Then
                                     Exit For
                                 End If
@@ -1572,7 +1576,8 @@ Curr_return:
                     sCommand = "SalesTaxCodes('" & taxcode & "')"
                     jsObj = Get_PostJson("GET", sCommand)
                     Try
-                        taxrate = CDbl(jsObj("Rate"))
+                        sRate = jsObj("Rate").ToString
+                        taxrate = CDbl(sRate)
                     Catch ex As Exception
                         taxrate = 0
                     End Try
@@ -2635,7 +2640,12 @@ Curr_return:
             End If
 
             'InitConstantsSL()
-            sQuoteID = data("quoteid").ToString
+            Try
+                sQuoteID = data("quoteid").ToString
+            Catch ex As Exception
+                sQuoteID = "10104"
+            End Try
+
             oCIS_API = Init_CIS_API_SL()
 
 
@@ -6796,10 +6806,23 @@ next_item:
                 'Else
                 '    sDescription = sAnswerText
                 'End If
-
+                Dim iAnswers
                 If bCustItemDesc Then
                     If UCase(SCustItemDesc) = "SMARTPART" Then
                         sDescription = oProducListConfig.ModelName & " - " & oProducListConfig.SmartPart
+                    ElseIf UCase(SCustItemDesc) = "TWOANSWERS" Then
+                        sDescription = ""
+                        iAnswers = 0
+                        'For Each oCAnswerText In oProductListPartQuestion.Answers
+                        '    If iAnswers >= 2 Then
+                        '        Exit For
+                        '    End If
+
+
+                        '    iAnswers += 1
+                        'Next
+                        'User the first two answers as the description
+
                     Else
                         sDescription = oProducListConfig.ModelName & " - " & sFirstItemDesc
                     End If
