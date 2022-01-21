@@ -373,7 +373,7 @@ Public Class B1ToCIS_WS
             ''End If
 
             '
-            If 1 = 1 Then
+            If 1 = 2 Then
                 operation = OP_VALIDATEADDRESS
 
                 s = "{""parameters"":""%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%22C000001%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22CISUAT%2c26%22%7d"",""items"":[{""clientid"":""1"",""itemid"":""1000001"",""quantity"":1},{""clientid"":""2"",""itemid"":""1000002"",""quantity"":1}]}"
@@ -416,7 +416,7 @@ Public Class B1ToCIS_WS
 
                 s = "{""parameters"":""r1uXMLvn80ha5Uup2kqdvWdrm21Z+BW44EwCnzZIT/fUey6XJNVpkgt8i1KijvJua8duGo4LttUaTiXpGCBOnHkUnc97nt9UDOjotnHK4XJw9UdEjoLxl3h/RhoYZaKuuOOYBcGeFMk69AqqbFneQChAk80oQnSs+2KIoiXqHzF27u5Nw2HjVNFS8KO/QIpdPvlB+AU/XtXPXJS2mFJNEGnb3sUpTwZnq8ALCSBbDNRDDWMcSIK4Kqsy/51FjjVO2nIMCli9ar3zVlgpe9mVaIYVleO/mUUhk/6/+Ie1wtw="",""quoteid"":""10003"",""prodmode"":true,""debug"":false}"
                 s = "{""parameters"":""%7b%22quoteid%22%3a10104%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22JCS_SBOTESTUS%2c1%22%7d"",""quoteid"":""10104"",""prodmode"":true,""debug"":false}"
-                '{"parameters":{"quoteid":10104,"customerid":2,"customernumber":"C20000","pricelist":"","date":"2022-01-19","customdata":"JCS_SBOTESTUS","currencycode":"USD","IncludeQuantityPricingData":false},"customerid":2,"customernumber":"C20000","shiptoid":2,"shiptoname":"Ship to"}
+                '{"parameters":{"quoteid":10104,"customerid":2,"customernumber":"C50000","pricelist":"","date":"2022-01-19","customdata":"JCS_SBOTESTUS","currencycode":"USD","IncludeQuantityPricingData":false},"customerid":2,"customernumber":"C50000","shiptoid":2,"shiptoname":"Ship to"}
 
 
                 'Bogen Production
@@ -3370,7 +3370,12 @@ process:
                 If String.IsNullOrEmpty(sDataDecoded) Then
                     sDataDecoded = "{}"
                 End If
-                ReturnJSON = CType(JsonConvert.Import(sDataDecoded), JsonObject)
+                Dim o As Object = sDataDecoded
+                ReturnJSON = CType(o, JsonObject)
+
+
+                'ReturnJSON = Jayrock.Json.Conversion.JsonConvert.Import(sDataDecoded)
+                'ReturnJSON = CType(sDataDecoded, JsonObject) 'JsonConvert.Import(sDataDecoded)
 
 
             ElseIf UCase(source) = "DECRYPTEXTERNAL" Then

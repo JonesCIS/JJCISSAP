@@ -2643,7 +2643,8 @@ Curr_return:
             Try
                 sQuoteID = data("quoteid").ToString
             Catch ex As Exception
-                sQuoteID = "10104"
+                Dim ex1 As New Exception("Quote Id error!")
+                Throw ex1
             End Try
 
             oCIS_API = Init_CIS_API_SL()
