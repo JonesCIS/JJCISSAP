@@ -2960,7 +2960,7 @@ Curr_return:
 
                 End If
 
-            Else
+            Else 'DIAPI not service layer
                 tMsg = " t0.0"
 
 
