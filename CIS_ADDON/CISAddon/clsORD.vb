@@ -108,6 +108,7 @@ Public Class clsORD
     Public CADCode As String
     Public EURLocale As String
     Public bCISSyncd As String
+    Public bDealer1Price As Boolean
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -371,6 +372,7 @@ Public Class clsORD
                     AddOneConfigRecord("EURLocale", "EUR Locale for CIS", "N", sTname, "de")
                     AddOneConfigRecord("SkipShipTo", "Skip ShipTo Validation", "N", sTname, "")
                     AddOneConfigRecord("PreTaxLineAdj", "Mark up line with Adjusment ", "N", sTname, "")
+                    AddOneConfigRecord("Dealer1Price", "Customer Price for Dealer 1", "N", sTname, "")
 
                     Msg$ = "Class_New.0.5 User Field Data"
                     'oApplication.StatusBar.SetText("SC1 Addon Initializing ", SAPbouiCOM.BoMessageTime.bmt_Long, SAPbouiCOM.BoStatusBarMessageType.smt_None)
@@ -601,6 +603,15 @@ Public Class clsORD
                 EURLocale = sValue
                 oCISDLL2.EURLocale = EURLocale
             End If
+
+            'Dealer1Price
+            GetOneConfigRec("Dealer1Price", sYN, sValue)
+            If sYN = "Y" Then
+                bDealer1Price = True
+            Else
+                bDealer1Price = False
+            End If
+            oCISDLL2.bDealer1Price = bDealer1Price
 
             'CancelQt
             GetOneConfigRec("CancelQt", sYN, sValue)

@@ -3370,8 +3370,9 @@ process:
                 If String.IsNullOrEmpty(sDataDecoded) Then
                     sDataDecoded = "{}"
                 End If
-                Dim o As Object = sDataDecoded
-                ReturnJSON = CType(o, JsonObject)
+                'Dim o As Object = sDataDecoded
+                'ReturnJSON = CType(o, JsonObject)
+                ReturnJSON = Jayrock.Json.Conversion.JsonConvert.Import(sDataDecoded)
 
 
                 'ReturnJSON = Jayrock.Json.Conversion.JsonConvert.Import(sDataDecoded)

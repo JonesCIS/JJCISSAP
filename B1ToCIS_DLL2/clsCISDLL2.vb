@@ -114,6 +114,7 @@ Public Class clsCISDLL2
     Public bShipToCreate As Boolean
     Public bDropShip As Boolean
     Public bCISSyncd As String
+    Public bDealer1Price As Boolean
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -126,7 +127,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.65"
+        sVersion = "16.66"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -497,6 +498,7 @@ Public Class clsCISDLL2
         Dim dtstart, dtend As Date, sLoc As String = "", oPriceBreaks As JsonObject
         Dim ItemParamObject, ItemParams As Jayrock.Json.JsonObject, sUrlArg As String
         Dim strBatchRequest As String, xrate As Double
+        Dim customerPrice As Double
         Dim sPriceCurrency As String
         dtstart = Now
         itemidResponse = ""
@@ -533,7 +535,6 @@ Public Class clsCISDLL2
             Catch ex As Exception
                 dealeraccount = String.Empty
             End Try
-
 
             sLoc = "1.2"
 
@@ -737,7 +738,7 @@ Public Class clsCISDLL2
                 ItemParams("UoMQuantity") = quantity 'This will discount by the quantity/price break if any
                 'ItemPriceParams.InventoryQuantity = Quantity this bill cause quantity to be muliplied by price
 
-                ItemParams("PriceList") = "1"   'non-zero price list will overwrite customer default price list
+                ItemParams("PriceList") = "0"   'non-zero price list will overwrite customer(dealers) default price list
                 ItemParamObject("ItemPriceParams") = ItemParams
 
                 sb.AppendLine("Content-Type: application/http")
@@ -912,6 +913,8 @@ Public Class clsCISDLL2
                             price = Math.Round(price / xrate, 3)
                         End If
 
+                        customerPrice = price
+
 
                         j = 2
 
@@ -946,6 +949,10 @@ Public Class clsCISDLL2
                         Else
                             dealerprice = strPrice
                         End If
+                        If dealerid = "1" And bDealer1Price Then
+                            dealerprice = customerPrice
+                        End If
+
                         msg = iPos.ToString & ": " & strPrice
 
 
@@ -958,7 +965,7 @@ Public Class clsCISDLL2
 
                         'End If
 
-                        WriteOneItem(w, clientid, itemid, False, quantity, description, price, dCost, sTaxable, dealerprice, oPriceBreaks, msg)
+                        WriteOneItem(w, clientid, itemid, False, quantity, description, customerPrice, dCost, sTaxable, dealerprice, oPriceBreaks, msg)
 
                         j = 0
                         k = k + 1
