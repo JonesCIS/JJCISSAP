@@ -127,7 +127,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.66"
+        sVersion = "16.67"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -731,7 +731,26 @@ Public Class clsCISDLL2
 
                 '4. Get the Dealer Price                
                 ItemParams("ItemCode") = itemid
-                ItemParams("CardCode") = dealeraccount
+                sLoc = "8.1 " & itemid
+                If dealeraccount = Nothing Then
+                    dealeraccount = ""
+                End If
+                sLoc = "8.2  " & itemid
+                If dealeraccount = "" Then
+                    ItemParams("CardCode") = cardcode
+                    sLoc = "8.3 " & itemid
+                Else
+                    If dealerid = "1" And bDealer1Price Then
+                        ItemParams("CardCode") = cardcode
+                        sLoc = "8.4 " & itemid
+                    Else
+                        ItemParams("CardCode") = dealeraccount
+                        sLoc = "8.5 " & itemid
+                    End If
+                End If
+
+                sLoc = "8.6 " & itemid
+
                 ItemParams("Date") = dDate.ToString("yyyyMMdd")
                 ItemParams("Currency") = sB1Currency
                 'ItemPriceParams.UoMEntry = "" 'if different from Inventory UOM and available
@@ -740,6 +759,8 @@ Public Class clsCISDLL2
 
                 ItemParams("PriceList") = "0"   'non-zero price list will overwrite customer(dealers) default price list
                 ItemParamObject("ItemPriceParams") = ItemParams
+
+                sLoc = "8.7 " & itemid
 
                 sb.AppendLine("Content-Type: application/http")
                 sb.AppendLine("Content-Transfer-Encoding:binary")
@@ -949,9 +970,7 @@ Public Class clsCISDLL2
                         Else
                             dealerprice = strPrice
                         End If
-                        If dealerid = "1" And bDealer1Price Then
-                            dealerprice = customerPrice
-                        End If
+
 
                         msg = iPos.ToString & ": " & strPrice
 
