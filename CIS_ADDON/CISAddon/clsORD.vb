@@ -6088,12 +6088,12 @@ Next_Field:
     Private Sub OpenBrowser(sCID As String, sDate As String, sCardCode As String, sPriceList As String)
         Dim sb, sbParam As System.Text.StringBuilder
         Dim sDblQuote, sCompanyDB, sEncryptedParam, sEncodedParam As String
-        Dim sURL, sParam As String
+        Dim sURL, sParam As String, crcyloc, sCurrency As String
 
 
         sDblQuote = Chr(34)
         sCompanyDB = oCompany.CompanyDB
-
+        crcyloc = GetCrcyLoc(sCardCode, sCurrency)
 
         ''http://cisb1uat-config.decisiondesign.com/configurator.aspx?cid=2013-07-24-jc1-02&theme=default&data={"quoteid":0,"date":"2013-06-28","customer":"C30000", "company":"CIS_API"}
 
@@ -6120,9 +6120,18 @@ Next_Field:
         sbParam.Append(sDblQuote)
         sbParam.Append(sCardCode)
         sbParam.Append(sDblQuote)
+
         sbParam.Append(",")
         sbParam.Append(sDblQuote)
+        sbParam.Append("currencycode")
+        sbParam.Append(sDblQuote)
+        sbParam.Append(":")
+        sbParam.Append(sDblQuote)
+        sbParam.Append(sCurrency.Trim)
+        sbParam.Append(sDblQuote)
 
+        sbParam.Append(",")
+        sbParam.Append(sDblQuote)
         sbParam.Append("company")
         sbParam.Append(sDblQuote)
         sbParam.Append(":")
@@ -6168,6 +6177,8 @@ Next_Field:
         sb.Append("/Configurator.aspx?cid=")
         sb.Append(sCID)
         sb.Append("&theme=default")
+        sb.Append("&crcyloc=")
+        sb.Append(crcyloc)
         sb.Append("&data=")
         sb.Append(sEncryptedParam)
         'sb.Append(sDblQuote)
@@ -6241,7 +6252,26 @@ Next_Field:
         End Try
 
     End Sub
+    Public Function GetCrcyLoc(sCardCode As String, ByRef sCurrency As String) As String
+        Dim sSQL As String, rs As SAPbobsCOM.Recordset, crcyloc As String
 
+        sCurrency = ""
+        rs = oCompany.GetBusinessObject(BoRecordset)
+
+        sSQL = "SELECT T0.""Currency"" FROM OCRD T0 WHERE T0.""CardCode"" = '" & sCardCode & "'"
+        rs.DoQuery(sSQL)
+        If rs.RecordCount > 0 Then
+            'get data
+            sCurrency = rs.Fields.Item(0).Value
+        Else
+            Dim ex As New Exception("GetCrcyLoc - Customer Not Found!" & sCardCode)
+            Throw ex
+        End If
+
+        crcyloc = oCISDLL2.GetCISCurrencyLocale(oCompany, sCurrency)
+        Return crcyloc
+
+    End Function
     Private Function InsertInvokeRecord(sCardCode As String, sDate As String, ByRef sIid As String) As Boolean
         Dim sSQL, sXML, sDBConnStr, sCID, sBOM As String
         Dim Command1 As New System.Data.SqlClient.SqlCommand, DBConnection As System.Data.SqlClient.SqlConnection
