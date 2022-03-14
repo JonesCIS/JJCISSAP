@@ -395,6 +395,7 @@ Public Class clsORD
                     addField("OCRD", "JC1_CIS_Num", "CIS Customer Number", db_Alpha, 30, st_None, "", "", "")
                     AddAlphaField("OCRD", "JC1_EmailConf", "Email Confirmation", 1, "Y,N", "Yes, No", "N")
                     AddAlphaField("OCRD", "JC1_HidePrice", "Hide Prices", 1, "Y,N", "Yes, No", "N")
+                    AddAlphaField("OCRD", "JC1_CreateDraft", "CIS Create Draft Order", 1, "Y,N", "Yes, No", "N")
                     AddAlphaField("OCRD", "JC1_CISSynch", "CIS Synchronization", 1, "N,C,D", "Not Synched, Customer, Dealer", "C")
 
                     '

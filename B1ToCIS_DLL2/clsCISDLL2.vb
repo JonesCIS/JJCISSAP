@@ -127,7 +127,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.68"
+        sVersion = "16.69"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -2910,7 +2910,7 @@ Curr_return:
 
 
                 tMsg = " t0 Service Layer"
-                sDocnum = AddNewOrder_1(oOrderJS, bUpate, bB1Quote, sDocentry)
+                sDocnum = AddNewOrder_1(oOrderJS, bUpate, bB1Quote, sDocentry, jsBP)
 
                 'Handle attachments
                 If bUpate = False Then
@@ -6774,7 +6774,7 @@ next_item:
                 sDescription = oProducListConfig.ModelName & " - " & sBOM
                 sSmartItmGrp = GetGroupFromSmartPart(oCompany, oProducListConfig.ModelName, sSmartPartItemCode)
                 If bCreate = True Then
-                    CreateBOM_OITM(oCompany, sSmartPartItemCode.Trim, sBOM, sDescription, sSmartItmGrp, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse)
+                    CreateBOM_OITM(oCompany, sSmartPartItemCode.Trim, sBOM, sDescription, sSmartItmGrp, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText)
                 End If
 
             ElseIf bCreate = False Then
@@ -6863,7 +6863,7 @@ next_item:
                 End If
 
 
-                CreateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse)
+                CreateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText)
 
                 'Create the BOM
                 SetStatusBarMessage(oApplication, "CreateBOM(oProducListConfig ")
@@ -7835,7 +7835,7 @@ Next_Bom_Item:
 
     End Function
     Public Sub CreateBOM_OITM(oCompany As SAPbobsCOM.Company, sItemCode As String, sSmartPart As String, sDescription As String, sItemGroup As String, sPlanningSystem As String,
-                         ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, sJC1BOM As String, bIntegration As Boolean, sIntegration As String, sBOMType As String, sBOMWhse As String)
+                         ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, sJC1BOM As String, bIntegration As Boolean, sIntegration As String, sBOMType As String, sBOMWhse As String, sAnswerText As String)
         Dim jsOITM As JsonObject
 
         'Create the BOM item
@@ -7864,6 +7864,7 @@ Next_Bom_Item:
             jsOITM("U_JC1BOM") = sJC1BOM
             jsOITM("U_JC1Synch") = "N"
             jsOITM("U_JC1SMTPT") = sSmartPart
+            jsOITM("User_Text") = sAnswerText
             If bIntegration = True And sIntegration = "BXP" Then
                 Try
                     ''''jsOITM("U_BXPMTOPl = "Y"
@@ -7887,6 +7888,7 @@ Next_Bom_Item:
             jsOITM("SalesItem") = BoYesNoEnum.tYES.ToString
             jsOITM("ManageSerialNumbers") = BoYesNoEnum.tNO.ToString
             jsOITM("ManageBatchNumbers") = BoYesNoEnum.tNO.ToString
+            jsOITM("EditText") = sAnswerText
             Select Case sBOMType
                 Case "Sales", "Assembly", "Template"
                     jsOITM("InventoryItem") = BoYesNoEnum.tNO.ToString
@@ -7935,10 +7937,12 @@ Next_Bom_Item:
             oItem.PlanningSystem = sPlanningSystem.Trim
             oItem.ManageSerialNumbers = ManageSerial
             oItem.ManageBatchNumbers = ManageBatch
+            oItem.User_Text = sAnswerText
             oItem.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
             oItem.UserFields.Fields.Item("U_JC1Synch").Value = "N"
             oItem.UserFields.Fields.Item("U_JC1SMTPT").Value = sSmartPart
             oItem.UserFields.Fields.Item("U_JC1_Standalone").Value = "N"
+
             If bIntegration = True And sIntegration = "BXP" Then
                 Try
                     oItem.UserFields.Fields.Item("U_BXPMTOPl").Value = "Y"
@@ -9737,21 +9741,41 @@ Next_Bom_Item:
         End Try
 
     End Function
-    Public Function AddNewOrder_1(ByVal oOrderJS As Jayrock.Json.JsonObject, bUpdate As Boolean, bB1Quote As Boolean, ByRef sDocEntry As String) As String
+    Public Function AddNewOrder_1(ByVal oOrderJS As Jayrock.Json.JsonObject, bUpdate As Boolean, bB1Quote As Boolean, ByRef sDocEntry As String, jsBP As JsonObject) As String
         Dim oJsonOrder As Jayrock.Json.JsonObject, sBody, sDocNum As String
-        Dim objOrder As Jayrock.Json.JsonObject, oMember As Jayrock.Json.JsonMember, sKey As String
-        Dim aList As New ArrayList, oArray As Jayrock.Json.JsonArray
+        Dim objOrder As Jayrock.Json.JsonObject, oMember As Jayrock.Json.JsonMember, sKey As String, sCreateDraft As String = ""
+        Dim aList As New ArrayList, oArray As Jayrock.Json.JsonArray, b1Draft As Boolean = False
 
 
         Try
 
 
             'Serialize the object to a string
+
+            sCreateDraft = jsBP("U_JC1_CreateDraft")
+            If IsNothing(sCreateDraft) Then
+                sCreateDraft = "N"
+            End If
+
+            If bB1Quote = False And sCreateDraft = "Y" Then
+                b1Draft = True
+                'This Customer gets a draft not an order.
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "DocObjectCode", "oOrders")
+
+            End If
+
             sBody = oOrderJS.ToString
             'sBody = JsonConvert.SerializeObject(oOrderJS, Formatting.Indented)
 
+            If b1Draft Then
+                If bUpdate Then
+                    'Probably won't happen or work right - updating a draft from CIS
+                    oJsonOrder = Get_PostJson("PUT", "Drafts(" & sDocEntry.Trim & ")", sBody)
+                Else
+                    oJsonOrder = Get_PostJson("POST", "Drafts", sBody)
+                End If
 
-            If bB1Quote Then
+            ElseIf bB1Quote Then
                 If bUpdate Then
                     oJsonOrder = Get_PostJson("PUT", "Quotations(" & sDocEntry.Trim & ")", sBody)
                 Else
