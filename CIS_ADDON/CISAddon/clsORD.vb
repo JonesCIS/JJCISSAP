@@ -4022,9 +4022,6 @@ Next_Field:
             oForm = oForm
         End If
 
-
-
-
         Try
 
 
@@ -6505,7 +6502,7 @@ Next_Field:
 
 
                 Else 'Production or Assembly
-                    iRow = oMatrix.RowCount - 1
+                    'iRow = oMatrix.RowCount - 1
 
                     If sBOMPriceList.Trim = "" Or sBomType = "None" Then
 
