@@ -4645,7 +4645,11 @@ Namespace CIS_API
         Private featuresField As String
         
         Private extraFieldDataField() As T_FIELDDATA
-        
+
+        Public Sub New()
+
+        End Sub
+
         '''<remarks/>
         Public Property AggregateType() As AggregateType
             Get
