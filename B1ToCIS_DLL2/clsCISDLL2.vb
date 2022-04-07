@@ -4307,13 +4307,6 @@ return_success:
             bDropShip = False
             If bShipToCreate Then
                 oShipTo = CISShipToQueryByID(oCIS_API, oQuoteHeader.ShipToId)
-                If IsNothing(oShipTo) Then
-                    'this is a quote specific ship to 
-                    'The address will be populated to the sales order only
-                    bDropShip = True
-                ElseIf IsNothing(oShipTo.SpecificQuoteId) Then
-                    bDropShip = True
-                End If
                 If IsNothing(oShipTo.SpecificQuoteId) Then
                     'Then this is regular ShipTo
                     'It must be validated
@@ -4323,6 +4316,7 @@ return_success:
                     bDropShip = True
                 End If
             End If
+
 
 
 
