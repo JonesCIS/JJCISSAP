@@ -139,6 +139,7 @@ Public Class clsORD
         Dim ierr As Integer, serr As String, sPath, sCurrentVersion As String
         Dim ar(), s, s2 As String, bUpdate As Boolean, j As Integer
         Dim VendorSmartPart As String, ErrMsg, sItemCode As String, dQty As Double
+        Dim a As String = "xyz"
         '*************************************************************
         ' set oApplication with an initialized application object
         '*************************************************************
