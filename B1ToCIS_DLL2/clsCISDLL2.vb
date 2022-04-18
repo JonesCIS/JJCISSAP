@@ -2978,7 +2978,7 @@ Curr_return:
 
                         oBody = New JsonObject
                         oBody.Add("AttachmentEntry", sAttachmentEntry)
-                        sMethod = "Patch"
+                        sMethod = "PATCH"
                         If bB1Quote Then
                             sCommand = "Quotations(" & sDocentry & ")"
                         Else
@@ -3387,7 +3387,7 @@ return_success:
             sTempFld = "C:\Temp\"
         End If
 
-
+        sTempFld = "\\hanab1vm2\B1_SHF\Attachments\"
 
 
         sFullPath = sTempFld & sFileName & "_" & oAttachmentsLines.Count.ToString() & "." & sSuffix
