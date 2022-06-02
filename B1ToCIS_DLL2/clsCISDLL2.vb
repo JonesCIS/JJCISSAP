@@ -116,6 +116,7 @@ Public Class clsCISDLL2
     Public bCISSyncd As String
     Public bDealer1Price As Boolean
     Private oSPOrderContents As Object
+    Public LocalFolder As String = ""
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -128,7 +129,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.72"
+        sVersion = "16.74"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -3387,7 +3388,10 @@ return_success:
             sTempFld = "C:\Temp\"
         End If
 
-        sTempFld = "\\hanab1vm2\B1_SHF\Attachments\"
+        If Not IsNothing(LocalFolder) Then
+            sTempFld = LocalFolder
+
+        End If
 
 
         sFullPath = sTempFld & sFileName & "_" & oAttachmentsLines.Count.ToString() & "." & sSuffix
@@ -3740,6 +3744,7 @@ return_success:
 
         oQuoteReportResponse = oCIS_API.GetQuoteReport(iQuote, sReportType, Nothing)
         If oQuoteReportResponse.success = True Then
+            s2 = oQuoteReportResponse.Report
             arBytes = Convert.FromBase64String(oQuoteReportResponse.Report)
             Return True
         Else
@@ -6616,6 +6621,8 @@ Next_line:
         Dim sFirstItemGroup As String = ""
         Dim sSmartItmGrp As String = ""
         Dim BomOverrideItem As String = ""
+        Dim B1_Desc_1 As String = ""
+        Dim B1_Desc_2 As String = ""
 
         CRLF = Chr(13) & Chr(10)
 
@@ -6676,9 +6683,19 @@ Next_line:
                             Select Case oProductListItem2.Type
 
                                 Case CIS_API.ProductListItemType.AGGREGATE_TYPE
+
                                     sFieldName = ""
 
                                     oProductListPartAggregate = oProductListItem2
+
+                                    'Handle concatenated Description from 
+                                    If UCase(oProductListPartAggregate.Category) = "B1_DESC_1" Then
+                                        B1_Desc_1 = oProductListPartAggregate.ItemDescription
+                                    End If
+
+                                    If UCase(oProductListPartAggregate.Category) = "B1_DESC_2" Then
+                                        B1_Desc_2 = oProductListPartAggregate.ItemDescription
+                                    End If
 
                                     'Determine if this is a material or operation
 
@@ -6819,7 +6836,10 @@ Next_line:
                                             BomOverrideItem = oCAnswerText.Description
                                         End If
 
+
                                     Next
+
+
 
                                     sAnswerText = sAnswerText & CRLF
 
@@ -6855,9 +6875,6 @@ next_item:
             Else
 
                 'Handle as a regular BOM
-
-
-
                 If bBOMSmtPt = True Then
 
                     If bVndSmtPt Then
@@ -6972,7 +6989,14 @@ next_item:
                     '    sDescription = sAnswerText
                     'End If
                     Dim iAnswers
-                    If bCustItemDesc Then
+
+                    If B1_Desc_1 <> "" Then
+                        sDescription = B1_Desc_1
+                        If B1_Desc_2 <> "" Then
+                            sDescription = sDescription & " " & B1_Desc_2
+                        End If
+
+                    ElseIf bCustItemDesc Then
                         If UCase(SCustItemDesc) = "SMARTPART" Then
                             sDescription = oProducListConfig.ModelName & " - " & oProducListConfig.SmartPart
                         ElseIf UCase(SCustItemDesc) = "TWOANSWERS" Then
@@ -6993,22 +7017,22 @@ next_item:
                         End If
                     Else
                         sDescription = oProducListConfig.ModelName & " - " & sBOM
+                        End If
+
+                        If sItemGroup = FIRSTITEMGROUP And sFirstItemGroup <> "" Then
+                            sItemGroup = sFirstItemGroup
+
+                        End If
+
+
+                        CreateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText)
+
+                        'Create the BOM
+                        SetStatusBarMessage(oApplication, "CreateBOM(oProducListConfig ")
+                        CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
                     End If
 
-                    If sItemGroup = FIRSTITEMGROUP And sFirstItemGroup <> "" Then
-                        sItemGroup = sFirstItemGroup
-
-                    End If
-
-
-                    CreateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText)
-
-                    'Create the BOM
-                    SetStatusBarMessage(oApplication, "CreateBOM(oProducListConfig ")
-                    CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
-                End If
-
-                If bVndSmtPt Then
+                    If bVndSmtPt Then
                     Return sSmartPartItemCode
                 Else
                     Return sBOM

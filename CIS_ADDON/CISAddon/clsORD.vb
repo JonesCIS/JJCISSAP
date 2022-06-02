@@ -274,7 +274,7 @@ Public Class clsORD
                     AddOneConfigRecord("CustCISItm", "Custom CIS Item ", "N", sTname)
                     AddOneConfigRecord("CustItemDesc", "Custom Item Description", "N", sTname)
                     'AddOneConfigRecord("Connect", "CIS Server Connection", "N", sTname)
-                    AddOneConfigRecord("Browser", "Browser", "N", sTname, "Chrome.exe")
+                    AddOneConfigRecord("Browser", "Browser", "N", sTname, "msedge.exe")
                     AddOneConfigRecord("ConfgStr", "Configurator String", "N", sTname, "CISConfigurator")
                     AddOneConfigRecord("CISSynch", "Synch Items to CIS", "N", sTname)
                     AddOneConfigRecord("CISSyncz", "Synch Items To CIS from Form", "Y", sTname)
@@ -284,7 +284,7 @@ Public Class clsORD
                     AddOneConfigRecord("CISSynLd", "Synch Leads To CIS", "N", sTname)
                     AddOneConfigRecord("CISSynCn", "Synch BP Contacts To CIS", "N", sTname)
                     AddOneConfigRecord("CISSyncd", "Create CIS Dealer Customers", "N", sTname)
-                    AddOneConfigRecord("CISUrl", "CIS Web Service Url", "N", sTname)
+                    AddOneConfigRecord("CISUrl", "CIS Web Service Url", "N", sTname, "https: //hostname.com/webservices/cis_api5.asmx")
                     AddOneConfigRecord("CISUser", "CIS user", "N", sTname)
                     AddOneConfigRecord("CISPwd", "CIS Password", "N", sTname)
                     AddOneConfigRecord("CISAPIKeyAuth", "CIS API AES Auth Key", "N", sTname)
@@ -5320,7 +5320,7 @@ Next_Field:
 
                     If bPriceLst = True Then
                         'Add label
-                        oItem3 = oForm.Items.Add("JC1LPrcLst", it_STATIC)
+                        oItem3 = oForm.Items.Add("JC1LPrcLs1", it_STATIC)
                         oItem3.Top = oItem.Top + 22
                         oItem3.Left = oItem.Left
                         oItem3.Width = oItem.Width
@@ -5392,6 +5392,28 @@ Next_Field:
                             End If
                         End If
 
+                    End If
+
+                ElseIf pVal.EventType = et_CHOOSE_FROM_LIST Then
+
+                    If pVal.InnerEvent = True And pVal.ItemUID = "4" Then
+
+                        Dim sCFL_ID As String, oCFLEvent As SAPbouiCOM.IChooseFromListEvent, o As Object
+                        Dim oDataTable As SAPbouiCOM.DataTable, oCFL As SAPbouiCOM.ChooseFromList, sCust As String
+
+                        oCFLEvent = pVal
+
+                        sCFL_ID = oCFLEvent.ChooseFromListUID
+
+                        oCFL = oForm.ChooseFromLists.Item(sCFL_ID)
+                        oDataTable = pVal.SelectedObjects
+                        Try
+                            o = oDataTable.GetValue("CardCode", 0)
+                            sCust = o.ToString
+                        Catch
+                            sCust = ""
+                        End Try
+                        SetDefaultPriceList(oForm, sCust)
                     End If
 
                 ElseIf pVal.EventType = et_ITEM_PRESSED Then
@@ -5562,8 +5584,8 @@ Next_Field:
 
 
     End Sub
-    Private Sub SetDefaultPriceList(oForm As SAPbouiCOM.Form)
-        Dim sCardCode As String, sSQL, sPriceLst As String, rs As SAPbobsCOM.Recordset
+    Private Sub SetDefaultPriceList(oForm As SAPbouiCOM.Form, Optional sCardCode As String = "")
+        Dim sSQL, sPriceLst As String, rs As SAPbobsCOM.Recordset
         Dim oCombo As SAPbouiCOM.ComboBox, oEdit As SAPbouiCOM.EditText
 
 
@@ -5571,7 +5593,10 @@ Next_Field:
 
             rs = oCompany.GetBusinessObject(BoRecordset)
             oCombo = oForm.Items.Item("JC1CPrcLst").Specific
-            sCardCode = oForm.Items.Item("4").Specific.Value
+            If sCardCode = "" Then
+                sCardCode = oForm.Items.Item("4").Specific.Value
+            End If
+
             '
             sSQL = "Select ""ListNum"" from OCRD Where ""CardCode"" = '" & sCardCode.Trim & "'"
             rs.DoQuery(sSQL)
@@ -6252,22 +6277,29 @@ Next_Field:
 
     End Sub
     Public Function GetCrcyLoc(sCardCode As String, ByRef sCurrency As String) As String
-        Dim sSQL As String, rs As SAPbobsCOM.Recordset, crcyloc As String
+        Dim sSQL As String, rs As SAPbobsCOM.Recordset, crcyloc As String = "en-US"
 
         sCurrency = ""
         rs = oCompany.GetBusinessObject(BoRecordset)
 
-        sSQL = "SELECT T0.""Currency"" FROM OCRD T0 WHERE T0.""CardCode"" = '" & sCardCode & "'"
-        rs.DoQuery(sSQL)
-        If rs.RecordCount > 0 Then
-            'get data
-            sCurrency = rs.Fields.Item(0).Value
+        If sCardCode.Trim <> "" Then
+
+            sSQL = "SELECT T0.""Currency"" FROM OCRD T0 WHERE T0.""CardCode"" = '" & sCardCode & "'"
+            rs.DoQuery(sSQL)
+            If rs.RecordCount > 0 Then
+                'get data
+                sCurrency = rs.Fields.Item(0).Value
+            Else
+                Dim ex As New Exception("GetCrcyLoc - Customer Not Found!" & sCardCode)
+                Throw ex
+            End If
+
+            crcyloc = oCISDLL2.GetCISCurrencyLocale(oCompany, sCurrency)
+
         Else
-            Dim ex As New Exception("GetCrcyLoc - Customer Not Found!" & sCardCode)
-            Throw ex
+            'return default crcloc
         End If
 
-        crcyloc = oCISDLL2.GetCISCurrencyLocale(oCompany, sCurrency)
         Return crcyloc
 
     End Function

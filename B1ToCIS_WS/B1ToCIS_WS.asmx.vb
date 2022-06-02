@@ -57,6 +57,7 @@ Public Class B1ToCIS_WS
     Public dtCallStart As Date
     Private slCreds As Dictionary(Of String, String)
     Private bPLACEORDER, bUPDATEORDER, bSUBMITQUOTE, bUPDATESUBMITTED
+    Private LocalFolder As String = ""
     'Private oPerform As clsPerform
 
     'Private Shared logfile As New TextWriterTraceListener("C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\LogFile.txt")
@@ -573,6 +574,13 @@ process:
                 oCISDLL2.TestOperationEnabled(operation)
                 oCISDLL2.strCompanyDB = slCreds("SAPDBName")
 
+                LocalFolder = System.Configuration.ConfigurationManager.AppSettings("LocalFolder")
+                If IsNothing(LocalFolder) Then
+                    oCISDLL2.LocalFolder = ""
+                Else
+                    oCISDLL2.LocalFolder = LocalFolder
+                End If
+
                 obj = DecryptData(data, source)
 
                 If bDetailForceFile Then
@@ -993,6 +1001,8 @@ process:
             Catch ex As Exception
                 DBNAME = company
             End Try
+
+
 
             ''"server=;initial catalog=;user id=;password=;Connect Timeout=3600; persist security info=True;packet size=4096;max pool size=1000;"
             sb = New StringBuilder(sqlserver)
