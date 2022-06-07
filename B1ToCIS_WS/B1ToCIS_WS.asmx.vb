@@ -3376,13 +3376,25 @@ process:
 
             If UCase(source) = "DEBUG" Then
 
+                Try
+                    ReturnJSON = CType(JsonConvert.Import(data), JsonObject)
+
+                Catch ex As Exception
+
+                End Try
+
                 sDataDecoded = HttpUtility.UrlDecode(data)
                 If String.IsNullOrEmpty(sDataDecoded) Then
                     sDataDecoded = "{}"
                 End If
                 'Dim o As Object = sDataDecoded
                 'ReturnJSON = CType(o, JsonObject)
-                ReturnJSON = Jayrock.Json.Conversion.JsonConvert.Import(sDataDecoded)
+                Try
+                    ReturnJSON = Jayrock.Json.Conversion.JsonConvert.Import(sDataDecoded)
+                Catch ex As Exception
+                    ReturnJSON = Jayrock.Json.Conversion.JsonConvert.Import(data)
+                End Try
+
 
 
                 'ReturnJSON = Jayrock.Json.Conversion.JsonConvert.Import(sDataDecoded)

@@ -129,7 +129,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.74"
+        sVersion = "16.75"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -1044,7 +1044,7 @@ Public Class clsCISDLL2
 
             sMainCurncy = Admininfo("SystemCurrency")
 
-            If sMainCurncy = sCurrency Then
+            If sMainCurncy = sCurrency Or sCurrency.Trim = "" Then
                 'Currencies match
                 Return rate '1.0
             Else
@@ -1078,7 +1078,8 @@ Public Class clsCISDLL2
 
 
         Catch ex As Exception
-            s = "Error in GetExchangeRateSL: " & sCurrency & " " & ex.Message
+            'Return rate '1.0
+            s = "Error in GetExchangeRateSL Currency: " & sCurrency & " Main: " & sMainCurncy & " " & ex.Message
             Dim ex1 As New Exception(s)
             Throw ex1
         End Try
