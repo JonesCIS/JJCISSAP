@@ -37,6 +37,9 @@ Public Class B1ToCIS_WS
     Private Const OP_SUBMITQUOTE As String = "SUBMITQUOTE"
     Private Const OP_UPDATESUBMITTED As String = "UPDATESUBMITTED"
     Private Const OP_UNITTEST As String = "UNITTEST"
+    Private Const OP_GETCONFIGUREDLINE As String = "GETCONFIGUREDLINE"
+    Private Const OP_PROVISIONORDER As String = "PROVISIONORDER"
+    Private Const OP_GETDELIVERYDATE As String = "GETDELIVERYDATE"
     'Private Const OP_SPECIALPRICING = "SPECIALPRICING"
     Private ConnectionString_B1 As String
     Private company As String
