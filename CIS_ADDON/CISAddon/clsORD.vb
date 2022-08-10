@@ -378,6 +378,8 @@ Public Class clsORD
                     Msg$ = "Class_New.0.5 User Field Data"
                     'oApplication.StatusBar.SetText("SC1 Addon Initializing ", SAPbouiCOM.BoMessageTime.bmt_Long, SAPbouiCOM.BoStatusBarMessageType.smt_None)
                     AddAlphaField("OITM", "JC1Synch", "CIS Sync", 1, "Y,N", "Yes, No", "Y")
+                    AddAlphaField("OITM", "JC1_ActiveModel", "Active Model", 1, "Y,N", "Yes, No", "N")
+                    AddAlphaField("OITM", "JC1_ModelID", "CIS Model ID", 254)
                     AddAlphaField("OITM", "JC1_B1Price", "Use B1 Pricing in CIS", 1, "Y,N", "Yes, No", "Y")
                     AddAlphaField("OITM", "JC1_ReportHide", "Hide Item in Report", 100)
                     addField("OITM", "JC1BOM", "BOM Descriptor", db_Memo, 100000000, st_None, "", "", "")
