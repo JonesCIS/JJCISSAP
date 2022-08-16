@@ -5739,6 +5739,7 @@ Next_Field:
         Dim oMenuItem As SAPbouiCOM.MenuItem
 
 
+
         If oForm.Mode = fm_FIND_MODE Then
             'no problem - just continue
         Else
@@ -6385,6 +6386,7 @@ Next_Field:
         Dim s As String
         Dim o, o2 As Object, lPrices As List(Of Double)
         Dim dLprice As Double
+        Dim bDetail As Boolean = False
 
 
         Try
@@ -6420,7 +6422,8 @@ Next_Field:
             'bAutoExpandItems = oProducListConfig.AutoExpandItems()
 
             Dim sYN As String, sValue As String
-            GetOneConfigRec("BOMType", sYN, sValue)
+            GetOneConfigRec("BOMType", sYN, sBomType)
+            If bDetail Then oApplication.SetStatusBarMessage("BOMType: " & sBomType, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
             If UCase(sValue) = "NONE" Or UCase(oProducListConfig.ModelTag1) = B1EXPAND Then
                 bAutoExpandItems = True
@@ -6461,6 +6464,9 @@ Next_Field:
 
                     sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "")
 
+
+
+
                 ElseIf bIntegration = True And sIntegration.Trim <> "BXP" Then
 
                     Dim ex As New Exception("Errorin CIS Configuration Table. Item: 'ProdIntg' is invalid.")
@@ -6475,7 +6481,7 @@ Next_Field:
 
                     'Standard B1 Bom
 
-
+                    If bDetail Then oApplication.SetStatusBarMessage("BOMType: " & sBomType, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
                     sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "")
 
                 End If
@@ -6486,16 +6492,20 @@ Next_Field:
                 oCISDLL2.UpdateItemPrice(sBOM, sBOMCostList, dCost, oCompany)
 
 
+
+
                 oCol = oMatrix.Columns.Item("1")
                 oEdit = oCol.Cells.Item(iRow).Specific
                 oEdit.Value = sBOM
+                If bDetail Then oApplication.SetStatusBarMessage("BOM: " & sBOM, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+
 
 
 
                 oCol = oMatrix.Columns.Item("U_JC1Model")
                 oEdit = oCol.Cells.Item(iRow).Specific
                 oEdit.Value = oProducListConfig.ModelName
-
+                If bDetail Then oApplication.SetStatusBarMessage("MODEL: " & oProducListConfig.ModelName, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
                 If sBomType = "Sales" Then
 
@@ -6541,9 +6551,12 @@ Next_Field:
 
                     If sBOMPriceList.Trim = "" Or sBomType = "None" Then
 
+
+
                         oCol = oMatrix.Columns.Item("14")
                         oEdit = oCol.Cells.Item(iRow).Specific
                         oEdit.Value = dPrice.ToString
+                        If bDetail Then oApplication.SetStatusBarMessage("PRICE", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
                     End If
 
@@ -6551,17 +6564,21 @@ Next_Field:
                     oCol = oMatrix.Columns.Item("U_JC1CfgID")
                     oEdit = oCol.Cells.Item(iRow).Specific
                     oEdit.Value = sCID
+                    If bDetail Then oApplication.SetStatusBarMessage("CID" + sCID, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
                     oCol = oMatrix.Columns.Item("U_JC1Answr")
                     oEdit = oCol.Cells.Item(iRow).Specific
                     oEdit.Value = AnswerLineText
+                    If bDetail Then oApplication.SetStatusBarMessage("Answer" + AnswerLineText, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
                     oCol = oMatrix.Columns.Item("U_JC1SMTPT")
                     oEdit = oCol.Cells.Item(iRow).Specific
                     oEdit.Value = oProducListConfig.SmartPart
+                    If bDetail Then oApplication.SetStatusBarMessage("SmartPart" + oProducListConfig.SmartPart, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
                 End If
 
             End If
+            If bDetail Then oApplication.SetStatusBarMessage("SetCellFocus", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
             oMatrix.SetCellFocus(iRow + 1, "1")
             oCell = oMatrix.Columns.Item("0").Cells.Item(iRow + 1)

@@ -129,7 +129,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.75"
+        sVersion = "16.82"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -6685,9 +6685,15 @@ Next_line:
 
                                 Case CIS_API.ProductListItemType.AGGREGATE_TYPE
 
+
+
                                     sFieldName = ""
 
                                     oProductListPartAggregate = oProductListItem2
+
+                                    If i = 1 And j = 1 And sBomType = "SAPBOMCODE" Then
+                                        BomOverrideItem = oProductListPartAggregate.ItemName
+                                    End If
 
                                     'Handle concatenated Description from 
                                     If UCase(oProductListPartAggregate.Category) = "B1_DESC_1" Then
@@ -6831,7 +6837,7 @@ Next_line:
 
                                         sAnswerText = " " & sAnswerText & oCAnswerText.Description & sAnswerSeparator & " "
 
-                                        If oProductListPartQuestion.Label = "B1ProdItem" Then
+                                        If oProductListPartQuestion.Label = "B1ProdItem" Then 'Or oProductListPartQuestion.Label = "SAPBOMCODE" ???
 
 
                                             BomOverrideItem = oCAnswerText.Description
@@ -6872,6 +6878,10 @@ next_item:
                 firstAggregate = firstContent.Contents(0)
                 sBOM = firstAggregate.ItemName
                 Return sBOM
+
+            ElseIf sBomType = "SAPBOMCODE" Then
+
+                Return BomOverrideItem
 
             Else
 
