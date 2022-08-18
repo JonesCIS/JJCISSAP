@@ -6624,6 +6624,7 @@ Next_line:
         Dim BomOverrideItem As String = ""
         Dim B1_Desc_1 As String = ""
         Dim B1_Desc_2 As String = ""
+        Dim QuestionIDTag = ""
 
         CRLF = Chr(13) & Chr(10)
 
@@ -6664,6 +6665,7 @@ Next_line:
             lPrices = New List(Of Double)
 
             For Each oProductListItem In oProducListConfigContents 'oProducListConfig.Contents 'oContents
+                QuestionIDTag = ""
 
                 i = i + 1
                 j = 0
@@ -6690,10 +6692,14 @@ Next_line:
                                     sFieldName = ""
 
                                     oProductListPartAggregate = oProductListItem2
-
-                                    If i = 1 And j = 1 And sBomType = "SAPBOMCODE" Then
+                                    If QuestionIDTag = "SAPBOMCODE" Then
                                         BomOverrideItem = oProductListPartAggregate.ItemName
+                                        QuestionIDTag = ""
                                     End If
+
+                                    'If i = 1 And j = 1 And sBomType = "SAPBOMCODE" Then
+                                    '    BomOverrideItem = oProductListPartAggregate.ItemName
+                                    'End If
 
                                     'Handle concatenated Description from 
                                     If UCase(oProductListPartAggregate.Category) = "B1_DESC_1" Then
@@ -6813,7 +6819,13 @@ Next_line:
                                 Case CIS_API.ProductListItemType.QUESTIONPART_TYPE
 
                                     oProductListPartQuestion = oProductListItem2
+                                    If oProductListPartQuestion.QuestionIDTag = "SAPBOMCODE" Then
+                                        QuestionIDTag = "SAPBOMCODE"
+                                        'BomOverrideItem = then first item in list
+                                    Else
+                                        QuestionIDTag = ""
 
+                                    End If
 
                                     If bBomAnsDesc = True Then
                                         If Left(UCase(oProductListPartQuestion.QuestionIDTag.Trim), 4) = "NAME" Then
@@ -6836,12 +6848,6 @@ Next_line:
                                     For Each oCAnswerText In oProductListPartQuestion.Answers
 
                                         sAnswerText = " " & sAnswerText & oCAnswerText.Description & sAnswerSeparator & " "
-
-                                        If oProductListPartQuestion.Label = "B1ProdItem" Then 'Or oProductListPartQuestion.Label = "SAPBOMCODE" ???
-
-
-                                            BomOverrideItem = oCAnswerText.Description
-                                        End If
 
 
                                     Next
