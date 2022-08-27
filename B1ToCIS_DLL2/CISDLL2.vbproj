@@ -124,6 +124,9 @@
     <None Include="Web References\CIS_API\clsContactQueryResponse.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
+    <None Include="Web References\CIS_API\clsCopyConfigurationResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
     <None Include="Web References\CIS_API\clsCreateAggregateResponse.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
@@ -170,6 +173,9 @@
       <DependentUpon>Reference.map</DependentUpon>
     </None>
     <None Include="Web References\CIS_API\clsGetDealerResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\CIS_API\clsGetProductImageResponse.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
     <None Include="Web References\CIS_API\clsGetProductListResponse.datasource">
@@ -256,10 +262,10 @@
     <WebReferences Include="Web References\" />
   </ItemGroup>
   <ItemGroup>
-    <WebReferenceUrl Include="https://sapb1qb.cisuat2.com/webservices/cis_api5.asmx">
+    <WebReferenceUrl Include="https://evansqb.cisuat2.com/webservices/cis_api5.asmx">
       <UrlBehavior>Dynamic</UrlBehavior>
       <RelPath>Web References\CIS_API\</RelPath>
-      <UpdateFromURL>https://sapb1qb.cisuat2.com/webservices/cis_api5.asmx</UpdateFromURL>
+      <UpdateFromURL>https://evansqb.cisuat2.com/webservices/cis_api5.asmx</UpdateFromURL>
       <ServiceLocationURL>
       </ServiceLocationURL>
       <CachedDynamicPropName>

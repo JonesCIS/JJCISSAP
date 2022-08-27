@@ -109,6 +109,8 @@ Public Class clsORD
     Public EURLocale As String
     Public bCISSyncd As String
     Public bDealer1Price As Boolean
+    Public bBtnCpyCnfg As Boolean
+    Public sBtnCpyCnfg As String
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -348,6 +350,8 @@ Public Class clsORD
                     AddOneConfigRecord("BtnGetCn", "GetConfig Button L,T,W,H", "N", sTname, "")
                     AddOneConfigRecord("BtnConCp", "Configuration Button Caption", "N", sTname, "")
                     AddOneConfigRecord("BtnGetCp", "GetConfig Button Caption", "N", sTname, "")
+                    AddOneConfigRecord("BtnCpyCnfg", "Copy Configuration Btn L,T,W,H", "N", sTname, "")
+
 
                     AddOneConfigRecord("LinkBP", "Link BP by ID, Nbr, CardCode", "Y", sTname, "CardCode")
                     AddOneConfigRecord("TaxExCde", "Tax Exempt Code", "Y", sTname, "EX")
@@ -616,6 +620,14 @@ Public Class clsORD
                 bDealer1Price = False
             End If
             oCISDLL2.bDealer1Price = bDealer1Price
+
+            'BtnCpyCnfg
+            GetOneConfigRec("BtnCpyCnfg", sYN, sBtnCpyCnfg)
+            If sYN = "Y" Then
+                bBtnCpyCnfg = True
+            Else
+                bBtnCpyCnfg = False
+            End If
 
             'CancelQt
             GetOneConfigRec("CancelQt", sYN, sValue)
@@ -5318,12 +5330,34 @@ Next_Field:
                             oItem2.Height = ar(3)
                         End If
                         oItem.Visible = True
+
+                        If bBtnCpyCnfg Then
+                            oItem3 = oForm.Items.Add("btnCpyCfg", it_BUTTON)
+                            oBtn = oItem3.Specific
+                            oBtn.Caption = "Copy Configuration"
+                            oItem3.Top = oItem.Top + oItem.Height + 2
+                            oItem3.Left = oItem.Left
+                            oItem3.Width = oItem.Width
+                            If sBtnCpyCnfg.Trim <> "" Then
+                                ar = sBtnGetConfig.Split(",")
+                                oItem3.Left = ar(0)
+                                oItem3.Top = ar(1)
+                                oItem3.Width = ar(2)
+                                oItem3.Height = ar(3)
+                            End If
+
+                        End If
+
                     End If
 
                     If bPriceLst = True Then
                         'Add label
                         oItem3 = oForm.Items.Add("JC1LPrcLs1", it_STATIC)
-                        oItem3.Top = oItem.Top + 22
+                        If bBtnCpyCnfg Then
+                            oItem3.Top = oItem.Top + 44
+                        Else
+                            oItem3.Top = oItem.Top + 22
+                        End If
                         oItem3.Left = oItem.Left
                         oItem3.Width = oItem.Width
                         oItem3.Height = oItem.Height
@@ -5331,7 +5365,11 @@ Next_Field:
                         oStatic.Caption = "Price List:"
                         'Add Combo Box and populate
                         oItem3 = oForm.Items.Add("JC1CPrcLst", it_COMBO_BOX)
-                        oItem3.Top = oItem2.Top + 22
+                        If bBtnCpyCnfg Then
+                            oItem3.Top = oItem2.Top + 44
+                        Else
+                            oItem3.Top = oItem2.Top + 22
+                        End If
                         oItem3.Left = oItem2.Left
                         oItem3.Width = oForm.Items.Item("29").Width
                         oItem3.Height = oItem2.Height
@@ -5434,7 +5472,17 @@ Next_Field:
 
                         GetCurrentConfiguration(oForm, iRow)
                         HandleAlternatePrices(oForm, iRow)
+                    ElseIf pVal.ItemUID = "btnCpyCfg" Then
 
+                        oMatrix = oForm.Items.Item("38").Specific
+                        iRow = oMatrix.GetNextSelectedRow(0)
+                        If iRow < 1 Then
+                            oApplication.SetStatusBarMessage("Highight row to Copy Configuration", SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                            Exit Sub
+                        End If
+
+
+                        CopyConfiguration(oForm, iRow)
                     ElseIf pVal.ItemUID = "btnCustCnf" Then
 
                         GetCISDocument(oForm, "CUSTOMERCONFIRMATION")
@@ -5944,6 +5992,65 @@ Next_Field:
 
 
     End Sub
+    Private Sub CopyConfiguration(ByVal oForm As SAPbouiCOM.Form, iRow As Integer)
+        Dim oItem As SAPbouiCOM.Item, oMatrix As SAPbouiCOM.Matrix, oColID, oColXML, oCol As SAPbouiCOM.Column
+        Dim sCID, sNewCID As String, oEdit As SAPbouiCOM.EditText
+        Dim oCopyResponse As CIS_API.clsCopyConfigurationResponse
+
+        'First get the configuration id of the highlighted row
+        Try
+            oMatrix = oForm.Items.Item("38").Specific
+
+            oForm.Freeze(True)
+
+            oApplication.SetStatusBarMessage("Copying Configuration", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+
+            'First get the configuration id of the highlighted row
+            oMatrix = oForm.Items.Item("38").Specific
+            oCol = oMatrix.Columns.Item("U_JC1CfgID")
+            oEdit = oCol.Cells.Item(iRow).Specific
+            sCID = oEdit.Value
+
+            If sCID.Trim = "" Then
+                oApplication.MessageBox("Please highlight a configured line to copy!")
+                oForm.Freeze(False)
+                Exit Sub
+            End If
+
+            'Create the new ID and store it on the new row
+            iRow = oMatrix.RowCount
+            oCol = oMatrix.Columns.Item(0)
+            oCol.Cells.Item(iRow).Click()
+            oColID = oMatrix.Columns.Item("U_JC1CfgID")
+            oEdit = oColID.Cells.Item(iRow).Specific
+
+            sNewCID = GetNewCID(oForm, "8")
+            oEdit.Value = sNewCID
+
+            'Copy the configuration in CIS_API
+            oCIS_API = oCISDLL2.CopyCIS_Configuration(oCompany, sCID, sNewCID, oCopyResponse)
+
+            If oCopyResponse.success = True Then
+                'Open the configurator to the new configuration
+                OpenConfigurator(oForm, sNewCID)
+            Else
+                oApplication.MessageBox("Copy Failure: " & oCopyResponse.message)
+                oForm.Freeze(False)
+                Exit Sub
+            End If
+
+
+
+        Catch ex As Exception
+
+            Throw ex
+        Finally
+            oForm.Freeze(False)
+
+        End Try
+
+
+    End Sub
     Private Sub ConfiguratorButton(ByVal oForm As SAPbouiCOM.Form)
 
         Dim sOrder, sNowDate, sDate, sURL As String
@@ -5996,6 +6103,74 @@ Next_Field:
             End If
         End If
 
+
+        oMatrix.SetCellFocus(iRow, "1")
+        If Not oMatrix.IsRowSelected(iRow) Then
+            oCol = oMatrix.Columns.Item("0")
+            oCol.Cells.Item(iRow).Click()
+        End If
+        oMatrix.SetCellFocus(iRow, "1")
+
+        iLastRow = iRow
+
+        OpenConfigurator(oForm, sCID)
+
+        'sCardCode = oForm.Items.Item("4").Specific.Value
+        'If sCardCode.Trim = "" Then
+        '    Exit Sub
+        'End If
+        'sDate = BOdate(oForm.Items.Item("10").Specific.Value)
+
+        ''iRow = oMatrix.RowCount
+
+        'If sDate.Trim = "" Then
+        '    oApplication.SetStatusBarMessage("Posting Date Required! ", SAPbouiCOM.BoMessageTime.bmt_Short, True)
+        'End If
+
+        ''SelectOneRow(oForm.UniqueID, "38", iRow)
+        ''oCol = oMatrix.Columns.Item("1")
+        ''oCol.Cells.Item(iRow).Click()
+
+
+
+
+
+
+        'spricelist = ""
+        'If bPriceLst Then
+
+        '    oCombo = oForm.Items.Item("JC1CPrcLst").Specific
+        '    Try
+        '        spricelist = oCombo.Selected.Value
+        '    Catch ex As Exception
+        '        oApplication.MessageBox("Price list required for Configurator")
+        '        Exit Sub
+        '    End Try
+        '    If spricelist.Trim = "" Then
+        '        oApplication.MessageBox("Price list required for Configurator")
+        '        Exit Sub
+        '    End If
+        'End If
+
+        ''Open Browser Here
+        'OpenBrowser(sCID, sDate, sCardCode, spricelist)
+
+        'Do While Not oProcess.HasExited
+        '    System.Threading.Thread.Sleep(100)
+        '    Application.DoEvents()
+        'Loop
+
+        ''iRow = oMatrix.GetNextSelectedRow(0)
+        'If iRow < 1 Then
+        '    Exit Sub
+        'End If
+        'GetCurrentConfiguration(oForm, iRow)
+
+    End Sub
+    Private Sub OpenConfigurator(oForm As SAPbouiCOM.Form, sCID As String)
+        Dim sCardCode As String, sDate As String, spricelist As String
+        Dim oCombo As SAPbouiCOM.ComboBox
+
         sCardCode = oForm.Items.Item("4").Specific.Value
         If sCardCode.Trim = "" Then
             Exit Sub
@@ -6007,25 +6182,6 @@ Next_Field:
         If sDate.Trim = "" Then
             oApplication.SetStatusBarMessage("Posting Date Required! ", SAPbouiCOM.BoMessageTime.bmt_Short, True)
         End If
-
-        'SelectOneRow(oForm.UniqueID, "38", iRow)
-        'oCol = oMatrix.Columns.Item("1")
-        'oCol.Cells.Item(iRow).Click()
-
-
-
-
-        oMatrix.SetCellFocus(iRow, "1")
-        If Not oMatrix.IsRowSelected(iRow) Then
-            oCol = oMatrix.Columns.Item("0")
-            oCol.Cells.Item(iRow).Click()
-        End If
-        oMatrix.SetCellFocus(iRow, "1")
-
-        iLastRow = iRow
-
-
-
 
         spricelist = ""
         If bPriceLst Then
@@ -6045,17 +6201,6 @@ Next_Field:
 
         'Open Browser Here
         OpenBrowser(sCID, sDate, sCardCode, spricelist)
-
-        'Do While Not oProcess.HasExited
-        '    System.Threading.Thread.Sleep(100)
-        '    Application.DoEvents()
-        'Loop
-
-        ''iRow = oMatrix.GetNextSelectedRow(0)
-        'If iRow < 1 Then
-        '    Exit Sub
-        'End If
-        'GetCurrentConfiguration(oForm, iRow)
 
     End Sub
     Public Shared Function OpenFile(ByVal FileName As String, objApplication As SAPbouiCOM.Application) As Boolean

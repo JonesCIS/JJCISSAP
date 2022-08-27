@@ -129,7 +129,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.83"
+        sVersion = "16.84"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -5485,6 +5485,31 @@ InvalidCustomer:
 
         Catch ex As Exception
             Dim ex1 As New Exception("GetContactPersonCode: " & ex.Message)
+            Throw ex1
+        End Try
+
+    End Function
+    Public Function CopyCIS_Configuration(oCompany As SAPbobsCOM.Company, sCID As String, sNewCID As String, ByRef oCopyResponse As CIS_API.clsCopyConfigurationResponse) As CIS_API.CIS_API5
+        Dim sStr As String
+        Dim Msg As String = ""
+
+        Try
+
+            oCIS_API = Init_CIS_API(oCompany)
+
+            oCopyResponse = oCIS_API.CopyConfiguration(sCID, sNewCID, Nothing)
+
+            If oCopyResponse.success = True Then
+                Return oCIS_API
+            Else
+                sStr = oCopyResponse.message
+                Dim ex1 As New Exception(sStr)
+                Throw ex1
+            End If
+
+        Catch ex As Exception
+            sStr = ex.Message
+            Dim ex1 As New Exception("CopyCIS_Configuration Error! " & sStr)
             Throw ex1
         End Try
 
