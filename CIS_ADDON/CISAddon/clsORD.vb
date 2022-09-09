@@ -967,6 +967,7 @@ Public Class clsORD
             GetOneConfigRec("CISSynch", sYN, sLastUpdate)
             If sYN = "Y" Then
                 oApplication.SetStatusBarMessage("CIS Connector Synchronizing Items", SAPbouiCOM.BoMessageTime.bmt_Long, False)
+                UpdateOneConfigRec("CISSynch", "PROCESSING", "N")
                 SyncItemMaster(sLastUpdate)
                 SyncResources(sLastUpdate)
                 SyncStages(sLastUpdate)
@@ -989,6 +990,7 @@ Public Class clsORD
             Msg$ = "Class_New.0.11 - Sync BP's"
             GetOneConfigRec("CISSynBP", sYN, sLastUpdate)
             If sYN = "Y" Then
+                UpdateOneConfigRec("CISSynBP", "PROCESSING", "N")
 
                 GetOneConfigRec("CISSynST", sYN, sValue)
 
@@ -1232,7 +1234,7 @@ Public Class clsORD
     Private Sub SyncBP(sUpdateDate As String, sUpdateShipTo As String)
         Dim rs As SAPbobsCOM.Recordset, sSQL, sCardCode, sMSG, sErrMsg As String
         Dim Command1 As New System.Data.SqlClient.SqlCommand
-        Dim l As Long, bAll, bAllDealer As Boolean, sSynchFlag As String, oOCRD As SAPbobsCOM.BusinessPartners
+        Dim l As Long, bAll, bAllDealer, bAllBlank As Boolean, sSynchFlag As String, oOCRD As SAPbobsCOM.BusinessPartners
         Dim iRet, iErr As Integer, sErr As String, bFound As String
 
         Try
@@ -1243,8 +1245,9 @@ Public Class clsORD
             If UCase(sUpdateDate).Trim = "ALL" Then
                 sUpdateDate = ""
                 bAll = True
-            Else
-                bAll = False
+            ElseIf UCase(sUpdateDate).Trim = "ALLBLANK" Then
+                bAll = True
+                bAllBlank = True
             End If
 
             If UCase(sUpdateDate).Trim = "ALL_DEALER" Then
@@ -1266,11 +1269,20 @@ Public Class clsORD
             sSQL &= " and ""validFor"" = 'Y' "
             '"CISSynLd"
             If bAll Then
-                'All Customers that are not explicitly exlcuded
-                If bHANA Then
-                    sSQL &= " and (IFNULL(""U_JC1_CISSynch"",'') <> 'N'  and IFNULL(""U_JC1_CISSynch"",'') <> 'D') "
+                'All Customers that have blank U_JC1_CISSynch
+                If bAllBlank Then
+                    If bHANA Then
+                        sSQL &= " and IFNULL(""U_JC1_CISSynch"",'') = ''"
+                    Else
+                        sSQL &= " and ISNULL(""U_JC1_CISSynch"",'') = ''"
+                    End If
                 Else
-                    sSQL &= " and (ISNULL(""U_JC1_CISSynch"",'') <> 'N'  and ISNULL(""U_JC1_CISSynch"",'') <> 'D') "
+                    'All Customers that are not explicitly exlcuded
+                    If bHANA Then
+                        sSQL &= " and (IFNULL(""U_JC1_CISSynch"",'') <> 'N'  and IFNULL(""U_JC1_CISSynch"",'') <> 'D') "
+                    Else
+                        sSQL &= " and (ISNULL(""U_JC1_CISSynch"",'') <> 'N'  and ISNULL(""U_JC1_CISSynch"",'') <> 'D') "
+                    End If
                 End If
             ElseIf bAllDealer Then
                 'Set them all to "D"
@@ -8277,6 +8289,11 @@ Next_Expanded_Item:
 
 
     End Sub
+
+    Private Sub oApplication_ReportDataEvent(ByRef eventInfo As SAPbouiCOM.ReportDataInfo, ByRef BubbleEvent As Boolean) Handles oApplication.ReportDataEvent
+
+    End Sub
+
     Private Class OneConfig
         Public Code As String
         Public Name As String

@@ -65,12 +65,6 @@ E:\GitLocalRepo\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.CopyComplete
 E:\GitLocalRepo\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.dll
 E:\GitLocalRepo\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.xml
 E:\GitLocalRepo\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.pdb
-C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\Interop.SAPbobsCOM.dll
-C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\Interop.SAPbouiCOM.dll
-C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.ResolveComReference.cache
-C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.Resources.resources
-C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.GenerateResource.cache
-C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.CoreCompileInputs.cache
 C:\Users\mel\git\cis_source1\B1ToCIS_WS\bin\B1ToCIS_WS.dll.config
 C:\Users\mel\git\cis_source1\B1ToCIS_WS\bin\B1ToCIS_WS.dll
 C:\Users\mel\git\cis_source1\B1ToCIS_WS\bin\B1ToCIS_WS.pdb
@@ -80,6 +74,12 @@ C:\Users\mel\git\cis_source1\B1ToCIS_WS\bin\CISDLL2.pdb
 C:\Users\mel\git\cis_source1\B1ToCIS_WS\bin\CISDLL2.xml
 C:\Users\mel\git\cis_source1\B1ToCIS_WS\bin\CISDLL2.dll.config
 C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbprojAssemblyReference.cache
+C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\Interop.SAPbobsCOM.dll
+C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\Interop.SAPbouiCOM.dll
+C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.ResolveComReference.cache
+C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.Resources.resources
+C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.GenerateResource.cache
+C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.CoreCompileInputs.cache
 C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.CopyComplete
 C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.dll
 C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.xml
