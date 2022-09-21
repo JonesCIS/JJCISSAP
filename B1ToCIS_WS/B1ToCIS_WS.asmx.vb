@@ -431,15 +431,15 @@ Public Class B1ToCIS_WS
                 's = "{""parameters"":""%7b%22quoteid%22%3a20113%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22BOGEN_BOGEN_DEV1%2c1%22%7d"",""quoteid"":""20113"",""prodmode"":true,""debug"":false}"
 
 
+                'Muzo
+
+                s = "{""parameters"":{""quoteid"":10656,""customerid"":7,""date"":""2014-02-21"",""customdata"":""MUZO_MUZO_LIVE,1""},""quoteid"":""10656"",""prodmode"":true,""debug"":false}"
+
+
 
                 'JCS_SBOTESTUS
                 s = "{""parameters"":""%7b%22quoteid%22%3a10097%2c%22customerid%22%3a7%2c%22date%22%3a%222014-02-21%22%2c%22customdata%22%3a%22JCS_SBOTESTUS%2c1%22%7d"",""quoteid"":""10097"",""prodmode"":true,""debug"":false}"
                 s = "{""parameters"":{""quoteid"":10108,""customerid"":7,""date"":""2014-02-21"",""customdata"":""JCS_SBOTESTUS,1""},""quoteid"":""10108"",""prodmode"":true,""debug"":false}"
-
-
-                'Muzo
-
-                s = "{""parameters"":{""quoteid"":10656,""customerid"":7,""date"":""2014-02-21"",""customdata"":""MUZO_MUZO_LIVE,1""},""quoteid"":""10656"",""prodmode"":true,""debug"":false}"
 
 
                 obj = CType(JsonConvert.Import(s), JsonObject)

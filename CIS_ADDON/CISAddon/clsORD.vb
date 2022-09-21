@@ -6683,8 +6683,9 @@ Next_Field:
                             oEdit.Value = dPrice.ToString
 
                         Else
-                            iRow += 1
+
                             For Each dLprice In lPrices
+                                iRow += 1
                                 oCol = oMatrix.Columns.Item("14")
                                 oEdit = oCol.Cells.Item(iRow).Specific
                                 oEdit.Value = dLprice
