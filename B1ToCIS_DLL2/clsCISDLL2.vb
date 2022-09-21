@@ -496,10 +496,10 @@ Public Class clsCISDLL2
         Dim ItemPriceReturnParams As New Jayrock.Json.JsonObject, sB1Currency As String, sb As StringBuilder
         Dim jsBP, jsObj, jsOITM As JsonObject, sCommand, sBatch, sBatchID, sContentType As String, d1 As Double
         Dim spricelistlocal As String
-        Dim arParse(), firstLine, oneResponse, sVatLiable As String, sr As StringReader, j, k, iStart, iEnd, ilength As Integer, price, AvgStdPrice As Double, jsResponse As JsonObject
+        Dim arParse(), firstLine, oneResponse, sVatLiable As String, sr As StringReader, j, k, iStart, iEnd, ilength As Integer, price, tempPrice, AvgStdPrice As Double, jsResponse As JsonObject
         Dim dtstart, dtend As Date, sLoc As String = "", oPriceBreaks As JsonObject
         Dim ItemParamObject, ItemParams As Jayrock.Json.JsonObject, sUrlArg As String
-        Dim strBatchRequest As String, xrate As Double
+        Dim strBatchRequest As String, xrate, xrate1 As Double
         Dim customerPrice As Double
         Dim sPriceCurrency As String
         dtstart = Now
@@ -932,13 +932,12 @@ Public Class clsCISDLL2
                         'price = Math.Round(price, 4)
                         sPriceCurrency = jsResponse("Currency")
                         If sPriceCurrency <> sB1Currency Then
-                            'xrate = Math.Round(xrate, 4)
-                            price = Math.Round(price / xrate, 3)
+                            xrate1 = GetExchangeRateSL(sPriceCurrency, dDate)
+                            xrate1 = Math.Round(xrate1, 4)
+                            price = Math.Round(price * xrate1, 3)
                         End If
 
                         customerPrice = price
-
-
                         j = 2
 
                     Case 2
@@ -961,14 +960,21 @@ Public Class clsCISDLL2
                         itemid = objItem("itemid").ToString
                         clientid = objItem("clientid").ToString
                         quantity = objItem("quantity").ToDouble
-                        'dealerprice = jsResponse("Price").ToString
-                        strPrice = jsResponse("Price").ToString
+                        tempPrice = jsResponse("Price").ToString
+
+                        If sPriceCurrency <> sB1Currency Then
+                            'xrate1 = GetExchangeRateSL(sPriceCurrency, dDate)
+                            'xrate1 = Math.Round(xrate1, 4)
+                            tempPrice = Math.Round(tempPrice * xrate1, 3)
+                        End If
+                        strPrice = tempPrice.ToString
                         iPos = InStr(1, strPrice, ".", CompareMethod.Text)
                         If iPos > 0 Then
                             ar1 = strPrice.Split(".")
                             strPrice = ar1(0) & "." & Left(ar1(1), 3)
-                            price = strPrice
-                            dealerprice = Math.Round(price, 3)
+                            tempPrice = strPrice
+                            dealerprice = Math.Round(tempPrice, 3)
+
                         Else
                             dealerprice = strPrice
                         End If
