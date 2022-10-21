@@ -5914,7 +5914,7 @@ Next_Field:
         Dim sItemCode As String, dQuantity As Double
         Dim oCell As SAPbouiCOM.Cell, oBtn As SAPbouiCOM.Button
         Dim s As String
-        Dim o, o2 As Object, lPrices As List(Of Double)
+        Dim o, o2 As Object, lPrices As List(Of Double), lInches As List(Of Double), lFeet As List(Of Double)
         Dim dLprice As Double, iRow As Integer, oContents As CIS_API.clsProductListQuestion()
 
         Try
@@ -5967,7 +5967,7 @@ Next_Field:
 
             oApplication.SetStatusBarMessage("Get or Create BOM ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
-            sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, oContents, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "")
+            sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, oContents, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches)
 
             'End If
 
@@ -6541,7 +6541,7 @@ Next_Field:
         Dim sItemCode As String, dQuantity As Double
         Dim oCell As SAPbouiCOM.Cell
         Dim s As String
-        Dim o, o2 As Object, lPrices As List(Of Double)
+        Dim o, o2 As Object, lPrices As List(Of Double), lInches As List(Of Double), lFeet As List(Of Double)
         Dim dLprice As Double
         Dim bDetail As Boolean = False
 
@@ -6562,7 +6562,7 @@ Next_Field:
             bAutoExpandItems = False
 
             If 1 = 2 Then
-                sCID = "JC1-2019-11-21-17-00-31-246-15"
+                sCID = "JC1-2022-10-19-15-12-12-69337-38"
 
             End If
 
@@ -6619,7 +6619,7 @@ Next_Field:
 
                 ElseIf bIntegration = True And sIntegration.Trim = "ProductionOne" Then
 
-                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "")
+                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches)
 
 
 
@@ -6632,14 +6632,14 @@ Next_Field:
                 ElseIf bVndSmtPt = True Then
 
                     'sBOM = oProducListConfig.SmartPart
-                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "")
+                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches)
 
                 Else
 
                     'Standard B1 Bom
 
                     If bDetail Then oApplication.SetStatusBarMessage("BOMType: " & sBomType, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
-                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "")
+                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches)
 
                 End If
 
