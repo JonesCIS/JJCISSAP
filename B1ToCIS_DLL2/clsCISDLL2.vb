@@ -129,7 +129,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.86"
+        sVersion = "16.87"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -6656,6 +6656,7 @@ Next_line:
         Dim B1_Desc_1 As String = ""
         Dim B1_Desc_2 As String = ""
         Dim QuestionIDTag = ""
+        Dim sItemCode As String
 
         CRLF = Chr(13) & Chr(10)
 
@@ -6720,16 +6721,20 @@ Next_line:
 
                                 Case CIS_API.ProductListItemType.AGGREGATE_TYPE
 
-                                    sFieldName = ""
-
                                     oProductListPartAggregate = oProductListItem2
+
+                                    sFieldName = ""
+                                    sItemCode = oProductListPartAggregate.ItemName
+                                    sItemCode = "TESTItem"
+
+
                                     If QuestionIDTag = "SAPBOMCODE" Then
-                                        BomOverrideItem = oProductListPartAggregate.ItemName
+                                        BomOverrideItem = sItemCode
                                         QuestionIDTag = ""
                                     End If
 
                                     'If i = 1 And j = 1 And sBomType = "SAPBOMCODE" Then
-                                    '    BomOverrideItem = oProductListPartAggregate.ItemName
+                                    '    BomOverrideItem = sItemCode
                                     'End If
 
                                     'Handle concatenated Description from 
@@ -6753,7 +6758,7 @@ Next_line:
                                         '    ePPSTrantype = PPSTranType.Operation
                                         'End If
                                         If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Stage Or oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Resource Then
-                                            sSeg = ";ItemId:" & oProductListPartAggregate.ItemName.Trim
+                                            sSeg = ";ItemId:" & sItemCode.Trim
                                             sJC1BOM &= sSeg
                                             sSeg = ";Quantity:" & oProductListPartAggregate.Quantity.ToString
                                             sJC1BOM &= sSeg
@@ -6768,11 +6773,11 @@ Next_line:
 
                                         If sItemGroup = FIRSTITEMGROUP And sFirstItemGroup = "" Then
                                             'Look up the item group of the first item to use on BOM
-                                            ValidateItemCode(oProductListPartAggregate.ItemName.Trim, oCompany, sFirstItemGroup)
+                                            ValidateItemCode(sItemCode.Trim, oCompany, sFirstItemGroup)
                                         End If
 
                                         dQty = oProductListPartAggregate.Quantity / dQtyDivide
-                                        sSeg = ";ItemId:" & oProductListPartAggregate.ItemName.Trim
+                                        sSeg = ";ItemId:" & sItemCode.Trim
                                         sJC1BOM &= sSeg
                                         sSeg = ";Quantity:" & dQty.ToString
                                         sJC1BOM &= sSeg
@@ -6815,6 +6820,7 @@ Next_line:
                                                         Catch
                                                             dFeet = 0
                                                         End Try
+                                                        dFeet = j
                                                         lFeet.Add(dFeet)
 
                                                     Case "Cut Length INS"
@@ -6823,6 +6829,7 @@ Next_line:
                                                         Catch
                                                             dInches = 0
                                                         End Try
+                                                        dInches = j + 1
                                                         lInches.Add(dInches)
 
                                                     Case "Price"
@@ -9761,7 +9768,9 @@ Next_For:
 
 
                                     sItemCode = oProductListPartAggregate.ItemName
+                                    sItemCode = "TESTItem"
                                     dQuantity = oProductListPartAggregate.Quantity / dQtyDivide
+
 
                                     sCategory = oProductListPartAggregate.Category
 

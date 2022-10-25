@@ -885,6 +885,10 @@ Public Class clsORD
                 ElseIf UCase(sCompanyCustomized.Trim) = "LECO" Then
 
                     AddAlphaField("OITM", "ReplacedBy", "Replaced By", 50, "", "", "")
+                ElseIf UCase(sCompanyCustomized.Trim) = "METALMAX" Then
+
+                    addField("RDR1", "inches", "Cut Length INS", db_Float, 15, st_Sum, "", "", "")
+                    addField("RDR1", "feet", "Cut Length FT", db_Float, 15, st_Sum, "", "", "")
 
                 End If
 
@@ -6542,7 +6546,7 @@ Next_Field:
         Dim oCell As SAPbouiCOM.Cell
         Dim s As String
         Dim o, o2 As Object, lPrices As List(Of Double), lInches As List(Of Double), lFeet As List(Of Double)
-        Dim dLprice As Double
+        Dim dLprice, dFeet, dInches, dValue As Double
         Dim bDetail As Boolean = False
 
 
@@ -6561,12 +6565,6 @@ Next_Field:
             bFirstAdd = True
             bAutoExpandItems = False
 
-            If 1 = 2 Then
-                sCID = "JC1-2022-10-19-15-12-12-69337-38"
-
-            End If
-
-
             'Get the configuration from CIS_API
 
             oCIS_API = oCISDLL2.GetCIS_Configuration(oCompany, sCID, oConfigResponse)
@@ -6578,11 +6576,11 @@ Next_Field:
 
             'bAutoExpandItems = oProducListConfig.AutoExpandItems()
 
-            Dim sYN As String, sValue As String
+            Dim sYN As String
             GetOneConfigRec("BOMType", sYN, sBomType)
             If bDetail Then oApplication.SetStatusBarMessage("BOMType: " & sBomType, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
-            If UCase(sValue) = "NONE" Or UCase(oProducListConfig.ModelTag1) = B1EXPAND Then
+            If UCase(sBomType) = "NONE" Or UCase(oProducListConfig.ModelTag1) = B1EXPAND Then
                 bAutoExpandItems = True
             Else
                 bAutoExpandItems = False
@@ -6700,7 +6698,22 @@ Next_Field:
 
                 ElseIf sBomType = "Template" Then
 
-                    'do nothing just set row
+
+                    If UCase(sCompanyCustomized) = "METALMAX" Then
+
+                        For Each dFeet In lFeet
+                            iRow += 1
+                            oCol = oMatrix.Columns.Item("U_feet")
+                            oEdit = oCol.Cells.Item(iRow).Specific
+                            oEdit.Value = dFeet
+                            oCol = oMatrix.Columns.Item("U_inches")
+                            dInches = lInches(iRow - 1)
+                            oEdit = oCol.Cells.Item(iRow).Specific
+                            oEdit.Value = dInches
+                        Next
+
+                    End If
+
                     iRow = oMatrix.RowCount - 1
 
 
@@ -6947,9 +6960,10 @@ Next_Field:
         Dim oMaterial As clsPPSOne.clsMaterial
         Dim oCAnswerText As CIS_API.CAnswerText
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
-        Dim sItemCode As String, dQuantity As Double
+        Dim sItemCode As String, dQuantity, dInches, dFeet As Double
         Dim s As String, oMatrix As SAPbouiCOM.Matrix
-        Dim CRLF As String
+        Dim CRLF, sFieldName As String, dValue As Double
+        Dim OneExtraField As CIS_API.T_FIELDDATA
 
         CRLF = Chr(13) & Chr(10)
 
@@ -7007,10 +7021,38 @@ Next_Field:
                                         oEdit = oCol.Cells.Item(iCurrentRow).Specific
                                         oEdit.Value = dQuantity.ToString
 
+
+
+                                        If UCase(sCompanyCustomized) = "METALMAX" Then
+                                            For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
+
+                                                sFieldName = OneExtraField.Name
+                                                dValue = OneExtraField.Value
+
+                                                Select Case sFieldName
+
+                                                    Case "Cut Length FT"
+                                                        oCol = oMatrix.Columns.Item("U_feet")
+                                                        oEdit = oCol.Cells.Item(iCurrentRow).Specific
+                                                        oEdit.Value = dValue.ToString
+
+                                                    Case "Cut Length INS"
+                                                        oCol = oMatrix.Columns.Item("U_inches")
+                                                        oEdit = oCol.Cells.Item(iCurrentRow).Specific
+                                                        oEdit.Value = dValue.ToString
+
+                                                End Select
+                                            Next
+
+
+                                        End If
+
+
                                         oCol = oMatrix.Columns.Item("14")
                                         oCol.Cells.Item(iCurrentRow).Click()
                                         'oEdit = oCol.Cells.Item(iCurrentRow).Specific
                                         'oEdit.Value = oMaterial.Price
+
 
 
 
