@@ -486,6 +486,36 @@ Public Class clsCISDLL2
         Return sCurrency
 
     End Function
+    Public Function ProvisionOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String), sPFDetails As String)
+        Dim sReturn As String, ReturnJSON As JsonObject, sPFCreds() As String, sOneConfig As String, sOneSplit() As String, sUrl As String
+        ReturnJSON = New JsonObject
+
+        'already logged on to the service layer
+        'first get the process force details render as a json object.
+        sPFCreds = sPFDetails.Split(";")
+        Dim pfCreds = New Dictionary(Of String, String)
+        For i = 0 To sPFCreds.Length - 1
+            sOneConfig = sPFCreds(i)
+            sOneSplit = sOneConfig.Split("=")
+            If sOneSplit(0) = "url" Then
+                sUrl = sOneSplit(0)
+            Else
+                ReturnJSON(sOneSplit(0)) = sOneSplit(1)
+            End If
+
+        Next
+        'add the B1 credentials from slCreds
+        ReturnJSON("CompanySchema") = slCreds("SAPDBName")
+        ReturnJSON("UserName") = slCreds("SAPUser")
+        ReturnJSON("Password") = slCreds("SAPPassword")
+
+        'render as a string and return.
+        Return ReturnJSON.ToString()
+
+
+
+
+    End Function
     Public Function GetItemInfoSL(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, iMSRP_PRICELIST As Integer)
         Dim dPrice As Double, s, itemcode, cardcode As String, dDate As Date, currency As String, sData As String
         Dim objparameters, objItem As JsonObject, iCount As Integer, objitems As JsonArray, dB1Price As Double

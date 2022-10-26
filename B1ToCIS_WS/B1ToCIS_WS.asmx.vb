@@ -145,8 +145,6 @@ Public Class B1ToCIS_WS
 
             End Try
 
-
-
             Try
                 bSERVICE_LAYER = False
                 sConfig = System.Configuration.ConfigurationManager.AppSettings("SERVICE_LAYER")
@@ -627,6 +625,14 @@ process:
                 ElseIf operation = OP_UPDATESUBMITTED Then
 
                     s = oCISDLL2.PlaceOrder(source, w, obj, True, True, operation)
+
+                ElseIf operation = OP_PROVISIONORDER Then
+                    Dim sPFDetails As String
+
+                    sPFDetails = System.Configuration.ConfigurationManager.AppSettings("ProcessForce")
+
+                    s = oCISDLL2.ProvisionOrder(source, w, obj, slCreds, sPFDetails)
+
 
                 ElseIf operation = OP_UNITTEST Then
 
