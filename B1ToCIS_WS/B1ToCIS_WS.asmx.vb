@@ -632,7 +632,10 @@ process:
                     sPFDetails = System.Configuration.ConfigurationManager.AppSettings("ProcessForce")
 
                     s = oCISDLL2.ProvisionOrder(source, w, obj, slCreds, sPFDetails)
+                ElseIf operation = OP_GETCONFIGUREDLINE Then
 
+                    '
+                    s = oCISDLL2.GetConfiguredLine(source, w, obj)
 
                 ElseIf operation = OP_UNITTEST Then
 

@@ -486,8 +486,45 @@ Public Class clsCISDLL2
         Return sCurrency
 
     End Function
+    Public Function GetConfiguredLine(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject)
+        Dim sCID As String
+        Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
+        Dim oConfigResponse As CIS_API.clsGetProductListResponse
+        Dim oProducListConfig As CIS_API.clsProductListConfig
+        Dim objparameters As JsonObject
+        'Format CIS Configuration Data for SANA/ProcessForce 
+        'Called by SANA after Configuration has been completed or changed
+        'Returns data formatted for Sana line - Quantity, Price, Answers, etc.
+
+        objparameters = obj("parameters")
+        sCID = objparameters("cid")
+
+        oCIS_API = Init_CIS_API_SL()
+
+        InitConstantsSL()
+
+        oCIS_API = GetCIS_Configuration(Nothing, sCID, oConfigResponse)
+
+        oProductList = oConfigResponse.productList
+
+        oProducListConfig = oProductList.Contents(0)
+
+
+
+        Dim sBOM As String, sAnswerText, dTotPrice, dCost As Double
+        Dim lPrices As List(Of Double), DealerId As String, DescriptionOverwrite As String, sBOMTypeCIS As String = "", lFeet As List(Of Double), lInches As List(Of Double)
+        sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches)
+        Return oProducListConfig.ToString
+
+
+    End Function
+
     Public Function ProvisionOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String), sPFDetails As String)
-        Dim sReturn As String, ReturnJSON As JsonObject, sPFCreds() As String, sOneConfig As String, sOneSplit() As String, sUrl As String
+        Dim ReturnJSON As JsonObject, sPFCreds() As String, sOneConfig As String, sOneSplit() As String, sUrl As String
+        'Called by Sana after new order has been created in B1 SANA/ProcessForce 
+        'Loops through line items and created Mfg Order for every line - (Or Changes?)
+        'Returns success or error to Sana.
+
         ReturnJSON = New JsonObject
 
         'already logged on to the service layer
@@ -5555,9 +5592,14 @@ InvalidCustomer:
         Dim Msg As String = ""
 
         Try
+            If IsNothing(oCompany) Then
+                'Do Nothing - oCIS_API is already initialized
+            Else
+                oCIS_API = Init_CIS_API(oCompany)
+
+            End If
 
 
-            oCIS_API = Init_CIS_API(oCompany)
 
             oConfigResponse = oCIS_API.GetConfigProductList(sCID, Nothing)
 
@@ -6755,8 +6797,6 @@ Next_line:
 
                                     sFieldName = ""
                                     sItemCode = oProductListPartAggregate.ItemName
-                                    sItemCode = "TESTItem"
-
 
                                     If QuestionIDTag = "SAPBOMCODE" Then
                                         BomOverrideItem = sItemCode

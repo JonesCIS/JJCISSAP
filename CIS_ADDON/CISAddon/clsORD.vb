@@ -3985,7 +3985,6 @@ Next_Field:
 
         End Try
 
-
     End Sub
 
     Private Sub oApplication_ItemEvent(ByVal FormUID As String, ByRef pVal As SAPbouiCOM.ItemEvent, ByRef BubbleEvent As Boolean) Handles oApplication.ItemEvent
