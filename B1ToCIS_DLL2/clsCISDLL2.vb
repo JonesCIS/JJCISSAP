@@ -511,10 +511,24 @@ Public Class clsCISDLL2
 
 
 
-        Dim sBOM As String, sAnswerText, dTotPrice, dCost As Double
+        Dim sBOM As String, sAnswerText As String, dTotPrice, dCost As Double
         Dim lPrices As List(Of Double), DealerId As String, DescriptionOverwrite As String, sBOMTypeCIS As String = "", lFeet As List(Of Double), lInches As List(Of Double)
         sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches)
-        Return oProducListConfig.ToString
+        w.WriteStartObject()
+
+        w.WriteMember("ItemCode")
+
+        w.WriteNumber(sBOM)
+
+        w.WriteMember("AnswerText")
+
+        w.WriteString(sAnswerText)
+
+        w.WriteEndObject()
+
+
+        Return w.ToString
+
 
 
     End Function
@@ -6799,13 +6813,20 @@ Next_line:
                                     sItemCode = oProductListPartAggregate.ItemName
 
                                     If QuestionIDTag = "SAPBOMCODE" Then
-                                        BomOverrideItem = sItemCode
-                                        QuestionIDTag = ""
+                                        If BomOverrideItem.Trim = "" Then
+                                            BomOverrideItem = sItemCode
+                                            QuestionIDTag = ""
+                                        End If
                                     End If
 
-                                    'If i = 1 And j = 1 And sBomType = "SAPBOMCODE" Then
-                                    '    BomOverrideItem = sItemCode
-                                    'End If
+                                    If i = 1 And j = 1 And sBomType = "SAPBOMCODE" Then
+                                        'This will pick up the item code from the first question even if it is not displayed
+                                        'sBomType value must be set in B1
+                                        If BomOverrideItem.Trim = "" Then
+                                            BomOverrideItem = sItemCode
+                                        End If
+
+                                    End If
 
                                     'Handle concatenated Description from 
                                     If UCase(oProductListPartAggregate.Category) = "B1_DESC_1" Then
@@ -6943,6 +6964,7 @@ Next_line:
                                 Case CIS_API.ProductListItemType.QUESTIONPART_TYPE
 
                                     oProductListPartQuestion = oProductListItem2
+                                    QuestionIDTag = oProductListPartQuestion.QuestionIDTag
                                     If oProductListPartQuestion.QuestionIDTag = "SAPBOMCODE" Then
                                         QuestionIDTag = "SAPBOMCODE"
                                         'BomOverrideItem = then first item in list
