@@ -492,6 +492,10 @@ Public Class clsCISDLL2
         Dim oConfigResponse As CIS_API.clsGetProductListResponse
         Dim oProducListConfig As CIS_API.clsProductListConfig
         Dim objparameters As JsonObject
+        Dim sBOM As String, sAnswerText As String = "", dTotPrice, dCost As Double
+        Dim lPrices As List(Of Double), DealerId As String, DescriptionOverwrite As String, sBOMTypeCIS As String = "", lFeet As List(Of Double), lInches As List(Of Double)
+        Dim Qty As Double = 1.0, LinePrice, LineTot, dLPrice As Double, bConfigurator As Boolean = False
+
         'Format CIS Configuration Data for SANA/ProcessForce 
         'Called by SANA after Configuration has been completed or changed
         'Returns data formatted for Sana line - Quantity, Price, Answers, etc.
@@ -511,14 +515,38 @@ Public Class clsCISDLL2
 
 
 
-        Dim sBOM As String, sAnswerText As String, dTotPrice, dCost As Double
-        Dim lPrices As List(Of Double), DealerId As String, DescriptionOverwrite As String, sBOMTypeCIS As String = "", lFeet As List(Of Double), lInches As List(Of Double)
-        sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches)
+        sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bConfigurator, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches)
+
+        If DescriptionOverwrite.Trim = "" Then
+            DescriptionOverwrite = oProducListConfig.ModelDescription
+        End If ' = oProducListConfig.ModelName
+
+        For Each dLprice In lPrices
+            LinePrice += dLPrice
+        Next
+        LineTot = Math.Round(Qty * LinePrice, 2)
+
         w.WriteStartObject()
 
         w.WriteMember("ItemCode")
 
-        w.WriteNumber(sBOM)
+        w.WriteString(sBOM)
+
+        w.WriteMember("Description")
+
+        w.WriteString(DescriptionOverwrite)
+
+        w.WriteMember("Quantity")
+
+        w.WriteNumber(Qty)
+
+        w.WriteMember("UnitPrice")
+
+        w.WriteNumber(LinePrice)
+
+        w.WriteMember("Total Price")
+
+        w.WriteNumber(LineTot)
 
         w.WriteMember("AnswerText")
 
@@ -528,7 +556,6 @@ Public Class clsCISDLL2
 
 
         Return w.ToString
-
 
 
     End Function
@@ -6745,7 +6772,6 @@ Next_line:
         Dim sItemCode As String
 
         CRLF = Chr(13) & Chr(10)
-
 
         If sBOMTypeCIS.Trim = "" Then
             sBomType = sBomType_In
