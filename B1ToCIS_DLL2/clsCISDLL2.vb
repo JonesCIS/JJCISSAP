@@ -21,6 +21,7 @@ Imports Jayrock.Json.Conversion
 Imports SAPbobsCOM
 Public Class clsCISDLL2
     Public strCurrentServiceURL, strB1Session As String
+    Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
     Public strCurrentRouteID, sExtKey, strCompanyDB, strCompanyKey As String
     Private sItemGroup, sBomWhse, ManageSerial, ManageBatch As String
@@ -498,7 +499,7 @@ Public Class clsCISDLL2
 
         'Format CIS Configuration Data for SANA/ProcessForce 
         'Called by SANA after Configuration has been completed or changed
-        'Returns data formatted for Sana line - Quantity, Price, Answers, etc.
+        'Returns data formatted for Sana line - Quantity, Price, Answers, etc
 
         objparameters = obj("parameters")
         sCID = objparameters("cid")
@@ -557,40 +558,83 @@ Public Class clsCISDLL2
 
         Return w.ToString
 
-
     End Function
 
-    Public Function ProvisionOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String), sPFDetails As String)
-        Dim ReturnJSON As JsonObject, sPFCreds() As String, sOneConfig As String, sOneSplit() As String, sUrl As String
+    Public Function ProvisionOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String), sPFDetails As String) As String
+        Dim ReturnJSON As JsonObject, sPFCreds() As String, sOneConfig As String, sOneSplit() As String, sUrl As String, i, j As Integer
+        Dim dBomQuantity As Double, pfObj As JsonObject
+        Dim BomQuantity As Jayrock.Json.JsonNumber, vType
+        Dim objparameters As JsonObject, DocEntry, JC1CfgID, BomItemCode As String, b1Order, b1Line As JsonObject, b1Lines As JsonArray
         'Called by Sana after new order has been created in B1 SANA/ProcessForce 
         'Loops through line items and created Mfg Order for every line - (Or Changes?)
         'Returns success or error to Sana.
 
         ReturnJSON = New JsonObject
 
+        objparameters = obj("parameters")
+        DocEntry = objparameters("DocEntry").ToString
+        'ReturnJSON("DocEntry") = DocEntry
+
+        'Log in to Process Force and get token
+
         'already logged on to the service layer
-        'first get the process force details render as a json object.
+        'Get the process force details render as a json object.
         sPFCreds = sPFDetails.Split(";")
         Dim pfCreds = New Dictionary(Of String, String)
         For i = 0 To sPFCreds.Length - 1
             sOneConfig = sPFCreds(i)
             sOneSplit = sOneConfig.Split("=")
             If sOneSplit(0) = "url" Then
-                sUrl = sOneSplit(0)
+                sUrl = sOneSplit(1)
             Else
                 ReturnJSON(sOneSplit(0)) = sOneSplit(1)
             End If
 
         Next
+        strPFServiceURL = sUrl
         'add the B1 credentials from slCreds
         ReturnJSON("CompanySchema") = slCreds("SAPDBName")
         ReturnJSON("UserName") = slCreds("SAPUser")
         ReturnJSON("Password") = slCreds("SAPPassword")
 
+
+        strPFServiceURL = sUrl
+        pfObj = GetPFToken(ReturnJSON)
+
+        oCIS_API = Init_CIS_API_SL()
+
+        InitConstantsSL()
+
+        'Retrieve Order
+        b1Order = GetB1Order(DocEntry)
+        b1Lines = b1Order("DocumentLines")
+
+        'loop through lines and create mfg orders
+        For i = 0 To b1Lines.Length - 1
+            ''For Each Bom create the mfg order from the template
+
+            b1Line = b1Lines(i)
+            JC1CfgID = b1Line("U_JC1CfgID")
+            BomItemCode = b1Line("ItemCode") ''Bom
+
+
+            BomQuantity = b1Line("Quantity")
+            dBomQuantity = BomQuantity.ToDouble
+
+
+
+
+        Next
+
+        'ReturnJSON("DocEntry") = DocEntry
+        'ReturnJSON("DocumentLines") = b1Line
+
+
+        'Save Order
+
         'render as a string and return.
         Return ReturnJSON.ToString()
-
-
+        'Return success
 
 
     End Function
@@ -1785,11 +1829,11 @@ Curr_return:
 
         Return taxrate
     End Function
-    Public Function Get_PostJson(sMethod As String, strCommandType As String, Optional body As String = Nothing, Optional ContentType As String = "", Optional iMaxRecs As Integer = 0) As Jayrock.Json.JsonObject
+    Public Function Get_PostJson(sMethod As String, strCommandType As String, Optional body As String = Nothing, Optional ContentType As String = "", Optional iMaxRecs As Integer = 0, Optional bPf As Boolean = False) As Jayrock.Json.JsonObject
         Dim listAdmininfo As ArrayList = New ArrayList(), s, strError As String
         'Dim interRsltAdmininfo As DataServiceQuery(Of AdminInfo)
         Dim responseStream As Stream, streamRdr As StreamReader
-        Dim data_in As String, oJsonReturn As Jayrock.Json.JsonObject
+        Dim data_in, rqUrl As String, oJsonReturn As Jayrock.Json.JsonObject
         Dim request As HttpWebRequest
         Dim httpResponse As HttpWebResponse
         Dim webResponse As WebResponse, lenBody As Integer
@@ -1803,12 +1847,18 @@ Curr_return:
             lenBody = bodyBytes.Length
         End If
 
+        If bPf Then
+            rqUrl = strPFServiceURL
+        Else
+            rqUrl = strCurrentServiceURL
+        End If
+
         Try
 
             If Not String.IsNullOrEmpty(SetCookieStr) Then
 
                 Try
-                    Dim strRequstCmd As String = strCurrentServiceURL & strCommandType
+                    Dim strRequstCmd As String = rqUrl & strCommandType
                     Dim cmdQuery As Uri = New Uri(strRequstCmd)
 
                     request = DirectCast(WebRequest.Create(cmdQuery), HttpWebRequest)
@@ -5727,6 +5777,36 @@ InvalidCustomer:
             Dim ex1 As New Exception("GetTransportationCode: " & ex.Message)
             Throw ex1
 
+        End Try
+
+    End Function
+    Public Function GetPFToken(credBody As JsonObject) As JsonObject
+        Dim sCommand As String
+        Dim jsObj As JsonObject
+
+        Try
+            sCommand = "Token"
+            jsObj = Get_PostJson("POST", sCommand, credBody.ToString, "text/plain", 0, True)
+            Return jsObj
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("GetPFToken " & ex.Message)
+            Throw ex1
+        End Try
+
+    End Function
+    Public Function GetB1Order(DocEntry As String) As JsonObject
+        Dim sCommand As String
+        Dim jsObj As JsonObject
+
+        Try
+            sCommand = "Orders(" & DocEntry & ")"
+            jsObj = Get_PostJson("GET", sCommand)
+            Return jsObj
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("GetB1Order " & ex.Message)
+            Throw ex1
         End Try
 
     End Function
