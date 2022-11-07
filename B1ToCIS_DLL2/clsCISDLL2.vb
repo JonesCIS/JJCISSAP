@@ -130,7 +130,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.87"
+        sVersion = "16.89"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -559,9 +559,8 @@ Public Class clsCISDLL2
         Return w.ToString
 
     End Function
-
     Public Function ProvisionOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String), sPFDetails As String) As String
-        Dim ReturnJSON As JsonObject, sPFCreds() As String, sOneConfig As String, sOneSplit() As String, sUrl As String, i, j As Integer
+        Dim jPFCreds As JsonObject, sPFCreds() As String, sOneConfig As String, sOneSplit() As String, sUrl As String, i, j As Integer
         Dim dBomQuantity As Double, pfObj As JsonObject
         Dim BomQuantity As Jayrock.Json.JsonNumber, vType
         Dim objparameters As JsonObject, DocEntry, JC1CfgID, BomItemCode As String, b1Order, b1Line As JsonObject, b1Lines As JsonArray
@@ -569,72 +568,74 @@ Public Class clsCISDLL2
         'Loops through line items and created Mfg Order for every line - (Or Changes?)
         'Returns success or error to Sana.
 
-        ReturnJSON = New JsonObject
-
-        objparameters = obj("parameters")
-        DocEntry = objparameters("DocEntry").ToString
-        'ReturnJSON("DocEntry") = DocEntry
-
-        'Log in to Process Force and get token
-
-        'already logged on to the service layer
-        'Get the process force details render as a json object.
-        sPFCreds = sPFDetails.Split(";")
-        Dim pfCreds = New Dictionary(Of String, String)
-        For i = 0 To sPFCreds.Length - 1
-            sOneConfig = sPFCreds(i)
-            sOneSplit = sOneConfig.Split("=")
-            If sOneSplit(0) = "url" Then
-                sUrl = sOneSplit(1)
-            Else
-                ReturnJSON(sOneSplit(0)) = sOneSplit(1)
-            End If
-
-        Next
-        strPFServiceURL = sUrl
-        'add the B1 credentials from slCreds
-        ReturnJSON("CompanySchema") = slCreds("SAPDBName")
-        ReturnJSON("UserName") = slCreds("SAPUser")
-        ReturnJSON("Password") = slCreds("SAPPassword")
+        Try
 
 
-        strPFServiceURL = sUrl
-        pfObj = GetPFToken(ReturnJSON)
+            jPFCreds = New JsonObject
 
-        oCIS_API = Init_CIS_API_SL()
+            objparameters = obj("parameters")
+            DocEntry = objparameters("DocEntry").ToString
 
-        InitConstantsSL()
+            'already logged on to the service layer
+            'Get the process force details render as a json object.
+            sPFCreds = sPFDetails.Split(";")
+            Dim pfCreds = New Dictionary(Of String, String)
+            For i = 0 To sPFCreds.Length - 1
+                sOneConfig = sPFCreds(i)
+                sOneSplit = sOneConfig.Split("=")
+                If sOneSplit(0) = "url" Then
+                    sUrl = sOneSplit(1)
+                Else
+                    jPFCreds(sOneSplit(0)) = sOneSplit(1)
+                End If
 
-        'Retrieve Order
-        b1Order = GetB1Order(DocEntry)
-        b1Lines = b1Order("DocumentLines")
+            Next
+            strPFServiceURL = sUrl
+            'add the B1 credentials from slCreds
+            jPFCreds("CompanySchema") = slCreds("SAPDBName")
+            jPFCreds("UserName") = slCreds("SAPUser")
+            jPFCreds("Password") = slCreds("SAPPassword")
 
-        'loop through lines and create mfg orders
-        For i = 0 To b1Lines.Length - 1
-            ''For Each Bom create the mfg order from the template
+            'Log in to Process Force and get token
+            strPFServiceURL = sUrl
+            pfObj = loginPFApi(jPFCreds)
 
-            b1Line = b1Lines(i)
-            JC1CfgID = b1Line("U_JC1CfgID")
-            BomItemCode = b1Line("ItemCode") ''Bom
+            oCIS_API = Init_CIS_API_SL()
 
+            InitConstantsSL()
 
-            BomQuantity = b1Line("Quantity")
-            dBomQuantity = BomQuantity.ToDouble
+            'Retrieve Order
+            b1Order = GetB1Order(DocEntry)
+            b1Lines = b1Order("DocumentLines")
+
+            'loop through lines and create mfg orders
+            For i = 0 To b1Lines.Length - 1
+                ''For Each Bom create the mfg order from the template
+
+                b1Line = b1Lines(i)
+                JC1CfgID = b1Line("U_JC1CfgID")
+                BomItemCode = b1Line("ItemCode") ''Bom
 
 
 
 
-        Next
+                BomQuantity = b1Line("Quantity")
+                dBomQuantity = BomQuantity.ToDouble
 
-        'ReturnJSON("DocEntry") = DocEntry
-        'ReturnJSON("DocumentLines") = b1Line
+            Next
+
+            'Save Order?
+
+            Return jPFCreds.ToString()
+            'Return success or failure
 
 
-        'Save Order
+        Catch ex As Exception
 
-        'render as a string and return.
-        Return ReturnJSON.ToString()
-        'Return success
+            Dim ex1 As New Exception("CISDLL2.PROVISIONORDER " & ex.Message & " | " & ex.StackTrace)
+            Throw ex1
+
+        End Try
 
 
     End Function
@@ -5780,13 +5781,13 @@ InvalidCustomer:
         End Try
 
     End Function
-    Public Function GetPFToken(credBody As JsonObject) As JsonObject
+    Public Function loginPFApi(credBody As JsonObject) As JsonObject
         Dim sCommand As String
         Dim jsObj As JsonObject
 
         Try
-            sCommand = "Token"
-            jsObj = Get_PostJson("POST", sCommand, credBody.ToString, "text/plain", 0, True)
+            sCommand = "api/Login"
+            jsObj = Get_PostJson("POST", sCommand, credBody.ToString, "application/json", 0, True)
             Return jsObj
 
         Catch ex As Exception
@@ -9966,7 +9967,7 @@ Next_For:
 
 
                                     sItemCode = oProductListPartAggregate.ItemName
-                                    sItemCode = "TESTItem"
+                                    'sItemCode = "TESTItem"
                                     dQuantity = oProductListPartAggregate.Quantity / dQtyDivide
 
 
