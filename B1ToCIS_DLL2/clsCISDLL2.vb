@@ -118,6 +118,7 @@ Public Class clsCISDLL2
     Public bDealer1Price As Boolean
     Private oSPOrderContents As Object
     Public LocalFolder As String = ""
+    Private CTSession As String
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -560,17 +561,18 @@ Public Class clsCISDLL2
 
     End Function
     Public Function ProvisionOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String), sPFDetails As String) As String
-        Dim jPFCreds As JsonObject, sPFCreds() As String, sOneConfig As String, sOneSplit() As String, sUrl As String, i, j As Integer
-        Dim dBomQuantity As Double, pfObj As JsonObject
+        Dim jPFCreds As JsonObject, sPFCreds() As String, sOneConfig As String, sOneSplit() As String, sUrl, sBOMBaseCode As String, i, j As Integer
+        Dim dBomQuantity As Double, pfObj, jsMFO, jsSalesOrder, jsItems, jsRoutingOperations, jsRoutingOperationsResources As JsonObject, jsArItems, jsArSalesOrders, jsArRoutingsOperations, jsArRoutingsOperationsResoureces As JsonArray
         Dim BomQuantity As Jayrock.Json.JsonNumber, vType
         Dim objparameters As JsonObject, DocEntry, JC1CfgID, BomItemCode As String, b1Order, b1Line As JsonObject, b1Lines As JsonArray
+        Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
+        Dim oConfigResponse As CIS_API.clsGetProductListResponse
+        Dim oProducListConfig As CIS_API.clsProductListConfig
         'Called by Sana after new order has been created in B1 SANA/ProcessForce 
         'Loops through line items and created Mfg Order for every line - (Or Changes?)
         'Returns success or error to Sana.
 
         Try
-
-
             jPFCreds = New JsonObject
 
             objparameters = obj("parameters")
@@ -597,11 +599,11 @@ Public Class clsCISDLL2
             jPFCreds("Password") = slCreds("SAPPassword")
 
             'Log in to Process Force and get token
+            CTSession = ""
             strPFServiceURL = sUrl
             pfObj = loginPFApi(jPFCreds)
 
             oCIS_API = Init_CIS_API_SL()
-
             InitConstantsSL()
 
             'Retrieve Order
@@ -611,22 +613,69 @@ Public Class clsCISDLL2
             'loop through lines and create mfg orders
             For i = 0 To b1Lines.Length - 1
                 ''For Each Bom create the mfg order from the template
-
+                ''Get the BOM Base Code
                 b1Line = b1Lines(i)
+
                 JC1CfgID = b1Line("U_JC1CfgID")
+                oCIS_API = GetCIS_Configuration(Nothing, JC1CfgID, oConfigResponse)
+                oProductList = oConfigResponse.productList
+                oProducListConfig = oProductList.Contents(0)
+
+
+                ''Create the MFO
+                ''Add the 
+                jsMFO = New JsonObject
+
+
                 BomItemCode = b1Line("ItemCode") ''Bom
-
-
-
-
+                sBOMBaseCode = GetBOMBaseCode(BomItemCode)
                 BomQuantity = b1Line("Quantity")
                 dBomQuantity = BomQuantity.ToDouble
+
+                jsMFO("U_ItemCode") = BomItemCode
+                jsMFO("U_Quantity") = dBomQuantity
+                jsMFO("U_Description") = oProducListConfig.ModelDescription
+                jsMFO("U_Remarks") = "From SANA"
+                jsMFO("U_Revision") = "code00" ''might have to look this up????
+
+                jsSalesOrder = New JsonObject
+                jsSalesOrder("U_DocEntry") = b1Order("DocEntry")
+                jsSalesOrder("U_DocNum") = b1Order("DocNum")
+                jsSalesOrder("U_LineNo") = i
+                jsSalesOrder("U_ItemCode") = BomItemCode
+                jsSalesOrder("U_ItemName") = oProducListConfig.ModelDescription
+                jsSalesOrder("U_Quantity") = dBomQuantity
+                jsSalesOrder("U_WhseCode") = "01" '????????????????????
+                jsSalesOrder("U_IsViaMRP") = "No"
+                jsSalesOrder("U_LineNum") = i + 1
+
+                jsArSalesOrders = New JsonArray
+                jsArSalesOrders.Add(jsSalesOrder)
+                jsMFO("SalesOrders") = jsArSalesOrders
+
+
+
+                ''Add the items 
+                '   Call CIS to get items
+                '   Loop and add to MFO
+
+                ''Add the routings and resources. 
+
+                ''Post the MFO
+
+                ''Go to next
+
+
+
+
+
 
             Next
 
             'Save Order?
 
-            Return jPFCreds.ToString()
+            Return jsMFO.ToString
+
             'Return success or failure
 
 
@@ -1834,6 +1883,7 @@ Curr_return:
         Dim listAdmininfo As ArrayList = New ArrayList(), s, strError As String
         'Dim interRsltAdmininfo As DataServiceQuery(Of AdminInfo)
         Dim responseStream As Stream, streamRdr As StreamReader
+        Dim headers As System.Collections.Specialized.NameValueCollection
         Dim data_in, rqUrl As String, oJsonReturn As Jayrock.Json.JsonObject
         Dim request As HttpWebRequest
         Dim httpResponse As HttpWebResponse
@@ -1898,13 +1948,26 @@ Curr_return:
                     End If
 
 
-
-
-
                     webResponse = request.GetResponse()
 
 
                     httpResponse = DirectCast(webResponse, HttpWebResponse)
+                    Dim sName, sValue As String, k As Integer
+                    Dim arSemi(), arEq() As String
+                    headers = httpResponse.Headers
+                    For k = 0 To headers.Count - 1
+
+                        sName = headers.GetKey(k)
+                        If sName = "Set-Cookie" Then
+                            sValue = headers.Get(k)
+                            arSemi = sValue.Split(";")
+                            arEq = arSemi(0).Split("=")
+                            CTSession = arEq(1)
+                        End If
+
+
+
+                    Next
 
                     responseStream = httpResponse.GetResponseStream()
 
@@ -5796,6 +5859,27 @@ InvalidCustomer:
         End Try
 
     End Function
+    Public Function GetBOMBaseCode(ItemCode As String) As String
+        Dim sCommand As String
+        Dim jsObj, jsValue As JsonObject, jsValues As JsonArray
+
+        Try
+            sCommand = "/odata/ProcessForce/BillOfMaterial?$filter=U_ItemCode eq '" & ItemCode & "'&$select=Code, U_ItemCode"
+            jsObj = Get_PostJson("GET", sCommand, Nothing, "application/json", 0, True)
+
+            jsValues = jsObj("value")
+            jsValue = jsValues(0)
+
+            Return jsValue("Code").ToString
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("GetPFToken " & ex.Message)
+            Throw ex1
+        End Try
+
+    End Function
+
+
     Public Function GetB1Order(DocEntry As String) As JsonObject
         Dim sCommand As String
         Dim jsObj As JsonObject
