@@ -562,7 +562,7 @@ Public Class clsCISDLL2
     End Function
     Public Function ProvisionOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String), sPFDetails As String) As String
         Dim jPFCreds As JsonObject, sPFCreds() As String, sOneConfig As String, sOneSplit() As String, sUrl, sBOMBaseCode As String, i, j As Integer
-        Dim dBomQuantity As Double, pfObj, jsMFO, jsSalesOrder, jsItems, jsRoutingOperations, jsRoutingOperationsResources As JsonObject, jsArItems, jsArSalesOrders, jsArRoutingsOperations, jsArRoutingsOperationsResoureces As JsonArray
+        Dim dBomQuantity As Double, pfObj, jsMFO, jsSalesOrder, jsItem, jsRoutingOperations, jsRoutingOperationsResources As JsonObject, jsArItems, jsArSalesOrders, jsArRoutingsOperations, jsArRoutingsOperationsResoureces As JsonArray
         Dim BomQuantity As Jayrock.Json.JsonNumber, vType
         Dim objparameters As JsonObject, DocEntry, JC1CfgID, BomItemCode As String, b1Order, b1Line As JsonObject, b1Lines As JsonArray
         Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
@@ -655,19 +655,15 @@ Public Class clsCISDLL2
 
 
 
-                ''Add the items 
+                ''Add the items
+                '' oProducListConfig.Contents
+
+
+
                 '   Call CIS to get items
                 '   Loop and add to MFO
 
                 ''Add the routings and resources. 
-
-                ''Post the MFO
-
-                ''Go to next
-
-
-
-
 
 
             Next
@@ -1925,6 +1921,10 @@ Curr_return:
                     request.ServicePoint.Expect100Continue = False
                     request.AllowAutoRedirect = True
 
+                    If bPf And (CTSession <> "") Then
+                        request.Headers.Add("Cookie", CTSession)
+                    End If
+
                     request.Timeout = 10000000
                     If iMaxRecs <> 0 Then
                         sSize = "odata.maxpagesize=" & iMaxRecs.ToString
@@ -1952,22 +1952,23 @@ Curr_return:
 
 
                     httpResponse = DirectCast(webResponse, HttpWebResponse)
-                    Dim sName, sValue As String, k As Integer
-                    Dim arSemi(), arEq() As String
-                    headers = httpResponse.Headers
-                    For k = 0 To headers.Count - 1
 
-                        sName = headers.GetKey(k)
-                        If sName = "Set-Cookie" Then
-                            sValue = headers.Get(k)
-                            arSemi = sValue.Split(";")
-                            arEq = arSemi(0).Split("=")
-                            CTSession = arEq(1)
-                        End If
+                    If bPf And (CTSession = "") Then
+                        Dim sName, sValue As String, k As Integer
+                        Dim arSemi(), arEq() As String
+                        headers = httpResponse.Headers
+                        For k = 0 To headers.Count - 1
 
+                            sName = headers.GetKey(k)
+                            If sName = "Set-Cookie" Then
+                                sValue = headers.Get(k)
+                                arSemi = sValue.Split(";")
+                                CTSession = arSemi(0)
+                                arEq = arSemi(0).Split("=")
+                            End If
+                        Next
+                    End If
 
-
-                    Next
 
                     responseStream = httpResponse.GetResponseStream()
 
@@ -1977,7 +1978,7 @@ Curr_return:
                     streamRdr.Close()
                     httpResponse.Close()
 
-                    If dfltContenType = request.ContentType Then
+                    If dfltContenType = request.ContentType Or request.ContentType = "application/json" Then
                         If data_in.Trim <> "" Then
                             Try
                                 oJsonReturn = CType(Jayrock.Json.Conversion.JsonConvert.Import(data_in), Jayrock.Json.JsonObject)
