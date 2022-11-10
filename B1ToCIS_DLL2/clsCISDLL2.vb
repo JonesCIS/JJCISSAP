@@ -572,6 +572,13 @@ Public Class clsCISDLL2
         Dim lPrices As List(Of Double), DealerId As String, DescriptionOverwrite As String, sBOMTypeCIS As String = "", lFeet As List(Of Double), lInches As List(Of Double)
         Dim Qty As Double = 1.0, LinePrice, LineTot, dLPrice As Double, bConfigurator As Boolean = False
         Dim oProductListQuestion As CIS_API.clsProductListQuestion
+        Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
+        Dim oProductListPartQuestion As CIS_API.clsProductListPartQuestion
+        Dim sJC1BOM As String, sSeg, sLineSeg As String, dPrice, dQty, dLineTot As Double
+        Dim OneExtraField As CIS_API.T_FIELDDATA, sFieldName As String, sFieldValue As String
+        Dim iFieldValue As Integer, dFieldValue, dFeet, dInches As Double, sItemCode As String, bFirstItem As Boolean
+        Dim jsNewMFO As JsonObject
+
         'Called by Sana after new order has been created in B1 SANA/ProcessForce 
         'Loops through line items and created Mfg Order for every line - (Or Changes?)
         'Returns success or error to Sana.
@@ -654,54 +661,54 @@ Public Class clsCISDLL2
                 jsSalesOrder("U_IsViaMRP") = "No"
                 jsSalesOrder("U_LineNum") = i + 1
 
-
                 jsArSalesOrders.Add(jsSalesOrder)
                 jsMFO("SalesOrders") = jsArSalesOrders
 
-
-
-                ''Add the items
-                '' oProducListConfig.Contents
-
-
-                'Format CIS Configuration Data for SANA/ProcessForce 
-                'Called by SANA after Configuration has been completed or changed
-                'Returns data formatted for Sana line - Quantity, Price, Answers, etc
-
-
-
                 '   Loop  Items and add to MFO
-                Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
-                Dim oProductListPartQuestion As CIS_API.clsProductListPartQuestion
-                Dim sJC1BOM As String, sSeg, sLineSeg As String, dPrice, dQty, dLineTot As Double
-                Dim OneExtraField As CIS_API.T_FIELDDATA, sFieldName As String, sFieldValue As String
-                Dim iFieldValue As Integer, dFieldValue, dFeet, dInches As Double, sItemCode As String
+                lPrices = New List(Of Double)
 
+
+                bFirstItem = True
                 For Each oProductListItem In oProducListConfig.Contents ' 'oContents
 
-                    i = i + 1
-                    j = 0
+
 
                     Select Case oProductListItem.Type
 
                         Case CIS_API.ProductListItemType.QUESTION_TYPE
 
                             oProductListQuestion = oProductListItem
+
                             For Each oProductListItem2 In oProductListQuestion.Contents 'the item list for this question 
+
                                 If oProductListItem2 Is Nothing Then
                                     GoTo next_item
                                 End If
+
 
 
                                 Select Case oProductListItem2.Type
 
                                     Case CIS_API.ProductListItemType.AGGREGATE_TYPE
 
+                                        If bFirstItem = True Then
+                                            'skip the first item which is the BOM Code
+                                            bFirstItem = False
+                                            GoTo next_item
+                                        End If
+
                                         oProductListPartAggregate = oProductListItem2
 
                                         sFieldName = ""
                                         sItemCode = oProductListPartAggregate.ItemName
                                         dQty = oProductListPartAggregate.Quantity
+
+                                        jsItem = New JsonObject
+                                        jsItem("Sequence") = "10"
+                                        jsItem("U_ItemCode") = sItemCode
+                                        jsItem("U_Description") = oProductListPartAggregate.ItemDescription
+                                        jsItem("U_Quantity") = dQty
+                                        jsItem("U_Revision") = "code00"
 
                                         For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
 
@@ -727,11 +734,10 @@ Public Class clsCISDLL2
                                                         dTotPrice = dTotPrice
                                                     End Try
 
-
-
                                             End Select
                                         Next
 
+                                        jsArItems.Add(jsItem) 'Add the item to the MFO items list
 
 
                                     Case CIS_API.ProductListItemType.QUESTIONPART_TYPE
@@ -739,22 +745,29 @@ Public Class clsCISDLL2
 
                                 End Select
 
+
 next_item:
                             Next
 
                     End Select
 
-                Next
+                Next 'Configuration Product List Item (Questions and items)
 
+
+                jsMFO("Items") = jsArItems
 
                 ''Add the routings and resources. 
 
+                jsNewMFO = POSTMfgOrd(jsMFO)
 
-                'Save Order?
+                Return jsNewMFO.ToString
 
-            Next
+                'Return jsMFO.ToString
+            Next 'Sales Order Line
 
-            Return jsMFO.ToString
+            'Save Order?
+
+
 
             'Return success or failure
 
@@ -5944,6 +5957,21 @@ InvalidCustomer:
         End Try
 
     End Function
+    Public Function POSTMfgOrd(jsMfgOrd) As JsonObject
+        Dim sCommand As String
+        Dim jsObj, jsValue As JsonObject, jsValues As JsonArray
+
+        Try
+            sCommand = "/api/ProcessForce/ManufacturingOrder"
+            jsObj = Get_PostJson("POST", sCommand, jsMfgOrd.ToString, "application/json", 0, True)
+            Return jsObj
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("POSTMfgOrd" & ex.Message)
+            Throw ex1
+        End Try
+
+    End Function
     Public Function GetBOMBaseCode(ItemCode As String) As String
         Dim sCommand As String
         Dim jsObj, jsValue As JsonObject, jsValues As JsonArray
@@ -5958,7 +5986,7 @@ InvalidCustomer:
             Return jsValue("Code").ToString
 
         Catch ex As Exception
-            Dim ex1 As New Exception("GetPFToken " & ex.Message)
+            Dim ex1 As New Exception("GetBOMBaseCode " & ex.Message)
             Throw ex1
         End Try
 
