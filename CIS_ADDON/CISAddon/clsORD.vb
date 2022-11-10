@@ -887,8 +887,8 @@ Public Class clsORD
                     AddAlphaField("OITM", "ReplacedBy", "Replaced By", 50, "", "", "")
                 ElseIf UCase(sCompanyCustomized.Trim) = "METALMAX" Then
 
-                    addField("RDR1", "inches", "Cut Length INS", db_Float, 15, st_Sum, "", "", "")
-                    addField("RDR1", "feet", "Cut Length FT", db_Float, 15, st_Sum, "", "", "")
+                    addField("RDR1", "Inches", "Cut Length INS", db_Float, 15, st_Sum, "", "", "")
+                    addField("RDR1", "Feet", "Cut Length FT", db_Float, 15, st_Sum, "", "", "")
 
                 End If
 
@@ -6702,10 +6702,10 @@ Next_Field:
 
                         For Each dFeet In lFeet
                             iRow += 1
-                            oCol = oMatrix.Columns.Item("U_feet")
+                            oCol = oMatrix.Columns.Item("U_Feet")
                             oEdit = oCol.Cells.Item(iRow).Specific
                             oEdit.Value = dFeet
-                            oCol = oMatrix.Columns.Item("U_inches")
+                            oCol = oMatrix.Columns.Item("U_Inches")
                             dInches = lInches(iRow - 1)
                             oEdit = oCol.Cells.Item(iRow).Specific
                             oEdit.Value = dInches
@@ -7031,12 +7031,12 @@ Next_Field:
                                                 Select Case sFieldName
 
                                                     Case "Cut Length FT"
-                                                        oCol = oMatrix.Columns.Item("U_feet")
+                                                        oCol = oMatrix.Columns.Item("U_Feet")
                                                         oEdit = oCol.Cells.Item(iCurrentRow).Specific
                                                         oEdit.Value = dValue.ToString
 
                                                     Case "Cut Length INS"
-                                                        oCol = oMatrix.Columns.Item("U_inches")
+                                                        oCol = oMatrix.Columns.Item("U_Inches")
                                                         oEdit = oCol.Cells.Item(iCurrentRow).Specific
                                                         oEdit.Value = dValue.ToString
 

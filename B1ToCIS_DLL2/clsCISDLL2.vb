@@ -131,7 +131,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.89"
+        sVersion = "16.90"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -568,6 +568,10 @@ Public Class clsCISDLL2
         Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oConfigResponse As CIS_API.clsGetProductListResponse
         Dim oProducListConfig As CIS_API.clsProductListConfig
+        Dim sBOM As String, sAnswerText As String = "", dTotPrice, dCost As Double
+        Dim lPrices As List(Of Double), DealerId As String, DescriptionOverwrite As String, sBOMTypeCIS As String = "", lFeet As List(Of Double), lInches As List(Of Double)
+        Dim Qty As Double = 1.0, LinePrice, LineTot, dLPrice As Double, bConfigurator As Boolean = False
+        Dim oProductListQuestion As CIS_API.clsProductListQuestion
         'Called by Sana after new order has been created in B1 SANA/ProcessForce 
         'Loops through line items and created Mfg Order for every line - (Or Changes?)
         'Returns success or error to Sana.
@@ -621,10 +625,11 @@ Public Class clsCISDLL2
                 oProductList = oConfigResponse.productList
                 oProducListConfig = oProductList.Contents(0)
 
-
                 ''Create the MFO
                 ''Add the 
                 jsMFO = New JsonObject
+                jsArItems = New JsonArray
+                jsArSalesOrders = New JsonArray
 
 
                 BomItemCode = b1Line("ItemCode") ''Bom
@@ -649,7 +654,7 @@ Public Class clsCISDLL2
                 jsSalesOrder("U_IsViaMRP") = "No"
                 jsSalesOrder("U_LineNum") = i + 1
 
-                jsArSalesOrders = New JsonArray
+
                 jsArSalesOrders.Add(jsSalesOrder)
                 jsMFO("SalesOrders") = jsArSalesOrders
 
@@ -659,16 +664,95 @@ Public Class clsCISDLL2
                 '' oProducListConfig.Contents
 
 
+                'Format CIS Configuration Data for SANA/ProcessForce 
+                'Called by SANA after Configuration has been completed or changed
+                'Returns data formatted for Sana line - Quantity, Price, Answers, etc
 
-                '   Call CIS to get items
-                '   Loop and add to MFO
+
+
+                '   Loop  Items and add to MFO
+                Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
+                Dim oProductListPartQuestion As CIS_API.clsProductListPartQuestion
+                Dim sJC1BOM As String, sSeg, sLineSeg As String, dPrice, dQty, dLineTot As Double
+                Dim OneExtraField As CIS_API.T_FIELDDATA, sFieldName As String, sFieldValue As String
+                Dim iFieldValue As Integer, dFieldValue, dFeet, dInches As Double, sItemCode As String
+
+                For Each oProductListItem In oProducListConfig.Contents ' 'oContents
+
+                    i = i + 1
+                    j = 0
+
+                    Select Case oProductListItem.Type
+
+                        Case CIS_API.ProductListItemType.QUESTION_TYPE
+
+                            oProductListQuestion = oProductListItem
+                            For Each oProductListItem2 In oProductListQuestion.Contents 'the item list for this question 
+                                If oProductListItem2 Is Nothing Then
+                                    GoTo next_item
+                                End If
+
+
+                                Select Case oProductListItem2.Type
+
+                                    Case CIS_API.ProductListItemType.AGGREGATE_TYPE
+
+                                        oProductListPartAggregate = oProductListItem2
+
+                                        sFieldName = ""
+                                        sItemCode = oProductListPartAggregate.ItemName
+                                        dQty = oProductListPartAggregate.Quantity
+
+                                        For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
+
+                                            sFieldName = OneExtraField.Name
+                                            sFieldValue = OneExtraField.Value
+
+                                            Select Case sFieldName
+
+
+                                                Case "Price"
+                                                    Try
+                                                        dPrice = sFieldValue
+                                                    Catch
+                                                        dPrice = 0
+                                                    End Try
+
+                                                    lPrices.Add(dPrice)
+
+                                                    Try
+                                                        dLineTot = dPrice * dQty
+                                                        dTotPrice = dTotPrice + dLineTot
+                                                    Catch ex As Exception
+                                                        dTotPrice = dTotPrice
+                                                    End Try
+
+
+
+                                            End Select
+                                        Next
+
+
+
+                                    Case CIS_API.ProductListItemType.QUESTIONPART_TYPE
+
+
+                                End Select
+
+next_item:
+                            Next
+
+                    End Select
+
+                Next
+
 
                 ''Add the routings and resources. 
 
 
-            Next
+                'Save Order?
 
-            'Save Order?
+            Next
 
             Return jsMFO.ToString
 
@@ -7205,7 +7289,7 @@ next_item:
 
             Next
 
-            If sBomType = "SPOrder" Then
+            If sBomType = "SPOrder" Or sCompanyCustomized = "MetalMax" Then
                 'Handle Special Order
 
                 'Add these contents to the special production order array.
