@@ -131,7 +131,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.90"
+        sVersion = "16.92"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -7060,6 +7060,7 @@ Next_line:
         If oBomContents Is Nothing Then
             'Question array from unexpanded product list
             oProducListConfigContents = oProducListConfig.Contents
+            oBomContents = oProducListConfigContents
         Else
             oProducListConfigContents = oBomContents
         End If
@@ -7215,7 +7216,6 @@ Next_line:
                                                         Catch
                                                             dFeet = 0
                                                         End Try
-                                                        dFeet = j
                                                         lFeet.Add(dFeet)
 
                                                     Case "Cut Length INS"
@@ -7224,7 +7224,6 @@ Next_line:
                                                         Catch
                                                             dInches = 0
                                                         End Try
-                                                        dInches = j + 1
                                                         lInches.Add(dInches)
 
                                                     Case "Price"
@@ -7317,7 +7316,7 @@ next_item:
 
             Next
 
-            If sBomType = "SPOrder" Or sCompanyCustomized = "MetalMax" Then
+            If sBomType = "SPOrder" Then
                 'Handle Special Order
 
                 'Add these contents to the special production order array.

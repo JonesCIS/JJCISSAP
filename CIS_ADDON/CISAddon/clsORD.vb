@@ -887,8 +887,10 @@ Public Class clsORD
                     AddAlphaField("OITM", "ReplacedBy", "Replaced By", 50, "", "", "")
                 ElseIf UCase(sCompanyCustomized.Trim) = "METALMAX" Then
 
-                    addField("RDR1", "Inches", "Cut Length INS", db_Float, 15, st_Sum, "", "", "")
-                    addField("RDR1", "Feet", "Cut Length FT", db_Float, 15, st_Sum, "", "", "")
+                    addField("RDR1", "Inches", "Inches", db_Float, 15, st_Sum, "", "", "")
+                    addField("RDR1", "Feet", "Feet", db_Float, 15, st_Sum, "", "", "")
+                    'addField("ITT1", "Inches", "Inches", db_Float, 15, st_Sum, "", "", "")
+                    'addField("ITT1", "Feet", "Feet", db_Float, 15, st_Sum, "", "", "")
 
                 End If
 
@@ -6547,7 +6549,7 @@ Next_Field:
         Dim o, o2 As Object, lPrices As List(Of Double), lInches As List(Of Double), lFeet As List(Of Double)
         Dim dLprice, dFeet, dInches, dValue As Double
         Dim bDetail As Boolean = False
-
+        Dim iThisRow As Integer
 
         Try
 
@@ -6700,15 +6702,21 @@ Next_Field:
 
                     If UCase(sCompanyCustomized) = "METALMAX" Then
 
+
+                        iThisRow = iRow + 1 'Skip Bom Line
                         For Each dFeet In lFeet
-                            iRow += 1
                             oCol = oMatrix.Columns.Item("U_Feet")
-                            oEdit = oCol.Cells.Item(iRow).Specific
+                            oEdit = oCol.Cells.Item(iThisRow).Specific
                             oEdit.Value = dFeet
+                            iThisRow += 1
+                        Next
+
+                        iThisRow = iRow + 1 'Skip Bom Line
+                        For Each dInches In lInches
                             oCol = oMatrix.Columns.Item("U_Inches")
-                            dInches = lInches(iRow - 1)
-                            oEdit = oCol.Cells.Item(iRow).Specific
+                            oEdit = oCol.Cells.Item(iThisRow).Specific
                             oEdit.Value = dInches
+                            iThisRow += 1
                         Next
 
                     End If
