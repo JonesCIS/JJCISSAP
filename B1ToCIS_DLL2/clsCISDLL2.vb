@@ -577,7 +577,7 @@ Public Class clsCISDLL2
         Dim sJC1BOM As String, sSeg, sLineSeg As String, dPrice, dQty, dLineTot As Double
         Dim OneExtraField As CIS_API.T_FIELDDATA, sFieldName As String, sFieldValue As String
         Dim iFieldValue As Integer, dFieldValue, dFeet, dInches As Double, sItemCode As String, bFirstItem As Boolean
-        Dim jsNewMFO As JsonObject
+        Dim jsNewMFO As JsonObject, iSequence As Integer
 
         'Called by Sana after new order has been created in B1 SANA/ProcessForce 
         'Loops through line items and created Mfg Order for every line - (Or Changes?)
@@ -650,25 +650,13 @@ Public Class clsCISDLL2
                 jsMFO("U_Remarks") = "From SANA"
                 jsMFO("U_Revision") = "code00" ''might have to look this up????
 
-                jsSalesOrder = New JsonObject
-                jsSalesOrder("U_DocEntry") = b1Order("DocEntry")
-                jsSalesOrder("U_DocNum") = b1Order("DocNum")
-                jsSalesOrder("U_LineNo") = i
-                jsSalesOrder("U_ItemCode") = BomItemCode
-                jsSalesOrder("U_ItemName") = oProducListConfig.ModelDescription
-                jsSalesOrder("U_Quantity") = dBomQuantity
-                jsSalesOrder("U_WhseCode") = "01" '????????????????????
-                jsSalesOrder("U_IsViaMRP") = "No"
-                jsSalesOrder("U_LineNum") = i + 1
-
-                jsArSalesOrders.Add(jsSalesOrder)
-                jsMFO("SalesOrders") = jsArSalesOrders
 
                 '   Loop  Items and add to MFO
                 lPrices = New List(Of Double)
 
 
                 bFirstItem = True
+                iSequence = 0
                 For Each oProductListItem In oProducListConfig.Contents ' 'oContents
 
 
@@ -704,7 +692,8 @@ Public Class clsCISDLL2
                                         dQty = oProductListPartAggregate.Quantity
 
                                         jsItem = New JsonObject
-                                        jsItem("Sequence") = "10"
+                                        iSequence += 10
+                                        jsItem("Sequence") = iSequence.ToString
                                         jsItem("U_ItemCode") = sItemCode
                                         jsItem("U_Description") = oProductListPartAggregate.ItemDescription
                                         jsItem("U_Quantity") = dQty
@@ -758,12 +747,30 @@ next_item:
 
                 ''Add the routings and resources. 
 
-                jsNewMFO = POSTMfgOrd(jsMFO)
 
+
+                'Add the sales order
+                jsSalesOrder = New JsonObject
+                jsSalesOrder("U_DocEntry") = b1Order("DocEntry")
+                jsSalesOrder("U_DocNo") = b1Order("DocNum")
+                jsSalesOrder("U_LineNo") = i
+                jsSalesOrder("U_ItemCode") = BomItemCode
+                'jsSalesOrder("U_ItemName") = oProducListConfig.ModelDescription
+                jsSalesOrder("U_Quantity") = dBomQuantity
+                jsSalesOrder("U_WhseCode") = "01" '????????????????????
+                jsSalesOrder("U_IsViaMRP") = "No"
+                jsSalesOrder("U_LineNum") = i + 1
+
+                jsArSalesOrders.Add(jsSalesOrder)
+                jsMFO("SalesOrders") = jsArSalesOrders
+
+                jsNewMFO = POSTMfgOrd(jsMFO)
                 Return jsNewMFO.ToString
 
                 'Return jsMFO.ToString
             Next 'Sales Order Line
+
+
 
             'Save Order?
 
