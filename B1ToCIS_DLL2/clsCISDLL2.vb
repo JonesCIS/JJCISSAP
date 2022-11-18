@@ -562,7 +562,7 @@ Public Class clsCISDLL2
     End Function
     Public Function ProvisionOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String), sPFDetails As String) As String
         Dim jPFCreds As JsonObject, sPFCreds() As String, sOneConfig As String, sOneSplit() As String, sUrl, sBOMBaseCode As String, i, j As Integer
-        Dim dBomQuantity As Double, pfObj, jsMFO, jsSalesOrder, jsItem, jsRoutingOperations, jsRoutingOperationsResources As JsonObject, jsArItems, jsArSalesOrders, jsArRoutingsOperations, jsArRoutingsOperationsResoureces As JsonArray
+        Dim dBomQuantity As Double, pfObj, jsMFO, jsSalesOrder, jsItem, jsRoutingOperations, jsRoutingOperationsResource As JsonObject, jsArItems, jsArSalesOrders, jsArRoutingsOperations, jsArRoutingsOperationsResources As JsonArray
         Dim BomQuantity As Jayrock.Json.JsonNumber, vType
         Dim objparameters As JsonObject, DocEntry, JC1CfgID, BomItemCode As String, b1Order, b1Line As JsonObject, b1Lines As JsonArray
         Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
@@ -577,7 +577,8 @@ Public Class clsCISDLL2
         Dim sJC1BOM As String, sSeg, sLineSeg As String, dPrice, dQty, dLineTot As Double
         Dim OneExtraField As CIS_API.T_FIELDDATA, sFieldName As String, sFieldValue As String
         Dim iFieldValue As Integer, dFieldValue, dFeet, dInches As Double, sItemCode As String, bFirstItem As Boolean
-        Dim jsNewMFO As JsonObject, iSequence As Integer
+        Dim jsNewMFO As JsonObject, iSequence, r1, r2 As Integer
+        Dim updatedB1Order, jsProductionProcess As Json.JsonObject
 
         'Called by Sana after new order has been created in B1 SANA/ProcessForce 
         'Loops through line items and created Mfg Order for every line - (Or Changes?)
@@ -618,7 +619,7 @@ Public Class clsCISDLL2
             InitConstantsSL()
 
             'Retrieve Order
-            b1Order = GetB1Order(DocEntry)
+            b1Order = handleB1Order(DocEntry)
             b1Lines = b1Order("DocumentLines")
 
             'loop through lines and create mfg orders
@@ -640,7 +641,6 @@ Public Class clsCISDLL2
 
 
                 BomItemCode = b1Line("ItemCode") ''Bom
-                sBOMBaseCode = GetBOMBaseCode(BomItemCode)
                 BomQuantity = b1Line("Quantity")
                 dBomQuantity = BomQuantity.ToDouble
 
@@ -745,17 +745,13 @@ next_item:
 
                 jsMFO("Items") = jsArItems
 
-                ''Add the routings and resources. 
-
-
-
                 'Add the sales order
                 jsSalesOrder = New JsonObject
                 jsSalesOrder("U_DocEntry") = b1Order("DocEntry")
                 jsSalesOrder("U_DocNo") = b1Order("DocNum")
                 jsSalesOrder("U_LineNo") = i
                 jsSalesOrder("U_ItemCode") = BomItemCode
-                'jsSalesOrder("U_ItemName") = oProducListConfig.ModelDescription
+                jsSalesOrder("U_ItemName") = oProducListConfig.ModelDescription
                 jsSalesOrder("U_Quantity") = dBomQuantity
                 jsSalesOrder("U_WhseCode") = "01" '????????????????????
                 jsSalesOrder("U_IsViaMRP") = "No"
@@ -764,19 +760,83 @@ next_item:
                 jsArSalesOrders.Add(jsSalesOrder)
                 jsMFO("SalesOrders") = jsArSalesOrders
 
-                jsNewMFO = POSTMfgOrd(jsMFO)
-                Return jsNewMFO.ToString
+                Dim jsRoutingOperation, jsProductionResource As Json.JsonObject, iPrd, iRsc As Integer, sSeq As String
+                Dim jsArProductionProcess, jsArProductionResources As JsonArray
+                ''Add the routings and resources. 
+                sBOMBaseCode = GetBOMBaseCode(BomItemCode)
+                'get the production process
+                jsProductionProcess = getProductionProcess(sBOMBaseCode)
+                jsArProductionProcess = jsProductionProcess("CT_PF_BOM12Collection")
+                jsArProductionResources = jsProductionProcess("CT_PF_BOM16Collection")
 
+                jsArRoutingsOperations = New Json.JsonArray
+                For iPrd = 0 To jsArProductionProcess.Length - 1
+
+
+                    jsProductionProcess = jsArProductionProcess(iPrd)
+                    jsRoutingOperation = New Json.JsonObject
+                    jsRoutingOperation("U_MorCode") = jsProductionProcess("U_BomCode")
+                    jsRoutingOperation("U_RevCode") = jsProductionProcess("U_RevCode")
+                    jsRoutingOperation("U_RtgCode") = jsProductionProcess("U_RtgCode")
+                    jsRoutingOperation("U_RtgOprCode") = jsProductionProcess("U_RtgOprCode")
+                    jsRoutingOperation("U_OprCode") = jsProductionProcess("U_OprCode")
+                    sSeq = ((iPrd + 1) * 10).ToString
+                    jsRoutingOperation("U_OprSequence") = sSeq
+                    jsArRoutingsOperationsResources = New JsonArray
+
+                    r1 = jsProductionProcess("U_RtgOprCode").ToString
+
+                    For iRsc = 0 To jsArProductionResources.Length - 1
+
+                        jsProductionResource = jsArProductionResources(iRsc)
+                        r2 = jsProductionResource("U_RtgOprCode").ToString
+                        If r1 = r2 Then
+                            jsRoutingOperationsResource = New JsonObject
+                            jsRoutingOperationsResource("U_MorCode") = jsProductionResource("U_BomCode")
+                            jsRoutingOperationsResource("U_RevCode") = jsProductionResource("U_RevCode")
+                            jsRoutingOperationsResource("U_RscCode") = jsProductionResource("U_RscCode")
+                            jsRoutingOperationsResource("U_RtgOprRscCode") = jsProductionResource("U_RtgOprRscCode")
+                            jsRoutingOperationsResource("U_RunTime") = jsProductionResource("U_RunTime")
+                            jsArRoutingsOperationsResources.Add(jsRoutingOperationsResource)
+                        End If
+
+                    Next
+
+                    jsRoutingOperation("RoutingOperationResources") = jsArRoutingsOperationsResources
+                    jsArRoutingsOperations.Add(jsRoutingOperation)
+
+                Next
+
+                jsMFO("RoutingOperations") = jsArRoutingsOperations
+                'Return jsArRoutingsOperations.ToString
                 'Return jsMFO.ToString
+
+                jsNewMFO = POSTMfgOrd(jsMFO)
+                b1Line("U_DocEntry") = jsNewMFO("DocEntry")
+                b1Line("U_DocNum") = jsNewMFO("DocNum")
+                b1Lines(i) = b1Line
+                b1Order("DocumentLines") = b1Lines
+
+
+
+                'Return jsProductionProcess.ToString
+
+
+
+                'Update Sales Order Line with U_DocEntry and U_DocNum frrom 
+
+
             Next 'Sales Order Line
 
+            'Update B1 Order
+            updatedB1Order = New Json.JsonObject
+            updatedB1Order("Document_Lines") = b1Lines
+            handleB1Order(DocEntry, updatedB1Order)
+            'Return updatedB1Order.ToString
 
+            Return jsNewMFO.ToString
 
-            'Save Order?
-
-
-
-            'Return success or failure
+            'Return success
 
 
         Catch ex As Exception
@@ -2078,14 +2138,19 @@ Curr_return:
 
                     streamRdr = New StreamReader(responseStream)
                     data_in = streamRdr.ReadToEnd
+                    Dim iDictionary As IDictionary
 
                     streamRdr.Close()
                     httpResponse.Close()
 
+                    'CT_PF_
                     If dfltContenType = request.ContentType Or request.ContentType = "application/json" Then
                         If data_in.Trim <> "" Then
                             Try
-                                oJsonReturn = CType(Jayrock.Json.Conversion.JsonConvert.Import(data_in), Jayrock.Json.JsonObject)
+                                iDictionary = Jayrock.Json.Conversion.JsonConvert.Import(data_in)
+                                oJsonReturn = Jayrock.Json.Conversion.JsonConvert.Import(data_in)
+                                oJsonReturn = CType(oJsonReturn, Jayrock.Json.JsonObject)
+
                             Catch ex As Exception
                                 Dim ex1 As New Exception(" Get_PostJson - Invalid JSON Data " & sMethod & " " & strCommandType)
                                 Throw ex1
@@ -5998,15 +6063,36 @@ InvalidCustomer:
         End Try
 
     End Function
-
-
-    Public Function GetB1Order(DocEntry As String) As JsonObject
+    Public Function getProductionProcess(sBOMBaseCode As String) As JsonObject
         Dim sCommand As String
         Dim jsObj As JsonObject
 
         Try
-            sCommand = "Orders(" & DocEntry & ")"
+            sCommand = "CT_PF_OBOMCode('" & sBOMBaseCode & "')"
             jsObj = Get_PostJson("GET", sCommand)
+
+            Return jsObj
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("GetB1Order " & ex.Message)
+            Throw ex1
+        End Try
+
+    End Function
+
+    Public Function handleB1Order(DocEntry As String, Optional data As Json.JsonObject = Nothing) As JsonObject
+        Dim sCommand As String
+        Dim jsObj As JsonObject
+
+        Try
+            If IsNothing(data) Then
+                sCommand = "Orders(" & DocEntry & ")"
+                jsObj = Get_PostJson("GET", sCommand)
+            Else
+                sCommand = "Orders(" & DocEntry & ")"
+                jsObj = Get_PostJson("PATCH", sCommand, data.ToString)
+            End If
+
             Return jsObj
 
         Catch ex As Exception
