@@ -889,8 +889,7 @@ Public Class clsORD
 
                     addField("RDR1", "Inches", "Inches", db_Float, 15, st_Sum, "", "", "")
                     addField("RDR1", "Feet", "Feet", db_Float, 15, st_Sum, "", "", "")
-                    'addField("ITT1", "Inches", "Inches", db_Float, 15, st_Sum, "", "", "")
-                    'addField("ITT1", "Feet", "Feet", db_Float, 15, st_Sum, "", "", "")
+                    addField("RDR1", "Pieces", "Pieces", db_Float, 15, st_Sum, "", "", "")
 
                 End If
 
@@ -6549,7 +6548,7 @@ Next_Field:
         Dim o, o2 As Object, lPrices As List(Of Double), lInches As List(Of Double), lFeet As List(Of Double)
         Dim dLprice, dFeet, dInches, dValue As Double
         Dim bDetail As Boolean = False
-        Dim iThisRow As Integer
+        Dim iThisRow, iInches As Integer
 
         Try
 
@@ -6698,26 +6697,53 @@ Next_Field:
                     iRow = oMatrix.RowCount - 1
 
                 ElseIf sBomType = "Template" Then
-
+                    Dim totalInches, totalFeet, pieces, qtyFeet As Double
 
                     If UCase(sCompanyCustomized) = "METALMAX" Then
 
-
                         iThisRow = iRow + 1 'Skip Bom Line
-                        For Each dFeet In lFeet
-                            oCol = oMatrix.Columns.Item("U_Feet")
-                            oEdit = oCol.Cells.Item(iThisRow).Specific
-                            oEdit.Value = dFeet
+                        For iInches = 0 To lInches.Count - 1
+                            dInches = lInches(iInches)
+                            dFeet = lFeet(iInches)
+                            totalInches = (dFeet * 12) + dInches
+                            totalFeet = totalInches / 12
+                            If dInches > 0 Or dFeet > 0 Then
+                                oCol = oMatrix.Columns.Item("U_Feet")
+                                oEdit = oCol.Cells.Item(iThisRow).Specific
+                                oEdit.Value = dFeet
+                                oCol = oMatrix.Columns.Item("U_Inches")
+                                oEdit = oCol.Cells.Item(iThisRow).Specific
+                                oEdit.Value = dInches
+                                oCol = oMatrix.Columns.Item("11") 'Quantity
+                                oEdit = oCol.Cells.Item(iThisRow).Specific
+                                pieces = oEdit.Value
+                                qtyFeet = totalInches * pieces / 12
+                                oEdit.Value = Math.Round(qtyFeet, 4)
+                                oCol = oMatrix.Columns.Item("U_Pieces")
+                                oEdit = oCol.Cells.Item(iThisRow).Specific
+                                oEdit.Value = pieces
+                            End If
                             iThisRow += 1
                         Next
 
-                        iThisRow = iRow + 1 'Skip Bom Line
-                        For Each dInches In lInches
-                            oCol = oMatrix.Columns.Item("U_Inches")
-                            oEdit = oCol.Cells.Item(iThisRow).Specific
-                            oEdit.Value = dInches
-                            iThisRow += 1
-                        Next
+
+
+
+                        'iThisRow = iRow + 1 'Skip Bom Line
+                        'For Each dFeet In lFeet
+                        '    oCol = oMatrix.Columns.Item("U_Feet")
+                        '    oEdit = oCol.Cells.Item(iThisRow).Specific
+                        '    oEdit.Value = dFeet
+                        '    iThisRow += 1
+                        'Next
+
+                        'iThisRow = iRow + 1 'Skip Bom Line
+                        'For Each dInches In lInches
+                        '    oCol = oMatrix.Columns.Item("U_Inches")
+                        '    oEdit = oCol.Cells.Item(iThisRow).Specific
+                        '    oEdit.Value = dInches
+                        '    iThisRow += 1
+                        'Next
 
                     End If
 
