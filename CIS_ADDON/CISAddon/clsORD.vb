@@ -6548,6 +6548,7 @@ Next_Field:
         Dim o, o2 As Object, lPrices As List(Of Double), lInches As List(Of Double), lFeet As List(Of Double)
         Dim dLprice, dFeet, dInches, dValue As Double
         Dim bDetail As Boolean = False
+        Dim totalInches, totalFeet, pieces, qtyFeet As Double
         Dim iThisRow, iInches As Integer
 
         Try
@@ -6697,7 +6698,6 @@ Next_Field:
                     iRow = oMatrix.RowCount - 1
 
                 ElseIf sBomType = "Template" Then
-                    Dim totalInches, totalFeet, pieces, qtyFeet As Double
 
                     If UCase(sCompanyCustomized) = "METALMAX" Then
 
@@ -6714,15 +6714,23 @@ Next_Field:
                                 oCol = oMatrix.Columns.Item("U_Inches")
                                 oEdit = oCol.Cells.Item(iThisRow).Specific
                                 oEdit.Value = dInches
+                                '
                                 oCol = oMatrix.Columns.Item("11") 'Quantity
                                 oEdit = oCol.Cells.Item(iThisRow).Specific
                                 pieces = oEdit.Value
                                 qtyFeet = totalInches * pieces / 12
                                 oEdit.Value = Math.Round(qtyFeet, 4)
+                                '
                                 oCol = oMatrix.Columns.Item("U_Pieces")
                                 oEdit = oCol.Cells.Item(iThisRow).Specific
                                 oEdit.Value = pieces
                             End If
+                            oCol = oMatrix.Columns.Item("14")
+                            oEdit = oCol.Cells.Item(iThisRow).Specific
+                            oEdit.Value = 0.0 'price zero for MetalMax
+                            oCol = oMatrix.Columns.Item("21")
+                            oEdit = oCol.Cells.Item(iThisRow).Specific
+                            oEdit.Value = 0.0 'price zero for MetalMax
                             iThisRow += 1
                         Next
 

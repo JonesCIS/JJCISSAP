@@ -131,7 +131,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.94"
+        sVersion = "16.96"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -7311,7 +7311,7 @@ Next_line:
                                                         End Try
                                                         lFeet.Add(dFeet)
 
-                                                    Case "Cut Length INS"
+                                                    Case "Cut Length IN"
                                                         Try
                                                             dInches = sFieldValue
                                                         Catch
@@ -7325,6 +7325,10 @@ Next_line:
                                                         Catch
                                                             dPrice = 0
                                                         End Try
+
+                                                        If UCase(sCompanyCustomized) = "METALMAX" Then
+                                                            dPrice = 0
+                                                        End If
 
                                                         lPrices.Add(dPrice)
 
