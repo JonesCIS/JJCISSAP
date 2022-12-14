@@ -505,6 +505,9 @@ Public Class clsCISDLL2
         objparameters = obj("parameters")
         sCID = objparameters("cid")
 
+        'e.g. {parameters: {"cid":"JC1-2022-11-16-16-52-55-1000083-1"}}
+
+
         oCIS_API = Init_CIS_API_SL()
 
         InitConstantsSL()
@@ -571,7 +574,7 @@ Public Class clsCISDLL2
         Dim sBOM As String, sAnswerText As String = "", dTotPrice, dCost As Double
         Dim lPrices As List(Of Double), DealerId As String, DescriptionOverwrite As String, sBOMTypeCIS As String = "", lFeet As List(Of Double), lInches As List(Of Double)
         Dim Qty As Double = 1.0, LinePrice, LineTot, dLPrice As Double, bConfigurator As Boolean = False
-        Dim oProductListQuestion As CIS_API.clsProductListQuestion
+        Dim oProductListQuestion As CIS_API.clsProductListQuestion, DeliveryDate As String
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
         Dim oProductListPartQuestion As CIS_API.clsProductListPartQuestion
         Dim sJC1BOM As String, sSeg, sLineSeg As String, dPrice, dQty, dLineTot As Double
@@ -588,7 +591,7 @@ Public Class clsCISDLL2
             jPFCreds = New JsonObject
 
             objparameters = obj("parameters")
-            DocEntry = objparameters("DocEntry").ToString
+            DocEntry = objparameters("docentry").ToString
 
             'already logged on to the service layer
             'Get the process force details render as a json object.
@@ -834,9 +837,14 @@ next_item:
             handleB1Order(DocEntry, updatedB1Order)
             'Return updatedB1Order.ToString
 
-            Return jsNewMFO.ToString
-
             'Return success
+            Dim objSuccess As New JsonObject
+            objSuccess("success") = True
+            objSuccess("resultcode") = 0
+            objSuccess("docentry") = DocEntry
+            Return objSuccess.ToString
+
+
 
 
         Catch ex As Exception
@@ -850,7 +858,7 @@ next_item:
     End Function
     Public Function GetItemInfoSL(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, iMSRP_PRICELIST As Integer)
         Dim dPrice As Double, s, itemcode, cardcode As String, dDate As Date, currency As String, sData As String
-        Dim objparameters, objItem As JsonObject, iCount As Integer, objitems As JsonArray, dB1Price As Double
+        Dim objparameters, objItem, objSuccess As JsonObject, iCount As Integer, objitems As JsonArray, dB1Price As Double
         Dim quoteid, customerid, customernumber, dealeraccount, currencycode, itemid, itemidResponse, dealerid, clientid As String, quantity As Double, sQuantity As String
         Dim description, PricelistToUse, sCustomerTaxable As String, dCost As Double, sTaxable, taxable As String, discount, dealerprice As Double
         Dim customdata, ar() As String
