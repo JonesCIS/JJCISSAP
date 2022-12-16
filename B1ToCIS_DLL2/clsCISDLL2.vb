@@ -3326,77 +3326,97 @@ Curr_return:
 
                 'Handle attachments
                 If bUpdate = False Then
-                    'may need to add support for updated docs
-                    'Try
-                    '    iAttachmentEntry = oOrderJS("AttachmentEntry") '"DocDueDate"
-                    'Catch ex As Exception
-                    '    iAttachmentEntry = 0
-                    'End Try
-
-                    tMsg = " t0.1 Service Layer - Attachments"
-
-                    If bFoundQuoteReport Then
-                        'Write to file
-                        sFileName = strCompanyDB & "_JC1QT_" & sQuoteID
-                        AttachOneCISDocumentSL(oAttachBody, arBytes, sFileName, "pdf")
-                    End If
+                    Try
 
 
+                        'may need to add support for updated docs
+                        'Try
+                        '    iAttachmentEntry = oOrderJS("AttachmentEntry") '"DocDueDate"
+                        'Catch ex As Exception
+                        '    iAttachmentEntry = 0
+                        'End Try
 
-                    For Each arBytesPO In AttachmentList
-                        sFileName = strCompanyDB & "_JC1PO" & sQuoteID
-                        AttachOneCISDocumentSL(oAttachBody, arBytesPO, sFileName, "pdf")
+                        tMsg = " t0.1 Service Layer - Attachments"
 
-                    Next
+                        If bFoundQuoteReport Then
+                            'Write to file
+                            sFileName = strCompanyDB & "_JC1QT_" & sQuoteID
+                            AttachOneCISDocumentSL(oAttachBody, arBytes, sFileName, "pdf")
+                            tMsg = " t0.1.1 Service Layer - Attachments"
+                        End If
 
-                    'If sCompanyCustomized = "BOGEN" Then
+                        tMsg = " t0.1.2 Service Layer - Attachments"
+
+                        For Each arBytesPO In AttachmentList
+                            sFileName = strCompanyDB & "_JC1PO" & sQuoteID
+                            AttachOneCISDocumentSL(oAttachBody, arBytesPO, sFileName, "pdf")
+
+                        Next
+
+                        tMsg = " t0.1.3 Service Layer - Attachments"
+
+                        'If sCompanyCustomized = "BOGEN" Then
 
 
-                    '    'Is There a PO?
-                    '    For Each oAttachment In oQuotePackage.attachments
+                        '    'Is There a PO?
+                        '    For Each oAttachment In oQuotePackage.attachments
 
-                    '        'Do we want this one?
+                        '        'Do we want this one?
 
-                    '        If UCase(oAttachment.FileExtension) = "PDF" And oAttachment.SubType = "PO" Then
-                    '            'Download it 
-                    '            oAttachmentResponse = oCIS_API.GetQuoteAttachment(sQuoteID, oAttachment.AttachmentId, Nothing)
-                    '            arBytes = Convert.FromBase64String(oAttachmentResponse.Attachment)
-                    '            sFileName = "JC1PO" & sQuoteID
-                    '            AttachOneCISDocumentSL(iAttachmentEntry, arBytes, sFileName, "pdf", oAttachments)
+                        '        If UCase(oAttachment.FileExtension) = "PDF" And oAttachment.SubType = "PO" Then
+                        '            'Download it 
+                        '            oAttachmentResponse = oCIS_API.GetQuoteAttachment(sQuoteID, oAttachment.AttachmentId, Nothing)
+                        '            arBytes = Convert.FromBase64String(oAttachmentResponse.Attachment)
+                        '            sFileName = "JC1PO" & sQuoteID
+                        '            AttachOneCISDocumentSL(iAttachmentEntry, arBytes, sFileName, "pdf", oAttachments)
 
-                    '        End If
-                    '    Next
+                        '        End If
+                        '    Next
 
-                    'End If
-
-                    If Not IsNothing(oAttachBody) Then
-
-                        tMsg = " t0.2 Service Layer - Attachments"
-
-                        sMethod = "Post"
-                        sCommand = "Attachments2"
-                        oResult = Get_PostJson(sMethod, sCommand, oAttachBody.ToString)
-                        sAttachmentEntry = oResult("AbsoluteEntry").ToString
-                        'If iAttachmentEntry = 0 Then
-                        '    iAttachmentEntry = oResult("AbsoluteEntry")
                         'End If
 
+                        If Not IsNothing(oAttachBody) Then
 
-                        tMsg = " t0.3 Service Layer - Attachments"
+                            tMsg = " t0.2 Service Layer - Attachments"
 
-                        oBody = New JsonObject
-                        oBody.Add("AttachmentEntry", sAttachmentEntry)
-                        sMethod = "PATCH"
-                        If bB1Quote Then
-                            sCommand = "Quotations(" & sDocentry & ")"
-                        Else
-                            sCommand = "Orders(" & sDocentry & ")"
+                            sMethod = "Post"
+                            sCommand = "Attachments2"
+                            oResult = Get_PostJson(sMethod, sCommand, oAttachBody.ToString)
+                            sAttachmentEntry = oResult("AbsoluteEntry").ToString
+                            'If iAttachmentEntry = 0 Then
+                            '    iAttachmentEntry = oResult("AbsoluteEntry")
+                            'End If
+
+
+                            tMsg = " t0.3 Service Layer - Attachments"
+
+                            oBody = New JsonObject
+                            oBody.Add("AttachmentEntry", sAttachmentEntry)
+                            sMethod = "PATCH"
+                            If bB1Quote Then
+                                sCommand = "Quotations(" & sDocentry & ")"
+                            Else
+                                sCommand = "Orders(" & sDocentry & ")"
+                            End If
+                            oResult = Get_PostJson(sMethod, sCommand, oBody.ToString)
+
                         End If
-                        oResult = Get_PostJson(sMethod, sCommand, oBody.ToString)
 
-                    End If
+                    Catch ex As Exception
+                        'skip for onrite
+                        Trace.WriteLine("Error t0.3.0: " & ex.Message & "Stacktrace: " & ex.StackTrace)
+                        If sCompanyCustomized = "ONRITE" Then
+                            tMsg = " t0.3.1 " & sCompanyCustomized
+                            'skip attachment errors for now for OnRite
+                        Else
+                            tMsg = " t0.3.2 " & sCompanyCustomized
+                            Throw ex
+                        End If
+                    End Try
 
                 End If
+
+                Trace.WriteLine("t0.3.3")
 
             Else 'DIAPI not service layer
                 tMsg = " t0.0"
@@ -3595,7 +3615,7 @@ return_success:
                 oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_RollBack)
             Catch
             End Try
-            s = operation + " Failed: " & ex.Message & tMsg
+            s = operation + " Failed: " & tMsg & ex.Message & "StackTrace: " & ex.StackTrace
             Dim ex1 As New Exception(s)
             Try
                 Trace.WriteLine(s)
@@ -4867,9 +4887,9 @@ InvalidCustomer:
             sEmailFlag = "no"
         End If
 
-        If oCompany.CompanyName <> "SBOTESTUS" Then
-            UpdateCISFields(sCartonID, sConfirmation, sQuoteID, sEmailFlag.ToString, oCIS_API)
-        End If
+        'If oCompany.CompanyName <> "SBOTESTUS" Then
+        UpdateCISFields(sCartonID, sConfirmation, sQuoteID, sEmailFlag.ToString, oCIS_API)
+        'End If
 
 
 
@@ -5562,7 +5582,7 @@ InvalidCustomer:
             End If
 
         Catch ex As Exception
-            Dim ex1 As New Exception("OrdrCommonFields: " & ex.Message)
+            Dim ex1 As New Exception("OrdrCommonFieldsSL: " & ex.Message & " Stacktrace: " & ex.StackTrace)
             Throw ex1
 
         End Try
@@ -6144,12 +6164,10 @@ InvalidCustomer:
         Dim sCommand As String, jsObj, jsBody As JsonObject, jsArray As JsonArray
 
         bFound = False
+        sCommand = ""
+        s = ""
+
         Try
-
-
-            If oCompany.CompanyName = "SBOTESTUS" Then
-                sOrderType = "ZZ"
-            End If
 
             If bServiceLayer Then
 
@@ -6207,7 +6225,7 @@ InvalidCustomer:
             Return sUniqueID
 
         Catch ex As Exception
-            Dim ex1 As New Exception("GetUniqueID" & ex.Message)
+            Dim ex1 As New Exception("GetUniqueID " & ex.Message & " Command: " & sCommand & "Order Type:" & sOrderType & "s: " & s)
             Throw ex1
 
         End Try

@@ -6572,6 +6572,8 @@ Next_Field:
 
             oProductList = oConfigResponse.productList
 
+            Dim cfXml As String = oProductList.Contents.ToString
+
             oProducListConfig = oProductList.Contents(0)
 
 
