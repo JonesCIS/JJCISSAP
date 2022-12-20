@@ -505,7 +505,7 @@ Public Class clsCISDLL2
         objparameters = obj("parameters")
         sCID = objparameters("cid")
 
-        'e.g. {parameters: {"cid":"JC1-2022-11-16-16-52-55-1000083-1"}}
+        'e.g. {parameters: {"cid":"JC1-2022-11-16-16-52-55-1000083-1","cid":"JC1-2022-11-16-16-52-55-1000083-2"}}
 
 
         oCIS_API = Init_CIS_API_SL()
@@ -563,6 +563,51 @@ Public Class clsCISDLL2
         Return w.ToString
 
     End Function
+    Public Function CopyConfiguration(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String)) As String
+        Dim objparameters As JsonObject, cid, targetcid, sStr As String
+        Dim oCopyResponse As CIS_API.clsCopyConfigurationResponse
+        Dim objFail As New JsonObject
+
+        Try
+
+            objparameters = obj("parameters")
+            cid = objparameters("cid").ToString
+            targetcid = objparameters("targetcid").ToString
+
+            oCIS_API = Init_CIS_API_SL()
+            InitConstantsSL()
+
+
+            oCopyResponse = oCIS_API.CopyConfiguration(cid, targetcid, Nothing)
+
+            If oCopyResponse.success = True Then
+                'Return success
+                Dim objSuccess As New JsonObject
+                objSuccess("success") = True
+                objSuccess("resultcode") = 0
+                objSuccess("parameters") = objparameters
+                Return objSuccess.ToString
+            Else
+                objFail = New JsonObject
+                objFail("success") = False
+                objFail("resultcode") = 500
+                objFail("Error") = oCopyResponse.message
+                Return objFail.ToString
+            End If
+
+        Catch ex As Exception
+            objFail = New JsonObject
+            objFail("success") = False
+            objFail("resultcode") = 500
+            objFail("Error") = ex.Message
+            Return objFail.ToString
+
+        End Try
+
+
+
+    End Function
+
     Public Function ProvisionOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String), sPFDetails As String) As String
         Dim jPFCreds As JsonObject, sPFCreds() As String, sOneConfig As String, sOneSplit() As String, sUrl, sBOMBaseCode As String, i, j As Integer
         Dim dBomQuantity As Double, pfObj, jsMFO, jsSalesOrder, jsItem, jsRoutingOperations, jsRoutingOperationsResource As JsonObject, jsArItems, jsArSalesOrders, jsArRoutingsOperations, jsArRoutingsOperationsResources As JsonArray
@@ -3336,7 +3381,7 @@ Curr_return:
                         '    iAttachmentEntry = 0
                         'End Try
 
-                        tMsg = " t0.1 Service Layer - Attachments"
+                        tMsg = " t0.1 Service Layer - Attachments: "
 
                         If bFoundQuoteReport Then
                             'Write to file
@@ -3345,7 +3390,7 @@ Curr_return:
                             tMsg = " t0.1.1 Service Layer - Attachments"
                         End If
 
-                        tMsg = " t0.1.2 Service Layer - Attachments"
+                        tMsg = " t0.1.2 Service Layer - Attachments: "
 
                         For Each arBytesPO In AttachmentList
                             sFileName = strCompanyDB & "_JC1PO" & sQuoteID
@@ -3353,7 +3398,7 @@ Curr_return:
 
                         Next
 
-                        tMsg = " t0.1.3 Service Layer - Attachments"
+                        tMsg = " t0.1.3 Service Layer - Attachments: "
 
                         'If sCompanyCustomized = "BOGEN" Then
 
@@ -3374,6 +3419,11 @@ Curr_return:
                         '    Next
 
                         'End If
+
+
+                        Dim s1 = oAttachBody.ToString
+                        Dim ex2 As New Exception("t0.1.4 Body: " & s1)
+                        Throw ex2
 
                         If Not IsNothing(oAttachBody) Then
 

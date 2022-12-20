@@ -39,6 +39,7 @@ Public Class B1ToCIS_WS
     Private Const OP_UNITTEST As String = "UNITTEST"
     Private Const OP_GETCONFIGUREDLINE As String = "GETCONFIGUREDLINE"
     Private Const OP_PROVISIONORDER As String = "PROVISIONORDER"
+    Private Const OP_COPYCONFIGURATION = "COPYCONFIGURATION"
     Private Const OP_GETDELIVERYDATE As String = "GETDELIVERYDATE"
     'Private Const OP_SPECIALPRICING = "SPECIALPRICING"
     Private ConnectionString_B1 As String
@@ -632,6 +633,10 @@ process:
                     sPFDetails = System.Configuration.ConfigurationManager.AppSettings("ProcessForce")
 
                     s = oCISDLL2.ProvisionOrder(source, w, obj, slCreds, sPFDetails)
+                ElseIf operation = OP_COPYCONFIGURATION Then
+
+                    s = oCISDLL2.CopyConfiguration(source, w, obj, slCreds)
+
                 ElseIf operation = OP_GETCONFIGUREDLINE Then
 
                     '
