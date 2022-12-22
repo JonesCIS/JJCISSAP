@@ -43,6 +43,7 @@ Public Class clsCISDLL2
     Public sCustomerConfirmation As String
     Public sVendorConfirmation As String
     Public bBOMSmtPt As Boolean
+    Public bBOMForceNew
     Public sAltPrLst As String
     Public bAltPrLst As Boolean
     Public bVndSmtPt As Boolean
@@ -131,7 +132,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "16.96"
+        sVersion = "17.01"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -495,7 +496,7 @@ Public Class clsCISDLL2
         Dim oProducListConfig As CIS_API.clsProductListConfig
         Dim objparameters As JsonObject
         Dim sBOM As String, sAnswerText As String = "", dTotPrice, dCost As Double
-        Dim lPrices As List(Of Double), DealerId As String, DescriptionOverwrite As String, sBOMTypeCIS As String = "", lFeet As List(Of Double), lInches As List(Of Double)
+        Dim lPrices As List(Of Double), DealerId As String, DescriptionOverwrite As String, sBOMTypeCIS As String = "", lFeet As List(Of Double), lInches As List(Of Double), lTotalFeet As List(Of Double), lQty As List(Of Double)
         Dim Qty As Double = 1.0, LinePrice, LineTot, dLPrice As Double, bConfigurator As Boolean = False
 
         'Format CIS Configuration Data for SANA/ProcessForce 
@@ -520,7 +521,7 @@ Public Class clsCISDLL2
 
 
 
-        sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bConfigurator, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches)
+        sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bConfigurator, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty)
 
         If DescriptionOverwrite.Trim = "" Then
             DescriptionOverwrite = oProducListConfig.ModelDescription
@@ -2847,6 +2848,9 @@ Curr_return:
                     sCustomerConfirmation = sValue
                 Case "BOMSmtPt"
                     bBOMSmtPt = SetTrueFalse(sYN)
+                    'bBOMForceNew
+                Case "BOMForceNew"
+                    bBOMForceNew = SetTrueFalse(sYN)
                 Case "VndSmtPt"
                     bVndSmtPt = SetTrueFalse(sYN)
                 Case "BomAnDsc"
@@ -6366,7 +6370,7 @@ InvalidCustomer:
         Dim DescriptionOverwrite As String
         Dim oQuestions As CIS_API.clsProductListQuestion()
         Dim oQuestionPart As CIS_API.clsProductListPartQuestion
-        Dim oThisLine As Jayrock.Json.JsonObject, DocumentLines As Jayrock.Json.JsonArray, sBOMTypeCIS As String, lInches As List(Of Double), lFeet As List(Of Double)
+        Dim oThisLine As Jayrock.Json.JsonObject, DocumentLines As Jayrock.Json.JsonArray, sBOMTypeCIS As String, lInches As List(Of Double), lFeet As List(Of Double), lTotalFeet As List(Of Double), lQty As List(Of Double)
 
         ''Structure
         'For Each oProducListItem In oQuoteProductList.Contents
@@ -6568,7 +6572,7 @@ InvalidCustomer:
                                         'AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dPrice, 0, "", "", 100, sAnswerText, bBomTaxable, 0, "", "", "", oQuoteHeader)
 
                                     Case "BXP"
-                                        sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches)
+                                        sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty)
 
                                         'AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
                                         'Case "ProductionOne"
@@ -6640,7 +6644,7 @@ InvalidCustomer:
 
                                 'Create BOM by looping through oProducListConfig.Contents
 
-                                sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches)
+                                sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty)
 
                                 AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, DescriptionOverwrite, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM)
 
@@ -7168,7 +7172,7 @@ Next_line:
                                       ByRef dTotPrice As Double, ByRef dCost As Double, ByRef sLineDescription As String, lPrices As List(Of Double), oQuoteHeader As CIS_API.clsQuote,
                                       oOrderJS As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sTaxCode As String, dQtyDiv As Decimal, sBomTypeCIS As String)
         Dim thisLine As Jayrock.Json.JsonObject, sAnswerText, DescriptionOverwrite As String, dPrice As Double
-        Dim SPItem As String, SPDescription As String, lInches As List(Of Double), lFeet As List(Of Double)
+        Dim SPItem As String, SPDescription As String, lInches As List(Of Double), lFeet As List(Of Double), lTotalFeet As List(Of Double), lQty As List(Of Double)
 
         If dQtyDiv = 0 Then 'oProducListConfig.Quantity
             dQtyDiv = 1
@@ -7179,7 +7183,7 @@ Next_line:
         End If
 
 
-        sBOM = GetOrCreateBOM_API(oProducListConfig, oContents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, dQtyDiv, sBomTypeCIS, lFeet, lInches)
+        sBOM = GetOrCreateBOM_API(oProducListConfig, oContents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, dQtyDiv, sBomTypeCIS, lFeet, lInches, lTotalFeet, lQty)
 
         dPrice = dTotPrice
         'dPrice = Math.Round(dTotPrice / dQtyDiv, 2)
@@ -7188,14 +7192,14 @@ Next_line:
         AddOneLineSL(oOrderJS, thisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM)
 
     End Sub
-    Public Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, oBomContents As CIS_API.clsProductListQuestion(), ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType_In As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), iDealerId As Integer, ByRef DescriptionOverwrite As String, dQtyDivide As Decimal, sBOMTypeCIS As String, ByRef lFeet As List(Of Double), ByRef lInches As List(Of Double)) As String
+    Public Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, oBomContents As CIS_API.clsProductListQuestion(), ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType_In As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), iDealerId As Integer, ByRef DescriptionOverwrite As String, dQtyDivide As Decimal, sBOMTypeCIS As String, ByRef lFeet As List(Of Double), ByRef lInches As List(Of Double), ByRef lTotalFeet As List(Of Double), lQty As List(Of Double)) As String
         Dim oProductListQuestion As CIS_API.clsProductListQuestion
         Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
         Dim oProductListPartQuestion As CIS_API.clsProductListPartQuestion
         Dim oCAnswerText As CIS_API.CAnswerText
         Dim OneExtraField As CIS_API.T_FIELDDATA, sFieldName As String, sFieldValue As String
-        Dim iFieldValue As Integer, dFieldValue, dFeet, dInches As Double
+        Dim iFieldValue As Integer, dFieldValue, dFeet, dInches, dTotalFeet As Double
         Dim ePPSTrantype As PPSTranType
         Dim i, j, iSuffix As Integer, s, sMsg As String
         Dim sJC1BOM As String, sSeg, sLineSeg As String, dPrice, dCost, dQty, dLineTot As Double
@@ -7257,6 +7261,8 @@ Next_line:
             lPrices = New List(Of Double)
             lFeet = New List(Of Double)
             lInches = New List(Of Double)
+            lTotalFeet = New List(Of Double)
+            lQty = New List(Of Double)
 
             For Each oProductListItem In oProducListConfigContents 'oProducListConfig.Contents 'oContents
                 QuestionIDTag = ""
@@ -7341,7 +7347,10 @@ Next_line:
                                             ValidateItemCode(sItemCode.Trim, oCompany, sFirstItemGroup)
                                         End If
 
+                                        dTotalFeet = 0
                                         dQty = oProductListPartAggregate.Quantity / dQtyDivide
+                                        GetMetalMaxQty(oProductListPartAggregate, dQty)
+
                                         sSeg = ";ItemId:" & sItemCode.Trim
                                         sJC1BOM &= sSeg
                                         sSeg = ";Quantity:" & dQty.ToString
@@ -7372,10 +7381,16 @@ Next_line:
                                             dTotPrice = dTotPrice + dLineTot
 
                                         Else 'Configurator
+
+                                            lQty.Add(oProductListPartAggregate.Quantity)
+
                                             For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
 
                                                 sFieldName = OneExtraField.Name
                                                 sFieldValue = OneExtraField.Value
+                                                dFeet = 0
+                                                dInches = 0
+                                                dTotalFeet = 0
 
                                                 Select Case sFieldName
 
@@ -7395,6 +7410,19 @@ Next_line:
                                                         End Try
                                                         lInches.Add(dInches)
 
+                                                    Case "Total FT"
+                                                        Try
+                                                            dTotalFeet = sFieldValue
+                                                        Catch
+                                                            dTotalFeet = 0
+                                                        End Try
+
+                                                        If dTotalFeet > 0 Then
+                                                            dTotalFeet = dTotalFeet
+                                                        End If
+
+                                                        lTotalFeet.Add(dTotalFeet)
+
                                                     Case "Price"
                                                         Try
                                                             dPrice = sFieldValue
@@ -7403,6 +7431,7 @@ Next_line:
                                                         End Try
 
                                                         If UCase(sCompanyCustomized) = "METALMAX" Then
+                                                            'set all prices to zero per metalmax request
                                                             dPrice = 0
                                                         End If
 
@@ -7698,6 +7727,32 @@ next_item:
 
 
     End Function
+    Private Sub GetMetalMaxQty(oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef dQty As Double)
+        Dim sFieldName, sFieldValue As String
+        Dim dTotalFeet, dQty2 As Double
+
+        If UCase(sCompanyCustomized) = "METALMAX" Then
+
+            For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
+                sFieldName = OneExtraField.Name
+                sFieldValue = OneExtraField.Value
+
+                If sFieldName = "Total FT" Then
+                    dTotalFeet = sFieldValue
+                    If dTotalFeet > 0 Then
+                        dQty = dTotalFeet * dQty
+                    End If
+                End If
+
+            Next
+
+        End If
+
+    End Sub
+
+
+
+
     Private Sub SetStatusBarMessage(oApplication As SAPbouiCOM.Application, sMsg As String)
         'Messages to be posted from clsCISDLL2 when in B1 Client.
         'Set bClientMessages to true to activate. 
@@ -7760,6 +7815,11 @@ next_item:
     Public Function GetItemByJC1BOM(oCompany As SAPbobsCOM.Company, sJC1BOM As String, ByRef sBOM As String, Optional sItemCode As String = "") As Boolean
         Dim sSQL As String, rs As SAPbobsCOM.Recordset
 
+        If bBOMForceNew Then
+            'Force a new BOM ID everytime
+            'Do not re-use existing BOMs
+            Return False
+        End If
 
         If bServiceLayer = True Then
             Dim sCommand As String, jsObj, jsItem As JsonObject, jsItems As JsonArray
@@ -10338,6 +10398,7 @@ Next_For:
                                     sItemCode = oProductListPartAggregate.ItemName
                                     'sItemCode = "TESTItem"
                                     dQuantity = oProductListPartAggregate.Quantity / dQtyDivide
+                                    GetMetalMaxQty(oProductListPartAggregate, dQuantity)
 
 
                                     sCategory = oProductListPartAggregate.Category

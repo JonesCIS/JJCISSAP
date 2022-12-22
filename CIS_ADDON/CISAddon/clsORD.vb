@@ -111,6 +111,7 @@ Public Class clsORD
     Public bDealer1Price As Boolean
     Public bBtnCpyCnfg As Boolean
     Public sBtnCpyCnfg As String
+    Public bBOMForceNew As Boolean
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -316,7 +317,7 @@ Public Class clsORD
 
                     AddOneConfigRecord("BomPlan", "Planning System MRP=0 None=1", "Y", "JC1_CONFIG", "1")
                     AddOneConfigRecord("ItmGrp", "BOM Item Group", "N", sTname)
-
+                    AddOneConfigRecord("BOMForceNew", "BOM Force New BOM ID", "N", sTname)
                     AddOneConfigRecord("BOMSmtPt", "BOM UseSmartPart", "N", sTname)
                     AddOneConfigRecord("VndSmtPt", "Vendor SmartPart", "N", sTname)
                     AddOneConfigRecord("BomAnDsc", "Use Name Answer for Description", "N", sTname, "")
@@ -694,6 +695,14 @@ Public Class clsORD
             Else
                 bBOMConf = False
             End If
+            '
+            GetOneConfigRec("BOMForceNew", sYN, sValue)
+            If sYN = "Y" Then
+                bBOMForceNew = True
+            Else
+                bBOMForceNew = False
+            End If
+            oCISDLL2.bBOMForceNew = bBOMForceNew
 
             GetOneConfigRec("PriceLst", sYN, sValue)
             If sYN = "Y" Then
@@ -5918,7 +5927,7 @@ Next_Field:
         Dim sItemCode As String, dQuantity As Double
         Dim oCell As SAPbouiCOM.Cell, oBtn As SAPbouiCOM.Button
         Dim s As String
-        Dim o, o2 As Object, lPrices As List(Of Double), lInches As List(Of Double), lFeet As List(Of Double)
+        Dim o, o2 As Object, lPrices As List(Of Double), lInches As List(Of Double), lFeet As List(Of Double), lTotalFeet As List(Of Double), lQty As List(Of Double)
         Dim dLprice As Double, iRow As Integer, oContents As CIS_API.clsProductListQuestion()
 
         Try
@@ -5971,7 +5980,7 @@ Next_Field:
 
             oApplication.SetStatusBarMessage("Get or Create BOM ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
-            sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, oContents, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches)
+            sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, oContents, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty)
 
             'End If
 
@@ -6545,11 +6554,11 @@ Next_Field:
         Dim sItemCode As String, dQuantity As Double
         Dim oCell As SAPbouiCOM.Cell
         Dim s As String
-        Dim o, o2 As Object, lPrices As List(Of Double), lInches As List(Of Double), lFeet As List(Of Double)
+        Dim o, o2 As Object, lPrices As List(Of Double), lInches As List(Of Double), lFeet As List(Of Double), lTotalFeet As List(Of Double), lQty As List(Of Double)
         Dim dLprice, dFeet, dInches, dValue As Double
         Dim bDetail As Boolean = False
         Dim totalInches, totalFeet, pieces, qtyFeet As Double
-        Dim iThisRow, iInches As Integer
+        Dim iThisRow, iInchesRow As Integer
 
         Try
 
@@ -6620,7 +6629,7 @@ Next_Field:
 
                 ElseIf bIntegration = True And sIntegration.Trim = "ProductionOne" Then
 
-                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches)
+                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty)
 
 
 
@@ -6633,14 +6642,14 @@ Next_Field:
                 ElseIf bVndSmtPt = True Then
 
                     'sBOM = oProducListConfig.SmartPart
-                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches)
+                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty)
 
                 Else
 
                     'Standard B1 Bom
 
                     If bDetail Then oApplication.SetStatusBarMessage("BOMType: " & sBomType, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
-                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches)
+                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty)
 
                 End If
 
@@ -6656,8 +6665,6 @@ Next_Field:
                 oEdit = oCol.Cells.Item(iRow).Specific
                 oEdit.Value = sBOM
                 If bDetail Then oApplication.SetStatusBarMessage("BOM: " & sBOM, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
-
-
 
 
                 oCol = oMatrix.Columns.Item("U_JC1Model")
@@ -6700,13 +6707,17 @@ Next_Field:
                     iRow = oMatrix.RowCount - 1
 
                 ElseIf sBomType = "Template" Then
-
+                    Dim dQty As Double
                     If UCase(sCompanyCustomized) = "METALMAX" Then
 
-                        iThisRow = iRow + 1 'Skip Bom Line
-                        For iInches = 0 To lInches.Count - 1
-                            dInches = lInches(iInches)
-                            dFeet = lFeet(iInches)
+                        oCol = oMatrix.Columns.Item("U_JC1CfgID")
+                        oEdit = oCol.Cells.Item(iRow).Specific
+                        oEdit.Value = sCID
+
+                        iThisRow = iRow  'Skip Bom Line
+                        For iInchesRow = 0 To lInches.Count - 1
+                            dInches = lInches(iInchesRow)
+                            dFeet = lFeet(iInchesRow)
                             totalInches = (dFeet * 12) + dInches
                             totalFeet = totalInches / 12
                             If dInches > 0 Or dFeet > 0 Then
@@ -6719,9 +6730,11 @@ Next_Field:
                                 '
                                 oCol = oMatrix.Columns.Item("11") 'Quantity
                                 oEdit = oCol.Cells.Item(iThisRow).Specific
-                                pieces = oEdit.Value
-                                qtyFeet = totalInches * pieces / 12
-                                oEdit.Value = Math.Round(qtyFeet, 4)
+                                dQty = oEdit.Value
+                                'qtyFeet = totalInches * pieces / 12
+                                'oEdit.Value = Math.Ceiling(Math.Round(qtyFeet, 4))
+
+                                pieces = Math.Ceiling(Math.Round(dQty / totalFeet, 4))
                                 '
                                 oCol = oMatrix.Columns.Item("U_Pieces")
                                 oEdit = oCol.Cells.Item(iThisRow).Specific
