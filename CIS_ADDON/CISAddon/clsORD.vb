@@ -899,6 +899,9 @@ Public Class clsORD
                     addField("RDR1", "Inches", "Inches", db_Float, 15, st_Sum, "", "", "")
                     addField("RDR1", "Feet", "Feet", db_Float, 15, st_Sum, "", "", "")
                     addField("RDR1", "Pieces", "Pieces", db_Float, 15, st_Sum, "", "", "")
+                    addField("ITT1", "Inches", "Inches", db_Float, 15, st_Sum, "", "", "")
+                    addField("ITT1", "Feet", "Feet", db_Float, 15, st_Sum, "", "", "")
+                    addField("ITT1", "Pieces", "Pieces", db_Float, 15, st_Sum, "", "", "")
 
                 End If
 
@@ -6559,6 +6562,8 @@ Next_Field:
         Dim bDetail As Boolean = False
         Dim totalInches, totalFeet, pieces, qtyFeet As Double
         Dim iThisRow, iInchesRow As Integer
+        Dim rs As SAPbobsCOM.Recordset
+
 
         Try
 
@@ -6709,45 +6714,84 @@ Next_Field:
                 ElseIf sBomType = "Template" Then
                     Dim dQty As Double
                     If UCase(sCompanyCustomized) = "METALMAX" Then
-
+                        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
                         oCol = oMatrix.Columns.Item("U_JC1CfgID")
                         oEdit = oCol.Cells.Item(iRow).Specific
                         oEdit.Value = sCID
 
-                        iThisRow = iRow  'Skip Bom Line
-                        For iInchesRow = 0 To lInches.Count - 1
-                            dInches = lInches(iInchesRow)
-                            dFeet = lFeet(iInchesRow)
-                            totalInches = (dFeet * 12) + dInches
-                            totalFeet = totalInches / 12
-                            If dInches > 0 Or dFeet > 0 Then
-                                oCol = oMatrix.Columns.Item("U_Feet")
-                                oEdit = oCol.Cells.Item(iThisRow).Specific
-                                oEdit.Value = dFeet
-                                oCol = oMatrix.Columns.Item("U_Inches")
-                                oEdit = oCol.Cells.Item(iThisRow).Specific
-                                oEdit.Value = dInches
-                                '
-                                oCol = oMatrix.Columns.Item("11") 'Quantity
-                                oEdit = oCol.Cells.Item(iThisRow).Specific
-                                dQty = oEdit.Value
-                                'qtyFeet = totalInches * pieces / 12
-                                'oEdit.Value = Math.Ceiling(Math.Round(qtyFeet, 4))
+                        iThisRow = iRow + 1 'Skip Bom Line
 
-                                pieces = Math.Ceiling(Math.Round(dQty / totalFeet, 4))
-                                '
-                                oCol = oMatrix.Columns.Item("U_Pieces")
-                                oEdit = oCol.Cells.Item(iThisRow).Specific
-                                oEdit.Value = pieces
-                            End If
+                        'Look up the BOM
+                        'Loop Through Items and populate mm user fields: Pieces, Feet, Inches
+                        sSQL = "SELECT T1.""Father"", T1.""Code"", T1.""U_Pieces"", T1.""U_Feet"", T1.""U_Inches"" FROM ""ITT1""  T1 WHERE T1.""Father"" = '" & sBOM & "'"
+                        rs.DoQuery(sSQL)
+                        Do While Not rs.EoF
+                            pieces = rs.Fields.Item("U_Pieces").Value
+                            oCol = oMatrix.Columns.Item("U_Pieces")
+                            oEdit = oCol.Cells.Item(iThisRow).Specific
+                            oEdit.Value = pieces
+
+                            dFeet = rs.Fields.Item("U_Feet").Value
+                            oCol = oMatrix.Columns.Item("U_Feet")
+                            oEdit = oCol.Cells.Item(iThisRow).Specific
+                            oEdit.Value = dFeet
+
+                            dInches = rs.Fields.Item("U_Inches").Value
+                            oCol = oMatrix.Columns.Item("U_Inches")
+                            oEdit = oCol.Cells.Item(iThisRow).Specific
+                            oEdit.Value = dInches
+
                             oCol = oMatrix.Columns.Item("14")
                             oEdit = oCol.Cells.Item(iThisRow).Specific
                             oEdit.Value = 0.0 'price zero for MetalMax
                             oCol = oMatrix.Columns.Item("21")
                             oEdit = oCol.Cells.Item(iThisRow).Specific
                             oEdit.Value = 0.0 'price zero for MetalMax
+
                             iThisRow += 1
-                        Next
+                            rs.MoveNext()
+
+                        Loop
+
+
+
+
+                        '
+
+
+                        'For iInchesRow = 0 To lInches.Count - 1
+                        '    dInches = lInches(iInchesRow)
+                        '    dFeet = lFeet(iInchesRow)
+                        '    totalInches = (dFeet * 12) + dInches
+                        '    totalFeet = totalInches / 12
+                        '    If dInches > 0 Or dFeet > 0 Then
+                        '        oCol = oMatrix.Columns.Item("U_Feet")
+                        '        oEdit = oCol.Cells.Item(iThisRow).Specific
+                        '        oEdit.Value = dFeet
+                        '        oCol = oMatrix.Columns.Item("U_Inches")
+                        '        oEdit = oCol.Cells.Item(iThisRow).Specific
+                        '        oEdit.Value = dInches
+                        '        '
+                        '        oCol = oMatrix.Columns.Item("11") 'Quantity
+                        '        oEdit = oCol.Cells.Item(iThisRow).Specific
+                        '        dQty = oEdit.Value
+                        '        'qtyFeet = totalInches * pieces / 12
+                        '        'oEdit.Value = Math.Ceiling(Math.Round(qtyFeet, 4))
+
+                        '        pieces = Math.Ceiling(Math.Round(dQty / totalFeet, 4))
+                        '        '
+                        '        oCol = oMatrix.Columns.Item("U_Pieces")
+                        '        oEdit = oCol.Cells.Item(iThisRow).Specific
+                        '        oEdit.Value = pieces
+                        '    End If
+                        '    oCol = oMatrix.Columns.Item("14")
+                        '    oEdit = oCol.Cells.Item(iThisRow).Specific
+                        '    oEdit.Value = 0.0 'price zero for MetalMax
+                        '    oCol = oMatrix.Columns.Item("21")
+                        '    oEdit = oCol.Cells.Item(iThisRow).Specific
+                        '    oEdit.Value = 0.0 'price zero for MetalMax
+                        '    iThisRow += 1
+                        'Next
 
 
 

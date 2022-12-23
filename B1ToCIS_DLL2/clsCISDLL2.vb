@@ -132,7 +132,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.01"
+        sVersion = "17.03"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -7221,6 +7221,7 @@ Next_line:
         Dim B1_Desc_2 As String = ""
         Dim QuestionIDTag = ""
         Dim sItemCode As String
+        Dim mmInches, mmFeet, mmPieces As Double
 
         CRLF = Chr(13) & Chr(10)
 
@@ -7349,7 +7350,7 @@ Next_line:
 
                                         dTotalFeet = 0
                                         dQty = oProductListPartAggregate.Quantity / dQtyDivide
-                                        GetMetalMaxQty(oProductListPartAggregate, dQty)
+                                        GetMetalMaxQty(oProductListPartAggregate, dQty, mmInches, mmFeet, mmPieces)
 
                                         sSeg = ";ItemId:" & sItemCode.Trim
                                         sJC1BOM &= sSeg
@@ -7727,9 +7728,12 @@ next_item:
 
 
     End Function
-    Private Sub GetMetalMaxQty(oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef dQty As Double)
+    Private Sub GetMetalMaxQty(oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef dQty As Double, ByRef mmPieces As Double, ByRef mmFeet As Double, ByRef mmInches As Double)
         Dim sFieldName, sFieldValue As String
-        Dim dTotalFeet, dQty2 As Double
+        Dim dTotalFeet As Double
+        mmInches = 0
+        mmFeet = 0
+        mmPieces = 0
 
         If UCase(sCompanyCustomized) = "METALMAX" Then
 
@@ -7740,10 +7744,19 @@ next_item:
                 If sFieldName = "Total FT" Then
                     dTotalFeet = sFieldValue
                     If dTotalFeet > 0 Then
+                        mmPieces = dQty
                         dQty = dTotalFeet * dQty
                     End If
                 End If
 
+                If sFieldName = "Cut Length FT" Then
+                    mmFeet = sFieldValue
+                End If
+
+
+                If sFieldName = "Cut Length IN" Then
+                    mmInches = sFieldValue
+                End If
             Next
 
         End If
@@ -10353,6 +10366,7 @@ Next_For:
         Dim oQuestion As New CIS_API.clsProductListQuestion
         Dim oQuestions() As CIS_API.clsProductListQuestion
         Dim sTrace As String
+        Dim mmInches, mmFeet, mmPieces As Double
 
         Try
 
@@ -10398,7 +10412,7 @@ Next_For:
                                     sItemCode = oProductListPartAggregate.ItemName
                                     'sItemCode = "TESTItem"
                                     dQuantity = oProductListPartAggregate.Quantity / dQtyDivide
-                                    GetMetalMaxQty(oProductListPartAggregate, dQuantity)
+                                    GetMetalMaxQty(oProductListPartAggregate, dQuantity, mmPieces, mmFeet, mmInches)
 
 
                                     sCategory = oProductListPartAggregate.Category
@@ -10479,6 +10493,14 @@ Next_For:
                                                             oBOM.Items.ItemType = ProductionItemType.pit_Item
                                                         End If
                                                     End If
+                                                End If
+
+                                                If UCase(sCompanyCustomized) = "METALMAX" Then
+                                                    'Populate Bom Line inches, feet, pieces
+                                                    oBOM.Items.UserFields.Fields.Item("U_Pieces").Value = mmPieces
+                                                    oBOM.Items.UserFields.Fields.Item("U_Feet").Value = mmFeet
+                                                    oBOM.Items.UserFields.Fields.Item("U_Inches").Value = mmInches
+
                                                 End If
                                                 If bBOMDebug Then SetStatusBarMessage(oApplication, "iStage  " & iStage.ToString)
                                                 If iStage <> 0 Then
