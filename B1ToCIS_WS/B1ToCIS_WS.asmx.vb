@@ -635,7 +635,7 @@ process:
                     s = oCISDLL2.ProvisionOrder(source, w, obj, slCreds, sPFDetails)
                 ElseIf operation = OP_COPYCONFIGURATION Then
 
-                    s = oCISDLL2.CopyConfiguration(source, w, obj, slCreds)
+                    s = oCISDLL2.CopyCISConfigurationSL(source, w, obj, slCreds)
 
                 ElseIf operation = OP_GETCONFIGUREDLINE Then
 
@@ -3394,10 +3394,10 @@ process:
             If UCase(source) = "DEBUG" Then
 
                 Try
-                    ReturnJSON = CType(JsonConvert.Import(data), JsonObject)
+                    ReturnJSON = JsonConvert.Import(data)
 
                 Catch ex As Exception
-
+                    ReturnJSON = CType(JsonConvert.Import(data), JsonObject)
                 End Try
 
                 sDataDecoded = HttpUtility.UrlDecode(data)

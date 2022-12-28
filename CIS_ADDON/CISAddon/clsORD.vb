@@ -394,6 +394,7 @@ Public Class clsORD
                     AddAlphaField("OITM", "JC1_ItemType", "Item or Segment", 1, "1,2", "Item,Segment", "1")
                     AddAlphaField("OITM", "JC1_CISCatg", "CIS Category", 50)
                     AddAlphaField("OITM", "JC1_Standalone", "CIS Standalone", 1, "Y,N", "Yes, No", "Y")
+                    AddAlphaField("OITM", "JC1_DsblConf", "CIS Disable Consolidation", 1, "Y,N", "Yes, No", "N")
                     AddAlphaField("OITM", "JC1_Inserted", "CIS Inserted", 1, "Y,N", "Yes, No", "N")
                     AddAlphaField("OITM", "JC1_Replacement", "Replacement", 50, "", "", "")
                     AddAlphaField("OITM", "JC1_CanBeAdj", "CIS Can-Be-Adjusted", 1, "Y,N", "Yes, No", "Y")

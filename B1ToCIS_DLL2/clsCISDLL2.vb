@@ -564,7 +564,7 @@ Public Class clsCISDLL2
         Return w.ToString
 
     End Function
-    Public Function CopyConfiguration(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String)) As String
+    Public Function CopyCISConfigurationSL(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String)) As String
         Dim objparameters As JsonObject, cid, targetcid, sStr As String
         Dim oCopyResponse As CIS_API.clsCopyConfigurationResponse
         Dim objFail As New JsonObject
