@@ -101,14 +101,28 @@ Public Class B1ToCIS_WS
 
         If UCase(handshake) = "DECRYPT" Then
             Dim sDataDecoded As String, objItems As JsonArray
-            Dim btKey, btAuth As Byte(), ReturnJSON As JsonObject, sDataDecypted As String
+            Dim btKey, btAuth As Byte(), ReturnJSON As JsonObject, sDataDecrypted As String
 
             btAuth = Encryption.AESThenHMAC.HexStringToBytes(source)
             btKey = Encryption.AESThenHMAC.HexStringToBytes(operation)
 
             sDataDecoded = HttpUtility.UrlDecode(data)
-            sDataDecypted = Encryption.AESThenHMAC.SimpleDecrypt(sDataDecoded, btKey, btAuth)
-            Return sDataDecypted
+            sDataDecrypted = Encryption.AESThenHMAC.SimpleDecrypt(sDataDecoded, btKey, btAuth)
+            Return sDataDecrypted
+
+        End If
+
+        If UCase(handshake) = "ENCRYPT" Then
+            Dim sDataEncoded As String, objItems As JsonArray
+            Dim btKey, btAuth As Byte(), ReturnJSON As JsonObject, sDataEncrypted As String
+
+            btAuth = Encryption.AESThenHMAC.HexStringToBytes(source)
+            btKey = Encryption.AESThenHMAC.HexStringToBytes(operation)
+
+
+            sDataEncrypted = Encryption.AESThenHMAC.SimpleEncrypt(data, btKey, btAuth)
+            sDataEncoded = HttpUtility.UrlEncode(sDataEncrypted)
+            Return sDataEncoded
 
         End If
 
@@ -3228,6 +3242,8 @@ process:
 
 
         data = HttpUtility.UrlEncode(indata)
+
+
 
 
         Try

@@ -567,7 +567,7 @@ Public Class clsCISDLL2
     Public Function CopyCISConfigurationSL(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String)) As String
         Dim objparameters As JsonObject, cid, targetcid, sStr As String
         Dim oCopyResponse As CIS_API.clsCopyConfigurationResponse
-        Dim objFail As New JsonObject
+        Dim objFail As New JsonObject, sReturn As String
 
         Try
 
@@ -587,24 +587,37 @@ Public Class clsCISDLL2
                 objSuccess("success") = True
                 objSuccess("resultcode") = 0
                 objSuccess("parameters") = objparameters
-                Return objSuccess.ToString
+                sReturn = objSuccess.ToString
             Else
                 objFail = New JsonObject
                 objFail("success") = False
                 objFail("resultcode") = 500
                 objFail("Error") = oCopyResponse.message
-                Return objFail.ToString
+                sReturn = objFail.ToString
             End If
+
+
+            Return sReturn
 
         Catch ex As Exception
             objFail = New JsonObject
             objFail("success") = False
             objFail("resultcode") = 500
             objFail("Error") = ex.Message
-            Return objFail.ToString
+            sReturn = objFail.ToString
 
         End Try
 
+
+
+    End Function
+    Function EncryptResponse(sData As String) As String
+        Dim sReturn As String
+
+        sReturn = EncryptAES(sData, ExtKeyCrypt, ExtKeyAuth)
+        sReturn = HttpUtility.UrlEncode(sReturn)
+
+        Return sReturn
 
 
     End Function
