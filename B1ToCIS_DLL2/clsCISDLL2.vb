@@ -641,6 +641,7 @@ Public Class clsCISDLL2
         Dim iFieldValue As Integer, dFieldValue, dFeet, dInches As Double, sItemCode As String, bFirstItem As Boolean
         Dim jsNewMFO As JsonObject, iSequence, r1, r2 As Integer
         Dim updatedB1Order, jsProductionProcess As Json.JsonObject
+        Dim objReturn As JsonObject, docDueDate As Date
 
         'Called by Sana after new order has been created in B1 SANA/ProcessForce 
         'Loops through line items and created Mfg Order for every line - (Or Changes?)
@@ -648,6 +649,7 @@ Public Class clsCISDLL2
 
         Try
             jPFCreds = New JsonObject
+            objReturn = New JsonObject
 
             objparameters = obj("parameters")
             DocEntry = objparameters("docentry").ToString
@@ -682,6 +684,27 @@ Public Class clsCISDLL2
 
             'Retrieve Order
             b1Order = handleB1Order(DocEntry)
+
+            If IsNothing(b1Order) Then
+
+                objReturn("success") = False
+                objReturn("resultcode") = 500
+                objReturn("docentry") = DocEntry
+                objReturn("Error") = "Order Not Found!"
+                Return objReturn.ToString
+
+            End If
+            Dim sOrder = b1Order.ToString
+
+            'Test Lines
+            objReturn("success") = True
+            objReturn("resultcode") = 200
+            objReturn("docentry") = DocEntry
+            objReturn("deliverydate") = "20230131"
+            Return objReturn.ToString
+            'End Test Lines
+
+            docDueDate = b1Order("DocDueDate")
             b1Lines = b1Order("DocumentLines")
 
             'loop through lines and create mfg orders
@@ -890,6 +913,10 @@ next_item:
 
             Next 'Sales Order Line
 
+            '***Determine the expected delivery/production date here
+            'DeliveryDate = ???
+            DeliveryDate = "20230131"
+
             'Update B1 Order
             updatedB1Order = New Json.JsonObject
             updatedB1Order("Document_Lines") = b1Lines
@@ -897,13 +924,12 @@ next_item:
             'Return updatedB1Order.ToString
 
             'Return success
-            Dim objSuccess As New JsonObject
-            objSuccess("success") = True
-            objSuccess("resultcode") = 0
-            objSuccess("docentry") = DocEntry
-            Return objSuccess.ToString
 
-
+            objReturn("success") = True
+            objReturn("resultcode") = 200
+            objReturn("docentry") = DocEntry
+            objReturn("deliverydate") = DeliveryDate
+            Return objReturn.ToString
 
 
         Catch ex As Exception
