@@ -3039,6 +3039,8 @@ next_Item:
 
             End Try
 
+
+
             'Handle Stand Alone Flag 
             Try
                 sStandAlone = oItemSAP.UserFields.Fields.Item("U_JC1_Standalone").Value
@@ -3049,6 +3051,19 @@ next_Item:
                 oAggregate.CanBeStandAlone = False
             Else
                 oAggregate.CanBeStandAlone = True
+            End If
+
+            'Handle Stand Alone Flag 
+            Dim sDisableCons As String
+            Try
+                sDisableCons = oItemSAP.UserFields.Fields.Item("U_JC1_DsblCons").Value
+            Catch ex As Exception
+                sDisableCons = "N"
+            End Try
+            If sDisableCons = "Y" Then
+                oAggregate.DisableConsolidation = True
+            Else
+                oAggregate.DisableConsolidation = False
             End If
 
 

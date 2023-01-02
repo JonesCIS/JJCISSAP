@@ -704,15 +704,6 @@ CISDLL2
 <member name="P:CISDLL2.CIS_API.clsApiResponse1.message">
 <remarks/>
 </member>
-<member name="T:CISDLL2.CIS_API.clsGetQuoteReportResponse">
-<remarks/>
-</member>
-<member name="P:CISDLL2.CIS_API.clsGetQuoteReportResponse.Report">
-<remarks/>
-</member>
-<member name="P:CISDLL2.CIS_API.clsGetQuoteReportResponse.ByteCount">
-<remarks/>
-</member>
 <member name="T:CISDLL2.CIS_API.clsGetQuoteReportsResponse">
 <remarks/>
 </member>
@@ -735,6 +726,15 @@ CISDLL2
 <remarks/>
 </member>
 <member name="P:CISDLL2.CIS_API.clsReportPackage.ByteCount">
+<remarks/>
+</member>
+<member name="T:CISDLL2.CIS_API.clsGetQuoteReportResponse">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsGetQuoteReportResponse.Report">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsGetQuoteReportResponse.ByteCount">
 <remarks/>
 </member>
 <member name="T:CISDLL2.CIS_API.clsReportNameList">
@@ -975,6 +975,9 @@ CISDLL2
 <remarks/>
 </member>
 <member name="P:CISDLL2.CIS_API.clsAggregate.CanBeStandAlone">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsAggregate.DisableConsolidation">
 <remarks/>
 </member>
 <member name="P:CISDLL2.CIS_API.clsAggregate.Link">
@@ -1643,6 +1646,9 @@ CISDLL2
 <member name="F:CISDLL2.CIS_API.QuoteProductResponsibility.DEALER">
 <remarks/>
 </member>
+<member name="T:CISDLL2.CIS_API.clsProductListPartCustom">
+<remarks/>
+</member>
 <member name="T:CISDLL2.CIS_API.clsProductListPartQuestion">
 <remarks/>
 </member>
@@ -1665,9 +1671,6 @@ CISDLL2
 <remarks/>
 </member>
 <member name="P:CISDLL2.CIS_API.clsProductListPartQuestion.RollupFieldData">
-<remarks/>
-</member>
-<member name="T:CISDLL2.CIS_API.clsProductListPartCustom">
 <remarks/>
 </member>
 <member name="T:CISDLL2.CIS_API.clsProductListPartAggregate">
