@@ -689,7 +689,7 @@ Public Class clsCISDLL2
 
                 objReturn("success") = False
                 objReturn("resultcode") = 500
-                objReturn("docentry") = DocEntry
+                objReturn("DocEntry") = DocEntry
                 objReturn("Error") = "Order Not Found!"
                 Return objReturn.ToString
 
@@ -699,7 +699,8 @@ Public Class clsCISDLL2
             'Test Lines
             objReturn("success") = True
             objReturn("resultcode") = 200
-            objReturn("docentry") = DocEntry
+            objReturn("DocEntry") = DocEntry
+            objReturn("DocNum") = b1Order("DocNum")
             objReturn("deliverydate") = "20230131"
             Return objReturn.ToString
             'End Test Lines
@@ -2144,6 +2145,7 @@ Curr_return:
         Dim dfltContenType As String = "application/json;odata=minimalmetadata;charset=utf8"
         Dim thisSession, thisCompany, sSize, sPrefer As String, bodyBytes() As Byte
         Dim encoding As UTF8Encoding = New UTF8Encoding()
+        strError = "??"
 
         lenBody = 0
         If Not IsNothing(body) Then
@@ -2300,7 +2302,7 @@ Curr_return:
 
         Catch ex As Exception
 
-            s = "Get_PostJson: " & ex.Message & " " & sMethod & " " & strError
+            s = "Get_PostJson: " & bPf.ToString & " " & rqUrl & " " & ex.Message & " " & sMethod & " " & strError
             Try
                 s &= " Inner Exception: " & ex.InnerException.Message
             Catch
@@ -2658,6 +2660,7 @@ Curr_return:
         'Dim Admininfo As Jayrock.Json.JsonObject
         Dim PathAdmin As Jayrock.Json.JsonObject
         Dim Config, ConfigItem As JsonObject, ConfigItems As JsonArray
+        Dim msg As String = "t0"
 
 
         Try
@@ -2666,7 +2669,8 @@ Curr_return:
             sDfltBrch = ""
             CADCode = ""
 
-            Admininfo = Get_PostJson("POST", "CompanyService_GetAdminInfo")
+            Admininfo = Get_PostJson("POST", "CompanyService_GetAdminInfo", Nothing, "", 0, False)
+            msg = "t1"
             sGenericItemGroup = ""
             sDfltBrch = ""
 
@@ -2683,10 +2687,13 @@ Curr_return:
                 sSystemCurrency = Admininfo("LocalCurrency")
             End If
 
+            msg = "t2"
             PathAdmin = Get_PostJson("POST", "CompanyService_GetPathAdmin")
+            msg = "t3"
             sAttachmentPath = PathAdmin("AttachmentsFolderPath")
 
             Config = Get_PostJson("GET", "U_JC1_CONFIG()", Nothing, "", 100)
+            msg = "t4"
             ConfigItems = Config("value")
             For Each ConfigItem In ConfigItems
                 SetConfigValue(ConfigItem("Code"), ConfigItem("U_Value"), ConfigItem("U_OnOff"))
@@ -2709,7 +2716,7 @@ Curr_return:
 
 
             End If
-
+            msg = "t5"
 
             SetBatchManagement(sMngSerBt)
             Try
@@ -2717,13 +2724,15 @@ Curr_return:
             Catch ex As Exception
 
             End Try
+            msg = "t6"
 
             CreateDiCurrency()
 
 
+
         Catch ex As Exception
 
-            Dim ex1 As New Exception("Error in InitContstants: " & ex.Message & " " & ex.StackTrace)
+            Dim ex1 As New Exception("Error in InitContstantsSL: " & msg & ": " & ex.Message & " " & ex.StackTrace)
 
             Throw ex1
 
@@ -3464,9 +3473,9 @@ Curr_return:
                         'End If
 
 
-                        Dim s1 = oAttachBody.ToString
-                        Dim ex2 As New Exception("t0.1.4 Body: " & s1)
-                        Throw ex2
+                        'Dim s1 = oAttachBody.ToString
+                        'Dim ex2 As New Exception("t0.1.4 Body: " & s1)
+                        'Throw ex2
 
                         If Not IsNothing(oAttachBody) Then
 
