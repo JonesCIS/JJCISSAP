@@ -20,7 +20,7 @@ Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 Imports SAPbobsCOM
 Public Class clsCISDLL2
-    Public strCurrentServiceURL, strB1Session As String
+    Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
     Public strCurrentRouteID, sExtKey, strCompanyDB, strCompanyKey As String
@@ -132,7 +132,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.05"
+        sVersion = "17.10"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -292,6 +292,8 @@ Public Class clsCISDLL2
         Dim httpResponse As HttpWebResponse
         Dim webResponse As WebResponse, strmBody As System.IO.Stream
         Dim webClient As New WebClient
+        Dim Headers As System.Net.WebHeaderCollection
+        Dim iPos As Integer, strCookie As String
 
         If Not IsNothing(body) Then
             lenBody = body.Length
@@ -328,9 +330,6 @@ Public Class clsCISDLL2
 
                 End If
 
-
-
-
                 'Add the body content
                 If Not IsNothing(body) Then
                     strmBody = request.GetRequestStream()
@@ -361,12 +360,19 @@ Public Class clsCISDLL2
                         Dim ex1 As New Exception("Invalid JSON Data")
                         Throw ex
                     End Try
+
+
                     strB1Session = oJsonReturn("SessionId")
-
-                    Dim Headers As System.Net.WebHeaderCollection
-
                     Headers = httpResponse.Headers
                     SetCookieStr = httpResponse.Headers("Set-Cookie")
+
+                    'NOTE - this sections seems not to be needed
+                    'if the Set-Cookie string does not have both Session and Route parsed correctly then this may need to be enabled to get node correct.
+                    'iPos = InStr(SetCookieStr, ".node")
+                    'strB1Node = SetCookieStr.Substring(iPos - 1, 6)
+                    'strCookie = "B1SESSION=" & strB1Session & ";" & "ROUTEID=" & strB1Node
+                    'SetCookieStr = strCookie
+
                     HttpContext.Current.Application(strCompanyKey) = SetCookieStr
 
 
@@ -498,6 +504,7 @@ Public Class clsCISDLL2
         Dim sBOM As String, sAnswerText As String = "", dTotPrice, dCost As Double
         Dim lPrices As List(Of Double), DealerId As String, DescriptionOverwrite As String, sBOMTypeCIS As String = "", lFeet As List(Of Double), lInches As List(Of Double), lTotalFeet As List(Of Double), lQty As List(Of Double)
         Dim Qty As Double = 1.0, LinePrice, LineTot, dLPrice As Double, bConfigurator As Boolean = False
+        Dim dQty As Double
 
         'Format CIS Configuration Data for SANA/ProcessForce 
         'Called by SANA after Configuration has been completed or changed
@@ -505,6 +512,7 @@ Public Class clsCISDLL2
 
         objparameters = obj("parameters")
         sCID = objparameters("cid")
+        dQty = 1
 
         'e.g. {parameters: {"cid":"JC1-2022-11-16-16-52-55-1000083-1","cid":"JC1-2022-11-16-16-52-55-1000083-2"}}
 
@@ -521,7 +529,7 @@ Public Class clsCISDLL2
 
 
 
-        sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bConfigurator, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty)
+        sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bConfigurator, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty)
 
         If DescriptionOverwrite.Trim = "" Then
             DescriptionOverwrite = oProducListConfig.ModelDescription
@@ -557,6 +565,10 @@ Public Class clsCISDLL2
         w.WriteMember("AnswerText")
 
         w.WriteString(sAnswerText)
+
+        w.WriteMember("parameters")
+
+        w.WriteString(objparameters.ToString)
 
         w.WriteEndObject()
 
@@ -702,7 +714,7 @@ Public Class clsCISDLL2
             objReturn("DocEntry") = DocEntry
             objReturn("DocNum") = b1Order("DocNum")
             objReturn("deliverydate") = "20230131"
-            Return objReturn.ToString
+            'Return objReturn.ToString
             'End Test Lines
 
             docDueDate = b1Order("DocDueDate")
@@ -895,22 +907,17 @@ next_item:
 
                 jsMFO("RoutingOperations") = jsArRoutingsOperations
                 'Return jsArRoutingsOperations.ToString
-                'Return jsMFO.ToString
+                Return jsMFO.ToString
 
                 jsNewMFO = POSTMfgOrd(jsMFO)
+
+                'Update Sales Order Line with U_DocEntry and U_DocNum from the new Manufacturing Order.
                 b1Line("U_DocEntry") = jsNewMFO("DocEntry")
                 b1Line("U_DocNum") = jsNewMFO("DocNum")
                 b1Lines(i) = b1Line
                 b1Order("DocumentLines") = b1Lines
 
-
-
                 'Return jsProductionProcess.ToString
-
-
-
-                'Update Sales Order Line with U_DocEntry and U_DocNum frrom 
-
 
             Next 'Sales Order Line
 
@@ -2169,13 +2176,15 @@ Curr_return:
 
                     request = DirectCast(WebRequest.Create(cmdQuery), HttpWebRequest)
                     request.Method = sMethod
+                    request.Headers.Add("Cookie", SetCookieStr)
                     If ContentType.Trim = String.Empty Then
                         request.ContentType = dfltContenType
                     Else
                         request.ContentType = ContentType
                     End If
                     'request.ContentLength = lenBody
-                    request.Accept = "application/json;odata=minimalmetadata"
+                    'request.Accept = "application/json;odata=minimalmetadata"
+                    request.Accept = "*.*"
                     request.KeepAlive = True
                     request.ServicePoint.Expect100Continue = False
                     request.AllowAutoRedirect = True
@@ -2197,7 +2206,7 @@ Curr_return:
                     '    thisSession += "; " & strCurrentRouteID
                     'End If
                     'request.Headers.Add("Cookie", thisSession)
-                    request.Headers.Add("Cookie", SetCookieStr)
+                    'request.Headers.Add("Cookie", SetCookieStr)
 
                     'Add the body content
                     If Not IsNothing(body) Then
@@ -2657,7 +2666,7 @@ Curr_return:
     Public Sub InitConstantsSL()
         'Retrieve the B1 Configurator Setup table.
         Dim listConfigItems, listBatchItems As ArrayList, Code As String, sYN, s, sValue As String, o As Object
-        'Dim Admininfo As Jayrock.Json.JsonObject
+        Dim CustomerInfo As Jayrock.Json.JsonObject
         Dim PathAdmin As Jayrock.Json.JsonObject
         Dim Config, ConfigItem As JsonObject, ConfigItems As JsonArray
         Dim msg As String = "t0"
@@ -2668,6 +2677,8 @@ Curr_return:
             sGenericItemGroup = ""
             sDfltBrch = ""
             CADCode = ""
+
+            'CustomerInfo = Get_PostJson("GET", "BusinessPartners('C0001')", Nothing, "", 0, False)
 
             Admininfo = Get_PostJson("POST", "CompanyService_GetAdminInfo", Nothing, "", 0, False)
             msg = "t1"
@@ -6620,7 +6631,7 @@ InvalidCustomer:
                                         'AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dPrice, 0, "", "", 100, sAnswerText, bBomTaxable, 0, "", "", "", oQuoteHeader)
 
                                     Case "BXP"
-                                        sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty)
+                                        sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty)
 
                                         'AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
                                         'Case "ProductionOne"
@@ -6692,7 +6703,7 @@ InvalidCustomer:
 
                                 'Create BOM by looping through oProducListConfig.Contents
 
-                                sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty)
+                                sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty)
 
                                 AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, DescriptionOverwrite, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM)
 
@@ -7219,8 +7230,10 @@ Next_line:
     Private Sub CreateNewBomAndAddToOrderSL(ByRef sBOM As String, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(),
                                       ByRef dTotPrice As Double, ByRef dCost As Double, ByRef sLineDescription As String, lPrices As List(Of Double), oQuoteHeader As CIS_API.clsQuote,
                                       oOrderJS As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sTaxCode As String, dQtyDiv As Decimal, sBomTypeCIS As String)
-        Dim thisLine As Jayrock.Json.JsonObject, sAnswerText, DescriptionOverwrite As String, dPrice As Double
+        Dim thisLine As Jayrock.Json.JsonObject, sAnswerText, DescriptionOverwrite As String, dPrice, dQty As Double
         Dim SPItem As String, SPDescription As String, lInches As List(Of Double), lFeet As List(Of Double), lTotalFeet As List(Of Double), lQty As List(Of Double)
+
+        dQty = 1
 
         If dQtyDiv = 0 Then 'oProducListConfig.Quantity
             dQtyDiv = 1
@@ -7231,7 +7244,7 @@ Next_line:
         End If
 
 
-        sBOM = GetOrCreateBOM_API(oProducListConfig, oContents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, dQtyDiv, sBomTypeCIS, lFeet, lInches, lTotalFeet, lQty)
+        sBOM = GetOrCreateBOM_API(oProducListConfig, oContents, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, dQtyDiv, sBomTypeCIS, lFeet, lInches, lTotalFeet, lQty)
 
         dPrice = dTotPrice
         'dPrice = Math.Round(dTotPrice / dQtyDiv, 2)
@@ -7240,7 +7253,7 @@ Next_line:
         AddOneLineSL(oOrderJS, thisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM)
 
     End Sub
-    Public Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, oBomContents As CIS_API.clsProductListQuestion(), ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType_In As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), iDealerId As Integer, ByRef DescriptionOverwrite As String, dQtyDivide As Decimal, sBOMTypeCIS As String, ByRef lFeet As List(Of Double), ByRef lInches As List(Of Double), ByRef lTotalFeet As List(Of Double), lQty As List(Of Double)) As String
+    Public Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, oBomContents As CIS_API.clsProductListQuestion(), ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef dQty2 As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType_In As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), iDealerId As Integer, ByRef DescriptionOverwrite As String, dQtyDivide As Decimal, sBOMTypeCIS As String, ByRef lFeet As List(Of Double), ByRef lInches As List(Of Double), ByRef lTotalFeet As List(Of Double), lQty As List(Of Double)) As String
         Dim oProductListQuestion As CIS_API.clsProductListQuestion
         Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
@@ -7250,7 +7263,7 @@ Next_line:
         Dim iFieldValue As Integer, dFieldValue, dFeet, dInches, dTotalFeet As Double
         Dim ePPSTrantype As PPSTranType
         Dim i, j, iSuffix As Integer, s, sMsg As String
-        Dim sJC1BOM As String, sSeg, sLineSeg As String, dPrice, dCost, dQty, dLineTot As Double
+        Dim sJC1BOM As String, sSeg, sLineSeg As String, dPrice, dCost, dLineTot As Double
         Dim sSQL, sBOM, sResult As String, rs As SAPbobsCOM.Recordset
         Dim iErr, iRet As Integer, serr, description As String
         'Dim oItem As SAPbobsCOM.Items
@@ -7260,7 +7273,7 @@ Next_line:
         Dim oProducListConfigContents() As CIS_API.clsProductListQuestion
         Dim oQuestion As New CIS_API.clsProductListQuestion
         Dim oQuestions() As CIS_API.clsProductListQuestion
-        Dim bBomFound, bBomExists As Boolean
+        Dim bBomFound, bBomExists As Boolean, dQty As Double
         Dim sFirstItemDesc As String = ""
         Dim sFirstItemGroup As String = ""
         Dim sSmartItmGrp As String = ""
@@ -7293,6 +7306,8 @@ Next_line:
 
         'Loop through the "Contents" of the productlist to get the items in the BOM
         'If the item is a question get the Question contents.
+
+        dQty2 = 1
 
         Try
 
@@ -7519,6 +7534,7 @@ Next_line:
 
                                     oProductListPartQuestion = oProductListItem2
                                     QuestionIDTag = oProductListPartQuestion.QuestionIDTag
+
                                     If oProductListPartQuestion.QuestionIDTag = "SAPBOMCODE" Then
                                         QuestionIDTag = "SAPBOMCODE"
                                         'BomOverrideItem = then first item in list
@@ -7541,11 +7557,21 @@ Next_line:
 
 
                                     If bIncludeQuestion = True Then
+
                                         sAnswerText = " " & sAnswerText & oProductListPartQuestion.Label & sQASeparator & " "
                                     End If
 
 
                                     For Each oCAnswerText In oProductListPartQuestion.Answers
+                                        If oProductListPartQuestion.QuestionIDTag = "SAPB1QTY" Then
+                                            Try
+                                                dQty2 = CDbl(oCAnswerText.Description)
+                                            Catch ex As Exception
+                                                'dQty2 = 1
+                                            End Try
+
+
+                                        End If
 
                                         sAnswerText = " " & sAnswerText & oCAnswerText.Description & sAnswerSeparator & " "
 

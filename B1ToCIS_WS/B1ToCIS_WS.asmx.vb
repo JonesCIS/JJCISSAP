@@ -789,14 +789,16 @@ process:
             SAPUser = slCreds("SAPUser")
             SAPPassword = slCreds("SAPPassword")
 
-            Try
-                sSession = HttpContext.Current.Application(company)
-            Catch ex As Exception
-                sSession = ""
-            End Try
-            If sSession Is Nothing Then
-                sSession = ""
-            End If
+            sSession = ""
+
+            'Try
+            '    sSession = HttpContext.Current.Application(company)
+            'Catch ex As Exception
+            '    sSession = ""
+            'End Try
+            'If sSession Is Nothing Then
+            '    sSession = ""
+            'End If
 
             'Login
             oCISDLL2 = New clsCISDLL2(url)
@@ -805,16 +807,11 @@ process:
             oCISDLL2.strCompanyKey = company
             oCISDLL2.SetCookieStr = sSession
 
-            If 1 = 2 Then
-                SAPDBName = "BOGEN_DEV1"
-            End If
 
             oBody = New Jayrock.Json.JsonObject
             oBody.Add("CompanyDB", SAPDBName)
             oBody.Add("UserName", SAPUser)
             oBody.Add("Password", SAPPassword)
-
-
 
 
             If sSession = "" Then
