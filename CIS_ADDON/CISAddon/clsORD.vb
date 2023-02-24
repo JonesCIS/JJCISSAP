@@ -6150,56 +6150,6 @@ Next_Field:
 
         OpenConfigurator(oForm, sCID)
 
-        'sCardCode = oForm.Items.Item("4").Specific.Value
-        'If sCardCode.Trim = "" Then
-        '    Exit Sub
-        'End If
-        'sDate = BOdate(oForm.Items.Item("10").Specific.Value)
-
-        ''iRow = oMatrix.RowCount
-
-        'If sDate.Trim = "" Then
-        '    oApplication.SetStatusBarMessage("Posting Date Required! ", SAPbouiCOM.BoMessageTime.bmt_Short, True)
-        'End If
-
-        ''SelectOneRow(oForm.UniqueID, "38", iRow)
-        ''oCol = oMatrix.Columns.Item("1")
-        ''oCol.Cells.Item(iRow).Click()
-
-
-
-
-
-
-        'spricelist = ""
-        'If bPriceLst Then
-
-        '    oCombo = oForm.Items.Item("JC1CPrcLst").Specific
-        '    Try
-        '        spricelist = oCombo.Selected.Value
-        '    Catch ex As Exception
-        '        oApplication.MessageBox("Price list required for Configurator")
-        '        Exit Sub
-        '    End Try
-        '    If spricelist.Trim = "" Then
-        '        oApplication.MessageBox("Price list required for Configurator")
-        '        Exit Sub
-        '    End If
-        'End If
-
-        ''Open Browser Here
-        'OpenBrowser(sCID, sDate, sCardCode, spricelist)
-
-        'Do While Not oProcess.HasExited
-        '    System.Threading.Thread.Sleep(100)
-        '    Application.DoEvents()
-        'Loop
-
-        ''iRow = oMatrix.GetNextSelectedRow(0)
-        'If iRow < 1 Then
-        '    Exit Sub
-        'End If
-        'GetCurrentConfiguration(oForm, iRow)
 
     End Sub
     Private Sub OpenConfigurator(oForm As SAPbouiCOM.Form, sCID As String)

@@ -108,6 +108,9 @@ Public Class B1ToCIS_WS
 
             sDataDecoded = HttpUtility.UrlDecode(data)
             sDataDecrypted = Encryption.AESThenHMAC.SimpleDecrypt(sDataDecoded, btKey, btAuth)
+            If IsNothing(sDataDecrypted) Then
+                sDataDecrypted = "Decryption Failed!"
+            End If
             Return sDataDecrypted
 
         End If

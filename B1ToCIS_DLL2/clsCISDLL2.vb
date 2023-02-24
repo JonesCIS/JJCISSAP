@@ -653,7 +653,7 @@ Public Class clsCISDLL2
         Dim iFieldValue As Integer, dFieldValue, dFeet, dInches As Double, sItemCode As String, bFirstItem As Boolean
         Dim jsNewMFO As JsonObject, iSequence, r1, r2 As Integer
         Dim updatedB1Order, jsProductionProcess As Json.JsonObject
-        Dim objReturn As JsonObject, docDueDate As Date
+        Dim objReturn As JsonObject, docDueDate As Date, LineNum As Integer
 
         'Called by Sana after new order has been created in B1 SANA/ProcessForce 
         'Loops through line items and created Mfg Order for every line - (Or Changes?)
@@ -740,6 +740,7 @@ Public Class clsCISDLL2
 
                 BomItemCode = b1Line("ItemCode") ''Bom
                 BomQuantity = b1Line("Quantity")
+                LineNum = CInt(b1Line("LineNum").ToString)
                 dBomQuantity = BomQuantity.ToDouble
 
                 jsMFO("U_ItemCode") = BomItemCode
@@ -751,13 +752,9 @@ Public Class clsCISDLL2
 
                 '   Loop  Items and add to MFO
                 lPrices = New List(Of Double)
-
-
                 bFirstItem = True
                 iSequence = 0
                 For Each oProductListItem In oProducListConfig.Contents ' 'oContents
-
-
 
                     Select Case oProductListItem.Type
 
@@ -853,7 +850,7 @@ next_item:
                 jsSalesOrder("U_Quantity") = dBomQuantity
                 jsSalesOrder("U_WhseCode") = "01" '????????????????????
                 jsSalesOrder("U_IsViaMRP") = "No"
-                jsSalesOrder("U_LineNum") = i + 1
+                jsSalesOrder("U_LineNo") = LineNum
 
                 jsArSalesOrders.Add(jsSalesOrder)
                 jsMFO("SalesOrders") = jsArSalesOrders
@@ -907,9 +904,11 @@ next_item:
 
                 jsMFO("RoutingOperations") = jsArRoutingsOperations
                 'Return jsArRoutingsOperations.ToString
-                Return jsMFO.ToString
+                'Return jsMFO.ToString
 
                 jsNewMFO = POSTMfgOrd(jsMFO)
+
+
 
                 'Update Sales Order Line with U_DocEntry and U_DocNum from the new Manufacturing Order.
                 b1Line("U_DocEntry") = jsNewMFO("DocEntry")
@@ -923,7 +922,7 @@ next_item:
 
             '***Determine the expected delivery/production date here
             'DeliveryDate = ???
-            DeliveryDate = "20230131"
+            'DeliveryDate = "20230131"
 
             'Update B1 Order
             updatedB1Order = New Json.JsonObject
@@ -936,7 +935,7 @@ next_item:
             objReturn("success") = True
             objReturn("resultcode") = 200
             objReturn("docentry") = DocEntry
-            objReturn("deliverydate") = DeliveryDate
+            objReturn("deliverydate") = docDueDate.ToString("yyy-MM-dd")
             Return objReturn.ToString
 
 
