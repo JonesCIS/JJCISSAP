@@ -691,6 +691,11 @@ Public Class clsCISDLL2
             strPFServiceURL = sUrl
             pfObj = loginPFApi(jPFCreds)
 
+            If IsProvisioned(DocEntry) Then
+                Dim ex1 As New Exception("Order Already Provisioned!")
+                Throw ex1
+            End If
+
             oCIS_API = Init_CIS_API_SL()
             InitConstantsSL()
 
@@ -2144,7 +2149,7 @@ Curr_return:
         'Dim interRsltAdmininfo As DataServiceQuery(Of AdminInfo)
         Dim responseStream As Stream, streamRdr As StreamReader
         Dim headers As System.Collections.Specialized.NameValueCollection
-        Dim data_in, rqUrl As String, oJsonReturn As Jayrock.Json.JsonObject
+        Dim data_in, rqUrl As String, oJsonReturn As Jayrock.Json.JsonObject, oJsonArray As Jayrock.Json.JsonArray
         Dim request As HttpWebRequest
         Dim httpResponse As HttpWebResponse
         Dim webResponse As WebResponse, lenBody As Integer
@@ -2241,7 +2246,6 @@ Curr_return:
 
                     streamRdr = New StreamReader(responseStream)
                     data_in = streamRdr.ReadToEnd
-                    Dim iDictionary As IDictionary
 
                     streamRdr.Close()
                     httpResponse.Close()
@@ -2250,11 +2254,19 @@ Curr_return:
                     If dfltContenType = request.ContentType Or request.ContentType = "application/json" Then
                         If data_in.Trim <> "" Then
                             Try
-                                iDictionary = Jayrock.Json.Conversion.JsonConvert.Import(data_in)
-                                oJsonReturn = Jayrock.Json.Conversion.JsonConvert.Import(data_in)
-                                oJsonReturn = CType(oJsonReturn, Jayrock.Json.JsonObject)
+                                If data_in.StartsWith("[") Then
+                                    oJsonArray = Jayrock.Json.Conversion.JsonConvert.Import(data_in)
+                                    oJsonArray = CType(oJsonArray, Jayrock.Json.JsonArray)
+                                    oJsonReturn = New JsonObject
+                                    oJsonReturn.Add("value", oJsonArray)
+                                Else
+                                    oJsonReturn = Jayrock.Json.Conversion.JsonConvert.Import(data_in)
+                                    oJsonReturn = CType(oJsonReturn, Jayrock.Json.JsonObject)
+                                End If
+
 
                             Catch ex As Exception
+
                                 Dim ex1 As New Exception(" Get_PostJson - Invalid JSON Data " & sMethod & " " & strCommandType)
                                 Throw ex1
                             End Try
@@ -6169,6 +6181,31 @@ InvalidCustomer:
         End Try
 
     End Function
+    Public Function IsProvisioned(DocEntry As Integer) As Boolean
+        Dim sCommand, sQuery As String, obj As Object
+        Dim jsValues As JsonArray
+        Dim jsBody As New JsonObject
+        Dim jsObj As JsonObject
+
+        Try
+            sCommand = "/api/SqlQuery"
+            sQuery = "select ""DocEntry"" from ""@CT_PF_MOR6"" where  ""U_DocEntry"" = " & DocEntry.ToString
+            jsBody("Query") = sQuery
+            jsObj = Get_PostJson("POST", sCommand, jsBody.ToString, "application/json", 0, True)
+            jsValues = jsObj("value")
+            If jsValues.Count > 0 Then
+                Return True
+            Else
+                Return False
+            End If
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("POSTMfgOrd" & ex.Message)
+            Throw ex1
+        End Try
+
+    End Function
+
     Public Function POSTMfgOrd(jsMfgOrd) As JsonObject
         Dim sCommand As String
         Dim jsObj, jsValue As JsonObject, jsValues As JsonArray
@@ -6184,6 +6221,7 @@ InvalidCustomer:
         End Try
 
     End Function
+
     Public Function GetBOMBaseCode(ItemCode As String) As String
         Dim sCommand As String
         Dim jsObj, jsValue As JsonObject, jsValues As JsonArray
