@@ -132,7 +132,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.10"
+        sVersion = "17.11"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -664,7 +664,17 @@ Public Class clsCISDLL2
             objReturn = New JsonObject
 
             objparameters = obj("parameters")
-            DocEntry = objparameters("docentry").ToString
+            Try
+                DocEntry = objparameters("docentry").ToString
+            Catch ex As Exception
+                Try
+                    DocEntry = objparameters("DocEntry").ToString
+                Catch ex2 As Exception
+                    Dim ex3 As New Exception("Invalid Parameters")
+                    Throw ex3
+                End Try
+
+            End Try
 
             'already logged on to the service layer
             'Get the process force details render as a json object.
@@ -5437,7 +5447,7 @@ InvalidCustomer:
             sReceivedDate = ""
             sOrderType = ""
             iPayterms = 0
-            sIntlDirect = ""
+            sIntlDirect = "N"
             For Each oClientFieldValue In oQuoteHeader.ClientFieldValues 'oClientFieldValues
 
                 sB1_UFieldName = "U_" & oClientFieldValue.Key.ToString.Trim
@@ -5550,7 +5560,14 @@ InvalidCustomer:
                 'End If
 
             End If
-            AddOrUpdateJSONField(oOrderJS, bUpdate, "DiscountPercent", dDiscountPct) 'oOrderJS("DiscountPercent")
+
+            If UCase(sCompanyCustomized) = "ONRITE" Then
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "DiscountPercent", 0) 'oOrderJS("DiscountPercent")
+            Else
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "DiscountPercent", dDiscountPct) 'oOrderJS("DiscountPercent")
+            End If
+
+
 
 
             If UCase(sCompanyCustomized) = "BOGEN" Then
@@ -7318,7 +7335,7 @@ Next_line:
         Dim B1_Desc_1 As String = ""
         Dim B1_Desc_2 As String = ""
         Dim QuestionIDTag = ""
-        Dim sItemCode As String
+        Dim sItemCode, sResList As String
         Dim mmInches, mmFeet, mmPieces As Double
 
         CRLF = Chr(13) & Chr(10)
@@ -7364,6 +7381,7 @@ Next_line:
             lInches = New List(Of Double)
             lTotalFeet = New List(Of Double)
             lQty = New List(Of Double)
+            sResList = ""
 
             For Each oProductListItem In oProducListConfigContents 'oProducListConfig.Contents 'oContents
                 QuestionIDTag = ""
@@ -7389,6 +7407,11 @@ Next_line:
                                 Case CIS_API.ProductListItemType.AGGREGATE_TYPE
 
                                     oProductListPartAggregate = oProductListItem2
+                                    If sCompanyCustomized = "ANDERSON" And oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Resource Then
+                                        sResList &= "ItemId:" & sItemCode.Trim
+                                        sResList &= ";Quantity:" & oProductListPartAggregate.Quantity.ToString & CRLF
+                                        GoTo next_item
+                                    End If
 
                                     sFieldName = ""
                                     sItemCode = oProductListPartAggregate.ItemName
@@ -7430,6 +7453,7 @@ Next_line:
                                         '    ePPSTrantype = PPSTranType.Operation
                                         'End If
                                         If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Stage Or oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Resource Then
+
                                             sSeg = ";ItemId:" & sItemCode.Trim
                                             sJC1BOM &= sSeg
                                             sSeg = ";Quantity:" & oProductListPartAggregate.Quantity.ToString
@@ -7629,6 +7653,8 @@ next_item:
                 End Select
 
             Next
+
+            sResList = sResList
 
             If sBomType = "SPOrder" Then
                 'Handle Special Order
@@ -11782,7 +11808,8 @@ Next_Bom_Item:
             dDiscPct = GetLineDiscount(dAdjustment)
 
 
-            oThisLine.Add("DiscountPercent", dDiscPct)
+
+
 
             oThisLine.Add("ItemCode", sItemCode)
             If IsNothing(sLineDescription) Then
@@ -11875,9 +11902,12 @@ Next_Bom_Item:
 
                 End Try
 
+                dDiscPct = dHdrDiscpct
 
                 'newline.UserFields.Fields.Item("U_JC1_Carton").Value = sCartonID
             End If
+
+            oThisLine.Add("DiscountPercent", dDiscPct)
 
 
 

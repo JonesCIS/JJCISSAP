@@ -5906,7 +5906,13 @@ Next_Field:
             oFormUser.Items.Item("U_JC1CfgID").Specific.value = sCID
         End If
 
+        If IsNothing(sCardCode) Then
+            sCardCode = ""
+        End If
 
+        If IsNothing(spricelist) Then
+            spricelist = ""
+        End If
 
         'Open Browser Here
         OpenBrowser(sCID, sDate, sCardCode, spricelist)
