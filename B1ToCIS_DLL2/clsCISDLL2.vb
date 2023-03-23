@@ -132,7 +132,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.11"
+        sVersion = "17.12"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -6116,7 +6116,7 @@ InvalidCustomer:
         Dim oOITM As SAPbobsCOM.Items, bFound As Boolean, i, ierr, iret As Integer, serr As String
 
 
-        If sPriceList.Trim = "" Then
+        If sPriceList.Trim = "" Or sPriceList.Trim = "-1" Then
             Exit Sub
         End If
 
@@ -6819,7 +6819,7 @@ InvalidCustomer:
 Next_line:
 
                 Catch ex As Exception
-                    s = ex.Message & " Item: " & i.ToString
+                    s = ex.Message & " Item: " & i.ToString & " " & ex.StackTrace
                     Dim ex1 As New Exception(s)
                     Throw ex1
 
