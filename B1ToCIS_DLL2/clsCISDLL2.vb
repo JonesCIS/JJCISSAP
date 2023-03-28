@@ -120,6 +120,10 @@ Public Class clsCISDLL2
     Private oSPOrderContents As Object
     Public LocalFolder As String = ""
     Private CTSession As String
+    Public SAPDBName As String
+    'This is to handle 
+    Private sTestCompany As String = "SBOTESTUS"
+    Private dCISHdrDiscountPct As Double
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -3685,8 +3689,10 @@ Curr_return:
             End If 'Not Service Layer
 
             If UCase(sCompanyCustomized) = "ONRITE" Then 'update the CISFields
+                If SAPDBName = sTestCompany Then
+                    'Skip this if in test company
 
-                If oCompany.CompanyName = "SBOTESTUS" Then
+                ElseIf oCompany.CompanyName = sTestCompany Then
                     'Skip this if in test company
                 Else
                     Try
@@ -5562,6 +5568,7 @@ InvalidCustomer:
             End If
 
             If UCase(sCompanyCustomized) = "ONRITE" Then
+                dCISHdrDiscountPct = dDiscountPct
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "DiscountPercent", 0) 'oOrderJS("DiscountPercent")
             Else
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "DiscountPercent", dDiscountPct) 'oOrderJS("DiscountPercent")
@@ -6116,7 +6123,7 @@ InvalidCustomer:
         Dim oOITM As SAPbobsCOM.Items, bFound As Boolean, i, ierr, iret As Integer, serr As String
 
 
-        If sPriceList.Trim = "" Or sPriceList.Trim = "-1" Then
+        If sPriceList.Trim = "" Then
             Exit Sub
         End If
 
@@ -6333,6 +6340,9 @@ InvalidCustomer:
         bFound = False
         sCommand = ""
         s = ""
+        If SAPDBName = sTestCompany Then
+            sOrderType = "01"
+        End If
 
         Try
 
@@ -6925,15 +6935,17 @@ Next_line:
 
 
             If sConfigItemCode.Trim = "" Then
-                If oCompany.CompanyName = "SBOTESTUS" Then
+                If SAPDBName = sTestCompany Then
+                    sConfigItemCode = "GPItem1"
+                ElseIf oCompany.CompanyName = sTestCompany Then
                     sConfigItemCode = "GENERIC"
 
                 Else
                     Dim ex As New Exception("Generic Item not defined for this model.")
-                    Throw ex
-                End If
+                        Throw ex
+                    End If
 
-            End If
+                End If
 
             GetItemDesc(oCompany, sConfigItemCode, sFactory, sSalesitem)
             oOrderJS.Add("U_JC1_Factory", sFactory)
@@ -6953,11 +6965,15 @@ Next_line:
                 sCartonID = ""
             End Try
 
-            If sCartonID = "" Then
+
+
+            If SAPDBName = sTestCompany Then
+                'skip carton for testing
+            ElseIf sCartonID = "" Then
                 sCartonID = HandleCartonID(sFactory, dConfigTotalQty, dtCarton, True)
-                oOrderJS.Add("U_JC1_Carton", sCartonID)
-                oOrderJS.Add("U_CON_CartonShipdat", dtCarton.ToString("yyyy-MM-dd"))
-            End If
+                    oOrderJS.Add("U_JC1_Carton", sCartonID)
+                    oOrderJS.Add("U_CON_CartonShipdat", dtCarton.ToString("yyyy-MM-dd"))
+                End If
 
 
 
@@ -7052,19 +7068,21 @@ Next_line:
         dLinePrice = Math.Round(dConfigTotalPrice / dConfigTotalQty, 2)
 
         If sConfigItemCode.Trim = "" Then
-            If oCompany.CompanyName = "SBOTESTUS" Then
+            If SAPDBName = sTestCompany Then
+                sConfigItemCode = "GPItem1"
+            ElseIf oCompany.CompanyName = sTestCompany Then
                 sConfigItemCode = "GENERIC"
 
             Else
                 Dim ex As New Exception("Generic Item not defined for this model.")
-                Throw ex
+                    Throw ex
+                End If
+
             End If
 
-        End If
 
 
-
-        iCount = 0
+            iCount = 0
         If bAdd Then
             'First time so just add.
             BreakOutQtySL(oOrderJS, dConfigTotalQty, dLinePrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscPct, bAdd, oQuoteHeader, bTaxLiable)
@@ -11380,6 +11398,10 @@ Next_Bom_Item:
 
     End Function
     Private Sub UpdateOnriteLinesSL(jsOrd As JsonObject)
+        If SAPDBName = sTestCompany Then
+            Exit Sub
+        End If
+
         Dim sCartonID As String
         Dim sConfirmation, sConfirmationLine, sEndCust As String, i As Integer
         Dim arDocLines As JsonArray, jsLine As JsonObject
@@ -11485,7 +11507,7 @@ Next_Bom_Item:
 
 
             Dim bHANA As Boolean 'Where is this?
-            If oCompany.CompanyName = "SBOTESTUS" Then
+            If oCompany.CompanyName = sTestCompany Then
                 bHANA = True
             End If
 
@@ -11805,12 +11827,6 @@ Next_Bom_Item:
 
             oThisLine.Add("TaxCode", "")
 
-            dDiscPct = GetLineDiscount(dAdjustment)
-
-
-
-
-
             oThisLine.Add("ItemCode", sItemCode)
             If IsNothing(sLineDescription) Then
                 sLineDescription = ""
@@ -11842,12 +11858,8 @@ Next_Bom_Item:
                 End If
             End If
 
-
-
-
             oThisLine.Add("U_JC1_CIS_Id", iQuoteProductID.ToString)
             oThisLine.Add("U_JC1CISItm", sJC1CISItm)
-
 
             If IsNothing(sSmartPart) Then
                 'do nothing
@@ -11902,9 +11914,11 @@ Next_Bom_Item:
 
                 End Try
 
-                dDiscPct = dHdrDiscpct
+                dDiscPct = dCISHdrDiscountPct
 
                 'newline.UserFields.Fields.Item("U_JC1_Carton").Value = sCartonID
+            Else
+                dDiscPct = GetLineDiscount(dAdjustment)
             End If
 
             oThisLine.Add("DiscountPercent", dDiscPct)

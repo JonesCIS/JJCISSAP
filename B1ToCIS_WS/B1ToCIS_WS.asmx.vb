@@ -810,6 +810,7 @@ process:
             oCISDLL2.sExtKey = sExtKey
             oCISDLL2.strCompanyKey = company
             oCISDLL2.SetCookieStr = sSession
+            oCISDLL2.SAPDBName = SAPDBName
 
 
             oBody = New Jayrock.Json.JsonObject
