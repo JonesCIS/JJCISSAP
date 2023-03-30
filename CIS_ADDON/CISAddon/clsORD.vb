@@ -645,8 +645,10 @@ Public Class clsORD
             GetOneConfigRec("CustItemDesc", sYN, sValue)
             If sYN = "Y" Then
                 bCustItemDesc = True
+                oCISDLL2.SCustItemDesc = sValue
             Else
                 bCustItemDesc = False
+                oCISDLL2.SCustItemDesc = ""
             End If
             oCISDLL2.bCustItemDesc = bCustItemDesc
 
@@ -6507,6 +6509,7 @@ Next_Field:
         Dim oCIS_API As CIS_API.CIS_API5, oConfigResponse As CIS_API.clsGetProductListResponse
         Dim bFirstAdd As Boolean
         Dim oPPSOne As clsPPSOne
+        Dim oItem As SAPbouiCOM.Item
         '
         Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oProducListAggregate As CIS_API.clsProductListPartAggregate
@@ -6519,7 +6522,7 @@ Next_Field:
         Dim oCAnswerText As CIS_API.CAnswerText
         Dim sItemCode As String, dQuantity As Double
         Dim oCell As SAPbouiCOM.Cell
-        Dim s As String
+        Dim s, sCardCode As String
         Dim o, o2 As Object, lPrices As List(Of Double), lInches As List(Of Double), lFeet As List(Of Double), lTotalFeet As List(Of Double), lQty As List(Of Double)
         Dim dLprice, dFeet, dInches, dValue As Double
         Dim bDetail As Boolean = False
@@ -6534,8 +6537,12 @@ Next_Field:
 
             oApplication.SetStatusBarMessage("Getting Configuration", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
+            oItem = oForm.Items.Item("4")
+            sCardCode = oItem.Specific.Value
+
 
             oMatrix = oForm.Items.Item("38").Specific
+
 
             oCol = oMatrix.Columns.Item("U_JC1CfgID")
             oEdit = oCol.Cells.Item(iRow).Specific
@@ -6624,8 +6631,9 @@ Next_Field:
 
 
 
-                oCISDLL2.UpdateItemPrice(sBOM, sBOMPriceList, dPrice, oCompany)
-                oCISDLL2.UpdateItemPrice(sBOM, sBOMCostList, dCost, oCompany)
+
+                oCISDLL2.UpdateItemPrice(sBOM, sBOMPriceList, dPrice, oCompany, sCardCode)
+                oCISDLL2.UpdateItemPrice(sBOM, sBOMCostList, dCost, oCompany, sCardCode)
 
 
 

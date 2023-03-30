@@ -136,7 +136,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.12"
+        sVersion = "17.14"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -6119,43 +6119,73 @@ InvalidCustomer:
         End Try
 
     End Function
-    Public Sub UpdateItemPrice(sItemCode As String, sPriceList As String, dPrice As Double, oCompany As SAPbobsCOM.Company)
-        Dim oOITM As SAPbobsCOM.Items, bFound As Boolean, i, ierr, iret As Integer, serr As String
+    Public Sub UpdateItemPrice(sItemCode As String, sPriceList As String, dPrice As Double, oCompany As SAPbobsCOM.Company, sCardCode As String)
+        Dim oOITM As SAPbobsCOM.Items, bFound As Boolean, i, ierr, iret As Integer, serr, s As String
+        Dim oOCRD As SAPbobsCOM.BusinessPartners
+        Dim dBasePrice, dFactor, dCalcPrice As Double, iBasePriceList As Integer
 
 
         If sPriceList.Trim = "" Then
             Exit Sub
         End If
 
+        If sPriceList.Trim = "-1" Then
+            oOCRD = oCompany.GetBusinessObject(BoObjectTypes.oBusinessPartners)
+            oOCRD.GetByKey(sCardCode)
+            sPriceList = oOCRD.PriceListNum.ToString
+        End If
+
         oOITM = oCompany.GetBusinessObject(BoObjectTypes.oItems)
 
+
         bFound = oOITM.GetByKey(sItemCode)
+        'JC1-2023-03-22-15-43-16-573-1
 
         If bFound = False Then
             Dim ex1 As New Exception("UpdateItemPrice Item not found: " & sItemCode)
             Throw ex1
         End If
 
+        'Get the factor and compute base price
         For i = 0 To oOITM.PriceList.Count - 1
             oOITM.PriceList.SetCurrentLine(i)
             If oOITM.PriceList.PriceList = sPriceList Then
 
-                oOITM.PriceList.Price = dPrice
+                dFactor = oOITM.PriceList.Factor
+                iBasePriceList = oOITM.PriceList.BasePriceList
+                dBasePrice = Math.Round(dPrice / dFactor, 8)
 
-                iret = oOITM.Update()
-                If iret <> 0 Then
-                    oCompany.GetLastError(ierr, serr)
-                    Dim ex1 As New Exception("UpdateItemPrice Error: " & serr)
-                    Throw ex1
-                End If
-
-                Exit Sub
+                Exit For
 
             End If
         Next
 
-        Dim ex As New Exception("UpdateItemPrice Price list not found. Item: " & sItemCode & " List: " & sPriceList)
-        Throw ex
+        If i = 0 Then
+            Dim ex As New Exception("UpdateItemPrice Price list not found. Item: " & sItemCode & " List: " & sPriceList)
+            Throw ex
+
+        End If
+
+
+        For i = 0 To oOITM.PriceList.Count - 1
+            oOITM.PriceList.SetCurrentLine(i)
+            If oOITM.PriceList.BasePriceList = iBasePriceList Then
+
+                dCalcPrice = Math.Round(oOITM.PriceList.Factor * dBasePrice, 4)
+
+                oOITM.PriceList.Price = dCalcPrice
+
+            End If
+        Next
+
+        iret = oOITM.Update()
+        If iret <> 0 Then
+            oCompany.GetLastError(ierr, serr)
+            Dim ex1 As New Exception("UpdateItemPrice Error: " & serr)
+            Throw ex1
+        End If
+
+
 
     End Sub
 
