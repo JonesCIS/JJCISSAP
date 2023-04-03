@@ -399,6 +399,7 @@ Public Class clsORD
                     AddAlphaField("OITM", "JC1_Replacement", "Replacement", 50, "", "", "")
                     AddAlphaField("OITM", "JC1_CanBeAdj", "CIS Can-Be-Adjusted", 1, "Y,N", "Yes, No", "Y")
                     addField("OITM", "JC1_BOMItmGrp", "Bom Item Group if first item", db_Numeric, 10, st_None, "", "", "")
+                    AddAlphaField("OITM", "JC1_ExcludeBOM", "Exclude from BOM", 1, "Y,N", "Yes, No", "N")
 
                     addField("OCRD", "JC1_CIS_Id", "CIS Customer ID", db_Alpha, 30, st_None, "", "", "")
                     addField("OCRD", "JC1_CIS_Num", "CIS Customer Number", db_Alpha, 30, st_None, "", "", "")
@@ -905,6 +906,28 @@ Public Class clsORD
                     addField("ITT1", "Inches", "Inches", db_Float, 15, st_Sum, "", "", "")
                     addField("ITT1", "Feet", "Feet", db_Float, 15, st_Sum, "", "", "")
                     addField("ITT1", "Pieces", "Pieces", db_Float, 15, st_Sum, "", "", "")
+                ElseIf UCase(sCompanyCustomized.Trim) = "ANDERSON" Then
+                    'User Fields
+                    AddAlphaField("OITT", "JC1_BD_BaseDoor", "Base Door", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_UC_3Trk", "3Trk", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_UC_Panel", "Panel", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_UC_DEH", "DEH", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_UC_ExtraStrut", "ExtraStrut", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_UC_Lift", "Lift", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_UC_AngleMount", "AngleMount", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_UC_OddWidth", "OddWidth", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_UC_SolidShaft", "SolidShaft", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_UC_Spring", "Spring", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_UC_Color", "Color", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_UG_GLASS", "Glass", 50, "", "", "")
+                    addField("OITT", "JC1_UG_GLASS_Qty", "Glass Quantity", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
+                    addField("OITT", "JC1_DI_SODiscount", "SO Discount", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Percentage, "", "", "")
+                    addField("OITT", "JC1_SH_WIDTH", "SH Width", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
+                    addField("OITT", "JC1_SH_HEIGHT", "SH Height", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
+                    'User Tables
+
+
+
 
                 End If
 

@@ -136,7 +136,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.14"
+        sVersion = "17.15"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -7853,21 +7853,27 @@ next_item:
                     ElseIf bCustItemDesc Then
                         If UCase(SCustItemDesc) = "SMARTPART" Then
                             sDescription = oProducListConfig.ModelName & " - " & oProducListConfig.SmartPart
+                        ElseIf UCase(SCustItemDesc) = "SMARTPARTDESC" Then
+                            If IsNothing(oProducListConfig.SmartDescription) Then
+                                sDescription = "Smart Part Description is Null"
+                            Else
+                                sDescription = oProducListConfig.SmartDescription
+                            End If
                         ElseIf UCase(SCustItemDesc) = "TWOANSWERS" Then
-                            sDescription = ""
-                            iAnswers = 0
-                            'For Each oCAnswerText In oProductListPartQuestion.Answers
-                            '    If iAnswers >= 2 Then
-                            '        Exit For
-                            '    End If
+                                sDescription = ""
+                                iAnswers = 0
+                                'For Each oCAnswerText In oProductListPartQuestion.Answers
+                                '    If iAnswers >= 2 Then
+                                '        Exit For
+                                '    End If
 
 
-                            '    iAnswers += 1
-                            'Next
-                            'User the first two answers as the description
+                                '    iAnswers += 1
+                                'Next
+                                'User the first two answers as the description
 
-                        Else
-                            sDescription = oProducListConfig.ModelName & " - " & sFirstItemDesc
+                            Else
+                                sDescription = oProducListConfig.ModelName & " - " & sFirstItemDesc
                         End If
                     Else
                         sDescription = oProducListConfig.ModelName & " - " & sBOM
