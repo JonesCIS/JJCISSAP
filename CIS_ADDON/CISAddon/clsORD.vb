@@ -399,7 +399,7 @@ Public Class clsORD
                     AddAlphaField("OITM", "JC1_Replacement", "Replacement", 50, "", "", "")
                     AddAlphaField("OITM", "JC1_CanBeAdj", "CIS Can-Be-Adjusted", 1, "Y,N", "Yes, No", "Y")
                     addField("OITM", "JC1_BOMItmGrp", "Bom Item Group if first item", db_Numeric, 10, st_None, "", "", "")
-                    AddAlphaField("OITM", "JC1_ExcludeBOM", "Exclude from BOM", 1, "Y,N", "Yes, No", "N")
+                    AddAlphaField("OITM", "JC1_CISNotInBOM", "Exclude from BOM", 1, "Y,N", "Yes, No", "N")
 
                     addField("OCRD", "JC1_CIS_Id", "CIS Customer ID", db_Alpha, 30, st_None, "", "", "")
                     addField("OCRD", "JC1_CIS_Num", "CIS Customer Number", db_Alpha, 30, st_None, "", "", "")
@@ -452,9 +452,7 @@ Public Class clsORD
                     addField("OITT", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
                     addField("OCRN", "JC1_CIS_Curr", "CIS Currency Locale", db_Alpha, 30, st_None, "", "", "")
 
-                    UpdateOneConfigRec("_Version", sVersion, "Y")
 
-                    oApplication.SetStatusBarMessage("CIS Connector Upgrade Complete ", SAPbouiCOM.BoMessageTime.bmt_Long, False)
 
                 Catch ex As Exception
                     s = ex.Message
@@ -465,6 +463,8 @@ Public Class clsORD
             Else
                 bUpdate = False
             End If
+
+
 
             Msg$ = "Class_New.0.5.9 - Check License"
 
@@ -906,32 +906,64 @@ Public Class clsORD
                     addField("ITT1", "Inches", "Inches", db_Float, 15, st_Sum, "", "", "")
                     addField("ITT1", "Feet", "Feet", db_Float, 15, st_Sum, "", "", "")
                     addField("ITT1", "Pieces", "Pieces", db_Float, 15, st_Sum, "", "", "")
+
                 ElseIf UCase(sCompanyCustomized.Trim) = "ANDERSON" Then
                     'User Fields
-                    AddAlphaField("OITT", "JC1_BD_BaseDoor", "Base Door", 50, "", "", "")
-                    AddAlphaField("OITT", "JC1_UC_3Trk", "3Trk", 50, "", "", "")
-                    AddAlphaField("OITT", "JC1_UC_Panel", "Panel", 50, "", "", "")
-                    AddAlphaField("OITT", "JC1_UC_DEH", "DEH", 50, "", "", "")
-                    AddAlphaField("OITT", "JC1_UC_ExtraStrut", "ExtraStrut", 50, "", "", "")
-                    AddAlphaField("OITT", "JC1_UC_Lift", "Lift", 50, "", "", "")
-                    AddAlphaField("OITT", "JC1_UC_AngleMount", "AngleMount", 50, "", "", "")
-                    AddAlphaField("OITT", "JC1_UC_OddWidth", "OddWidth", 50, "", "", "")
-                    AddAlphaField("OITT", "JC1_UC_SolidShaft", "SolidShaft", 50, "", "", "")
-                    AddAlphaField("OITT", "JC1_UC_Spring", "Spring", 50, "", "", "")
-                    AddAlphaField("OITT", "JC1_UC_Color", "Color", 50, "", "", "")
-                    AddAlphaField("OITT", "JC1_UG_GLASS", "Glass", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_BD_BaseDoor", "Base Door Model", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_UC_3Trk", "3"" Track Up-Charge", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_UC_Panel", "Panel Up-Charge", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_UC_DEH", "DEH Charge", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_UC_ExtraStrut", "Extra Struts", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_UC_Lift", "Lift Up-Charge", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_UC_AngleMount", "Angle Mount Charge", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_UC_OddWidth", "Odd Width Charge", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_UC_SolidShaft", "Solid Shaft Charge", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_UC_Spring", "Spring Cycle Upgrade", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_UC_Color", "Color Up-Charge", 50, "", "", "")
+                    AddAlphaField("OITT", "JC1_UG_GLASS", "Glass Charge", 50, "", "", "")
                     addField("OITT", "JC1_UG_GLASS_Qty", "Glass Quantity", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
-                    addField("OITT", "JC1_DI_SODiscount", "SO Discount", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Percentage, "", "", "")
-                    addField("OITT", "JC1_SH_WIDTH", "SH Width", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
-                    addField("OITT", "JC1_SH_HEIGHT", "SH Height", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
-                    'User Tables
+                    addField("OITT", "JC1_DI_SODiscount", "Sections Only Discount", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Percentage, "", "", "")
+                    addField("OITT", "JC1_RD_DoorWidth", "Rounded Width", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
+                    addField("OITT", "JC1_RD_DoorHeight", "Rounded Height", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
 
+                    'User Objects and Tables
 
+                    sTname = "JC1_BASE_DOOR"
+                    CreateTable(sTname, "Door Charges", SAPbobsCOM.BoUTBTableType.bott_MasterData)
+                    sTname = "@" & sTname
+                    sTname = "JC1_BASE_DOOR_Det"
+                    CreateTable(sTname, "Door Charges Detail", SAPbobsCOM.BoUTBTableType.bott_MasterDataLines)
+                    addField(sTname, "Price", "Price", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Price, "", "", "")
+                    addField(sTname, "Width", "Width", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
+                    addField(sTname, "Height", "Height", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
 
+                    RegisterObject("JC1_BASE_DOOR", "JC1_BASE_DOOR", "JC1_BASE_DOOR", bott_MasterData, "JC1_BASE_DOOR_Det", "Name,Name", SAPbobsCOM.BoYesNoEnum.tYES, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, "", "", "", 0)
+                    '
+                    sTname = "JC1_UPCHARGE"
+                    CreateTable(sTname, "Up Charges", SAPbobsCOM.BoUTBTableType.bott_MasterData)
+                    sTname = "@" & sTname
+                    sTname = "JC1_UPCHARGE_Det"
+                    addField(sTname, "Price", "Price", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Price, "", "", "")
+                    addField(sTname, "Width", "Width", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
+                    addField(sTname, "Height", "Height", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
+                    CreateTable(sTname, "Up Charges Detail", SAPbobsCOM.BoUTBTableType.bott_MasterDataLines)
+                    sTname = "@" & sTname
+                    RegisterObject("JC1_UPCHARGE", "JC1_UPCHARGE", "JC1_UPCHARGE", bott_MasterData, "JC1_UPCHARGE_Det", "Name,Name", SAPbobsCOM.BoYesNoEnum.tYES, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, "", "", "", 0)
+                    '
+                    sTname = "JC1_GLASS"
+                    CreateTable(sTname, "Glass Charges", SAPbobsCOM.BoUTBTableType.bott_MasterData)
+                    addField(sTname, "Price", "Price", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Price, "", "", "")
+                    RegisterObject("JC1_GLASS", "JC1_GLASS", "JC1_GLASS", bott_MasterData, "", "Name,Name", SAPbobsCOM.BoYesNoEnum.tYES, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, "", "", "", 0)
 
                 End If
 
+                UpdateOneConfigRec("_Version", sVersion, "Y")
+
+                oApplication.SetStatusBarMessage("CIS Connector Upgrade Complete ", SAPbouiCOM.BoMessageTime.bmt_Long, False)
+
             End If
+            'oApplication.SetStatusBarMessage("CIS Connector Configuring ", SAPbouiCOM.BoMessageTime.bmt_Long, False)
+
 
             LoadMenu("Menus.xml")
 
@@ -1005,6 +1037,8 @@ Public Class clsORD
                 nLength = arBytes.Length
 
             End If
+
+            'oApplication.SetStatusBarMessage("CIS Connector Configuration Complete ", SAPbouiCOM.BoMessageTime.bmt_Long, False)
 
             Msg$ = "Class_New.0.9 - Sync Inventory"
             GetOneConfigRec("CISSynch", sYN, sLastUpdate)
