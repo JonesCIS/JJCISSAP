@@ -981,6 +981,7 @@ next_item:
         Dim dtstart, dtend As Date, sLoc As String = "", oPriceBreaks As JsonObject
         Dim ItemParamObject, ItemParams As Jayrock.Json.JsonObject, sUrlArg As String
         Dim strBatchRequest As String, xrate, xrate1 As Double
+        Dim rd_doorheight, rd_doorwidth As Double
         Dim customerPrice As Double
         Dim sPriceCurrency As String
         dtstart = Now
@@ -1095,167 +1096,211 @@ next_item:
 
             sLoc = "5"
 
+
             For i = 0 To iCount - 1
-                objItem = objitems(i)
-                itemid = objItem("itemid").ToString
-                clientid = objItem("clientid").ToString
+                    objItem = objitems(i)
+                    itemid = objItem("itemid").ToString
+                    clientid = objItem("clientid").ToString
                 quantity = objItem("quantity").ToDouble
 
-                'jsOITM = Get_PostJson("GET", sCommand)
-                '"EvalSystem","VATLiable", "LstEvlPric", "AvgPrice"
-                'sTaxable = GetTaxable(jsOITM("VatLiable"))
-                'EvalSystem = jsOITM("CostAccountingMethod")
+                If UCase(sCompanyCustomized) = "ANDERSON" Then
 
-                '1. Get the item data
-                sb.AppendLine("Content-Type: application/http")
-                sb.AppendLine("Content-Transfer-Encoding:binary")
-                sb.AppendLine()
-                sb.Append("GET ")
-                sCommand = "/b1s/v1/Items('" & itemid & "')?$select=ItemCode,CostAccountingMethod,VatLiable,AvgStdPrice"
-                sb.AppendLine(sCommand)
-                sb.AppendLine()
-                sb.AppendLine()
-                sb.AppendLine(sBatch)
-                sb.AppendLine()
-
-                '2. Get the Item Price
-                'ItemPriceReturnParams = Get_PostJson("POST", "CompanyService_GetItemPrice", ItemParamObject.ToString)
-
-                ItemParamObject = New Jayrock.Json.JsonObject
-                ItemParams = New Jayrock.Json.JsonObject
-                ItemParams("ItemCode") = itemid
-                ItemParams("CardCode") = cardcode
-                ItemParams("Date") = dDate.ToString("yyyyMMdd")
-                ItemParams("Currency") = sB1Currency
-                'ItemPriceParams.UoMEntry = "" 'if different from Inventory UOM and available
-                ItemParams("UoMQuantity") = quantity 'This will discount by the quantity/price break if any
-                'ItemPriceParams.InventoryQuantity = Quantity this bill cause quantity to be muliplied by price
-                ItemParams("PriceList") = PricelistToUse  'non-zero price list will overwrite customer default price list
-                ItemParamObject("ItemPriceParams") = ItemParams
-
-                sb.AppendLine("Content-Type: application/http")
-                sb.AppendLine("Content-Transfer-Encoding:binary")
-                sb.AppendLine()
-                sb.Append("POST ")
-                sb.AppendLine("/b1s/v1/CompanyService_GetItemPrice")
-                sb.AppendLine()
-                sb.AppendLine()
-                sb.AppendLine(ItemParamObject.ToString)
-                sb.AppendLine()
-                sb.AppendLine(sBatch)
-                sb.AppendLine()
+                    Try
 
 
-                'ItemPriceReturnParams = Get_PostJson("POST", "CompanyService_GetItemPrice", ItemParamObject.ToString)
 
-                'dPrice = CDbl(ItemPriceReturnParams("Price").ToString)
+                        Select Case itemid.Substring(0, 3)
+                            Case "BD_"
+                                rd_doorheight = Math.Round(CDbl(objItem("rd_doorheight")), 4)
+                                rd_doorwidth = Math.Round(CDbl(objItem("rd_doorwidth")), 4)
+                                '1. Get the item data
+                                sb.AppendLine("Content-Type: application/http")
+                                sb.AppendLine("Content-Transfer-Encoding:binary")
+                                sb.AppendLine()
+                                sb.Append("GET ")
+                                sCommand = "/b1s/v2/$crossjoin(JC1_BASE_DOOR,JC1_BASE_DOOR/JC1_BASE_DOOR_DETCollection)?"
+                                sCommand &= "$expand=JC1_BASE_DOOR/JC1_BASE_DOOR_DETCollection($select=Code,U_Width, U_Height, U_Price)"
+                                sCommand &= "&$filter=JC1_BASE_DOOR/Code eq '" & itemid.tostring & "'"
+                                sCommand &= " and JC1_BASE_DOOR/JC1_BASE_DOOR_DETCollection/U_Width eq " & rd_doorwidth.ToString & " and  JC1_BASE_DOOR/JC1_BASE_DOOR_DETCollection/U_Height eq " & rd_doorheight.ToString
+                                sb.AppendLine(sCommand)
+                                sb.AppendLine()
+                                sb.AppendLine()
+                                sb.AppendLine(sBatch)
+                                sb.AppendLine()
 
-                'dealerprice = dPrice
-                'If dealerid <> 1 Then
-                '    ItemParams("CardCode") = ""
-                '    If Not IsNumeric(sMsrpPriceList) Then
-                '        sMsrpPriceList = "0"
-                '    End If
-                '    ItemParams("PriceList") = CInt(sMsrpPriceList)
-                '    ItemParamObject("ItemPriceParams") = ItemParams
+                                'GET https://hanab1vm2:50000/b1s/v2/JC1_BASE_DOOR('BD_AMPAN')
+                            Case "UC_"
 
+                            Case "UG_"
 
-                '    '''sb.AppendLine("--changeset_myChangeset001")
-                '    '''sb.AppendLine("Content-Type: application/http")
-                '    '''sb.AppendLine("Content-Transfer-Encoding:binary")
-                '    '''sb.AppendLine()
+                            Case Else
+                                GoTo Skip_Item
 
-                '    ItemPriceReturnParams = Get_PostJson("POST", "CompanyService_GetItemPrice", ItemParamObject.ToString)
+                        End Select
 
-                '    '''sb.AppendLine()
-                '    '''sb.AppendLine("POST /B1s/b1s/v1/CompanyService_GetItemPrice")
-                '    '''sb.AppendLine()
-                '    '''sb.AppendLine(ItemParamObject.ToString)
-                '    '''sb.AppendLine()
+                    Catch ex As Exception
+                        Dim ex1 As New Exception("Error in ANDERSON pricing! " & ex.Message & " Item:" & objItem.ToString)
+                        Throw ex
+                    End Try
 
-                '    dPrice = CDbl(ItemPriceReturnParams("Price").ToString)
-                '    'dPrice = GetOneItemPrice(itemid, "", quantity, dDate, currency, sMsrpPriceList)
-                'End If
-
-
-                sb.AppendLine("Content-Type: application/http")
-                sb.AppendLine("Content-Transfer-Encoding:binary")
-                sb.AppendLine()
-
-
-                sLoc = "6"
-
-                '3. Get the cost
-                If IsNumeric(sCostList) Then
-                    'use the configured cost list if it exists
                 Else
-                    sCostList = "0"
-                    'This will just use the price as a placeholder. It will be ignored later.
-                End If
-
-                '
-                sLoc = "7"
-
-                ItemParams("CardCode") = ""
-                ItemParams("PriceList") = CInt(sCostList)
-                ItemParamObject("ItemPriceParams") = ItemParams
-                sb.AppendLine()
-                sb.Append("POST ")
-                sb.AppendLine("/b1s/v1/CompanyService_GetItemPrice")
-                sb.AppendLine()
-                sb.AppendLine()
-                sb.AppendLine(ItemParamObject.ToString)
-                sb.AppendLine()
-                sb.AppendLine(sBatch)
-                sb.AppendLine()
 
 
-                sLoc = "8"
+                    'jsOITM = Get_PostJson("GET", sCommand)
+                    '"EvalSystem","VATLiable", "LstEvlPric", "AvgPrice"
+                    'sTaxable = GetTaxable(jsOITM("VatLiable"))
+                    'EvalSystem = jsOITM("CostAccountingMethod")
 
-                '4. Get the Dealer Price                
-                ItemParams("ItemCode") = itemid
-                sLoc = "8.1 " & itemid
-                If dealeraccount = Nothing Then
-                    dealeraccount = ""
-                End If
-                sLoc = "8.2  " & itemid
-                If dealeraccount = "" Then
+                    '1. Get the item data
+                    sb.AppendLine("Content-Type: application/http")
+                    sb.AppendLine("Content-Transfer-Encoding:binary")
+                    sb.AppendLine()
+                    sb.Append("GET ")
+                    sCommand = "/b1s/v1/Items('" & itemid & "')?$select=ItemCode,CostAccountingMethod,VatLiable,AvgStdPrice"
+                    sb.AppendLine(sCommand)
+                    sb.AppendLine()
+                    sb.AppendLine()
+                    sb.AppendLine(sBatch)
+                    sb.AppendLine()
+
+                    '2. Get the Item Price
+                    'ItemPriceReturnParams = Get_PostJson("POST", "CompanyService_GetItemPrice", ItemParamObject.ToString)
+
+                    ItemParamObject = New Jayrock.Json.JsonObject
+                    ItemParams = New Jayrock.Json.JsonObject
+                    ItemParams("ItemCode") = itemid
                     ItemParams("CardCode") = cardcode
-                    sLoc = "8.3 " & itemid
-                Else
-                    If dealerid = "1" And bDealer1Price Then
-                        ItemParams("CardCode") = cardcode
-                        sLoc = "8.4 " & itemid
+                    ItemParams("Date") = dDate.ToString("yyyyMMdd")
+                    ItemParams("Currency") = sB1Currency
+                    'ItemPriceParams.UoMEntry = "" 'if different from Inventory UOM and available
+                    ItemParams("UoMQuantity") = quantity 'This will discount by the quantity/price break if any
+                    'ItemPriceParams.InventoryQuantity = Quantity this bill cause quantity to be muliplied by price
+                    ItemParams("PriceList") = PricelistToUse  'non-zero price list will overwrite customer default price list
+                    ItemParamObject("ItemPriceParams") = ItemParams
+
+                    sb.AppendLine("Content-Type: application/http")
+                    sb.AppendLine("Content-Transfer-Encoding:binary")
+                    sb.AppendLine()
+                    sb.Append("POST ")
+                    sb.AppendLine("/b1s/v1/CompanyService_GetItemPrice")
+                    sb.AppendLine()
+                    sb.AppendLine()
+                    sb.AppendLine(ItemParamObject.ToString)
+                    sb.AppendLine()
+                    sb.AppendLine(sBatch)
+                    sb.AppendLine()
+
+
+                    'ItemPriceReturnParams = Get_PostJson("POST", "CompanyService_GetItemPrice", ItemParamObject.ToString)
+
+                    'dPrice = CDbl(ItemPriceReturnParams("Price").ToString)
+
+                    'dealerprice = dPrice
+                    'If dealerid <> 1 Then
+                    '    ItemParams("CardCode") = ""
+                    '    If Not IsNumeric(sMsrpPriceList) Then
+                    '        sMsrpPriceList = "0"
+                    '    End If
+                    '    ItemParams("PriceList") = CInt(sMsrpPriceList)
+                    '    ItemParamObject("ItemPriceParams") = ItemParams
+
+
+                    '    '''sb.AppendLine("--changeset_myChangeset001")
+                    '    '''sb.AppendLine("Content-Type: application/http")
+                    '    '''sb.AppendLine("Content-Transfer-Encoding:binary")
+                    '    '''sb.AppendLine()
+
+                    '    ItemPriceReturnParams = Get_PostJson("POST", "CompanyService_GetItemPrice", ItemParamObject.ToString)
+
+                    '    '''sb.AppendLine()
+                    '    '''sb.AppendLine("POST /B1s/b1s/v1/CompanyService_GetItemPrice")
+                    '    '''sb.AppendLine()
+                    '    '''sb.AppendLine(ItemParamObject.ToString)
+                    '    '''sb.AppendLine()
+
+                    '    dPrice = CDbl(ItemPriceReturnParams("Price").ToString)
+                    '    'dPrice = GetOneItemPrice(itemid, "", quantity, dDate, currency, sMsrpPriceList)
+                    'End If
+
+
+                    sb.AppendLine("Content-Type: application/http")
+                    sb.AppendLine("Content-Transfer-Encoding:binary")
+                    sb.AppendLine()
+
+
+                    sLoc = "6"
+
+                    '3. Get the cost
+                    If IsNumeric(sCostList) Then
+                        'use the configured cost list if it exists
                     Else
-                        ItemParams("CardCode") = dealeraccount
-                        sLoc = "8.5 " & itemid
+                        sCostList = "0"
+                        'This will just use the price as a placeholder. It will be ignored later.
                     End If
-                End If
 
-                sLoc = "8.6 " & itemid
+                    '
+                    sLoc = "7"
 
-                ItemParams("Date") = dDate.ToString("yyyyMMdd")
-                ItemParams("Currency") = sB1Currency
-                'ItemPriceParams.UoMEntry = "" 'if different from Inventory UOM and available
-                ItemParams("UoMQuantity") = quantity 'This will discount by the quantity/price break if any
-                'ItemPriceParams.InventoryQuantity = Quantity this bill cause quantity to be muliplied by price
+                    ItemParams("CardCode") = ""
+                    ItemParams("PriceList") = CInt(sCostList)
+                    ItemParamObject("ItemPriceParams") = ItemParams
+                    sb.AppendLine()
+                    sb.Append("POST ")
+                    sb.AppendLine("/b1s/v1/CompanyService_GetItemPrice")
+                    sb.AppendLine()
+                    sb.AppendLine()
+                    sb.AppendLine(ItemParamObject.ToString)
+                    sb.AppendLine()
+                    sb.AppendLine(sBatch)
+                    sb.AppendLine()
 
-                ItemParams("PriceList") = "0"   'non-zero price list will overwrite customer(dealers) default price list
-                ItemParamObject("ItemPriceParams") = ItemParams
 
-                sLoc = "8.7 " & itemid
+                    sLoc = "8"
 
-                sb.AppendLine("Content-Type: application/http")
-                sb.AppendLine("Content-Transfer-Encoding:binary")
-                sb.AppendLine()
-                sb.Append("POST ")
-                sb.AppendLine("/b1s/v1/CompanyService_GetItemPrice")
-                sb.AppendLine()
-                sb.AppendLine()
-                sb.AppendLine(ItemParamObject.ToString)
-                sb.AppendLine()
-                sb.AppendLine(sBatch)
-                sb.AppendLine()
+                    '4. Get the Dealer Price                
+                    ItemParams("ItemCode") = itemid
+                    sLoc = "8.1 " & itemid
+                    If dealeraccount = Nothing Then
+                        dealeraccount = ""
+                    End If
+                    sLoc = "8.2  " & itemid
+                    If dealeraccount = "" Then
+                        ItemParams("CardCode") = cardcode
+                        sLoc = "8.3 " & itemid
+                    Else
+                        If dealerid = "1" And bDealer1Price Then
+                            ItemParams("CardCode") = cardcode
+                            sLoc = "8.4 " & itemid
+                        Else
+                            ItemParams("CardCode") = dealeraccount
+                            sLoc = "8.5 " & itemid
+                        End If
+                    End If
+
+                    sLoc = "8.6 " & itemid
+
+                    ItemParams("Date") = dDate.ToString("yyyyMMdd")
+                    ItemParams("Currency") = sB1Currency
+                    'ItemPriceParams.UoMEntry = "" 'if different from Inventory UOM and available
+                    ItemParams("UoMQuantity") = quantity 'This will discount by the quantity/price break if any
+                    'ItemPriceParams.InventoryQuantity = Quantity this bill cause quantity to be muliplied by price
+
+                    ItemParams("PriceList") = "0"   'non-zero price list will overwrite customer(dealers) default price list
+                    ItemParamObject("ItemPriceParams") = ItemParams
+
+                    sLoc = "8.7 " & itemid
+
+                    sb.AppendLine("Content-Type: application/http")
+                    sb.AppendLine("Content-Transfer-Encoding:binary")
+                    sb.AppendLine()
+                    sb.Append("POST ")
+                    sb.AppendLine("/b1s/v1/CompanyService_GetItemPrice")
+                    sb.AppendLine()
+                    sb.AppendLine()
+                    sb.AppendLine(ItemParamObject.ToString)
+                    sb.AppendLine()
+                    sb.AppendLine(sBatch)
+                    sb.AppendLine()
 
                 'sLoc = "9"
 
@@ -1288,10 +1333,13 @@ next_item:
                 'sb.AppendLine()
                 'sb.AppendLine(sBatch)
                 'sb.AppendLine()
+                End If
+Skip_Item:
 
-            Next i
 
-            sLoc = "9"
+                Next i
+
+                sLoc = "9"
 
 
 
@@ -1368,119 +1416,133 @@ next_item:
 
             j = 0
             k = 0
-            For i = 0 To arParse.Count - 1
+            If UCase(sCompanyCustomized) = "ANDERSON" Then
+                'Custom Price Handling for Anderson Door
+                For i = 0 To arParse.Count - 1
+
+                    WriteOneItem(w, clientid, itemid, False, quantity, description, customerPrice, dCost, sTaxable, dealerprice, oPriceBreaks, msg)
 
 
-                oneResponse = arParse(i)
-                jsResponse = ParseResponse(oneResponse)
+                Next
+                j = 0
+                k = k + 1
+            Else 'Standard price handling
 
-                Select Case j
+                For i = 0 To arParse.Count - 1
 
-                    Case 0
 
-                        oItemJson = objitems(k)
-                        itemidResponse = oItemJson("itemid")
-                        sVatLiable = jsResponse("VatLiable")
-                        AvgStdPrice = jsResponse("AvgStdPrice").ToString
-                        sTaxable = GetTaxable(sVatLiable)
-                        j = 1
+                    oneResponse = arParse(i)
+                    jsResponse = ParseResponse(oneResponse)
 
-                    Case 1
+                    Select Case j
 
-                        strPrice = jsResponse("Price").ToString
-                        iPos = InStr(1, strPrice, "E", CompareMethod.Text)
-                        If iPos > 0 Then
-                            ar1 = strPrice.Split("E")
-                            'msg = ar1(0)
-                            calcPrice = Replace(ar1(0), ",", "")
-                            calcPrice = Replace(calcPrice, ".", "")
-                            price = calcPrice
-                            msg = "top " & calcPrice
-                        Else
+                        Case 0
+
+                            oItemJson = objitems(k)
+                            itemidResponse = oItemJson("itemid")
+                            sVatLiable = jsResponse("VatLiable")
+                            AvgStdPrice = jsResponse("AvgStdPrice").ToString
+                            sTaxable = GetTaxable(sVatLiable)
+                            j = 1
+
+                        Case 1
+
+                            strPrice = jsResponse("Price").ToString
+                            iPos = InStr(1, strPrice, "E", CompareMethod.Text)
+                            If iPos > 0 Then
+                                ar1 = strPrice.Split("E")
+                                'msg = ar1(0)
+                                calcPrice = Replace(ar1(0), ",", "")
+                                calcPrice = Replace(calcPrice, ".", "")
+                                price = calcPrice
+                                msg = "top " & calcPrice
+                            Else
+                                iPos = InStr(1, strPrice, ".", CompareMethod.Text)
+                                If iPos > 0 Then
+                                    ar1 = strPrice.Split(".")
+                                    strPrice = ar1(0) & "." & Left(ar1(1), 3)
+                                    price = strPrice
+                                    price = Math.Round(price, 3)
+                                Else
+                                    price = strPrice
+                                End If
+                                msg = iPos.ToString & ": " & strPrice
+
+                            End If
+                            'price = jsResponse("Price").ToString
+                            'price = Math.Round(price, 4)
+                            sPriceCurrency = jsResponse("Currency")
+                            If sPriceCurrency <> sB1Currency Then
+                                xrate1 = GetExchangeRateSL(sPriceCurrency, dDate)
+                                xrate1 = Math.Round(xrate1, 4)
+                                price = Math.Round(price * xrate1, 3)
+                            End If
+
+                            customerPrice = price
+                            j = 2
+
+                        Case 2
+
+                            If Not IsNumeric(sCostList) Then
+                                dCost = AvgStdPrice
+                            ElseIf sCostList = "0" Then
+                                dCost = AvgStdPrice
+                            Else
+                                dCost = jsResponse("Price").ToString
+                            End If
+
+                            j = 3
+
+
+                        Case 3
+
+
+                            objItem = objitems(k)
+                            itemid = objItem("itemid").ToString
+                            clientid = objItem("clientid").ToString
+                            quantity = objItem("quantity").ToDouble
+                            tempPrice = jsResponse("Price").ToString
+
+                            If sPriceCurrency <> sB1Currency Then
+                                'xrate1 = GetExchangeRateSL(sPriceCurrency, dDate)
+                                'xrate1 = Math.Round(xrate1, 4)
+                                tempPrice = Math.Round(tempPrice * xrate1, 3)
+                            End If
+                            strPrice = tempPrice.ToString
                             iPos = InStr(1, strPrice, ".", CompareMethod.Text)
                             If iPos > 0 Then
                                 ar1 = strPrice.Split(".")
                                 strPrice = ar1(0) & "." & Left(ar1(1), 3)
-                                price = strPrice
-                                price = Math.Round(price, 3)
+                                tempPrice = strPrice
+                                dealerprice = Math.Round(tempPrice, 3)
+
                             Else
-                                price = strPrice
+                                dealerprice = strPrice
                             End If
+
+
                             msg = iPos.ToString & ": " & strPrice
 
-                        End If
-                        'price = jsResponse("Price").ToString
-                        'price = Math.Round(price, 4)
-                        sPriceCurrency = jsResponse("Currency")
-                        If sPriceCurrency <> sB1Currency Then
-                            xrate1 = GetExchangeRateSL(sPriceCurrency, dDate)
-                            xrate1 = Math.Round(xrate1, 4)
-                            price = Math.Round(price * xrate1, 3)
-                        End If
 
-                        customerPrice = price
-                        j = 2
+                            'dealerprice = Math.Round(dealerprice, 4)
+                            oPriceBreaks = jsResponse("PriceBreaks")
 
-                    Case 2
+                            'If dealerid <> 1 And iMSRP_PRICELIST > 0 Then
+                            '    'the customer will get the msrp - override the dealer price
+                            '    price = jsResponse("Price").ToString
 
-                        If Not IsNumeric(sCostList) Then
-                            dCost = AvgStdPrice
-                        ElseIf sCostList = "0" Then
-                            dCost = AvgStdPrice
-                        Else
-                            dCost = jsResponse("Price").ToString
-                        End If
+                            'End If
 
-                        j = 3
+                            WriteOneItem(w, clientid, itemid, False, quantity, description, customerPrice, dCost, sTaxable, dealerprice, oPriceBreaks, msg)
 
+                            j = 0
+                            k = k + 1
 
-                    Case 3
+                    End Select
 
+                Next
 
-                        objItem = objitems(k)
-                        itemid = objItem("itemid").ToString
-                        clientid = objItem("clientid").ToString
-                        quantity = objItem("quantity").ToDouble
-                        tempPrice = jsResponse("Price").ToString
-
-                        If sPriceCurrency <> sB1Currency Then
-                            'xrate1 = GetExchangeRateSL(sPriceCurrency, dDate)
-                            'xrate1 = Math.Round(xrate1, 4)
-                            tempPrice = Math.Round(tempPrice * xrate1, 3)
-                        End If
-                        strPrice = tempPrice.ToString
-                        iPos = InStr(1, strPrice, ".", CompareMethod.Text)
-                        If iPos > 0 Then
-                            ar1 = strPrice.Split(".")
-                            strPrice = ar1(0) & "." & Left(ar1(1), 3)
-                            tempPrice = strPrice
-                            dealerprice = Math.Round(tempPrice, 3)
-
-                        Else
-                            dealerprice = strPrice
-                        End If
-
-
-                        msg = iPos.ToString & ": " & strPrice
-
-
-                        'dealerprice = Math.Round(dealerprice, 4)
-                        oPriceBreaks = jsResponse("PriceBreaks")
-
-                        'If dealerid <> 1 And iMSRP_PRICELIST > 0 Then
-                        '    'the customer will get the msrp - override the dealer price
-                        '    price = jsResponse("Price").ToString
-
-                        'End If
-
-                        WriteOneItem(w, clientid, itemid, False, quantity, description, customerPrice, dCost, sTaxable, dealerprice, oPriceBreaks, msg)
-
-                        j = 0
-                        k = k + 1
-
-                End Select
-
-            Next
+            End If
 
 
             w.WriteEndArray() 'End Array of Items
@@ -1963,6 +2025,7 @@ Curr_return:
 
         Return jsonResult
     End Function
+
     Public Function GetShipToInfo(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal jsonobj As JsonObject) As String
         '{"parameters":"%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22raz_sandbox2%2c26%22%7d", "customerid":270,"customernumber":"C00292","shiptoid":100,"shiptoname":"Harrington Surgical"}
 

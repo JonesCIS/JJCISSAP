@@ -29,7 +29,6 @@ Public Class B1ToCIS_WS
     Private Const OP_PLACEORDER As String = "PLACEORDER"
     Private Const OP_UPDATEORDER As String = "UPDATEORDER"
     Private Const OP_COMPLETEORDER As String = "COMPLETEORDER"
-    Private Const OP_GETCONFIGURATION As String = "GETCONFIGURATION"
     Private Const OP_B1Test As String = "TEST"
     Private Const OP_B1SQLTest As String = "SQLTEST"
     Private Const OP_UPDATECUSTOMER As String = "UPDATECUSTOMER"
@@ -664,6 +663,7 @@ process:
 
                     s = oCISDLL2.UpdateCarton("01")
                     Return s
+
                 Else
 
                     Dim ex1 As New Exception("ERROR_UNSUPPORTED (-1) " & operation & " Invalid Method")
