@@ -1119,9 +1119,11 @@ next_item:
                                 sb.AppendLine()
                                 sb.Append("GET ")
                                 sCommand = "/b1s/v2/$crossjoin(JC1_BASE_DOOR,JC1_BASE_DOOR/JC1_BASE_DOOR_DETCollection)?"
-                                sCommand &= "$expand=JC1_BASE_DOOR/JC1_BASE_DOOR_DETCollection($select=Code,U_Width, U_Height, U_Price)"
-                                sCommand &= "&$filter=JC1_BASE_DOOR/Code eq '" & itemid.tostring & "'"
-                                sCommand &= " and JC1_BASE_DOOR/JC1_BASE_DOOR_DETCollection/U_Width eq " & rd_doorwidth.ToString & " and  JC1_BASE_DOOR/JC1_BASE_DOOR_DETCollection/U_Height eq " & rd_doorheight.ToString
+                                sCommand &= "$expand=JC1_BASE_DOOR($select=Code,Name),JC1_BASE_DOOR/JC1_BASE_DOOR_DETCollection($select=Code,U_Width, U_Height, U_Price)"
+                                sCommand &= "&$filter=JC1_BASE_DOOR/Code eq '" & itemid.ToString & "'"
+                                sCommand &= " and JC1_BASE_DOOR/JC1_BASE_DOOR_DETCollection/Code eq '" & itemid.ToString & "'"
+                                sCommand &= " and JC1_BASE_DOOR/JC1_BASE_DOOR_DETCollection/U_Width eq " & rd_doorwidth.ToString
+                                sCommand &= " and JC1_BASE_DOOR/JC1_BASE_DOOR_DETCollection/U_Height eq " & rd_doorheight.ToString
                                 sb.AppendLine(sCommand)
                                 sb.AppendLine()
                                 sb.AppendLine()
@@ -1416,16 +1418,49 @@ Skip_Item:
 
             j = 0
             k = 0
+            sTaxable = ""
+            Dim arValue As JsonArray, oneItem As JsonObject
             If UCase(sCompanyCustomized) = "ANDERSON" Then
                 'Custom Price Handling for Anderson Door
                 For i = 0 To arParse.Count - 1
 
-                    WriteOneItem(w, clientid, itemid, False, quantity, description, customerPrice, dCost, sTaxable, dealerprice, oPriceBreaks, msg)
+                    objItem = objitems(k)
+                    itemid = objItem("itemid").ToString
+                    clientid = objItem("clientid").ToString
+                    quantity = objItem("quantity").ToDouble
+                    rd_doorheight = Math.Round(CDbl(objItem("rd_doorheight")), 4)
+                    rd_doorwidth = Math.Round(CDbl(objItem("rd_doorwidth")), 4)
 
+                    oneResponse = arParse(i)
+                    jsResponse = ParseResponse(oneResponse)
+                    arValue = jsResponse("value")
+
+                    If arValue.Count = 0 Then
+                        sLoc = "B1: No Price Found for item: " & itemid & " width: " & rd_doorwidth & " height: " & rd_doorheight
+                        Dim ex1 As New Exception()
+                        Throw ex1
+                    ElseIf arValue.Count > 1 Then
+                        sLoc = "B1: More than one Price found for item:  " & itemid & " width: " & rd_doorwidth & " height: " & rd_doorheight
+                        Dim ex1 As New Exception()
+                        Throw ex1
+                    End If
+
+                    oneItem = arValue(0)
+                    Dim objDoor, objDet As JsonObject
+                    objDoor = oneItem("JC1_BASE_DOOR")
+                    objDet = oneItem("JC1_BASE_DOOR/JC1_BASE_DOOR_DETCollection")
+
+
+                    description = objDoor("Name").ToString
+                    customerPrice = objDet("U_Price").ToString
+
+                    msg = "W=" & rd_doorwidth.ToString & " H=" & rd_doorheight.ToString
+                    WriteOneItem(w, clientid, itemid, False, quantity, description, customerPrice, dCost, sTaxable, dealerprice, oPriceBreaks, msg)
+                    k = k + 1
 
                 Next
                 j = 0
-                k = k + 1
+
             Else 'Standard price handling
 
                 For i = 0 To arParse.Count - 1
