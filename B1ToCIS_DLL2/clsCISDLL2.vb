@@ -539,7 +539,7 @@ Public Class clsCISDLL2
             DescriptionOverwrite = oProducListConfig.ModelDescription
         End If ' = oProducListConfig.ModelName
 
-        For Each dLprice In lPrices
+        For Each dLPrice In lPrices
             LinePrice += dLPrice
         Next
         LineTot = Math.Round(Qty * LinePrice, 2)
@@ -984,8 +984,10 @@ next_item:
         Dim rd_doorheight, rd_doorwidth As Double
         Dim customerPrice As Double
         Dim sPriceCurrency As String
+        Dim objMain, objDet As JsonObject
         dtstart = Now
         itemidResponse = ""
+
 
         Try
 
@@ -1096,56 +1098,72 @@ next_item:
 
             sLoc = "5"
 
-
+            Dim sPrefix As String
             For i = 0 To iCount - 1
-                    objItem = objitems(i)
-                    itemid = objItem("itemid").ToString
-                    clientid = objItem("clientid").ToString
+                objItem = objitems(i)
+                itemid = objItem("itemid").ToString
+                clientid = objItem("clientid").ToString
                 quantity = objItem("quantity").ToDouble
+                sPrefix = itemid.Substring(0, 3)
+                AddOrUpdateJSONField(objItem, False, "sPrefix", sPrefix)
+                sCommand = ""
 
-                If UCase(sCompanyCustomized) = "ANDERSON" Then
-
+                If UCase(sCompanyCustomized) = "ANDERSON" And (sPrefix = "BD_" Or sPrefix = "UC_" Or sPrefix = "UG_") Then
+                    'Special handling for ANDERSON. Else skip to regular handling
                     Try
 
 
+                        '1. Get the item data
+                        sb.AppendLine("Content-Type: application/http")
+                        sb.AppendLine("Content-Transfer-Encoding:binary")
+                        sb.AppendLine()
+                        sb.Append("GET ")
 
                         Select Case itemid.Substring(0, 3)
                             Case "BD_"
                                 rd_doorheight = Math.Round(CDbl(objItem("rd_doorheight")), 4)
                                 rd_doorwidth = Math.Round(CDbl(objItem("rd_doorwidth")), 4)
-                                '1. Get the item data
-                                sb.AppendLine("Content-Type: application/http")
-                                sb.AppendLine("Content-Transfer-Encoding:binary")
-                                sb.AppendLine()
-                                sb.Append("GET ")
                                 sCommand = "/b1s/v2/$crossjoin(JC1_BASE_DOOR,JC1_BASE_DOOR/JC1_BASE_DOOR_DETCollection)?"
                                 sCommand &= "$expand=JC1_BASE_DOOR($select=Code,Name),JC1_BASE_DOOR/JC1_BASE_DOOR_DETCollection($select=Code,U_Width, U_Height, U_Price)"
                                 sCommand &= "&$filter=JC1_BASE_DOOR/Code eq '" & itemid.ToString & "'"
-                                sCommand &= " and JC1_BASE_DOOR/JC1_BASE_DOOR_DETCollection/Code eq '" & itemid.ToString & "'"
+                                sCommand &= " and JC1_BASE_DOOR/JC1_BASE_DOOR_DETCollection/Code eq JC1_BASE_DOOR/Code"
                                 sCommand &= " and JC1_BASE_DOOR/JC1_BASE_DOOR_DETCollection/U_Width eq " & rd_doorwidth.ToString
                                 sCommand &= " and JC1_BASE_DOOR/JC1_BASE_DOOR_DETCollection/U_Height eq " & rd_doorheight.ToString
-                                sb.AppendLine(sCommand)
-                                sb.AppendLine()
-                                sb.AppendLine()
-                                sb.AppendLine(sBatch)
-                                sb.AppendLine()
 
-                                'GET https://hanab1vm2:50000/b1s/v2/JC1_BASE_DOOR('BD_AMPAN')
                             Case "UC_"
+                                rd_doorheight = Math.Round(CDbl(objItem("rd_doorheight")), 4)
+                                rd_doorwidth = Math.Round(CDbl(objItem("rd_doorwidth")), 4)
+                                sCommand = "/b1s/v2/$crossjoin(JC1_UPCHARGE,JC1_UPCHARGE/JC1_UPCHARGE_DETCollection)?"
+                                sCommand &= "$expand=JC1_UPCHARGE($select=Code,Name),JC1_UPCHARGE/JC1_UPCHARGE_DETCollection($select=Code,U_Width, U_Height, U_Price)"
+                                sCommand &= "&$filter=JC1_UPCHARGE/Code eq '" & itemid.ToString & "'"
+                                sCommand &= " and JC1_UPCHARGE/JC1_UPCHARGE_DETCollection/Code eq JC1_UPCHARGE/Code"
+                                sCommand &= " and JC1_UPCHARGE/JC1_UPCHARGE_DETCollection/U_Width eq " & rd_doorwidth.ToString
+                                sCommand &= " and JC1_UPCHARGE/JC1_UPCHARGE_DETCollection/U_Height eq " & rd_doorheight.ToString
 
                             Case "UG_"
+                                sCommand = "/b1s/v2/JC1_GLASS('" & itemid.ToString & "')?$select=Code,Name,U_Price"
 
                             Case Else
-                                GoTo Skip_Item
-
+                                Dim ex1 As New Exception("Error in ANDERSON pricing - Bad Prefix! " & " Item:" & objItem.ToString)
+                                itemidResponse = objItem.ToString
+                                Throw ex1
                         End Select
+
+
+
+                        sb.AppendLine(sCommand)
+                        sb.AppendLine()
+                        sb.AppendLine()
+                        sb.AppendLine(sBatch)
+                        sb.AppendLine()
+
 
                     Catch ex As Exception
                         Dim ex1 As New Exception("Error in ANDERSON pricing! " & ex.Message & " Item:" & objItem.ToString)
-                        Throw ex
+                        Throw ex1
                     End Try
 
-                Else
+                Else 'Regular price Handling - Not for prefixed Anderson items
 
 
                     'jsOITM = Get_PostJson("GET", sCommand)
@@ -1304,47 +1322,44 @@ next_item:
                     sb.AppendLine(sBatch)
                     sb.AppendLine()
 
-                'sLoc = "9"
+                    'sLoc = "9"
 
-                ''This did not work well in a batch - any error stops the batch
-                ''To add service layer support it will be necessary to make two more calls for each item code to check for price breaks. 
-                ''One by customer and one by pricelist
-                ''will be handled after the batch returns and before writing the JSON
-                ''
+                    ''This did not work well in a batch - any error stops the batch
+                    ''To add service layer support it will be necessary to make two more calls for each item code to check for price breaks. 
+                    ''One by customer and one by pricelist
+                    ''will be handled after the batch returns and before writing the JSON
+                    ''
 
-                ''5. Get the  customer quantity breaks
-                'sUrlArg = " /b1s/v1/SpecialPrices(CardCode='" & cardcode & "',ItemCode='A00002')"
-                'sb.AppendLine("Content-Type: application/http")
-                'sb.AppendLine("Content-Transfer-Encoding:binary")
-                'sb.AppendLine()
-                'sb.Append("GET")
-                'sb.Append(sUrlArg)
-                'sb.AppendLine("")
-                'sb.AppendLine()
-                'sb.AppendLine(sBatch)
-                'sb.AppendLine()
+                    ''5. Get the  customer quantity breaks
+                    'sUrlArg = " /b1s/v1/SpecialPrices(CardCode='" & cardcode & "',ItemCode='A00002')"
+                    'sb.AppendLine("Content-Type: application/http")
+                    'sb.AppendLine("Content-Transfer-Encoding:binary")
+                    'sb.AppendLine()
+                    'sb.Append("GET")
+                    'sb.Append(sUrlArg)
+                    'sb.AppendLine("")
+                    'sb.AppendLine()
+                    'sb.AppendLine(sBatch)
+                    'sb.AppendLine()
 
-                ''6. Get the price List Breaks
-                'sUrlArg = " /b1s/v1/SpecialPrices(CardCode='" & "*" & iPriceListNum.ToString & "',ItemCode='A00002')"
-                'sb.AppendLine("Content-Type: application/http")
-                'sb.AppendLine("Content-Transfer-Encoding:binary")
-                'sb.AppendLine()
-                'sb.Append("GET")
-                'sb.Append(sUrlArg)
-                'sb.AppendLine("")
-                'sb.AppendLine()
-                'sb.AppendLine(sBatch)
-                'sb.AppendLine()
+                    ''6. Get the price List Breaks
+                    'sUrlArg = " /b1s/v1/SpecialPrices(CardCode='" & "*" & iPriceListNum.ToString & "',ItemCode='A00002')"
+                    'sb.AppendLine("Content-Type: application/http")
+                    'sb.AppendLine("Content-Transfer-Encoding:binary")
+                    'sb.AppendLine()
+                    'sb.Append("GET")
+                    'sb.Append(sUrlArg)
+                    'sb.AppendLine("")
+                    'sb.AppendLine()
+                    'sb.AppendLine(sBatch)
+                    'sb.AppendLine()
+
                 End If
+
 Skip_Item:
+            Next i
 
-
-                Next i
-
-                sLoc = "9"
-
-
-
+            sLoc = "9"
 
             strBatchRequest = sb.ToString
 
@@ -1420,52 +1435,81 @@ Skip_Item:
             k = 0
             sTaxable = ""
             Dim arValue As JsonArray, oneItem As JsonObject
-            If UCase(sCompanyCustomized) = "ANDERSON" Then
-                'Custom Price Handling for Anderson Door
-                For i = 0 To arParse.Count - 1
+            For i = 0 To arParse.Count - 1
 
-                    objItem = objitems(k)
+                objItem = objitems(k)
+                sPrefix = objItem("sPrefix")
+
+
+                If UCase(sCompanyCustomized) = "ANDERSON" And (sPrefix = "BD_" Or sPrefix = "UC_" Or sPrefix = "UG_") Then
+                    'Custom Price Handling for Anderson Door
+
                     itemid = objItem("itemid").ToString
                     clientid = objItem("clientid").ToString
                     quantity = objItem("quantity").ToDouble
-                    rd_doorheight = Math.Round(CDbl(objItem("rd_doorheight")), 4)
-                    rd_doorwidth = Math.Round(CDbl(objItem("rd_doorwidth")), 4)
+
+                    dealerprice = 0
+                    description = ""
+                    customerPrice = 0
+                    dCost = 0
+                    sTaxable = "N"
+                    oPriceBreaks = Nothing
+                    msg = ""
 
                     oneResponse = arParse(i)
                     jsResponse = ParseResponse(oneResponse)
-                    arValue = jsResponse("value")
 
-                    If arValue.Count = 0 Then
-                        sLoc = "B1: No Price Found for item: " & itemid & " width: " & rd_doorwidth & " height: " & rd_doorheight
-                        Dim ex1 As New Exception()
-                        Throw ex1
-                    ElseIf arValue.Count > 1 Then
-                        sLoc = "B1: More than one Price found for item:  " & itemid & " width: " & rd_doorwidth & " height: " & rd_doorheight
-                        Dim ex1 As New Exception()
-                        Throw ex1
+                    If sPrefix = "UG_" Then
+                        oneItem = jsResponse
+                    Else 'BD_,UC_
+                        rd_doorheight = Math.Round(CDbl(objItem("rd_doorheight")), 4)
+                        rd_doorwidth = Math.Round(CDbl(objItem("rd_doorwidth")), 4)
+
+                        arValue = jsResponse("value")
+
+                        If arValue.Count = 0 Then
+                            itemidResponse = itemid
+                            sLoc = "B1: No Price Found for item: " & itemid & " width: " & rd_doorwidth & " height: " & rd_doorheight
+                            Dim ex1 As New Exception()
+                            Throw ex1
+                        ElseIf arValue.Count > 1 Then
+                            itemidResponse = itemid
+                            sLoc = "B1: More than one Price found for item:  " & itemid & " width: " & rd_doorwidth & " height: " & rd_doorheight
+                            Dim ex1 As New Exception()
+                            Throw ex1
+                        End If
+
+                        oneItem = arValue(0)
+
                     End If
 
-                    oneItem = arValue(0)
-                    Dim objDoor, objDet As JsonObject
-                    objDoor = oneItem("JC1_BASE_DOOR")
-                    objDet = oneItem("JC1_BASE_DOOR/JC1_BASE_DOOR_DETCollection")
+                    Select Case sPrefix
+                        Case "BD_"
+                            objMain = oneItem("JC1_BASE_DOOR")
+                            objDet = oneItem("JC1_BASE_DOOR/JC1_BASE_DOOR_DETCollection")
+                            customerPrice = objDet("U_Price").ToString
+                            description = objMain("Name").ToString
+                            msg = "W=" & rd_doorwidth.ToString & " H=" & rd_doorheight.ToString
+                        Case "UC_"
+                            objMain = oneItem("JC1_UPCHARGE")
+                            objDet = oneItem("JC1_UPCHARGE/JC1_UPCHARGE_DETCollection")
+                            description = objMain("Name").ToString
+                            customerPrice = objDet("U_Price").ToString
+                            msg = "W=" & rd_doorwidth.ToString & " H=" & rd_doorheight.ToString
+                        Case "UG_"
+                            itemid = oneItem("Code")
+                            description = oneItem("Name")
+                            customerPrice = oneItem("U_Price").ToString
+                            msg = ""
+                    End Select
 
 
-                    description = objDoor("Name").ToString
-                    customerPrice = objDet("U_Price").ToString
 
-                    msg = "W=" & rd_doorwidth.ToString & " H=" & rd_doorheight.ToString
                     WriteOneItem(w, clientid, itemid, False, quantity, description, customerPrice, dCost, sTaxable, dealerprice, oPriceBreaks, msg)
+                    j = 0
                     k = k + 1
 
-                Next
-                j = 0
-
-            Else 'Standard price handling
-
-                For i = 0 To arParse.Count - 1
-
-
+                Else 'Standard price handling
                     oneResponse = arParse(i)
                     jsResponse = ParseResponse(oneResponse)
 
@@ -1473,12 +1517,23 @@ Skip_Item:
 
                         Case 0
 
+
+                            dealerprice = 0
+                            description = ""
+                            customerPrice = 0
+                            dCost = 0
+                            sTaxable = "N"
+                            oPriceBreaks = Nothing
+                            msg = ""
+
                             oItemJson = objitems(k)
                             itemidResponse = oItemJson("itemid")
+                            description = ""
                             sVatLiable = jsResponse("VatLiable")
                             AvgStdPrice = jsResponse("AvgStdPrice").ToString
                             sTaxable = GetTaxable(sVatLiable)
                             j = 1
+                            GoTo Next_I
 
                         Case 1
 
@@ -1515,6 +1570,7 @@ Skip_Item:
 
                             customerPrice = price
                             j = 2
+                            GoTo Next_I
 
                         Case 2
 
@@ -1527,6 +1583,8 @@ Skip_Item:
                             End If
 
                             j = 3
+
+                            GoTo Next_I
 
 
                         Case 3
@@ -1569,16 +1627,28 @@ Skip_Item:
                             'End If
 
                             WriteOneItem(w, clientid, itemid, False, quantity, description, customerPrice, dCost, sTaxable, dealerprice, oPriceBreaks, msg)
+                            j = 4
 
-                            j = 0
-                            k = k + 1
+
+
 
                     End Select
 
-                Next
 
-            End If
 
+
+
+
+                    j = 0
+                    k = k + 1
+
+
+                End If 'regular pricing
+
+
+Next_I:
+
+            Next
 
             w.WriteEndArray() 'End Array of Items
 
@@ -7070,10 +7140,10 @@ Next_line:
 
                 Else
                     Dim ex As New Exception("Generic Item not defined for this model.")
-                        Throw ex
-                    End If
-
+                    Throw ex
                 End If
+
+            End If
 
             GetItemDesc(oCompany, sConfigItemCode, sFactory, sSalesitem)
             oOrderJS.Add("U_JC1_Factory", sFactory)
@@ -7099,9 +7169,9 @@ Next_line:
                 'skip carton for testing
             ElseIf sCartonID = "" Then
                 sCartonID = HandleCartonID(sFactory, dConfigTotalQty, dtCarton, True)
-                    oOrderJS.Add("U_JC1_Carton", sCartonID)
-                    oOrderJS.Add("U_CON_CartonShipdat", dtCarton.ToString("yyyy-MM-dd"))
-                End If
+                oOrderJS.Add("U_JC1_Carton", sCartonID)
+                oOrderJS.Add("U_CON_CartonShipdat", dtCarton.ToString("yyyy-MM-dd"))
+            End If
 
 
 
@@ -7203,14 +7273,14 @@ Next_line:
 
             Else
                 Dim ex As New Exception("Generic Item not defined for this model.")
-                    Throw ex
-                End If
-
+                Throw ex
             End If
 
+        End If
 
 
-            iCount = 0
+
+        iCount = 0
         If bAdd Then
             'First time so just add.
             BreakOutQtySL(oOrderJS, dConfigTotalQty, dLinePrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscPct, bAdd, oQuoteHeader, bTaxLiable)
@@ -7958,20 +8028,20 @@ next_item:
                                 sDescription = oProducListConfig.SmartDescription
                             End If
                         ElseIf UCase(SCustItemDesc) = "TWOANSWERS" Then
-                                sDescription = ""
-                                iAnswers = 0
-                                'For Each oCAnswerText In oProductListPartQuestion.Answers
-                                '    If iAnswers >= 2 Then
-                                '        Exit For
-                                '    End If
+                            sDescription = ""
+                            iAnswers = 0
+                            'For Each oCAnswerText In oProductListPartQuestion.Answers
+                            '    If iAnswers >= 2 Then
+                            '        Exit For
+                            '    End If
 
 
-                                '    iAnswers += 1
-                                'Next
-                                'User the first two answers as the description
+                            '    iAnswers += 1
+                            'Next
+                            'User the first two answers as the description
 
-                            Else
-                                sDescription = oProducListConfig.ModelName & " - " & sFirstItemDesc
+                        Else
+                            sDescription = oProducListConfig.ModelName & " - " & sFirstItemDesc
                         End If
                     Else
                         sDescription = oProducListConfig.ModelName & " - " & sBOM
