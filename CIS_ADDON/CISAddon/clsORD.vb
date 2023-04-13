@@ -81,6 +81,8 @@ Public Class clsORD
     Private oCIS_API As CIS_API.CIS_API5
     Private objCarton As clsCarton
     Private objSmartPart As clsSmartPart
+    Private objFileImport As clsFileImport
+    Private objFileDialog As clsFileDialog
     Private objPrintConf As clsPrintConf
     Public Shared oOrd As clsORD
     Public bResources As Boolean
@@ -95,7 +97,7 @@ Public Class clsORD
     Public bHANA As Boolean
     Private bLeads As Boolean
     Public sVersion As String
-    Private objLicense As clsLicense
+    Public objLicense As clsLicense
     Private oCISDLL2 As clsCISDLL2
     Private bVat As Boolean
     Public sTempFld As String
@@ -180,6 +182,8 @@ Public Class clsORD
             objPrintConf = New clsPrintConf(oCompany, oApplication, oCISDLL2)
             objCarton = New clsCarton(oCompany, oApplication)
             objSmartPart = New clsSmartPart(oCompany, oApplication)
+            objFileImport = New clsFileImport(oCompany, oApplication, Me)
+
 
             Msg$ = "Class_New.0.2 - Event Filters"
 
@@ -200,6 +204,8 @@ Public Class clsORD
             al.Add("234000100")
             al.Add("JC1_License")
             al.Add("JC1_VENDOR_ID_MAST")
+            al.Add("JC1_IMPORTFILES")
+            '
             SetEventFilters(al)
 
 
@@ -223,7 +229,7 @@ Public Class clsORD
                         oPPSOne = New clsPPSOne(Me.oCompany, sItemGroup, ManageSerial, ManageBatch, sBomWhse)
                         oPPSOne.PPSOneSetup()
                     ElseIf sIntegration = "BXP" Then
-                        AddAlphaField("OITM", "BXPMTOPl", "BX MTO Item", 1, "Y,N", "Yes, No", "N")
+                        AddAlphaField("OITM", "BXPMTOPl", "BX MTO Item", 1, "Y, N", "Yes, No", "N")
                     ElseIf sIntegration = "ProductionOne" Then
                         '
                     Else
@@ -238,7 +244,7 @@ Public Class clsORD
             If sCurrentVersion.Trim <> sVersion Then
                 bUpdate = True
                 'Do The upgrade
-                oApplication.SetStatusBarMessage("CIS Connector Upgrading ", SAPbouiCOM.BoMessageTime.bmt_Long, False)
+                oApplication.SetStatusBarMessage("CIs Connector Upgrading ", SAPbouiCOM.BoMessageTime.bmt_Long, False)
 
                 sTname = "JC1_LICENSE"
                 'oProgressBar.Text = sTname
@@ -272,11 +278,11 @@ Public Class clsORD
                     'Configuration Records
                     AddOneConfigRecord("_LicName", "Licensee Name", "Y", sTname)
                     AddOneConfigRecord("_SAPNum", "SAP Customer Number", "Y", sTname)
-                    AddOneConfigRecord("_Version", "CIS Connector Addon Version", "N", sTname)
+                    AddOneConfigRecord("_Version", "CIs Connector Addon Version", "N", sTname)
                     AddOneConfigRecord("Custom", "Company Customizations ", "N", sTname)
                     AddOneConfigRecord("CustCISItm", "Custom CIS Item ", "N", sTname)
                     AddOneConfigRecord("CustItemDesc", "Custom Item Description", "N", sTname)
-                    'AddOneConfigRecord("Connect", "CIS Server Connection", "N", sTname)
+                    'AddOneConfigRecord("Connect", "CIs Server Connection", "N", sTname)
                     AddOneConfigRecord("Browser", "Browser", "N", sTname, "chrome.exe")
                     AddOneConfigRecord("ConfgStr", "Configurator String", "N", sTname, "<CISConfiguratorUrl>")
                     AddOneConfigRecord("CISSynch", "Synch Items to CIS", "N", sTname)
@@ -284,7 +290,7 @@ Public Class clsORD
                     AddOneConfigRecord("CISSynBP", "Synch BPs To CIS", "N", sTname)
                     AddOneConfigRecord("CISSynBz", "Synch BPs To CIS from Form", "Y", sTname)
                     AddOneConfigRecord("CISSynST", "Synch ShipTo's To CIS", "Y", sTname)
-                    AddOneConfigRecord("CISSynLd", "Synch Leads To CIS", "N", sTname)
+            AddOneConfigRecord("CISSynLd", "Synch Leads To CIS", "N", sTname)
                     AddOneConfigRecord("CISSynCn", "Synch BP Contacts To CIS", "N", sTname)
                     AddOneConfigRecord("CISSyncd", "Create CIS Dealer Customers", "N", sTname)
                     AddOneConfigRecord("CISUrl", "CIS Web Service Url", "N", sTname)
@@ -474,11 +480,10 @@ Public Class clsORD
             sTname = "@" + sTname
             addField(sTname, "LicenKey", "LicenKey", db_Memo, 50000, st_None, "", "", "")
 
-
+            objLicense = New clsLicense(oCompany, oApplication, Me)
             If System.IO.File.Exists("TD16FOX.TXT") Then 'Developement file exists
                 bOK = True
             Else
-                objLicense = New clsLicense(oCompany, oApplication, Me)
                 bOK = objLicense.LicenseCheck()
             End If
 
@@ -985,6 +990,16 @@ Public Class clsORD
 
                 End Try
             End If
+
+            If UCase(sCompanyCustomized) = "ANDERSON" Then
+                'Do nothing
+            Else
+                'Turn off ANDERSON Menus
+                oMenu = oApplication.Menus.Item("43525")
+                oMenuItem = oMenu.SubMenus.Item("JC1_CIS_11")
+                oMenuItem.Enabled = False
+            End If
+
 
             If bVndSmtPt = False Then
                 Try
@@ -4109,6 +4124,11 @@ Next_Field:
                     oForm = LoadForm("SmartPart.srf", "JC1_VENDOR_ID_MAST")
                     objSmartPart.InitSmartPart(oForm, BubbleEvent)
 
+                Case "JC1_CIS_11"
+                    oForm = LoadForm("ImportDataFiles.xml", "JC1_IMPORTFILES")
+                    objFileImport.InitPriceImport(oForm, BubbleEvent)
+
+
             End Select
 
 
@@ -4170,6 +4190,10 @@ Next_Field:
                 Case "JC1_VENDOR_ID_MAST"
                     objSmartPart.SBO_Appln_ItemEvent(oForm, pVal, BubbleEvent)
 
+
+                Case "JC1_IMPORTFILES"
+
+                    objFileImport.SBO_Appln_ItemEvent(oForm, pVal, BubbleEvent)
 
                     'Case "134"
                     '    EventHandlerBP(oForm, pVal, BubbleEvent)

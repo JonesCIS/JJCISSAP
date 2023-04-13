@@ -9,6 +9,16 @@ Public Class clsLicense
     Private Const PRODUCT As String = "CIS"
 #Region "User Defined Objects For Licensing"
 
+    Public Sub New(oCompany_In As SAPbobsCOM.Company, oApplication_In As SAPbouiCOM.Application, oUtils_In As Object)
+
+        oCompany = oCompany_In
+        oApplication = oApplication_In
+        oUtils = oUtils_In
+        oSecurity = New clsScrSecurity(oUtils)
+
+
+    End Sub
+
     Public Function FormLoad(Optional ByVal sMode As String = "Normal") As SAPbouiCOM.Form
         Dim oForm As SAPbouiCOM.Form, uds As SAPbouiCOM.UserDataSource, oEdit As SAPbouiCOM.EditText
         Dim oCombo As SAPbouiCOM.ComboBox, oCheck As SAPbouiCOM.CheckBox
@@ -89,7 +99,7 @@ Public Class clsLicense
         Return oForm
 
     End Function
-    Private Sub GetFileName(ByVal oForm As SAPbouiCOM.Form, ByVal sItem As String)
+    Public Sub GetFileName(ByVal oForm As SAPbouiCOM.Form, ByVal sItem As String)
         Dim sCurrentPath, sStr As String, astr As String()
         Dim oDialog As clsFileDialog
 
@@ -931,13 +941,5 @@ Public Class clsLicense
 
 
 
-    Public Sub New(oCompany_In As SAPbobsCOM.Company, oApplication_In As SAPbouiCOM.Application, oUtils_In As Object)
 
-        oCompany = oCompany_In
-        oApplication = oApplication_In
-        oUtils = oUtils_In
-        oSecurity = New clsScrSecurity(oUtils)
-
-
-    End Sub
 End Class
