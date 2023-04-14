@@ -122,7 +122,7 @@ Public Class clsCISDLL2
     Private CTSession As String
     Public SAPDBName As String
     'This is to handle 
-    Private sTestCompany As String = "SBOTESTUS"
+    Public sTestCompany As String = "SBOTESTUS"
     Private dCISHdrDiscountPct As Double
     Public Enum CISAPIEncrType
         NONE
