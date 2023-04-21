@@ -358,9 +358,10 @@ Public Class clsFileImport
         Dim bFound As Boolean, UDO_Name, sSheet As String
         Dim oHeader, oDetail As JsonObject, oDetails As JsonArray
         Dim sKeyField As String
+        Dim companyService As SAPbobsCOM.CompanyService
 
 
-
+        companyService = oCompany.GetCompanyService()
         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
         'If sJrnlID.Trim = "" Then
         '    sDate = ""
@@ -430,6 +431,7 @@ Public Class clsFileImport
                     iFirstDataCol = 2
                     sSheet = "Model$"
 
+
                 Case 2
                     UDO_Name = "JC1_UPCHARGE"
                     sKeyField = "Code"
@@ -448,6 +450,7 @@ Public Class clsFileImport
                     sSheet = "Glass$"
             End Select
 
+            oGeneralService = companyService.GetGeneralService(UDO_Name)
             objDS = GetSheetData(dtSchema, sSheet, Connstring)
 
             oApplication.StatusBar.SetText("Deleting " & UDO_Name, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Success)
@@ -464,9 +467,9 @@ Public Class clsFileImport
 
                         For iCol = iFirstDataCol To objDS.Tables(0).Columns.Count - 1
                             If IsNothing(objDS.Tables(0).Rows(iHeaderRow)(iCol)) Then
-                                Exit For 'first blank column header - go to next row
+                                GoTo Next_Column 'first blank column header - go to next Column
                             ElseIf objDS.Tables(0).Rows(iHeaderRow)(iCol).ToString.Trim = "" Then
-                                Exit For 'first blank column header - go to next row
+                                GoTo Next_Column  'first blank column header - go to next column
                             Else
                                 sCode = objDS.Tables(0).Rows(iHeaderRow)(iCol)
                                 sName = objDS.Tables(0).Rows(iNameRow)(iCol)
@@ -496,9 +499,10 @@ Public Class clsFileImport
 
                                 Next
                                 oHeader("Details") = oDetails
-                                InsertUDOData(UDO_Name, oHeader)
+                                InsertUDOData(oGeneralService, UDO_Name, oHeader)
                                 iRecCount = iRecCount + 1
                             End If
+Next_Column:
                         Next
 
                     Case "Glass$" 'Glass
@@ -522,7 +526,7 @@ Public Class clsFileImport
                             oHeader("Code") = sCode
                             oHeader("Name") = sName
                             oHeader("U_Price") = dPrice
-                            InsertUDOData(UDO_Name, oHeader)
+                            InsertUDOData(oGeneralService, UDO_Name, oHeader)
                             iRecCount = iRecCount + 1
                         Next
 
@@ -710,6 +714,12 @@ Public Class clsFileImport
         Dim iRet, iErr As Integer, sErr As String
         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
+        iRet = oApplication.MessageBox("Recalc BOM Prices", 1, "Yes", "No")
+        If iRet <> 1 Then
+            Exit Sub
+        End If
+
+
         oApplication.StatusBar.SetText("Updating Price Lists", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Success)
 
 
@@ -892,10 +902,15 @@ Public Class clsFileImport
 
     End Sub
     Private Sub ImportData(ByVal oForm As SAPbouiCOM.Form, ByVal pval As SAPbouiCOM.ItemEvent, sItem As String)
-        Dim sCurrentPath, sStr As String, astr As String()
+        Dim sCurrentPath, sStr As String, astr As String(), iRet As Integer
 
-        sCurrentPath = oForm.Items.Item(sItem).Specific.Value
-        ReadDataFile(sCurrentPath, pval)
+
+        iRet = oApplication.MessageBox("Clear Current Prices and Import?", 1, "Yes", "No")
+        If iRet = 1 Then
+            sCurrentPath = oForm.Items.Item(sItem).Specific.Value
+            ReadDataFile(sCurrentPath, pval)
+        End If
+
 
 
     End Sub
@@ -1004,10 +1019,10 @@ Public Class clsFileImport
 
 
     End Function
-    Public Function InsertUDOData(sUDO As String, jsData As JsonObject) As Boolean
+    Public Function InsertUDOData(oGeneralService As SAPbobsCOM.GeneralService, sUDO As String, jsData As JsonObject) As Boolean
         Dim oDBDS, oDBDSHdr As SAPbouiCOM.DBDataSource
         Dim oMatrix As SAPbouiCOM.Matrix, dDfltAmt As Double
-        Dim oGeneralData As SAPbobsCOM.GeneralData, oGeneralService As SAPbobsCOM.GeneralService
+        Dim oGeneralData As SAPbobsCOM.GeneralData
         Dim sFreq As String, bFound As Boolean
         Dim sDate, dtLstBilDt, dtNxtBilDt, dtFrstBilDt, dtChrgLstBilDt As Date
         Dim arFields(), arField() As String, i As Integer
@@ -1019,13 +1034,12 @@ Public Class clsFileImport
 
         Try
 
-
             companyService = oCompany.GetCompanyService
             sUDO_DET = sUDO & "_DET"
 
 
             'Get a handle to the UDO
-            oGeneralService = companyService.GetGeneralService(sUDO)
+            'oGeneralService = companyService.GetGeneralService(sUDO)
             oGeneralData = oGeneralService.GetDataInterface(SAPbobsCOM.GeneralServiceDataInterfaces.gsGeneralData)
             oGeneralData.SetProperty("Code", jsData("Code"))
             oGeneralData.SetProperty("Name", jsData("Name"))
