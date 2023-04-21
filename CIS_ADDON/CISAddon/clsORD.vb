@@ -114,6 +114,7 @@ Public Class clsORD
     Public bBtnCpyCnfg As Boolean
     Public sBtnCpyCnfg As String
     Public bBOMForceNew As Boolean
+    Public sBomDfltPrc As String
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -183,6 +184,9 @@ Public Class clsORD
             objCarton = New clsCarton(oCompany, oApplication)
             objSmartPart = New clsSmartPart(oCompany, oApplication)
             objFileImport = New clsFileImport(oCompany, oApplication, Me)
+            'sBomDfltPrc
+            GetOneConfigRec("BomDfltPrc", sYN, sBomDfltPrc)
+            objFileImport.sBomDfltPrcLst = sBomDfltPrc
 
 
             Msg$ = "Class_New.0.2 - Event Filters"
@@ -580,6 +584,8 @@ Public Class clsORD
             Else
                 bLeads = False
             End If
+
+
 
             'PyTermsKey
             GetOneConfigRec("PyTermsKey", sYN, sValue)

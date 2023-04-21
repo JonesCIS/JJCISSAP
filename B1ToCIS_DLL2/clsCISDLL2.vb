@@ -136,7 +136,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.17"
+        sVersion = "17.18"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -7538,13 +7538,13 @@ Next_line:
         Dim iErr, iRet As Integer, serr, description As String
         'Dim oItem As SAPbobsCOM.Items
         Dim sDescription, sSmartPartItemCode As String
-        Dim CRLF As String, bCreate, bFound As Boolean
+        Dim CRLF As String, bCreate, bFound, bCISNotInBOM As Boolean
         Dim ar(), sBomType As String
         Dim oProducListConfigContents() As CIS_API.clsProductListQuestion
         Dim oQuestion As New CIS_API.clsProductListQuestion
         Dim oQuestions() As CIS_API.clsProductListQuestion
         Dim bBomFound, bBomExists As Boolean, dQty As Double
-        Dim sFirstItemDesc As String = ""
+        Dim sFirstItemDesc As String = "", dRD_DoorWidth, dRD_DoorHeight As Double
         Dim sFirstItemGroup As String = ""
         Dim sSmartItmGrp As String = ""
         Dim BomOverrideItem As String = ""
@@ -7579,6 +7579,11 @@ Next_line:
 
         dQty2 = 1
 
+        If sCompanyCustomized = "ANDERSON" Then
+            bQuoteBuilder = True
+        End If
+
+
         Try
 
             If bServiceLayer = False Then
@@ -7598,6 +7603,7 @@ Next_line:
             lTotalFeet = New List(Of Double)
             lQty = New List(Of Double)
             sResList = ""
+            bCISNotInBOM = False
 
             For Each oProductListItem In oProducListConfigContents 'oProducListConfig.Contents 'oContents
                 QuestionIDTag = ""
@@ -7711,9 +7717,30 @@ Next_line:
                                                 For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
                                                     sFieldName = OneExtraField.Name
                                                     sFieldValue = OneExtraField.Value
-                                                    If sFieldName = "dealerprice" Then
-                                                        dPrice = sFieldValue
-                                                    End If
+                                                    Select Case sFieldName
+                                                        Case "RD_DoorWidth"
+                                                            If IsNumeric(sFieldValue) Then
+                                                                If CDbl(sFieldValue) > 0 And dRD_DoorWidth = 0 Then
+                                                                    dRD_DoorWidth = sFieldValue
+                                                                End If
+                                                            End If
+                                                        Case "RD_DoorHeigt"
+                                                            If IsNumeric(sFieldValue) Then
+                                                                If CDbl(sFieldValue) > 0 And dRD_DoorHeight = 0 Then
+                                                                    dRD_DoorHeight = sFieldValue
+                                                                End If
+                                                            End If
+                                                        Case "JC1_CISNotInBOM"
+                                                            If sFieldValue = "Y" Then
+                                                                bCISNotInBOM = True
+                                                            ElseIf sFieldValue = "N" Then
+                                                                bCISNotInBOM = False
+                                                            Else
+                                                                bCISNotInBOM = False
+                                                            End If
+                                                        Case "dealerprice"
+                                                            dPrice = sFieldValue
+                                                    End Select
                                                 Next
                                             End If
 

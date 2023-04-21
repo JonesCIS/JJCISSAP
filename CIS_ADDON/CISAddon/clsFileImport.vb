@@ -16,9 +16,7 @@ Public Class clsFileImport
     Public oApplication As SAPbouiCOM.Application
     Private oUtils As Object
     Public sTestCompany As String = "SBOTESTUS"
-
-
-
+    Public sBomDfltPrcLst As String
 
 
 #End Region
@@ -34,15 +32,17 @@ Public Class clsFileImport
     Public Function InitPriceImport(oForm As SAPbouiCOM.Form, ByRef BubbleEvent As Boolean) As SAPbouiCOM.Form
         Dim oItem As SAPbouiCOM.Item, oEditText As SAPbouiCOM.EditText
 
-
-        If sTestCompany = oCompany.CompanyDB Then
-
+        If oCompany.CompanyDB = sTestCompany Then
 
             oItem = oForm.Items.Item("txtFile")
             oEditText = oItem.Specific
             oEditText.Value = "C:\Users\mel\Google Drive\2022\Anderson Door\PriceData\Pricing Table Book 3.7.23.xlsx"
 
+            oItem = oForm.Items.Item("txtBOM")
+            oEditText = oItem.Specific
+            oEditText.Value = "CBM1000091"
         End If
+
 
     End Function
 
@@ -695,20 +695,78 @@ Public Class clsFileImport
                         ImportData(oForm, pval, "txtFile")
                     Case "btnTest"
                         TestButton(oForm)
+                    Case "btnUpdate"
+                        UpdatePriceList(oForm)
                 End Select
-
-
 
             End If
 
         End If
 
     End Sub
+    Private Sub UpdatePriceList(ByVal oForm As SAPbouiCOM.Form)
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String, dPrice As Double, sCode As String
+        Dim oOITM As SAPbobsCOM.Items, bFound, bUpdated As Boolean, i As Integer
+        Dim iRet, iErr As Integer, sErr As String
+        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+        oApplication.StatusBar.SetText("Updating Price Lists", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Success)
+
+
+        sSQL = "SELECT T0.""Code"" FROM OITT T0 WHERE T0.""U_JC1_RD_DoorWidth"" > 0"
+        rs.DoQuery(sSQL)
+        Do While Not rs.EoF
+            sCode = rs.Fields.Item(0).Value
+            dPrice = ReCalcBOMPrice(oForm, sCode)
+            'Update the Price List
+            oOITM = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oItems)
+            bFound = oOITM.GetByKey(sCode)
+
+            If bFound = False Then
+                Dim ex As New Exception("Item not found. Item: " & sCode)
+                Throw ex
+            End If
+
+            bUpdated = False
+            For i = 0 To oOITM.PriceList.Count - 1
+                oOITM.PriceList.SetCurrentLine(i)
+                If oOITM.PriceList.BasePriceList = CInt(sBomDfltPrcLst) Then
+
+                    oOITM.PriceList.Price = dPrice
+                    bUpdated = True
+                    Exit For
+                End If
+            Next
+
+            If bUpdated = False Then
+                Dim ex1 As New Exception("UpdateItemPrice Error: Base Price List not Found")
+                Throw ex1
+            End If
+
+
+            iRet = oOITM.Update()
+            If iRet <> 0 Then
+                oCompany.GetLastError(iErr, sErr)
+                Dim ex1 As New Exception("UpdateItemPrice Error: " & sErr)
+                Throw ex1
+            End If
+
+            rs.MoveNext()
+
+        Loop
+
+        oApplication.StatusBar.SetText("Price List Updated", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Success)
+
+
+
+    End Sub
+
     Private Sub TestButton(ByVal oForm As SAPbouiCOM.Form)
+        Dim sBOM As String, dPrice As Double
 
-        ReCalcBOMPrice(oForm, "CBM1000091")
-
-        'Post to price list
+        sBOM = oForm.Items.Item("txtBOM").Specific.value
+        dPrice = ReCalcBOMPrice(oForm, sBOM)
+        oForm.Items.Item("txtPrice").Specific.value = dPrice.ToString
 
 
     End Sub
