@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AddOnRegData xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" SlientInstallation="No" SlientUpgrade="No" Partnernmsp="JC1" SchemaVersion="3.0" Type="" MultipleVersion="false" OnDemand="" OnPremise="" ExtName="CIS Configurator" ExtVersion="16.48" Contdata="" Partner="CIS " DBType="Both" ClientType="A">
+  <Validity>
+    <SBOCompatibility>
+      <Version From="900.000.00" To="999.999.99" />
+    </SBOCompatibility>
+  </Validity>
+  <Configuration>
+    <Repository>
+      <Properties />
+    </Repository>
+    <Deployment>
+      <Properties />
+    </Deployment>
+    <Assignment>
+      <Properties />
+    </Assignment>
+  </Configuration>
+  <Addons>
+    <Addon Name="CIS Connector 12.40" Group="" ForceFlag="" Visible="" AutoAssign="" SelfUpgrd="">
+      <x86 AddonExe="" AddonSig="">
+        <Installation>
+          <Files />
+        </Installation>
+        <Uninstallation>
+          <Files />
+        </Uninstallation>
+      </x86>
+      <x64 AddonExe="E:\GitLocalRepo\cis_source1\Distribution\Lightweight_Distrib\64\CISAddon.exe" AddonSig="">
+        <Installation>
+          <Files>
+            <File FileName="CartonID.srf">
+              <Actions />
+            </File>
+            <File FileName="CISAddon.exe">
+              <Actions />
+            </File>
+            <File FileName="CISDLL2.dll">
+              <Actions />
+            </File>
+            <File FileName="Interop.SAPbobsCOM.dll">
+              <Actions />
+            </File>
+            <File FileName="Interop.SAPbouiCOM.dll">
+              <Actions />
+            </File>
+            <File FileName="Jayrock.Json.dll">
+              <Actions />
+            </File>
+            <File FileName="License.xml">
+              <Actions />
+            </File>
+            <File FileName="LicenseText.txt">
+              <Actions />
+            </File>
+            <File FileName="Menus.xml">
+              <Actions />
+            </File>
+            <File FileName="PrintCustConf.srf">
+              <Actions />
+            </File>
+            <File FileName="SmartPart.srf">
+              <Actions />
+            </File>
+          </Files>
+        </Installation>
+        <Uninstallation>
+          <Files>
+            <File FileName="CartonID.srf">
+              <Actions />
+            </File>
+            <File FileName="CISAddon.exe">
+              <Actions />
+            </File>
+            <File FileName="CISDLL2.dll">
+              <Actions />
+            </File>
+            <File FileName="Interop.SAPbobsCOM.dll">
+              <Actions />
+            </File>
+            <File FileName="Interop.SAPbouiCOM.dll">
+              <Actions />
+            </File>
+            <File FileName="Jayrock.Json.dll">
+              <Actions />
+            </File>
+            <File FileName="License.xml">
+              <Actions />
+            </File>
+            <File FileName="LicenseText.txt">
+              <Actions />
+            </File>
+            <File FileName="Menus.xml">
+              <Actions />
+            </File>
+            <File FileName="PrintCustConf.srf">
+              <Actions />
+            </File>
+            <File FileName="SmartPart.srf">
+              <Actions />
+            </File>
+          </Files>
+        </Uninstallation>
+      </x64>
+    </Addon>
+  </Addons>
+  <XApps>
+    <XApp Name="" Path="" FileName="" />
+  </XApps>
+  <UDQs>
+    <UDQ udqname="">
+      <Hana FileName="" />
+    </UDQ>
+  </UDQs>
+</AddOnRegData>
