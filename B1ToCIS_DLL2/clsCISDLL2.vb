@@ -1452,7 +1452,7 @@ Skip_Item:
                     description = ""
                     customerPrice = 0
                     dCost = 0
-                    sTaxable = "N"
+                    sTaxable = "0"
                     oPriceBreaks = Nothing
                     msg = ""
 
@@ -1522,7 +1522,7 @@ Skip_Item:
                             description = ""
                             customerPrice = 0
                             dCost = 0
-                            sTaxable = "N"
+                            sTaxable = "0"
                             oPriceBreaks = Nothing
                             msg = ""
 
