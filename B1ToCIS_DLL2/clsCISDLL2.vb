@@ -136,7 +136,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.20"
+        sVersion = "17.21"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -3860,7 +3860,7 @@ Curr_return:
                 If SAPDBName = sTestCompany Then
                     'Skip this if in test company
 
-                ElseIf oCompany.CompanyName = sTestCompany Then
+                    'ElseIf oCompany.CompanyName = sTestCompany Then
                     'Skip this if in test company
                 Else
                     Try
@@ -7146,7 +7146,8 @@ Next_line:
             End If
 
             GetItemDesc(oCompany, sConfigItemCode, sFactory, sSalesitem)
-            oOrderJS.Add("U_JC1_Factory", sFactory)
+            AddOrUpdateJSONField(oOrderJS, False, "U_JC1_Factory", sFactory)
+            'oOrderJS.Add("U_JC1_Factory", sFactory)
             'oOrdr.UserFields.Fields.Item("U_JC1_Factory").Value = sFactory
 
             If sFactory.Trim = "" Then
@@ -7172,9 +7173,6 @@ Next_line:
                 oOrderJS.Add("U_JC1_Carton", sCartonID)
                 oOrderJS.Add("U_CON_CartonShipdat", dtCarton.ToString("yyyy-MM-dd"))
             End If
-
-
-
 
         Catch ex As Exception
             Dim ex1 As New Exception("HandleOnRiteCartonSL " & ex.Message)
@@ -11088,11 +11086,15 @@ Next_Bom_Item:
                 sDocNum = UNAPPROVED
                 sDocEntry = 0
             Else
-                sDocNum = oJsonOrder("DocNum").ToString
-                sDocEntry = oJsonOrder("DocEntry").ToString
+                If bUpdate Then
+                    sDocNum = oOrderJS("DocNum").ToString
+                    sDocEntry = oOrderJS("DocEntry").ToString
+                Else
+                    sDocNum = oJsonOrder("DocNum").ToString
+                    sDocEntry = oJsonOrder("DocEntry").ToString
+                End If
+
             End If
-
-
 
             Return sDocNum
 
@@ -11706,7 +11708,8 @@ Next_Bom_Item:
             'Count the orders for this carton
             sCommand = "Orders?$inlinecount=allpages&$filter=U_JC1_Carton eq '" & sCode & "'"
             jsORD = Get_PostJson("GET", sCommand)
-            iOrders = jsORD("@odata.count")
+            s = jsORD("@odata.count").ToString()
+            iOrders = CInt(s)
 
             'Count the units for this carton
             iUnits = 0

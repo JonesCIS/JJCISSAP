@@ -1,1 +1,0 @@
-﻿<%@ WebService Language="VB" CodeBehind="B1ToCIS_WS.asmx.vb" Class="B1ToCIS_WS.B1ToCIS_WS" %>

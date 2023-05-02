@@ -1,5 +1,7 @@
+C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\CISAddon.exe.config
 C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\CISAddon.exe
 C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\CISAddon.pdb
+C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\CISAddon.xml
 C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\CISDLL2.dll
 C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\CISDLL2.pdb
 C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\CISDLL2.xml
@@ -12,9 +14,7 @@ C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.vbproj.Resolv
 C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.Resources.resources
 C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.vbproj.GenerateResource.cache
 C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.vbproj.CoreCompileInputs.cache
+C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.vbproj.CopyComplete
 C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.exe
 C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.xml
 C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.pdb
-C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\CISAddon.exe.config
-C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\CISAddon.xml
-C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\obj\Debug\CISAddon.vbproj.CopyComplete

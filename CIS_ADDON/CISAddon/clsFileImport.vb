@@ -36,9 +36,10 @@ Public Class clsFileImport
 
             oItem = oForm.Items.Item("txtFile")
             oEditText = oItem.Specific
-            oEditText.Value = "C:\Users\mel\Google Drive\2022\Anderson Door\PriceData\Pricing Table Book 3.7.23.xlsx"
+            oEditText.Value = "C:\Users\mel\Google Drive\2022\Anderson Door\PriceData\Pricing Table Book 3.7.23 Clean.xlsx"
+            'Pricing Table Book 3.7.23 Clean.xlsx
 
-            oItem = oForm.Items.Item("txtBOM")
+            oItem = oForm.Items.Item("txtItem")
             oEditText = oItem.Specific
             oEditText.Value = "CBM1000091"
         End If
@@ -714,135 +715,154 @@ Next_Column:
         Dim iRet, iErr As Integer, sErr As String
         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
-        iRet = oApplication.MessageBox("Recalc BOM Prices", 1, "Yes", "No")
-        If iRet <> 1 Then
-            Exit Sub
-        End If
+        Try
 
 
-        oApplication.StatusBar.SetText("Updating Price Lists", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Success)
 
-
-        sSQL = "SELECT T0.""Code"" FROM OITT T0 WHERE T0.""U_JC1_RD_DoorWidth"" > 0"
-        rs.DoQuery(sSQL)
-        Do While Not rs.EoF
-            sCode = rs.Fields.Item(0).Value
-            dPrice = ReCalcBOMPrice(oForm, sCode)
-            'Update the Price List
-            oOITM = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oItems)
-            bFound = oOITM.GetByKey(sCode)
-
-            If bFound = False Then
-                Dim ex As New Exception("Item not found. Item: " & sCode)
-                Throw ex
+            iRet = oApplication.MessageBox("Recalc Prices", 1, "Yes", "No")
+            If iRet <> 1 Then
+                Exit Sub
             End If
 
-            bUpdated = False
-            For i = 0 To oOITM.PriceList.Count - 1
-                oOITM.PriceList.SetCurrentLine(i)
-                If oOITM.PriceList.BasePriceList = CInt(sBomDfltPrcLst) Then
 
-                    oOITM.PriceList.Price = dPrice
-                    bUpdated = True
-                    Exit For
+            oApplication.StatusBar.SetText("Updating Price Lists", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Success)
+
+
+            sSQL = "SELECT T0.""ItemCode"" FROM OITM T0 WHERE T0.""U_JC1_RD_DoorWidth"" > 0"
+            rs.DoQuery(sSQL)
+            Do While Not rs.EoF
+                sCode = rs.Fields.Item(0).Value
+                dPrice = ReCalcItemPrice(oForm, sCode)
+                'Update the Price List
+                oOITM = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oItems)
+                bFound = oOITM.GetByKey(sCode)
+
+                If bFound = False Then
+                    Dim ex As New Exception("Item not found. Item: " & sCode)
+                    Throw ex
                 End If
-            Next
 
-            If bUpdated = False Then
-                Dim ex1 As New Exception("UpdateItemPrice Error: Base Price List not Found")
-                Throw ex1
-            End If
+                bUpdated = False
+                For i = 0 To oOITM.PriceList.Count - 1
+                    oOITM.PriceList.SetCurrentLine(i)
+                    If oOITM.PriceList.BasePriceList = CInt(sBomDfltPrcLst) Then
+
+                        oOITM.PriceList.Price = dPrice
+                        bUpdated = True
+                        Exit For
+                    End If
+                Next
+
+                If bUpdated = False Then
+                    Dim ex1 As New Exception("UpdateItemPrice Error: Base Price List not Found")
+                    Throw ex1
+                End If
 
 
-            iRet = oOITM.Update()
-            If iRet <> 0 Then
-                oCompany.GetLastError(iErr, sErr)
-                Dim ex1 As New Exception("UpdateItemPrice Error: " & sErr)
-                Throw ex1
-            End If
+                iRet = oOITM.Update()
+                If iRet <> 0 Then
+                    oCompany.GetLastError(iErr, sErr)
+                    Dim ex1 As New Exception("UpdateItemPrice Error: " & sErr)
+                    Throw ex1
+                End If
 
-            rs.MoveNext()
+                rs.MoveNext()
 
-        Loop
+            Loop
 
-        oApplication.StatusBar.SetText("Price List Updated", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Success)
+            oApplication.StatusBar.SetText("Price List Updated", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Success)
 
+
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("UpdatePriceList Error! " & ex.Message)
+            Throw ex1
+        End Try
 
 
     End Sub
 
     Private Sub TestButton(ByVal oForm As SAPbouiCOM.Form)
-        Dim sBOM As String, dPrice As Double
+        Dim sItem As String, dPrice As Double
 
-        sBOM = oForm.Items.Item("txtBOM").Specific.value
-        dPrice = ReCalcBOMPrice(oForm, sBOM)
+        sItem = oForm.Items.Item("txtItem").Specific.value
+        dPrice = ReCalcItemPrice(oForm, sItem)
         oForm.Items.Item("txtPrice").Specific.value = dPrice.ToString
 
 
     End Sub
-    Public Function ReCalcBOMPrice(oForm As SAPbouiCOM.Form, sBOM As String) As Double
+    Public Function ReCalcItemPrice(oForm As SAPbouiCOM.Form, sItem As String) As Double
         Dim dTotPrice, dPrice, dGlassPrice, dDiscount, dGlassQty As Double
-        Dim i As Integer, sFieldID, sFieldName, sCode, sGlassCode As String, sValue As String
-        Dim oBOM As SAPbobsCOM.ProductTrees, bFound As Boolean
+        Dim i As Integer, sFieldID, sFieldName, sCode, sGlassCode As String, sValue, sPrefix As String
+        Dim oOITM As SAPbobsCOM.Items, bFound As Boolean
         Dim dRndWidth As Double, dRndHeight As Double
 
-        ''Get the BOM
-        oBOM = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oProductTrees)
+        Try
 
-        bFound = oBOM.GetByKey(sBOM.Trim)
-        oBOM = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oProductTrees)
-        bFound = oBOM.GetByKey(sBOM.Trim)
-        If bFound = False Then
-            'Should never happen because BOM should already exist
-            Dim ex As New Exception("BOM not Found! " & sBOM)
+            dTotPrice = 0
+
+            ''Get the Item
+            oOITM = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oItems)
+            bFound = oOITM.GetByKey(sItem.Trim)
+            If bFound = False Then
+                'Should never happen because BOM should already exist
+                Dim ex As New Exception("Item not Found! " & sItem)
+                Throw ex
+            End If
+
+            dRndWidth = oOITM.UserFields.Fields.Item("U_JC1_RD_DoorWidth").Value
+            dRndHeight = oOITM.UserFields.Fields.Item("U_JC1_RD_DoorHeight").Value
+            dDiscount = oOITM.UserFields.Fields.Item("U_JC1_DI_SODiscount").Value
+            dDiscount = (100 - dDiscount) / 100
+
+            'Base Door
+            sCode = oOITM.UserFields.Fields.Item("U_JC1_BD_BaseDoor").Value
+            dPrice = GetPriceFromTable("@JC1_BASE_DOOR_DET", sCode, dRndWidth, dRndHeight)
+            dTotPrice = dTotPrice + dPrice
+            'Glass
+
+            'Look up glass price and extend, then add to totprice
+            sGlassCode = oOITM.UserFields.Fields.Item("U_JC1_UG_GLASS").Value
+            dGlassQty = oOITM.UserFields.Fields.Item("U_JC1_UG_GLASS_Qty").Value
+            dGlassPrice = GetPriceFromTable("@JC1_GLASS", sGlassCode, 0, 0)
+            dPrice = dGlassQty * dGlassPrice
+            dTotPrice = dTotPrice + dPrice
+
+            ''Scan the Upcharges and add to the price
+
+            For i = 0 To oOITM.UserFields.Fields.Count - 1
+                sFieldName = oOITM.UserFields.Fields.Item(i).Name
+                If sFieldName.Length >= 11 Then
+                    sPrefix = sFieldName.Substring(0, 9)
+                    If sPrefix = "U_JC1_UC_" Then
+                        sCode = oOITM.UserFields.Fields.Item(i).Value
+                        'get price from table
+                        dPrice = GetPriceFromTable("@JC1_UPCHARGE_DET", sCode, dRndWidth, dRndHeight)
+                        dTotPrice = dTotPrice + dPrice
+                    End If
+                Else
+                    ' Skip it and go to next - not an upcharge
+                End If
+                'If sPrefix.Length >= 9 Then
+                '    Select Case sPrefix
+                '        Case "U_JC1_UC_"
+                '            sCode = sValue
+                '            'get price from table
+                '            dPrice = GetPriceFromTable("@JC1_UPCHARGE_DET", sCode, dRndWidth, dRndHeight)
+                '            dTotPrice = dTotPrice + dPrice
+                '    End Select
+                'End If
+            Next
+
+            dTotPrice = Math.Round(dTotPrice * dDiscount, 2)
+
+            Return dTotPrice
+
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("ReCalcItemPrice Error! " & ex.Message)
             Throw ex
-        End If
-
-        dRndWidth = oBOM.UserFields.Fields.Item("U_JC1_RD_DoorWidth").Value
-        dRndHeight = oBOM.UserFields.Fields.Item("U_JC1_RD_DoorHeight").Value
-        dDiscount = oBOM.UserFields.Fields.Item("U_JC1_DI_SODiscount").Value
-        dDiscount = (100 - dDiscount) / 100
-
-        'Base Door
-        sCode = oBOM.UserFields.Fields.Item("U_JC1_BD_BaseDoor").Value
-        dPrice = GetPriceFromTable("@JC1_BASE_DOOR_DET", sCode, dRndWidth, dRndHeight)
-        dTotPrice = dTotPrice + dPrice
-        'Glass
-
-        'Look up glass price and extend, then add to totprice
-        sGlassCode = oBOM.UserFields.Fields.Item("U_JC1_UG_GLASS").Value
-        dGlassQty = oBOM.UserFields.Fields.Item("U_JC1_UG_GLASS_Qty").Value
-        dGlassPrice = GetPriceFromTable("@JC1_GLASS", sGlassCode, 0, 0)
-        dPrice = dGlassQty * dGlassPrice
-        dTotPrice = dTotPrice + dPrice
-
-        ''Scan the Upcharges and add to the price
-        dTotPrice = 0
-        For i = 0 To oBOM.UserFields.Fields.Count - 1
-
-            sFieldID = oBOM.UserFields.Fields.Item(i).FieldID
-            sFieldName = oBOM.UserFields.Fields.Item(i).Name
-            sValue = oBOM.UserFields.Fields.Item(i).Value.ToString
-
-
-            Select Case sFieldName.Substring(0, 9)
-                Case "U_JC1_UC_"
-                    sCode = sValue
-                    'get price from table
-                    dPrice = GetPriceFromTable("@JC1_UPCHARGE_DET", sCode, dRndWidth, dRndHeight)
-                    dTotPrice = dTotPrice + dPrice
-            End Select
-
-        Next
-
-
-        dTotPrice = Math.Round(dTotPrice * dDiscount, 2)
-
-        Return dTotPrice
-
-
-        ''Return
-
+        End Try
 
 
     End Function
