@@ -115,6 +115,8 @@ Public Class clsORD
     Public sBtnCpyCnfg As String
     Public bBOMForceNew As Boolean
     Public sBomDfltPrc As String
+    Public bBOMSmtPt As Boolean
+    Public sBOMSmtPt As String
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -315,7 +317,12 @@ Public Class clsORD
                     AddOneConfigRecord("ExtKeyCrypt", "External AES Crypt Key", "N", sTname)
                     AddOneConfigRecord("ExtHsk", "External Web Handshake", "N", sTname)
                     AddOneConfigRecord("B1Sych", "Synch Data to B1", "N", sTname)
-                    '
+                    AddOneConfigRecord("SalesOrd", "Enable Sales Order", "N", sTname)
+                    AddOneConfigRecord("Quote", "Enable Quote", "N", sTname)
+                    AddOneConfigRecord("Invoice", "Enable AR Invoice", "N", sTname)
+                    AddOneConfigRecord("ProdWO", "Enable Production Order", "N", sTname)
+
+                    'BOMConf                    '
                     AddOneConfigRecord("BOMWhse", "Default BOM Warehouse", "N", sTname)
                     AddOneConfigRecord("BOMType", "Production,Assembly,Sales,None,SmartPart,SPOrder", "Y", sTname, "Production")
                     AddOneConfigRecord("BOMSlsPr", "Update Sales BOM Price", "Y", sTname)
@@ -331,18 +338,11 @@ Public Class clsORD
                     AddOneConfigRecord("BOMSmtPt", "BOM UseSmartPart", "N", sTname)
                     AddOneConfigRecord("VndSmtPt", "Vendor SmartPart", "N", sTname)
                     AddOneConfigRecord("BomAnDsc", "Use Name Answer for Description", "N", sTname, "")
-                    '
-                    AddOneConfigRecord("SalesOrd", "Enable Sales Order", "N", sTname)
-                    AddOneConfigRecord("Quote", "Enable Quote", "N", sTname)
-                    AddOneConfigRecord("Invoice", "Enable AR Invoice", "N", sTname)
-                    AddOneConfigRecord("ProdWO", "Enable Production Order", "N", sTname)
                     AddOneConfigRecord("BOMConf", "Enable BOM Configuration", "N", sTname)
                     AddOneConfigRecord("OrdrDraft", "Create Order as Draft", "N", sTname)
                     AddOneConfigRecord("ShipToCreate", "Create ShipTo from CIS", "N", sTname)
                     AddOneConfigRecord("BomDebug", "", "N", sTname)
 
-
-                    'BOMConf
                     AddOneConfigRecord("CISAPIEncr", "CIS Encryption  0=NONE,1=AES,2=DES", "N", sTname, "1")
                     AddOneConfigRecord("CISAPIKey", "CIS API Key", "N", sTname)
                     AddOneConfigRecord("CISAPIUser", "CIS API User", "N", sTname)
@@ -618,13 +618,21 @@ Public Class clsORD
             End If
 
             'EURLocale
-
-            'EURLocale
             GetOneConfigRec("EURLocale", sYN, sValue)
             If sValue.Trim <> "" Then
                 EURLocale = sValue
                 oCISDLL2.EURLocale = EURLocale
             End If
+
+            'sBOMSmtPt 
+            GetOneConfigRec("BOMSmtPt", sYN, sBOMSmtPt)
+            If sYN = "Y" Then
+                bBOMSmtPt = True
+            Else
+                bBOMSmtPt = False
+            End If
+            oCISDLL2.bBOMSmtPt = bBOMSmtPt
+            oCISDLL2.sBOMSmtPt = sBOMSmtPt
 
             'Dealer1Price
             GetOneConfigRec("Dealer1Price", sYN, sValue)
@@ -926,16 +934,16 @@ Public Class clsORD
                     AddAlphaField("OITM", "JC1_UC_3Trk", "3"" Track Up-Charge", 50, "", "", "")
                     AddAlphaField("OITM", "JC1_UC_Panel", "Panel Up-Charge", 50, "", "", "")
                     AddAlphaField("OITM", "JC1_UC_DEH", "DEH Charge", 50, "", "", "")
-                    AddAlphaField("OITM", "JC1_UC_ExtraStrut", "Extra Struts", 50, "", "", "")
-                    AddAlphaField("OITM", "JC1_UC_Lift", "Lift Up-Charge", 50, "", "", "")
-                    AddAlphaField("OITM", "JC1_UC_AngleMount", "Angle Mount Charge", 50, "", "", "")
-                    AddAlphaField("OITM", "JC1_UC_OddWidth", "Odd Width Charge", 50, "", "", "")
-                    AddAlphaField("OITM", "JC1_UC_SolidShaft", "Solid Shaft Charge", 50, "", "", "")
-                    AddAlphaField("OITM", "JC1_UC_Spring", "Spring Cycle Upgrade", 50, "", "", "")
-                    AddAlphaField("OITM", "JC1_UC_Color", "Color Up-Charge", 50, "", "", "")
+                    AddAlphaField("OITM", "JC1_UC_EXTRASTRUT", "Extra Struts", 50, "", "", "")
+                    AddAlphaField("OITM", "JC1_UC_LIFT", "Lift Up-Charge", 50, "", "", "")
+                    AddAlphaField("OITM", "JC1_UC_ANGLEMOUNT", "Angle Mount Charge", 50, "", "", "")
+                    AddAlphaField("OITM", "JC1_UC_ODDWIDTH", "Odd Width Charge", 50, "", "", "")
+                    AddAlphaField("OITM", "JC1_UC_SOLIDSHAFT", "Solid Shaft Charge", 50, "", "", "")
+                    AddAlphaField("OITM", "JC1_UC_SPRING", "Spring Cycle Upgrade", 50, "", "", "")
+                    AddAlphaField("OITM", "JC1_UC_COLOR", "Color Up-Charge", 50, "", "", "")
                     AddAlphaField("OITM", "JC1_UG_GLASS", "Glass Charge", 50, "", "", "")
-                    addField("OITM", "JC1_UG_GLASS_Qty", "Glass Quantity", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
-                    addField("OITM", "JC1_DI_SODiscount", "Sections Only Discount", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Percentage, "", "", "")
+                    addField("OITM", "JC1_UG_GLASS_QTY", "Glass Quantity", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
+                    addField("OITM", "JC1_DI_SODISCOUNT", "Sections Only Discount", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Percentage, "", "", "")
 
 
                     'User Objects and Tables
@@ -6748,7 +6756,7 @@ Next_Field:
                     oEdit.Value = AnswerLineText
 
                     If bBOMSlsPr = True Then
-                        'Update the sales Bom Price from Configuration
+                        'Update the sales line Bom Price from Configuration
 
                         If bTreePricOn = True Then
                             oCol = oMatrix.Columns.Item("14")

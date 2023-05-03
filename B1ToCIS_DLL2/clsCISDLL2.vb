@@ -43,6 +43,7 @@ Public Class clsCISDLL2
     Public sCustomerConfirmation As String
     Public sVendorConfirmation As String
     Public bBOMSmtPt As Boolean
+    Public sBOMSmtPt As String
     Public bBOMForceNew
     Public sAltPrLst As String
     Public bAltPrLst As Boolean
@@ -3100,6 +3101,7 @@ Curr_return:
                     sCustomerConfirmation = sValue
                 Case "BOMSmtPt"
                     bBOMSmtPt = SetTrueFalse(sYN)
+                    sBOMSmtPt = sValue
                     'bBOMForceNew
                 Case "BOMForceNew"
                     bBOMForceNew = SetTrueFalse(sYN)
@@ -7537,7 +7539,7 @@ Next_line:
         'Dim oItem As SAPbobsCOM.Items
         Dim sDescription, sSmartPartItemCode As String
         Dim CRLF As String, bCreate, bFound, bCISNotInBOM As Boolean
-        Dim ar(), sBomType As String
+        Dim ar(), arUField(), sBomType As String
         Dim oProducListConfigContents() As CIS_API.clsProductListQuestion
         Dim oQuestion As New CIS_API.clsProductListQuestion
         Dim oQuestions() As CIS_API.clsProductListQuestion
@@ -7549,7 +7551,7 @@ Next_line:
         Dim B1_Desc_1 As String = ""
         Dim B1_Desc_2 As String = ""
         Dim QuestionIDTag = ""
-        Dim sItemCode, sResList As String
+        Dim sItemCode, sResList, sPrefix, sUfield, sUvalue As String
         Dim mmInches, mmFeet, mmPieces As Double
 
         CRLF = Chr(13) & Chr(10)
@@ -7630,10 +7632,26 @@ Next_line:
                                     If sCompanyCustomized = "ANDERSON" And oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Resource Then
                                         sResList &= "ItemId:" & sItemCode.Trim
                                         sResList &= ";Quantity:" & oProductListPartAggregate.Quantity.ToString & CRLF
-                                        GoTo next_item
-                                    End If
+                                        arUField = sItemCode.Split("_")
+                                        If arUField.Count >= 2 Then
+                                            sPrefix = arUField(0)
 
-                                    sFieldName = ""
+                                            Select Case sPrefix
+                                                Case "BD"
+                                                Case "UC"
+                                                Case "UG"
+                                                Case Else
+                                                    'do nothing
+                                            End Select
+
+                                        End If
+
+
+
+                                        GoTo next_item
+                                        End If
+
+                                        sFieldName = ""
                                     sItemCode = oProductListPartAggregate.ItemName
 
                                     If QuestionIDTag = "SAPBOMCODE" Then
@@ -7947,6 +7965,7 @@ next_item:
 
 
                 If bBomFound = True Then
+                    'If 
 
                     If bBOMSmtPt = True Then
                         'Check if the product list has changed
@@ -8279,6 +8298,11 @@ next_item:
 
 
         Try
+            If sCompanyCustomized = "ANDERSON" Then
+                'no check of for Anderson
+                Exit Sub
+            End If
+
             If sBOMType = "None" Then
                 Exit Sub
             End If
@@ -8688,6 +8712,10 @@ next_item:
                                     ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Resource Then
 
                                         If sItemCode.Trim <> "" Then
+
+                                            If sCompanyCustomized = "ANDERSON" Then
+                                                GoTo Next_Bom_Item
+                                            End If
 
 
                                             ProductTreeLine = New JsonObject
@@ -10901,6 +10929,9 @@ Next_For:
                                         ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Resource Then
 
                                             If sItemCode.Trim <> "" Then
+                                                If sCompanyCustomized = "ANDERSON" Then
+                                                    GoTo Next_Bom_Item
+                                                End If
                                                 If dQuantity = 0 Then
                                                     GoTo Next_Bom_Item
                                                 End If
