@@ -137,7 +137,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.21"
+        sVersion = "17.22"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -7550,9 +7550,11 @@ Next_line:
         Dim BomOverrideItem As String = ""
         Dim B1_Desc_1 As String = ""
         Dim B1_Desc_2 As String = ""
-        Dim QuestionIDTag = ""
+        Dim QuestionIDTag As String = ""
+        Dim ItemIDTag As String = ""
         Dim sItemCode, sResList, sPrefix, sUfield, sUvalue As String
         Dim mmInches, mmFeet, mmPieces As Double
+        Dim jsUDF As JsonObject, jsUDFArray As JsonArray
 
         CRLF = Chr(13) & Chr(10)
 
@@ -7582,7 +7584,7 @@ Next_line:
         If sCompanyCustomized = "ANDERSON" Then
             bQuoteBuilder = True
         End If
-
+        jsUDFArray = New JsonArray
 
         Try
 
@@ -7607,6 +7609,7 @@ Next_line:
 
             For Each oProductListItem In oProducListConfigContents 'oProducListConfig.Contents 'oContents
                 QuestionIDTag = ""
+                ItemIDTag = ""
 
                 i = i + 1
                 j = 0
@@ -7634,10 +7637,12 @@ Next_line:
                                         sResList &= ";Quantity:" & oProductListPartAggregate.Quantity.ToString & CRLF
                                         arUField = sItemCode.Split("_")
                                         If arUField.Count >= 2 Then
+                                            'Get values for OITM user fields for Anderson
                                             sPrefix = arUField(0)
-
+                                            jsUDF = New JsonObject
                                             Select Case sPrefix
                                                 Case "BD"
+
                                                 Case "UC"
                                                 Case "UG"
                                                 Case Else
@@ -7646,12 +7651,10 @@ Next_line:
 
                                         End If
 
-
-
                                         GoTo next_item
-                                        End If
+                                    End If
 
-                                        sFieldName = ""
+                                    sFieldName = ""
                                     sItemCode = oProductListPartAggregate.ItemName
 
                                     If QuestionIDTag = "SAPBOMCODE" Then
@@ -7854,6 +7857,7 @@ Next_line:
 
                                     oProductListPartQuestion = oProductListItem2
                                     QuestionIDTag = oProductListPartQuestion.QuestionIDTag
+                                    ItemIDTag = oProductListPartQuestion.Label
 
                                     If oProductListPartQuestion.QuestionIDTag = "SAPBOMCODE" Then
                                         QuestionIDTag = "SAPBOMCODE"

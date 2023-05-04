@@ -934,17 +934,16 @@ Public Class clsORD
                     AddAlphaField("OITM", "JC1_UC_3Trk", "3"" Track Up-Charge", 50, "", "", "")
                     AddAlphaField("OITM", "JC1_UC_Panel", "Panel Up-Charge", 50, "", "", "")
                     AddAlphaField("OITM", "JC1_UC_DEH", "DEH Charge", 50, "", "", "")
-                    AddAlphaField("OITM", "JC1_UC_EXTRASTRUT", "Extra Struts", 50, "", "", "")
-                    AddAlphaField("OITM", "JC1_UC_LIFT", "Lift Up-Charge", 50, "", "", "")
-                    AddAlphaField("OITM", "JC1_UC_ANGLEMOUNT", "Angle Mount Charge", 50, "", "", "")
-                    AddAlphaField("OITM", "JC1_UC_ODDWIDTH", "Odd Width Charge", 50, "", "", "")
-                    AddAlphaField("OITM", "JC1_UC_SOLIDSHAFT", "Solid Shaft Charge", 50, "", "", "")
-                    AddAlphaField("OITM", "JC1_UC_SPRING", "Spring Cycle Upgrade", 50, "", "", "")
-                    AddAlphaField("OITM", "JC1_UC_COLOR", "Color Up-Charge", 50, "", "", "")
-                    AddAlphaField("OITM", "JC1_UG_GLASS", "Glass Charge", 50, "", "", "")
-                    addField("OITM", "JC1_UG_GLASS_QTY", "Glass Quantity", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
-                    addField("OITM", "JC1_DI_SODISCOUNT", "Sections Only Discount", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Percentage, "", "", "")
-
+                    AddAlphaField("OITM", "JC1_UC_ExtraStrut", "Extra Struts", 50, "", "", "")
+                    AddAlphaField("OITM", "JC1_UC_Lift", "Lift Up-Charge", 50, "", "", "")
+                    AddAlphaField("OITM", "JC1_UC_AngleMount", "Angle Mount Charge", 50, "", "", "")
+                    AddAlphaField("OITM", "JC1_UC_OddWidth", "Odd Width Charge", 50, "", "", "")
+                    AddAlphaField("OITM", "JC1_UC_SolidShaft", "Solid Shaft Charge", 50, "", "", "")
+                    AddAlphaField("OITM", "JC1_UC_Spring", "Spring Cycle Upgrade", 50, "", "", "")
+                    AddAlphaField("OITM", "JC1_UC_Color", "Color Up-Charge", 50, "", "", "")
+                    AddAlphaField("OITM", "JC1_UG_Glass", "Glass Charge", 50, "", "", "")
+                    addField("OITM", "JC1_UG_Glass_QTY", "Glass Quantity", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
+                    addField("OITM", "JC1_DI_SODiscount", "Sections Only Discount", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Percentage, "", "", "")
 
                     'User Objects and Tables
 
