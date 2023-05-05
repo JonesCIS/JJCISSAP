@@ -713,11 +713,10 @@ Next_Column:
         Dim rs As SAPbobsCOM.Recordset, sSQL As String, dPrice As Double, sCode As String
         Dim oOITM As SAPbobsCOM.Items, bFound, bUpdated As Boolean, i As Integer
         Dim iRet, iErr As Integer, sErr As String
+
         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
         Try
-
-
 
             iRet = oApplication.MessageBox("Recalc Prices", 1, "Yes", "No")
             If iRet <> 1 Then
@@ -727,9 +726,10 @@ Next_Column:
 
             oApplication.StatusBar.SetText("Updating Price Lists", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Success)
 
-
+            sCode = "NONE"
             sSQL = "SELECT T0.""ItemCode"" FROM OITM T0 WHERE T0.""U_JC1_RD_DoorWidth"" > 0"
             rs.DoQuery(sSQL)
+            sCode = "NONE2"
             Do While Not rs.EoF
                 sCode = rs.Fields.Item(0).Value
                 dPrice = ReCalcItemPrice(oForm, sCode)
@@ -746,7 +746,6 @@ Next_Column:
                 For i = 0 To oOITM.PriceList.Count - 1
                     oOITM.PriceList.SetCurrentLine(i)
                     If oOITM.PriceList.BasePriceList = CInt(sBomDfltPrcLst) Then
-
                         oOITM.PriceList.Price = dPrice
                         bUpdated = True
                         Exit For
@@ -775,7 +774,10 @@ Next_Column:
 
 
         Catch ex As Exception
-            Dim ex1 As New Exception("UpdatePriceList Error! " & ex.Message)
+            Dim sMsg
+            sMsg = "UpdatePriceList Error! Code: " & sCode & "| Msg: " & ex.Message & "| Stacktrace: " & ex.StackTrace
+            Dim ex1 As New Exception(sMsg)
+            oApplication.StatusBar.SetText(sMsg)
             Throw ex1
         End Try
 
@@ -785,23 +787,36 @@ Next_Column:
     Private Sub TestButton(ByVal oForm As SAPbouiCOM.Form)
         Dim sItem As String, dPrice As Double
 
-        sItem = oForm.Items.Item("txtItem").Specific.value
-        dPrice = ReCalcItemPrice(oForm, sItem)
-        oForm.Items.Item("txtPrice").Specific.value = dPrice.ToString
+        Try
 
+
+
+            sItem = oForm.Items.Item("txtItem").Specific.value
+            oApplication.StatusBar.SetText("Testing")
+            dPrice = ReCalcItemPrice(oForm, sItem)
+            oApplication.StatusBar.SetText("Test Complete")
+            oForm.Items.Item("txtPrice").Specific.value = dPrice.ToString
+
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("TestButton" & ex.Message & "| Stacktrace:" & ex.StackTrace)
+        End Try
 
     End Sub
     Public Function ReCalcItemPrice(oForm As SAPbouiCOM.Form, sItem As String) As Double
         Dim dTotPrice, dPrice, dGlassPrice, dDiscount, dGlassQty As Double
-        Dim i As Integer, sFieldID, sFieldName, sCode, sGlassCode As String, sValue, sPrefix As String
+        Dim i As Integer, sFieldID, sFieldName, sCode, sGlassCode, sMsg As String, sValue, sPrefix As String
         Dim oOITM As SAPbobsCOM.Items, bFound As Boolean
-        Dim dRndWidth As Double, dRndHeight As Double
+        Dim dRndWidth As Double, dRndHeight As Double, sLine As String
 
         Try
 
             dTotPrice = 0
+            sFieldName = ""
 
             ''Get the Item
+
+            sLine = "812"
             oOITM = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oItems)
             bFound = oOITM.GetByKey(sItem.Trim)
             If bFound = False Then
@@ -809,6 +824,9 @@ Next_Column:
                 Dim ex As New Exception("Item not Found! " & sItem)
                 Throw ex
             End If
+
+
+            sLine = "822"
 
             dRndWidth = oOITM.UserFields.Fields.Item("U_JC1_RD_DoorWidth").Value
             dRndHeight = oOITM.UserFields.Fields.Item("U_JC1_RD_DoorHeight").Value
@@ -821,14 +839,17 @@ Next_Column:
             dTotPrice = dTotPrice + dPrice
             'Glass
 
+            sLine = "830"
+
             'Look up glass price and extend, then add to totprice
-            sGlassCode = oOITM.UserFields.Fields.Item("U_JC1_UG_GLASS").Value
-            dGlassQty = oOITM.UserFields.Fields.Item("U_JC1_UG_GLASS_Qty").Value
+            sGlassCode = oOITM.UserFields.Fields.Item("U_JC1_UG_Glass").Value
+            dGlassQty = oOITM.UserFields.Fields.Item("U_JC1_UG_Glass_QTY").Value
             dGlassPrice = GetPriceFromTable("@JC1_GLASS", sGlassCode, 0, 0)
             dPrice = dGlassQty * dGlassPrice
             dTotPrice = dTotPrice + dPrice
 
             ''Scan the Upcharges and add to the price
+            sLine = "845"
 
             For i = 0 To oOITM.UserFields.Fields.Count - 1
                 sFieldName = oOITM.UserFields.Fields.Item(i).Name
@@ -857,11 +878,14 @@ Next_Column:
             dTotPrice = Math.Round(dTotPrice * dDiscount, 2)
 
             Return dTotPrice
-
+            Return dTotPrice
 
         Catch ex As Exception
-            Dim ex1 As New Exception("ReCalcItemPrice Error! " & ex.Message)
-            Throw ex
+            sMsg = "ReCalcItemPrice Error! Line: " & sLine & " Item/Field: " & sItem & ":" & sFieldName & ex.Message & "| Stacktrace: " & ex.StackTrace
+            oApplication.StatusBar.SetText(sMsg)
+            Dim ex1 As New Exception(sMsg)
+
+            Throw ex1
         End Try
 
 
