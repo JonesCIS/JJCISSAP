@@ -718,7 +718,7 @@ Next_Column:
 
         Try
 
-            iRet = oApplication.MessageBox("Recalc Prices", 1, "Yes", "No")
+            iRet = oApplication.MessageBox("Recalc Prices?", 1, "Yes", "No")
             If iRet <> 1 Then
                 Exit Sub
             End If
