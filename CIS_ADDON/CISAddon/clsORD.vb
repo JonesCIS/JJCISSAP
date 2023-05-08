@@ -187,9 +187,11 @@ Public Class clsORD
             objSmartPart = New clsSmartPart(oCompany, oApplication)
             objFileImport = New clsFileImport(oCompany, oApplication, Me)
             'sBomDfltPrc
-            GetOneConfigRec("BomDfltPrc", sYN, sBomDfltPrc)
-            objFileImport.sBomDfltPrcLst = sBomDfltPrc
-
+            Try
+                GetOneConfigRec("BomDfltPrc", sYN, sBomDfltPrc)
+                objFileImport.sBomDfltPrcLst = sBomDfltPrc
+            Catch ex As Exception
+            End Try
 
             Msg$ = "Class_New.0.2 - Event Filters"
 
