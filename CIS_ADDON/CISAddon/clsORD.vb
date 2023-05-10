@@ -937,6 +937,7 @@ Public Class clsORD
                     AddAlphaField("OITM", "JC1_UC_Panel", "Panel Up-Charge", 50, "", "", "")
                     AddAlphaField("OITM", "JC1_UC_DEH", "DEH Charge", 50, "", "", "")
                     AddAlphaField("OITM", "JC1_UC_ExtraStrut", "Extra Struts", 50, "", "", "")
+                    addField("OITM", "JC1_UC_ExtraStrut_QTY", "Extra Struts Quantity", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
                     AddAlphaField("OITM", "JC1_UC_Lift", "Lift Up-Charge", 50, "", "", "")
                     AddAlphaField("OITM", "JC1_UC_AngleMount", "Angle Mount Charge", 50, "", "", "")
                     AddAlphaField("OITM", "JC1_UC_OddWidth", "Odd Width Charge", 50, "", "", "")
@@ -946,6 +947,7 @@ Public Class clsORD
                     AddAlphaField("OITM", "JC1_UG_Glass", "Glass Charge", 50, "", "", "")
                     addField("OITM", "JC1_UG_Glass_QTY", "Glass Quantity", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
                     addField("OITM", "JC1_DI_SODiscount", "Sections Only Discount", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Percentage, "", "", "")
+                    addField("OITM", "JC1_SAP_Price", "SAP Price Standalone", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Price, "", "", "")
 
                     'User Objects and Tables
 

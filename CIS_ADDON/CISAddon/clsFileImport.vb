@@ -792,9 +792,9 @@ Next_Column:
 
 
             sItem = oForm.Items.Item("txtItem").Specific.value
-            oApplication.StatusBar.SetText("Testing")
+            oApplication.StatusBar.SetText("Testing", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_None)
             dPrice = ReCalcItemPrice(oForm, sItem)
-            oApplication.StatusBar.SetText("Test Complete")
+            oApplication.StatusBar.SetText("Test Complete", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_None)
             oForm.Items.Item("txtPrice").Specific.value = dPrice.ToString
 
 
@@ -807,7 +807,7 @@ Next_Column:
         Dim dTotPrice, dPrice, dGlassPrice, dDiscount, dGlassQty As Double
         Dim i As Integer, sFieldID, sFieldName, sCode, sGlassCode, sMsg As String, sValue, sPrefix As String
         Dim oOITM As SAPbobsCOM.Items, bFound As Boolean
-        Dim dRndWidth As Double, dRndHeight As Double, sLine As String
+        Dim dRndWidth As Double, dRndHeight As Double, sLoc As String
 
         Try
 
@@ -816,50 +816,72 @@ Next_Column:
 
             ''Get the Item
 
-            sLine = "812"
+            sLoc = "819"
             oOITM = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oItems)
             bFound = oOITM.GetByKey(sItem.Trim)
             If bFound = False Then
-                'Should never happen because BOM should already exist
+                'Should never happen because Item should already exist
                 Dim ex As New Exception("Item not Found! " & sItem)
                 Throw ex
             End If
 
 
-            sLine = "822"
+            sLoc = "829"
 
-            dRndWidth = oOITM.UserFields.Fields.Item("U_JC1_RD_DoorWidth").Value
-            dRndHeight = oOITM.UserFields.Fields.Item("U_JC1_RD_DoorHeight").Value
-            dDiscount = oOITM.UserFields.Fields.Item("U_JC1_DI_SODiscount").Value
+            sFieldName = "U_JC1_RD_DoorWidth"
+            dRndWidth = oOITM.UserFields.Fields.Item(sFieldName).Value
+            sFieldName = "U_JC1_RD_DoorHeight"
+            dRndHeight = oOITM.UserFields.Fields.Item(sFieldName).Value
+            sFieldName = "U_JC1_DI_SODiscount"
+            dDiscount = oOITM.UserFields.Fields.Item(sFieldName).Value
             dDiscount = (100 - dDiscount) / 100
 
+
+            sLoc = "837"
+
             'Base Door
-            sCode = oOITM.UserFields.Fields.Item("U_JC1_BD_BaseDoor").Value
+            sFieldName = "U_JC1_BD_BaseDoor"
+            sCode = oOITM.UserFields.Fields.Item(sFieldName).Value
             dPrice = GetPriceFromTable("@JC1_BASE_DOOR_DET", sCode, dRndWidth, dRndHeight)
             dTotPrice = dTotPrice + dPrice
             'Glass
 
-            sLine = "830"
+            sLoc = "845"
 
             'Look up glass price and extend, then add to totprice
-            sGlassCode = oOITM.UserFields.Fields.Item("U_JC1_UG_Glass").Value
-            dGlassQty = oOITM.UserFields.Fields.Item("U_JC1_UG_Glass_QTY").Value
+            sFieldName = "U_JC1_UG_Glass"
+            sGlassCode = oOITM.UserFields.Fields.Item(sFieldName).Value
+            sCode = sGlassCode
+            sFieldName = "U_JC1_UG_Glass_QTY"
+            dGlassQty = oOITM.UserFields.Fields.Item(sFieldName).Value
             dGlassPrice = GetPriceFromTable("@JC1_GLASS", sGlassCode, 0, 0)
             dPrice = dGlassQty * dGlassPrice
             dTotPrice = dTotPrice + dPrice
 
             ''Scan the Upcharges and add to the price
-            sLine = "845"
+            sLoc = "855"
+            Dim dQty As Double
 
             For i = 0 To oOITM.UserFields.Fields.Count - 1
                 sFieldName = oOITM.UserFields.Fields.Item(i).Name
                 If sFieldName.Length >= 11 Then
                     sPrefix = sFieldName.Substring(0, 9)
                     If sPrefix = "U_JC1_UC_" Then
-                        sCode = oOITM.UserFields.Fields.Item(i).Value
-                        'get price from table
-                        dPrice = GetPriceFromTable("@JC1_UPCHARGE_DET", sCode, dRndWidth, dRndHeight)
-                        dTotPrice = dTotPrice + dPrice
+                        If sFieldName = "U_JC1_UC_ExtraStrut_QTY" Then
+                            'skip it - handlded with U_JC1_UC_ExtraStrut
+                        Else
+                            sCode = oOITM.UserFields.Fields.Item(i).Value
+                            'get price from table
+                            dPrice = GetPriceFromTable("@JC1_UPCHARGE_DET", sCode, dRndWidth, dRndHeight)
+                            If sFieldName = "U_JC1_UC_ExtraStrut" Then
+                                'handle the quantity
+                                dQty = oOITM.UserFields.Fields.Item("U_JC1_UC_ExtraStrut_QTY").Value
+                                dPrice = dQty * dPrice
+                                dTotPrice = dTotPrice + dPrice
+                            Else
+                                dTotPrice = dTotPrice + dPrice
+                            End If
+                        End If
                     End If
                 Else
                     ' Skip it and go to next - not an upcharge
@@ -881,7 +903,7 @@ Next_Column:
             Return dTotPrice
 
         Catch ex As Exception
-            sMsg = "ReCalcItemPrice Error! Line: " & sLine & " Item/Field: " & sItem & ":" & sFieldName & ex.Message & "| Stacktrace: " & ex.StackTrace
+            sMsg = "ReCalcItemPrice Error! Loc: " & sLoc & " Item/Field/Code: " & sItem & "/" & sFieldName & "/" & sCode & "| " & ex.Message & "| Stacktrace: " & ex.StackTrace
             oApplication.StatusBar.SetText(sMsg)
             Dim ex1 As New Exception(sMsg)
 

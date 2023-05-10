@@ -137,7 +137,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.30"
+        sVersion = "17.33"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -5059,10 +5059,6 @@ return_success:
                 End If
             End If
 
-
-
-
-
             If bServiceLayer = True Then
 
                 'Look up the Customer in the Service Layer
@@ -7632,6 +7628,9 @@ Next_line:
                                 Case CIS_API.ProductListItemType.AGGREGATE_TYPE
 
                                     oProductListPartAggregate = oProductListItem2
+                                    sFieldName = ""
+                                    sItemCode = oProductListPartAggregate.ItemName
+
                                     If sCompanyCustomized = "ANDERSON" And oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Resource Then
                                         sResList &= "ItemId:" & sItemCode.Trim
                                         sResList &= ";Quantity:" & oProductListPartAggregate.Quantity.ToString & CRLF
@@ -7639,23 +7638,53 @@ Next_line:
                                         If arUField.Count >= 2 Then
                                             'Get values for OITM user fields for Anderson
                                             sPrefix = arUField(0)
-                                            jsUDF = New JsonObject
-                                            Select Case sPrefix
-                                                Case "BD"
 
-                                                Case "UC"
-                                                Case "UG"
+                                            Select Case sPrefix
+                                                Case "BD", "UC", "UG", "DI"
+                                                    jsUDF = New JsonObject
+                                                    jsUDF("Value") = sItemCode
+                                                    jsUDF("Quantity") = oProductListPartAggregate.Quantity.ToString
+
+                                                    If sPrefix = "BD" Then
+                                                        jsUDF("UDFName") = "U_JC1_" & sPrefix & "_BaseDoor"
+                                                        jsUDFArray.Add(jsUDF)
+                                                        'get the rounded width and height
+                                                        jsUDF = New JsonObject
+                                                        dRD_DoorWidth = CDbl(GetExtraFieldData(oProductListPartAggregate, "RD_DoorWidth"))
+                                                        jsUDF("UDFName") = "U_JC1_" & "RD_DoorWidth"
+                                                        jsUDF("Value") = dRD_DoorWidth.ToString()
+                                                        jsUDFArray.Add(jsUDF)
+                                                        '
+                                                        jsUDF = New JsonObject
+                                                        dRD_DoorHeight = CDbl(GetExtraFieldData(oProductListPartAggregate, "RD_DoorHeight"))
+                                                        jsUDF("UDFName") = "U_JC1_" & "RD_DoorHeight"
+                                                        jsUDF("Value") = dRD_DoorHeight.ToString()
+                                                        jsUDFArray.Add(jsUDF)
+                                                    ElseIf sPrefix = "UG" Then
+                                                        jsUDF("UDFName") = "U_JC1_" & sPrefix & "_Glass"
+                                                        jsUDFArray.Add(jsUDF)
+                                                        jsUDF("UDFName") = "U_JC1_" & sPrefix & "_GlassQty"
+                                                        jsUDF("Value") = jsUDF("Quantity")
+                                                        jsUDFArray.Add(jsUDF)
+                                                    ElseIf sPrefix = "DI" Then
+                                                        jsUDF("UDFName") = "U_JC1_" & sPrefix & "_SODiscount"
+                                                        jsUDF("Value") = jsUDF("Quantity")
+                                                        jsUDFArray.Add(jsUDF)
+                                                    Else 'UC
+                                                        jsUDF("UDFName") = "U_JC1_" & sPrefix & "_" & arUField(1)
+                                                        jsUDFArray.Add(jsUDF)
+                                                    End If
+
                                                 Case Else
-                                                    'do nothing
+
+                                                    'do nothing - not a valid prefix for Anderson so skip resources
                                             End Select
 
                                         End If
 
                                         GoTo next_item
-                                    End If
+                                    End If 'end of special handling for Anderson Resources
 
-                                    sFieldName = ""
-                                    sItemCode = oProductListPartAggregate.ItemName
 
                                     If QuestionIDTag = "SAPBOMCODE" Then
                                         If BomOverrideItem.Trim = "" Then
@@ -7732,36 +7761,31 @@ Next_line:
                                                 dPrice = dPrice * oProductListPartAggregate.ItemAdjustmentPercent / 100
                                             End If
 
-                                            If iDealerId <> 1 Then
-                                                For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
-                                                    sFieldName = OneExtraField.Name
-                                                    sFieldValue = OneExtraField.Value
-                                                    Select Case sFieldName
-                                                        Case "RD_DoorWidth"
-                                                            If IsNumeric(sFieldValue) Then
-                                                                If CDbl(sFieldValue) > 0 And dRD_DoorWidth = 0 Then
-                                                                    dRD_DoorWidth = sFieldValue
-                                                                End If
-                                                            End If
-                                                        Case "RD_DoorHeigt"
-                                                            If IsNumeric(sFieldValue) Then
-                                                                If CDbl(sFieldValue) > 0 And dRD_DoorHeight = 0 Then
-                                                                    dRD_DoorHeight = sFieldValue
-                                                                End If
-                                                            End If
-                                                        Case "JC1_CISNotInBOM"
-                                                            If sFieldValue = "Y" Then
-                                                                bCISNotInBOM = True
-                                                            ElseIf sFieldValue = "N" Then
-                                                                bCISNotInBOM = False
-                                                            Else
-                                                                bCISNotInBOM = False
-                                                            End If
-                                                        Case "dealerprice"
+
+
+                                            For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
+                                                sFieldName = OneExtraField.Name
+                                                sFieldValue = OneExtraField.Value
+                                                Select Case sFieldName
+
+                                                    Case "JC1_CISNotInBOM"
+                                                        'special handling for ANDERSON
+                                                        If sFieldValue = "Y" Then
+                                                            bCISNotInBOM = True
+                                                            dPrice = 0 'This item will not total into the price
+                                                            'it will be added as a line item after the BOM
+                                                        ElseIf sFieldValue = "N" Then
+                                                            bCISNotInBOM = False
+                                                        Else
+                                                            bCISNotInBOM = False
+                                                        End If
+
+                                                    Case "dealerprice"
+                                                        If iDealerId <> 1 Then
                                                             dPrice = sFieldValue
-                                                    End Select
-                                                Next
-                                            End If
+                                                        End If
+                                                End Select
+                                            Next
 
 
                                             dLineTot = dPrice * dQty
@@ -7999,7 +8023,7 @@ next_item:
                     sDescription = oProducListConfig.ModelName & " - " & sBOM
                     sSmartItmGrp = GetGroupFromSmartPart(oCompany, oProducListConfig.ModelName, sSmartPartItemCode)
                     If bCreate = True Then
-                        CreateBOM_OITM(oCompany, sSmartPartItemCode.Trim, sBOM, sDescription, sSmartItmGrp, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText)
+                        CreateBOM_OITM(oCompany, sSmartPartItemCode.Trim, sBOM, sDescription, sSmartItmGrp, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray)
                     End If
 
                 ElseIf bCreate = False Then
@@ -8101,7 +8125,7 @@ next_item:
                     End If
 
 
-                    CreateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText)
+                    CreateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray)
 
                     'Create the BOM
                     SetStatusBarMessage(oApplication, "CreateBOM(oProducListConfig ")
@@ -8134,6 +8158,19 @@ next_item:
         End Try
 
 
+    End Function
+    Private Function GetExtraFieldData(oProductListPartAggregate As CIS_API.clsProductListPartAggregate, sFieldNameIn As String) As Object
+        Dim pValue As Object
+
+        For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
+            If sFieldNameIn = OneExtraField.Name Then
+                pValue = OneExtraField.Value
+                Return pValue
+            End If
+        Next
+
+        Dim ex As New Exception("GetExtraFieldData Error! Field not found: " & sFieldNameIn)
+        Throw ex
     End Function
     Private Sub GetMetalMaxQty(oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef dQty As Double, ByRef mmPieces As Double, ByRef mmFeet As Double, ByRef mmInches As Double)
         Dim sFieldName, sFieldValue As String
@@ -9143,8 +9180,8 @@ Next_Bom_Item:
 
     End Function
     Public Sub CreateBOM_OITM(oCompany As SAPbobsCOM.Company, sItemCode As String, sSmartPart As String, sDescription As String, sItemGroup As String, sPlanningSystem As String,
-                         ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, sJC1BOM As String, bIntegration As Boolean, sIntegration As String, sBOMType As String, sBOMWhse As String, sAnswerText As String)
-        Dim jsOITM As JsonObject
+                         ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, sJC1BOM As String, bIntegration As Boolean, sIntegration As String, sBOMType As String, sBOMWhse As String, sAnswerText As String, jsUDFArray As JsonArray)
+        Dim jsOITM As JsonObject, jsObj As JsonObject
 
         'Create the BOM item
 
@@ -9173,6 +9210,13 @@ Next_Bom_Item:
             jsOITM("U_JC1Synch") = "N"
             jsOITM("U_JC1SMTPT") = sSmartPart
             jsOITM("User_Text") = sAnswerText
+            If sCompanyCustomized = "ANDERSON" Then
+                For Each jsObj In jsUDFArray
+                    jsOITM(jsObj("UDFName")) = jsObj("Value")
+                Next
+            End If
+
+
             If bIntegration = True And sIntegration = "BXP" Then
                 Try
                     ''''jsOITM("U_BXPMTOPl = "Y"
