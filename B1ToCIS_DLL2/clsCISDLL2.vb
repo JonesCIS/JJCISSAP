@@ -7637,14 +7637,19 @@ Next_line:
                                         arUField = sItemCode.Split("_")
                                         If arUField.Count >= 2 Then
                                             'Get values for OITM user fields for Anderson
-                                            sPrefix = arUField(0)
+                                            Try
+                                                sPrefix = ItemIDTag.Substring(0, 2)
+                                            Catch ex As Exception
+                                                sPrefix = ""
+                                            End Try
+
+
 
                                             Select Case sPrefix
                                                 Case "BD", "UC", "UG", "DI"
                                                     jsUDF = New JsonObject
                                                     jsUDF("Value") = sItemCode
                                                     jsUDF("Quantity") = oProductListPartAggregate.Quantity.ToString
-
                                                     If sPrefix = "BD" Then
                                                         jsUDF("UDFName") = "U_JC1_" & sPrefix & "_BaseDoor"
                                                         jsUDFArray.Add(jsUDF)
@@ -7663,7 +7668,7 @@ Next_line:
                                                     ElseIf sPrefix = "UG" Then
                                                         jsUDF("UDFName") = "U_JC1_" & sPrefix & "_Glass"
                                                         jsUDFArray.Add(jsUDF)
-                                                        jsUDF("UDFName") = "U_JC1_" & sPrefix & "_GlassQty"
+                                                        jsUDF("UDFName") = "U_JC1_" & sPrefix & "_Glass_QTY"
                                                         jsUDF("Value") = jsUDF("Quantity")
                                                         jsUDFArray.Add(jsUDF)
                                                     ElseIf sPrefix = "DI" Then
@@ -7671,7 +7676,7 @@ Next_line:
                                                         jsUDF("Value") = jsUDF("Quantity")
                                                         jsUDFArray.Add(jsUDF)
                                                     Else 'UC
-                                                        jsUDF("UDFName") = "U_JC1_" & sPrefix & "_" & arUField(1)
+                                                        jsUDF("UDFName") = "U_JC1_" & ItemIDTag
                                                         jsUDFArray.Add(jsUDF)
                                                     End If
 
