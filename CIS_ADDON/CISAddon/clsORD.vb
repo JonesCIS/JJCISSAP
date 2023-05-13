@@ -3136,7 +3136,7 @@ next_Item:
                 oAggregate.CanBeStandAlone = True
             End If
 
-            'Handle Stand Alone Flag 
+            'Handle Disable Consolidation
             Dim sDisableCons As String
             Try
                 sDisableCons = oItemSAP.UserFields.Fields.Item("U_JC1_DsblCons").Value

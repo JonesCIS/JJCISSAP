@@ -137,7 +137,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.33"
+        sVersion = "17.34"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -6962,10 +6962,19 @@ InvalidCustomer:
 
 
                                 'Create BOM by looping through oProducListConfig.Contents
+                                Dim jsNotInBOM As JsonArray
+                                Dim jsNotInBOMLine As JsonObject
+
+                                jsNotInBOM = New JsonArray
 
                                 sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty)
 
                                 AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, DescriptionOverwrite, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM)
+                                'Add Anderson lines from within Configuration
+                                For Each jsNotInBOMLine In jsNotInBOM
+
+
+                                Next
 
 
 
@@ -7548,7 +7557,7 @@ Next_line:
         Dim B1_Desc_2 As String = ""
         Dim QuestionIDTag As String = ""
         Dim ItemIDTag As String = ""
-        Dim sItemCode, sResList, sPrefix, sUfield, sUvalue As String
+        Dim sItemCode, sResList, sPrefix, sItemPrefix, sUfield, sUvalue As String
         Dim mmInches, mmFeet, mmPieces As Double
         Dim jsUDF As JsonObject, jsUDFArray As JsonArray
 
@@ -7643,10 +7652,13 @@ Next_line:
                                                 sPrefix = ""
                                             End Try
 
-
-
+                                            sItemPrefix = sItemCode.Substring(0, 2)
                                             Select Case sPrefix
                                                 Case "BD", "UC", "UG", "DI"
+                                                    If sItemPrefix <> sPrefix Then
+                                                        Dim ex As New Exception("Invalid Resource: " & sItemCode)
+                                                        Throw ex
+                                                    End If
                                                     jsUDF = New JsonObject
                                                     jsUDF("Value") = sItemCode
                                                     jsUDF("Quantity") = oProductListPartAggregate.Quantity.ToString
@@ -7675,9 +7687,16 @@ Next_line:
                                                         jsUDF("UDFName") = "U_JC1_" & sPrefix & "_SODiscount"
                                                         jsUDF("Value") = jsUDF("Quantity")
                                                         jsUDFArray.Add(jsUDF)
-                                                    Else 'UC
+                                                    ElseIf sPrefix = "UC" Then
                                                         jsUDF("UDFName") = "U_JC1_" & ItemIDTag
                                                         jsUDFArray.Add(jsUDF)
+                                                        If sItemCode = "UC_ExtraStrut" Then
+                                                            'Populate extra quantity field
+                                                            jsUDF("UDFName") = "U_JC1_UC_ExtraStrut_QTY"
+                                                            jsUDF("Value") = jsUDF("Quantity")
+                                                            jsUDFArray.Add(jsUDF)
+                                                        End If
+
                                                     End If
 
                                                 Case Else
@@ -8605,6 +8624,11 @@ next_item:
         bFirst = True
         bFirstStage = True
         iStage = 0
+
+
+        'Note for ANDERSON customization:
+        'Items marked with JCS not in BOM are exluded from BOM
+        'And added at the end of the sales order. 
 
 
 

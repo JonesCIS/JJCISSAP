@@ -701,7 +701,9 @@ Next_Column:
                     Case "btnTest"
                         TestButton(oForm)
                     Case "btnUpdate"
-                        UpdatePriceList(oForm)
+                        UpdatePriceList(oForm, "")
+                    Case "btnUpPrc"
+                        UpdateOneItem(oForm)
                 End Select
 
             End If
@@ -709,36 +711,59 @@ Next_Column:
         End If
 
     End Sub
-    Private Sub UpdatePriceList(ByVal oForm As SAPbouiCOM.Form)
-        Dim rs As SAPbobsCOM.Recordset, sSQL As String, dPrice As Double, sCode As String
+    Private Sub UpdateOneItem(ByVal oForm As SAPbouiCOM.Form)
+        Dim sItem As String
+
+        sItem = oForm.Items.Item("txtItem").Specific.value
+        UpdatePriceList(oForm, sItem)
+
+
+    End Sub
+    Private Sub UpdatePriceList(ByVal oForm As SAPbouiCOM.Form, sItemCodeIn As String)
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String, dPrice As Double, sItemCode As String
         Dim oOITM As SAPbobsCOM.Items, bFound, bUpdated As Boolean, i As Integer
-        Dim iRet, iErr As Integer, sErr As String
+        Dim iRet, iErr, iRecs As Integer, sErr As String
+        Dim sMsg
 
         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
         Try
 
-            iRet = oApplication.MessageBox("Recalc Prices?", 1, "Yes", "No")
-            If iRet <> 1 Then
-                Exit Sub
-            End If
 
+
+            sItemCode = "NONE"
+            sSQL = "SELECT T0.""ItemCode"" FROM OITM T0 WHERE T0.""U_JC1_RD_DoorWidth"" > 0"
+            If sItemCodeIn <> "" Then
+
+                iRet = oApplication.MessageBox("Update One Price?", 1, "Yes", "No")
+                If iRet <> 1 Then
+                    Exit Sub
+                End If
+                sSQL &= " and T0.""ItemCode"" = '" & sItemCodeIn & "'"
+
+            Else
+
+                iRet = oApplication.MessageBox("Recalc Prices?", 1, "Yes", "No")
+                If iRet <> 1 Then
+                    Exit Sub
+                End If
+
+            End If
 
             oApplication.StatusBar.SetText("Updating Price Lists", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Success)
 
-            sCode = "NONE"
-            sSQL = "SELECT T0.""ItemCode"" FROM OITM T0 WHERE T0.""U_JC1_RD_DoorWidth"" > 0"
             rs.DoQuery(sSQL)
-            sCode = "NONE2"
+            sItemCode = "NONE2"
             Do While Not rs.EoF
-                sCode = rs.Fields.Item(0).Value
-                dPrice = ReCalcItemPrice(oForm, sCode)
+                sMsg = ""
+                sItemCode = rs.Fields.Item(0).Value
+                dPrice = ReCalcItemPrice(oForm, sItemCode)
                 'Update the Price List
                 oOITM = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oItems)
-                bFound = oOITM.GetByKey(sCode)
+                bFound = oOITM.GetByKey(sItemCode)
 
                 If bFound = False Then
-                    Dim ex As New Exception("Item not found. Item: " & sCode)
+                    Dim ex As New Exception("Item not found. Item: " & sItemCode)
                     Throw ex
                 End If
 
@@ -753,29 +778,34 @@ Next_Column:
                 Next
 
                 If bUpdated = False Then
-                    Dim ex1 As New Exception("UpdateItemPrice Error: Base Price List not Found")
-                    Throw ex1
-                End If
+                    sMsg = "UpdateItemPrice Error: Base Price List not Found to update. Item Skipped: " & sItemCode
+                    oApplication.StatusBar.SetText(sMsg)
+                    'Dim ex1 As New Exception("UpdateItemPrice Error: Base Price List not Found")
+                    'Throw ex1
+                Else
 
+                    iRet = oOITM.Update()
+                    If iRet <> 0 Then
+                        oCompany.GetLastError(iErr, sErr)
+                        Dim ex1 As New Exception("UpdateItemPrice Error: " & sErr)
+                        Throw ex1
+                    End If
 
-                iRet = oOITM.Update()
-                If iRet <> 0 Then
-                    oCompany.GetLastError(iErr, sErr)
-                    Dim ex1 As New Exception("UpdateItemPrice Error: " & sErr)
-                    Throw ex1
+                    iRecs += 1
+
                 End If
 
                 rs.MoveNext()
 
             Loop
 
-            oApplication.StatusBar.SetText("Price List Updated", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Success)
+            oApplication.StatusBar.SetText("Price List Updated. Records: " & iRecs.ToString, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Success)
 
 
 
         Catch ex As Exception
-            Dim sMsg
-            sMsg = "UpdatePriceList Error! Code: " & sCode & "| Msg: " & ex.Message & "| Stacktrace: " & ex.StackTrace
+
+            sMsg = "UpdatePriceList Error! Code: " & sItemCode & "| Msg: " & ex.Message & "| Stacktrace: " & ex.StackTrace
             Dim ex1 As New Exception(sMsg)
             oApplication.StatusBar.SetText(sMsg)
             Throw ex1
@@ -794,8 +824,9 @@ Next_Column:
             sItem = oForm.Items.Item("txtItem").Specific.value
             oApplication.StatusBar.SetText("Testing", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_None)
             dPrice = ReCalcItemPrice(oForm, sItem)
-            oApplication.StatusBar.SetText("Test Complete", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_None)
             oForm.Items.Item("txtPrice").Specific.value = dPrice.ToString
+            oApplication.StatusBar.SetText("Test Complete", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_None)
+
 
 
         Catch ex As Exception
@@ -899,7 +930,6 @@ Next_Column:
 
             dTotPrice = Math.Round(dTotPrice * dDiscount, 2)
 
-            Return dTotPrice
             Return dTotPrice
 
         Catch ex As Exception
