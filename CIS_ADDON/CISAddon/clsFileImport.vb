@@ -670,7 +670,7 @@ Next_Column:
     'End Function
 
     Public Sub SBO_Appln_ItemEvent(ByVal oForm As SAPbouiCOM.Form, ByVal pval As SAPbouiCOM.ItemEvent, ByRef BubbleEvent As Boolean)
-        Dim oItem As SAPbouiCOM.Item, oEditText As SAPbouiCOM.EditText
+        Dim oItem As SAPbouiCOM.Item, oEditText As SAPbouiCOM.EditText, iRecCount As Integer
 
 
         If pval.Before_Action = True Then
@@ -720,10 +720,10 @@ Next_Column:
 
     End Sub
     Private Sub UpdatePriceList(ByVal oForm As SAPbouiCOM.Form, sItemCodeIn As String)
-        Dim rs As SAPbobsCOM.Recordset, sSQL As String, dPrice As Double, sItemCode As String
+        Dim rs As SAPbobsCOM.Recordset, sSQL, sSQL2 As String, dPrice As Double, sItemCode As String
         Dim oOITM As SAPbobsCOM.Items, bFound, bUpdated As Boolean, i As Integer
         Dim iRet, iErr, iRecs As Integer, sErr As String
-        Dim sMsg
+        Dim sMsg As String, iBlock As Integer, sLastItemCode As String
 
         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
@@ -732,7 +732,7 @@ Next_Column:
 
 
             sItemCode = "NONE"
-            sSQL = "SELECT T0.""ItemCode"" FROM OITM T0 WHERE T0.""U_JC1_RD_DoorWidth"" > 0"
+            sSQL = "SELECT top 500 T0.""ItemCode"" FROM OITM T0 WHERE T0.""U_JC1_RD_DoorWidth"" > 0"
             If sItemCodeIn <> "" Then
 
                 iRet = oApplication.MessageBox("Update One Price?", 1, "Yes", "No")
@@ -750,54 +750,82 @@ Next_Column:
 
             End If
 
-            oApplication.StatusBar.SetText("Updating Price Lists", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Success)
+            oApplication.StatusBar.SetText("Retrieving Items Lists", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Success)
 
-            rs.DoQuery(sSQL)
-            sItemCode = "NONE2"
-            Do While Not rs.EoF
-                sMsg = ""
-                sItemCode = rs.Fields.Item(0).Value
-                dPrice = ReCalcItemPrice(oForm, sItemCode)
-                'Update the Price List
-                oOITM = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oItems)
-                bFound = oOITM.GetByKey(sItemCode)
-
-                If bFound = False Then
-                    Dim ex As New Exception("Item not found. Item: " & sItemCode)
-                    Throw ex
-                End If
-
-                bUpdated = False
-                For i = 0 To oOITM.PriceList.Count - 1
-                    oOITM.PriceList.SetCurrentLine(i)
-                    If oOITM.PriceList.BasePriceList = CInt(sBomDfltPrcLst) Then
-                        oOITM.PriceList.Price = dPrice
-                        bUpdated = True
-                        Exit For
-                    End If
-                Next
-
-                If bUpdated = False Then
-                    sMsg = "UpdateItemPrice Error: Base Price List not Found to update. Item Skipped: " & sItemCode
-                    oApplication.StatusBar.SetText(sMsg)
-                    'Dim ex1 As New Exception("UpdateItemPrice Error: Base Price List not Found")
-                    'Throw ex1
+            For iBlock = 2 To 10000
+                'Handle in blocks of 500
+                If iBlock = 1 Then
+                    sSQL2 = sSQL & " Order By T0.""ItemCode"""
                 Else
-
-                    iRet = oOITM.Update()
-                    If iRet <> 0 Then
-                        oCompany.GetLastError(iErr, sErr)
-                        Dim ex1 As New Exception("UpdateItemPrice Error: " & sErr)
-                        Throw ex1
-                    End If
-
-                    iRecs += 1
-
+                    sSQL2 = sSQL & " and T0.""ItemCode"" > '" & sItemCode & "' Order By T0.""ItemCode"""
                 End If
 
-                rs.MoveNext()
+                rs.DoQuery(sSQL2)
+                oApplication.StatusBar.SetText("Updating Price Lists ", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Success)
+                '
+                oOITM = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oItems)
+                oOITM.Browser.Recordset = rs
+                sItemCode = "NONE2"
+                Do While Not oOITM.Browser.EoF
+                    sMsg = ""
+                    sItemCode = rs.Fields.Item(0).Value
+                    If sItemCode.Trim = "" Then
+                        Exit Do
+                    End If
+                    dPrice = ReCalcItemPrice(oForm, sItemCode)
+                    'Update the Price List
 
-            Loop
+                    If iRecs = 0 Then
+                        oApplication.StatusBar.SetText("First Item: " & sItemCode, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_None)
+                    End If
+
+                    bUpdated = False
+                    For i = 0 To oOITM.PriceList.Count - 1
+                        oOITM.PriceList.SetCurrentLine(i)
+                        If oOITM.PriceList.BasePriceList = CInt(sBomDfltPrcLst) Then
+                            oOITM.PriceList.Price = dPrice
+                            bUpdated = True
+                            Exit For
+                        End If
+                    Next
+
+                    If bUpdated = False Then
+                        sMsg = "UpdateItemPrice Error: Base Price List not Found to update. Item Skipped: " & sItemCode
+                        oApplication.StatusBar.SetText(sMsg)
+                        'Dim ex1 As New Exception("UpdateItemPrice Error: Base Price List not Found")
+                        'Throw ex1
+                    Else
+
+                        oOITM.UserFields.Fields.Item("U_JC1_SAP_Price").Value = dPrice
+                        iRet = oOITM.Update()
+                        If iRet <> 0 Then
+                            oCompany.GetLastError(iErr, sErr)
+                            Dim ex1 As New Exception("UpdateItemPrice Error: " & sErr)
+                            Throw ex1
+                        End If
+
+                        iRecs += 1
+
+                        If iRecs Mod 500 = 0 Then
+                            oApplication.StatusBar.SetText("Price List Updating. Records: " & iRecs.ToString, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_None)
+
+                        End If
+
+                    End If
+
+                    oOITM.Browser.MoveNext()
+                    If oOITM.Browser.EoF Then
+                        Exit Do
+                    End If
+
+                Loop
+
+                If oOITM.Browser.EoF Then
+                    Exit For
+                End If
+
+            Next
+
 
             oApplication.StatusBar.SetText("Price List Updated. Records: " & iRecs.ToString, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Success)
 
@@ -835,7 +863,7 @@ Next_Column:
 
     End Sub
     Public Function ReCalcItemPrice(oForm As SAPbouiCOM.Form, sItem As String) As Double
-        Dim dTotPrice, dPrice, dGlassPrice, dDiscount, dGlassQty As Double
+        Dim dTotPrice, dPrice, dGlassPrice, dDiscount, dGlassQty, dGlassTotPrice As Double
         Dim i As Integer, sFieldID, sFieldName, sCode, sGlassCode, sMsg As String, sValue, sPrefix As String
         Dim oOITM As SAPbobsCOM.Items, bFound As Boolean
         Dim dRndWidth As Double, dRndHeight As Double, sLoc As String
@@ -886,8 +914,8 @@ Next_Column:
             sFieldName = "U_JC1_UG_Glass_QTY"
             dGlassQty = oOITM.UserFields.Fields.Item(sFieldName).Value
             dGlassPrice = GetPriceFromTable("@JC1_GLASS", sGlassCode, 0, 0)
-            dPrice = dGlassQty * dGlassPrice
-            dTotPrice = dTotPrice + dPrice
+            dGlassTotPrice = dGlassQty * dGlassPrice
+            'Glass price will be added after dicsount below
 
             ''Scan the Upcharges and add to the price
             sLoc = "855"
@@ -927,6 +955,8 @@ Next_Column:
                 '    End Select
                 'End If
             Next
+
+            dTotPrice += dTotPrice + dGlassTotPrice 'Glass price is added after discount
 
             dTotPrice = Math.Round(dTotPrice * dDiscount, 2)
 
