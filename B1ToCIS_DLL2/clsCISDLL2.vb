@@ -6284,6 +6284,21 @@ InvalidCustomer:
         End Try
 
     End Function
+    Public Function UpdateItemPriceSL(sItemCode As String, sPriceList As String, dPrice As Double) As Boolean
+        'Simple update of one price list
+        Dim jsOITM, jsItemPrice, oJson As JsonObject, ItemPrices As JsonArray
+        '
+        'PUT the new ITEM for price udpdate
+        jsOITM = New JsonObject
+        ItemPrices = New JsonArray
+        jsItemPrice = New JsonObject
+        jsItemPrice("PriceList") = sPriceList
+        jsItemPrice("Price") = dPrice
+        ItemPrices.Add(jsItemPrice)
+        jsOITM("ItemPrices") = ItemPrices
+        oJson = Get_PostJson("PATCH", "Items('" & sItemCode & "')", jsOITM.ToString)
+
+    End Function
     Public Sub UpdateItemPrice(sItemCode As String, sPriceList As String, dPrice As Double, oCompany As SAPbobsCOM.Company, sCardCode As String)
         Dim oOITM As SAPbobsCOM.Items, bFound As Boolean, i, ierr, iret As Integer, serr, s As String
         Dim oOCRD As SAPbobsCOM.BusinessPartners
@@ -6995,7 +7010,7 @@ InvalidCustomer:
                             sLabelPrefix = sLabel.Substring(0, 2)
                             Select Case sLabelPrefix
                                 Case "BD", "UC", "UG", "DI", "RD"
-                                    dictItemLabels.Add(sIdTag, sLabel)
+                                    dictItemLabels.Add(sIdTag, UCase(sLabel))
                                 Case Else
                                     'Do nothing
                             End Select
@@ -7666,6 +7681,7 @@ Next_line:
                                             'Get values for OITM user fields for Anderson
                                             sLabelPrefix = ""
                                             If dictItemLabels.TryGetValue(oProductListPartAggregate.ExpandedSubItemQuestionIdTag, sAndersonLabel) Then
+                                                sAndersonLabel = UCase(sAndersonLabel)
                                                 Try
                                                     sLabelPrefix = sAndersonLabel.Substring(0, 2)
                                                 Catch ex As Exception
@@ -7719,12 +7735,14 @@ Next_line:
                                                             jsUDF("Value") = jsUDF("Quantity")
                                                             jsUDFArray.Add(jsUDF)
                                                         End If
-
                                                     End If
 
-                                                    dPrice2 = CDbl(GetExtraFieldData(oProductListPartAggregate, "Price"))
-                                                    'dPrice = oProductListPartAggregate.BaseCost
-                                                    dTotPriceAnderson += dPrice2
+                                                    If sLabelPrefix = "UG" Then
+                                                        dPrice = oProductListPartAggregate.BaseCost * oProductListPartAggregate.Quantity
+                                                    Else
+                                                        dPrice = oProductListPartAggregate.BaseCost
+                                                    End If
+                                                    dTotPriceAnderson += dPrice
 
                                                 Case Else
 
@@ -8791,10 +8809,10 @@ next_item:
                                             bCISNotInBOM = False
 
                                             For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
-                                                sFieldName = OneExtraField.Name
+                                                sFieldName = UCASE(OneExtraField.Name)
                                                 sFieldValue = OneExtraField.Value
                                                 Select Case sFieldName
-                                                    Case "JC1_CISNotInBOM"
+                                                    Case UCase("JC1_CISNotInBOM")
                                                         'special handling for ANDERSON
                                                         If sFieldValue = "Y" Or sFieldValue <> "0" Then
                                                             bCISNotInBOM = True
