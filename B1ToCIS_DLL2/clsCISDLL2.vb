@@ -122,6 +122,8 @@ Public Class clsCISDLL2
     Public LocalFolder As String = ""
     Private CTSession As String
     Public SAPDBName As String
+    Public sBOMUpdPr As String
+    Public sBOMUpdCs As String
     'This is to handle 
     Public sTestCompany As String = "SBOTESTUS"
     Private dCISHdrDiscountPct As Double
@@ -137,7 +139,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.39"
+        sVersion = "17.43"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -1104,9 +1106,16 @@ next_item:
                 itemid = objItem("itemid").ToString
                 clientid = objItem("clientid").ToString
                 quantity = objItem("quantity").ToDouble
-                sPrefix = itemid.Substring(0, 3)
+
                 AddOrUpdateJSONField(objItem, False, "sPrefix", sPrefix)
                 sCommand = ""
+
+                Try
+
+                    sPrefix = itemid.Substring(0, 3)
+                Catch ex As Exception
+                    sPrefix = ""
+                End Try
 
                 If UCase(sCompanyCustomized) = "ANDERSON" And (sPrefix = "BD_" Or sPrefix = "UC_" Or sPrefix = "UG_") Then
                     'Special handling for ANDERSON. Else skip to regular handling
@@ -1438,8 +1447,12 @@ Skip_Item:
             For i = 0 To arParse.Count - 1
 
                 objItem = objitems(k)
-                sPrefix = objItem("sPrefix")
-
+                itemid = objItem("itemid").ToString
+                Try
+                    sPrefix = itemid.Substring(0, 3)
+                Catch ex As Exception
+                    sPrefix = ""
+                End Try
 
                 If UCase(sCompanyCustomized) = "ANDERSON" And (sPrefix = "BD_" Or sPrefix = "UC_" Or sPrefix = "UG_") Then
                     'Custom Price Handling for Anderson Door
@@ -3181,6 +3194,10 @@ Curr_return:
                     CISAPIKeyCrypt = sValue
                 Case "CISAPIEncr"
                     CISAPIEncr = sValue
+                Case "BomUpdPr"
+                    sBOMUpdPr = sValue
+                Case "BomUpdCs"
+                    sBOMUpdCs = sValue
                 Case "BomDfltPrc"
                     sBomDfltPrc = sValue
                 Case "CADCode"
@@ -6762,8 +6779,6 @@ InvalidCustomer:
                             If oProductListPartAggregate.IsExpandedSubItem = False Then
                                 'It is a configuration
 
-
-
                                 If UCase(sBomType) <> "NONE" Then
                                     'NOT "NONE" means it will be added as a bom.
                                     CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode, 1, sBOMTypeCIS, dictItemLabels)
@@ -6976,6 +6991,8 @@ InvalidCustomer:
 
                                 'Create BOM From Product List
                                 sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, dictItemLabels)
+                                UpdateItemPriceSL(sBOM, sBOMUpdPr, dTotPrice)
+
                                 AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, DescriptionOverwrite, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False)
 
                                 'Add Anderson lines that have been skipped from configuration to the order
@@ -7010,7 +7027,7 @@ InvalidCustomer:
                             sLabelPrefix = sLabel.Substring(0, 2)
                             Select Case sLabelPrefix
                                 Case "BD", "UC", "UG", "DI", "RD"
-                                    dictItemLabels.Add(sIdTag, UCase(sLabel))
+                                    dictItemLabels.Add(sIdTag, sLabel)
                                 Case Else
                                     'Do nothing
                             End Select
@@ -7522,7 +7539,7 @@ Next_line:
     Private Sub CreateNewBomAndAddToOrderSL(ByRef sBOM As String, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(),
                                       ByRef dTotPrice As Double, ByRef dCost As Double, ByRef sLineDescription As String, lPrices As List(Of Double), oQuoteHeader As CIS_API.clsQuote,
                                       oOrderJS As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sTaxCode As String, dQtyDiv As Decimal, sBomTypeCIS As String, Optional dictItemLabels As Dictionary(Of String, String) = Nothing)
-        Dim oThisLine As Jayrock.Json.JsonObject, sAnswerText, DescriptionOverwrite As String, dPrice, dQty As Double
+        Dim oThisLine As Jayrock.Json.JsonObject, sAnswerText, DescriptionOverwrite As String, dQty As Double
         Dim SPItem As String, SPDescription As String, lInches As List(Of Double), lFeet As List(Of Double), lTotalFeet As List(Of Double), lQty As List(Of Double)
         Dim jsNotInBOM As JsonArray, jsNotInBOMLine As JsonObject
 
@@ -7538,19 +7555,15 @@ Next_line:
 
 
         sBOM = GetOrCreateBOM_API(oProducListConfig, oContents, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, dQtyDiv, sBomTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, dictItemLabels)
-        AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False)
 
+        UpdateItemPriceSL(sBOM, sBOMUpdPr, dTotPrice)
+
+        AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False)
 
         'Add Anderson lines that have been skipped from configuration to the order
         For Each jsNotInBOMLine In jsNotInBOM
             AddOneLineSL(oOrderJS, oThisLine, bFirstLine, jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price"), oProducListConfig.QuoteProductId, sTaxCode, "", 100, "", bBomTaxable, 0, "", "", "", oQuoteHeader, "", Nothing, False)
         Next
-
-
-        dPrice = dTotPrice
-        'dPrice = Math.Round(dTotPrice / dQtyDiv, 2)
-
-
 
 
     End Sub
@@ -7681,7 +7694,6 @@ Next_line:
                                             'Get values for OITM user fields for Anderson
                                             sLabelPrefix = ""
                                             If dictItemLabels.TryGetValue(oProductListPartAggregate.ExpandedSubItemQuestionIdTag, sAndersonLabel) Then
-                                                sAndersonLabel = UCase(sAndersonLabel)
                                                 Try
                                                     sLabelPrefix = sAndersonLabel.Substring(0, 2)
                                                 Catch ex As Exception
@@ -7717,27 +7729,35 @@ Next_line:
                                                         jsUDF("Value") = dRD_DoorHeight.ToString()
                                                         jsUDFArray.Add(jsUDF)
                                                     ElseIf sLabelPrefix = "UG" Then
-                                                        jsUDF("UDFName") = "U_JC1_" & sLabelPrefix & "_Glass"
-                                                        jsUDFArray.Add(jsUDF)
-                                                        jsUDF("UDFName") = "U_JC1_" & sLabelPrefix & "_Glass_QTY"
-                                                        jsUDF("Value") = jsUDF("Quantity")
-                                                        jsUDFArray.Add(jsUDF)
+                                                        If sAndersonLabel = "UG_Glass" Then
+                                                            jsUDF("UDFName") = "U_JC1_UG_Glass"
+                                                            jsUDF("Value") = sItemCode
+                                                            jsUDFArray.Add(jsUDF)
+                                                            jsUDF = New JsonObject
+                                                            jsUDF("UDFName") = "U_JC1_UG_Glass_QTY"
+                                                            jsUDF("Value") = oProductListPartAggregate.Quantity.ToString
+                                                            jsUDFArray.Add(jsUDF)
+                                                        End If
                                                     ElseIf sLabelPrefix = "DI" Then
-                                                        jsUDF("UDFName") = "U_JC1_" & sLabelPrefix & "_SODiscount"
+                                                        jsUDF("UDFName") = "U_JC1_DI_SODiscount"
                                                         jsUDF("Value") = jsUDF("Quantity")
                                                         jsUDFArray.Add(jsUDF)
                                                     ElseIf sLabelPrefix = "UC" Then
-                                                        jsUDF("UDFName") = "U_JC1_" & ItemIDTag
+                                                        jsUDF("UDFName") = "U_JC1_" & sAndersonLabel
+                                                        jsUDF("Value") = sItemCode
                                                         jsUDFArray.Add(jsUDF)
-                                                        If sItemCode = "UC_ExtraStrut" Then
+                                                        If UCase(sAndersonLabel) = UCase("UC_ExtraStrut") Then
                                                             'Populate extra quantity field
+                                                            jsUDF = New JsonObject
                                                             jsUDF("UDFName") = "U_JC1_UC_ExtraStrut_QTY"
-                                                            jsUDF("Value") = jsUDF("Quantity")
+                                                            jsUDF("Value") = oProductListPartAggregate.Quantity.ToString
                                                             jsUDFArray.Add(jsUDF)
                                                         End If
                                                     End If
 
                                                     If sLabelPrefix = "UG" Then
+                                                        dPrice = oProductListPartAggregate.BaseCost * oProductListPartAggregate.Quantity
+                                                    ElseIf UCase(sAndersonLabel) = UCase("UC_ExtraStrut") Then
                                                         dPrice = oProductListPartAggregate.BaseCost * oProductListPartAggregate.Quantity
                                                     Else
                                                         dPrice = oProductListPartAggregate.BaseCost
@@ -7835,8 +7855,8 @@ Next_line:
                                             For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
                                                 sFieldName = OneExtraField.Name
                                                 sFieldValue = OneExtraField.Value
-                                                Select Case sFieldName
-                                                    Case "JC1_CISNotInBOM"
+                                                Select Case UCase(sFieldName)
+                                                    Case UCase("JC1_CISNotInBOM")
                                                         'special handling for ANDERSON
                                                         If sFieldValue = "Y" Or sFieldValue <> "0" Then
                                                             bCISNotInBOM = True
@@ -8321,7 +8341,14 @@ next_item:
         If bServiceLayer = True Then
 
             Dim jsItem As JsonObject
+
+            If sCompanyCustomized = "ANDERSON" Then
+                'sItemCode = sItemCode.Replace(" ", "%20")
+            End If
+
+
             sCommand = "Items('" & sItemCode & "')?$select=ItemCode"
+
             jsItem = Get_PostJson("GET", sCommand)
             Try
                 sBOM = jsItem("ItemCode")
@@ -8687,7 +8714,7 @@ next_item:
 
 
         'Note for ANDERSON customization:
-        'Items marked with JCS not in BOM are exluded from BOM
+        'Items marked with JCSNotInBOM = true are exluded from BOM
         'And added at the end of the sales order. 
 
 
@@ -8809,7 +8836,7 @@ next_item:
                                             bCISNotInBOM = False
 
                                             For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
-                                                sFieldName = UCASE(OneExtraField.Name)
+                                                sFieldName = UCase(OneExtraField.Name)
                                                 sFieldValue = OneExtraField.Value
                                                 Select Case sFieldName
                                                     Case UCase("JC1_CISNotInBOM")
@@ -9301,7 +9328,6 @@ Next_Bom_Item:
     Public Sub CreateBOM_OITM(oCompany As SAPbobsCOM.Company, sItemCode As String, sSmartPart As String, sDescription As String, sItemGroup As String, sPlanningSystem As String,
                          ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, sJC1BOM As String, bIntegration As Boolean, sIntegration As String, sBOMType As String, sBOMWhse As String, sAnswerText As String, jsUDFArray As JsonArray)
         Dim jsOITM As JsonObject, jsObj As JsonObject
-
         'Create the BOM item
 
         If bServiceLayer Then

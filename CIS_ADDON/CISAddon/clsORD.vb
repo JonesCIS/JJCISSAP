@@ -535,6 +535,8 @@ Public Class clsORD
             Else
                 sBOMPriceList = ""
             End If
+
+            sBOMPriceList = CISAPIEncr
             '
             GetOneConfigRec("BomUpdCs", sYN, sValue)
             If sYN = "Y" Then
@@ -2699,7 +2701,7 @@ Next_i:
         Dim oOITM As SAPbobsCOM.Items, sItemCode, sMSG As String
         Dim FieldList As CIS_API.clsGetAggregateFieldsResponse
         Dim bAll As Boolean, iRet, iErr As Integer, sErr As String
-        Dim iTop As Integer, ar(), s As String
+        Dim iTop As Integer, ar(), s As String, bNotInBom As Boolean
 
         iTop = 0
         Try
@@ -2718,12 +2720,14 @@ Next_i:
 
 
             s = Left(sUpdateDate, 3)
+            bAll = False
+            bNotInBom = False
             If UCase(s) = "ALL" Then
                 sUpdateDate = ""
                 bAll = True
-
-            Else
-                bAll = False
+            ElseIf s = "NIB" Then
+                bNotInBom = True
+                sUpdateDate = ""
             End If
 
 
@@ -2743,9 +2747,10 @@ Next_i:
 
 
             sSQL &= " from OITM  "
-            If bAll = False Then
+            If bNotInBom = True Then
+                sSQL &= " where (""U_JC1_CISNotInBOM"" = 'Y')" '(IFNULL(""U_JC1_Inserted"",'N') = 'N')
+            ElseIf bAll = False Then
                 sSQL &= " where (""U_JC1Synch"" = 'Y')" ' or ""U_JC1Synch"" is null)"
-
                 sSQL &= " and (""UpdateDate"" >= '" & sUpdateDate & "' or (""UpdateDate"" is null and ""CreateDate"" >= '" & sUpdateDate & "'))"
             ElseIf iTop > 0 Then 'bAll = true
                 If bHANA Then
@@ -3250,6 +3255,16 @@ next_Item:
                     sValue = ""
                     GoTo Next_Field
                 End Try
+
+                If sFieldName = "JC1_CISNotInBOM" Then
+                    If sValue = "Y" Then
+                        sValue = "1"
+                    Else
+                        sValue = "0"
+                    End If
+
+                End If
+
 
                 OneExtraField = New CIS_API.T_FIELDDATA
                 OneExtraField.Name = sFieldName
