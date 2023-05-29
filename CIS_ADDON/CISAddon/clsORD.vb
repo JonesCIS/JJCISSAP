@@ -536,7 +536,7 @@ Public Class clsORD
                 sBOMPriceList = ""
             End If
 
-            sBOMPriceList = CISAPIEncr
+
             '
             GetOneConfigRec("BomUpdCs", sYN, sValue)
             If sYN = "Y" Then

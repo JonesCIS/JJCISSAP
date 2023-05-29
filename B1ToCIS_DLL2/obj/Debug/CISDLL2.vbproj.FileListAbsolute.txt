@@ -81,3 +81,4 @@ C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.vbproj.CopyComplete
 C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.dll
 C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.xml
 C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.pdb
+C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.vbprojAssemblyReference.cache

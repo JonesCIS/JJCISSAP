@@ -6326,11 +6326,11 @@ InvalidCustomer:
             Exit Sub
         End If
 
-        If sPriceList.Trim = "-1" Then
-            oOCRD = oCompany.GetBusinessObject(BoObjectTypes.oBusinessPartners)
-            oOCRD.GetByKey(sCardCode)
-            sPriceList = oOCRD.PriceListNum.ToString
-        End If
+        'If sPriceList.Trim = "-1" Then
+        oOCRD = oCompany.GetBusinessObject(BoObjectTypes.oBusinessPartners)
+        oOCRD.GetByKey(sCardCode)
+        sPriceList = oOCRD.PriceListNum.ToString
+        'End If
 
         oOITM = oCompany.GetBusinessObject(BoObjectTypes.oItems)
 
@@ -6344,6 +6344,7 @@ InvalidCustomer:
         End If
 
         'Get the factor and compute base price
+        bFound = False
         For i = 0 To oOITM.PriceList.Count - 1
             oOITM.PriceList.SetCurrentLine(i)
             If oOITM.PriceList.PriceList = sPriceList Then
@@ -6351,29 +6352,31 @@ InvalidCustomer:
                 dFactor = oOITM.PriceList.Factor
                 iBasePriceList = oOITM.PriceList.BasePriceList
                 dBasePrice = Math.Round(dPrice / dFactor, 8)
-
+                bFound = True
                 Exit For
 
             End If
         Next
 
-        If i = 0 Then
-            Dim ex As New Exception("UpdateItemPrice Price list not found. Item: " & sItemCode & " List: " & sPriceList)
+        If bFound = False Then
+            Dim ex As New Exception("UpdateItemPrice Customer Price list not found. Item: " & sItemCode & " List: " & sPriceList)
             Throw ex
-
         End If
 
-
+        bFound = False
         For i = 0 To oOITM.PriceList.Count - 1
             oOITM.PriceList.SetCurrentLine(i)
-            If oOITM.PriceList.BasePriceList = iBasePriceList Then
-
-                dCalcPrice = Math.Round(oOITM.PriceList.Factor * dBasePrice, 4)
-
-                oOITM.PriceList.Price = dCalcPrice
-
+            If oOITM.PriceList.PriceList = iBasePriceList Then
+                oOITM.PriceList.Price = dBasePrice
+                bFound = True
+                Exit For
             End If
         Next
+
+        If bFound = False Then
+            Dim ex As New Exception("UpdateItemPrice Base Price list not found. Item: " & sItemCode & " List: " & iBasePriceList.ToString)
+            Throw ex
+        End If
 
         iret = oOITM.Update()
         If iret <> 0 Then
