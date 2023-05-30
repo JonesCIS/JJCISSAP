@@ -139,7 +139,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.44"
+        sVersion = "17.45"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -7975,10 +7975,24 @@ Next_line:
 
 
                                                 End Select
+
+
+
                                             Next
 
-                                        End If
 
+
+
+
+
+
+                                        End If
+                                    ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Segment Then
+                                        'if a segment then get "PRICE" extra field and add to total                                      
+                                        dPrice = GetExtraFieldData(oProductListPartAggregate, "Price")
+                                        dQty = oProductListPartAggregate.Quantity
+                                        dLineTot = dPrice * dQty
+                                        dTotPrice = dTotPrice + dLineTot
                                     End If
 
                                 Case CIS_API.ProductListItemType.QUESTIONPART_TYPE
