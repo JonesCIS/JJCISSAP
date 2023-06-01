@@ -139,7 +139,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.52"
+        sVersion = "17.53"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -1115,7 +1115,6 @@ next_item:
             sLoc = "1"
 
             cardcode = GetCardCodeAndPriceList(objparameters, PricelistToUse)
-
 
             sLoc = "1.1"
 
@@ -6491,8 +6490,6 @@ InvalidCustomer:
             Throw ex1
         End If
 
-
-
     End Sub
 
     Private Function GetTransportationCode(sName As String) As String
@@ -7709,6 +7706,7 @@ Next_line:
         Dim jsNotInBOMLine As JsonObject
         Dim dTotPriceAnderson As Double, sAndersonLabel, sDictKey, sDictKeyItem() As String
         Dim dBaseCost As Double
+        Dim SAPB1UOM As String = ""
 
         CRLF = Chr(13) & Chr(10)
 
@@ -8164,6 +8162,16 @@ Next_line:
                                         End If
 
                                         sAnswerText = " " & sAnswerText & oCAnswerText.Description & sAnswerSeparator & " "
+
+                                        If oProductListPartQuestion.QuestionIDTag = "SAPB1UOM" Then
+                                            Try
+                                                SAPB1UOM = oCAnswerText.Description
+                                            Catch ex As Exception
+
+                                            End Try
+
+
+                                        End If
 
 
                                     Next
@@ -11188,7 +11196,7 @@ Next_For:
 
                                             'Check JC1_NotInBOM flag and skip if true
                                             Try
-                                                iNotInBOM = GetExtraFieldData(oProductListPartAggregate, "JC1_NotInBom")
+                                                iNotInBOM = GetExtraFieldData(oProductListPartAggregate, "JC1_CISNotInBOM")
                                                 If iNotInBOM = 1 Then
                                                     GoTo Next_Bom_Item
                                                 End If
