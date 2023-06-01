@@ -19,7 +19,9 @@ Imports System.Diagnostics
 Imports System.Text
 Imports System.Threading
 Imports System.Web
-'Imports CISDLL
+'Imports Jayrock
+'Imports Jayrock.Json
+'Imports Jayrock.Json.Conversion
 Imports CISDLL2
 Public Class clsORD
     Public WithEvents oApplication As SAPbouiCOM.Application
@@ -6625,7 +6627,6 @@ Next_Field:
         Dim bFirstAdd As Boolean
         Dim oPPSOne As clsPPSOne
         Dim oItem As SAPbouiCOM.Item
-        '
         Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oProducListAggregate As CIS_API.clsProductListPartAggregate
         Dim oProducListCustomPart As CIS_API.clsProductListPartCustom
@@ -6644,7 +6645,11 @@ Next_Field:
         Dim totalInches, totalFeet, pieces, qtyFeet As Double
         Dim iThisRow, iInchesRow As Integer
         Dim rs As SAPbobsCOM.Recordset, dQty As Double
-
+        Dim oAggregate As CIS_API.clsProductListPartAggregate
+        Dim dictItemLabels As Dictionary(Of String, String)
+        Dim jsNotInBOM As Jayrock.Json.JsonArray
+        Dim jsNotInBOMLine As Jayrock.Json.JsonObject
+        Dim bSingleItemBOM As Boolean, dTotPrice, DescriptionOverwrite As String
 
         Try
 
@@ -6670,12 +6675,25 @@ Next_Field:
 
             oCIS_API = oCISDLL2.GetCIS_Configuration(oCompany, sCID, oConfigResponse)
 
+            bSingleItemBOM = oCISDLL2.CheckSingleItemBOM(oConfigResponse, oAggregate, sBOM, dQty, dPrice, dTotPrice, DescriptionOverwrite)
+            If bSingleItemBOM Then
+                oCol = oMatrix.Columns.Item("1")
+                oEdit = oCol.Cells.Item(iRow).Specific
+                oEdit.Value = sBOM
+                oCol = oMatrix.Columns.Item("14")
+                oEdit = oCol.Cells.Item(iRow).Specific
+                oEdit.Value = dPrice.ToString
+                oCol = oMatrix.Columns.Item("11")
+                oEdit = oCol.Cells.Item(iRow).Specific
+                oEdit.Value = dQty.ToString
+                GoTo OneLineOnly
+            End If
+
             oProductList = oConfigResponse.productList
 
             Dim cfXml As String = oProductList.Contents.ToString
 
             oProducListConfig = oProductList.Contents(0)
-
 
             'bAutoExpandItems = oProducListConfig.AutoExpandItems()
 
@@ -6738,20 +6756,15 @@ Next_Field:
                 Else
 
                     'Standard B1 Bom
+                    dictItemLabels = oCISDLL2.getDictLabels(oProducListConfig)
 
                     If bDetail Then oApplication.SetStatusBarMessage("BOMType: " & sBomType, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
-                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, Nothing)
-
+                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, dictItemLabels)
                 End If
-
-
 
 
                 oCISDLL2.UpdateItemPrice(sBOM, sBOMPriceList, dPrice, oCompany, sCardCode)
                 oCISDLL2.UpdateItemPrice(sBOM, sBOMCostList, dCost, oCompany, sCardCode)
-
-
-
 
                 oCol = oMatrix.Columns.Item("1")
                 oEdit = oCol.Cells.Item(iRow).Specific
@@ -6884,12 +6897,32 @@ Next_Field:
             oMatrix.SetCellFocus(iRow + 1, "1")
             oCell = oMatrix.Columns.Item("0").Cells.Item(iRow + 1)
             oCell.Click()
+            Try
 
+                iCurrentRow = oMatrix.RowCount
+                For Each jsNotInBOMLine In jsNotInBOM
+                    'AddOneLineSL(oOrderJS, oThisLine, bFirstLine, jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price"), oProducListConfig.QuoteProductId, sTaxCode, "", 100, "", bBomTaxable, 0, "", "", "", oQuoteHeader, "", Nothing, False)
+                    oCol = oMatrix.Columns.Item("1")
+                    oEdit = oCol.Cells.Item(iCurrentRow).Specific
+                    oEdit.Value = jsNotInBOMLine("ItemCode")
+                    oCol = oMatrix.Columns.Item("11")
+                    oEdit = oCol.Cells.Item(iCurrentRow).Specific
+                    oEdit.Value = jsNotInBOMLine("Quantity")
+                    oCol = oMatrix.Columns.Item("14")
+                    oEdit = oCol.Cells.Item(iCurrentRow).Specific
+                    oEdit.Value = jsNotInBOMLine("Price")
+                    iCurrentRow += 1
+                Next
+
+            Catch ex As Exception
+
+                oApplication.SetStatusBarMessage(ex.Message & " | " & ex.StackTrace, SAPbouiCOM.BoMessageTime.bmt_Short, False)
+            End Try
 
 
             oApplication.SetStatusBarMessage("Getting Configuration Complete", SAPbouiCOM.BoMessageTime.bmt_Short, False)
 
-
+OneLineOnly:
 
         Catch ex As Exception
             Throw ex
