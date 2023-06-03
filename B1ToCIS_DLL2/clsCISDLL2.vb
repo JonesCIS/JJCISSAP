@@ -139,7 +139,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.53"
+        sVersion = "17.55"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -601,43 +601,75 @@ WriteOneLine:
         ByRef sBOM As String, ByRef Qty As Double, ByRef LinePrice As Double, ByRef dTotPrice As Double, ByRef DescriptionOverwrite As String) As Boolean
         Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oProducListConfig As CIS_API.clsProductListConfig, oProductListQuestion As CIS_API.clsProductListQuestion
-        Dim bSingleItemBOM As Boolean
+        Dim oAggregateItem As CIS_API.clsProductListPartAggregate
+        Dim iItemCount, j As Integer
+        Dim dTallyPrice As Double
+        dTallyPrice = 0
 
-        bSingleItemBOM = False
+        'If there is only on aggregate
+        'ignore resources except tally in price
+        iItemCount = 0
+
+
         If sCompanyCustomized = "ANDERSON" Then
             oProductList = oConfigResponse.productList
             oProducListConfig = oProductList.Contents(0)
-            If oProducListConfig.Contents.Length = 1 Then
-                oProductListItem = oProducListConfig.Contents(0)
+            For i = 0 To oProducListConfig.Contents.Length - 1
+                oProductListItem = oProducListConfig.Contents(i)
                 If oProductListItem.Type = CIS_API.ProductListItemType.QUESTION_TYPE Then
                     oProductListQuestion = oProductListItem
-                    oProductListItem2 = oProductListQuestion.Contents(0)
-                    If oProductListItem2.Type = CIS_API.ProductListItemType.AGGREGATE_TYPE Then
-                        'single item BOM so return true
-                        oAggregate = oProductListItem2
-                        bSingleItemBOM = True
-                    End If
+                    For j = 0 To oProductListQuestion.Contents.Length - 1
+                        oProductListItem2 = oProductListQuestion.Contents(j)
+                        If oProductListItem2.Type = CIS_API.ProductListItemType.AGGREGATE_TYPE Then
+                            oAggregateItem = oProductListItem2
+                            TallyPrice(oAggregateItem, dTallyPrice)
+                            If oAggregateItem.AggregateType = CIS_API.AggregateType.Item Then
+                                'this is an item - skip resources and segments
+                                oAggregate = oAggregateItem
+                                iItemCount += 1
+                            End If
+                        End If
+                    Next
                 End If
-            End If
+            Next
+        Else
+            Return False 'not Anderson
         End If
 
-        If bSingleItemBOM Then
-            sBOM = oAggregate.ItemName
-            Qty = oAggregate.Quantity
-            Try
-                LinePrice = GetExtraFieldData(oAggregate, "Price")
-            Catch ex As Exception
-            End Try
-            If LinePrice = 0 Then
-                LinePrice = oAggregate.BaseCost
-            End If
-            dTotPrice = Math.Round(LinePrice * Qty, 2)
-            DescriptionOverwrite = oAggregate.ItemDescription
+        If iItemCount <> 1 Then
+            Return False 'not a single item BOM
         End If
 
-        Return bSingleItemBOM
+        'single item BOM so return true
+        sBOM = oAggregate.ItemName
+        DescriptionOverwrite = oAggregate.ItemDescription
+        Qty = 1
+        dTotPrice = dTallyPrice
+        LinePrice = dTotPrice
+
+
+        Return True
+
 
     End Function
+    Public Function TallyPrice(ByRef oAggregate As CIS_API.clsProductListPartAggregate, ByRef dTotPrice As Double) As Double
+        Dim Qty, LinePrice, dTotLinePrice As Double
+
+        Qty = oAggregate.Quantity
+        Try
+            LinePrice = GetExtraFieldData(oAggregate, "Price")
+        Catch ex As Exception
+            LinePrice = 0
+        End Try
+        If LinePrice = 0 Then
+            LinePrice = oAggregate.BaseCost
+        End If
+        dTotLinePrice = Math.Round(LinePrice * Qty, 2)
+        dTotPrice = dTotPrice + dTotLinePrice
+        Return LinePrice
+
+    End Function
+
     Public Function getDictLabels(oProducListConfig) As Dictionary(Of String, String)
         Dim oAggregate As CIS_API.clsProductListPartAggregate, bFirstLine As Boolean
         Dim oQuestion As CIS_API.clsProductListQuestion
@@ -7966,23 +7998,22 @@ Next_line:
                                                 dPrice = dPrice * oProductListPartAggregate.ItemAdjustmentPercent / 100
                                             End If
 
-                                            bCISNotInBOM = False
+
 
                                             For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
                                                 sFieldName = OneExtraField.Name
                                                 sFieldValue = OneExtraField.Value
                                                 Select Case UCase(sFieldName)
-                                                    Case UCase("JC1_CISNotInBOM")
-                                                        'special handling for ANDERSON
-                                                        If sFieldValue = "Y" Or sFieldValue <> "0" Then
-                                                            bCISNotInBOM = True
-                                                            'dPrice = 0 'This item will not total into the price
-                                                            'it will be added as a line item after the BOM
-                                                        ElseIf sFieldValue = "N" Then
-                                                            bCISNotInBOM = False
-                                                        Else
-                                                            bCISNotInBOM = False
-                                                        End If
+                                                    'Case UCase("JC1_CISNotInBOM")
+                                                    '    If sFieldValue = "Y" Or sFieldValue <> "0" Then
+                                                    '        bCISNotInBOM = True
+                                                    '        'dPrice = 0 'This item will not total into the price
+                                                    '        'it will be added as a line item after the BOM
+                                                    '    ElseIf sFieldValue = "N" Then
+                                                    '        bCISNotInBOM = False
+                                                    '    Else
+                                                    '        bCISNotInBOM = False
+                                                    '    End If
                                                     Case "Price"
                                                         dPrice2 = OneExtraField.Value
                                                     Case "dealerprice"
@@ -7996,15 +8027,11 @@ Next_line:
                                                 dPrice2 = GetExtraFieldData(oProductListPartAggregate, "Price")
                                             End If
 
+                                            bCISNotInBOM = CheckIfNotInBOM(oProductListPartAggregate, True, jsNotInBOM, sItemCode, dQty, dPrice)
                                             If bCISNotInBOM Then
                                                 'handling for Anderson
-                                                'add to JSON for adding to order later
-                                                jsNotInBOMLine = New JsonObject
-                                                'jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price")
-                                                jsNotInBOMLine("ItemCode") = sItemCode
-                                                jsNotInBOMLine("Quantity") = dQty.ToString
-                                                jsNotInBOMLine("Price") = dPrice.ToString
-                                                jsNotInBOM.Add(jsNotInBOMLine)
+                                                'Exclude from price
+
                                             Else
                                                 If dPrice2 <> 0 Then
                                                     dTotPriceAnderson += (dPrice2 * dQty)
@@ -8125,7 +8152,7 @@ Next_line:
 
                                     If oProductListPartQuestion.QuestionIDTag = "SAPBOMCODE" Then
                                         QuestionIDTag = "SAPBOMCODE"
-                                        'BomOverrideItem = then first item in list
+                                        'BomOverrideItem = the first item in list
                                     Else
                                         QuestionIDTag = ""
 
@@ -8271,10 +8298,16 @@ next_item:
                     sDescription = oProducListConfig.ModelName & " - " & sBOM
                     sSmartItmGrp = GetGroupFromSmartPart(oCompany, oProducListConfig.ModelName, sSmartPartItemCode)
                     If bCreate = True Then
-                        CreateBOM_OITM(oCompany, sSmartPartItemCode.Trim, sBOM, sDescription, sSmartItmGrp, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray)
+                        CreateBOM_OITM(oCompany, sSmartPartItemCode.Trim, sBOM, sDescription, sSmartItmGrp, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False)
                     End If
 
                 ElseIf bCreate = False Then
+
+
+                    If sCompanyCustomized = "ANDERSON" Then
+                        CreateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, True)
+                    End If
+
                     'BOM could exist but if not then create it
                     'sSQL = "select * from oitt where  Code = '" & sBOM & "'"
 
@@ -8373,7 +8406,7 @@ next_item:
                     End If
 
 
-                    CreateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray)
+                    CreateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False)
 
                     'Create the BOM
                     SetStatusBarMessage(oApplication, "CreateBOM(oProducListConfig ")
@@ -8410,6 +8443,35 @@ next_item:
 
 
     End Function
+    Public Function CheckIfNotInBOM(oProductListPartAggregate As CIS_API.clsProductListPartAggregate, bAdd As Boolean, ByRef jsNotInBOM As JsonArray, sItemCode As String, dQty As Double, dPrice As Double) As Boolean
+        Dim sFieldValue As String, bCISNotInBOM As Boolean, jsNotInBOMLine As JsonObject
+
+        sFieldValue = GetExtraFieldData(oProductListPartAggregate, "JC1_CISNotInBOM")
+
+        If sFieldValue = "Y" Or sFieldValue <> "0" Then
+            bCISNotInBOM = True
+            'dPrice = 0 'This item will not total into the price
+            'it will be added as a line item after the BOM
+        ElseIf sFieldValue = "N" Then
+            bCISNotInBOM = False
+        Else
+            bCISNotInBOM = False
+        End If
+
+        If bAdd And bCISNotInBOM Then
+
+            jsNotInBOMLine = New JsonObject
+            'jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price")
+            jsNotInBOMLine("ItemCode") = sItemCode
+            jsNotInBOMLine("Quantity") = dQty.ToString
+            jsNotInBOMLine("Price") = dPrice.ToString
+            jsNotInBOM.Add(jsNotInBOMLine)
+
+        End If
+
+        Return bCISNotInBOM
+    End Function
+
     Private Function GetExtraFieldData(oProductListPartAggregate As CIS_API.clsProductListPartAggregate, sFieldNameIn As String) As Object
         Dim pValue As Object
 
@@ -8981,31 +9043,12 @@ next_item:
                                             GoTo Next_Bom_Item
                                         End If
 
+                                        Dim jsNotInBOM As JsonArray, dQty, dPrice As Double
                                         If sCompanyCustomized = "ANDERSON" Then
-                                            bCISNotInBOM = False
-
-                                            For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
-                                                sFieldName = UCase(OneExtraField.Name)
-                                                sFieldValue = OneExtraField.Value
-                                                Select Case sFieldName
-                                                    Case UCase("JC1_CISNotInBOM")
-                                                        'special handling for ANDERSON
-                                                        If sFieldValue = "Y" Or sFieldValue <> "0" Then
-                                                            bCISNotInBOM = True
-                                                            'dPrice = 0 'This item will not total into the price
-                                                            'it will be added as a line item after the BOM
-                                                        ElseIf sFieldValue = "N" Then
-                                                            bCISNotInBOM = False
-                                                        Else
-                                                            bCISNotInBOM = False
-                                                        End If
-                                                End Select
-                                            Next
-
-                                            If bCISNotInBOM = True Then
+                                            bCISNotInBOM = CheckIfNotInBOM(oProductListPartAggregate, False, jsNotInBOM, sItemCode, dQty, dPrice)
+                                            If bCISNotInBOM Then
                                                 GoTo Next_Bom_Item
                                             End If
-
 
                                         End If
 
@@ -9475,7 +9518,7 @@ Next_Bom_Item:
 
     End Function
     Public Sub CreateBOM_OITM(oCompany As SAPbobsCOM.Company, sItemCode As String, sSmartPart As String, sDescription As String, sItemGroup As String, sPlanningSystem As String,
-                         ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, sJC1BOM As String, bIntegration As Boolean, sIntegration As String, sBOMType As String, sBOMWhse As String, sAnswerText As String, jsUDFArray As JsonArray)
+                         ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, sJC1BOM As String, bIntegration As Boolean, sIntegration As String, sBOMType As String, sBOMWhse As String, sAnswerText As String, jsUDFArray As JsonArray, bUpdate As Boolean)
         Dim jsOITM As JsonObject, jsObj As JsonObject
         'Create the BOM item
 
@@ -9490,7 +9533,10 @@ Next_Bom_Item:
             End If
 
             'description = oProducListConfig.ModelName & " - " & sItem as string
-            jsOITM("ItemName") = sDescription
+            If Not IsNothing(sDescription) Then
+                jsOITM("ItemName") = sDescription
+            End If
+
             jsOITM("ProcurementMethod") = SAPbobsCOM.BoProcurementMethod.bom_Make.ToString
             If sPlanningSystem.Trim = "0" Then
                 jsOITM("PlanningSystem") = SAPbobsCOM.BoPlanningSystem.bop_MRP.ToString
@@ -9560,9 +9606,17 @@ Next_Bom_Item:
                 jsOITM("PurchaseItem") = BoYesNoEnum.tYES.ToString
             End If
 
+            Dim sMethod, sCommand As String
+            If bUpdate Then
+                sMethod = "PATCH"
+                sCommand = "Items('" & sItemCode & "')"
+            Else
+                sMethod = "POST"
+                sCommand = "Items"
+            End If
 
             Try
-                Get_PostJson("POST", "Items", jsOITM.ToString)
+                Get_PostJson(sMethod, sCommand, jsOITM.ToString)
             Catch ex As Exception
                 Dim ex1 As New Exception("CreateBOM_OITM " & ex.Message & " " & ex.StackTrace)
                 Throw ex1
@@ -9638,8 +9692,25 @@ Next_Bom_Item:
                 oItem.PurchaseItem = BoYesNoEnum.tYES
             End If
 
+            If sCompanyCustomized = "ANDERSON" Then
+                For Each jsObj In jsUDFArray
+                    oItem.UserFields.Fields.Item(jsObj("UDFName")).Value = jsObj("Value")
+                Next
+            End If
+
             'oItem.PriceList.Price = dTotPrice.ToString
-            iRet = oItem.Add
+            Dim bOK As Boolean
+            If bUpdate Then
+                bOK = oItem.GetByKey(sItemCode)
+                If bOK = False Then
+                    Dim ex As New Exception("CreateBOM_OITM. Item to Update not found: " & sItemCode)
+                    Throw ex
+                End If
+                iRet = oItem.Update
+            Else
+                iRet = oItem.Add
+            End If
+
             If iRet <> 0 Then
                 oCompany.GetLastError(iErr, sErr)
                 Dim ex As New Exception(sErr)
@@ -11121,6 +11192,7 @@ Next_For:
         Dim oQuestions() As CIS_API.clsProductListQuestion
         Dim sTrace As String
         Dim mmInches, mmFeet, mmPieces As Double, iNotInBOM As Integer
+        Dim bCISNotInBOM As Boolean, dQty As Double, dPrice As Double, jsNotInBOM As JsonArray
 
         Try
 
@@ -11192,17 +11264,12 @@ Next_For:
 
                                             If bBOMDebug Then SetStatusBarMessage(oApplication, "Item " & sItemCode.Trim)
 
-
-
                                             'Check JC1_NotInBOM flag and skip if true
-                                            Try
-                                                iNotInBOM = GetExtraFieldData(oProductListPartAggregate, "JC1_CISNotInBOM")
-                                                If iNotInBOM = 1 Then
-                                                    GoTo Next_Bom_Item
-                                                End If
-                                            Catch ex As Exception
-                                                iNotInBOM = 0
-                                            End Try
+
+                                            bCISNotInBOM = CheckIfNotInBOM(oProductListPartAggregate, False, jsNotInBOM, sItemCode, dQty, dPrice)
+                                            If bCISNotInBOM Then
+                                                GoTo Next_Bom_Item
+                                            End If
 
                                             If dQuantity = 0 Then
                                                 GoTo Next_Bom_Item
