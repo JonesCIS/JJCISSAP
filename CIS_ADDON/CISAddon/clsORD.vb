@@ -174,6 +174,13 @@ Public Class clsORD
             oCISDLL2.bVAT = CheckVat()
             sVersion = oCISDLL2.sVersion
 
+            'Dim oOITM As SAPbobsCOM.Items
+            'oOITM = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oItems)
+            'oOITM.GetByKey("001")
+            'Dim jsUDFArray As Jayrock.Json.JsonArray
+            'jsUDFArray = Jayrock.Json.Conversion.JsonConvert.Import("[{""Value"":""BD_AM138"",""Quantity"":""1"",""UDFName"":""U_JC1_BD_BaseDoor""},{""UDFName"":""U_JC1_RD_DoorWidth"",""Value"":""8""},{""UDFName"":""U_JC1_RD_DoorHeight"",""Value"":""7""}]")
+            'oCISDLL2.UpdateAndersonItemUDF(oOITM, jsUDFArray)
+            'oOITM.Update()
 
             Try
                 GetOneConfigRec("ExtKey", sYN, sExtKey)

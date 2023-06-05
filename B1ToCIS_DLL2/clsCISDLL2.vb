@@ -139,7 +139,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.55"
+        sVersion = "17.58"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -8027,7 +8027,7 @@ Next_line:
                                                 dPrice2 = GetExtraFieldData(oProductListPartAggregate, "Price")
                                             End If
 
-                                            bCISNotInBOM = CheckIfNotInBOM(oProductListPartAggregate, True, jsNotInBOM, sItemCode, dQty, dPrice)
+                                            bCISNotInBOM = CheckIfNotInBOM(oProductListPartAggregate, True, jsNotInBOM, sItemCode, dQty, dPrice2)
                                             If bCISNotInBOM Then
                                                 'handling for Anderson
                                                 'Exclude from price
@@ -8298,14 +8298,14 @@ next_item:
                     sDescription = oProducListConfig.ModelName & " - " & sBOM
                     sSmartItmGrp = GetGroupFromSmartPart(oCompany, oProducListConfig.ModelName, sSmartPartItemCode)
                     If bCreate = True Then
-                        CreateBOM_OITM(oCompany, sSmartPartItemCode.Trim, sBOM, sDescription, sSmartItmGrp, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False)
+                        CreateOrUpdateBOM_OITM(oCompany, sSmartPartItemCode.Trim, sBOM, sDescription, sSmartItmGrp, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False)
                     End If
 
                 ElseIf bCreate = False Then
 
 
                     If sCompanyCustomized = "ANDERSON" Then
-                        CreateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, True)
+                        CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, True)
                     End If
 
                     'BOM could exist but if not then create it
@@ -8333,6 +8333,11 @@ next_item:
 
                     If bBomExists = False Then
                         CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
+                    Else
+                        If sCompanyCustomized = "ANDERSON" Then
+                            'Update BOM Item List
+                        End If
+
                     End If
 
                 Else
@@ -8406,7 +8411,7 @@ next_item:
                     End If
 
 
-                    CreateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False)
+                    CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False)
 
                     'Create the BOM
                     SetStatusBarMessage(oApplication, "CreateBOM(oProducListConfig ")
@@ -8652,35 +8657,26 @@ next_item:
         Dim bBOM_OK As Boolean, sBody As String, bFirst As Boolean
         Dim oOITM As SAPbobsCOM.Items, oBOM As SAPbobsCOM.ProductTrees
         Dim jsItem, jsBOM, ProductTreeStage As JsonObject, ProductTreeStages, ProductTreeLines As JsonArray
-        Dim bAddBom As Boolean
-
-
-
-
+        Dim bAddBom As Boolean, sMethod As String
 
         Try
-            If sCompanyCustomized = "ANDERSON" Then
-                'no check of for Anderson
-                Exit Sub
-            End If
 
             If sBOMType = "None" Then
                 Exit Sub
             End If
 
-            bBOM_OK = GetItemByJC1BOM(oCompany, sJC1BOM, sBOM, sItemCode)
-            If bBOM_OK Then
+            If sCompanyCustomized = "ANDERSON" Then
+                bBOM_OK = True
+            Else
+                bBOM_OK = GetItemByJC1BOM(oCompany, sJC1BOM, sBOM, sItemCode)
                 Exit Sub
             End If
-
-
 
             sJC1BOMNew = ""
 
             Trace.WriteLine(sItemCode)
 
             jsBOM = GetOneBOM(oCompany, sItemCode, oBOM, bAddBom)
-
 
 
             Dim NewProductTreeLines As JsonArray = HandleBOMItemsSL(jsBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany, dQtyDivide, False)
@@ -8691,7 +8687,15 @@ next_item:
             Dim sSeg As String
 
             'Re-calc JC1BOM
-            ProductTreeLines = jsBOM("ProductTreeLines")
+            If sCompanyCustomized = "ANDERSON" Then
+                jsBOM("ProductTreeLines") = NewProductTreeLines
+                ProductTreeLines = NewProductTreeLines
+                sMethod = "PUT"
+            Else
+                'oR MAYBE SHOULD BE ProductTreeLines = jsBOM("ProductTreeLines") also?
+                ProductTreeLines = jsBOM("ProductTreeLines")
+                sMethod = "PUT"
+            End If
             For Each ProductTreeLine In ProductTreeLines
                 If ProductTreeLine("ItemType") = ProductionItemType.pit_Item.ToString Then
                     sSeg = ";ItemId:" & ProductTreeLine("ItemCode").Trim
@@ -8705,16 +8709,14 @@ next_item:
             '
             If bServiceLayer Then
 
-                'PUT the new BOM for overwrite
+                'The new BOM for overwrite
                 Dim oJson As JsonObject
                 jsBOM("ProductTreeLines") = NewProductTreeLines
-                oJson = Get_PostJson("PUT", "ProductTrees('" & sItemCode & "')", jsBOM.ToString)
-
+                oJson = Get_PostJson(sMethod, "ProductTrees('" & sItemCode & "')", jsBOM.ToString)
 
             Else
 
                 oOITM = oCompany.GetBusinessObject(BoObjectTypes.oItems)
-
 
                 ''''Copy the lines to the Bom
                 ProductTreeStages = jsBOM("ProductTreeStages")
@@ -8732,8 +8734,6 @@ next_item:
                     If String.IsNullOrEmpty(ProductTreeLine("ItemCode")) Then
 
                     End If
-
-
 
                     If ProductTreeLine("ItemType") = ProductionItemType.pit_Item.ToString Then
 
@@ -8815,6 +8815,7 @@ next_item:
                     Throw ex
                 End If
 
+
                 'Update the Item
                 Trace.WriteLine("Update the Item")
                 oOITM.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOMNew.Trim
@@ -8854,7 +8855,7 @@ next_item:
                 'oBOM_SL.ProductTreeLines = New System.Collections.ObjectModel.ObservableCollection(Of B1ServiceLayer_1.SAPB1.ProductTreeLine)
 
                 'ProductTrees('CBM1000001')?$select=TreeCode,ProductTreeLines
-                sCommand = "ProductTrees('" & sBOM & "')?$select=TreeCode,ProductTreeLines,ProductTreeStages"
+                sCommand = "ProductTrees('" & sBOM & "')?$select=TreeCode,ProductTreeLines,ProductTreeStages,TreeType"
                 jsBOM = Get_PostJson("GET", sCommand)
                 Try
                     sTreeCode = jsBOM("TreeCode")
@@ -8927,6 +8928,11 @@ next_item:
         'Note for ANDERSON customization:
         'Items marked with JCSNotInBOM = true are exluded from BOM
         'And added at the end of the sales order. 
+
+        If sCompanyCustomized = "ANDERSON" Then
+            jsBOM.Remove("ProductTreeLines")
+            jsBOM.Remove("ProductTreeStages")
+        End If
 
 
 
@@ -9517,12 +9523,14 @@ Next_Bom_Item:
 
 
     End Function
-    Public Sub CreateBOM_OITM(oCompany As SAPbobsCOM.Company, sItemCode As String, sSmartPart As String, sDescription As String, sItemGroup As String, sPlanningSystem As String,
+    Public Sub CreateOrUpdateBOM_OITM(oCompany As SAPbobsCOM.Company, sItemCode As String, sSmartPart As String, sDescription As String, sItemGroup As String, sPlanningSystem As String,
                          ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, sJC1BOM As String, bIntegration As Boolean, sIntegration As String, sBOMType As String, sBOMWhse As String, sAnswerText As String, jsUDFArray As JsonArray, bUpdate As Boolean)
-        Dim jsOITM As JsonObject, jsObj As JsonObject
+        Dim jsOITM As JsonObject, jsObj As JsonObject, i As Integer, s As String
+        Dim bOK As Boolean
         'Create the BOM item
 
         If bServiceLayer Then
+            s = jsUDFArray.ToString
 
             jsOITM = New JsonObject
             jsOITM("ItemCode") = sItemCode
@@ -9622,26 +9630,66 @@ Next_Bom_Item:
                 Throw ex1
             End Try
 
-        Else
+        Else 'Service Layer = false
             Dim oItem As SAPbobsCOM.Items, iRet, iErr As Integer, sErr As String
 
             oItem = oCompany.GetBusinessObject(BoObjectTypes.oItems)
-            oItem.ItemCode = sItemCode
-            If IsNumeric(sItemGroup) Then
-                oItem.ItemsGroupCode = sItemGroup
+            If bUpdate Then
+                bOK = oItem.GetByKey(sItemCode)
+                If bOK = False Then
+                    Dim ex As New Exception("CreateBOM_OITM. Item to Update not found: " & sItemCode)
+                    Throw ex
+                End If
+            Else
+                oItem.ItemCode = sItemCode
+                oItem.ProcurementMethod = SAPbobsCOM.BoProcurementMethod.bom_Make
+                oItem.PlanningSystem = sPlanningSystem.Trim
+                oItem.ManageSerialNumbers = ManageSerial
+                oItem.ManageBatchNumbers = ManageBatch
+                If IsNumeric(sItemGroup) Then
+                    oItem.ItemsGroupCode = sItemGroup
+                End If
+                oItem.SalesItem = BoYesNoEnum.tYES
+                Select Case sBOMType
+                    Case "Sales", "Assembly", "Template"
+                        oItem.InventoryItem = BoYesNoEnum.tNO
+                        oItem.PurchaseItem = BoYesNoEnum.tNO
+                        oItem.ManageSerialNumbers = BoYesNoEnum.tNO
+                        oItem.ManageBatchNumbers = BoYesNoEnum.tNO
+                    Case "None"
+                        oItem.InventoryItem = BoYesNoEnum.tNO
+                        oItem.PurchaseItem = BoYesNoEnum.tYES
+                        oItem.ManageSerialNumbers = BoYesNoEnum.tNO
+                        oItem.ManageBatchNumbers = BoYesNoEnum.tNO
+                    Case "SmartPart"
+                        oItem.InventoryItem = BoYesNoEnum.tYES
+                        oItem.PurchaseItem = BoYesNoEnum.tYES
+                    Case Else 'Production
+                        oItem.InventoryItem = BoYesNoEnum.tYES
+                        oItem.PurchaseItem = BoYesNoEnum.tNO
+                End Select
+
+                oItem.User_Text = sAnswerText
+                oItem.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
+                oItem.UserFields.Fields.Item("U_JC1Synch").Value = "N"
+                oItem.UserFields.Fields.Item("U_JC1SMTPT").Value = sSmartPart
+                oItem.UserFields.Fields.Item("U_JC1_Standalone").Value = "N"
+
+                If bIntegration And sIntegration = "PPSONE" Then
+                    oItem.PurchaseItem = BoYesNoEnum.tYES
+                End If
+
+                If UCase(sCompanyCustomized) = "VISION33" Then
+                    oItem.WarrantyTemplate = "Bronze Warranty"
+                    oItem.PurchaseItem = BoYesNoEnum.tYES
+                End If
             End If
+
+
 
             'description = oProducListConfig.ModelName & " - " & sItem as string
             oItem.ItemName = sDescription
-            oItem.ProcurementMethod = SAPbobsCOM.BoProcurementMethod.bom_Make
-            oItem.PlanningSystem = sPlanningSystem.Trim
-            oItem.ManageSerialNumbers = ManageSerial
-            oItem.ManageBatchNumbers = ManageBatch
-            oItem.User_Text = sAnswerText
-            oItem.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
-            oItem.UserFields.Fields.Item("U_JC1Synch").Value = "N"
-            oItem.UserFields.Fields.Item("U_JC1SMTPT").Value = sSmartPart
-            oItem.UserFields.Fields.Item("U_JC1_Standalone").Value = "N"
+
 
             If bIntegration = True And sIntegration = "BXP" Then
                 Try
@@ -9655,57 +9703,17 @@ Next_Bom_Item:
             Catch
                 'Just Skip
             End Try
-
-            'oItem.
-            'oItem.InventoryUOM = "EA"
-            'oItem.PurchaseUnit = "EA"
-            'oItem.SalesUnit = "EA"
             If sBOMWhse.Trim <> "" Then
                 oItem.DefaultWarehouse = sBOMWhse
             End If
-            oItem.SalesItem = BoYesNoEnum.tYES
-            Select Case sBOMType
-                Case "Sales", "Assembly", "Template"
-                    oItem.InventoryItem = BoYesNoEnum.tNO
-                    oItem.PurchaseItem = BoYesNoEnum.tNO
-                    oItem.ManageSerialNumbers = BoYesNoEnum.tNO
-                    oItem.ManageBatchNumbers = BoYesNoEnum.tNO
-                Case "None"
-                    oItem.InventoryItem = BoYesNoEnum.tNO
-                    oItem.PurchaseItem = BoYesNoEnum.tYES
-                    oItem.ManageSerialNumbers = BoYesNoEnum.tNO
-                    oItem.ManageBatchNumbers = BoYesNoEnum.tNO
-                Case "SmartPart"
-                    oItem.InventoryItem = BoYesNoEnum.tYES
-                    oItem.PurchaseItem = BoYesNoEnum.tYES
-                Case Else 'Production
-                    oItem.InventoryItem = BoYesNoEnum.tYES
-                    oItem.PurchaseItem = BoYesNoEnum.tNO
-            End Select
-
-            If bIntegration And sIntegration = "PPSONE" Then
-                oItem.PurchaseItem = BoYesNoEnum.tYES
-            End If
-
-            If UCase(sCompanyCustomized) = "VISION33" Then
-                oItem.WarrantyTemplate = "Bronze Warranty"
-                oItem.PurchaseItem = BoYesNoEnum.tYES
-            End If
 
             If sCompanyCustomized = "ANDERSON" Then
-                For Each jsObj In jsUDFArray
-                    oItem.UserFields.Fields.Item(jsObj("UDFName")).Value = jsObj("Value")
-                Next
+                UpdateAndersonItemUDF(oItem, jsUDFArray)
             End If
 
             'oItem.PriceList.Price = dTotPrice.ToString
-            Dim bOK As Boolean
+
             If bUpdate Then
-                bOK = oItem.GetByKey(sItemCode)
-                If bOK = False Then
-                    Dim ex As New Exception("CreateBOM_OITM. Item to Update not found: " & sItemCode)
-                    Throw ex
-                End If
                 iRet = oItem.Update
             Else
                 iRet = oItem.Add
@@ -9719,6 +9727,32 @@ Next_Bom_Item:
         End If
 
     End Sub
+    Public Sub UpdateAndersonItemUDF(oOITM As SAPbobsCOM.Items, jsUDFArray As JsonArray)
+        Dim i As Integer, sFieldName As String, sFieldValue As String, sUDFValue As String, jsOITM, sPrefix As String
+        For i = 0 To oOITM.UserFields.Fields.Count - 1
+            sFieldName = oOITM.UserFields.Fields.Item(i).Name
+            sFieldValue = oOITM.UserFields.Fields.Item(i).Value.ToString
+            If sFieldName.Length >= 9 Then
+                sPrefix = sFieldName.Substring(5, 4)
+                Select Case UCase(sPrefix)
+                    Case "_BD_", "_UC_", "_UG_", "_DI_", "_RD_"
+                        oOITM.UserFields.Fields.Item(i).Value = ""
+
+                        For Each jsObj In jsUDFArray
+
+                            If UCase(jsObj("UDFName")) = UCase(sFieldName) Then
+
+                                oOITM.UserFields.Fields.Item(i).Value = jsObj("Value")
+
+                            End If
+                        Next
+                End Select
+
+            End If
+        Next
+
+    End Sub
+
     Public Sub CreateBOM(oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), sBom As String, oCompany As SAPbobsCOM.Company, bIntegration As Boolean, sIntegration As String, sBomType As String, dQtyDivide As Decimal)
         Dim bOK As Boolean, iRet, iErr, i As Integer, sErr, spartnumber As String
         Dim oBOM As SAPbobsCOM.ProductTrees, bFirst As Boolean, smsg As String
