@@ -1,98 +1,319 @@
-﻿<config>
-  <fileversion>5</fileversion>
-  <configinfo>
-    <configid>JC1-2013-09-20-11-31-01-1740-1</configid>
-    <source />
-    <quoteid />
-    <quoteproductid />
-    <modelid>66bb4f8f-dc61-4878-8c91-d49a02095837</modelid>
-    <modelname>Concealable Carrier Only</modelname>
-    <modeldescription />
-    <modelrevision>12</modelrevision>
-    <createddate>9/20/2013 10:31:02 AM</createddate>
-    <updateddate>9/20/2013 10:31:12 AM</updateddate>
-    <currentmodelindex>0</currentmodelindex>
-    <currentquestionid>2</currentquestionid>
-    <configcomplete>1</configcomplete>
-  </configinfo>
-  <fieldindexes />
-  <models>
-    <model guid="66bb4f8f-dc61-4878-8c91-d49a02095837" index="0" revision="12">
-      <path>
-        <pathnode>
-          <questionid>1</questionid>
-          <questiontype>SingleSelect</questiontype>
-          <simpletext />
-          <showinquotereport>0</showinquotereport>
-          <answered>True</answered>
-          <questiontext>Concealable Carrier Style</questiontext>
-          <questionlabel />
-          <questionparaphrase />
-          <answers>
-            <answer>
-              <answerid>1</answerid>
-              <answertext>ACS</answertext>
-              <answerlabel />
-            </answer>
-          </answers>
-          <numerics />
-        </pathnode>
-        <pathnode>
-          <questionid>2</questionid>
-          <questiontype>SingleSelect</questiontype>
-          <simpletext />
-          <showinquotereport>0</showinquotereport>
-          <answered>True</answered>
-          <questiontext>COLOR</questiontext>
-          <questionlabel />
-          <questionparaphrase />
-          <answers>
-            <answer>
-              <answerid>4</answerid>
-              <answertext>BLACK</answertext>
-              <answerlabel />
-            </answer>
-          </answers>
-          <numerics />
-        </pathnode>
-      </path>
-    </model>
-  </models>
-  <saved>
-    <product>
-      <modelid>66bb4f8f-dc61-4878-8c91-d49a02095837</modelid>
-      <modelname>Concealable Carrier Only</modelname>
-      <modeldescription />
-      <modelrevision>12</modelrevision>
-      <rollupquestions>0</rollupquestions>
-      <saveddate>9/20/2013 10:31:12 AM</saveddate>
-      <smartpart />
-      <totalcost>0.00</totalcost>
-    </product>
-    <items>
-      <item>
-        <partsource>Fixed</partsource>
-        <partnumber>F-500300-ACS-01</partnumber>
-        <description />
-        <text />
-        <quantity>1</quantity>
-        <aggtype>0</aggtype>
-        <questionid>2</questionid>
-        <aggcategory />
-        <sequence>1</sequence>
-        <fields>
-          <field>
-            <name>Price</name>
-            <value>0</value>
-          </field>
-        </fields>
-        <qbhidden>0</qbhidden>
-        <qbdisplaytype>0</qbdisplaytype>
-        <confighidden>0</confighidden>
-        <configdisplaytype>0</configdisplaytype>
-        <taxable>1</taxable>
-        <features />
-      </item>
-    </items>
-  </saved>
-</config>
+﻿"<?xml version=""1.0"" encoding=""UTF-16""?><BOM>
+	<BO>
+		<AdmInfo>
+			<Object>66</Object>
+		</AdmInfo>
+		<OITT>
+			<row>
+				<Code>S1-S4-S5</Code>
+				<TreeType>P</TreeType>
+				<PriceList>1</PriceList>
+				<Qauntity>1.000000</Qauntity>
+				<CreateDate>20230606</CreateDate>
+				<UpdateDate>20230608</UpdateDate>
+				<Transfered>N</Transfered>
+				<DataSource>O</DataSource>
+				<UserSign>1</UserSign>
+				<SCNCounter>4</SCNCounter>
+				<DispCurr nil=""true=""""></DispCurr>
+				<ToWH>02</ToWH>
+				<Object>66</Object>
+				<LogInstac nil=""true="""">0</LogInstac>
+				<UserSign2>1</UserSign2>
+				<OcrCode nil=""true=""""></OcrCode>
+				<HideComp>N</HideComp>
+				<OcrCode2 nil=""true=""""></OcrCode2>
+				<OcrCode3 nil=""true=""""></OcrCode3>
+				<OcrCode4 nil=""true=""""></OcrCode4>
+				<OcrCode5 nil=""true=""""></OcrCode5>
+				<UpdateTime>1553</UpdateTime>
+				<Project nil=""true=""""></Project>
+				<PlAvgSize>1.000000</PlAvgSize>
+				<Name>Stages Smartpart - S1-S4-S5</Name>
+				<CreateTS>181405</CreateTS>
+				<UpdateTS>155318</UpdateTS>
+				<AtcEntry nil=""true="""">0</AtcEntry>
+				<Attachment nil=""true=""""></Attachment>
+				<U_JC1CfgXM nil=""true=""""></U_JC1CfgXM>
+				<U_JC1CfgID nil=""true=""""></U_JC1CfgID>
+				<U_JC1Answr nil=""true=""""></U_JC1Answr>
+				<U_JC1_RD_DoorWidth>0.000000</U_JC1_RD_DoorWidth>
+				<U_JC1_RD_DoorHeight>0.000000</U_JC1_RD_DoorHeight>
+				<U_JC1_BD_BaseDoor nil=""true=""""></U_JC1_BD_BaseDoor>
+				<U_JC1_UC_3Trk nil=""true=""""></U_JC1_UC_3Trk>
+				<U_JC1_UC_Panel nil=""true=""""></U_JC1_UC_Panel>
+				<U_JC1_UC_DEH nil=""true=""""></U_JC1_UC_DEH>
+				<U_JC1_UC_ExtraStrut nil=""true=""""></U_JC1_UC_ExtraStrut>
+				<U_JC1_UC_Lift nil=""true=""""></U_JC1_UC_Lift>
+				<U_JC1_UC_AngleMount nil=""true=""""></U_JC1_UC_AngleMount>
+				<U_JC1_UC_OddWidth nil=""true=""""></U_JC1_UC_OddWidth>
+				<U_JC1_UC_SolidShaft nil=""true=""""></U_JC1_UC_SolidShaft>
+				<U_JC1_UC_Spring nil=""true=""""></U_JC1_UC_Spring>
+				<U_JC1_UC_Color nil=""true=""""></U_JC1_UC_Color>
+				<U_JC1_UG_GLASS nil=""true=""""></U_JC1_UG_GLASS>
+				<U_JC1_UG_GLASS_Qty>0.000000</U_JC1_UG_GLASS_Qty>
+				<U_JC1_DI_SODiscount>0.000000</U_JC1_DI_SODiscount>
+			</row>
+		</OITT>
+		<ITT1>
+			<row>
+				<Father>S1-S4-S5</Father>
+				<ChildNum nil=""true="""">0</ChildNum>
+				<VisOrder nil=""true="""">0</VisOrder>
+				<Code>C00001</Code>
+				<Quantity>1.000000</Quantity>
+				<Warehouse nil=""true=""""></Warehouse>
+				<Price nil=""true="""">0.000000</Price>
+				<Currency nil=""true=""""></Currency>
+				<PriceList>0</PriceList>
+				<OrigPrice nil=""true="""">0.000000</OrigPrice>
+				<OrigCurr nil=""true=""""></OrigCurr>
+				<IssueMthd nil=""true=""""></IssueMthd>
+				<Uom nil=""true=""""></Uom>
+				<Comment nil=""true=""""></Comment>
+				<LogInstanc nil=""true="""">0</LogInstanc>
+				<Object>66</Object>
+				<OcrCode nil=""true=""""></OcrCode>
+				<OcrCode2 nil=""true=""""></OcrCode2>
+				<OcrCode3 nil=""true=""""></OcrCode3>
+				<OcrCode4 nil=""true=""""></OcrCode4>
+				<OcrCode5 nil=""true=""""></OcrCode5>
+				<PrncpInput>N</PrncpInput>
+				<Project nil=""true=""""></Project>
+				<Type>4</Type>
+				<WipActCode nil=""true=""""></WipActCode>
+				<AddQuantit nil=""true="""">0.000000</AddQuantit>
+				<LineText nil=""true=""""></LineText>
+				<StageId>1</StageId>
+				<ItemName nil=""true=""""></ItemName>
+				<U_Inches nil=""true="""">0.000000</U_Inches>
+				<U_Feet nil=""true="""">0.000000</U_Feet>
+				<U_Pieces nil=""true="""">0.000000</U_Pieces>
+			</row>
+			<row>
+				<Father>S1-S4-S5</Father>
+				<ChildNum nil=""true="""">0</ChildNum>
+				<VisOrder nil=""true="""">0</VisOrder>
+				<Code>RES2</Code>
+				<Quantity>1.000000</Quantity>
+				<Warehouse nil=""true=""""></Warehouse>
+				<Price nil=""true="""">0.000000</Price>
+				<Currency nil=""true=""""></Currency>
+				<PriceList>0</PriceList>
+				<OrigPrice nil=""true="""">0.000000</OrigPrice>
+				<OrigCurr nil=""true=""""></OrigCurr>
+				<IssueMthd nil=""true=""""></IssueMthd>
+				<Uom nil=""true=""""></Uom>
+				<Comment nil=""true=""""></Comment>
+				<LogInstanc nil=""true="""">0</LogInstanc>
+				<Object>66</Object>
+				<OcrCode nil=""true=""""></OcrCode>
+				<OcrCode2 nil=""true=""""></OcrCode2>
+				<OcrCode3 nil=""true=""""></OcrCode3>
+				<OcrCode4 nil=""true=""""></OcrCode4>
+				<OcrCode5 nil=""true=""""></OcrCode5>
+				<PrncpInput>N</PrncpInput>
+				<Project nil=""true=""""></Project>
+				<Type>290</Type>
+				<WipActCode nil=""true=""""></WipActCode>
+				<AddQuantit nil=""true="""">0.000000</AddQuantit>
+				<LineText nil=""true=""""></LineText>
+				<StageId>1</StageId>
+				<ItemName nil=""true=""""></ItemName>
+				<U_Inches nil=""true="""">0.000000</U_Inches>
+				<U_Feet nil=""true="""">0.000000</U_Feet>
+				<U_Pieces nil=""true="""">0.000000</U_Pieces>
+			</row>
+			<row>
+				<Father>S1-S4-S5</Father>
+				<ChildNum nil=""true="""">0</ChildNum>
+				<VisOrder nil=""true="""">0</VisOrder>
+				<Code>A00005</Code>
+				<Quantity>1.000000</Quantity>
+				<Warehouse nil=""true=""""></Warehouse>
+				<Price nil=""true="""">0.000000</Price>
+				<Currency nil=""true=""""></Currency>
+				<PriceList>0</PriceList>
+				<OrigPrice nil=""true="""">0.000000</OrigPrice>
+				<OrigCurr nil=""true=""""></OrigCurr>
+				<IssueMthd nil=""true=""""></IssueMthd>
+				<Uom nil=""true=""""></Uom>
+				<Comment nil=""true=""""></Comment>
+				<LogInstanc nil=""true="""">0</LogInstanc>
+				<Object>66</Object>
+				<OcrCode nil=""true=""""></OcrCode>
+				<OcrCode2 nil=""true=""""></OcrCode2>
+				<OcrCode3 nil=""true=""""></OcrCode3>
+				<OcrCode4 nil=""true=""""></OcrCode4>
+				<OcrCode5 nil=""true=""""></OcrCode5>
+				<PrncpInput>N</PrncpInput>
+				<Project nil=""true=""""></Project>
+				<Type>4</Type>
+				<WipActCode nil=""true=""""></WipActCode>
+				<AddQuantit nil=""true="""">0.000000</AddQuantit>
+				<LineText nil=""true=""""></LineText>
+				<StageId>1</StageId>
+				<ItemName nil=""true=""""></ItemName>
+				<U_Inches nil=""true="""">0.000000</U_Inches>
+				<U_Feet nil=""true="""">0.000000</U_Feet>
+				<U_Pieces nil=""true="""">0.000000</U_Pieces>
+			</row>
+			<row>
+				<Father>S1-S4-S5</Father>
+				<ChildNum nil=""true="""">0</ChildNum>
+				<VisOrder nil=""true="""">0</VisOrder>
+				<Code>RES2</Code>
+				<Quantity>1.000000</Quantity>
+				<Warehouse nil=""true=""""></Warehouse>
+				<Price nil=""true="""">0.000000</Price>
+				<Currency nil=""true=""""></Currency>
+				<PriceList>0</PriceList>
+				<OrigPrice nil=""true="""">0.000000</OrigPrice>
+				<OrigCurr nil=""true=""""></OrigCurr>
+				<IssueMthd nil=""true=""""></IssueMthd>
+				<Uom nil=""true=""""></Uom>
+				<Comment nil=""true=""""></Comment>
+				<LogInstanc nil=""true="""">0</LogInstanc>
+				<Object>66</Object>
+				<OcrCode nil=""true=""""></OcrCode>
+				<OcrCode2 nil=""true=""""></OcrCode2>
+				<OcrCode3 nil=""true=""""></OcrCode3>
+				<OcrCode4 nil=""true=""""></OcrCode4>
+				<OcrCode5 nil=""true=""""></OcrCode5>
+				<PrncpInput>N</PrncpInput>
+				<Project nil=""true=""""></Project>
+				<Type>290</Type>
+				<WipActCode nil=""true=""""></WipActCode>
+				<AddQuantit nil=""true="""">0.000000</AddQuantit>
+				<LineText nil=""true=""""></LineText>
+				<StageId>1</StageId>
+				<ItemName nil=""true=""""></ItemName>
+				<U_Inches nil=""true="""">0.000000</U_Inches>
+				<U_Feet nil=""true="""">0.000000</U_Feet>
+				<U_Pieces nil=""true="""">0.000000</U_Pieces>
+			</row>
+			<row>
+				<Father>S1-S4-S5</Father>
+				<ChildNum nil=""true="""">0</ChildNum>
+				<VisOrder nil=""true="""">0</VisOrder>
+				<Code>A00003</Code>
+				<Quantity>1.000000</Quantity>
+				<Warehouse nil=""true=""""></Warehouse>
+				<Price nil=""true="""">0.000000</Price>
+				<Currency nil=""true=""""></Currency>
+				<PriceList>0</PriceList>
+				<OrigPrice nil=""true="""">0.000000</OrigPrice>
+				<OrigCurr nil=""true=""""></OrigCurr>
+				<IssueMthd nil=""true=""""></IssueMthd>
+				<Uom nil=""true=""""></Uom>
+				<Comment nil=""true=""""></Comment>
+				<LogInstanc nil=""true="""">0</LogInstanc>
+				<Object>66</Object>
+				<OcrCode nil=""true=""""></OcrCode>
+				<OcrCode2 nil=""true=""""></OcrCode2>
+				<OcrCode3 nil=""true=""""></OcrCode3>
+				<OcrCode4 nil=""true=""""></OcrCode4>
+				<OcrCode5 nil=""true=""""></OcrCode5>
+				<PrncpInput>N</PrncpInput>
+				<Project nil=""true=""""></Project>
+				<Type>4</Type>
+				<WipActCode nil=""true=""""></WipActCode>
+				<AddQuantit nil=""true="""">0.000000</AddQuantit>
+				<LineText nil=""true=""""></LineText>
+				<StageId>2</StageId>
+				<ItemName nil=""true=""""></ItemName>
+				<U_Inches nil=""true="""">0.000000</U_Inches>
+				<U_Feet nil=""true="""">0.000000</U_Feet>
+				<U_Pieces nil=""true="""">0.000000</U_Pieces>
+			</row>
+			<row>
+				<Father>S1-S4-S5</Father>
+				<ChildNum nil=""true="""">0</ChildNum>
+				<VisOrder nil=""true="""">0</VisOrder>
+				<Code>RES2</Code>
+				<Quantity>1.000000</Quantity>
+				<Warehouse nil=""true=""""></Warehouse>
+				<Price nil=""true="""">0.000000</Price>
+				<Currency nil=""true=""""></Currency>
+				<PriceList>0</PriceList>
+				<OrigPrice nil=""true="""">0.000000</OrigPrice>
+				<OrigCurr nil=""true=""""></OrigCurr>
+				<IssueMthd nil=""true=""""></IssueMthd>
+				<Uom nil=""true=""""></Uom>
+				<Comment nil=""true=""""></Comment>
+				<LogInstanc nil=""true="""">0</LogInstanc>
+				<Object>66</Object>
+				<OcrCode nil=""true=""""></OcrCode>
+				<OcrCode2 nil=""true=""""></OcrCode2>
+				<OcrCode3 nil=""true=""""></OcrCode3>
+				<OcrCode4 nil=""true=""""></OcrCode4>
+				<OcrCode5 nil=""true=""""></OcrCode5>
+				<PrncpInput>N</PrncpInput>
+				<Project nil=""true=""""></Project>
+				<Type>290</Type>
+				<WipActCode nil=""true=""""></WipActCode>
+				<AddQuantit nil=""true="""">0.000000</AddQuantit>
+				<LineText nil=""true=""""></LineText>
+				<StageId>2</StageId>
+				<ItemName nil=""true=""""></ItemName>
+				<U_Inches nil=""true="""">0.000000</U_Inches>
+				<U_Feet nil=""true="""">0.000000</U_Feet>
+				<U_Pieces nil=""true="""">0.000000</U_Pieces>
+			</row>
+			<row>
+				<Father>S1-S4-S5</Father>
+				<ChildNum nil=""true="""">0</ChildNum>
+				<VisOrder nil=""true="""">0</VisOrder>
+				<Code>0020006PER</Code>
+				<Quantity>1.000000</Quantity>
+				<Warehouse nil=""true=""""></Warehouse>
+				<Price nil=""true="""">0.000000</Price>
+				<Currency nil=""true=""""></Currency>
+				<PriceList>0</PriceList>
+				<OrigPrice nil=""true="""">0.000000</OrigPrice>
+				<OrigCurr nil=""true=""""></OrigCurr>
+				<IssueMthd nil=""true=""""></IssueMthd>
+				<Uom nil=""true=""""></Uom>
+				<Comment nil=""true=""""></Comment>
+				<LogInstanc nil=""true="""">0</LogInstanc>
+				<Object>66</Object>
+				<OcrCode nil=""true=""""></OcrCode>
+				<OcrCode2 nil=""true=""""></OcrCode2>
+				<OcrCode3 nil=""true=""""></OcrCode3>
+				<OcrCode4 nil=""true=""""></OcrCode4>
+				<OcrCode5 nil=""true=""""></OcrCode5>
+				<PrncpInput>N</PrncpInput>
+				<Project nil=""true=""""></Project>
+				<Type>4</Type>
+				<WipActCode nil=""true=""""></WipActCode>
+				<AddQuantit nil=""true="""">0.000000</AddQuantit>
+				<LineText nil=""true=""""></LineText>
+				<StageId>2</StageId>
+				<ItemName nil=""true=""""></ItemName>
+				<U_Inches nil=""true="""">0.000000</U_Inches>
+				<U_Feet nil=""true="""">0.000000</U_Feet>
+				<U_Pieces nil=""true="""">0.000000</U_Pieces>
+			</row>
+		</ITT1>
+		<ITT2>
+			<row>
+				<Father>S1-S4-S5</Father>
+				<StageId>1</StageId>
+				<SeqNum>1</SeqNum>
+				<StgEntry>1</StgEntry>
+				<Name>Stage One</Name>
+				<LogInstanc>0</LogInstanc>
+				<WaitDays>0.000000</WaitDays>
+			</row>
+			<row>
+				<Father>S1-S4-S5</Father>
+				<StageId>2</StageId>
+				<SeqNum>2</SeqNum>
+				<StgEntry>3</StgEntry>
+				<Name>Stage Three</Name>
+				<LogInstanc>0</LogInstanc>
+				<WaitDays>0.000000</WaitDays>
+			</row>
+		</ITT2>
+	</BO>
+</BOM>"

@@ -1,2258 +1,319 @@
-﻿<config>
-  <fileversion>5</fileversion>
-  <configinfo>
-    <configid>JC1-2014-01-09-15-43-17-117001-1</configid>
-    <source />
-    <quoteid />
-    <quoteproductid />
-    <modelid>37a32bfc-192e-4e86-b405-ab07efaf8017</modelid>
-    <modelname>EssentialLEDs Linear</modelname>
-    <modeldescription>VLT Prototype Test Model</modeldescription>
-    <modelrevision>139</modelrevision>
-    <createddate>1/9/2014 2:46:53 PM</createddate>
-    <updateddate>1/9/2014 2:51:05 PM</updateddate>
-    <currentmodelindex>0</currentmodelindex>
-    <currentquestionid>9</currentquestionid>
-    <configcomplete>1</configcomplete>
-  </configinfo>
-  <fieldindexes />
-  <models>
-    <model guid="37a32bfc-192e-4e86-b405-ab07efaf8017" index="0" revision="139">
-      <path>
-        <pathnode>
-          <questionid>18</questionid>
-          <questiontype>Numeric</questiontype>
-          <simpletext />
-          <showinquotereport>0</showinquotereport>
-          <answered>True</answered>
-          <questiontext>PPSOne Header</questiontext>
-          <questionlabel>PPS1Header</questionlabel>
-          <questionparaphrase />
-          <answers />
-          <numerics>
-            <numeric>
-              <questionid>18</questionid>
-              <numericid>1</numericid>
-              <precision>0</precision>
-              <value>0</value>
-              <result>0</result>
-              <isCalculated>1</isCalculated>
-              <valueLabel>123A</valueLabel>
-              <resultLabel>Drawing Number</resultLabel>
-              <numericType>StringTableLookup</numericType>
-            </numeric>
-            <numeric>
-              <questionid>18</questionid>
-              <numericid>2</numericid>
-              <precision>0</precision>
-              <value>0</value>
-              <result>0</result>
-              <isCalculated>1</isCalculated>
-              <valueLabel>AB24</valueLabel>
-              <resultLabel>Drawing Index</resultLabel>
-              <numericType>StringTableLookup</numericType>
-            </numeric>
-          </numerics>
-        </pathnode>
-        <pathnode>
-          <questionid>1</questionid>
-          <questiontype>SingleSelect</questiontype>
-          <simpletext />
-          <showinquotereport>0</showinquotereport>
-          <answered>True</answered>
-          <questiontext>Profile</questiontext>
-          <questionlabel>Profile</questionlabel>
-          <questionparaphrase />
-          <answers>
-            <answer>
-              <answerid>1</answerid>
-              <answertext>1S - Small Square Extrusion</answertext>
-              <answerlabel>1S</answerlabel>
-              <answerparaphrase>1S - Small Square Extrusion</answerparaphrase>
-            </answer>
-          </answers>
-          <numerics />
-        </pathnode>
-        <pathnode>
-          <questionid>4</questionid>
-          <questiontype>SingleSelect</questiontype>
-          <simpletext />
-          <showinquotereport>0</showinquotereport>
-          <answered>True</answered>
-          <questiontext>Fixture Length (nominal)</questiontext>
-          <questionlabel>Length</questionlabel>
-          <questionparaphrase />
-          <answers>
-            <answer>
-              <answerid>28</answerid>
-              <answertext>4"</answertext>
-              <answerlabel>4</answerlabel>
-              <answerparaphrase>4"</answerparaphrase>
-            </answer>
-          </answers>
-          <numerics />
-        </pathnode>
-        <pathnode>
-          <questionid>10</questionid>
-          <questiontype>Numeric</questiontype>
-          <simpletext />
-          <showinquotereport>0</showinquotereport>
-          <answered>True</answered>
-          <questiontext>Calculations</questiontext>
-          <questionlabel>Calcs</questionlabel>
-          <questionparaphrase />
-          <answers />
-          <numerics>
-            <numeric>
-              <questionid>10</questionid>
-              <numericid>1</numericid>
-              <precision>0</precision>
-              <value>120</value>
-              <result>120</result>
-              <isCalculated>1</isCalculated>
-              <valueLabel />
-              <resultLabel />
-              <numericType>N</numericType>
-            </numeric>
-            <numeric>
-              <questionid>10</questionid>
-              <numericid>18</numericid>
-              <precision>5</precision>
-              <value>0</value>
-              <result>0</result>
-              <isCalculated>1</isCalculated>
-              <valueLabel />
-              <resultLabel />
-              <numericType>N</numericType>
-            </numeric>
-            <numeric>
-              <questionid>10</questionid>
-              <numericid>19</numericid>
-              <precision>5</precision>
-              <value>25.4</value>
-              <result>0</result>
-              <isCalculated>1</isCalculated>
-              <valueLabel />
-              <resultLabel />
-              <numericType>C</numericType>
-            </numeric>
-            <numeric>
-              <questionid>10</questionid>
-              <numericid>20</numericid>
-              <precision>5</precision>
-              <value>120</value>
-              <result>120</result>
-              <isCalculated>1</isCalculated>
-              <valueLabel />
-              <resultLabel>Fixt Lngth (mm)</resultLabel>
-              <numericType>N</numericType>
-            </numeric>
-            <numeric>
-              <questionid>10</questionid>
-              <numericid>21</numericid>
-              <precision>5</precision>
-              <value>20</value>
-              <result>100</result>
-              <isCalculated>1</isCalculated>
-              <valueLabel />
-              <resultLabel>Extr Lngth (mm)</resultLabel>
-              <numericType>C</numericType>
-            </numeric>
-            <numeric>
-              <questionid>10</questionid>
-              <numericid>22</numericid>
-              <precision>5</precision>
-              <value>25.4</value>
-              <result>3.93701</result>
-              <isCalculated>1</isCalculated>
-              <valueLabel />
-              <resultLabel>Extr Lngth (in)</resultLabel>
-              <numericType>C</numericType>
-            </numeric>
-            <numeric>
-              <questionid>10</questionid>
-              <numericid>23</numericid>
-              <precision>5</precision>
-              <value>12</value>
-              <result>0.32808</result>
-              <isCalculated>1</isCalculated>
-              <valueLabel />
-              <resultLabel>Extr Lngth (ft)</resultLabel>
-              <numericType>C</numericType>
-            </numeric>
-            <numeric>
-              <questionid>10</questionid>
-              <numericid>24</numericid>
-              <precision>5</precision>
-              <value>100</value>
-              <result>100</result>
-              <isCalculated>1</isCalculated>
-              <valueLabel />
-              <resultLabel />
-              <numericType>N</numericType>
-            </numeric>
-            <numeric>
-              <questionid>10</questionid>
-              <numericid>25</numericid>
-              <precision>5</precision>
-              <value>100</value>
-              <result>1</result>
-              <isCalculated>1</isCalculated>
-              <valueLabel />
-              <resultLabel />
-              <numericType>C</numericType>
-            </numeric>
-            <numeric>
-              <questionid>10</questionid>
-              <numericid>26</numericid>
-              <precision>0</precision>
-              <value>0</value>
-              <result>1</result>
-              <isCalculated>1</isCalculated>
-              <valueLabel />
-              <resultLabel>Qty 100mm 1-Row Boards</resultLabel>
-              <numericType>C</numericType>
-            </numeric>
-            <numeric>
-              <questionid>10</questionid>
-              <numericid>27</numericid>
-              <precision>0</precision>
-              <value>2</value>
-              <result>2</result>
-              <isCalculated>1</isCalculated>
-              <valueLabel />
-              <resultLabel>Qty 100mm 2-Row Boards</resultLabel>
-              <numericType>C</numericType>
-            </numeric>
-            <numeric>
-              <questionid>10</questionid>
-              <numericid>28</numericid>
-              <precision>0</precision>
-              <value>1</value>
-              <result>1</result>
-              <isCalculated>1</isCalculated>
-              <valueLabel />
-              <resultLabel />
-              <numericType>N</numericType>
-            </numeric>
-            <numeric>
-              <questionid>10</questionid>
-              <numericid>29</numericid>
-              <precision>1</precision>
-              <value>5</value>
-              <result>0.2</result>
-              <isCalculated>1</isCalculated>
-              <valueLabel />
-              <resultLabel>Qty 500mm Boards</resultLabel>
-              <numericType>C</numericType>
-            </numeric>
-            <numeric>
-              <questionid>10</questionid>
-              <numericid>30</numericid>
-              <precision>0</precision>
-              <value>0</value>
-              <result>1</result>
-              <isCalculated>1</isCalculated>
-              <valueLabel />
-              <resultLabel />
-              <numericType>C</numericType>
-            </numeric>
-            <numeric>
-              <questionid>10</questionid>
-              <numericid>31</numericid>
-              <precision>0</precision>
-              <value>1</value>
-              <result>0</result>
-              <isCalculated>1</isCalculated>
-              <valueLabel />
-              <resultLabel>Qty Full 500mm Boards</resultLabel>
-              <numericType>C</numericType>
-            </numeric>
-            <numeric>
-              <questionid>10</questionid>
-              <numericid>32</numericid>
-              <precision>0</precision>
-              <value>2</value>
-              <result>0</result>
-              <isCalculated>1</isCalculated>
-              <valueLabel />
-              <resultLabel>Qty Jumpers 1-Row Boards</resultLabel>
-              <numericType>C</numericType>
-            </numeric>
-            <numeric>
-              <questionid>10</questionid>
-              <numericid>33</numericid>
-              <precision>0</precision>
-              <value>2</value>
-              <result>0</result>
-              <isCalculated>1</isCalculated>
-              <valueLabel />
-              <resultLabel>Qty Jumpers 2-Row Boards</resultLabel>
-              <numericType>C</numericType>
-            </numeric>
-          </numerics>
-        </pathnode>
-        <pathnode>
-          <questionid>2</questionid>
-          <questiontype>SingleSelect</questiontype>
-          <simpletext />
-          <showinquotereport>0</showinquotereport>
-          <answered>True</answered>
-          <questiontext>LED Board</questiontext>
-          <questionlabel>LED Board</questionlabel>
-          <questionparaphrase />
-          <answers>
-            <answer>
-              <answerid>11</answerid>
-              <answertext>1018 - 169 lm/ft; 2.7w/ft; 87 CRI</answertext>
-              <answerlabel>1018</answerlabel>
-              <answerparaphrase>1018 - 169 lm/ft; 2.7w/ft; 87 CRI</answerparaphrase>
-            </answer>
-          </answers>
-          <numerics />
-        </pathnode>
-        <pathnode>
-          <questionid>15</questionid>
-          <questiontype>Numeric</questiontype>
-          <simpletext />
-          <showinquotereport>0</showinquotereport>
-          <answered>True</answered>
-          <questiontext>Wattage (1018)</questiontext>
-          <questionlabel>Watts1018</questionlabel>
-          <questionparaphrase />
-          <answers />
-          <numerics>
-            <numeric>
-              <questionid>15</questionid>
-              <numericid>1</numericid>
-              <precision>0</precision>
-              <value>1</value>
-              <result>1</result>
-              <isCalculated>1</isCalculated>
-              <valueLabel />
-              <resultLabel />
-              <numericType>N</numericType>
-            </numeric>
-            <numeric>
-              <questionid>15</questionid>
-              <numericid>2</numericid>
-              <precision>5</precision>
-              <value>0.89583</value>
-              <result>0.89583</result>
-              <isCalculated>1</isCalculated>
-              <valueLabel />
-              <resultLabel />
-              <numericType>C</numericType>
-            </numeric>
-            <numeric>
-              <questionid>15</questionid>
-              <numericid>3</numericid>
-              <precision>1</precision>
-              <value>0</value>
-              <result>0.9</result>
-              <isCalculated>1</isCalculated>
-              <valueLabel />
-              <resultLabel>Wattage</resultLabel>
-              <numericType>C</numericType>
-            </numeric>
-          </numerics>
-        </pathnode>
-        <pathnode>
-          <questionid>6</questionid>
-          <questiontype>SingleSelect</questiontype>
-          <simpletext />
-          <showinquotereport>0</showinquotereport>
-          <answered>True</answered>
-          <questiontext>Color Temperature</questiontext>
-          <questionlabel>CCT</questionlabel>
-          <questionparaphrase />
-          <answers>
-            <answer>
-              <answerid>59</answerid>
-              <answertext>30 - 3000°K</answertext>
-              <answerlabel>30</answerlabel>
-              <answerparaphrase>30 - 3000°K</answerparaphrase>
-            </answer>
-          </answers>
-          <numerics />
-        </pathnode>
-        <pathnode>
-          <questionid>7</questionid>
-          <questiontype>SingleSelect</questiontype>
-          <simpletext />
-          <showinquotereport>0</showinquotereport>
-          <answered>True</answered>
-          <questiontext>Finish</questiontext>
-          <questionlabel>Finish</questionlabel>
-          <questionparaphrase />
-          <answers>
-            <answer>
-              <answerid>63</answerid>
-              <answertext>AL - Silver Anodized</answertext>
-              <answerlabel>AL</answerlabel>
-              <answerparaphrase>AL - Silver Anodized</answerparaphrase>
-            </answer>
-          </answers>
-          <numerics />
-        </pathnode>
-        <pathnode>
-          <questionid>8</questionid>
-          <questiontype>SingleSelect</questiontype>
-          <simpletext />
-          <showinquotereport>0</showinquotereport>
-          <answered>True</answered>
-          <questiontext>Lens Options</questiontext>
-          <questionlabel>Lens</questionlabel>
-          <questionparaphrase />
-          <answers>
-            <answer>
-              <answerid>67</answerid>
-              <answertext>SLC - Clear Lens</answertext>
-              <answerlabel>SLC</answerlabel>
-              <answerparaphrase>SLC - Clear Lens</answerparaphrase>
-            </answer>
-          </answers>
-          <numerics />
-        </pathnode>
-        <pathnode>
-          <questionid>3</questionid>
-          <questiontype>SingleSelect</questiontype>
-          <simpletext />
-          <showinquotereport>0</showinquotereport>
-          <answered>True</answered>
-          <questiontext>Wire Exits</questiontext>
-          <questionlabel>Wire Exits</questionlabel>
-          <questionparaphrase />
-          <answers>
-            <answer>
-              <answerid>18</answerid>
-              <answertext>WE1 - Left End (Default)</answertext>
-              <answerlabel>WE1</answerlabel>
-              <answerparaphrase>WE1 - Left End (Default)</answerparaphrase>
-            </answer>
-          </answers>
-          <numerics />
-        </pathnode>
-        <pathnode>
-          <questionid>9</questionid>
-          <questiontype>SingleSelect</questiontype>
-          <simpletext />
-          <showinquotereport>0</showinquotereport>
-          <answered>True</answered>
-          <questiontext>RoHS Compliance</questiontext>
-          <questionlabel>RoHS</questionlabel>
-          <questionparaphrase />
-          <answers>
-            <answer>
-              <answerid>95</answerid>
-              <answertext>RO - RoHS Compliant</answertext>
-              <answerlabel>RO</answerlabel>
-              <answerparaphrase>RO - RoHS Compliant</answerparaphrase>
-            </answer>
-          </answers>
-          <numerics />
-        </pathnode>
-      </path>
-    </model>
-  </models>
-  <saved>
-    <product>
-      <modelid>37a32bfc-192e-4e86-b405-ab07efaf8017</modelid>
-      <modelname>EssentialLEDs Linear</modelname>
-      <modeldescription>VLT Prototype Test Model</modeldescription>
-      <modelrevision>139</modelrevision>
-      <rollupquestions>0</rollupquestions>
-      <saveddate>1/9/2014 2:51:05 PM</saveddate>
-      <smartpart />
-      <totalcost>0.00</totalcost>
-    </product>
-    <items>
-      <item>
-        <partsource>Fixed</partsource>
-        <partnumber>900042</partnumber>
-        <description>4-40 x 3/16 Phil‚ Pan head‚ Type f‚ Zinc.</description>
-        <text>4-40 x 3/16 Phil‚ Pan head‚ Type f‚ Zinc.</text>
-        <quantity>1</quantity>
-        <aggtype>0</aggtype>
-        <questionid>1</questionid>
-        <aggcategory>Raw Materials</aggcategory>
-        <sequence>1</sequence>
-        <fields>
-          <field>
-            <name>Price</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Position Number</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Reference Factor</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Assign To Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Assignment</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Name</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Target Work Center</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Short Text</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Setup Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Run Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price per Unit</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price One-Time</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Tool Program</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlapping %</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlap Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-        </fields>
-        <qbhidden>20</qbhidden>
-        <qbdisplaytype>0</qbdisplaytype>
-        <confighidden>20</confighidden>
-        <configdisplaytype>0</configdisplaytype>
-        <taxable>1</taxable>
-        <features />
-      </item>
-      <item>
-        <partsource>Fixed</partsource>
-        <partnumber>900041</partnumber>
-        <description />
-        <text />
-        <quantity>1</quantity>
-        <aggtype>0</aggtype>
-        <questionid>1</questionid>
-        <aggcategory />
-        <sequence>2</sequence>
-        <fields>
-          <field>
-            <name>Price</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Position Number</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Reference Factor</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Assign To Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Assignment</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Name</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Target Work Center</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Short Text</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Setup Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Run Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price per Unit</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price One-Time</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Tool Program</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlapping %</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlap Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-        </fields>
-        <qbhidden>0</qbhidden>
-        <qbdisplaytype>0</qbdisplaytype>
-        <confighidden>0</confighidden>
-        <configdisplaytype>0</configdisplaytype>
-        <taxable>1</taxable>
-        <features />
-      </item>
-      <item>
-        <partsource>Fixed</partsource>
-        <partnumber>ELL-1S</partnumber>
-        <description />
-        <text />
-        <quantity>1</quantity>
-        <aggtype>0</aggtype>
-        <questionid>1</questionid>
-        <aggcategory />
-        <sequence>3</sequence>
-        <fields>
-          <field>
-            <name>Price</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Position Number</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Reference Factor</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Assign To Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Assignment</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Name</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Target Work Center</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Short Text</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Setup Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Run Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price per Unit</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price One-Time</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Tool Program</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlapping %</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlap Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-        </fields>
-        <qbhidden>0</qbhidden>
-        <qbdisplaytype>0</qbdisplaytype>
-        <confighidden>0</confighidden>
-        <configdisplaytype>0</configdisplaytype>
-        <taxable>1</taxable>
-        <features />
-      </item>
-      <item>
-        <partsource>Fixed</partsource>
-        <partnumber>Length-04</partnumber>
-        <description />
-        <text />
-        <quantity>1</quantity>
-        <aggtype>0</aggtype>
-        <questionid>4</questionid>
-        <aggcategory />
-        <sequence>4</sequence>
-        <fields>
-          <field>
-            <name>Price</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Position Number</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Reference Factor</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Assign To Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Assignment</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Name</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Target Work Center</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Short Text</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Setup Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Run Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price per Unit</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price One-Time</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Tool Program</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlapping %</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlap Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-        </fields>
-        <qbhidden>0</qbhidden>
-        <qbdisplaytype>0</qbdisplaytype>
-        <confighidden>0</confighidden>
-        <configdisplaytype>0</configdisplaytype>
-        <taxable>1</taxable>
-        <features />
-      </item>
-      <item>
-        <partsource>Fixed</partsource>
-        <partnumber>300000</partnumber>
-        <description>Fixture Lead Wire Assy.</description>
-        <text>Fixture Lead Wire Assy.</text>
-        <quantity>1</quantity>
-        <aggtype>0</aggtype>
-        <questionid>10</questionid>
-        <aggcategory>Ess.LED Parts</aggcategory>
-        <sequence>5</sequence>
-        <fields>
-          <field>
-            <name>Price</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Position Number</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Reference Factor</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Assign To Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Assignment</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Name</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Target Work Center</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Short Text</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Setup Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Run Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price per Unit</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price One-Time</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Tool Program</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlapping %</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlap Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-        </fields>
-        <qbhidden>20</qbhidden>
-        <qbdisplaytype>0</qbdisplaytype>
-        <confighidden>20</confighidden>
-        <configdisplaytype>0</configdisplaytype>
-        <taxable>1</taxable>
-        <features />
-      </item>
-      <item>
-        <partsource>Fixed</partsource>
-        <partnumber>LED-1018</partnumber>
-        <description />
-        <text />
-        <quantity>1</quantity>
-        <aggtype>0</aggtype>
-        <questionid>2</questionid>
-        <aggcategory />
-        <sequence>6</sequence>
-        <fields>
-          <field>
-            <name>Price</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Position Number</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Reference Factor</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Assign To Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Assignment</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Name</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Target Work Center</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Short Text</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Setup Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Run Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price per Unit</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price One-Time</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Tool Program</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlapping %</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlap Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-        </fields>
-        <qbhidden>0</qbhidden>
-        <qbdisplaytype>0</qbdisplaytype>
-        <confighidden>0</confighidden>
-        <configdisplaytype>0</configdisplaytype>
-        <taxable>1</taxable>
-        <features />
-      </item>
-      <item>
-        <partsource>Fixed</partsource>
-        <partnumber>900043</partnumber>
-        <description />
-        <text />
-        <quantity>0</quantity>
-        <aggtype>0</aggtype>
-        <questionid>2</questionid>
-        <aggcategory />
-        <sequence>7</sequence>
-        <fields>
-          <field>
-            <name>Price</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Position Number</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Reference Factor</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Assign To Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Assignment</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Name</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Target Work Center</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Short Text</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Setup Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Run Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price per Unit</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price One-Time</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Tool Program</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlapping %</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlap Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-        </fields>
-        <qbhidden>0</qbhidden>
-        <qbdisplaytype>0</qbdisplaytype>
-        <confighidden>0</confighidden>
-        <configdisplaytype>0</configdisplaytype>
-        <taxable>1</taxable>
-        <features />
-      </item>
-      <item>
-        <partsource>Fixed</partsource>
-        <partnumber>1S-04-1018</partnumber>
-        <description />
-        <text />
-        <quantity>1</quantity>
-        <aggtype>0</aggtype>
-        <questionid>2</questionid>
-        <aggcategory />
-        <sequence>8</sequence>
-        <fields>
-          <field>
-            <name>Price</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Position Number</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Reference Factor</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Assign To Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Assignment</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Name</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Target Work Center</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Short Text</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Setup Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Run Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price per Unit</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price One-Time</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Tool Program</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlapping %</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlap Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-        </fields>
-        <qbhidden>0</qbhidden>
-        <qbdisplaytype>0</qbdisplaytype>
-        <confighidden>0</confighidden>
-        <configdisplaytype>0</configdisplaytype>
-        <taxable>1</taxable>
-        <features />
-      </item>
-      <item>
-        <partsource>Fixed</partsource>
-        <partnumber>CCT-30</partnumber>
-        <description />
-        <text />
-        <quantity>1</quantity>
-        <aggtype>0</aggtype>
-        <questionid>6</questionid>
-        <aggcategory />
-        <sequence>9</sequence>
-        <fields>
-          <field>
-            <name>Price</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Position Number</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Reference Factor</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Assign To Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Assignment</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Name</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Target Work Center</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Short Text</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Setup Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Run Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price per Unit</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price One-Time</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Tool Program</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlapping %</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlap Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-        </fields>
-        <qbhidden>0</qbhidden>
-        <qbdisplaytype>0</qbdisplaytype>
-        <confighidden>0</confighidden>
-        <configdisplaytype>0</configdisplaytype>
-        <taxable>1</taxable>
-        <features />
-      </item>
-      <item>
-        <partsource>Fixed</partsource>
-        <partnumber>Finish-Silver</partnumber>
-        <description />
-        <text />
-        <quantity>1</quantity>
-        <aggtype>0</aggtype>
-        <questionid>7</questionid>
-        <aggcategory />
-        <sequence>10</sequence>
-        <fields>
-          <field>
-            <name>Price</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Position Number</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Reference Factor</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Assign To Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Assignment</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Name</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Target Work Center</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Short Text</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Setup Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Run Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price per Unit</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price One-Time</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Tool Program</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlapping %</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlap Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-        </fields>
-        <qbhidden>0</qbhidden>
-        <qbdisplaytype>0</qbdisplaytype>
-        <confighidden>0</confighidden>
-        <configdisplaytype>0</configdisplaytype>
-        <taxable>1</taxable>
-        <features />
-      </item>
-      <item>
-        <partsource>Fixed</partsource>
-        <partnumber>100022-01</partnumber>
-        <description>1S Extrusion silver</description>
-        <text>1S Extrusion silver</text>
-        <quantity>0.32808</quantity>
-        <aggtype>0</aggtype>
-        <questionid>7</questionid>
-        <aggcategory>Ess.LED Parts</aggcategory>
-        <sequence>11</sequence>
-        <fields>
-          <field>
-            <name>Price</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Position Number</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Reference Factor</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Assign To Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Assignment</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Name</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Target Work Center</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Short Text</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Setup Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Run Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price per Unit</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price One-Time</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Tool Program</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlapping %</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlap Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-        </fields>
-        <qbhidden>20</qbhidden>
-        <qbdisplaytype>0</qbdisplaytype>
-        <confighidden>20</confighidden>
-        <configdisplaytype>0</configdisplaytype>
-        <taxable>1</taxable>
-        <features />
-      </item>
-      <item>
-        <partsource>Fixed</partsource>
-        <partnumber>Lens-Clear</partnumber>
-        <description />
-        <text />
-        <quantity>1</quantity>
-        <aggtype>0</aggtype>
-        <questionid>8</questionid>
-        <aggcategory />
-        <sequence>12</sequence>
-        <fields>
-          <field>
-            <name>Price</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Position Number</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Reference Factor</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Assign To Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Assignment</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Name</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Target Work Center</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Short Text</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Setup Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Run Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price per Unit</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price One-Time</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Tool Program</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlapping %</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlap Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-        </fields>
-        <qbhidden>0</qbhidden>
-        <qbdisplaytype>0</qbdisplaytype>
-        <confighidden>0</confighidden>
-        <configdisplaytype>0</configdisplaytype>
-        <taxable>1</taxable>
-        <features />
-      </item>
-      <item>
-        <partsource>Fixed</partsource>
-        <partnumber>100058</partnumber>
-        <description>1S Removable Lens. Clear pg</description>
-        <text>1S Removable Lens. Clear pg</text>
-        <quantity>0.32808</quantity>
-        <aggtype>0</aggtype>
-        <questionid>8</questionid>
-        <aggcategory>Ess.LED Parts</aggcategory>
-        <sequence>13</sequence>
-        <fields>
-          <field>
-            <name>Price</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Position Number</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Reference Factor</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Assign To Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Assignment</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Name</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Target Work Center</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Short Text</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Setup Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Run Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price per Unit</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price One-Time</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Tool Program</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlapping %</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlap Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-        </fields>
-        <qbhidden>20</qbhidden>
-        <qbdisplaytype>0</qbdisplaytype>
-        <confighidden>20</confighidden>
-        <configdisplaytype>0</configdisplaytype>
-        <taxable>1</taxable>
-        <features />
-      </item>
-      <item>
-        <partsource>Fixed</partsource>
-        <partnumber>Wire-Default</partnumber>
-        <description />
-        <text />
-        <quantity>1</quantity>
-        <aggtype>0</aggtype>
-        <questionid>3</questionid>
-        <aggcategory />
-        <sequence>14</sequence>
-        <fields>
-          <field>
-            <name>Price</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Position Number</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Reference Factor</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Assign To Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Assignment</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Name</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Target Work Center</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Short Text</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Setup Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Run Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price per Unit</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price One-Time</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Tool Program</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlapping %</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlap Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-        </fields>
-        <qbhidden>0</qbhidden>
-        <qbdisplaytype>0</qbdisplaytype>
-        <confighidden>0</confighidden>
-        <configdisplaytype>0</configdisplaytype>
-        <taxable>1</taxable>
-        <features />
-      </item>
-      <item>
-        <partsource>Fixed</partsource>
-        <partnumber>Options-RoHS</partnumber>
-        <description />
-        <text />
-        <quantity>1</quantity>
-        <aggtype>0</aggtype>
-        <questionid>9</questionid>
-        <aggcategory />
-        <sequence>15</sequence>
-        <fields>
-          <field>
-            <name>Price</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Position Number</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Reference Factor</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Assign To Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Assignment</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Name</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Target Work Center</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Short Text</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Setup Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Run Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price per Unit</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price One-Time</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Tool Program</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlapping %</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlap Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-        </fields>
-        <qbhidden>0</qbhidden>
-        <qbdisplaytype>0</qbdisplaytype>
-        <confighidden>0</confighidden>
-        <configdisplaytype>0</configdisplaytype>
-        <taxable>1</taxable>
-        <features />
-      </item>
-      <item>
-        <partsource>Fixed</partsource>
-        <partnumber>300031-02-58</partnumber>
-        <description>ELL‚ ROHS‚ 1018, 100mm x 6.3mm‚ LED board assy.‚ 3000K‚ Bin 58</description>
-        <text>ELL‚ ROHS‚ 1018, 100mm x 6.3mm‚ LED board assy.‚ 3000K‚ Bin 58</text>
-        <quantity>1</quantity>
-        <aggtype>0</aggtype>
-        <questionid>9</questionid>
-        <aggcategory>Ess.LED Parts</aggcategory>
-        <sequence>16</sequence>
-        <fields>
-          <field>
-            <name>Price</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Position Number</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Reference Factor</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Assign To Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Assignment</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Name</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Target Work Center</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Short Text</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Setup Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Run Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price per Unit</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price One-Time</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Tool Program</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlapping %</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlap Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-        </fields>
-        <qbhidden>20</qbhidden>
-        <qbdisplaytype>0</qbdisplaytype>
-        <confighidden>20</confighidden>
-        <configdisplaytype>0</configdisplaytype>
-        <taxable>1</taxable>
-        <features />
-      </item>
-      <item>
-        <partsource>Fixed</partsource>
-        <partnumber>300031-02-67</partnumber>
-        <description>ELL‚ ROHS‚ 1018, 100mm x 6.3mm‚ LED board assy.‚ 3000K‚ Bin 67</description>
-        <text>ELL‚ ROHS‚ 1018, 100mm x 6.3mm‚ LED board assy.‚ 3000K‚ Bin 67</text>
-        <quantity>1</quantity>
-        <aggtype>0</aggtype>
-        <questionid>9</questionid>
-        <aggcategory>Ess.LED Parts</aggcategory>
-        <sequence>17</sequence>
-        <fields>
-          <field>
-            <name>Price</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Position Number</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Reference Factor</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Assign To Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Assignment</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Name</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Target Work Center</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Short Text</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Setup Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Run Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price per Unit</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price One-Time</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Tool Program</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlapping %</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlap Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-        </fields>
-        <qbhidden>20</qbhidden>
-        <qbdisplaytype>0</qbdisplaytype>
-        <confighidden>20</confighidden>
-        <configdisplaytype>0</configdisplaytype>
-        <taxable>1</taxable>
-        <features />
-      </item>
-      <item>
-        <partsource>Fixed</partsource>
-        <partnumber>300031-02-76</partnumber>
-        <description>ELL‚ ROHS‚ 1018, 100mm x 6.3mm‚ LED board assy.‚ 3000K‚ Bin 76</description>
-        <text>ELL‚ ROHS‚ 1018, 100mm x 6.3mm‚ LED board assy.‚ 3000K‚ Bin 76</text>
-        <quantity>1</quantity>
-        <aggtype>0</aggtype>
-        <questionid>9</questionid>
-        <aggcategory>Ess.LED Parts</aggcategory>
-        <sequence>18</sequence>
-        <fields>
-          <field>
-            <name>Price</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Position Number</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Reference Factor</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Assign To Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Assignment</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Name</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Target Work Center</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Short Text</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Setup Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Run Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price per Unit</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price One-Time</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Tool Program</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlapping %</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlap Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-        </fields>
-        <qbhidden>20</qbhidden>
-        <qbdisplaytype>0</qbdisplaytype>
-        <confighidden>20</confighidden>
-        <configdisplaytype>0</configdisplaytype>
-        <taxable>1</taxable>
-        <features />
-      </item>
-      <item>
-        <partsource>Fixed</partsource>
-        <partnumber>300031-02-85</partnumber>
-        <description>ELL‚ ROHS‚ 1018, 100mm x 6.3mm‚ LED board assy.‚ 3000K‚ Bin 85</description>
-        <text>ELL‚ ROHS‚ 1018, 100mm x 6.3mm‚ LED board assy.‚ 3000K‚ Bin 85</text>
-        <quantity>1</quantity>
-        <aggtype>0</aggtype>
-        <questionid>9</questionid>
-        <aggcategory>Ess.LED Parts</aggcategory>
-        <sequence>19</sequence>
-        <fields>
-          <field>
-            <name>Price</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Position Number</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Reference Factor</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Assign To Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Assignment</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Resource List Name</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Target Work Center</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Short Text</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Setup Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Run Time (Hr)</name>
-            <value>0</value>
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price per Unit</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Price One-Time</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Tool Program</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlapping %</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-          <field>
-            <name>Overlap Operation</name>
-            <value />
-            <modeloverride>0</modeloverride>
-          </field>
-        </fields>
-        <qbhidden>20</qbhidden>
-        <qbdisplaytype>0</qbdisplaytype>
-        <confighidden>20</confighidden>
-        <configdisplaytype>0</configdisplaytype>
-        <taxable>1</taxable>
-        <features />
-      </item>
-    </items>
-  </saved>
-</config>
+﻿"<?xml version=""1.0"" encoding=""UTF-16""?><BOM>
+	<BO>
+		<AdmInfo>
+			<Object>66</Object>
+		</AdmInfo>
+		<OITT>
+			<row>
+				<Code>S1-S4-S5</Code>
+				<TreeType>P</TreeType>
+				<PriceList>1</PriceList>
+				<Qauntity>1.000000</Qauntity>
+				<CreateDate>20230606</CreateDate>
+				<UpdateDate>20230608</UpdateDate>
+				<Transfered>N</Transfered>
+				<DataSource>O</DataSource>
+				<UserSign>1</UserSign>
+				<SCNCounter>4</SCNCounter>
+				<DispCurr nil=""true=""""></DispCurr>
+				<ToWH>02</ToWH>
+				<Object>66</Object>
+				<LogInstac nil=""true="""">0</LogInstac>
+				<UserSign2>1</UserSign2>
+				<OcrCode nil=""true=""""></OcrCode>
+				<HideComp>N</HideComp>
+				<OcrCode2 nil=""true=""""></OcrCode2>
+				<OcrCode3 nil=""true=""""></OcrCode3>
+				<OcrCode4 nil=""true=""""></OcrCode4>
+				<OcrCode5 nil=""true=""""></OcrCode5>
+				<UpdateTime>1553</UpdateTime>
+				<Project nil=""true=""""></Project>
+				<PlAvgSize>1.000000</PlAvgSize>
+				<Name>Stages Smartpart - S1-S4-S5</Name>
+				<CreateTS>181405</CreateTS>
+				<UpdateTS>155318</UpdateTS>
+				<AtcEntry nil=""true="""">0</AtcEntry>
+				<Attachment nil=""true=""""></Attachment>
+				<U_JC1CfgXM nil=""true=""""></U_JC1CfgXM>
+				<U_JC1CfgID nil=""true=""""></U_JC1CfgID>
+				<U_JC1Answr nil=""true=""""></U_JC1Answr>
+				<U_JC1_RD_DoorWidth>0.000000</U_JC1_RD_DoorWidth>
+				<U_JC1_RD_DoorHeight>0.000000</U_JC1_RD_DoorHeight>
+				<U_JC1_BD_BaseDoor nil=""true=""""></U_JC1_BD_BaseDoor>
+				<U_JC1_UC_3Trk nil=""true=""""></U_JC1_UC_3Trk>
+				<U_JC1_UC_Panel nil=""true=""""></U_JC1_UC_Panel>
+				<U_JC1_UC_DEH nil=""true=""""></U_JC1_UC_DEH>
+				<U_JC1_UC_ExtraStrut nil=""true=""""></U_JC1_UC_ExtraStrut>
+				<U_JC1_UC_Lift nil=""true=""""></U_JC1_UC_Lift>
+				<U_JC1_UC_AngleMount nil=""true=""""></U_JC1_UC_AngleMount>
+				<U_JC1_UC_OddWidth nil=""true=""""></U_JC1_UC_OddWidth>
+				<U_JC1_UC_SolidShaft nil=""true=""""></U_JC1_UC_SolidShaft>
+				<U_JC1_UC_Spring nil=""true=""""></U_JC1_UC_Spring>
+				<U_JC1_UC_Color nil=""true=""""></U_JC1_UC_Color>
+				<U_JC1_UG_GLASS nil=""true=""""></U_JC1_UG_GLASS>
+				<U_JC1_UG_GLASS_Qty>0.000000</U_JC1_UG_GLASS_Qty>
+				<U_JC1_DI_SODiscount>0.000000</U_JC1_DI_SODiscount>
+			</row>
+		</OITT>
+		<ITT1>
+			<row>
+				<Father>S1-S4-S5</Father>
+				<ChildNum nil=""true="""">0</ChildNum>
+				<VisOrder nil=""true="""">0</VisOrder>
+				<Code>C00001</Code>
+				<Quantity>1.000000</Quantity>
+				<Warehouse nil=""true=""""></Warehouse>
+				<Price nil=""true="""">0.000000</Price>
+				<Currency nil=""true=""""></Currency>
+				<PriceList>0</PriceList>
+				<OrigPrice nil=""true="""">0.000000</OrigPrice>
+				<OrigCurr nil=""true=""""></OrigCurr>
+				<IssueMthd nil=""true=""""></IssueMthd>
+				<Uom nil=""true=""""></Uom>
+				<Comment nil=""true=""""></Comment>
+				<LogInstanc nil=""true="""">0</LogInstanc>
+				<Object>66</Object>
+				<OcrCode nil=""true=""""></OcrCode>
+				<OcrCode2 nil=""true=""""></OcrCode2>
+				<OcrCode3 nil=""true=""""></OcrCode3>
+				<OcrCode4 nil=""true=""""></OcrCode4>
+				<OcrCode5 nil=""true=""""></OcrCode5>
+				<PrncpInput>N</PrncpInput>
+				<Project nil=""true=""""></Project>
+				<Type>4</Type>
+				<WipActCode nil=""true=""""></WipActCode>
+				<AddQuantit nil=""true="""">0.000000</AddQuantit>
+				<LineText nil=""true=""""></LineText>
+				<StageId>1</StageId>
+				<ItemName nil=""true=""""></ItemName>
+				<U_Inches nil=""true="""">0.000000</U_Inches>
+				<U_Feet nil=""true="""">0.000000</U_Feet>
+				<U_Pieces nil=""true="""">0.000000</U_Pieces>
+			</row>
+			<row>
+				<Father>S1-S4-S5</Father>
+				<ChildNum nil=""true="""">0</ChildNum>
+				<VisOrder nil=""true="""">0</VisOrder>
+				<Code>RES2</Code>
+				<Quantity>1.000000</Quantity>
+				<Warehouse nil=""true=""""></Warehouse>
+				<Price nil=""true="""">0.000000</Price>
+				<Currency nil=""true=""""></Currency>
+				<PriceList>0</PriceList>
+				<OrigPrice nil=""true="""">0.000000</OrigPrice>
+				<OrigCurr nil=""true=""""></OrigCurr>
+				<IssueMthd nil=""true=""""></IssueMthd>
+				<Uom nil=""true=""""></Uom>
+				<Comment nil=""true=""""></Comment>
+				<LogInstanc nil=""true="""">0</LogInstanc>
+				<Object>66</Object>
+				<OcrCode nil=""true=""""></OcrCode>
+				<OcrCode2 nil=""true=""""></OcrCode2>
+				<OcrCode3 nil=""true=""""></OcrCode3>
+				<OcrCode4 nil=""true=""""></OcrCode4>
+				<OcrCode5 nil=""true=""""></OcrCode5>
+				<PrncpInput>N</PrncpInput>
+				<Project nil=""true=""""></Project>
+				<Type>290</Type>
+				<WipActCode nil=""true=""""></WipActCode>
+				<AddQuantit nil=""true="""">0.000000</AddQuantit>
+				<LineText nil=""true=""""></LineText>
+				<StageId>1</StageId>
+				<ItemName nil=""true=""""></ItemName>
+				<U_Inches nil=""true="""">0.000000</U_Inches>
+				<U_Feet nil=""true="""">0.000000</U_Feet>
+				<U_Pieces nil=""true="""">0.000000</U_Pieces>
+			</row>
+			<row>
+				<Father>S1-S4-S5</Father>
+				<ChildNum nil=""true="""">0</ChildNum>
+				<VisOrder nil=""true="""">0</VisOrder>
+				<Code>A00005</Code>
+				<Quantity>1.000000</Quantity>
+				<Warehouse nil=""true=""""></Warehouse>
+				<Price nil=""true="""">0.000000</Price>
+				<Currency nil=""true=""""></Currency>
+				<PriceList>0</PriceList>
+				<OrigPrice nil=""true="""">0.000000</OrigPrice>
+				<OrigCurr nil=""true=""""></OrigCurr>
+				<IssueMthd nil=""true=""""></IssueMthd>
+				<Uom nil=""true=""""></Uom>
+				<Comment nil=""true=""""></Comment>
+				<LogInstanc nil=""true="""">0</LogInstanc>
+				<Object>66</Object>
+				<OcrCode nil=""true=""""></OcrCode>
+				<OcrCode2 nil=""true=""""></OcrCode2>
+				<OcrCode3 nil=""true=""""></OcrCode3>
+				<OcrCode4 nil=""true=""""></OcrCode4>
+				<OcrCode5 nil=""true=""""></OcrCode5>
+				<PrncpInput>N</PrncpInput>
+				<Project nil=""true=""""></Project>
+				<Type>4</Type>
+				<WipActCode nil=""true=""""></WipActCode>
+				<AddQuantit nil=""true="""">0.000000</AddQuantit>
+				<LineText nil=""true=""""></LineText>
+				<StageId>1</StageId>
+				<ItemName nil=""true=""""></ItemName>
+				<U_Inches nil=""true="""">0.000000</U_Inches>
+				<U_Feet nil=""true="""">0.000000</U_Feet>
+				<U_Pieces nil=""true="""">0.000000</U_Pieces>
+			</row>
+			<row>
+				<Father>S1-S4-S5</Father>
+				<ChildNum nil=""true="""">0</ChildNum>
+				<VisOrder nil=""true="""">0</VisOrder>
+				<Code>RES2</Code>
+				<Quantity>1.000000</Quantity>
+				<Warehouse nil=""true=""""></Warehouse>
+				<Price nil=""true="""">0.000000</Price>
+				<Currency nil=""true=""""></Currency>
+				<PriceList>0</PriceList>
+				<OrigPrice nil=""true="""">0.000000</OrigPrice>
+				<OrigCurr nil=""true=""""></OrigCurr>
+				<IssueMthd nil=""true=""""></IssueMthd>
+				<Uom nil=""true=""""></Uom>
+				<Comment nil=""true=""""></Comment>
+				<LogInstanc nil=""true="""">0</LogInstanc>
+				<Object>66</Object>
+				<OcrCode nil=""true=""""></OcrCode>
+				<OcrCode2 nil=""true=""""></OcrCode2>
+				<OcrCode3 nil=""true=""""></OcrCode3>
+				<OcrCode4 nil=""true=""""></OcrCode4>
+				<OcrCode5 nil=""true=""""></OcrCode5>
+				<PrncpInput>N</PrncpInput>
+				<Project nil=""true=""""></Project>
+				<Type>290</Type>
+				<WipActCode nil=""true=""""></WipActCode>
+				<AddQuantit nil=""true="""">0.000000</AddQuantit>
+				<LineText nil=""true=""""></LineText>
+				<StageId>1</StageId>
+				<ItemName nil=""true=""""></ItemName>
+				<U_Inches nil=""true="""">0.000000</U_Inches>
+				<U_Feet nil=""true="""">0.000000</U_Feet>
+				<U_Pieces nil=""true="""">0.000000</U_Pieces>
+			</row>
+			<row>
+				<Father>S1-S4-S5</Father>
+				<ChildNum nil=""true="""">0</ChildNum>
+				<VisOrder nil=""true="""">0</VisOrder>
+				<Code>A00003</Code>
+				<Quantity>1.000000</Quantity>
+				<Warehouse nil=""true=""""></Warehouse>
+				<Price nil=""true="""">0.000000</Price>
+				<Currency nil=""true=""""></Currency>
+				<PriceList>0</PriceList>
+				<OrigPrice nil=""true="""">0.000000</OrigPrice>
+				<OrigCurr nil=""true=""""></OrigCurr>
+				<IssueMthd nil=""true=""""></IssueMthd>
+				<Uom nil=""true=""""></Uom>
+				<Comment nil=""true=""""></Comment>
+				<LogInstanc nil=""true="""">0</LogInstanc>
+				<Object>66</Object>
+				<OcrCode nil=""true=""""></OcrCode>
+				<OcrCode2 nil=""true=""""></OcrCode2>
+				<OcrCode3 nil=""true=""""></OcrCode3>
+				<OcrCode4 nil=""true=""""></OcrCode4>
+				<OcrCode5 nil=""true=""""></OcrCode5>
+				<PrncpInput>N</PrncpInput>
+				<Project nil=""true=""""></Project>
+				<Type>4</Type>
+				<WipActCode nil=""true=""""></WipActCode>
+				<AddQuantit nil=""true="""">0.000000</AddQuantit>
+				<LineText nil=""true=""""></LineText>
+				<StageId>2</StageId>
+				<ItemName nil=""true=""""></ItemName>
+				<U_Inches nil=""true="""">0.000000</U_Inches>
+				<U_Feet nil=""true="""">0.000000</U_Feet>
+				<U_Pieces nil=""true="""">0.000000</U_Pieces>
+			</row>
+			<row>
+				<Father>S1-S4-S5</Father>
+				<ChildNum nil=""true="""">0</ChildNum>
+				<VisOrder nil=""true="""">0</VisOrder>
+				<Code>RES2</Code>
+				<Quantity>1.000000</Quantity>
+				<Warehouse nil=""true=""""></Warehouse>
+				<Price nil=""true="""">0.000000</Price>
+				<Currency nil=""true=""""></Currency>
+				<PriceList>0</PriceList>
+				<OrigPrice nil=""true="""">0.000000</OrigPrice>
+				<OrigCurr nil=""true=""""></OrigCurr>
+				<IssueMthd nil=""true=""""></IssueMthd>
+				<Uom nil=""true=""""></Uom>
+				<Comment nil=""true=""""></Comment>
+				<LogInstanc nil=""true="""">0</LogInstanc>
+				<Object>66</Object>
+				<OcrCode nil=""true=""""></OcrCode>
+				<OcrCode2 nil=""true=""""></OcrCode2>
+				<OcrCode3 nil=""true=""""></OcrCode3>
+				<OcrCode4 nil=""true=""""></OcrCode4>
+				<OcrCode5 nil=""true=""""></OcrCode5>
+				<PrncpInput>N</PrncpInput>
+				<Project nil=""true=""""></Project>
+				<Type>290</Type>
+				<WipActCode nil=""true=""""></WipActCode>
+				<AddQuantit nil=""true="""">0.000000</AddQuantit>
+				<LineText nil=""true=""""></LineText>
+				<StageId>2</StageId>
+				<ItemName nil=""true=""""></ItemName>
+				<U_Inches nil=""true="""">0.000000</U_Inches>
+				<U_Feet nil=""true="""">0.000000</U_Feet>
+				<U_Pieces nil=""true="""">0.000000</U_Pieces>
+			</row>
+			<row>
+				<Father>S1-S4-S5</Father>
+				<ChildNum nil=""true="""">0</ChildNum>
+				<VisOrder nil=""true="""">0</VisOrder>
+				<Code>0020006PER</Code>
+				<Quantity>1.000000</Quantity>
+				<Warehouse nil=""true=""""></Warehouse>
+				<Price nil=""true="""">0.000000</Price>
+				<Currency nil=""true=""""></Currency>
+				<PriceList>0</PriceList>
+				<OrigPrice nil=""true="""">0.000000</OrigPrice>
+				<OrigCurr nil=""true=""""></OrigCurr>
+				<IssueMthd nil=""true=""""></IssueMthd>
+				<Uom nil=""true=""""></Uom>
+				<Comment nil=""true=""""></Comment>
+				<LogInstanc nil=""true="""">0</LogInstanc>
+				<Object>66</Object>
+				<OcrCode nil=""true=""""></OcrCode>
+				<OcrCode2 nil=""true=""""></OcrCode2>
+				<OcrCode3 nil=""true=""""></OcrCode3>
+				<OcrCode4 nil=""true=""""></OcrCode4>
+				<OcrCode5 nil=""true=""""></OcrCode5>
+				<PrncpInput>N</PrncpInput>
+				<Project nil=""true=""""></Project>
+				<Type>4</Type>
+				<WipActCode nil=""true=""""></WipActCode>
+				<AddQuantit nil=""true="""">0.000000</AddQuantit>
+				<LineText nil=""true=""""></LineText>
+				<StageId>2</StageId>
+				<ItemName nil=""true=""""></ItemName>
+				<U_Inches nil=""true="""">0.000000</U_Inches>
+				<U_Feet nil=""true="""">0.000000</U_Feet>
+				<U_Pieces nil=""true="""">0.000000</U_Pieces>
+			</row>
+		</ITT1>
+		<ITT2>
+			<row>
+				<Father>S1-S4-S5</Father>
+				<StageId>1</StageId>
+				<SeqNum>1</SeqNum>
+				<StgEntry>1</StgEntry>
+				<Name>Stage One</Name>
+				<LogInstanc>0</LogInstanc>
+				<WaitDays>0.000000</WaitDays>
+			</row>
+			<row>
+				<Father>S1-S4-S5</Father>
+				<StageId>2</StageId>
+				<SeqNum>2</SeqNum>
+				<StgEntry>3</StgEntry>
+				<Name>Stage Three</Name>
+				<LogInstanc>0</LogInstanc>
+				<WaitDays>0.000000</WaitDays>
+			</row>
+		</ITT2>
+	</BO>
+</BOM>"

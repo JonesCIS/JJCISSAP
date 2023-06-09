@@ -127,6 +127,8 @@ Public Class clsCISDLL2
     'This is to handle 
     Public sTestCompany As String = "SBOTESTUS"
     Private dCISHdrDiscountPct As Double
+    Public sBomUOM As String
+    Public sUOMArray() As String
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -139,7 +141,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.58"
+        sVersion = "17.61"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -490,6 +492,10 @@ Public Class clsCISDLL2
     End Function
     Public Function CheckCadCode(CurrencyIn As String) As String
         Dim sCurrency As String
+
+        If IsNothing(CurrencyIn) Then
+            CurrencyIn = ""
+        End If
 
         sCurrency = CurrencyIn
         'Special Handling when B1 Currency if non-standard "CAN" for "CAD"
@@ -2654,7 +2660,7 @@ Curr_return:
 
         Catch ex As Exception
 
-            s = "Get_PostJson: " & bPf.ToString & " " & rqUrl & " " & ex.Message & " " & sMethod & " " & strError
+            s = "Get_PostJson: " & bPf.ToString & " " & rqUrl & " " & ex.Message & " " & sMethod & " " & strCommandType & " " & strError
             Try
                 s &= " Inner Exception: " & ex.InnerException.Message
             Catch
@@ -3333,6 +3339,12 @@ Curr_return:
                     CISAPIEncr = sValue
                 Case "BomUpdPr"
                     sBOMUpdPr = sValue
+                Case "BomUOM"
+                    sBomUOM = sValue
+                    Try
+                        sUOMArray = sBomUOM.Split(",")
+                    Catch ex As Exception
+                    End Try
                 Case "BomUpdCs"
                     sBOMUpdCs = sValue
                 Case "BomDfltPrc"
@@ -3463,7 +3475,7 @@ Curr_return:
         Dim sCartonID, sConfirmation, sConfirmationLine, sConfigParent, sConfigItemCode, osComments As String, dConfigTotalPrice, dConfigLineTotal, dConfigTotalQty As Double
         Dim arBytes(), arBytesPO() As Byte, bFound As Boolean, o As Object
         Dim dHdrDiscount As Double, iBPLId As Integer, oOrderJS As Jayrock.Json.JsonObject
-        Dim tMsg As String = " t0", jsBP As JsonObject
+        Dim tMsg As String = " t0 ", jsBP As JsonObject
         Const ALTERNATE = "Alternate"
         Dim sFileName, sFullPath, sSuffix As String
         Dim dtstart, dtend, dtdiff As Date
@@ -3963,13 +3975,7 @@ Curr_return:
                     Throw ex
                 End If
 
-
-
-
                 tMsg = " t0.3"
-
-
-
 
                 tMsg = " t1"
                 'sDocentry = oCompany.GetNewObjectKey
@@ -6441,17 +6447,23 @@ InvalidCustomer:
     Public Function UpdateItemPriceSL(sItemCode As String, sPriceList As String, dPrice As Double) As Boolean
         'Simple update of one price list
         Dim jsOITM, jsItemPrice, oJson As JsonObject, ItemPrices As JsonArray
-        '
-        'PUT the new ITEM for price udpdate
-        jsOITM = New JsonObject
-        ItemPrices = New JsonArray
-        jsItemPrice = New JsonObject
-        jsItemPrice("PriceList") = sPriceList
-        jsItemPrice("Price") = dPrice
-        ItemPrices.Add(jsItemPrice)
-        jsOITM("ItemPrices") = ItemPrices
-        oJson = Get_PostJson("PATCH", "Items('" & sItemCode & "')", jsOITM.ToString)
 
+        Try
+            '
+            'PUT the new ITEM for price udpdate
+            jsOITM = New JsonObject
+            ItemPrices = New JsonArray
+            jsItemPrice = New JsonObject
+            jsItemPrice("PriceList") = sPriceList
+            jsItemPrice("Price") = dPrice
+            ItemPrices.Add(jsItemPrice)
+            jsOITM("ItemPrices") = ItemPrices
+            oJson = Get_PostJson("PATCH", "Items('" & sItemCode & "')", jsOITM.ToString)
+
+
+        Catch ex As Exception
+            'Do nothing - no price to update - fix bom price in configuration
+        End Try
     End Function
     Public Sub UpdateItemPrice(sItemCode As String, sPriceList As String, dPrice As Double, oCompany As SAPbobsCOM.Company, sCardCode As String)
         Dim oOITM As SAPbobsCOM.Items, bFound As Boolean, i, ierr, iret As Integer, serr, s As String
@@ -7737,10 +7749,16 @@ Next_line:
         Dim jsUDF As JsonObject, jsUDFArray As JsonArray
         Dim jsNotInBOMLine As JsonObject
         Dim dTotPriceAnderson As Double, sAndersonLabel, sDictKey, sDictKeyItem() As String
-        Dim dBaseCost As Double
-        Dim SAPB1UOM As String = ""
+        Dim dBaseCost As Double, iUOM As Integer
+        Dim SAPB1UOM As String = "", SaleUOM As String = ""
+        Dim jso As JsonObject, sLoc As String
+        'JC1-2023-06-07-14-23-33-579-1
+
+
 
         CRLF = Chr(13) & Chr(10)
+
+        sLoc = "00"
 
         If sBOMTypeCIS.Trim = "" Then
             sBomType = sBomType_In
@@ -7765,15 +7783,18 @@ Next_line:
 
         dB1Qty = 1
 
-        If sCompanyCustomized = "ANDERSON" Then
-            bQuoteBuilder = True
-            jsNotInBOM = New JsonArray
-        Else
-            jsNotInBOM = Nothing
-        End If
+        jsNotInBOM = New JsonArray
         jsUDFArray = New JsonArray
 
+
+        If sCompanyCustomized = "ANDERSON" Then
+            bQuoteBuilder = True
+        End If
+
+
         Try
+
+            sLoc = "10"
 
             If bServiceLayer = False Then
                 rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
@@ -7801,6 +7822,8 @@ Next_line:
 
                 i = i + 1
                 j = 0
+
+                sLoc = sLoc = "10." & i.ToString
 
                 Select Case oProductListItem.Type
 
@@ -8129,12 +8152,6 @@ Next_line:
 
                                             Next
 
-
-
-
-
-
-
                                         End If
                                     ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Segment Then
                                         'if a segment then get "PRICE" extra field and add to total                                      
@@ -8158,6 +8175,13 @@ Next_line:
 
                                     End If
 
+                                    If oProductListPartQuestion.QuestionIDTag = "SAPB1UOM" Then
+                                        Try
+                                            SAPB1UOM = oProductListPartQuestion.Answers(0).NumericValue
+                                        Catch ex As Exception
+                                        End Try
+                                    End If
+
                                     If bBomAnsDesc = True Then
                                         If Left(UCase(oProductListPartQuestion.QuestionIDTag.Trim), 4) = "NAME" Then
                                             DescriptionOverwrite = ""
@@ -8170,12 +8194,10 @@ Next_line:
                                         End If
                                     End If
 
-
                                     If bIncludeQuestion = True Then
 
                                         sAnswerText = " " & sAnswerText & oProductListPartQuestion.Label & sQASeparator & " "
                                     End If
-
 
                                     For Each oCAnswerText In oProductListPartQuestion.Answers
                                         If oProductListPartQuestion.QuestionIDTag = "SAPB1QTY" Then
@@ -8190,15 +8212,7 @@ Next_line:
 
                                         sAnswerText = " " & sAnswerText & oCAnswerText.Description & sAnswerSeparator & " "
 
-                                        If oProductListPartQuestion.QuestionIDTag = "SAPB1UOM" Then
-                                            Try
-                                                SAPB1UOM = oCAnswerText.Description
-                                            Catch ex As Exception
 
-                                            End Try
-
-
-                                        End If
 
 
                                     Next
@@ -8216,7 +8230,20 @@ next_item:
 
             Next
 
+            sLoc = "20"
+            'Unit of Measer
+            If IsNumeric(SAPB1UOM) Then
+                Try
+                    iUOM = CInt(SAPB1UOM)
+                    SaleUOM = sUOMArray(iUOM)
+                Catch ex As Exception
+                    SaleUOM = ""
+                End Try
+            End If
+
             sResList = sResList
+
+            sLoc = "30"
 
             If sBomType = "SPOrder" Then
                 'Handle Special Order
@@ -8263,14 +8290,17 @@ next_item:
                         bBomFound = GetItemByItemCode(oCompany, oProducListConfig.SmartPart.Trim, sBOM)
                     End If
                 Else
-                    bBomFound = GetItemByJC1BOM(oCompany, sJC1BOM, sBOM)
+
+                    sLoc = "30.1"
+                    bBomFound = GetItemByJC1BOM(oCompany, sJC1BOM, sBOM, "", oProducListConfig)
                 End If
 
-
+                sLoc = "40"
                 If bBomFound = True Then
                     'If 
 
                     If bBOMSmtPt = True Then
+                        sLoc = "40.1"
                         'Check if the product list has changed
                         If bVndSmtPt Then
                             CheckSmartPartProductList(sSmartPartItemCode.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType, dQtyDivide)
@@ -8286,11 +8316,21 @@ next_item:
                             CheckSmartPartProductList(oProducListConfig.SmartPart.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType, dQtyDivide)
                         End If
 
+                    ElseIf sBOMSmtPt = "DUPECHECK" Then
+
+                        sLoc = "40.2"
+                        CheckSmartPartProductList(sBOM, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType, dQtyDivide)
+                        sLoc = "40.3"
                     End If
                     bCreate = False
                 Else 'not found
                     bCreate = True
                 End If
+
+                sLoc = "50"
+
+                sDescription = HandleItemDescription(oProducListConfig, B1_Desc_1, B1_Desc_2, sFirstItemGroup, sFirstItemDesc, sBOM)
+
                 '
                 If bVndSmtPt Then
                     'Do nothing - not a B1 BOM - not supported for Service Layer
@@ -8298,14 +8338,16 @@ next_item:
                     sDescription = oProducListConfig.ModelName & " - " & sBOM
                     sSmartItmGrp = GetGroupFromSmartPart(oCompany, oProducListConfig.ModelName, sSmartPartItemCode)
                     If bCreate = True Then
-                        CreateOrUpdateBOM_OITM(oCompany, sSmartPartItemCode.Trim, sBOM, sDescription, sSmartItmGrp, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False)
+                        CreateOrUpdateBOM_OITM(oCompany, sSmartPartItemCode.Trim, sBOM, sDescription, sSmartItmGrp, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False, SaleUOM)
                     End If
 
                 ElseIf bCreate = False Then
+                    sLoc = "50"
 
 
                     If sCompanyCustomized = "ANDERSON" Then
-                        CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, True)
+
+                        CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, True, SaleUOM)
                     End If
 
                     'BOM could exist but if not then create it
@@ -8316,7 +8358,13 @@ next_item:
                     If bServiceLayer Then
                         bBomExists = True
                         s = "ProductTrees('" & sBOM & "')?$select=TreeCode"
-                        Dim jso As JsonObject = Get_PostJson("GET", s)
+                        Try
+                            jso = Get_PostJson("GET", s)
+                        Catch ex As Exception
+                            Dim ex1 As New Exception("ProductTrees. Query: " & s & " ")
+                            Throw ex1
+                        End Try
+
                         Try
                             Dim sTreeCode As String = jso("TreeCode")
                         Catch ex As Exception
@@ -8334,13 +8382,15 @@ next_item:
                     If bBomExists = False Then
                         CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
                     Else
-                        If sCompanyCustomized = "ANDERSON" Then
-                            'Update BOM Item List
-                        End If
+                        'not needed
+                        'If sCompanyCustomized = "ANDERSON" Then
+                        '    'Update BOM Item List
+                        'End If
 
                     End If
 
                 Else
+                    sLoc = "60"
                     If bBOMSmtPt = True Then
                         sBOM = oProducListConfig.SmartPart.Trim
                         If sBOM.Trim = "" Then
@@ -8363,60 +8413,17 @@ next_item:
 
 
                     'Create the BOM item
-                    'If DescriptionOverwrite = "" And bBomAnsDesc = False Then
-                    '    sDescription = oProducListConfig.ModelName & " - " & sBOM
-                    'Else
-                    '    sDescription = sAnswerText
-                    'End If
-                    Dim iAnswers
+                    sLoc = "70"
 
-                    If B1_Desc_1 <> "" Then
-                        sDescription = B1_Desc_1
-                        If B1_Desc_2 <> "" Then
-                            sDescription = sDescription & " " & B1_Desc_2
-                        End If
-
-                    ElseIf bCustItemDesc Then
-                        If UCase(SCustItemDesc) = "SMARTPART" Then
-                            sDescription = oProducListConfig.ModelName & " - " & oProducListConfig.SmartPart
-                        ElseIf UCase(SCustItemDesc) = "SMARTPARTDESC" Then
-                            If IsNothing(oProducListConfig.SmartDescription) Then
-                                sDescription = "Smart Part Description is Null"
-                            Else
-                                sDescription = oProducListConfig.SmartDescription
-                            End If
-                        ElseIf UCase(SCustItemDesc) = "TWOANSWERS" Then
-                            sDescription = ""
-                            iAnswers = 0
-                            'For Each oCAnswerText In oProductListPartQuestion.Answers
-                            '    If iAnswers >= 2 Then
-                            '        Exit For
-                            '    End If
-
-
-                            '    iAnswers += 1
-                            'Next
-                            'User the first two answers as the description
-
-                        Else
-                            sDescription = oProducListConfig.ModelName & " - " & sFirstItemDesc
-                        End If
-                    Else
-                        sDescription = oProducListConfig.ModelName & " - " & sBOM
-                    End If
-
-                    If sItemGroup = FIRSTITEMGROUP And sFirstItemGroup <> "" Then
-                        sItemGroup = sFirstItemGroup
-
-                    End If
-
-
-                    CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False)
+                    CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False, SaleUOM)
 
                     'Create the BOM
+                    sLoc = "80"
                     SetStatusBarMessage(oApplication, "CreateBOM(oProducListConfig ")
                     CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
                 End If
+
+                sLoc = "90"
 
                 If sCompanyCustomized = "ANDERSON" Then
                     dTotPrice = dTotPriceAnderson
@@ -8429,11 +8436,8 @@ next_item:
 
             End If
 
-
-
-
         Catch ex As Exception
-            sMsg = "GetOrCreateBOM_API: " & ex.Message & " "
+            sMsg = "GetOrCreateBOM_API: " & sLoc & " " & ex.Message & " "
             Trace.WriteLine(sMsg)
             Trace.WriteLine("Stacktrace: " & ex.StackTrace)
             If Not IsNothing(oProducListConfig) Then
@@ -8446,12 +8450,22 @@ next_item:
 
         End Try
 
-
     End Function
     Public Function CheckIfNotInBOM(oProductListPartAggregate As CIS_API.clsProductListPartAggregate, bAdd As Boolean, ByRef jsNotInBOM As JsonArray, sItemCode As String, dQty As Double, dPrice As Double) As Boolean
         Dim sFieldValue As String, bCISNotInBOM As Boolean, jsNotInBOMLine As JsonObject
 
-        sFieldValue = GetExtraFieldData(oProductListPartAggregate, "JC1_CISNotInBOM")
+
+        Try
+            sFieldValue = GetExtraFieldData(oProductListPartAggregate, "JC1_CISNotInBOM")
+        Catch ex As Exception
+            If sCompanyCustomized = "ANDERSON" Then
+                Throw ex
+            Else
+                Return False
+            End If
+
+        End Try
+
 
         If sFieldValue = "Y" Or sFieldValue <> "0" Then
             bCISNotInBOM = True
@@ -8487,9 +8501,63 @@ next_item:
             End If
         Next
 
-        Dim ex As New Exception("GetExtraFieldData Error! Field not found: " & sFieldNameIn)
-        Throw ex
+        If sCompanyCustomized = "ANDERSON" Then
+            Dim ex As New Exception("GetExtraFieldData Error! Field not found: " & sFieldNameIn & " : " & oProductListPartAggregate.ItemName)
+            Throw ex
+        End If
+
+
+
     End Function
+    Private Function HandleItemDescription(ByRef oProducListConfig As CIS_API.clsProductListConfig, B1_Desc_1 As String, B1_Desc_2 As String, sFirstItemGroup As String, sFirstItemDesc As String, sBOM As String) As String
+        Dim iAnswers, sDescription As String
+
+
+        sDescription = ""
+        If B1_Desc_1 <> "" Then
+            sDescription = B1_Desc_1
+            If B1_Desc_2 <> "" Then
+                sDescription = sDescription & " " & B1_Desc_2
+            End If
+
+        ElseIf bCustItemDesc Then
+            If UCase(SCustItemDesc) = "SMARTPART" Then
+                sDescription = oProducListConfig.ModelName & " - " & oProducListConfig.SmartPart
+            ElseIf UCase(SCustItemDesc) = "SMARTPARTDESC" Then
+                If IsNothing(oProducListConfig.SmartDescription) Then
+                    sDescription = "Smart Part Description is Null"
+                Else
+                    sDescription = oProducListConfig.SmartDescription
+                End If
+            ElseIf UCase(SCustItemDesc) = "TWOANSWERS" Then
+                sDescription = ""
+                iAnswers = 0
+                'For Each oCAnswerText In oProductListPartQuestion.Answers
+                '    If iAnswers >= 2 Then
+                '        Exit For
+                '    End If
+
+
+                '    iAnswers += 1
+                'Next
+                'User the first two answers as the description
+
+            Else
+                sDescription = oProducListConfig.ModelName & " - " & sFirstItemDesc
+            End If
+        Else
+            sDescription = oProducListConfig.ModelName & " - " & sBOM
+        End If
+
+        If sItemGroup = FIRSTITEMGROUP And sFirstItemGroup <> "" Then
+            sItemGroup = sFirstItemGroup
+
+        End If
+
+        Return sDescription
+
+    End Function
+
     Private Sub GetMetalMaxQty(oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef dQty As Double, ByRef mmPieces As Double, ByRef mmFeet As Double, ByRef mmInches As Double)
         Dim sFieldName, sFieldValue As String
         Dim dTotalFeet As Double
@@ -8548,9 +8616,6 @@ next_item:
         End Try
     End Sub
 
-
-
-
     Public Function GetItemByItemCode(oCompany As SAPbobsCOM.Company, sItemCode As String, ByRef sBOM As String) As Boolean
         Dim sSQL, sResult As String, rs As SAPbobsCOM.Recordset, sCommand As String
 
@@ -8594,70 +8659,106 @@ next_item:
 
         End If
     End Function
-    Public Function GetItemByJC1BOM(oCompany As SAPbobsCOM.Company, sJC1BOM As String, ByRef sBOM As String, Optional sItemCode As String = "") As Boolean
-        Dim sSQL As String, rs As SAPbobsCOM.Recordset
+    Public Function GetItemByJC1BOM(oCompany As SAPbobsCOM.Company, sJC1BOM As String, ByRef sBOM As String, sItemCode As String, oProducListConfig As CIS_API.clsProductListConfig) As Boolean
+        Dim sSQL As String, rs As SAPbobsCOM.Recordset, sSmartPart As String
 
-        If bBOMForceNew Then
-            'Force a new BOM ID everytime
-            'Do not re-use existing BOMs
-            Return False
-        End If
+        Try
+            sSmartPart = oProducListConfig.SmartPart
+        Catch ex As Exception
+            sSmartPart = ""
+        End Try
 
-        If bServiceLayer = True Then
-            Dim sCommand As String, jsObj, jsItem As JsonObject, jsItems As JsonArray
+        Try
 
-            'Items?$select=ItemCode&$filter=startswith(U_JC1BOM,';ItemId:A00004;Quantity:1') and ItemCode eq 'CBM1000001'
 
-            sCommand = "Items?$select=ItemCode&$filter=startswith(U_JC1BOM,'" & sJC1BOM.Trim & "')"
-            If sItemCode.Trim <> "" Then
-                sCommand &= " and ItemCode eq '" & sItemCode.Trim & "'"
+
+            If bBOMForceNew Then
+                'Force a new BOM ID everytime
+                'Do not re-use existing BOMs
+                Return False
             End If
 
-            jsObj = Get_PostJson("GET", sCommand)
-            Try
-                jsItems = jsObj("value")
-                If jsItems.Count > 0 Then
-                    jsItem = jsItems(0)
-                    sBOM = jsItem("ItemCode")
+            'If checking by for smartpart dupe then look up by smartpart and get the itemcode.
+
+            If bServiceLayer = True Then
+                Dim sCommand As String, jsObj, jsItem As JsonObject, jsItems As JsonArray
+
+                'Items?$select=ItemCode&$filter=startswith(U_JC1BOM,';ItemId:A00004;Quantity:1') and ItemCode eq 'CBM1000001'
+
+                sCommand = "Items?$select=ItemCode&$filter=startswith(U_JC1BOM,'" & sJC1BOM.Trim & "')"
+                If sItemCode.Trim <> "" Then
+                    sCommand &= " and ItemCode eq '" & sItemCode.Trim & "'"
+                End If
+
+                jsObj = Get_PostJson("GET", sCommand)
+                Try
+                    jsItems = jsObj("value")
+                    If jsItems.Count > 0 Then
+                        jsItem = jsItems(0)
+                        sBOM = jsItem("ItemCode")
+                        Return True
+                    Else
+                        sBOM = ""
+                        Return False
+                    End If
+                Catch ex As Exception
+                    sBOM = ""
+                    Return False
+                End Try
+
+            Else
+                rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+
+
+                'if checking for smartpart dupe then check here
+                'Customization for USTC - currently does not work for Service Layer
+                If sBOMSmtPt.Trim = "DUPECHECK" Then
+                    'Look up the BOM by the smartpart user field
+                    'return the CBM number if existing
+                    If sSmartPart.Trim = "" Then
+                        Dim ex1 As New Exception("Smartpart blank!")
+                        Throw ex1
+                    End If
+                    sSQL = "Select ""ItemCode"", ""U_JC1BOM"" from OITM where  cast(""U_JC1SMTPT"" as nvarchar(4000))  =  cast('" & sSmartPart.Trim & "' as nvarchar(4000)) "
+
+                Else 'Normal lookup by item code
+                    sSQL = "Select ""ItemCode"", ""U_JC1BOM"" from OITM where cast(""U_JC1BOM"" as nvarchar(4000)) = cast('" & sJC1BOM & "' as nvarchar(4000)) "
+                    If sItemCode.Trim <> "" Then
+                        sSQL &= " and  ""ItemCode"" = '" & sItemCode.Trim & "'"
+                    End If
+                End If
+
+                rs.DoQuery(sSQL)
+
+                If rs.RecordCount > 0 Then
+                    sBOM = rs.Fields.Item(0).Value
+                    sBOM = sBOM.Trim
                     Return True
                 Else
                     sBOM = ""
                     Return False
                 End If
-            Catch ex As Exception
-                sBOM = ""
-                Return False
-            End Try
 
-        Else
-            rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
-            sSQL = "Select ""ItemCode"", ""U_JC1BOM"" from OITM where cast(""U_JC1BOM"" as nvarchar(4000)) = cast('" & sJC1BOM & "' as nvarchar(4000)) "
-            If sItemCode.Trim <> "" Then
-
-                sSQL &= " and  ""ItemCode"" = '" & sItemCode.Trim & "'"
-            End If
-            rs.DoQuery(sSQL)
-
-            If rs.RecordCount > 0 Then
-                sBOM = rs.Fields.Item(0).Value
-                sBOM = sBOM.Trim
-                Return True
-            Else
-                sBOM = ""
-                Return False
             End If
 
 
-        End If
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("GetItemBYJC1BOM " & ex.Message)
+            Throw ex1
+        End Try
     End Function
     Private Sub CheckSmartPartProductList(sItemCode As String, sJC1BOM As String, oCompany As SAPbobsCOM.Company, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), bIntegration As Boolean, sIntegration As String, sBOMType As String, dQtyDivide As Decimal)
         Dim sSQL, sJC1BOMNew As String, rs As SAPbobsCOM.Recordset, sBOM
-        Dim iRet, ierr As Integer, sErr As String, bFound As Boolean, i As Integer
+        Dim iRet, ierr As Integer, sErr As String, bFound As Boolean, i, c As Integer
         Dim bBOM_OK As Boolean, sBody As String, bFirst As Boolean
         Dim oOITM As SAPbobsCOM.Items, oBOM As SAPbobsCOM.ProductTrees
         Dim jsItem, jsBOM, ProductTreeStage As JsonObject, ProductTreeStages, ProductTreeLines As JsonArray
-        Dim bAddBom As Boolean, sMethod As String
+        Dim bAddBom As Boolean, sMethod, sItemCode2, sSmartpart As String
+
+        sSmartpart = oProducListConfig.SmartPart.Trim()
 
         Try
 
@@ -8665,10 +8766,10 @@ next_item:
                 Exit Sub
             End If
 
-            If sCompanyCustomized = "ANDERSON" Then
+            If sCompanyCustomized = "ANDERSON" Or sBOMSmtPt = "DUPECHECK" Then
                 bBOM_OK = True
             Else
-                bBOM_OK = GetItemByJC1BOM(oCompany, sJC1BOM, sBOM, sItemCode)
+                bBOM_OK = GetItemByJC1BOM(oCompany, sJC1BOM, sBOM, sItemCode, oProducListConfig)
                 Exit Sub
             End If
 
@@ -8677,7 +8778,7 @@ next_item:
             Trace.WriteLine(sItemCode)
 
             jsBOM = GetOneBOM(oCompany, sItemCode, oBOM, bAddBom)
-
+            Dim s = oBOM.GetAsXML
 
             Dim NewProductTreeLines As JsonArray = HandleBOMItemsSL(jsBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany, dQtyDivide, False)
 
@@ -8687,7 +8788,7 @@ next_item:
             Dim sSeg As String
 
             'Re-calc JC1BOM
-            If sCompanyCustomized = "ANDERSON" Then
+            If sCompanyCustomized = "ANDERSON" Or sBOMSmtPt = "DUPECHECK" Then
                 jsBOM("ProductTreeLines") = NewProductTreeLines
                 ProductTreeLines = NewProductTreeLines
                 sMethod = "PUT"
@@ -8735,15 +8836,22 @@ next_item:
 
                     End If
 
+
+                    c = oBOM.Items.Count
                     If ProductTreeLine("ItemType") = ProductionItemType.pit_Item.ToString Then
 
                         If bFirst Then
                             bFirst = False
+                            If c = 0 Then
+                                oBOM.Items.Add()
+                            End If
                         Else
                             oBOM.Items.Add()
                         End If
+                        c = oBOM.Items.Count
 
                         oBOM.Items.SetCurrentLine(oBOM.Items.Count - 1)
+                        sItemCode2 = ProductTreeLine("ItemCode")
                         oBOM.Items.ItemCode = ProductTreeLine("ItemCode")
                         oBOM.Items.Quantity = ProductTreeLine("Quantity")
                         If IsNumeric(ProductTreeLine("StageID")) Then
@@ -8786,7 +8894,7 @@ next_item:
 
                 'Update the BOM
                 Trace.WriteLine("Update the BOM")
-                Dim s As String = oBOM.GetAsXML
+                s = oBOM.GetAsXML
                 Trace.WriteLine("")
                 Trace.WriteLine(s)
                 Trace.WriteLine("")
@@ -8842,8 +8950,8 @@ next_item:
 
     End Sub
     Public Function GetOneBOM(oCompany As SAPbobsCOM.Company, sBOM As String, ByRef oBOM As SAPbobsCOM.ProductTrees, ByRef bAddBom As Boolean) As JsonObject
-        Dim oOITM As SAPbobsCOM.Items, rs As SAPbobsCOM.Recordset
-        Dim jsBOM As Jayrock.Json.JsonObject, bFound As Boolean, sCommand, sTreeCode As String
+        Dim oOITM As SAPbobsCOM.Items, rs As SAPbobsCOM.Recordset, c As Integer
+        Dim jsBOM As Jayrock.Json.JsonObject, bFound As Boolean, sCommand, sTreeCode, s As String
 
         Try
 
@@ -8872,12 +8980,13 @@ next_item:
 
                 bFound = oBOM.GetByKey(sBOM.Trim)
                 If bFound = True Then
+                    s = oBOM.GetAsXML
                     'Clear the items
                     For i = 0 To oBOM.Items.Count - 1
                         oBOM.Items.SetCurrentLine(0)
                         oBOM.Items.Delete()
                     Next
-
+                    c = oBOM.Items.Count
                 Else
                     'The BOM Header is missing so create it
                     oBOM = oCompany.GetBusinessObject(BoObjectTypes.oProductTrees)
@@ -8929,7 +9038,7 @@ next_item:
         'Items marked with JCSNotInBOM = true are exluded from BOM
         'And added at the end of the sales order. 
 
-        If sCompanyCustomized = "ANDERSON" Then
+        If sCompanyCustomized = "ANDERSON" Or sBOMSmtPt = "DUPCHECK" Then
             jsBOM.Remove("ProductTreeLines")
             jsBOM.Remove("ProductTreeStages")
         End If
@@ -9524,10 +9633,12 @@ Next_Bom_Item:
 
     End Function
     Public Sub CreateOrUpdateBOM_OITM(oCompany As SAPbobsCOM.Company, sItemCode As String, sSmartPart As String, sDescription As String, sItemGroup As String, sPlanningSystem As String,
-                         ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, sJC1BOM As String, bIntegration As Boolean, sIntegration As String, sBOMType As String, sBOMWhse As String, sAnswerText As String, jsUDFArray As JsonArray, bUpdate As Boolean)
-        Dim jsOITM As JsonObject, jsObj As JsonObject, i As Integer, s As String
+                         ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, sJC1BOM As String, bIntegration As Boolean, sIntegration As String, sBOMType As String, sBOMWhse As String, sAnswerText As String, jsUDFArray As JsonArray, bUpdate As Boolean, SaleUOM As String)
+        Dim jsOITM As JsonObject, jsObj As JsonObject, i As Integer, s As String, iOUM As Integer
         Dim bOK As Boolean
         'Create the BOM item
+
+
 
         If bServiceLayer Then
             s = jsUDFArray.ToString
@@ -9563,6 +9674,11 @@ Next_Bom_Item:
                     jsOITM(jsObj("UDFName")) = jsObj("Value")
                 Next
             End If
+            If SaleUOM.Trim <> "" Then
+                jsOITM("SalesUnit") = SaleUOM
+                jsOITM("PurchaseUnit") = SaleUOM
+                jsOITM("InventoryUOM") = SaleUOM
+            End If
 
 
             If bIntegration = True And sIntegration = "BXP" Then
@@ -9579,9 +9695,7 @@ Next_Bom_Item:
             End Try
 
             'oItem.
-            'jsOITM("InventoryUOM") = "EA"
-            'jsOITM("PurchaseUnit") = "EA"
-            'jsOITM("SalesUnit") = "EA"
+
             If sBOMWhse.Trim <> "" Then
                 jsOITM("DefaultWarehouse") = sBOMWhse
             End If
@@ -9646,6 +9760,11 @@ Next_Bom_Item:
                 oItem.PlanningSystem = sPlanningSystem.Trim
                 oItem.ManageSerialNumbers = ManageSerial
                 oItem.ManageBatchNumbers = ManageBatch
+                If SaleUOM.Trim <> "" Then
+                    oItem.SalesUnit = SaleUOM
+                    oItem.PurchaseUnit = SaleUOM
+                    oItem.InventoryUOM = SaleUOM
+                End If
                 If IsNumeric(sItemGroup) Then
                     oItem.ItemsGroupCode = sItemGroup
                 End If
@@ -11525,10 +11644,7 @@ Next_Bom_Item:
         Dim objOrder As Jayrock.Json.JsonObject, oMember As Jayrock.Json.JsonMember, sKey As String, sCreateDraft As String = ""
         Dim aList As New ArrayList, oArray As Jayrock.Json.JsonArray, b1Draft As Boolean = False
 
-
         Try
-
-
             'Serialize the object to a string
 
             sCreateDraft = jsBP("U_JC1_CreateDraft")
@@ -11590,7 +11706,7 @@ Next_Bom_Item:
 
 
         Catch ex As Exception
-            Dim ex1 As New Exception("AddNewOrder_1 " & ex.Message)
+            Dim ex1 As New Exception(" AddNewOrder_1 " & ex.Message & " " & sBody)
             Throw ex1
 
         End Try

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <discovery xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.xmlsoap.org/disco/">
-  <contractRef ref="https://sapb1qb.cisuat2.com/webservices/cis_api5.asmx?wsdl" docRef="https://sapb1qb.cisuat2.com/webservices/cis_api5.asmx" xmlns="http://schemas.xmlsoap.org/disco/scl/" />
-  <soap address="https://sapb1qb.cisuat2.com/webservices/cis_api5.asmx" xmlns:q1="http://CISBuilder/CIS_API5" binding="q1:CIS_API5" xmlns="http://schemas.xmlsoap.org/disco/soap/" />
-  <soap address="https://sapb1qb.cisuat2.com/webservices/cis_api5.asmx" xmlns:q2="http://CISBuilder/CIS_API5" binding="q2:CIS_API51" xmlns="http://schemas.xmlsoap.org/disco/soap/" />
+  <contractRef ref="https://ustc.quotebuilder.us/webservices/cis_api5.asmx?wsdl" docRef="https://ustc.quotebuilder.us/webservices/cis_api5.asmx" xmlns="http://schemas.xmlsoap.org/disco/scl/" />
+  <soap address="https://ustc.quotebuilder.us/webservices/cis_api5.asmx" xmlns:q1="http://CISBuilder/CIS_API5" binding="q1:CIS_API5" xmlns="http://schemas.xmlsoap.org/disco/soap/" />
+  <soap address="https://ustc.quotebuilder.us/webservices/cis_api5.asmx" xmlns:q2="http://CISBuilder/CIS_API5" binding="q2:CIS_API51" xmlns="http://schemas.xmlsoap.org/disco/soap/" />
 </discovery>

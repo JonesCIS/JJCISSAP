@@ -119,6 +119,8 @@ Public Class clsORD
     Public sBomDfltPrc As String
     Public bBOMSmtPt As Boolean
     Public sBOMSmtPt As String
+    Public sBomUOM As String
+    Public sUOMArray() As String
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -307,7 +309,7 @@ Public Class clsORD
                     AddOneConfigRecord("CISSynBP", "Synch BPs To CIS", "N", sTname)
                     AddOneConfigRecord("CISSynBz", "Synch BPs To CIS from Form", "Y", sTname)
                     AddOneConfigRecord("CISSynST", "Synch ShipTo's To CIS", "Y", sTname)
-            AddOneConfigRecord("CISSynLd", "Synch Leads To CIS", "N", sTname)
+                    AddOneConfigRecord("CISSynLd", "Synch Leads To CIS", "N", sTname)
                     AddOneConfigRecord("CISSynCn", "Synch BP Contacts To CIS", "N", sTname)
                     AddOneConfigRecord("CISSyncd", "Create CIS Dealer Customers", "N", sTname)
                     AddOneConfigRecord("CISUrl", "CIS Web Service Url", "N", sTname)
@@ -342,6 +344,7 @@ Public Class clsORD
                     AddOneConfigRecord("BomUpdCs", "Update BOM Cost List", "N", sTname, "")
                     AddOneConfigRecord("BomTaxbl", "Create BOM as taxable", "N", sTname, "")
                     AddOneConfigRecord("BomDfltPrc", "BOM Default Price List", "N", sTname, "")
+                    AddOneConfigRecord("BomUOM", "BOM UOM", "N", sTname, "")
 
                     AddOneConfigRecord("BomPlan", "Planning System MRP=0 None=1", "Y", "JC1_CONFIG", "1")
                     AddOneConfigRecord("ItmGrp", "BOM Item Group", "N", sTname)
@@ -646,6 +649,16 @@ Public Class clsORD
             End If
             oCISDLL2.bBOMSmtPt = bBOMSmtPt
             oCISDLL2.sBOMSmtPt = sBOMSmtPt
+
+            'BomUOM
+            GetOneConfigRec("BomUOM", sYN, sBomUOM)
+            oCISDLL2.sBomUOM = sBomUOM
+            Try
+                sUOMArray = sBomUOM.Split(",")
+            Catch ex As Exception
+            End Try
+            oCISDLL2.sBomUOM = sBomUOM
+            oCISDLL2.sUOMArray = sUOMArray
 
             'Dealer1Price
             GetOneConfigRec("Dealer1Price", sYN, sValue)
@@ -6906,20 +6919,25 @@ Next_Field:
             oCell.Click()
             Try
 
-                iCurrentRow = oMatrix.RowCount
-                For Each jsNotInBOMLine In jsNotInBOM
-                    'AddOneLineSL(oOrderJS, oThisLine, bFirstLine, jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price"), oProducListConfig.QuoteProductId, sTaxCode, "", 100, "", bBomTaxable, 0, "", "", "", oQuoteHeader, "", Nothing, False)
-                    oCol = oMatrix.Columns.Item("1")
-                    oEdit = oCol.Cells.Item(iCurrentRow).Specific
-                    oEdit.Value = jsNotInBOMLine("ItemCode")
-                    oCol = oMatrix.Columns.Item("11")
-                    oEdit = oCol.Cells.Item(iCurrentRow).Specific
-                    oEdit.Value = jsNotInBOMLine("Quantity")
-                    oCol = oMatrix.Columns.Item("14")
-                    oEdit = oCol.Cells.Item(iCurrentRow).Specific
-                    oEdit.Value = jsNotInBOMLine("Price")
-                    iCurrentRow += 1
-                Next
+                If Not IsNothing(jsNotInBOM) Then
+
+                    iCurrentRow = oMatrix.RowCount
+
+                    For Each jsNotInBOMLine In jsNotInBOM
+                        'AddOneLineSL(oOrderJS, oThisLine, bFirstLine, jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price"), oProducListConfig.QuoteProductId, sTaxCode, "", 100, "", bBomTaxable, 0, "", "", "", oQuoteHeader, "", Nothing, False)
+                        oCol = oMatrix.Columns.Item("1")
+                        oEdit = oCol.Cells.Item(iCurrentRow).Specific
+                        oEdit.Value = jsNotInBOMLine("ItemCode")
+                        oCol = oMatrix.Columns.Item("11")
+                        oEdit = oCol.Cells.Item(iCurrentRow).Specific
+                        oEdit.Value = jsNotInBOMLine("Quantity")
+                        oCol = oMatrix.Columns.Item("14")
+                        oEdit = oCol.Cells.Item(iCurrentRow).Specific
+                        oEdit.Value = jsNotInBOMLine("Price")
+                        iCurrentRow += 1
+                    Next
+
+                End If
 
             Catch ex As Exception
 
@@ -8098,12 +8116,12 @@ Next_Expanded_Item:
         addField(sTname, "Cost", "Cost", db_Float, 15, st_Price, "", "", "")
 
 
-        RegisterObject("JC1_VENDOR_ID_MAST", "JC1_VENDOR_ID_MAST", "Vendor Smart Part", bott_MasterData, "JC1_VENDOR_ID_ROW", "U_VCODE,Vendor;U_VName,Name;U_SPT,Vendor Smart Part;U_MName,Model", SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, _
+        RegisterObject("JC1_VENDOR_ID_MAST", "JC1_VENDOR_ID_MAST", "Vendor Smart Part", bott_MasterData, "JC1_VENDOR_ID_ROW", "U_VCODE,Vendor;U_VName,Name;U_SPT,Vendor Smart Part;U_MName,Model", SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO,
                            SAPbobsCOM.BoYesNoEnum.tYES, "Vendor Smart Part", "2048", "Vendor Smart Part", 19)
 
 
     End Sub
-    Private Sub RegisterObject(sCode As String, ByVal sTName As String, sName As String, ByVal TableType As SAPbobsCOM.BoUTBTableType, ByVal sChildTables As String, sFindCols As String, bDfltForm As SAPbobsCOM.BoYesNoEnum, _
+    Private Sub RegisterObject(sCode As String, ByVal sTName As String, sName As String, ByVal TableType As SAPbobsCOM.BoUTBTableType, ByVal sChildTables As String, sFindCols As String, bDfltForm As SAPbobsCOM.BoYesNoEnum,
                                    EnableEnhanced As SAPbobsCOM.BoYesNoEnum, RebuildeEnhanced As SAPbobsCOM.BoYesNoEnum, MenuItem As SAPbobsCOM.BoYesNoEnum, MenuCaption As String, FatherMenuId As String, MenuUID As String, Position As Integer)
         Dim oNewUserObject As SAPbobsCOM.UserObjectsMD, iRetval As Integer, ierr As Integer, serr As String = ""
         Dim bFound As Boolean, aChildren(), aCols(), aCol() As String, sOneChild As String, i, j As Integer

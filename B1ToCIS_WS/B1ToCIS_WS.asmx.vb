@@ -697,8 +697,15 @@ process:
             Try
 
                 If bDetailForceFile Then
+
                     sw.WriteLine(ex.Message & " " & ex.StackTrace)
                     sw.Flush()
+                    'Else
+                    '    FileName = "C:/TEMP/ERROR_" & Now.ToString("yyyyMMddhhmmssfff") & operation & ".txt"
+                    '    sw = New System.IO.StreamWriter(FileName, True)
+                    '    sw.WriteLine(ex.Message & " " & ex.StackTrace)
+                    '    sw.Flush()
+
                 End If
                 'InsertJC1Log(operation, ex.Message, "ERROR")
 
