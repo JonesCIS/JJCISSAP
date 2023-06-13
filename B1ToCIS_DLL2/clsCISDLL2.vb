@@ -141,7 +141,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.61"
+        sVersion = "17.64"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -2660,7 +2660,7 @@ Curr_return:
 
         Catch ex As Exception
 
-            s = "Get_PostJson: " & bPf.ToString & " " & rqUrl & " " & ex.Message & " " & sMethod & " " & strCommandType & " " & strError
+            s = "Get_PostJson: " & bPf.ToString & " " & rqUrl & " " & ex.Message & " " & sMethod & " " & strCommandType.Substring(0, 300) & " " & strError
             Try
                 s &= " Inner Exception: " & ex.InnerException.Message
             Catch
@@ -7709,9 +7709,12 @@ Next_line:
         AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False)
 
         'Add Anderson lines that have been skipped from configuration to the order
-        For Each jsNotInBOMLine In jsNotInBOM
-            AddOneLineSL(oOrderJS, oThisLine, bFirstLine, jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price"), oProducListConfig.QuoteProductId, sTaxCode, "", 100, "", bBomTaxable, 0, "", "", "", oQuoteHeader, "", Nothing, False)
-        Next
+        If sCompanyCustomized = "ANDERSON" Then
+            For Each jsNotInBOMLine In jsNotInBOM
+                AddOneLineSL(oOrderJS, oThisLine, bFirstLine, jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price"), oProducListConfig.QuoteProductId, sTaxCode, "", 100, "", bBomTaxable, 0, "", "", "", oQuoteHeader, "", Nothing, False)
+            Next
+        End If
+
 
 
     End Sub
@@ -8016,7 +8019,6 @@ Next_line:
 
                                             dPrice = oProductListPartAggregate.BaseCost
 
-
                                             If oProductListPartAggregate.ItemAdjustmentPercent <> 0 Then
                                                 dPrice = dPrice * oProductListPartAggregate.ItemAdjustmentPercent / 100
                                             End If
@@ -8292,7 +8294,7 @@ next_item:
                 Else
 
                     sLoc = "30.1"
-                    bBomFound = GetItemByJC1BOM(oCompany, sJC1BOM, sBOM, "", oProducListConfig)
+                    bBomFound = GetItemByJC1BOM(oCompany, sJC1BOM, sBOM, oProducListConfig.SmartPart.Trim, oProducListConfig)
                 End If
 
                 sLoc = "40"
@@ -8453,6 +8455,10 @@ next_item:
     End Function
     Public Function CheckIfNotInBOM(oProductListPartAggregate As CIS_API.clsProductListPartAggregate, bAdd As Boolean, ByRef jsNotInBOM As JsonArray, sItemCode As String, dQty As Double, dPrice As Double) As Boolean
         Dim sFieldValue As String, bCISNotInBOM As Boolean, jsNotInBOMLine As JsonObject
+
+        If sCompanyCustomized <> "ANDERSON" Then
+            Return False
+        End If
 
 
         Try
@@ -8756,7 +8762,7 @@ next_item:
         Dim bBOM_OK As Boolean, sBody As String, bFirst As Boolean
         Dim oOITM As SAPbobsCOM.Items, oBOM As SAPbobsCOM.ProductTrees
         Dim jsItem, jsBOM, ProductTreeStage As JsonObject, ProductTreeStages, ProductTreeLines As JsonArray
-        Dim bAddBom As Boolean, sMethod, sItemCode2, sSmartpart As String
+        Dim bAddBom As Boolean, sMethod, sItemCode2, sSmartpart As String, s As String
 
         sSmartpart = oProducListConfig.SmartPart.Trim()
 
@@ -8778,7 +8784,12 @@ next_item:
             Trace.WriteLine(sItemCode)
 
             jsBOM = GetOneBOM(oCompany, sItemCode, oBOM, bAddBom)
-            Dim s = oBOM.GetAsXML
+            Try
+                s = oBOM.GetAsXML
+            Catch ex As Exception
+
+            End Try
+
 
             Dim NewProductTreeLines As JsonArray = HandleBOMItemsSL(jsBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany, dQtyDivide, False)
 
@@ -8894,7 +8905,11 @@ next_item:
 
                 'Update the BOM
                 Trace.WriteLine("Update the BOM")
-                s = oBOM.GetAsXML
+                Try
+                    s = oBOM.GetAsXML
+                Catch ex As Exception
+                End Try
+
                 Trace.WriteLine("")
                 Trace.WriteLine(s)
                 Trace.WriteLine("")
