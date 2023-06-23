@@ -141,7 +141,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.65"
+        sVersion = "17.66"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -9885,7 +9885,7 @@ Next_Bom_Item:
         Dim rs As SAPbobsCOM.Recordset, iUOMGroup As Integer, sSQL As String
         rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
 
-        sSQL = "SELECT T0.""UgpEntry"" FROM OUGP T0 WHERE T0.""UgpCode"" = '" & sUOMGroup & "'"
+        sSQL = "SELECT T0.""UgpEntry"" FROM OUGP T0 WHERE UPPER(T0.""UgpCode"") = '" & UCase(sUOMGroup) & "'"
         rs.DoQuery(sSQL)
         If rs.RecordCount > 0 Then
             iUOMGroup = rs.Fields.Item(0).Value
