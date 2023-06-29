@@ -3065,8 +3065,10 @@ next_Item:
             If bFound = True Then
                 'Update
                 oAggregate = oAggregates(0)
-                If oAggregate.Type <> CIS_API.AggregateType.Item Then
-                    Dim ex As New Exception("Error Creating Aggregate - Not Item Type in CIS! " & oItemSAP.ItemCode)
+                If oAggregate.Type = CIS_API.AggregateType.Item Or oAggregate.Type = CIS_API.AggregateType.Segment Then
+                    'No Problem
+                Else
+                    Dim ex As New Exception("Error Creating Aggregate - Not Item or Segment in CIS! " & oItemSAP.ItemCode)
                     Throw ex
                 End If
                 CISItemFields(oAggregate, oItemSAP, FieldList, False)
