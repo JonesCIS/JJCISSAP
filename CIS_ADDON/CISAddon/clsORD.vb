@@ -3231,12 +3231,15 @@ next_Item:
             End If
             oAggregate.QBHidden = CIS_API.HideType.HideNever
 
+            Dim sCISCatg As String
 
-            If UCase(sCompanyCustomized) = "ISOLITE" Then
-                oAggregate.Category = oItemSAP.UserFields.Fields.Item("U_JC1_CISCatg").Value.ToString.Trim
-            Else
+            sCISCatg = oItemSAP.UserFields.Fields.Item("U_JC1_CISCatg").Value.ToString.Trim
+            If sCISCatg = "" Then
                 oAggregate.Category = oItemsGroup.GroupName
+            Else
+                oAggregate.Category = sCISCatg
             End If
+
             oAggregate.TaxCode = oItemSAP.VatLiable
 
             If UCase(sCompanyCustomized) = "ONRITE" Then
