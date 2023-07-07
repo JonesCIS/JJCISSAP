@@ -141,7 +141,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.67"
+        sVersion = "17.68"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -536,6 +536,7 @@ Public Class clsCISDLL2
         dQty = 1
 
         'e.g. {parameters: {"cid":"JC1-2022-11-16-16-52-55-1000083-1","cid":"JC1-2022-11-16-16-52-55-1000083-2"}}
+        'UTC_PILOT {parameters:{"cid":"JC1-2023-07-07-13-39-56-30596-10"}} 
         oCIS_API = Init_CIS_API_SL()
 
         InitConstantsSL()
@@ -7755,8 +7756,7 @@ Next_line:
         Dim dBaseCost As Double, iUOM As Integer
         Dim SAPB1UOM As String = "", UOMGroup As String = ""
         Dim jso As JsonObject, sLoc As String
-        'JC1-2023-06-07-14-23-33-579-1
-
+        Dim sUDFName As String, sUDFValue As String, jsObj As JsonObject
 
 
         CRLF = Chr(13) & Chr(10)
@@ -8341,10 +8341,13 @@ next_item:
                     bCreate = True
                 End If
 
-                sLoc = "50"
+                sLoc = "45"
 
                 sDescription = HandleItemDescription(oProducListConfig, B1_Desc_1, B1_Desc_2, sFirstItemGroup, sFirstItemDesc, sBOM)
 
+                USTC_PopulateJSUDFArray(oProducListConfig.Contents, jsUDFArray)
+
+                sLoc = "47"
                 '
                 If bVndSmtPt Then
                     'Do nothing - not a B1 BOM - not supported for Service Layer
@@ -8363,6 +8366,8 @@ next_item:
 
                         CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, True, UOMGroup, sUOM)
                     End If
+
+
 
                     'BOM could exist but if not then create it
                     'sSQL = "select * from oitt where  Code = '" & sBOM & "'"
@@ -8465,6 +8470,112 @@ next_item:
         End Try
 
     End Function
+    Public Function USTC_PopulateJSUDFArray(oProducListConfigContents As CIS_API.clsProductListQuestion(), ByRef jsUDFArray As JsonArray)
+        Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
+        Dim QuestionIDTag, sLoc, sUDFName, sUDFValue As String
+        Dim oProductListQuestion As CIS_API.clsProductListQuestion
+        Dim oProductListPartQuestion As CIS_API.clsProductListPartQuestion
+        Dim jsObj As JsonObject
+        Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
+        Try
+            'Populate B1 item user fields from answer based on questionIDTab
+
+
+            If sCompanyCustomized = "USTC" Then
+                jsUDFArray = New JsonArray
+                'populate jsUDFArray for item user fields.
+                For Each oProductListItem In oProducListConfigContents 'oProducListConfig.Contents 'oContents
+                    QuestionIDTag = ""
+
+                    Select Case oProductListItem.Type
+
+                        Case CIS_API.ProductListItemType.QUESTION_TYPE
+
+                            oProductListQuestion = oProductListItem
+
+                            oProductListItem2 = oProductListQuestion.Contents(0)
+                            If oProductListItem2.Type = CIS_API.ProductListItemType.QUESTIONPART_TYPE Then
+                                oProductListPartQuestion = oProductListItem2
+                            Else
+                                GoTo Next_item1
+                            End If
+
+                            QuestionIDTag = oProductListPartQuestion.QuestionIDTag
+
+                            sUDFName = ""
+                            sUDFValue = ""
+
+                            Select Case QuestionIDTag
+                                Case "I_Width", "M_Width"
+                                    sUDFName = "U_SII_Width"
+
+                                Case "I_Pitch"
+                                    sUDFName = "U_SII_Pitch"
+                                    oProductListPartAggregate = oProductListQuestion.Contents(1)
+                                    sUDFValue = oProductListPartAggregate.ItemName
+
+                                Case "Length"
+                                    sUDFName = "U_SII_Length"
+
+                                Case "DWG#"
+                                    sUDFName = "U_SII_DrawingNo"
+
+                                Case "BACKCOVER"
+                                    sUDFName = "U_SII_BackCover"
+                                    oProductListPartAggregate = oProductListQuestion.Contents(1)
+                                    sUDFValue = oProductListPartAggregate.ItemName
+
+                                Case "TOOTHCOVER"
+                                    sUDFName = "U_SII_ToothCover"
+                                    oProductListPartAggregate = oProductListQuestion.Contents(1)
+                                    sUDFValue = oProductListPartAggregate.ItemName
+
+                                Case "CORD"
+                                    sUDFName = "U_SII_Cord"
+                                    oProductListPartAggregate = oProductListQuestion.Contents(1)
+                                    sUDFValue = oProductListPartAggregate.ItemName
+
+                                Case "MATERIAL"
+                                    sUDFName = "U_SII_Material"
+                                    oProductListPartAggregate = oProductListQuestion.Contents(1)
+                                    sUDFValue = oProductListPartAggregate.ItemName
+
+                            End Select
+
+                            If sUDFName <> "" Then
+                                sUDFValue = ""
+                                If oProductListQuestion.Contents.Length > 1 Then
+
+                                Else
+
+
+                                End If
+
+                                jsObj = New JsonObject
+                                jsObj("UDFName") = sUDFName
+                                jsObj("Value") = sUDFValue
+                                jsUDFArray.Add(jsObj)
+
+                            End If
+
+
+                    End Select
+Next_item1:
+                Next
+
+
+                '
+            End If
+
+
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("USTC_PopulateJSUDFArray: " & ex.Message)
+            Throw ex1
+        End Try
+
+
+    End Function
     Public Function CheckIfNotInBOM(oProductListPartAggregate As CIS_API.clsProductListPartAggregate, bAdd As Boolean, ByRef jsNotInBOM As JsonArray, sItemCode As String, dQty As Double, dPrice As Double) As Boolean
         Dim sFieldValue As String, bCISNotInBOM As Boolean, jsNotInBOMLine As JsonObject
 
@@ -8537,10 +8648,11 @@ next_item:
             If B1_Desc_2 <> "" Then
                 sDescription = sDescription & " " & B1_Desc_2
             End If
-
         ElseIf bCustItemDesc Then
             If UCase(SCustItemDesc) = "SMARTPART" Then
                 sDescription = oProducListConfig.ModelName & " - " & oProducListConfig.SmartPart
+            ElseIf UCase(SCustItemDesc) = "SMARTPARTONLY" Then
+                sDescription = oProducListConfig.SmartPart
             ElseIf UCase(SCustItemDesc) = "SMARTPARTDESC" Then
                 If IsNothing(oProducListConfig.SmartDescription) Then
                     sDescription = "Smart Part Description is Null"
@@ -9862,6 +9974,8 @@ Next_Bom_Item:
 
             If sCompanyCustomized = "ANDERSON" Then
                 UpdateAndersonItemUDF(oItem, jsUDFArray)
+            ElseIf sCompanyCustomized = "USTC" Then
+                UpdateUSTC_UDF(oItem, jsUDFArray)
             End If
 
             'oItem.PriceList.Price = dTotPrice.ToString
@@ -9919,6 +10033,14 @@ Next_Bom_Item:
                 End Select
 
             End If
+        Next
+
+    End Sub
+    Public Sub UpdateUSTC_UDF(oOITM As SAPbobsCOM.Items, jsUDFArray As JsonArray)
+        Dim i As Integer, sFieldName As String, sFieldValue As String, sUDFValue As String, jsOITM, sPrefix As String
+        For Each jsObj In jsUDFArray
+            oOITM.UserFields.Fields.Item(jsObj("UDFName")).Value = jsObj("Value")
+
         Next
 
     End Sub

@@ -1002,7 +1002,15 @@ Public Class clsORD
                     CreateTable(sTname, "Glass Charges", SAPbobsCOM.BoUTBTableType.bott_MasterData)
                     addField(sTname, "Price", "Price", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Price, "", "", "")
                     RegisterObject("JC1_GLASS", "JC1_GLASS", "JC1_GLASS", bott_MasterData, "", "Name,Name", SAPbobsCOM.BoYesNoEnum.tYES, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, "", "", "", 0)
-
+                ElseIf sCompanyCustomized = "USTC" Then
+                    addField("OITM", "SII_Width", "Width", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
+                    AddAlphaField("OITM", "SII_Pitch", "Pitch", 50, "", "", "")
+                    addField("OITM", "SII_Length", "Length", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
+                    AddAlphaField("OITM", "SII_DrawingNo", "Drawing", 20, "", "", "")
+                    AddAlphaField("OITM", "SII_BackCover", "Back Cover", 50, "", "", "")
+                    AddAlphaField("OITM", "SII_ToothCover", "Tooth Cover", 50, "", "", "")
+                    AddAlphaField("OITM", "SII_Cord", "Cord", 50, "", "", "")
+                    AddAlphaField("OITM", "SII_Material", "Material", 50, "", "", "")
                 End If
 
                 UpdateOneConfigRec("_Version", sVersion, "Y")
