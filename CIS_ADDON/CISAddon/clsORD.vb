@@ -176,6 +176,8 @@ Public Class clsORD
             oCISDLL2.bVAT = CheckVat()
             sVersion = oCISDLL2.sVersion
 
+            Msg$ = "Class_New.0.1.1"
+
             'Dim oOITM As SAPbobsCOM.Items
             'oOITM = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oItems)
             'oOITM.GetByKey("001")
@@ -192,6 +194,8 @@ Public Class clsORD
                 oCISDLL2.sExtKey = ""
             End Try
 
+
+            Msg$ = "Class_New.0.1.2"
 
             objPrintConf = New clsPrintConf(oCompany, oApplication, oCISDLL2)
             objCarton = New clsCarton(oCompany, oApplication)
@@ -263,7 +267,7 @@ Public Class clsORD
             If sCurrentVersion.Trim <> sVersion Then
                 bUpdate = True
                 'Do The upgrade
-                oApplication.SetStatusBarMessage("CIs Connector Upgrading ", SAPbouiCOM.BoMessageTime.bmt_Long, False)
+                oApplication.SetStatusBarMessage("CIS Connector Upgrading ", SAPbouiCOM.BoMessageTime.bmt_Long, False)
 
                 sTname = "JC1_LICENSE"
                 'oProgressBar.Text = sTname
@@ -549,7 +553,15 @@ Public Class clsORD
                 sBOMPriceList = ""
             End If
 
+            Msg$ = "Class_New.0.6.1"
 
+            Try
+                GetOneConfigRec("BomDfltPrc", sYN, sBomDfltPrc)
+                objFileImport.sBomDfltPrcLst = sBomDfltPrc
+            Catch ex As Exception
+            End Try
+
+            Msg$ = "Class_New.0.6.2"
             '
             GetOneConfigRec("BomUpdCs", sYN, sValue)
             If sYN = "Y" Then
@@ -1003,9 +1015,9 @@ Public Class clsORD
                     addField(sTname, "Price", "Price", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Price, "", "", "")
                     RegisterObject("JC1_GLASS", "JC1_GLASS", "JC1_GLASS", bott_MasterData, "", "Name,Name", SAPbobsCOM.BoYesNoEnum.tYES, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, "", "", "", 0)
                 ElseIf sCompanyCustomized = "USTC" Then
-                    addField("OITM", "SII_WIDTH", "Width", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
-                    AddAlphaField("OITM", "SII_PITCH", "Pitch", 50, "", "", "")
-                    addField("OITM", "SII_Le", "Length", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
+                    addField("OITM", "SII_Width", "Width", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
+                    AddAlphaField("OITM", "SII_Pitch", "Pitch", 50, "", "", "")
+                    addField("OITM", "SII_Length", "Length", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Quantity, "", "", "")
                     AddAlphaField("OITM", "SII_DrawingNo", "Drawing", 50, "", "", "")
                     AddAlphaField("OITM", "SII_BackCover", "Back Cover", 50, "", "", "")
                     AddAlphaField("OITM", "SII_ToothCover", "Tooth Cover", 50, "", "", "")

@@ -141,7 +141,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.69"
+        sVersion = "17.70"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -534,7 +534,7 @@ Public Class clsCISDLL2
         dQty = 1
 
         'e.g. {parameters: {"cid":"JC1-2022-11-16-16-52-55-1000083-1","cid":"JC1-2022-11-16-16-52-55-1000083-2"}}
-        'UTC_PILOT {parameters:{"cid":"JC1-2023-07-07-13-39-56-30596-10"}} 
+        'UTC_PILOT {parameters:{"cid":"JC1-2023-07-14-08-55-15-376-13"}} 
         oCIS_API = Init_CIS_API_SL()
 
         InitConstantsSL()
@@ -7969,7 +7969,7 @@ Next_line:
                                     End If
 
 
-                                    If UCase(oProductListPartAggregate.Category) = "Base Rolls" And sCompanyCustomized = "USTC" Then
+                                    If UCase(oProductListPartAggregate.Category) = "BASE ROLLS" And sCompanyCustomized = "USTC" Then
                                         USTC_PopulateJSUDFArray(oProductListPartAggregate, jsUDFArray)
                                     End If
 
