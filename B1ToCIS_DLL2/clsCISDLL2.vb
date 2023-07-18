@@ -6722,7 +6722,7 @@ InvalidCustomer:
 
             If bServiceLayer Then
 
-                sCommand = "/U_CON_CIS_CONFIRM('" & sOrderType & "')"
+                sCommand = "U_CON_CIS_CONFIRM('" & sOrderType & "')"
                 jsObj = Get_PostJson("GET", sCommand)
                 If IsNothing(jsObj) Then
                     bFound = False
@@ -6757,7 +6757,7 @@ InvalidCustomer:
             sUniqueID = sOrderType.trim & s.Trim
 
             If bServiceLayer Then
-                sCommand = "/U_CON_CIS_CONFIRM('" & sOrderType & "')"
+                sCommand = "U_CON_CIS_CONFIRM('" & sOrderType & "')"
                 jsBody = New JsonObject
                 jsBody("U_Seq_Nbr") = s
                 jsObj = Get_PostJson("PATCH", sCommand, jsBody.ToString)
