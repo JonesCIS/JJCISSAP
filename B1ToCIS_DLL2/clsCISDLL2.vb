@@ -141,7 +141,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.70"
+        sVersion = "17.72"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -8284,25 +8284,25 @@ next_item:
             Else
 
                 'Handle as a regular BOM
-                If bBOMSmtPt = True Then
+                If bBOMSmtPt = True Or sBOMSmtPt = "DUPECHECK" Then
 
-                    If bVndSmtPt Then
-                        sSmartPartItemCode = ""
-                        ar = oProducListConfig.SmartPart.Trim.Split("-")
-                        For i = 0 To ar.Length - 1
-                            If ar(i) <> "$" Then
-                                If i > 0 Then
-                                    sSmartPartItemCode = sSmartPartItemCode & "-"
-                                End If
-                                sSmartPartItemCode = sSmartPartItemCode & ar(i)
-                            End If
-                        Next
-                        ''''
+                    'If bVndSmtPt Then
+                    'sSmartPartItemCode = ""
+                    'ar = oProducListConfig.SmartPart.Trim.Split("-")
+                    'For i = 0 To ar.Length - 1
+                    '    If ar(i) <> "$" Then
+                    '        If i > 0 Then
+                    '            sSmartPartItemCode = sSmartPartItemCode & "-"
+                    '        End If
+                    '        sSmartPartItemCode = sSmartPartItemCode & ar(i)
+                    '    End If
+                    'Next
+                    '''''
 
-                        bBomFound = GetItemByItemCode(oCompany, sSmartPartItemCode.Trim, sBOM)
-                    Else
-                        bBomFound = GetItemByItemCode(oCompany, oProducListConfig.SmartPart.Trim, sBOM)
-                    End If
+                    'bBomFound = GetItemByItemCode(oCompany, sSmartPartItemCode.Trim, sBOM, oProducListConfig.SmartPart.Trim)
+                    'Else
+                    bBomFound = GetItemByItemCode(oCompany, oProducListConfig.SmartPart.Trim, sBOM, oProducListConfig.SmartPart.Trim)
+                    'End If
                 Else
 
                     sLoc = "30.1"
@@ -8686,48 +8686,86 @@ Next_item1:
         End Try
     End Sub
 
-    Public Function GetItemByItemCode(oCompany As SAPbobsCOM.Company, sItemCode As String, ByRef sBOM As String) As Boolean
-        Dim sSQL, sResult As String, rs As SAPbobsCOM.Recordset, sCommand As String
+    Public Function GetItemByItemCode(oCompany As SAPbobsCOM.Company, sItemCode As String, ByRef sBOM As String, Optional sSmartPart As String = "") As Boolean
+        Dim sSQL, sResult As String, rs As SAPbobsCOM.Recordset, sCommand, sSmartPart2 As String, bSmartPartDupeCheck As Boolean, jsArray As JsonArray
 
-        If bServiceLayer = True Then
+        Dim jsItem, jsItem2 As JsonObject
 
-            Dim jsItem As JsonObject
+        Try
 
-            If sCompanyCustomized = "ANDERSON" Then
-                'sItemCode = sItemCode.Replace(" ", "%20")
-            End If
-
-
-            sCommand = "Items('" & sItemCode & "')?$select=ItemCode"
-
-            jsItem = Get_PostJson("GET", sCommand)
-            Try
-                sBOM = jsItem("ItemCode")
-                Return True
-            Catch ex As Exception
-                sBOM = ""
-                Return False
-            End Try
-
-        Else
-            rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-
-            sSQL = "Select ""ItemCode"", ""U_JC1BOM"" from OITM where ""ItemCode"" = '" & sItemCode.Trim & "'"
-
-
-            rs.DoQuery(sSQL)
-
-            If rs.RecordCount > 0 Then
-                sBOM = rs.Fields.Item(0).Value
-                sBOM = sBOM.Trim
-                Return True
+            If bBOMSmtPt = False And sBOMSmtPt = "DUPECHECK" And sCompanyCustomized = "USTC" Then
+                bSmartPartDupeCheck = True
+                If sSmartPart.Trim = "" Then
+                    Dim ex As New Exception("Smartpart blank!")
+                    Throw ex
+                End If
             Else
-                sBOM = ""
-                Return False
+                bSmartPartDupeCheck = False
             End If
 
+            If bServiceLayer = True Then
 
-        End If
+
+                If bSmartPartDupeCheck Then
+                    '&$filter=startswith(U_JC1SMTPT,  'JOINED 30 AT10 3130 ARAMID CORD')
+
+                    sCommand = "Items?$select=ItemCode,U_JC1SMTPT&$filter=startswith(U_JC1SMTPT,'" & sSmartPart & "')&$orderby=UpdateDate desc"
+                Else
+                    sCommand = "Items('" & sItemCode & "')?$select=ItemCode"
+                End If
+
+                jsItem = Get_PostJson("GET", sCommand)
+                Try
+
+                    If bSmartPartDupeCheck Then
+                        'startswith does not check entire string
+                        jsArray = jsItem("value")
+                        jsItem2 = jsArray(0)
+                        sBOM = jsItem2("ItemCode")
+                        sSmartPart2 = jsItem2("U_JC1SMTPT")
+                        If sSmartPart2 <> sSmartPart Then
+                            Return False
+                        End If
+                    Else
+                        sBOM = jsItem("ItemCode")
+                    End If
+
+                    Return True
+                Catch ex As Exception
+                    sBOM = ""
+                    Return False
+                End Try
+
+            Else
+                rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+
+                If bSmartPartDupeCheck Then
+                    sSQL = "SELECT T0.""ItemCode"" FROM OITM T0 WHERE cast(T0.""U_JC1SMTPT"" as nvarchar) = cast('" & sSmartPart & "' as nvarchar) ORDER BY T0.""UpdateDate"" desc"
+                    '
+                Else
+                    sSQL = "Select ""ItemCode"", ""U_JC1BOM"" from OITM where ""ItemCode"" = '" & sItemCode.Trim & "'"
+                End If
+
+                rs.DoQuery(sSQL)
+
+                If rs.RecordCount > 0 Then
+                    sBOM = rs.Fields.Item(0).Value
+                    sBOM = sBOM.Trim
+                    Return True
+                Else
+                    sBOM = ""
+                    Return False
+                End If
+
+
+            End If
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("GetItemByItemCode: " & ex.Message & " | " & ex.StackTrace)
+            Throw ex1
+
+        End Try
     End Function
     Public Function GetItemByJC1BOM(oCompany As SAPbobsCOM.Company, sJC1BOM As String, ByRef sBOM As String, sItemCode As String, oProducListConfig As CIS_API.clsProductListConfig) As Boolean
         Dim sSQL As String, rs As SAPbobsCOM.Recordset, sSmartPart As String
@@ -8968,16 +9006,6 @@ Next_item1:
 
 
                 'Update the BOM
-                Trace.WriteLine("Update the BOM")
-                Try
-                    s = oBOM.GetAsXML
-                Catch ex As Exception
-                End Try
-
-                Trace.WriteLine("")
-                Trace.WriteLine(s)
-                Trace.WriteLine("")
-
 
                 If bAddBom = True Then
                     iRet = oBOM.Add
@@ -9117,7 +9145,7 @@ Next_item1:
         'Items marked with JCSNotInBOM = true are exluded from BOM
         'And added at the end of the sales order. 
 
-        If sCompanyCustomized = "ANDERSON" Or sBOMSmtPt = "DUPCHECK" Then
+        If sCompanyCustomized = "ANDERSON" Or sBOMSmtPt = "DUPECHECK" Then
             jsBOM.Remove("ProductTreeLines")
             jsBOM.Remove("ProductTreeStages")
         End If
@@ -9748,7 +9776,7 @@ Next_Bom_Item:
             jsOITM("U_JC1Synch") = "N"
             jsOITM("U_JC1SMTPT") = sSmartPart
             jsOITM("User_Text") = sAnswerText
-            If sCompanyCustomized = "ANDERSON" Then
+            If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "USTC" Then
                 For Each jsObj In jsUDFArray
                     jsOITM(jsObj("UDFName")) = jsObj("Value")
                 Next

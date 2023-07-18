@@ -73,7 +73,7 @@ C:\Users\mel\git\cis_source1\B1ToCIS_WS\bin\CISDLL2.dll
 C:\Users\mel\git\cis_source1\B1ToCIS_WS\bin\CISDLL2.pdb
 C:\Users\mel\git\cis_source1\B1ToCIS_WS\bin\CISDLL2.xml
 C:\Users\mel\git\cis_source1\B1ToCIS_WS\bin\CISDLL2.dll.config
-C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbprojAssemblyReference.cache
+C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.AssemblyReference.cache
 C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\Interop.SAPbobsCOM.dll
 C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\Interop.SAPbouiCOM.dll
 C:\Users\mel\git\cis_source1\B1ToCIS_WS\obj\Debug\B1ToCIS_WS.vbproj.ResolveComReference.cache

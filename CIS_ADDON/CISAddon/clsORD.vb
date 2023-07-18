@@ -3193,7 +3193,7 @@ next_Item:
                 If sFieldName = "ReportHide" Then
                     sFieldNameB1 = "U_JC1_ReportHide"
                 Else
-                    sFieldNameB1 = "U_" & sFieldName.Trim
+                    sFieldNameB1 = "U_" & sFieldName.Trim  '
                 End If
 
                 Try
