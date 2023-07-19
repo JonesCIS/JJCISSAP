@@ -141,7 +141,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.72"
+        sVersion = "17.79"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -517,7 +517,7 @@ Public Class clsCISDLL2
         Dim objparameters As JsonObject
         Dim sBOM As String, sAnswerText As String = "", dTotPrice, dCost As Double
         Dim lPrices As List(Of Double), DealerId As String, DescriptionOverwrite As String, sBOMTypeCIS As String = "", lFeet As List(Of Double), lInches As List(Of Double), lTotalFeet As List(Of Double), lQty As List(Of Double)
-        Dim LineTot, dLPrice, LinePrice As Double, bConfigurator As Boolean = False
+        Dim LineTot, dLPrice, LinePrice As Double, bQuotebuilder As Boolean = False
         Dim dQty As Double
         Dim jsNotInBOM As JsonArray
         Dim dictItemLabels As Dictionary(Of String, String), sLabelPrefix, sIDTag, sLabel As String
@@ -550,7 +550,7 @@ Public Class clsCISDLL2
 
         dictItemLabels = getDictLabels(oProducListConfig)
 
-        sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bConfigurator, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, dictItemLabels)
+        sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, dictItemLabels)
 
         If DescriptionOverwrite.Trim = "" Then
             DescriptionOverwrite = oProducListConfig.ModelDescription
@@ -6465,71 +6465,93 @@ InvalidCustomer:
     Public Sub UpdateItemPrice(sItemCode As String, sPriceList As String, dPrice As Double, oCompany As SAPbobsCOM.Company, sCardCode As String)
         Dim oOITM As SAPbobsCOM.Items, bFound As Boolean, i, ierr, iret As Integer, serr, s As String
         Dim oOCRD As SAPbobsCOM.BusinessPartners
-        Dim dBasePrice, dFactor, dCalcPrice As Double, iBasePriceList As Integer
+        Dim dBasePrice, dFactor, dCalcPrice As Double, iBasePriceList As Integer, msg As String
 
+        Try
 
-        If sPriceList.Trim = "" Then
-            Exit Sub
-        End If
+            msg = "1.0"
 
-        'If sPriceList.Trim = "-1" Then
-        oOCRD = oCompany.GetBusinessObject(BoObjectTypes.oBusinessPartners)
-        oOCRD.GetByKey(sCardCode)
-        sPriceList = oOCRD.PriceListNum.ToString
-        'End If
-
-        oOITM = oCompany.GetBusinessObject(BoObjectTypes.oItems)
-
-
-        bFound = oOITM.GetByKey(sItemCode)
-        'JC1-2023-03-22-15-43-16-573-1
-
-        If bFound = False Then
-            Dim ex1 As New Exception("UpdateItemPrice Item not found: " & sItemCode)
-            Throw ex1
-        End If
-
-        'Get the factor and compute base price
-        bFound = False
-        For i = 0 To oOITM.PriceList.Count - 1
-            oOITM.PriceList.SetCurrentLine(i)
-            If oOITM.PriceList.PriceList = sPriceList Then
-
-                dFactor = oOITM.PriceList.Factor
-                iBasePriceList = oOITM.PriceList.BasePriceList
-                dBasePrice = Math.Round(dPrice / dFactor, 8)
-                bFound = True
-                Exit For
-
+            If sPriceList.Trim = "" Then
+                Exit Sub
             End If
-        Next
 
-        If bFound = False Then
-            Dim ex As New Exception("UpdateItemPrice Customer Price list not found. Item: " & sItemCode & " List: " & sPriceList)
-            Throw ex
-        End If
+            'If sPriceList.Trim = "-1" Then
+            oOCRD = oCompany.GetBusinessObject(BoObjectTypes.oBusinessPartners)
+            oOCRD.GetByKey(sCardCode)
+            sPriceList = oOCRD.PriceListNum.ToString
+            'End If
 
-        bFound = False
-        For i = 0 To oOITM.PriceList.Count - 1
-            oOITM.PriceList.SetCurrentLine(i)
-            If oOITM.PriceList.PriceList = iBasePriceList Then
-                oOITM.PriceList.Price = dBasePrice
-                bFound = True
-                Exit For
+            oOITM = oCompany.GetBusinessObject(BoObjectTypes.oItems)
+
+            msg = "1.2"
+
+            bFound = oOITM.GetByKey(sItemCode)
+            'JC1-2023-03-22-15-43-16-573-1
+
+            If bFound = False Then
+                Dim ex1 As New Exception("UpdateItemPrice Item not found: " & sItemCode)
+                Throw ex1
             End If
-        Next
 
-        If bFound = False Then
-            Dim ex As New Exception("UpdateItemPrice Base Price list not found. Item: " & sItemCode & " List: " & iBasePriceList.ToString)
-            Throw ex
-        End If
+            msg = "1.3"
 
-        iret = oOITM.Update()
-        If iret <> 0 Then
-            oCompany.GetLastError(ierr, serr)
-            Dim ex1 As New Exception("UpdateItemPrice Error: " & serr)
-            Throw ex1
-        End If
+            'Get the factor and compute base price
+            bFound = False
+            For i = 0 To oOITM.PriceList.Count - 1
+                oOITM.PriceList.SetCurrentLine(i)
+                If oOITM.PriceList.PriceList = sPriceList Then
+
+                    dFactor = oOITM.PriceList.Factor
+                    iBasePriceList = oOITM.PriceList.BasePriceList
+                    dBasePrice = Math.Round(dPrice / dFactor, 8)
+                    bFound = True
+                    Exit For
+
+                End If
+            Next
+
+            msg = "1.4"
+
+            If bFound = False Then
+                Dim ex1 As New Exception("Customer Price list not found. Item: " & sItemCode & " List: " & sPriceList)
+                Throw ex1
+            End If
+
+            msg = "1.5"
+
+            bFound = False
+            For i = 0 To oOITM.PriceList.Count - 1
+                oOITM.PriceList.SetCurrentLine(i)
+                If oOITM.PriceList.PriceList = iBasePriceList Then
+                    oOITM.PriceList.Price = dBasePrice
+                    bFound = True
+                    Exit For
+                End If
+            Next
+
+
+            msg = "1.6"
+
+            If bFound = False Then
+                Dim ex1 As New Exception("Base Price list not found. Item: " & sItemCode & " List: " & iBasePriceList.ToString)
+                Throw ex1
+            End If
+
+            msg = "1.7"
+
+            iret = oOITM.Update()
+            If iret <> 0 Then
+                oCompany.GetLastError(ierr, serr)
+                Dim ex1 As New Exception("B1 Error: " & serr)
+                Throw ex1
+            End If
+
+        Catch ex As Exception
+
+            Dim ex2 As New Exception("UpdateItemPrice: " & ex.Message & " | " & ex.StackTrace & " msg: " & msg)
+
+        End Try
+
 
     End Sub
 
@@ -7754,6 +7776,9 @@ Next_line:
         Dim jso As JsonObject, sLoc As String
         Dim sUDFName As String, sUDFValue As String, jsObj As JsonObject
 
+        If IsNothing(sUOM) Then
+            sUOM = ""
+        End If
 
         CRLF = Chr(13) & Chr(10)
 
@@ -8235,6 +8260,7 @@ next_item:
             sLoc = "20"
             'Unit of Measer
             'Currently only used by USTC
+            sUOM = ""
 
             If IsNumeric(SAPB1UOM) Then
                 'This is for USTC
@@ -8250,8 +8276,6 @@ next_item:
                     sUOM = "EA"
                 ElseIf UOMGroup = "LENGTH" Then
                     sUOM = "MT"
-                Else
-                    sUOM = ""
                 End If
             End If
 
@@ -8363,6 +8387,8 @@ next_item:
 
 
                     If sCompanyCustomized = "ANDERSON" Or sBOMSmtPt = "DUPECHECK" Then
+
+
 
                         CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, True, UOMGroup, sUOM)
                     End If
@@ -9739,227 +9765,260 @@ Next_Bom_Item:
 
 
     End Function
-    Public Sub CreateOrUpdateBOM_OITM(oCompany As SAPbobsCOM.Company, sItemCode As String, sSmartPart As String, sDescription As String, sItemGroup As String, sPlanningSystem As String,
+    Public Sub CreateOrUpdateBOM_OITM(oCompany As SAPbobsCOM.Company, sItemCode As String, oSmartPart As Object, sDescription As String, sItemGroup As String, sPlanningSystem As String,
                          ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, sJC1BOM As String, bIntegration As Boolean, sIntegration As String, sBOMType As String, sBOMWhse As String, sAnswerText As String, jsUDFArray As JsonArray, bUpdate As Boolean, UOMGroup As String, sUOM As String)
-        Dim jsOITM As JsonObject, jsObj As JsonObject, i As Integer, s As String
+        Dim jsOITM As JsonObject, jsObj As JsonObject, i As Integer, s, msg, sSmartPart As String
         Dim bOK As Boolean
         Dim iUOMGroup As Integer
         'Create the BOM item
-
-
-        If bServiceLayer Then
-            s = jsUDFArray.ToString
-
-            jsOITM = New JsonObject
-            jsOITM("ItemCode") = sItemCode
-            'Create the BOM item
-
-            If IsNumeric(sItemGroup) Then
-                jsOITM("ItemsGroupCode") = sItemGroup
-            End If
-
-            'description = oProducListConfig.ModelName & " - " & sItem as string
-            If Not IsNothing(sDescription) Then
-                jsOITM("ItemName") = Left(sDescription, 200)
-            End If
-
-            jsOITM("ProcurementMethod") = SAPbobsCOM.BoProcurementMethod.bom_Make.ToString
-            If sPlanningSystem.Trim = "0" Then
-                jsOITM("PlanningSystem") = SAPbobsCOM.BoPlanningSystem.bop_MRP.ToString
-            Else
-                jsOITM("PlanningSystem") = SAPbobsCOM.BoPlanningSystem.bop_None.ToString
-            End If
-            'sPlanningSystem.Trim
-            jsOITM("ManageSerialNumbers") = ManageSerial
-            jsOITM("ManageBatchNumbers") = ManageBatch
-            jsOITM("U_JC1BOM") = sJC1BOM
-            jsOITM("U_JC1Synch") = "N"
-            jsOITM("U_JC1SMTPT") = sSmartPart
-            jsOITM("User_Text") = sAnswerText
-            If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "USTC" Then
-                For Each jsObj In jsUDFArray
-                    jsOITM(jsObj("UDFName")) = jsObj("Value")
-                Next
-            End If
-            If sUOM.Trim <> "" Then
-                jsOITM("SalesUnit") = sUOM
-                jsOITM("PurchaseUnit") = sUOM
-                jsOITM("InventoryUOM") = sUOM
-            End If
-
-
-            If bIntegration = True And sIntegration = "BXP" Then
-                Try
-                    ''''jsOITM("U_BXPMTOPl = "Y"
-                Catch ex As Exception
-                End Try
-            End If
-            'For SED/Valogix integration
+        If IsNothing(oSmartPart) Then
+            sSmartPart = ""
+        Else
             Try
-                ''''jsOITM("U_VLGX_VIV = "N"
-            Catch
-                'Just Skip
-            End Try
-
-            'oItem.
-
-            If sBOMWhse.Trim <> "" Then
-                jsOITM("DefaultWarehouse") = sBOMWhse
-            End If
-            jsOITM("SalesItem") = BoYesNoEnum.tYES.ToString
-            jsOITM("ManageSerialNumbers") = BoYesNoEnum.tNO.ToString
-            jsOITM("ManageBatchNumbers") = BoYesNoEnum.tNO.ToString
-            jsOITM("User_Text") = sAnswerText
-            Select Case sBOMType
-                Case "Sales", "Assembly", "Template"
-                    jsOITM("InventoryItem") = BoYesNoEnum.tNO.ToString
-                    jsOITM("PurchaseItem") = BoYesNoEnum.tNO.ToString
-                Case "None"
-                    jsOITM("InventoryItem") = BoYesNoEnum.tNO.ToString
-                    jsOITM("PurchaseItem") = BoYesNoEnum.tYES.ToString
-                Case "SmartPart"
-                    jsOITM("InventoryItem") = BoYesNoEnum.tYES.ToString
-                    jsOITM("PurchaseItem") = BoYesNoEnum.tYES.ToString
-                Case Else 'Production
-                    jsOITM("InventoryItem") = BoYesNoEnum.tYES.ToString
-                    jsOITM("PurchaseItem") = BoYesNoEnum.tNO.ToString
-            End Select
-
-            jsOITM("PurchaseItem") = BoYesNoEnum.tNO.ToString
-            If bIntegration And sIntegration = "PPSONE" Then
-                jsOITM("PurchaseItem") = BoYesNoEnum.tYES.ToString
-            End If
-
-            If UCase(sCompanyCustomized) = "VISION33" Then
-                jsOITM("WarrantyTemplate") = "Bronze Warranty"
-                jsOITM("PurchaseItem") = BoYesNoEnum.tYES.ToString
-            End If
-
-            Dim sMethod, sCommand As String
-            If bUpdate Then
-                sMethod = "PATCH"
-                sCommand = "Items('" & sItemCode & "')"
-            Else
-                sMethod = "POST"
-                sCommand = "Items"
-            End If
-
-            Try
-                Get_PostJson(sMethod, sCommand, jsOITM.ToString)
+                sSmartPart = CStr(oSmartPart)
             Catch ex As Exception
-                Dim ex1 As New Exception("CreateBOM_OITM " & ex.Message & " " & ex.StackTrace)
-                Throw ex1
+                sSmartPart = ""
             End Try
+        End If
 
-        Else 'Service Layer = false
-            Dim oItem As SAPbobsCOM.Items, iRet, iErr As Integer, sErr As String
+        Try
 
-            oItem = oCompany.GetBusinessObject(BoObjectTypes.oItems)
-            If bUpdate Then
-                bOK = oItem.GetByKey(sItemCode)
-                If bOK = False Then
-                    Dim ex As New Exception("CreateBOM_OITM. Item to Update not found: " & sItemCode)
-                    Throw ex
-                End If
-            Else
-                oItem.ItemCode = sItemCode
-                oItem.ProcurementMethod = SAPbobsCOM.BoProcurementMethod.bom_Make
-                oItem.PlanningSystem = sPlanningSystem.Trim
-                oItem.ManageSerialNumbers = ManageSerial
-                oItem.ManageBatchNumbers = ManageBatch
+            msg = "1.0"
+            If IsNothing(jsUDFArray) Then
+                jsUDFArray = New JsonArray
+            End If
+
+            If bServiceLayer Then
+                msg = "1.1"
+                s = jsUDFArray.ToString
+
+                jsOITM = New JsonObject
+                jsOITM("ItemCode") = sItemCode
+                'Create the BOM item
+
                 If IsNumeric(sItemGroup) Then
-                    oItem.ItemsGroupCode = sItemGroup
+                    jsOITM("ItemsGroupCode") = sItemGroup
                 End If
 
-                oItem.SalesItem = BoYesNoEnum.tYES
+                'description = oProducListConfig.ModelName & " - " & sItem as string
+                If Not IsNothing(sDescription) Then
+                    jsOITM("ItemName") = Left(sDescription, 200)
+                End If
+
+
+
+                jsOITM("ProcurementMethod") = SAPbobsCOM.BoProcurementMethod.bom_Make.ToString
+                If sPlanningSystem.Trim = "0" Then
+                    jsOITM("PlanningSystem") = SAPbobsCOM.BoPlanningSystem.bop_MRP.ToString
+                Else
+                    jsOITM("PlanningSystem") = SAPbobsCOM.BoPlanningSystem.bop_None.ToString
+                End If
+                'sPlanningSystem.Trim
+                jsOITM("ManageSerialNumbers") = ManageSerial
+                jsOITM("ManageBatchNumbers") = ManageBatch
+                jsOITM("U_JC1BOM") = sJC1BOM
+                jsOITM("U_JC1Synch") = "N"
+                jsOITM("U_JC1SMTPT") = sSmartPart
+                jsOITM("User_Text") = sAnswerText
+                If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "USTC" Then
+                    For Each jsObj In jsUDFArray
+                        jsOITM(jsObj("UDFName")) = jsObj("Value")
+                    Next
+                End If
+                If sUOM.Trim <> "" Then
+                    jsOITM("SalesUnit") = sUOM
+                    jsOITM("PurchaseUnit") = sUOM
+                    jsOITM("InventoryUOM") = sUOM
+                End If
+
+
+                If bIntegration = True And sIntegration = "BXP" Then
+                    Try
+                        ''''jsOITM("U_BXPMTOPl = "Y"
+                    Catch ex As Exception
+                    End Try
+                End If
+                'For SED/Valogix integration
+                Try
+                    ''''jsOITM("U_VLGX_VIV = "N"
+                Catch
+                    'Just Skip
+                End Try
+
+                'oItem.
+
+                If sBOMWhse.Trim <> "" Then
+                    jsOITM("DefaultWarehouse") = sBOMWhse
+                End If
+                jsOITM("SalesItem") = BoYesNoEnum.tYES.ToString
+                jsOITM("ManageSerialNumbers") = BoYesNoEnum.tNO.ToString
+                jsOITM("ManageBatchNumbers") = BoYesNoEnum.tNO.ToString
+                jsOITM("User_Text") = sAnswerText
                 Select Case sBOMType
                     Case "Sales", "Assembly", "Template"
-                        oItem.InventoryItem = BoYesNoEnum.tNO
-                        oItem.PurchaseItem = BoYesNoEnum.tNO
-                        oItem.ManageSerialNumbers = BoYesNoEnum.tNO
-                        oItem.ManageBatchNumbers = BoYesNoEnum.tNO
+                        jsOITM("InventoryItem") = BoYesNoEnum.tNO.ToString
+                        jsOITM("PurchaseItem") = BoYesNoEnum.tNO.ToString
                     Case "None"
-                        oItem.InventoryItem = BoYesNoEnum.tNO
-                        oItem.PurchaseItem = BoYesNoEnum.tYES
-                        oItem.ManageSerialNumbers = BoYesNoEnum.tNO
-                        oItem.ManageBatchNumbers = BoYesNoEnum.tNO
+                        jsOITM("InventoryItem") = BoYesNoEnum.tNO.ToString
+                        jsOITM("PurchaseItem") = BoYesNoEnum.tYES.ToString
                     Case "SmartPart"
-                        oItem.InventoryItem = BoYesNoEnum.tYES
-                        oItem.PurchaseItem = BoYesNoEnum.tYES
+                        jsOITM("InventoryItem") = BoYesNoEnum.tYES.ToString
+                        jsOITM("PurchaseItem") = BoYesNoEnum.tYES.ToString
                     Case Else 'Production
-                        oItem.InventoryItem = BoYesNoEnum.tYES
-                        oItem.PurchaseItem = BoYesNoEnum.tNO
+                        jsOITM("InventoryItem") = BoYesNoEnum.tYES.ToString
+                        jsOITM("PurchaseItem") = BoYesNoEnum.tNO.ToString
                 End Select
 
-                oItem.User_Text = sAnswerText
-                oItem.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
-                oItem.UserFields.Fields.Item("U_JC1Synch").Value = "N"
-                oItem.UserFields.Fields.Item("U_JC1SMTPT").Value = sSmartPart
-                oItem.UserFields.Fields.Item("U_JC1_Standalone").Value = "N"
-
+                jsOITM("PurchaseItem") = BoYesNoEnum.tNO.ToString
                 If bIntegration And sIntegration = "PPSONE" Then
-                    oItem.PurchaseItem = BoYesNoEnum.tYES
+                    jsOITM("PurchaseItem") = BoYesNoEnum.tYES.ToString
                 End If
 
                 If UCase(sCompanyCustomized) = "VISION33" Then
-                    oItem.WarrantyTemplate = "Bronze Warranty"
-                    oItem.PurchaseItem = BoYesNoEnum.tYES
+                    jsOITM("WarrantyTemplate") = "Bronze Warranty"
+                    jsOITM("PurchaseItem") = BoYesNoEnum.tYES.ToString
+                End If
+
+                Dim sMethod, sCommand As String
+                If bUpdate Then
+                    sMethod = "PATCH"
+                    sCommand = "Items('" & sItemCode & "')"
+                Else
+                    sMethod = "POST"
+                    sCommand = "Items"
+                End If
+
+                Try
+                    Get_PostJson(sMethod, sCommand, jsOITM.ToString)
+                Catch ex As Exception
+                    Dim ex1 As New Exception("CreateBOM_OITM " & ex.Message & " " & ex.StackTrace)
+                    Throw ex1
+                End Try
+
+            Else 'Service Layer = false
+
+                msg = "1.2"
+                Dim oItem As SAPbobsCOM.Items, iRet, iErr As Integer, sErr As String
+
+                oItem = oCompany.GetBusinessObject(BoObjectTypes.oItems)
+                If bUpdate Then
+                    msg = "1.2.3"
+                    bOK = oItem.GetByKey(sItemCode)
+                    If bOK = False Then
+                        Dim ex As New Exception("CreateBOM_OITM. Item to Update not found: " & sItemCode)
+                        Throw ex
+                    End If
+                Else
+                    msg = "1.2.4"
+                    oItem.ItemCode = sItemCode
+                    oItem.ProcurementMethod = SAPbobsCOM.BoProcurementMethod.bom_Make
+                    oItem.PlanningSystem = sPlanningSystem.Trim
+                    oItem.ManageSerialNumbers = ManageSerial
+                    oItem.ManageBatchNumbers = ManageBatch
+                    If IsNumeric(sItemGroup) Then
+                        oItem.ItemsGroupCode = sItemGroup
+                    End If
+
+                    oItem.SalesItem = BoYesNoEnum.tYES
+                    Select Case sBOMType
+                        Case "Sales", "Assembly", "Template"
+                            oItem.InventoryItem = BoYesNoEnum.tNO
+                            oItem.PurchaseItem = BoYesNoEnum.tNO
+                            oItem.ManageSerialNumbers = BoYesNoEnum.tNO
+                            oItem.ManageBatchNumbers = BoYesNoEnum.tNO
+                        Case "None"
+                            oItem.InventoryItem = BoYesNoEnum.tNO
+                            oItem.PurchaseItem = BoYesNoEnum.tYES
+                            oItem.ManageSerialNumbers = BoYesNoEnum.tNO
+                            oItem.ManageBatchNumbers = BoYesNoEnum.tNO
+                        Case "SmartPart"
+                            oItem.InventoryItem = BoYesNoEnum.tYES
+                            oItem.PurchaseItem = BoYesNoEnum.tYES
+                        Case Else 'Production
+                            oItem.InventoryItem = BoYesNoEnum.tYES
+                            oItem.PurchaseItem = BoYesNoEnum.tNO
+                    End Select
+
+                    oItem.User_Text = sAnswerText
+                    oItem.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
+                    oItem.UserFields.Fields.Item("U_JC1Synch").Value = "N"
+                    oItem.UserFields.Fields.Item("U_JC1SMTPT").Value = sSmartPart
+                    oItem.UserFields.Fields.Item("U_JC1_Standalone").Value = "N"
+
+                    msg = "1.2.5"
+
+                    If bIntegration And sIntegration = "PPSONE" Then
+                        oItem.PurchaseItem = BoYesNoEnum.tYES
+                    End If
+
+                    If UCase(sCompanyCustomized) = "VISION33" Then
+                        oItem.WarrantyTemplate = "Bronze Warranty"
+                        oItem.PurchaseItem = BoYesNoEnum.tYES
+                    End If
+                End If
+
+
+
+                'description = oProducListConfig.ModelName & " - " & sItem as string
+                oItem.ItemName = sDescription
+                If UOMGroup.Trim <> "" Then
+                    iUOMGroup = getUOMGroup(UOMGroup)
+                    oItem.UoMGroupEntry = iUOMGroup
+                End If
+                If sUOM.Trim <> "" Then
+                    oItem.SalesUnit = sUOM
+                    oItem.PurchaseUnit = sUOM
+                    oItem.InventoryUOM = sUOM
+                End If
+
+                msg = "1.2.6"
+
+
+                If bIntegration = True And sIntegration = "BXP" Then
+                    Try
+                        oItem.UserFields.Fields.Item("U_BXPMTOPl").Value = "Y"
+                    Catch ex As Exception
+                    End Try
+                End If
+                'For SED/Valogix integration
+                Try
+                    oItem.UserFields.Fields.Item("U_VLGX_VIV").Value = "N"
+                Catch
+                    'Just Skip
+                End Try
+                If sBOMWhse.Trim <> "" Then
+                    oItem.DefaultWarehouse = sBOMWhse
+                End If
+
+                If sCompanyCustomized = "ANDERSON" Then
+                    UpdateAndersonItemUDF(oItem, jsUDFArray)
+                ElseIf sCompanyCustomized = "USTC" Then
+                    UpdateUSTC_UDF(oItem, jsUDFArray)
+                End If
+
+                'oItem.PriceList.Price = dTotPrice.ToString
+
+                If bUpdate Then
+                    msg = "1.2.7"
+                    iRet = oItem.Update
+                Else
+                    msg = "1.2.8"
+                    iRet = oItem.Add
+                End If
+
+                If iRet <> 0 Then
+                    oCompany.GetLastError(iErr, sErr)
+                    Dim ex As New Exception(sErr)
+                    Throw ex
                 End If
             End If
 
+        Catch ex As Exception
 
+            Dim ex1 As New Exception("CreateOrUpdateBOM_OITM: " & ex.Message & " | " & ex.StackTrace)
+            Throw ex1
 
-            'description = oProducListConfig.ModelName & " - " & sItem as string
-            oItem.ItemName = sDescription
-            If UOMGroup.Trim <> "" Then
-                iUOMGroup = getUOMGroup(UOMGroup)
-                oItem.UoMGroupEntry = iUOMGroup
-            End If
-            If sUOM.Trim <> "" Then
-                oItem.SalesUnit = sUOM
-                oItem.PurchaseUnit = sUOM
-                oItem.InventoryUOM = sUOM
-            End If
-
-
-
-
-            If bIntegration = True And sIntegration = "BXP" Then
-                Try
-                    oItem.UserFields.Fields.Item("U_BXPMTOPl").Value = "Y"
-                Catch ex As Exception
-                End Try
-            End If
-            'For SED/Valogix integration
-            Try
-                oItem.UserFields.Fields.Item("U_VLGX_VIV").Value = "N"
-            Catch
-                'Just Skip
-            End Try
-            If sBOMWhse.Trim <> "" Then
-                oItem.DefaultWarehouse = sBOMWhse
-            End If
-
-            If sCompanyCustomized = "ANDERSON" Then
-                UpdateAndersonItemUDF(oItem, jsUDFArray)
-            ElseIf sCompanyCustomized = "USTC" Then
-                UpdateUSTC_UDF(oItem, jsUDFArray)
-            End If
-
-            'oItem.PriceList.Price = dTotPrice.ToString
-
-            If bUpdate Then
-                iRet = oItem.Update
-            Else
-                iRet = oItem.Add
-            End If
-
-            If iRet <> 0 Then
-                oCompany.GetLastError(iErr, sErr)
-                Dim ex As New Exception(sErr)
-                Throw ex
-            End If
-        End If
+        End Try
 
 
     End Sub

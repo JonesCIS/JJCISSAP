@@ -6596,6 +6596,8 @@ Next_Field:
         Dim jsNotInBOM As Jayrock.Json.JsonArray
         Dim jsNotInBOMLine As Jayrock.Json.JsonObject
         Dim bSingleItemBOM As Boolean, dTotPrice, DescriptionOverwrite As String
+        Dim sMsg As String = ""
+        Dim bQuotebuilder As Boolean = False
 
         Try
 
@@ -6684,7 +6686,7 @@ Next_Field:
 
                 ElseIf bIntegration = True And sIntegration.Trim = "ProductionOne" Then
 
-                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM)
+                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM)
 
 
 
@@ -6697,7 +6699,7 @@ Next_Field:
                 ElseIf bVndSmtPt = True Then
 
                     'sBOM = oProducListConfig.SmartPart
-                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM)
+                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM)
 
                 Else
 
@@ -6705,9 +6707,10 @@ Next_Field:
                     dictItemLabels = oCISDLL2.getDictLabels(oProducListConfig)
 
                     If bDetail Then oApplication.SetStatusBarMessage("BOMType: " & sBomType, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
-                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, dictItemLabels)
+                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, dictItemLabels)
                 End If
 
+                sMsg = dPrice.ToString
 
                 oCISDLL2.UpdateItemPrice(sBOM, sBOMPriceList, dPrice, oCompany, sCardCode)
                 oCISDLL2.UpdateItemPrice(sBOM, sBOMCostList, dCost, oCompany, sCardCode)
@@ -6884,7 +6887,8 @@ Next_Field:
             End Try
 
 
-            oApplication.SetStatusBarMessage("Getting Configuration Complete", SAPbouiCOM.BoMessageTime.bmt_Short, False)
+
+            oApplication.SetStatusBarMessage("Getting Configuration Complete", SAPbouiCOM.BoMessageTime.bmt_Short, False & " " & sMsg)
 
 OneLineOnly:
 
