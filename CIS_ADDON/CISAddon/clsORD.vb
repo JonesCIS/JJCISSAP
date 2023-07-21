@@ -345,6 +345,7 @@ Public Class clsORD
                     AddOneConfigRecord("BOMSlsPr", "Update Sales BOM Price", "Y", sTname)
                     AddOneConfigRecord("BomDescr", "Rebuild Bom Descriptor Index", "N", sTname, "")
                     AddOneConfigRecord("BomUpdPr", "Update BOM Price List", "N", sTname, "")
+                    AddOneConfigRecord("BomPrList", "BOM Price from List", "N", sTname, "")
                     AddOneConfigRecord("BomUpdCs", "Update BOM Cost List", "N", sTname, "")
                     AddOneConfigRecord("BomTaxbl", "Create BOM as taxable", "N", sTname, "")
                     AddOneConfigRecord("BomDfltPrc", "BOM Default Price List", "N", sTname, "")
@@ -552,6 +553,9 @@ Public Class clsORD
             Else
                 sBOMPriceList = ""
             End If
+
+
+            'BomPrList
 
             Msg$ = "Class_New.0.6.1"
 
@@ -6598,6 +6602,8 @@ Next_Field:
         Dim bSingleItemBOM As Boolean, dTotPrice, DescriptionOverwrite As String
         Dim sMsg As String = ""
         Dim bQuotebuilder As Boolean = False
+        Dim dPricesFromList As Double
+        Dim sYN, sYNPrice, value As String
 
         Try
 
@@ -6645,7 +6651,6 @@ Next_Field:
 
             'bAutoExpandItems = oProducListConfig.AutoExpandItems()
 
-            Dim sYN As String
             GetOneConfigRec("BOMType", sYN, sBomType)
             If bDetail Then oApplication.SetStatusBarMessage("BOMType: " & sBomType, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
@@ -6710,7 +6715,21 @@ Next_Field:
                     sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, dictItemLabels)
                 End If
 
-                sMsg = dPrice.ToString
+
+
+                If Not IsNothing(lPrices) Then
+                    For Each dLprice In lPrices
+                        dPricesFromList = dLprice
+                    Next
+                Else
+                    dPricesFromList = 0
+                End If
+                GetOneConfigRec("BomPrList", sYNPrice, value)
+                If sYNPrice = "Y" Then
+                    dPrice = GetPriceFromBOM(oCompany, sBOM)
+                End If
+
+                sMsg = dPrice.ToString & " | " & dPricesFromList.ToString & " | " & sYN
 
                 oCISDLL2.UpdateItemPrice(sBOM, sBOMPriceList, dPrice, oCompany, sCardCode)
                 oCISDLL2.UpdateItemPrice(sBOM, sBOMCostList, dCost, oCompany, sCardCode)
@@ -6745,7 +6764,6 @@ Next_Field:
                             oEdit.Value = dPrice.ToString
 
                         Else
-
                             For Each dLprice In lPrices
                                 iRow += 1
                                 oCol = oMatrix.Columns.Item("14")
@@ -6814,11 +6832,12 @@ Next_Field:
                     oEdit = oCol.Cells.Item(iRow).Specific
                     oEdit.Value = dQty.ToString
 
-                    If sBOMPriceList.Trim = "" Or sBomType = "None" Then
+                    If sBOMPriceList.Trim = "" Or sBomType = "None" Or sYNPrice = "Y" Then
 
                         oCol = oMatrix.Columns.Item("14")
                         oEdit = oCol.Cells.Item(iRow).Specific
                         oEdit.Value = dPrice.ToString
+                        sMsg = sMsg & " " & sYNPrice
                         If bDetail Then oApplication.SetStatusBarMessage("PRICE", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
                     End If
@@ -6888,7 +6907,7 @@ Next_Field:
 
 
 
-            oApplication.SetStatusBarMessage("Getting Configuration Complete", SAPbouiCOM.BoMessageTime.bmt_Short, False & " " & sMsg)
+            oApplication.SetStatusBarMessage("Getting Configuration Complete: " & sMsg, SAPbouiCOM.BoMessageTime.bmt_Short, False)
 
 OneLineOnly:
 
@@ -6903,6 +6922,24 @@ OneLineOnly:
 
 
     End Sub
+
+    Private Function GetPriceFromBOM(oCompany As SAPbobsCOM.Company, sBOM As String) As Double
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String, dPrice As Double
+
+        rs = oCompany.GetBusinessObject(BoRecordset)
+
+        sSQL = "SELECT T0.""Father"",Sum (T0.""Quantity"" * T0.""Price"") FROM ITT1 T0 WHERE T0.""Father"" = '" & sBOM & "' GROUP BY T0.""Father"""
+        rs.DoQuery(sSQL)
+        If rs.RecordCount > 0 Then
+            dPrice = rs.Fields.Item(1).Value
+            Return dPrice
+        Else
+            Dim ex As New Exception("GetPriceFromBOM - Not found: " & sBOM)
+            Throw ex
+        End If
+
+
+    End Function
     Private Sub SetOADMFlags()
         Dim rs As SAPbobsCOM.Recordset, sSQL As String, bReturn As Boolean
 

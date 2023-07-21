@@ -141,7 +141,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.79"
+        sVersion = "17.84"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -8048,8 +8048,6 @@ Next_line:
                                                 dPrice = dPrice * oProductListPartAggregate.ItemAdjustmentPercent / 100
                                             End If
 
-
-
                                             For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
                                                 sFieldName = OneExtraField.Name
                                                 sFieldValue = OneExtraField.Value
@@ -8082,7 +8080,7 @@ Next_line:
                                                 'handling for Anderson
                                                 'Exclude from price
 
-                                            Else
+                                            Else '  Configurator not quotebuilder
                                                 If dPrice2 <> 0 Then
                                                     dTotPriceAnderson += (dPrice2 * dQty)
                                                 Else
@@ -8842,8 +8840,6 @@ Next_item1:
 
             Else
                 rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-
-
 
                 'if checking for smartpart dupe then check here
                 'Customization for USTC - currently does not work for Service Layer
