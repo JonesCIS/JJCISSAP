@@ -141,7 +141,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.84"
+        sVersion = "17.85"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -8256,7 +8256,7 @@ next_item:
             Next
 
             sLoc = "20"
-            'Unit of Measer
+            'Unit of Measure
             'Currently only used by USTC
             sUOM = ""
 
@@ -8415,6 +8415,7 @@ next_item:
                         End Try
                     Else
                         sSQL = "select * from oitt where  ""Code"" = '" & sBOM & "'"
+                        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
                         rs.DoQuery(sSQL)
 
                         If rs.RecordCount > 0 Then

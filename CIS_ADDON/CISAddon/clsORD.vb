@@ -6716,20 +6716,18 @@ Next_Field:
                 End If
 
 
-
-                If Not IsNothing(lPrices) Then
-                    For Each dLprice In lPrices
-                        dPricesFromList = dLprice
-                    Next
-                Else
-                    dPricesFromList = 0
-                End If
                 GetOneConfigRec("BomPrList", sYNPrice, value)
                 If sYNPrice = "Y" Then
-                    dPrice = GetPriceFromBOM(oCompany, sBOM)
+                    If Not IsNothing(lPrices) Then
+                        For Each dLprice In lPrices
+                            dPricesFromList = dLprice
+                        Next
+                    Else
+                        dPricesFromList = 0
+                    End If
                 End If
 
-                sMsg = dPrice.ToString & " | " & dPricesFromList.ToString & " | " & sYN
+                'sMsg = dPrice.ToString & " | " & dPricesFromList.ToString & " | " & sYN
 
                 oCISDLL2.UpdateItemPrice(sBOM, sBOMPriceList, dPrice, oCompany, sCardCode)
                 oCISDLL2.UpdateItemPrice(sBOM, sBOMCostList, dCost, oCompany, sCardCode)
@@ -6837,7 +6835,7 @@ Next_Field:
                         oCol = oMatrix.Columns.Item("14")
                         oEdit = oCol.Cells.Item(iRow).Specific
                         oEdit.Value = dPrice.ToString
-                        sMsg = sMsg & " " & sYNPrice
+                        'sMsg = sMsg & " " & sYNPrice
                         If bDetail Then oApplication.SetStatusBarMessage("PRICE", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
                     End If
