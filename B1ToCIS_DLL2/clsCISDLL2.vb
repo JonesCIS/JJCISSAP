@@ -141,7 +141,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.85"
+        sVersion = "17.86"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -1121,7 +1121,7 @@ next_item:
         Dim EvalSystem, VATLiable As String, LstEvlPric, AvgPrice As Double, oJsonReturn As Jayrock.Json.JsonObject
         Dim ItemPriceReturnParams As New Jayrock.Json.JsonObject, sB1Currency As String, sb As StringBuilder
         Dim jsBP, jsObj, jsOITM As JsonObject, sCommand, sBatch, sBatchID, sContentType As String, d1 As Double
-        Dim spricelistlocal As String
+        Dim spricelistlocal, JC1_SPSegment As String
         Dim arParse(), firstLine, oneResponse, sVatLiable As String, sr As StringReader, j, k, iStart, iEnd, ilength As Integer, price, tempPrice, AvgStdPrice As Double, jsResponse As JsonObject
         Dim dtstart, dtend As Date, sLoc As String = "", oPriceBreaks As JsonObject
         Dim ItemParamObject, ItemParams As Jayrock.Json.JsonObject, sUrlArg As String
@@ -1325,7 +1325,7 @@ next_item:
                     sb.AppendLine("Content-Transfer-Encoding:binary")
                     sb.AppendLine()
                     sb.Append("GET ")
-                    sCommand = "/b1s/v1/Items('" & itemid & "')?$select=ItemCode,CostAccountingMethod,VatLiable,AvgStdPrice"
+                    sCommand = "/b1s/v1/Items('" & itemid & "')?$select=ItemCode,CostAccountingMethod,VatLiable,AvgStdPrice,U_JC1_SPSegment"
                     sb.AppendLine(sCommand)
                     sb.AppendLine()
                     sb.AppendLine()
@@ -1681,10 +1681,27 @@ Skip_Item:
 
                             oItemJson = objitems(k)
                             itemidResponse = oItemJson("itemid")
-                            description = ""
                             sVatLiable = jsResponse("VatLiable")
-                            AvgStdPrice = jsResponse("AvgStdPrice").ToString
+                            Try
+                                AvgStdPrice = jsResponse("AvgStdPrice").ToString
+                            Catch ex As Exception
+                                AvgStdPrice = "0.0"
+                            End Try
+
                             sTaxable = GetTaxable(sVatLiable)
+                            '
+                            description = ""
+
+                            Try
+                                JC1_SPSegment = jsResponse("U_JC1_SPSegment")
+                                If JC1_SPSegment.Trim <> "" Then
+                                    description = JC1_SPSegment
+                                End If
+                            Catch ex As Exception
+                                'no problem
+                            End Try
+
+
                             j = 1
                             GoTo Next_I
 
