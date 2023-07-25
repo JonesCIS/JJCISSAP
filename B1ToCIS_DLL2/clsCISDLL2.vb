@@ -129,6 +129,7 @@ Public Class clsCISDLL2
     Private dCISHdrDiscountPct As Double
     Public sBomUOM As String
     Public sUOMArray() As String
+    Public bVndMkBuy As Boolean
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -141,7 +142,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.87"
+        sVersion = "17.88"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -3276,6 +3277,8 @@ Curr_return:
                     bBOMForceNew = SetTrueFalse(sYN)
                 Case "VndSmtPt"
                     bVndSmtPt = SetTrueFalse(sYN)
+                Case "VndMkBuy"
+                    bVndMkBuy = SetTrueFalse(sYN)
                 Case "BomAnDsc"
                     bBomAnsDesc = SetTrueFalse(sYN)
                 Case "CVendPth"
@@ -7789,7 +7792,7 @@ Next_line:
         Dim jsNotInBOMLine As JsonObject
         Dim dTotPriceAnderson As Double, sAndersonLabel, sDictKey, sDictKeyItem() As String
         Dim dBaseCost As Double, iUOM As Integer
-        Dim SAPB1UOM As String = "", UOMGroup As String = ""
+        Dim SAPB1UOM As String = "", UOMGroup As String = "", sSeries As String = ""
         Dim jso As JsonObject, sLoc As String
         Dim sUDFName As String, sUDFValue As String, jsObj As JsonObject
 
@@ -8201,9 +8204,12 @@ Next_line:
                                         dQty = oProductListPartAggregate.Quantity
                                         dLineTot = dPrice * dQty
                                         dTotPrice = dTotPrice + dLineTot
+                                        If oProductListPartAggregate.Category = "Series" And bVndMkBuy Then
+                                            sSeries = oProductListPartAggregate.ItemName
+                                        End If
                                     End If
 
-                                Case CIS_API.ProductListItemType.QUESTIONPART_TYPE
+                                        Case CIS_API.ProductListItemType.QUESTIONPART_TYPE
 
                                     oProductListPartQuestion = oProductListItem2
                                     QuestionIDTag = oProductListPartQuestion.QuestionIDTag
@@ -13328,6 +13334,19 @@ Next_Expanded_Item:
         Return sItemCode
 
     End Function
+    Public Function GetSeriesInfo(sSmartPart As String) As JsonObject
+
+
+
+
+        Dim VendorInfo
+
+
+        'SELECT T1.[ItemCode], T2.[ItemCode], T2.[VendorCode], T0.[CardCode], T0.[Substitute], T0.[Descriptio] FROM OSCN T0 INNER JOIN OITM T1 ON T0.[ItemCode] = T1.[ItemCode] INNER JOIN ITM2 T2 ON T1.[ItemCode] = T2.[ItemCode] WHERE T1.[U_JC1_CISCatg] = 'SERIES' and T1.[ItemCode] = 'DP'
+
+
+    End Function
+
     Private _clientCertificate As X509Certificate = Nothing
     Public Property ClientCertificate As X509Certificate2
         Get

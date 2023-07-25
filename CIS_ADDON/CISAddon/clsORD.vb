@@ -74,6 +74,7 @@ Public Class clsORD
     Public sAnswerSeparator As String
     Public sQASeparator As String
     Public bVndSmtPt As Boolean
+    Public bVndMkBuy As Boolean
     Public sVndSmtPt As String
     Public bCISGetQt As Boolean
     Public sCISGetQt As String
@@ -356,6 +357,7 @@ Public Class clsORD
                     AddOneConfigRecord("BOMForceNew", "BOM Force New BOM ID", "N", sTname)
                     AddOneConfigRecord("BOMSmtPt", "BOM UseSmartPart", "N", sTname)
                     AddOneConfigRecord("VndSmtPt", "Vendor SmartPart", "N", sTname)
+                    AddOneConfigRecord("VndMkBuy", "Vendor Handle Make/Buy", "N", sTname)
                     AddOneConfigRecord("BomAnDsc", "Use Name Answer for Description", "N", sTname, "")
                     AddOneConfigRecord("BOMConf", "Enable BOM Configuration", "N", sTname)
                     AddOneConfigRecord("OrdrDraft", "Create Order as Draft", "N", sTname)
@@ -785,6 +787,17 @@ Public Class clsORD
                 bVndSmtPt = False
             End If
 
+
+            'VndMkBuy
+            GetOneConfigRec("VndMkBuy", sYN, sValue)
+            If sYN = "Y" Then
+                bVndMkBuy = True
+            Else
+                bVndMkBuy = False
+            End If
+            oCISDLL2.bVndMkBuy = bVndMkBuy
+
+
             'CISGetQt
             GetOneConfigRec("CISGetQt", sYN, sCISGetQt)
             If sYN = "Y" Then
@@ -827,7 +840,7 @@ Public Class clsORD
 
 
             If bUpdate = True Then
-                If bVndSmtPt = True Then
+                If bVndMkBuy = True Then
                     CreateVendorSmartPartTable()
                 End If
                 If bAltPrLst = True Then
