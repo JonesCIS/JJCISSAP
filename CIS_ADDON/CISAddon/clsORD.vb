@@ -2975,7 +2975,7 @@ next_Item:
         Dim oCreateAggregateResponse As CIS_API.clsCreateAggregateResponse
         Dim oUpdateAggregateResponse As CIS_API.clsUpdateAggregateResponse
         Dim oUpdateAggregateInput As CIS_API.clsUpdateAggregateInput
-        Dim IDList(0) As CIS_API.clsAggIdentifier
+        Dim IDList(0) As CIS_API.clsAggIdentifier, sMsg As String = ""
 
         Try
 
@@ -2985,9 +2985,16 @@ next_Item:
 
             'End If
 
+
+            sMsg = "1.0"
+
             bFound = CISItemQuery(oCIS_API, oItemSAP.ItemCode, oAggregates, IDList, CIS_API.AggFilterType.Name, "NAME")
 
+            sMsg = "1.1"
+
+
             If bFound = True Then
+                sMsg = "2.1"
                 'Update
                 oAggregate = oAggregates(0)
                 If oAggregate.Type = CIS_API.AggregateType.Item Or oAggregate.Type = CIS_API.AggregateType.Segment Then
@@ -3008,15 +3015,19 @@ next_Item:
                     Throw ex
                 End If
             Else
+                sMsg = "2.2"
                 'Add
                 oAggregate = New CIS_API.clsAggregate
                 CISItemFields(oAggregate, oItemSAP, FieldList, True)
                 'oAggregate.Type = CIS_API.AggregateType.Item
 
                 oCreateAggregateResponse = oCIS_API.CreateAggregate(oAggregate, Nothing)
+                sMsg = "2.3"
                 If oCreateAggregateResponse.success = True Then
+                    sMsg = "2.4"
                     Return True
                 Else
+                    sMsg = "2.5"
                     Dim ex As New Exception("Error Creating Aggregate " & oItemSAP.ItemCode & " " & oCreateAggregateResponse.message)
                     Throw ex
                 End If
@@ -3026,7 +3037,7 @@ next_Item:
 
         Catch ex As Exception
 
-            Dim ex1 As New Exception("Error in HandleOneItem. " & oItemSAP.ItemCode & " " & ex.Message)
+            Dim ex1 As New Exception("Error in HandleOneItem. " & oItemSAP.ItemCode & " " & ex.Message & " " & sMsg)
             Throw ex1
 
         End Try
