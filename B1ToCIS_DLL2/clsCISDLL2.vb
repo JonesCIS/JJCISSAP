@@ -7794,6 +7794,7 @@ Next_line:
         Dim dBaseCost As Double, iUOM As Integer
         Dim SAPB1UOM As String = "", UOMGroup As String = "", sSeries As String = ""
         Dim jso As JsonObject, sLoc As String
+        Dim bBuy As Boolean = False
         Dim sUDFName As String, sUDFValue As String, jsObj As JsonObject
 
         If IsNothing(sUOM) Then
@@ -8204,7 +8205,7 @@ Next_line:
                                         dQty = oProductListPartAggregate.Quantity
                                         dLineTot = dPrice * dQty
                                         dTotPrice = dTotPrice + dLineTot
-                                        If oProductListPartAggregate.Category = "Series" And bVndMkBuy Then
+                                        If UCase(oProductListPartAggregate.Category) = "SERIES" And bVndMkBuy Then
                                             sSeries = oProductListPartAggregate.ItemName
                                         End If
                                     End If
@@ -8300,7 +8301,11 @@ next_item:
                 End If
             End If
 
-            sResList = sResList
+            sLoc = "25"
+
+            IsItABuyItem(bBuy, sSeries)
+
+
 
             sLoc = "30"
 
@@ -13334,18 +13339,38 @@ Next_Expanded_Item:
         Return sItemCode
 
     End Function
-    Public Function GetSeriesInfo(sSmartPart As String) As JsonObject
+    Public Sub IsItABuyItem(ByRef bBuy As Boolean, sSeries As String)
+        Dim rs As SAPbobsCOM.Recordset, sSQL, s As String
 
+        Try
 
+            rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+            If bVndMkBuy = False Or sSeries = "" Then
+                'No change to bBuy
+                Exit Sub
+            Else
+                'Get make or buy flag from OITM
+                sSQL = "SELECT T0.""PrcrmntMtd"" FROM OITM T0 WHERE T0.""ItemCode"" = '" & sSeries & "'"
+                rs.DoQuery(sSQL)
+                If rs.RecordCount > 0 Then
+                    s = rs.Fields.Item(0).Value
+                    If s = "B" Then
+                        bBuy = True
+                    End If
+                Else
+                    Dim ex As New Exception("Series not found: " & sSeries)
+                    Throw ex
 
+                End If
 
-        Dim VendorInfo
+            End If
 
+        Catch ex As Exception
+            Dim ex1 As New Exception("IsItABuyItem: " & ex.Message)
+            Throw ex1
+        End Try
 
-        'SELECT T1.[ItemCode], T2.[ItemCode], T2.[VendorCode], T0.[CardCode], T0.[Substitute], T0.[Descriptio] FROM OSCN T0 INNER JOIN OITM T1 ON T0.[ItemCode] = T1.[ItemCode] INNER JOIN ITM2 T2 ON T1.[ItemCode] = T2.[ItemCode] WHERE T1.[U_JC1_CISCatg] = 'SERIES' and T1.[ItemCode] = 'DP'
-
-
-    End Function
+    End Sub
 
     Private _clientCertificate As X509Certificate = Nothing
     Public Property ClientCertificate As X509Certificate2
