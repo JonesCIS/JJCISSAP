@@ -8359,6 +8359,10 @@ next_item:
                     bBomFound = GetItemByJC1BOM(oCompany, sJC1BOM, sBOM, oProducListConfig.SmartPart.Trim, oProducListConfig)
                 End If
 
+                sLoc = "30.2"
+
+                sDescription = HandleItemDescription(oProducListConfig, B1_Desc_1, B1_Desc_2, sFirstItemGroup, sFirstItemDesc, sBOM)
+
                 sLoc = "40"
                 If bBomFound = True Then
                     'If 
@@ -8367,7 +8371,7 @@ next_item:
                         sLoc = "40.1"
                         'Check if the product list has changed
                         If bVndSmtPt Then
-                            CheckSmartPartProductList(sSmartPartItemCode.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType, dQtyDivide)
+                            CheckSmartPartProductList(sSmartPartItemCode.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType, dQtyDivide, sDescription)
                         Else
 
 
@@ -8377,13 +8381,13 @@ next_item:
                             Trace.WriteLine(oProducListConfig.ToString)
                             Trace.WriteLine(oProducListConfigContents.Length.ToString)
 
-                            CheckSmartPartProductList(oProducListConfig.SmartPart.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType, dQtyDivide)
+                            CheckSmartPartProductList(oProducListConfig.SmartPart.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType, dQtyDivide, sDescription)
                         End If
 
                     ElseIf sBOMSmtPt = "DUPECHECK" Then
 
                         sLoc = "40.2"
-                        CheckSmartPartProductList(sBOM, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType, dQtyDivide)
+                        CheckSmartPartProductList(sBOM, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType, dQtyDivide, sDescription)
                         sLoc = "40.3"
                     End If
                     bCreate = False
@@ -8393,7 +8397,7 @@ next_item:
 
                 sLoc = "45"
 
-                sDescription = HandleItemDescription(oProducListConfig, B1_Desc_1, B1_Desc_2, sFirstItemGroup, sFirstItemDesc, sBOM)
+
 
                 'USTC_PopulateJSUDFArray(oProducListConfig, jsUDFArray)
 
@@ -8746,7 +8750,7 @@ Next_item1:
 
         Try
 
-            If bBOMSmtPt = False And sBOMSmtPt = "DUPECHECK" And sCompanyCustomized = "USTC" Then
+            If bBOMSmtPt = False And sBOMSmtPt = "DUPECHECK" Then
                 bSmartPartDupeCheck = True
                 If sSmartPart.Trim = "" Then
                     Dim ex As New Exception("Smartpart blank!")
@@ -8909,7 +8913,7 @@ Next_item1:
             Throw ex1
         End Try
     End Function
-    Private Sub CheckSmartPartProductList(sItemCode As String, sJC1BOM As String, oCompany As SAPbobsCOM.Company, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), bIntegration As Boolean, sIntegration As String, sBOMType As String, dQtyDivide As Decimal)
+    Private Sub CheckSmartPartProductList(sItemCode As String, sJC1BOM As String, oCompany As SAPbobsCOM.Company, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), bIntegration As Boolean, sIntegration As String, sBOMType As String, dQtyDivide As Decimal, sDescription As String)
         Dim sSQL, sJC1BOMNew As String, rs As SAPbobsCOM.Recordset, sBOM
         Dim iRet, ierr As Integer, sErr As String, bFound As Boolean, i, c As Integer
         Dim bBOM_OK As Boolean, sBody As String, bFirst As Boolean
@@ -8937,12 +8941,6 @@ Next_item1:
             Trace.WriteLine(sItemCode)
 
             jsBOM = GetOneBOM(oCompany, sItemCode, oBOM, bAddBom)
-            Try
-                s = oBOM.GetAsXML
-            Catch ex As Exception
-
-            End Try
-
 
             Dim NewProductTreeLines As JsonArray = HandleBOMItemsSL(jsBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany, dQtyDivide, False)
 
@@ -8953,7 +8951,7 @@ Next_item1:
 
             'Re-calc JC1BOM
             If sCompanyCustomized = "ANDERSON" Or sBOMSmtPt = "DUPECHECK" Then
-                jsBOM("ProductTreeLines") = NewProductTreeLines
+                'jsBOM("ProductTreeLines") = NewProductTreeLines
                 ProductTreeLines = NewProductTreeLines
                 sMethod = "PUT"
             Else
@@ -8977,13 +8975,15 @@ Next_item1:
                 'The new BOM for overwrite
                 Dim oJson As JsonObject
                 jsBOM("ProductTreeLines") = NewProductTreeLines
+                jsBOM("ProductDescription") = sDescription
                 oJson = Get_PostJson(sMethod, "ProductTrees('" & sItemCode & "')", jsBOM.ToString)
-
             Else
 
                 oOITM = oCompany.GetBusinessObject(BoObjectTypes.oItems)
 
                 ''''Copy the lines to the Bom
+                '''
+                oBOM.ProductDescription = sDescription
                 ProductTreeStages = jsBOM("ProductTreeStages")
                 For Each ProductTreeStage In ProductTreeStages
 
@@ -13344,25 +13344,31 @@ Next_Expanded_Item:
 
         Try
 
-            rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+
             If bVndMkBuy = False Or sSeries = "" Then
                 'No change to bBuy
                 Exit Sub
             Else
-                'Get make or buy flag from OITM
-                sSQL = "SELECT T0.""PrcrmntMtd"" FROM OITM T0 WHERE T0.""ItemCode"" = '" & sSeries & "'"
-                rs.DoQuery(sSQL)
-                If rs.RecordCount > 0 Then
-                    s = rs.Fields.Item(0).Value
-                    If s = "B" Then
-                        bBuy = True
-                    End If
+                If bServiceLayer Then
+                    'not supported for service layer yet
+                    Exit Sub
                 Else
-                    Dim ex As New Exception("Series not found: " & sSeries)
-                    Throw ex
+                    'DIAPI
+                    'Get make or buy flag from OITM
+                    rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+                    sSQL = "SELECT T0.""PrcrmntMtd"" FROM OITM T0 WHERE T0.""ItemCode"" = '" & sSeries & "'"
+                    rs.DoQuery(sSQL)
+                    If rs.RecordCount > 0 Then
+                        s = rs.Fields.Item(0).Value
+                        If s = "B" Then
+                            bBuy = True
+                        End If
+                    Else
+                        Dim ex As New Exception("Series not found: " & sSeries)
+                        Throw ex
 
+                    End If
                 End If
-
             End If
 
         Catch ex As Exception
