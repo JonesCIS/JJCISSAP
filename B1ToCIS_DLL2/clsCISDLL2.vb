@@ -541,6 +541,8 @@ Public Class clsCISDLL2
         InitConstantsSL()
 
         oCIS_API = GetCIS_Configuration(Nothing, sCID, oConfigResponse)
+
+
         bSingleItemBOM = CheckSingleItemBOM(oConfigResponse, oAggregate, sBOM, dQty, LinePrice, dTotPrice, DescriptionOverwrite)
         If bSingleItemBOM Then
             GoTo WriteOneLine
@@ -548,6 +550,10 @@ Public Class clsCISDLL2
 
         oProductList = oConfigResponse.productList
         oProducListConfig = oProductList.Contents(0)
+
+
+        HandleVendorSmartPart(oProducListConfig, "SEG1")
+
 
         dictItemLabels = getDictLabels(oProducListConfig)
 
@@ -6442,9 +6448,8 @@ InvalidCustomer:
 
             End If
 
-
-
             oConfigResponse = oCIS_API.GetConfigProductList(sCID, Nothing)
+
 
             If oConfigResponse.success = True Then
                 Return oCIS_API
@@ -8210,7 +8215,7 @@ Next_line:
                                         End If
                                     End If
 
-                                        Case CIS_API.ProductListItemType.QUESTIONPART_TYPE
+                                Case CIS_API.ProductListItemType.QUESTIONPART_TYPE
 
                                     oProductListPartQuestion = oProductListItem2
                                     QuestionIDTag = oProductListPartQuestion.QuestionIDTag
@@ -8499,6 +8504,8 @@ next_item:
                     If bBuy Then
                         'Update vendor smart parts:
                         'Get the smartpart template from model - look up model, populate dictionary with segment name/value
+
+
                         'get list of vendors with templates for the SERIES
                         'For Each Vendor 
                         'iterate the vendor template 
@@ -8539,6 +8546,63 @@ next_item:
         End Try
 
     End Function
+    Private Sub HandleVendorSmartPart(oProducListConfig As CIS_API.clsProductListConfig, sSeries As String)
+        Dim sSmartPartTemplateIn, sSmartPartTemplate As String, jsArray As JsonArray, jsObject As JsonObject
+        Dim sSmartPartArray(), sSmartPartTemplateArray(), sCISSegment, sKey As String, i, j As Integer
+        Dim templateResponse As CIS_API.clsGetConfigurationTemplateDataResponse
+        Dim dictSmartPart As Dictionary(Of String, String)
+        Dim rs, rs2 As SAPbobsCOM.Recordset, sSQL, sSQL2, sVendor, sSubstitute, sVendorMap, sVendorMapArray() As String
+
+        Try
+
+            'templateResponse = oCIS_API.GetConfigurationTemplateData(oProducListConfig.ModelId, Nothing)
+            sSmartPartArray = oProducListConfig.SmartPart.Split("-")
+
+            sSmartPartTemplateIn = "{SERIES}{Test1}{Test2}"
+            sSmartPartTemplate = sSmartPartTemplateIn.Replace("}{", "},{")
+            sSmartPartTemplate = sSmartPartTemplate.Replace("{", "")
+            sSmartPartTemplate = sSmartPartTemplate.Replace("}", "")
+            sSmartPartTemplateArray = sSmartPartTemplate.Split(",")
+
+            dictSmartPart = New Dictionary(Of String, String)
+            For i = 0 To sSmartPartTemplateArray.Count - 1
+                sKey = sSmartPartTemplateArray(i)
+                sCISSegment = sSmartPartArray(i)
+                dictSmartPart.Add(sKey, sCISSegment)
+            Next
+
+            rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+            rs2 = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+            sSQL = "SELECT T0.""ItemCode"", T0.""CardCode"", T0.""Substitute"", T0.""Descriptio"" FROM OSCN T0 WHERE T0.""ItemCode"" = '" & sSeries & "" '"
+            rs.DoQuery(sSQL)
+            Do While Not rs.EoF
+                'For each Vendor
+                sVendor = rs.Fields.Item(1).Value
+                sSubstitute = rs.Fields.Item(2).Value
+                sVendorMap = rs.Fields.Item(3).Value
+                sVendorMapArray = sVendorMap.Split(",")
+                For j = 0 To sVendorMapArray.Count - 1
+                    sSQL2 = "SELECT T1.""Substitute""FROM OITM T0  INNER JOIN OSCN T1 ON T0.""ItemCode"" = T1.""ItemCode"" WHERE T0.""U_JC1_SPSegment"" = 'S1-' and T0.""U_JC1_CISCatg"" = '" & sSeries & "' and  T1.""CardCode"" = '" & sVendor & "'"
+
+
+
+
+
+                Next
+
+
+
+            Loop
+
+
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("HandleVendorSmartPart: " & ex.Message & " Stacktrace: " & ex.StackTrace)
+            Throw ex1
+        End Try
+
+
+    End Sub
     Public Function USTC_PopulateJSUDFArray(oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef jsUDFArray As JsonArray)
         'Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
         Dim QuestionIDTag, sLoc, sUDFName, sUDFValue As String
