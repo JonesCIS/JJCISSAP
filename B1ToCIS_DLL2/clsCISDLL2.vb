@@ -8496,7 +8496,19 @@ next_item:
                     'Create the BOM
                     sLoc = "80"
                     SetStatusBarMessage(oApplication, "CreateBOM(oProducListConfig ")
-                    CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
+                    If bBuy Then
+                        'Update vendor smart parts:
+                        'Get the smartpart template from model - look up model, populate dictionary with segment name/value
+                        'get list of vendors with templates for the SERIES
+                        'For Each Vendor 
+                        'iterate the vendor template 
+                        'For each segment translate to vendor value using the dictionary by segment lookup
+                        'Store the new vendor smart part in the configured item.
+                    Else
+                        CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
+                    End If
+
+
                 End If
 
                 sLoc = "90"
