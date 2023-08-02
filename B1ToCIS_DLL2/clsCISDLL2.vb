@@ -8503,14 +8503,8 @@ next_item:
                     SetStatusBarMessage(oApplication, "CreateBOM(oProducListConfig ")
                     If bBuy Then
                         'Update vendor smart parts:
-                        'Get the smartpart template from model - look up model, populate dictionary with segment name/value
+                        HandleVendorSmartPart(oProducListConfig, sSeries)
 
-
-                        'get list of vendors with templates for the SERIES
-                        'For Each Vendor 
-                        'iterate the vendor template 
-                        'For each segment translate to vendor value using the dictionary by segment lookup
-                        'Store the new vendor smart part in the configured item.
                     Else
                         CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
                     End If
@@ -8552,25 +8546,30 @@ next_item:
         Dim templateResponse As CIS_API.clsGetConfigurationTemplateDataResponse
         Dim dictSmartPart As Dictionary(Of String, String)
         Dim rs, rs2 As SAPbobsCOM.Recordset, sSQL, sSQL2, sVendor, sSubstitute, sVendorMap, sVendorMapArray() As String
+        Dim sVendorSegmentCategory, sSPSegment As String
 
         Try
+
+            'For each segment translate to vendor value using the dictionary by segment lookup
+            'Store the new vendor smart part in the configured item.
 
             'templateResponse = oCIS_API.GetConfigurationTemplateData(oProducListConfig.ModelId, Nothing)
             sSmartPartArray = oProducListConfig.SmartPart.Split("-")
 
-            sSmartPartTemplateIn = "{SERIES}{Test1}{Test2}"
-            sSmartPartTemplate = sSmartPartTemplateIn.Replace("}{", "},{")
-            sSmartPartTemplate = sSmartPartTemplate.Replace("{", "")
-            sSmartPartTemplate = sSmartPartTemplate.Replace("}", "")
-            sSmartPartTemplateArray = sSmartPartTemplate.Split(",")
+            'sSmartPartTemplateIn = "{SERIES}{Test1}{Test2}"
+            'sSmartPartTemplate = sSmartPartTemplateIn.Replace("}{", "},{")
+            'sSmartPartTemplate = sSmartPartTemplate.Replace("{", "")
+            'sSmartPartTemplate = sSmartPartTemplate.Replace("}", "")
+            'sSmartPartTemplateArray = sSmartPartTemplate.Split(",")
 
-            dictSmartPart = New Dictionary(Of String, String)
-            For i = 0 To sSmartPartTemplateArray.Count - 1
-                sKey = sSmartPartTemplateArray(i)
-                sCISSegment = sSmartPartArray(i)
-                dictSmartPart.Add(sKey, sCISSegment)
-            Next
+            'dictSmartPart = New Dictionary(Of String, String)
+            'For i = 0 To sSmartPartTemplateArray.Count - 1
+            '    sKey = sSmartPartTemplateArray(i)
+            '    sCISSegment = sSmartPartArray(i)
+            '    dictSmartPart.Add(sKey, sCISSegment)
+            'Next
 
+            'get list of vendors with templates for the SERIES
             rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
             rs2 = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
             sSQL = "SELECT T0.""ItemCode"", T0.""CardCode"", T0.""Substitute"", T0.""Descriptio"" FROM OSCN T0 WHERE T0.""ItemCode"" = '" & sSeries & "" '"
@@ -8581,8 +8580,21 @@ next_item:
                 sSubstitute = rs.Fields.Item(2).Value
                 sVendorMap = rs.Fields.Item(3).Value
                 sVendorMapArray = sVendorMap.Split(",")
+                'iterate the vendor template 
                 For j = 0 To sVendorMapArray.Count - 1
-                    sSQL2 = "SELECT T1.""Substitute""FROM OITM T0  INNER JOIN OSCN T1 ON T0.""ItemCode"" = T1.""ItemCode"" WHERE T0.""U_JC1_SPSegment"" = 'S1-' and T0.""U_JC1_CISCatg"" = '" & sSeries & "' and  T1.""CardCode"" = '" & sVendor & "'"
+                    'For each Series/Category in the vendor map
+
+                    'Three part key to get substitution
+                    '1. ItemCode = Segment value, i.e. the smart part segment value.
+                    '2. Category from Vendor Map - match to U_JC1_CISCatg
+                    sVendorSegmentCategory = sVendorMapArray(j) 'Vendor Segment/Category from map - from Series lookup
+                    '3. The Vendor 
+
+
+                    'Look up the 
+                    'Get the CIS value
+
+                    sSQL2 = "SELECT T1.""Substitute""FROM OITM T0  INNER JOIN OSCN T1 ON T0.""ItemCode"" = T1.""ItemCode"" WHERE T0.""U_JC1_SPSegment"" = 'S1-' and T0.""U_JC1_CISCatg"" = '" & sVendorSegmentCategory & "' and  T1.""CardCode"" = '" & sVendor & "'"
 
 
 
