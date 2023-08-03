@@ -142,7 +142,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.88"
+        sVersion = "17.89"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -552,7 +552,7 @@ Public Class clsCISDLL2
         oProducListConfig = oProductList.Contents(0)
 
 
-        HandleVendorSmartPart(oProducListConfig, "SEG1")
+        'HandleVendorSmartPart(oProducListConfig, "SEG1")
 
 
         dictItemLabels = getDictLabels(oProducListConfig)
@@ -7801,12 +7801,15 @@ Next_line:
         Dim jso As JsonObject, sLoc As String
         Dim bBuy As Boolean = False
         Dim sUDFName As String, sUDFValue As String, jsObj As JsonObject
+        Dim smartpartArray As JsonArray
+        Dim smartpartItem As JsonObject
 
         If IsNothing(sUOM) Then
             sUOM = ""
         End If
 
         CRLF = Chr(13) & Chr(10)
+        smartpartArray = New JsonArray
 
         sLoc = "00"
 
@@ -8034,6 +8037,16 @@ Next_line:
                                         'If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Segment Then
                                         '    ePPSTrantype = PPSTranType.Operation
                                         'End If
+
+                                        If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Segment Then
+                                            'Add to smart part array
+                                            smartpartItem = New JsonObject
+                                            smartpartItem("ItemCode") = oProductListPartAggregate.ItemName
+                                            smartpartItem("Value") = oProductListPartAggregate.ItemDescription
+                                            smartpartItem("Category") = oProductListPartAggregate.Category
+                                            smartpartArray.Add(smartpartItem)
+
+                                        End If
                                         If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Stage Or oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Resource Then
 
                                             sSeg = ";ItemId:" & sItemCode.Trim
@@ -8503,7 +8516,7 @@ next_item:
                     SetStatusBarMessage(oApplication, "CreateBOM(oProducListConfig ")
                     If bBuy Then
                         'Update vendor smart parts:
-                        HandleVendorSmartPart(oProducListConfig, sSeries)
+                        HandleVendorSmartPart(oProducListConfig, smartpartArray, sSeries, sBOM)
 
                     Else
                         CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
@@ -8540,39 +8553,25 @@ next_item:
         End Try
 
     End Function
-    Private Sub HandleVendorSmartPart(oProducListConfig As CIS_API.clsProductListConfig, sSeries As String)
+    Private Sub HandleVendorSmartPart(oProducListConfig As CIS_API.clsProductListConfig, smartpartArray As JsonArray, sSeries As String, sBOM As String)
         Dim sSmartPartTemplateIn, sSmartPartTemplate As String, jsArray As JsonArray, jsObject As JsonObject
-        Dim sSmartPartArray(), sSmartPartTemplateArray(), sCISSegment, sKey As String, i, j As Integer
+        Dim sCISSegment, sKey As String, i, j As Integer
         Dim templateResponse As CIS_API.clsGetConfigurationTemplateDataResponse
         Dim dictSmartPart As Dictionary(Of String, String)
-        Dim rs, rs2 As SAPbobsCOM.Recordset, sSQL, sSQL2, sVendor, sSubstitute, sVendorMap, sVendorMapArray() As String
-        Dim sVendorSegmentCategory, sSPSegment As String
-
+        Dim rs, rs2, rs3 As SAPbobsCOM.Recordset, sSQL, sSQL2, sSQL3, sVendor, sSubstitute, sVendorMap, sVendorMapArray() As String
+        Dim sVendorSegmentCategory, sVendorSegmentItem As String, sVendorSegmentValue As String, sVendorDelimiter As String = "-"
+        Dim sVendorSmartPart As String = "", oItem As SAPbobsCOM.Items, oAtlCat As SAPbobsCOM.AlternateCatNum, iret, ierr As Integer, serr As String
         Try
 
             'For each segment translate to vendor value using the dictionary by segment lookup
             'Store the new vendor smart part in the configured item.
 
-            'templateResponse = oCIS_API.GetConfigurationTemplateData(oProducListConfig.ModelId, Nothing)
-            sSmartPartArray = oProducListConfig.SmartPart.Split("-")
-
-            'sSmartPartTemplateIn = "{SERIES}{Test1}{Test2}"
-            'sSmartPartTemplate = sSmartPartTemplateIn.Replace("}{", "},{")
-            'sSmartPartTemplate = sSmartPartTemplate.Replace("{", "")
-            'sSmartPartTemplate = sSmartPartTemplate.Replace("}", "")
-            'sSmartPartTemplateArray = sSmartPartTemplate.Split(",")
-
-            'dictSmartPart = New Dictionary(Of String, String)
-            'For i = 0 To sSmartPartTemplateArray.Count - 1
-            '    sKey = sSmartPartTemplateArray(i)
-            '    sCISSegment = sSmartPartArray(i)
-            '    dictSmartPart.Add(sKey, sCISSegment)
-            'Next
-
             'get list of vendors with templates for the SERIES
             rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
             rs2 = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
-            sSQL = "SELECT T0.""ItemCode"", T0.""CardCode"", T0.""Substitute"", T0.""Descriptio"" FROM OSCN T0 WHERE T0.""ItemCode"" = '" & sSeries & "" '"
+            rs3 = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+
+            sSQL = "SELECT T0.""ItemCode"", T0.""CardCode"", T0.""Substitute"", T0.""Descriptio"" FROM OSCN T0 WHERE T0.""ItemCode"" = '" & sSeries & "'"
             rs.DoQuery(sSQL)
             Do While Not rs.EoF
                 'For each Vendor
@@ -8584,24 +8583,71 @@ next_item:
                 For j = 0 To sVendorMapArray.Count - 1
                     'For each Series/Category in the vendor map
 
-                    'Three part key to get substitution
-                    '1. ItemCode = Segment value, i.e. the smart part segment value.
-                    '2. Category from Vendor Map - match to U_JC1_CISCatg
+                    '1. Find the itemcode from the Category in the configuration smartpart
                     sVendorSegmentCategory = sVendorMapArray(j) 'Vendor Segment/Category from map - from Series lookup
-                    '3. The Vendor 
+                    sVendorSegmentItem = getVendorSegmentItem(sVendorSegmentCategory, smartpartArray)
+                    If sVendorSegmentItem = "" Then
+                        GoTo next_seg 'no itemcode found in CIS so skip segment
+                    End If
 
+                    '2. Look up the Vendor segment value
+                    sVendorSegmentValue = ""
+                    sSQL2 = "SELECT T1.""Substitute""FROM OITM T0  INNER JOIN OSCN T1 ON T0.""ItemCode"" = T1.""ItemCode"" WHERE T0.""ItemCode"" = '" & sVendorSegmentItem & "' and  T1.""CardCode"" = '" & sVendor & "'"
+                    rs2.DoQuery(sSQL2)
+                    If rs.RecordCount > 0 Then
+                        sVendorSegmentValue = rs.Fields.Item(0).Value 'The substitue segment value
+                    End If
 
-                    'Look up the 
-                    'Get the CIS value
-
-                    sSQL2 = "SELECT T1.""Substitute""FROM OITM T0  INNER JOIN OSCN T1 ON T0.""ItemCode"" = T1.""ItemCode"" WHERE T0.""U_JC1_SPSegment"" = 'S1-' and T0.""U_JC1_CISCatg"" = '" & sVendorSegmentCategory & "' and  T1.""CardCode"" = '" & sVendor & "'"
-
-
-
-
-
+                    '3. Append to the vendor smart part
+                    If sVendorSegmentValue.Trim <> "" Then
+                        If sVendorSmartPart.Trim > "" Then
+                            sVendorSegmentValue = sVendorSmartPart & sVendorDelimiter
+                        End If
+                        sVendorSmartPart = sVendorSmartPart & sVendorSegmentValue
+                    End If
+next_seg:
                 Next
 
+                'Update the vendor smart part for the configured item BOM
+                oAtlCat = oCompany.GetBusinessObject(BoObjectTypes.oAlternateCatNum)
+                sSQL3 = "SELECT * FROM OSCN T0 WHERE T0.""ItemCode"" = '" & sBOM & " ' and  T0.""CardCode"" = '" & sVendor & "'"
+                rs3.DoQuery(sSQL3)
+                If rs3.RecordCount > 0 Then
+                    'update existing
+                    oAtlCat.Browser.Recordset = rs3
+                    oAtlCat.Browser.MoveFirst()
+                    If oAtlCat.Substitute = sVendorSmartPart Then
+                        'do nothing it is already correct
+                    Else
+                        'update
+                        oAtlCat.Substitute = sVendorSmartPart
+                        iret = oAtlCat.Update
+                        If iret = 0 Then
+                            'no problem
+                        Else
+                            oCompany.GetLastError(ierr, serr)
+                            Dim ex As New Exception("HandleVendorSmartPart: " & serr)
+                            Throw ex
+                        End If
+
+                    End If
+
+
+                Else
+                    oAtlCat.CardCode = sVendor
+                    oAtlCat.ItemCode = sBOM
+                    oAtlCat.Substitute = sVendorSmartPart
+                    iret = oAtlCat.Add
+                    If iret = 0 Then
+                        'no problem
+                    Else
+                        oCompany.GetLastError(ierr, serr)
+                        Dim ex As New Exception("HandleVendorSmartPart: " & serr)
+                        Throw ex
+                    End If
+
+
+                End If
 
 
             Loop
@@ -8615,6 +8661,22 @@ next_item:
 
 
     End Sub
+    Private Function getVendorSegmentItem(sVendorSegmentCategory As String, smartpartArray As JsonArray) As String
+        Dim i As Integer, ItemCode As String, jsObject As JsonObject
+
+        ItemCode = ""
+        For i = 0 To smartpartArray.Count - 1
+            jsObject = smartpartArray(i)
+            If jsObject("Category") = sVendorSegmentCategory Then
+                ItemCode = jsObject("ItemCode")
+                Exit For
+            End If
+
+
+        Next
+        Return ItemCode.Trim
+
+    End Function
     Public Function USTC_PopulateJSUDFArray(oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef jsUDFArray As JsonArray)
         'Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
         Dim QuestionIDTag, sLoc, sUDFName, sUDFValue As String
