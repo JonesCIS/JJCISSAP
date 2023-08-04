@@ -130,6 +130,7 @@ Public Class clsCISDLL2
     Public sBomUOM As String
     Public sUOMArray() As String
     Public bVndMkBuy As Boolean
+    Private sFirstItemCode As String = ""
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -8065,6 +8066,7 @@ Next_line:
                                         If sItemGroup = FIRSTITEMGROUP And sFirstItemGroup = "" Then
                                             'Look up the item group of the first item to use on BOM
                                             ValidateItemCode(sItemCode.Trim, oCompany, sFirstItemGroup)
+                                            sFirstItemCode = sItemCode
                                         End If
 
                                         dTotalFeet = 0
@@ -8399,7 +8401,10 @@ next_item:
                             Trace.WriteLine(oProducListConfig.ToString)
                             Trace.WriteLine(oProducListConfigContents.Length.ToString)
 
-                            CheckSmartPartProductList(oProducListConfig.SmartPart.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType, dQtyDivide, sDescription)
+                            If bBuy = False Then
+                                CheckSmartPartProductList(oProducListConfig.SmartPart.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType, dQtyDivide, sDescription)
+                            End If
+
                         End If
 
                     ElseIf sBOMSmtPt = "DUPECHECK" Then
@@ -8438,7 +8443,7 @@ next_item:
 
 
 
-                        CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, True, UOMGroup, sUOM)
+                        CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sFirstItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, True, UOMGroup, sUOM)
                     End If
 
 
@@ -8473,7 +8478,7 @@ next_item:
                         End If
                     End If
 
-                    If bBomExists = False Then
+                    If bBomExists = False And bBuy = False Then
                         CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
                     Else
                         'not needed
@@ -8483,7 +8488,7 @@ next_item:
 
                     End If
 
-                Else
+                Else 'bCreate = true
                     sLoc = "60"
                     If bBOMSmtPt = True Then
                         sBOM = oProducListConfig.SmartPart.Trim
@@ -8509,20 +8514,22 @@ next_item:
                     'Create the BOM item
                     sLoc = "70"
 
-                    CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False, UOMGroup, sUOM)
+                    CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sFirstItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False, UOMGroup, sUOM)
 
                     'Create the BOM
                     sLoc = "80"
                     SetStatusBarMessage(oApplication, "CreateBOM(oProducListConfig ")
-                    If bBuy Then
-                        'Update vendor smart parts:
-                        HandleVendorSmartPart(oProducListConfig, smartpartArray, sSeries, sBOM)
-
-                    Else
+                    If bBuy = False Then
+                        'Create the BOM - not needed if buying.
                         CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
                     End If
 
 
+                End If
+
+                If bBuy Then
+                    'Update vendor smart parts:
+                    HandleVendorSmartPart(oProducListConfig, smartpartArray, sSeries, sFirstItemCode)
                 End If
 
                 sLoc = "90"
@@ -8560,7 +8567,7 @@ next_item:
         Dim dictSmartPart As Dictionary(Of String, String)
         Dim rs, rs2, rs3 As SAPbobsCOM.Recordset, sSQL, sSQL2, sSQL3, sVendor, sSubstitute, sVendorMap, sVendorMapArray() As String
         Dim sVendorSegmentCategory, sVendorSegmentItem As String, sVendorSegmentValue As String, sVendorDelimiter As String = "-"
-        Dim sVendorSmartPart As String = "", oItem As SAPbobsCOM.Items, oAtlCat As SAPbobsCOM.AlternateCatNum, iret, ierr As Integer, serr As String
+        Dim sVendorSmartPart As String = "", oItem As SAPbobsCOM.Items, oAtlCat As SAPbobsCOM.AlternateCatNum, iret, ierr As Integer, serr, sMsg As String
         Try
 
             'For each segment translate to vendor value using the dictionary by segment lookup
@@ -8571,7 +8578,7 @@ next_item:
             rs2 = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
             rs3 = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
 
-            sSQL = "SELECT T0.""ItemCode"", T0.""CardCode"", T0.""Substitute"", T0.""Descriptio"" FROM OSCN T0 WHERE T0.""ItemCode"" = '" & sSeries & "'"
+            sSQL = "SELECT T0.""ItemCode"", T0.""CardCode"", T0.""Substitute"", T0.""Descriptio"" FROM OSCN  T0 WHERE T0.""ItemCode"" = '" & sSeries & "'"
             rs.DoQuery(sSQL)
             Do While Not rs.EoF
                 'For each Vendor
@@ -8579,6 +8586,7 @@ next_item:
                 sSubstitute = rs.Fields.Item(2).Value
                 sVendorMap = rs.Fields.Item(3).Value
                 sVendorMapArray = sVendorMap.Split(",")
+                sVendorSmartPart = ""
                 'iterate the vendor template 
                 For j = 0 To sVendorMapArray.Count - 1
                     'For each Series/Category in the vendor map
@@ -8594,14 +8602,21 @@ next_item:
                     sVendorSegmentValue = ""
                     sSQL2 = "SELECT T1.""Substitute""FROM OITM T0  INNER JOIN OSCN T1 ON T0.""ItemCode"" = T1.""ItemCode"" WHERE T0.""ItemCode"" = '" & sVendorSegmentItem & "' and  T1.""CardCode"" = '" & sVendor & "'"
                     rs2.DoQuery(sSQL2)
-                    If rs.RecordCount > 0 Then
-                        sVendorSegmentValue = rs.Fields.Item(0).Value 'The substitue segment value
+                    If rs2.RecordCount > 1 Then
+                        'This is an duplicate error. The Vendor has more that one entry for a given category.
+                        sMsg = " Duplicate Catalog "
+                        Dim ex As New Exception(sMsg)
+
+                    ElseIf rs.RecordCount > 0 Then
+                        sVendorSegmentValue = rs2.Fields.Item(0).Value 'The substitue segment value
                     End If
 
                     '3. Append to the vendor smart part
                     If sVendorSegmentValue.Trim <> "" Then
-                        If sVendorSmartPart.Trim > "" Then
-                            sVendorSegmentValue = sVendorSmartPart & sVendorDelimiter
+                        If sVendorSmartPart.Trim = "" Then
+                            'Do nothing - this is the first segment so no delimiter
+                        Else
+                            sVendorSmartPart = sVendorSmartPart & sVendorDelimiter
                         End If
                         sVendorSmartPart = sVendorSmartPart & sVendorSegmentValue
                     End If
@@ -8610,7 +8625,7 @@ next_seg:
 
                 'Update the vendor smart part for the configured item BOM
                 oAtlCat = oCompany.GetBusinessObject(BoObjectTypes.oAlternateCatNum)
-                sSQL3 = "SELECT * FROM OSCN T0 WHERE T0.""ItemCode"" = '" & sBOM & " ' and  T0.""CardCode"" = '" & sVendor & "'"
+                sSQL3 = "SELECT * FROM OSCN T0 WHERE T0.""ItemCode"" = '" & sBOM & "' and  T0.""CardCode"" = '" & sVendor & "'"
                 rs3.DoQuery(sSQL3)
                 If rs3.RecordCount > 0 Then
                     'update existing
@@ -8646,9 +8661,9 @@ next_seg:
                         Throw ex
                     End If
 
-
                 End If
 
+                rs.MoveNext()
 
             Loop
 
@@ -8667,7 +8682,7 @@ next_seg:
         ItemCode = ""
         For i = 0 To smartpartArray.Count - 1
             jsObject = smartpartArray(i)
-            If jsObject("Category") = sVendorSegmentCategory Then
+            If UCase(jsObject("Category")) = UCase(sVendorSegmentCategory) Then
                 ItemCode = jsObject("ItemCode")
                 Exit For
             End If
@@ -8800,6 +8815,8 @@ Next_item1:
             End If
             If UCase(SCustItemDesc) = "SMARTPART" Then
                 sDescription = oProducListConfig.ModelName & " - " & oProducListConfig.SmartPart
+            ElseIf UCase(SCustItemDesc) = "MODEL" Then
+                sDescription = oProducListConfig.ModelName
             ElseIf UCase(SCustItemDesc) = "SMARTPARTONLY" Then
                 sDescription = oProducListConfig.SmartPart
             ElseIf UCase(SCustItemDesc) = "SMARTPARTFULL" Then
@@ -10041,7 +10058,12 @@ Next_Bom_Item:
                         jsOITM("PurchaseItem") = BoYesNoEnum.tYES.ToString
                     Case Else 'Production
                         jsOITM("InventoryItem") = BoYesNoEnum.tYES.ToString
-                        jsOITM("PurchaseItem") = BoYesNoEnum.tNO.ToString
+                        If bVndMkBuy = True Then
+                            jsOITM("PurchaseItem") = BoYesNoEnum.tYES.ToString
+                        Else
+                            jsOITM("PurchaseItem") = BoYesNoEnum.tNO.ToString
+                        End If
+
                 End Select
 
                 jsOITM("PurchaseItem") = BoYesNoEnum.tNO.ToString
@@ -10073,9 +10095,12 @@ Next_Bom_Item:
             Else 'Service Layer = false
 
                 msg = "1.2"
-                Dim oItem As SAPbobsCOM.Items, iRet, iErr As Integer, sErr As String
+                Dim oItem, oItemDefault As SAPbobsCOM.Items, iRet, iErr As Integer, sErr As String
 
                 oItem = oCompany.GetBusinessObject(BoObjectTypes.oItems)
+                oItemDefault = oCompany.GetBusinessObject(BoObjectTypes.oItems)
+
+
                 If bUpdate Then
                     msg = "1.2.3"
                     bOK = oItem.GetByKey(sItemCode)
@@ -10129,6 +10154,19 @@ Next_Bom_Item:
                     If UCase(sCompanyCustomized) = "VISION33" Then
                         oItem.WarrantyTemplate = "Bronze Warranty"
                         oItem.PurchaseItem = BoYesNoEnum.tYES
+                    End If
+                End If
+
+
+                If bVndMkBuy Then
+                    oItem.PurchaseItem = BoYesNoEnum.tYES
+                    'try to  look up series item for defaults
+                    If sFirstItemCode.Trim <> "" Then
+                        If oItemDefault.GetByKey(sFirstItemCode) Then
+                            oItem.Manufacturer = oItemDefault.Manufacturer
+                            oItem.Mainsupplier = oItemDefault.Mainsupplier
+                            oItem.ItemsGroupCode = oItemDefault.ItemsGroupCode
+                        End If
                     End If
                 End If
 
