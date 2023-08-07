@@ -7783,7 +7783,7 @@ Next_line:
         Dim oProducListConfigContents() As CIS_API.clsProductListQuestion
         Dim oQuestion As New CIS_API.clsProductListQuestion
         Dim oQuestions() As CIS_API.clsProductListQuestion
-        Dim bBomFound, bBomExists As Boolean, dQty As Double
+        Dim bItemFound, bBomExists As Boolean, dQty As Double
         Dim sFirstItemDesc As String = "", dRD_DoorWidth, dRD_DoorHeight As Double
         Dim sFirstItemGroup As String = ""
         Dim sSmartItmGrp As String = ""
@@ -8323,7 +8323,7 @@ next_item:
 
             sLoc = "25"
 
-            IsItABuyItem(bBuy, sSeries)
+            IsItABuyItem(bBuy, sFirstItemCode)
 
 
 
@@ -8369,14 +8369,15 @@ next_item:
                     'Next
                     '''''
 
-                    'bBomFound = GetItemByItemCode(oCompany, sSmartPartItemCode.Trim, sBOM, oProducListConfig.SmartPart.Trim)
+                    'bItemFound = GetItemByItemCode(oCompany, sSmartPartItemCode.Trim, sBOM, oProducListConfig.SmartPart.Trim)
                     'Else
-                    bBomFound = GetItemByItemCode(oCompany, oProducListConfig.SmartPart.Trim, sBOM, oProducListConfig.SmartPart.Trim)
+                    bItemFound = GetItemByItemCode(oCompany, oProducListConfig.SmartPart.Trim, sBOM, oProducListConfig.SmartPart.Trim)
+                    'if true then itemcode is found but maybe not BOM
                     'End If
                 Else
 
                     sLoc = "30.1"
-                    bBomFound = GetItemByJC1BOM(oCompany, sJC1BOM, sBOM, oProducListConfig.SmartPart.Trim, oProducListConfig)
+                    bItemFound = GetItemByJC1BOM(oCompany, sJC1BOM, sBOM, oProducListConfig.SmartPart.Trim, oProducListConfig)
                 End If
 
                 sLoc = "30.2"
@@ -8384,12 +8385,12 @@ next_item:
                 sDescription = HandleItemDescription(oProducListConfig, B1_Desc_1, B1_Desc_2, sFirstItemGroup, sFirstItemDesc, sBOM)
 
                 sLoc = "40"
-                If bBomFound = True Then
+                If bItemFound = True Then
                     'If 
 
                     If bBOMSmtPt = True Then
                         sLoc = "40.1"
-                        'Check if the product list has changed
+                        'Check if Bom exists or the product list has changed
                         If bVndSmtPt Then
                             CheckSmartPartProductList(sSmartPartItemCode.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType, dQtyDivide, sDescription)
                         Else
@@ -8402,6 +8403,17 @@ next_item:
                             Trace.WriteLine(oProducListConfigContents.Length.ToString)
 
                             If bBuy = False Then
+                                '
+                                If bBomExists = False And bBuy = False Then
+                                    CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
+                                Else
+                                    'not needed
+                                    'If sCompanyCustomized = "ANDERSON" Then
+                                    '    'Update BOM Item List
+                                    'End If
+
+                                End If
+
                                 CheckSmartPartProductList(oProducListConfig.SmartPart.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType, dQtyDivide, sDescription)
                             End If
 
@@ -8478,15 +8490,7 @@ next_item:
                         End If
                     End If
 
-                    If bBomExists = False And bBuy = False Then
-                        CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
-                    Else
-                        'not needed
-                        'If sCompanyCustomized = "ANDERSON" Then
-                        '    'Update BOM Item List
-                        'End If
 
-                    End If
 
                 Else 'bCreate = true
                     sLoc = "60"
@@ -8578,7 +8582,7 @@ next_item:
             rs2 = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
             rs3 = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
 
-            sSQL = "SELECT T0.""ItemCode"", T0.""CardCode"", T0.""Substitute"", T0.""Descriptio"" FROM OSCN  T0 WHERE T0.""ItemCode"" = '" & sSeries & "'"
+            sSQL = "SELECT T0.""ItemCode"", T0.""CardCode"", T0.""Substitute"", T0.""Descriptio"" FROM OSCN  T0 WHERE T0.""ItemCode"" = '" & sFirstItemCode & "'"
             rs.DoQuery(sSQL)
             Do While Not rs.EoF
                 'For each Vendor
@@ -8603,10 +8607,11 @@ next_item:
                     sSQL2 = "SELECT T1.""Substitute""FROM OITM T0  INNER JOIN OSCN T1 ON T0.""ItemCode"" = T1.""ItemCode"" WHERE T0.""ItemCode"" = '" & sVendorSegmentItem & "' and  T1.""CardCode"" = '" & sVendor & "'"
                     rs2.DoQuery(sSQL2)
                     If rs2.RecordCount > 1 Then
-                        'This is an duplicate error. The Vendor has more that one entry for a given category.
-                        sMsg = " Duplicate Catalog "
+                        'This is an duplicate error. The Vendor has more that one entry for a given Item.
+                        'Or maybe this can never happen!
+                        sMsg = " Duplicate Catalog Vendor: " & sVendor & " Category: " & sVendorSegmentItem
                         Dim ex As New Exception(sMsg)
-
+                        Throw ex
                     ElseIf rs.RecordCount > 0 Then
                         sVendorSegmentValue = rs2.Fields.Item(0).Value 'The substitue segment value
                     End If
@@ -8625,7 +8630,7 @@ next_seg:
 
                 'Update the vendor smart part for the configured item BOM
                 oAtlCat = oCompany.GetBusinessObject(BoObjectTypes.oAlternateCatNum)
-                sSQL3 = "SELECT * FROM OSCN T0 WHERE T0.""ItemCode"" = '" & sBOM & "' and  T0.""CardCode"" = '" & sVendor & "'"
+                sSQL3 = "SELECT * FROM OSCN T0 WHERE T0.""ItemCode"" = '" & oProducListConfig.SmartPart.Trim & "' and  T0.""CardCode"" = '" & sVendor & "'"
                 rs3.DoQuery(sSQL3)
                 If rs3.RecordCount > 0 Then
                     'update existing
@@ -8649,8 +8654,9 @@ next_seg:
 
 
                 Else
+                    oAtlCat = oCompany.GetBusinessObject(BoObjectTypes.oAlternateCatNum)
                     oAtlCat.CardCode = sVendor
-                    oAtlCat.ItemCode = sBOM
+                    oAtlCat.ItemCode = oProducListConfig.SmartPart.Trim
                     oAtlCat.Substitute = sVendorSmartPart
                     iret = oAtlCat.Add
                     If iret = 0 Then
