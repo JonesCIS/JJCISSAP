@@ -6938,10 +6938,7 @@ OneLineOnly:
 
         Finally
             oForm.Freeze(False)
-
-
         End Try
-
 
     End Sub
 

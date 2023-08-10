@@ -131,6 +131,7 @@ Public Class clsCISDLL2
     Public sUOMArray() As String
     Public bVndMkBuy As Boolean
     Private sFirstItemCode As String = ""
+    Private bBuy As Boolean = False
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -143,7 +144,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.89"
+        sVersion = "17.90"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -181,7 +182,6 @@ Public Class clsCISDLL2
                 SAPDBName = "SBOTESTUS"
                 SAPUser = "manager"
                 SAPPassword = "Duffy01!"
-
             End If
 
             bUseTrusted = False
@@ -1140,6 +1140,7 @@ next_item:
         Dim objMain, objDet As JsonObject
         dtstart = Now
         itemidResponse = ""
+        Dim sErrMsg As String
 
 
         Try
@@ -1529,7 +1530,7 @@ Skip_Item:
             sData = oJsonReturn("data")
             BatchData = sData
 
-            sLoc = "9 " & sData
+            sLoc = "9.0 "
 
             sr = New StringReader(sData)
             firstLine = sr.ReadLine 'the first line is the delimiter of the responses
@@ -1540,7 +1541,7 @@ Skip_Item:
 
             Dim al As ArrayList, nextStart As Integer, sResponse As String
 
-            sLoc = "9.1 " & sData
+            sLoc = "9.1 "
 
             'splitting responses did not work for the long delimiter
             'scan through the string and split into an array
@@ -1554,7 +1555,7 @@ Skip_Item:
             Loop
 
 
-            sLoc = "9.2 " & sData
+            sLoc = "9.2 "
 
             'result list has two extra elements at end
             'ignore them
@@ -1571,7 +1572,7 @@ Skip_Item:
             Next
 
 
-            sLoc = "9.3 " & sData
+            sLoc = "9.3 "
 
             w.WriteStartObject()
             w.WriteMember("success")
@@ -1583,7 +1584,7 @@ Skip_Item:
 
             'Write Array of Items here from service layer data
 
-            sLoc = "10 " & sData
+            sLoc = "10 "
             Dim oItemJson As JsonObject, ar1 As String(), strPrice, calcPrice, msg As String, iPos As Integer
             strPrice = ""
             msg = "start"
@@ -1672,156 +1673,176 @@ Skip_Item:
 
                 Else 'Standard price handling
                     oneResponse = arParse(i)
+                    If oneResponse.Contains("""error""") Then
+                        oItemJson = objitems(k)
+                        itemidResponse = oItemJson("itemid")
+                        sErrMsg = "Item: " & itemidResponse & " " & oneResponse
+                        Dim ex As New Exception(sErrMsg)
+                        Throw ex
+                    End If
+
                     jsResponse = ParseResponse(oneResponse)
 
-                    Select Case j
-
-                        Case 0
 
 
-                            dealerprice = 0
-                            description = ""
-                            customerPrice = 0
-                            dCost = 0
-                            sTaxable = "0"
-                            oPriceBreaks = Nothing
-                            msg = ""
+                        Select Case j
 
-                            oItemJson = objitems(k)
-                            itemidResponse = oItemJson("itemid")
-                            sVatLiable = jsResponse("VatLiable")
-                            Try
-                                AvgStdPrice = jsResponse("AvgStdPrice").ToString
-                            Catch ex As Exception
-                                AvgStdPrice = "0.0"
-                            End Try
+                            Case 0
 
-                            sTaxable = GetTaxable(sVatLiable)
-                            '
-                            description = ""
 
-                            Try
-                                JC1_SPSegment = jsResponse("U_JC1_SPSegment")
-                                If JC1_SPSegment.Trim <> "" Then
-                                    description = JC1_SPSegment
+                                dealerprice = 0
+                                description = ""
+                                customerPrice = 0
+                                dCost = 0
+                                sTaxable = "0"
+                                oPriceBreaks = Nothing
+                                msg = ""
+
+                                oItemJson = objitems(k)
+                                itemidResponse = oItemJson("itemid")
+                                'if the jsresponse contains an error then just send the error
+
+
+
+                                sVatLiable = jsResponse("VatLiable")
+                                Try
+                                    AvgStdPrice = jsResponse("AvgStdPrice").ToString
+                                Catch ex As Exception
+                                    AvgStdPrice = "0.0"
+                                End Try
+
+                                sTaxable = GetTaxable(sVatLiable)
+                                '
+                                description = ""
+
+                                If IsNothing(jsResponse("U_JC1_SPSegment")) Then
+                                    jsResponse("U_JC1_SPSegment") = ""
                                 End If
-                            Catch ex As Exception
-                                'no problem
-                            End Try
+                                Try
+                                    JC1_SPSegment = jsResponse("U_JC1_SPSegment")
+                                    If JC1_SPSegment.Trim <> "" Then
+                                        description = JC1_SPSegment
+                                    End If
+                                Catch ex As Exception
+                                    'no problem
+                                End Try
 
 
-                            j = 1
-                            GoTo Next_I
+                                j = 1
+                                GoTo Next_I
 
-                        Case 1
+                            Case 1
 
-                            strPrice = jsResponse("Price").ToString
-                            iPos = InStr(1, strPrice, "E", CompareMethod.Text)
-                            If iPos > 0 Then
-                                ar1 = strPrice.Split("E")
-                                'msg = ar1(0)
-                                calcPrice = Replace(ar1(0), ",", "")
-                                calcPrice = Replace(calcPrice, ".", "")
-                                price = calcPrice
-                                msg = "top " & calcPrice
-                            Else
+                                strPrice = jsResponse("Price").ToString
+                                iPos = InStr(1, strPrice, "E", CompareMethod.Text)
+                                If iPos > 0 Then
+                                    ar1 = strPrice.Split("E")
+                                    'msg = ar1(0)
+                                    calcPrice = Replace(ar1(0), ",", "")
+                                    calcPrice = Replace(calcPrice, ".", "")
+                                    price = calcPrice
+                                    msg = "top " & calcPrice
+                                Else
+                                    iPos = InStr(1, strPrice, ".", CompareMethod.Text)
+                                    If iPos > 0 Then
+                                        ar1 = strPrice.Split(".")
+                                        strPrice = ar1(0) & "." & Left(ar1(1), 3)
+                                        price = strPrice
+                                        price = Math.Round(price, 3)
+                                    Else
+                                        price = strPrice
+                                    End If
+                                    msg = iPos.ToString & ": " & strPrice
+
+                                End If
+                                'price = jsResponse("Price").ToString
+                                'price = Math.Round(price, 4)
+                                sPriceCurrency = jsResponse("Currency")
+                                If sPriceCurrency <> sB1Currency Then
+                                    xrate1 = GetExchangeRateSL(sPriceCurrency, dDate)
+                                    xrate1 = Math.Round(xrate1, 4)
+                                    price = Math.Round(price * xrate1, 3)
+                                End If
+
+                                customerPrice = price
+                                j = 2
+                                GoTo Next_I
+
+                            Case 2
+
+                                If Not IsNumeric(sCostList) Then
+                                    dCost = AvgStdPrice
+                                ElseIf sCostList = "0" Then
+                                    dCost = AvgStdPrice
+                                Else
+                                    dCost = jsResponse("Price").ToString
+                                End If
+
+                                j = 3
+
+                                GoTo Next_I
+
+
+                            Case 3
+
+
+                                objItem = objitems(k)
+                                itemid = objItem("itemid").ToString
+                                clientid = objItem("clientid").ToString
+                                quantity = objItem("quantity").ToDouble
+                                tempPrice = jsResponse("Price").ToString
+
+                                If sPriceCurrency <> sB1Currency Then
+                                    'xrate1 = GetExchangeRateSL(sPriceCurrency, dDate)
+                                    'xrate1 = Math.Round(xrate1, 4)
+                                    tempPrice = Math.Round(tempPrice * xrate1, 3)
+                                End If
+                                strPrice = tempPrice.ToString
                                 iPos = InStr(1, strPrice, ".", CompareMethod.Text)
                                 If iPos > 0 Then
                                     ar1 = strPrice.Split(".")
                                     strPrice = ar1(0) & "." & Left(ar1(1), 3)
-                                    price = strPrice
-                                    price = Math.Round(price, 3)
+                                    tempPrice = strPrice
+                                    dealerprice = Math.Round(tempPrice, 3)
+
                                 Else
-                                    price = strPrice
+                                    dealerprice = strPrice
                                 End If
+
+
                                 msg = iPos.ToString & ": " & strPrice
 
-                            End If
-                            'price = jsResponse("Price").ToString
-                            'price = Math.Round(price, 4)
-                            sPriceCurrency = jsResponse("Currency")
-                            If sPriceCurrency <> sB1Currency Then
-                                xrate1 = GetExchangeRateSL(sPriceCurrency, dDate)
-                                xrate1 = Math.Round(xrate1, 4)
-                                price = Math.Round(price * xrate1, 3)
-                            End If
 
-                            customerPrice = price
-                            j = 2
-                            GoTo Next_I
+                                'dealerprice = Math.Round(dealerprice, 4)
+                                oPriceBreaks = jsResponse("PriceBreaks")
 
-                        Case 2
+                                'If dealerid <> 1 And iMSRP_PRICELIST > 0 Then
+                                '    'the customer will get the msrp - override the dealer price
+                                '    price = jsResponse("Price").ToString
 
-                            If Not IsNumeric(sCostList) Then
-                                dCost = AvgStdPrice
-                            ElseIf sCostList = "0" Then
-                                dCost = AvgStdPrice
-                            Else
-                                dCost = jsResponse("Price").ToString
-                            End If
+                                'End If
+                                If CInt(clientid) >= 67 Then
+                                    j = j
+                                End If
 
-                            j = 3
-
-                            GoTo Next_I
-
-
-                        Case 3
-
-
-                            objItem = objitems(k)
-                            itemid = objItem("itemid").ToString
-                            clientid = objItem("clientid").ToString
-                            quantity = objItem("quantity").ToDouble
-                            tempPrice = jsResponse("Price").ToString
-
-                            If sPriceCurrency <> sB1Currency Then
-                                'xrate1 = GetExchangeRateSL(sPriceCurrency, dDate)
-                                'xrate1 = Math.Round(xrate1, 4)
-                                tempPrice = Math.Round(tempPrice * xrate1, 3)
-                            End If
-                            strPrice = tempPrice.ToString
-                            iPos = InStr(1, strPrice, ".", CompareMethod.Text)
-                            If iPos > 0 Then
-                                ar1 = strPrice.Split(".")
-                                strPrice = ar1(0) & "." & Left(ar1(1), 3)
-                                tempPrice = strPrice
-                                dealerprice = Math.Round(tempPrice, 3)
-
-                            Else
-                                dealerprice = strPrice
-                            End If
-
-
-                            msg = iPos.ToString & ": " & strPrice
-
-
-                            'dealerprice = Math.Round(dealerprice, 4)
-                            oPriceBreaks = jsResponse("PriceBreaks")
-
-                            'If dealerid <> 1 And iMSRP_PRICELIST > 0 Then
-                            '    'the customer will get the msrp - override the dealer price
-                            '    price = jsResponse("Price").ToString
-
-                            'End If
-
-                            WriteOneItem(w, clientid, itemid, False, quantity, description, customerPrice, dCost, sTaxable, dealerprice, oPriceBreaks, msg)
-                            j = 4
+                                WriteOneItem(w, clientid, itemid, False, quantity, description, customerPrice, dCost, sTaxable, dealerprice, oPriceBreaks, msg)
+                                j = 4
 
 
 
 
-                    End Select
+                        End Select
 
 
 
 
 
 
-                    j = 0
-                    k = k + 1
+                        j = 0
+                        k = k + 1
 
 
-                End If 'regular pricing
+                    End If 'regular pricing
 
 
 Next_I:
@@ -1858,7 +1879,7 @@ Next_I:
                 sLoc = "Error Item:" & itemidResponse & " !!! Location:" & sLoc
             End If
 
-            Dim ex1 As New Exception("CISDLL2.GETITEMINFO " & sLoc & " " & ex.Message & " | " & ex.StackTrace)
+            Dim ex1 As New Exception("CISDLL2.GETITEMINFO " & sLoc & " " & ex.Message)
             Throw ex1
 
         End Try
@@ -7800,7 +7821,6 @@ Next_line:
         Dim dBaseCost As Double, iUOM As Integer
         Dim SAPB1UOM As String = "", UOMGroup As String = "", sSeries As String = ""
         Dim jso As JsonObject, sLoc As String
-        Dim bBuy As Boolean = False
         Dim sUDFName As String, sUDFValue As String, jsObj As JsonObject
         Dim smartpartArray As JsonArray
         Dim smartpartItem As JsonObject
@@ -8372,8 +8392,6 @@ next_item:
                     'bItemFound = GetItemByItemCode(oCompany, sSmartPartItemCode.Trim, sBOM, oProducListConfig.SmartPart.Trim)
                     'Else
                     bItemFound = GetItemByItemCode(oCompany, oProducListConfig.SmartPart.Trim, sBOM, oProducListConfig.SmartPart.Trim)
-                    'if true then itemcode is found but maybe not BOM
-                    'End If
                 Else
 
                     sLoc = "30.1"
@@ -8404,15 +8422,15 @@ next_item:
 
                             If bBuy = False Then
                                 '
-                                If bBomExists = False And bBuy = False Then
-                                    CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
-                                Else
-                                    'not needed
-                                    'If sCompanyCustomized = "ANDERSON" Then
-                                    '    'Update BOM Item List
-                                    'End If
+                                'If bBomExists = False And bBuy = False Then
+                                '    CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
+                                'Else
+                                '    'not needed
+                                '    'If sCompanyCustomized = "ANDERSON" Then
+                                '    '    'Update BOM Item List
+                                '    'End If
 
-                                End If
+                                'End If
 
                                 CheckSmartPartProductList(oProducListConfig.SmartPart.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType, dQtyDivide, sDescription)
                             End If
@@ -9092,7 +9110,7 @@ Next_item1:
         Dim bBOM_OK As Boolean, sBody As String, bFirst As Boolean
         Dim oOITM As SAPbobsCOM.Items, oBOM As SAPbobsCOM.ProductTrees
         Dim jsItem, jsBOM, ProductTreeStage As JsonObject, ProductTreeStages, ProductTreeLines As JsonArray
-        Dim bAddBom As Boolean, sMethod, sItemCode2, sSmartpart As String, s As String
+        Dim bAddBom As Boolean, sMethod, sItemCode2, sSmartpart As String, s, ar() As String
 
         sSmartpart = oProducListConfig.SmartPart.Trim()
 
@@ -9104,6 +9122,13 @@ Next_item1:
 
             If sCompanyCustomized = "ANDERSON" Or sBOMSmtPt = "DUPECHECK" Then
                 bBOM_OK = True
+
+                ar = oProducListConfig.SmartPart.Trim.Split("-")
+                If ar.Count = 1 And bVndMkBuy = True Then
+                    'No BOM - Just the Series Item.
+                    Exit Sub
+                End If
+
             Else
                 bBOM_OK = GetItemByJC1BOM(oCompany, sJC1BOM, sBOM, sItemCode, oProducListConfig)
                 Exit Sub
@@ -9115,7 +9140,12 @@ Next_item1:
 
             jsBOM = GetOneBOM(oCompany, sItemCode, oBOM, bAddBom)
 
+
+
             Dim NewProductTreeLines As JsonArray = HandleBOMItemsSL(jsBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany, dQtyDivide, False)
+
+
+
 
             Trace.WriteLine("Handle")
 
@@ -9134,10 +9164,15 @@ Next_item1:
             End If
             For Each ProductTreeLine In ProductTreeLines
                 If ProductTreeLine("ItemType") = ProductionItemType.pit_Item.ToString Then
-                    sSeg = ";ItemId:" & ProductTreeLine("ItemCode").Trim
-                    sJC1BOMNew &= sSeg
-                    sSeg = ";Quantity:" & ProductTreeLine("Quantity").ToString
-                    sJC1BOMNew &= sSeg
+
+                    If ProductTreeLine("ItemCode").Trim = sItemCode.Trim Then
+                        'The header item cannot be in the item list
+                    Else
+                        sSeg = ";ItemId:" & ProductTreeLine("ItemCode").Trim
+                        sJC1BOMNew &= sSeg
+                        sSeg = ";Quantity:" & ProductTreeLine("Quantity").ToString
+                        sJC1BOMNew &= sSeg
+                    End If
                 End If
             Next
 
@@ -9152,10 +9187,9 @@ Next_item1:
                 oJson = Get_PostJson(sMethod, "ProductTrees('" & sItemCode & "')", jsBOM.ToString)
             Else
 
-                oOITM = oCompany.GetBusinessObject(BoObjectTypes.oItems)
+
 
                 ''''Copy the lines to the Bom
-                '''
                 oBOM.ProductDescription = sDescription
                 ProductTreeStages = jsBOM("ProductTreeStages")
                 For Each ProductTreeStage In ProductTreeStages
@@ -9246,14 +9280,13 @@ Next_item1:
                     Throw ex
                 End If
 
-                Trace.WriteLine("Item Not Found")
+                oOITM = oCompany.GetBusinessObject(BoObjectTypes.oItems)
                 bFound = oOITM.GetByKey(sItemCode.Trim)
                 If bFound = False Then
+                    Trace.WriteLine("Item Not Found")
                     Dim ex As New Exception(" Item Not Found: " & sItemCode.Trim & " ")
-
                     Throw ex
                 End If
-
 
                 'Update the Item
                 Trace.WriteLine("Update the Item")
@@ -9374,6 +9407,8 @@ Next_item1:
             jsBOM.Remove("ProductTreeStages")
         End If
 
+        'If the BOM Item List contains the BOM header item then it must be skipped.
+        'If That is the only item then there is no BOM
 
 
         If bServiceLayer Then
@@ -9529,6 +9564,7 @@ Next_item1:
                                             Else
                                                 ProductTreeLine("ItemType") = ProductionItemType.pit_Item.ToString
                                             End If
+
                                             ProductTreeLines.Add(ProductTreeLine)
 
                                         End If
@@ -10295,9 +10331,14 @@ Next_Bom_Item:
         Dim oProducListQuestion As CIS_API.clsProductListQuestion
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
         Dim sItemCode, sCategory, s As String, dQuantity As Double
-        Dim jsBom As JsonObject
+        Dim jsBom As JsonObject, ar() As String
 
         Try
+            ar = oProducListConfig.SmartPart.Split("-")
+            If bVndMkBuy And ar.Count = 1 Then
+                Exit Sub 'NO BOM - only the SERIES ITEM
+            End If
+
 
             If bServiceLayer Then
 
