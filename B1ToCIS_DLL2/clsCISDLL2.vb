@@ -144,7 +144,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.90"
+        sVersion = "17.91"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -1125,6 +1125,7 @@ next_item:
         Dim objparameters, objItem, objSuccess As JsonObject, iCount As Integer, objitems As JsonArray, dB1Price As Double
         Dim quoteid, customerid, customernumber, dealeraccount, currencycode, itemid, itemidResponse, dealerid, clientid As String, quantity As Double, sQuantity As String
         Dim description, PricelistToUse, sCustomerTaxable As String, dCost As Double, sTaxable, taxable As String, discount, dealerprice As Double
+        Dim cisPriceList As String
         Dim customdata, ar() As String
         Dim EvalSystem, VATLiable As String, LstEvlPric, AvgPrice As Double, oJsonReturn As Jayrock.Json.JsonObject
         Dim ItemPriceReturnParams As New Jayrock.Json.JsonObject, sB1Currency As String, sb As StringBuilder
@@ -1140,7 +1141,7 @@ next_item:
         Dim objMain, objDet As JsonObject
         dtstart = Now
         itemidResponse = ""
-        Dim sErrMsg As String
+        Dim sErrorReason As String
 
 
         Try
@@ -1220,6 +1221,15 @@ next_item:
             sLoc = "3.1"
 
 
+
+            cisPriceList = objparameters("pricelist")
+            If IsNumeric(cisPriceList) Then
+                If CInt(cisPriceList) > 0 Then
+                    PricelistToUse = CInt(cisPriceList)
+                End If
+            End If
+
+
             sLoc = "3.2 "
             '2. If dealerid <> 1 and MSRP not blank then use MSRP
             If dealerid <> 1 Then 'Check for MSRP
@@ -1232,6 +1242,8 @@ next_item:
                     PricelistToUse = iMSRP_PRICELIST.ToString
                 End If
             End If
+
+
 
 
 
@@ -1603,6 +1615,38 @@ Skip_Item:
                     sPrefix = ""
                 End Try
 
+                oneResponse = arParse(i)
+                If oneResponse.Contains("""error""") Then
+                    oItemJson = objitems(k)
+                    itemidResponse = oItemJson("itemid")
+                    sErrorReason = "Item: " & itemidResponse & " " & oneResponse
+                    objItem = objitems(k)
+                    itemid = objItem("itemid").ToString
+                    clientid = objItem("clientid").ToString
+                    quantity = objItem("quantity").ToDouble
+
+                    'write error and goto next
+                    w = New Jayrock.Json.JsonTextWriter
+                    msg = "B1 Item Error"
+                    w.WriteStartObject()
+                    w.WriteMember("success")
+                    w.WriteBoolean(False)
+                    w.WriteMember("resultcode")
+                    w.WriteNumber(-2)
+                    w.WriteMember("results")
+                    w.WriteStartArray()
+                    WriteOneItem(w, clientid, itemid, False, quantity, "", 0.0, 0.0, "0", 0, Nothing, msg, True, sErrorReason)
+                    w.WriteEndArray() 'End Array of Items
+                    Return w.ToString
+                    j = 0
+                    k = k + 1
+                    GoTo Next_I
+
+                    'Dim ex As New Exception(sErrorReason)
+                    'Throw ex
+                End If
+
+
                 If UCase(sCompanyCustomized) = "ANDERSON" And (sPrefix = "BD_" Or sPrefix = "UC_" Or sPrefix = "UG_") Then
                     'Custom Price Handling for Anderson Door
 
@@ -1618,7 +1662,6 @@ Skip_Item:
                     oPriceBreaks = Nothing
                     msg = ""
 
-                    oneResponse = arParse(i)
                     jsResponse = ParseResponse(oneResponse)
 
                     If sPrefix = "UG_" Then
@@ -1672,14 +1715,8 @@ Skip_Item:
                     k = k + 1
 
                 Else 'Standard price handling
-                    oneResponse = arParse(i)
-                    If oneResponse.Contains("""error""") Then
-                        oItemJson = objitems(k)
-                        itemidResponse = oItemJson("itemid")
-                        sErrMsg = "Item: " & itemidResponse & " " & oneResponse
-                        Dim ex As New Exception(sErrMsg)
-                        Throw ex
-                    End If
+
+
 
                     jsResponse = ParseResponse(oneResponse)
 
@@ -1974,7 +2011,7 @@ Next_I:
 
 
     End Function
-    Public Sub WriteOneItem(ByRef w As Jayrock.Json.JsonTextWriter, ByVal clientid As String, ByVal itemid As String, ByVal replacement As Boolean, ByVal quantity As String, description As String, Price As Double, dCost As Double, sTaxable As String, dealerprice As Double, oPriceBreaks As JsonObject, Optional msg As String = "")
+    Public Sub WriteOneItem(ByRef w As Jayrock.Json.JsonTextWriter, ByVal clientid As String, ByVal itemid As String, ByVal replacement As Boolean, ByVal quantity As String, description As String, Price As Double, dCost As Double, sTaxable As String, dealerprice As Double, oPriceBreaks As JsonObject, Optional msg As String = "", Optional bError As Boolean = False, Optional sErrorReason As String = "")
         Dim iTaxable As Integer, s As String, oPriceBreak As JsonObject, oPriceBreaksArray As JsonArray
 
         w.WriteStartObject()
@@ -2047,6 +2084,10 @@ Next_I:
         'w.WriteMember("RubberPrice")
         'w.WriteNumber(Price)
         w.WriteEndObject() ' fields
+        w.WriteMember("error")
+        w.WriteBoolean(bError)
+        w.WriteMember("errorReason")
+        w.WriteString(sErrorReason)
         w.WriteEndObject() ' item array object
 
     End Sub
