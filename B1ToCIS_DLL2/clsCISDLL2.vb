@@ -132,6 +132,9 @@ Public Class clsCISDLL2
     Public bVndMkBuy As Boolean
     Private sFirstItemCode As String = ""
     Private bBuy As Boolean = False
+    Const ERROR_BATCH_FAILURE = -6
+    Const ERROR_FATAL = -99
+
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -1141,7 +1144,8 @@ next_item:
         Dim objMain, objDet As JsonObject
         dtstart = Now
         itemidResponse = ""
-        Dim sErrorReason As String
+        Dim sErrorReason, sReturn As String
+        Dim sOld, sNew As String
 
 
         Try
@@ -1626,24 +1630,24 @@ Skip_Item:
                     quantity = objItem("quantity").ToDouble
 
                     'write error and goto next
-                    w = New Jayrock.Json.JsonTextWriter
-                    msg = "B1 Item Error"
-                    w.WriteStartObject()
-                    w.WriteMember("success")
-                    w.WriteBoolean(False)
-                    w.WriteMember("resultcode")
-                    w.WriteNumber(-2)
-                    w.WriteMember("results")
-                    w.WriteStartArray()
-                    WriteOneItem(w, clientid, itemid, False, quantity, "", 0.0, 0.0, "0", 0, Nothing, msg, True, sErrorReason)
+                    'w = New Jayrock.Json.JsonTextWriter
+                    'msg = "B1 Item Error"
+                    'w.WriteStartObject()
+                    'w.WriteMember("success")
+                    'w.WriteBoolean(False)
+                    'w.WriteMember("resultcode")
+                    'w.WriteNumber(ERROR_BATCH_FAILURE)
+                    'w.WriteMember("results")
+                    'w.WriteStartArray()
+                    WriteOneItem(w, clientid, itemid, False, quantity, "", 0.0, 0.0, "0", 0.0, Nothing, msg, True, sErrorReason)
                     w.WriteEndArray() 'End Array of Items
-                    Return w.ToString
-                    j = 0
-                    k = k + 1
-                    GoTo Next_I
 
-                    'Dim ex As New Exception(sErrorReason)
-                    'Throw ex
+                    sReturn = w.ToString
+                    sOld = """success"":true,""resultcode"":0,"
+                    sNew = """success"":false,""resultcode"":-6, ""messages"": [""Error processing request For item " & "06BR125A3" & ": Entity with the specified value does not exist.""],"
+                    sReturn = sReturn.Replace(sOld, sNew)
+                    Return sReturn
+
                 End If
 
 
@@ -1722,164 +1726,164 @@ Skip_Item:
 
 
 
-                        Select Case j
+                    Select Case j
 
-                            Case 0
-
-
-                                dealerprice = 0
-                                description = ""
-                                customerPrice = 0
-                                dCost = 0
-                                sTaxable = "0"
-                                oPriceBreaks = Nothing
-                                msg = ""
-
-                                oItemJson = objitems(k)
-                                itemidResponse = oItemJson("itemid")
-                                'if the jsresponse contains an error then just send the error
+                        Case 0
 
 
+                            dealerprice = 0
+                            description = ""
+                            customerPrice = 0
+                            dCost = 0
+                            sTaxable = "0"
+                            oPriceBreaks = Nothing
+                            msg = ""
 
-                                sVatLiable = jsResponse("VatLiable")
-                                Try
-                                    AvgStdPrice = jsResponse("AvgStdPrice").ToString
-                                Catch ex As Exception
-                                    AvgStdPrice = "0.0"
-                                End Try
+                            oItemJson = objitems(k)
+                            itemidResponse = oItemJson("itemid")
+                            'if the jsresponse contains an error then just send the error
 
-                                sTaxable = GetTaxable(sVatLiable)
-                                '
-                                description = ""
 
-                                If IsNothing(jsResponse("U_JC1_SPSegment")) Then
-                                    jsResponse("U_JC1_SPSegment") = ""
+
+                            sVatLiable = jsResponse("VatLiable")
+                            Try
+                                AvgStdPrice = jsResponse("AvgStdPrice").ToString
+                            Catch ex As Exception
+                                AvgStdPrice = "0.0"
+                            End Try
+
+                            sTaxable = GetTaxable(sVatLiable)
+                            '
+                            description = ""
+
+                            If IsNothing(jsResponse("U_JC1_SPSegment")) Then
+                                jsResponse("U_JC1_SPSegment") = ""
+                            End If
+                            Try
+                                JC1_SPSegment = jsResponse("U_JC1_SPSegment")
+                                If JC1_SPSegment.Trim <> "" Then
+                                    description = JC1_SPSegment
                                 End If
-                                Try
-                                    JC1_SPSegment = jsResponse("U_JC1_SPSegment")
-                                    If JC1_SPSegment.Trim <> "" Then
-                                        description = JC1_SPSegment
-                                    End If
-                                Catch ex As Exception
-                                    'no problem
-                                End Try
+                            Catch ex As Exception
+                                'no problem
+                            End Try
 
 
-                                j = 1
-                                GoTo Next_I
+                            j = 1
+                            GoTo Next_I
 
-                            Case 1
+                        Case 1
 
-                                strPrice = jsResponse("Price").ToString
-                                iPos = InStr(1, strPrice, "E", CompareMethod.Text)
-                                If iPos > 0 Then
-                                    ar1 = strPrice.Split("E")
-                                    'msg = ar1(0)
-                                    calcPrice = Replace(ar1(0), ",", "")
-                                    calcPrice = Replace(calcPrice, ".", "")
-                                    price = calcPrice
-                                    msg = "top " & calcPrice
-                                Else
-                                    iPos = InStr(1, strPrice, ".", CompareMethod.Text)
-                                    If iPos > 0 Then
-                                        ar1 = strPrice.Split(".")
-                                        strPrice = ar1(0) & "." & Left(ar1(1), 3)
-                                        price = strPrice
-                                        price = Math.Round(price, 3)
-                                    Else
-                                        price = strPrice
-                                    End If
-                                    msg = iPos.ToString & ": " & strPrice
-
-                                End If
-                                'price = jsResponse("Price").ToString
-                                'price = Math.Round(price, 4)
-                                sPriceCurrency = jsResponse("Currency")
-                                If sPriceCurrency <> sB1Currency Then
-                                    xrate1 = GetExchangeRateSL(sPriceCurrency, dDate)
-                                    xrate1 = Math.Round(xrate1, 4)
-                                    price = Math.Round(price * xrate1, 3)
-                                End If
-
-                                customerPrice = price
-                                j = 2
-                                GoTo Next_I
-
-                            Case 2
-
-                                If Not IsNumeric(sCostList) Then
-                                    dCost = AvgStdPrice
-                                ElseIf sCostList = "0" Then
-                                    dCost = AvgStdPrice
-                                Else
-                                    dCost = jsResponse("Price").ToString
-                                End If
-
-                                j = 3
-
-                                GoTo Next_I
-
-
-                            Case 3
-
-
-                                objItem = objitems(k)
-                                itemid = objItem("itemid").ToString
-                                clientid = objItem("clientid").ToString
-                                quantity = objItem("quantity").ToDouble
-                                tempPrice = jsResponse("Price").ToString
-
-                                If sPriceCurrency <> sB1Currency Then
-                                    'xrate1 = GetExchangeRateSL(sPriceCurrency, dDate)
-                                    'xrate1 = Math.Round(xrate1, 4)
-                                    tempPrice = Math.Round(tempPrice * xrate1, 3)
-                                End If
-                                strPrice = tempPrice.ToString
+                            strPrice = jsResponse("Price").ToString
+                            iPos = InStr(1, strPrice, "E", CompareMethod.Text)
+                            If iPos > 0 Then
+                                ar1 = strPrice.Split("E")
+                                'msg = ar1(0)
+                                calcPrice = Replace(ar1(0), ",", "")
+                                calcPrice = Replace(calcPrice, ".", "")
+                                price = calcPrice
+                                msg = "top " & calcPrice
+                            Else
                                 iPos = InStr(1, strPrice, ".", CompareMethod.Text)
                                 If iPos > 0 Then
                                     ar1 = strPrice.Split(".")
                                     strPrice = ar1(0) & "." & Left(ar1(1), 3)
-                                    tempPrice = strPrice
-                                    dealerprice = Math.Round(tempPrice, 3)
-
+                                    price = strPrice
+                                    price = Math.Round(price, 3)
                                 Else
-                                    dealerprice = strPrice
+                                    price = strPrice
                                 End If
-
-
                                 msg = iPos.ToString & ": " & strPrice
 
+                            End If
+                            'price = jsResponse("Price").ToString
+                            'price = Math.Round(price, 4)
+                            sPriceCurrency = jsResponse("Currency")
+                            If sPriceCurrency <> sB1Currency Then
+                                xrate1 = GetExchangeRateSL(sPriceCurrency, dDate)
+                                xrate1 = Math.Round(xrate1, 4)
+                                price = Math.Round(price * xrate1, 3)
+                            End If
 
-                                'dealerprice = Math.Round(dealerprice, 4)
-                                oPriceBreaks = jsResponse("PriceBreaks")
+                            customerPrice = price
+                            j = 2
+                            GoTo Next_I
 
-                                'If dealerid <> 1 And iMSRP_PRICELIST > 0 Then
-                                '    'the customer will get the msrp - override the dealer price
-                                '    price = jsResponse("Price").ToString
+                        Case 2
 
-                                'End If
-                                If CInt(clientid) >= 67 Then
-                                    j = j
-                                End If
+                            If Not IsNumeric(sCostList) Then
+                                dCost = AvgStdPrice
+                            ElseIf sCostList = "0" Then
+                                dCost = AvgStdPrice
+                            Else
+                                dCost = jsResponse("Price").ToString
+                            End If
 
-                                WriteOneItem(w, clientid, itemid, False, quantity, description, customerPrice, dCost, sTaxable, dealerprice, oPriceBreaks, msg)
-                                j = 4
+                            j = 3
 
-
-
-
-                        End Select
+                            GoTo Next_I
 
 
+                        Case 3
+
+
+                            objItem = objitems(k)
+                            itemid = objItem("itemid").ToString
+                            clientid = objItem("clientid").ToString
+                            quantity = objItem("quantity").ToDouble
+                            tempPrice = jsResponse("Price").ToString
+
+                            If sPriceCurrency <> sB1Currency Then
+                                'xrate1 = GetExchangeRateSL(sPriceCurrency, dDate)
+                                'xrate1 = Math.Round(xrate1, 4)
+                                tempPrice = Math.Round(tempPrice * xrate1, 3)
+                            End If
+                            strPrice = tempPrice.ToString
+                            iPos = InStr(1, strPrice, ".", CompareMethod.Text)
+                            If iPos > 0 Then
+                                ar1 = strPrice.Split(".")
+                                strPrice = ar1(0) & "." & Left(ar1(1), 3)
+                                tempPrice = strPrice
+                                dealerprice = Math.Round(tempPrice, 3)
+
+                            Else
+                                dealerprice = strPrice
+                            End If
+
+
+                            msg = iPos.ToString & ": " & strPrice
+
+
+                            'dealerprice = Math.Round(dealerprice, 4)
+                            oPriceBreaks = jsResponse("PriceBreaks")
+
+                            'If dealerid <> 1 And iMSRP_PRICELIST > 0 Then
+                            '    'the customer will get the msrp - override the dealer price
+                            '    price = jsResponse("Price").ToString
+
+                            'End If
+                            If CInt(clientid) >= 67 Then
+                                j = j
+                            End If
+
+                            WriteOneItem(w, clientid, itemid, False, quantity, description, customerPrice, dCost, sTaxable, dealerprice, oPriceBreaks, msg)
+                            j = 4
 
 
 
 
-                        j = 0
-                        k = k + 1
+                    End Select
 
 
-                    End If 'regular pricing
+
+
+
+
+                    j = 0
+                    k = k + 1
+
+
+                End If 'regular pricing
 
 
 Next_I:
@@ -2012,6 +2016,7 @@ Next_I:
 
     End Function
     Public Sub WriteOneItem(ByRef w As Jayrock.Json.JsonTextWriter, ByVal clientid As String, ByVal itemid As String, ByVal replacement As Boolean, ByVal quantity As String, description As String, Price As Double, dCost As Double, sTaxable As String, dealerprice As Double, oPriceBreaks As JsonObject, Optional msg As String = "", Optional bError As Boolean = False, Optional sErrorReason As String = "")
+
         Dim iTaxable As Integer, s As String, oPriceBreak As JsonObject, oPriceBreaksArray As JsonArray
 
         w.WriteStartObject()
