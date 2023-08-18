@@ -529,6 +529,8 @@ Public Class clsCISDLL2
         Dim oQuestionPart As CIS_API.clsProductListPartQuestion
         Dim oQuestion As CIS_API.clsProductListQuestion, s, sUOM As String
         Dim bSingleItemBOM As Boolean
+        Dim smartpartArray As JsonArray
+        Dim smartpartItem As JsonObject
 
         'Format CIS Configuration Data for SANA/ProcessForce 
         'Called by SANA after Configuration has been completed or changed
@@ -561,7 +563,7 @@ Public Class clsCISDLL2
 
         dictItemLabels = getDictLabels(oProducListConfig)
 
-        sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, dictItemLabels)
+        sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels)
 
         If DescriptionOverwrite.Trim = "" Then
             DescriptionOverwrite = oProducListConfig.ModelDescription
@@ -6987,6 +6989,8 @@ InvalidCustomer:
         Dim oThisLine As Jayrock.Json.JsonObject, DocumentLines As Jayrock.Json.JsonArray, sBOMTypeCIS As String, lInches As List(Of Double), lFeet As List(Of Double), lTotalFeet As List(Of Double), lQty As List(Of Double)
         Dim jsNotInBOM As JsonArray
         Dim jsNotInBOMLine As JsonObject, sUOM As String
+        Dim smartpartArray As JsonArray
+        Dim smartpartItem As JsonObject
 
         ''Structure
         'For Each oProducListItem In oQuoteProductList.Contents
@@ -7181,7 +7185,7 @@ InvalidCustomer:
                                         'AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dPrice, 0, "", "", 100, sAnswerText, bBomTaxable, 0, "", "", "", oQuoteHeader)
 
                                     Case "BXP"
-                                        sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM)
+                                        sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM, smartpartArray)
 
                                         'AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
                                         'Case "ProductionOne"
@@ -7250,7 +7254,7 @@ InvalidCustomer:
                                 'Standard Bom
 
                                 'Create BOM From Product List
-                                sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, dictItemLabels)
+                                sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels)
                                 UpdateItemPriceSL(sBOM, sBOMUpdPr, dTotPrice)
 
                                 AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, DescriptionOverwrite, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False)
@@ -7802,6 +7806,8 @@ Next_line:
         Dim oThisLine As Jayrock.Json.JsonObject, sAnswerText, DescriptionOverwrite As String, dQty As Double
         Dim SPItem As String, SPDescription As String, lInches As List(Of Double), lFeet As List(Of Double), lTotalFeet As List(Of Double), lQty As List(Of Double)
         Dim jsNotInBOM As JsonArray, jsNotInBOMLine As JsonObject, sUOM As String
+        Dim smartpartArray As JsonArray
+        Dim smartpartItem As JsonObject
 
         dQty = 1
 
@@ -7814,7 +7820,7 @@ Next_line:
         End If
 
 
-        sBOM = GetOrCreateBOM_API(oProducListConfig, oContents, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, dQtyDiv, sBomTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, dictItemLabels)
+        sBOM = GetOrCreateBOM_API(oProducListConfig, oContents, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, dQtyDiv, sBomTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels)
 
         UpdateItemPriceSL(sBOM, sBOMUpdPr, dTotPrice)
 
@@ -7830,7 +7836,7 @@ Next_line:
 
 
     End Sub
-    Public Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, oBomContents As CIS_API.clsProductListQuestion(), ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef dB1Qty As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType_In As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), iDealerId As Integer, ByRef DescriptionOverwrite As String, dQtyDivide As Decimal, sBOMTypeCIS As String, ByRef lFeet As List(Of Double), ByRef lInches As List(Of Double), ByRef lTotalFeet As List(Of Double), lQty As List(Of Double), ByRef jsNotInBOM As JsonArray, ByRef sUOM As String, Optional dictItemLabels As Dictionary(Of String, String) = Nothing) As String
+    Public Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, oBomContents As CIS_API.clsProductListQuestion(), ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef dB1Qty As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType_In As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), iDealerId As Integer, ByRef DescriptionOverwrite As String, dQtyDivide As Decimal, sBOMTypeCIS As String, ByRef lFeet As List(Of Double), ByRef lInches As List(Of Double), ByRef lTotalFeet As List(Of Double), lQty As List(Of Double), ByRef jsNotInBOM As JsonArray, ByRef sUOM As String, ByRef smartpartArray As JsonArray, Optional dictItemLabels As Dictionary(Of String, String) = Nothing) As String
         Dim oProductListQuestion As CIS_API.clsProductListQuestion
         Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
@@ -7868,8 +7874,9 @@ Next_line:
         Dim SAPB1UOM As String = "", UOMGroup As String = "", sSeries As String = ""
         Dim jso As JsonObject, sLoc As String
         Dim sUDFName As String, sUDFValue As String, jsObj As JsonObject
-        Dim smartpartArray As JsonArray
+        'Dim smartpartArray As JsonArray
         Dim smartpartItem As JsonObject
+
 
         If IsNothing(sUOM) Then
             sUOM = ""
@@ -8111,6 +8118,8 @@ Next_line:
                                             smartpartItem("ItemCode") = oProductListPartAggregate.ItemName
                                             smartpartItem("Value") = oProductListPartAggregate.ItemDescription
                                             smartpartItem("Category") = oProductListPartAggregate.Category
+                                            smartpartItem("Quantity") = oProductListPartAggregate.Quantity
+
                                             smartpartArray.Add(smartpartItem)
 
                                         End If
@@ -10247,14 +10256,25 @@ Next_Bom_Item:
 
 
                 If bVndMkBuy Then
-                    oItem.PurchaseItem = BoYesNoEnum.tYES
+
                     'try to  look up series item for defaults
                     If sFirstItemCode.Trim <> "" Then
                         If oItemDefault.GetByKey(sFirstItemCode) Then
                             oItem.Manufacturer = oItemDefault.Manufacturer
                             oItem.Mainsupplier = oItemDefault.Mainsupplier
                             oItem.ItemsGroupCode = oItemDefault.ItemsGroupCode
+                            oItem.PlanningSystem = oItemDefault.PlanningSystem
+                            oItem.ProcurementMethod = oItemDefault.ProcurementMethod
+                            oItem.SalesItem = oItemDefault.SalesItem
+                            oItem.PurchaseItem = oItemDefault.PurchaseItem
+                            oItem.InventoryItem = BoYesNoEnum.tYES
+                        Else
+                            Dim ex As New Exception("Series item: " & sFirstItemCode & " not found in B1")
+                            Throw ex
                         End If
+                    Else
+                        Dim ex As New Exception("Series item: missing from configuration")
+                        Throw ex
                     End If
                 End If
 

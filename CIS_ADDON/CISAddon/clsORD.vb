@@ -19,9 +19,8 @@ Imports System.Diagnostics
 Imports System.Text
 Imports System.Threading
 Imports System.Web
-'Imports Jayrock
-'Imports Jayrock.Json
-'Imports Jayrock.Json.Conversion
+Imports Jayrock
+Imports Jayrock.Json
 Imports CISDLL2
 Public Class clsORD
     Public WithEvents oApplication As SAPbouiCOM.Application
@@ -3566,7 +3565,7 @@ Next_Field:
         While Data.Length > 0
 
 
-            sValue = Conversion.Hex(Strings.Asc(Data.Substring(0, 1).ToString()))
+            sValue = Microsoft.VisualBasic.Conversion.Hex(Strings.Asc(Data.Substring(0, 1).ToString()))
 
             Data = Data.Substring(1, Data.Length - 1)
 
@@ -6050,6 +6049,9 @@ Next_Field:
         Dim s As String
         Dim o, o2 As Object, lPrices As List(Of Double), lInches As List(Of Double), lFeet As List(Of Double), lTotalFeet As List(Of Double), lQty As List(Of Double)
         Dim dLprice As Double, iRow As Integer, oContents As CIS_API.clsProductListQuestion(), sUOM As String
+        Dim smartpartArray As JsonArray
+        Dim smartpartItem As JsonObject
+
 
 
         Try
@@ -6102,7 +6104,7 @@ Next_Field:
 
             oApplication.SetStatusBarMessage("Get or Create BOM ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
-            sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, oContents, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM)
+            sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, oContents, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM, smartpartArray)
 
             'End If
 
@@ -6641,6 +6643,8 @@ Next_Field:
         Dim bQuotebuilder As Boolean = False
         Dim dPricesFromList As Double
         Dim sYN, sYNPrice, value As String
+        Dim smartpartArray As JsonArray
+
 
         Try
 
@@ -6728,7 +6732,7 @@ Next_Field:
 
                 ElseIf bIntegration = True And sIntegration.Trim = "ProductionOne" Then
 
-                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM)
+                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM, smartpartArray)
 
 
 
@@ -6741,7 +6745,7 @@ Next_Field:
                 ElseIf bVndSmtPt = True Then
 
                     'sBOM = oProducListConfig.SmartPart
-                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM)
+                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM, smartpartArray)
 
                 Else
 
@@ -6749,7 +6753,7 @@ Next_Field:
                     dictItemLabels = oCISDLL2.getDictLabels(oProducListConfig)
 
                     If bDetail Then oApplication.SetStatusBarMessage("BOMType: " & sBomType, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
-                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, dictItemLabels)
+                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels)
                 End If
 
 
@@ -6766,8 +6770,15 @@ Next_Field:
 
                 'sMsg = dPrice.ToString & " | " & dPricesFromList.ToString & " | " & sYN
 
-                oCISDLL2.UpdateItemPrice(sBOM, sBOMPriceList, dPrice, oCompany, sCardCode)
-                oCISDLL2.UpdateItemPrice(sBOM, sBOMCostList, dCost, oCompany, sCardCode)
+
+                If bVndMkBuy = True Then
+                    UpdateVndMkBuyPrices(oForm, sBOM, sBOMPriceList, dPrice, smartpartArray, "SEG1")
+
+                Else
+                    oCISDLL2.UpdateItemPrice(sBOM, sBOMPriceList, dPrice, oCompany, sCardCode)
+                    oCISDLL2.UpdateItemPrice(sBOM, sBOMCostList, dCost, oCompany, sCardCode)
+                End If
+
 
                 oCol = oMatrix.Columns.Item("1")
                 oEdit = oCol.Cells.Item(iRow).Specific
@@ -6954,7 +6965,102 @@ OneLineOnly:
         End Try
 
     End Sub
+    Private Sub UpdateVndMkBuyPrices(oForm As SAPbouiCOM.Form, sItem As String, sPriceListin As String, dPrice As Double, smartpartarray As JsonArray, sFirstItemCode As String)
+        Dim oItem As SAPbobsCOM.Items, iRet, iErr As Integer, sErr As String, iPriceList, sMsg As String, sPriceList As String, dTotal, dLineTot, dItemPrice As Double
+        Dim smartpartobject As JsonObject
+        Dim oCombo As SAPbouiCOM.ComboBox, rs As SAPbobsCOM.Recordset, sSQL, sCardCode, sListNum As String, sComponentItem As String
+        Dim sValue, sCategory As String, dQuantity As Double
 
+        oItem = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oItems)
+
+
+        sPriceList = ""
+        If bPriceLst Then
+
+            oCombo = oForm.Items.Item("JC1CPrcLst").Specific
+            Try
+                sPriceList = oCombo.Selected.Value
+            Catch ex As Exception
+                sPriceList = sPriceListin
+            End Try
+        End If
+
+        Try
+
+            iPriceList = CInt(sPriceList)
+
+            If oItem.GetByKey(sItem) Then
+                '1. Update the item with the current sales price for the given price list
+
+                UpdateOnePriceList(oItem, iPriceList, dPrice)
+
+
+                '2 Finally - calc the vendors prices and update
+                'For each Vendor
+                'Get the Vendors price list
+                rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+                sSQL = "Select T1.""CardCode"", T1.""ListNum"" FROM OSCN T0  INNER JOIN OCRD T1 On T0.""CardCode"" = T1.""CardCode"" WHERE T0.""ItemCode"" = '" & sFirstItemCode & "'"
+                rs.DoQuery(sSQL)
+                Do While Not rs.EoF
+
+                    sCardCode = rs.Fields.Item(0).Value
+                    sListNum = rs.Fields.Item(1).Value
+                    dTotal = 0
+
+                    For Each smartpartobject In smartpartarray
+                        'Iterate through the smart part and lookup component prices and tally Vendor Price
+
+                        sComponentItem = smartpartobject("ItemCode")
+                        sValue = smartpartobject("Value")
+                        sCategory = smartpartobject("Category")
+                        dQuantity = smartpartobject("Quantity")
+                        'look up the price
+                        dItemPrice = 11.11
+                        dLineTot = dItemPrice * dQuantity
+                        dTotal = dTotal + dLineTot
+
+                    Next
+
+
+                    'Update the Vendors price list for the item.
+                    UpdateOnePriceList(oItem, CInt(sListNum), dTotal)
+                    rs.MoveNext()
+                Loop
+
+
+
+                iRet = oItem.Update()
+                If iRet <> 0 Then
+                    oCompany.GetLastError(iErr, sErr)
+                    Dim ex As New Exception(sErr)
+                    Throw ex
+                End If
+
+            End If
+
+
+        Catch ex As Exception
+            sMsg = "UpdateVndMkBuyPrices: " & ex.Message
+            Dim ex1 As New Exception
+            Throw ex1
+        End Try
+
+    End Sub
+    Private Sub UpdateOnePriceList(oItem As SAPbobsCOM.Items, iPriceList As Integer, dPrice As Double)
+        Dim bFound As Boolean, i As Integer
+
+        bFound = False
+        For i = 0 To oItem.PriceList.Count - 1
+            oItem.PriceList.SetCurrentLine(i)
+            If oItem.PriceList.PriceList = iPriceList Then
+                oItem.PriceList.Price = dPrice
+                bFound = True
+                Exit For
+            End If
+        Next
+
+
+    End Sub
     Private Function GetPriceFromBOM(oCompany As SAPbobsCOM.Company, sBOM As String) As Double
         Dim rs As SAPbobsCOM.Recordset, sSQL As String, dPrice As Double
 
