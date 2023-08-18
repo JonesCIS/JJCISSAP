@@ -10701,7 +10701,7 @@ Next_Bom_Item:
         Dim oResponse As CIS_API.clsGetCustomerResponse
         Dim oCustomer As CIS_API.clsCustomer, iErr, iRet As Integer, sCISCustId, sCISEntityID, sErr As String
         Dim bfound As Boolean, oBP As SAPbobsCOM.BusinessPartners, bOK As Boolean
-        Dim IDList() As Integer
+        Dim IDList() As Integer, sCIS_BP_Updt As String
         Dim sYN, CISKey, CISPwd, CIS_APIUrl, CISUser, CIS_Synch, sMSG As String, sCISCurrencyLocale As String
         Dim sVatCode As String, dVatRate As Double
 

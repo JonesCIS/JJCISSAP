@@ -410,6 +410,8 @@ Public Class clsORD
                     AddOneConfigRecord("SkipShipTo", "Skip ShipTo Validation", "N", sTname, "")
                     AddOneConfigRecord("PreTaxLineAdj", "Mark up line with Adjusment ", "N", sTname, "")
                     AddOneConfigRecord("Dealer1Price", "Customer Price for Dealer 1", "N", sTname, "")
+                    AddOneConfigRecord("Updt_CIS_BP", "Update BP by Web", "N", sTname, "")
+
 
                     Msg$ = "Class_New.0.5 User Field Data"
                     'oApplication.StatusBar.SetText("SC1 Addon Initializing ", SAPbouiCOM.BoMessageTime.bmt_Long, SAPbouiCOM.BoStatusBarMessageType.smt_None)
@@ -484,6 +486,7 @@ Public Class clsORD
                     addField("OITT", "JC1CfgID", "Configuration ID", db_Alpha, 254, st_None, "", "", "")
                     addField("OITT", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
                     addField("OCRN", "JC1_CIS_Curr", "CIS Currency Locale", db_Alpha, 30, st_None, "", "", "")
+
 
 
 
@@ -4883,6 +4886,7 @@ Next_Field:
         Dim bOK As Boolean, rs As SAPbobsCOM.Recordset, sSQL, s, sErrMsg As String
         Dim sExtUrl, sExtKey, sParameters, sParametersEncrypted, sData, sHandshake, sResult, sJSON As String, oB1ToCIS_WS As B1ToCIS_WS
         Dim sb As StringBuilder, sSynch As String, bSkip As Boolean
+        Dim sSource, sUpdt_CIS_BP As String
 
         Try
 
@@ -4918,8 +4922,10 @@ Next_Field:
                 Exit Sub
             End If
 
+            GetOneConfigRec("Updt_CIS_BP", sYN, sUpdt_CIS_BP, oCompany)
 
-            If sCompanyCustomized = "ONRITE" Then
+
+            If sUpdt_CIS_BP = "Y" Then
                 'Use the web service to update the customer
                 GetOneConfigRec("ExtUrl", sYN, sExtUrl)
                 GetOneConfigRec("ExtKey", sYN, sExtKey)
@@ -4943,8 +4949,14 @@ Next_Field:
 
 
                 oB1ToCIS_WS = New B1ToCIS_WS(sExtUrl)
+
+                'If oCISDLL2.sTestCompany = "" Then
+                'sSource = "DEBUG"
+                ' Else
+                sSource = "OCRD"
+                'End If
                 Try
-                    sResult = oB1ToCIS_WS.Perform(sHandshake, "OCRD", "UPDATECUSTOMER", sData)
+                    sResult = oB1ToCIS_WS.Perform(sHandshake, sSource, "UPDATECUSTOMER", sData)
                 Catch ex As Exception
                     Dim ex1 As New Exception("oB1ToCIS_WS.Perform " & ex.Message & " Url: " & sExtUrl)
                     Throw ex1
