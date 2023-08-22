@@ -7886,6 +7886,9 @@ Next_line:
         smartpartArray = New JsonArray
 
         sLoc = "00"
+        If IsNothing(sBOMTypeCIS) Then
+            sBOMTypeCIS = ""
+        End If
 
         If sBOMTypeCIS.Trim = "" Then
             sBomType = sBomType_In
