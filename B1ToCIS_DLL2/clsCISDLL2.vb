@@ -6946,7 +6946,7 @@ InvalidCustomer:
 
             If bServiceLayer Then
 
-                sCommand = "Users?$filter=UserName eq '" & sUserCode & "'"
+                sCommand = "Users?$filter=UserCode eq '" & sUserCode & "'"
                 jsObj = Get_PostJson("GET", sCommand)
                 jsArray = jsObj("value")
                 If jsArray.Length > 0 Then
