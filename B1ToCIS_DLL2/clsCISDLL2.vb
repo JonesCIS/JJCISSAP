@@ -130,7 +130,7 @@ Public Class clsCISDLL2
     Public sBomUOM As String
     Public sUOMArray() As String
     Public bVndMkBuy As Boolean
-    Private sFirstItemCode As String = ""
+    Public sFirstItemCode As String = ""
     Private bBuy As Boolean = False
     Const ERROR_BATCH_FAILURE = -6
     Const ERROR_FATAL = -99
@@ -147,7 +147,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.91"
+        sVersion = "17.92"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -6950,7 +6950,8 @@ InvalidCustomer:
                 jsObj = Get_PostJson("GET", sCommand)
                 jsArray = jsObj("value")
                 If jsArray.Length > 0 Then
-                    sName = jsObj("U_NAME")
+                    jsBody = jsArray(0)
+                    sName = jsBody("UserName")
                     Return sName
                 Else
                     Return sUserCode & " Not Found"

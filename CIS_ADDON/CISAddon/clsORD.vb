@@ -6772,7 +6772,7 @@ Next_Field:
 
 
                 If bVndMkBuy = True Then
-                    UpdateVndMkBuyPrices(oForm, sBOM, sBOMPriceList, dPrice, smartpartArray, "SEG1")
+                    UpdateVndMkBuyPrices(oForm, sBOM, sBOMPriceList, dPrice, smartpartArray, oCISDLL2.sFirstItemCode)
 
                 Else
                     oCISDLL2.UpdateItemPrice(sBOM, sBOMPriceList, dPrice, oCompany, sCardCode)
@@ -6968,8 +6968,10 @@ OneLineOnly:
     Private Sub UpdateVndMkBuyPrices(oForm As SAPbouiCOM.Form, sItem As String, sPriceListin As String, dPrice As Double, smartpartarray As JsonArray, sFirstItemCode As String)
         Dim oItem As SAPbobsCOM.Items, iRet, iErr As Integer, sErr As String, iPriceList, sMsg As String, sPriceList As String, dTotal, dLineTot, dItemPrice As Double
         Dim smartpartobject As JsonObject
-        Dim oCombo As SAPbouiCOM.ComboBox, rs As SAPbobsCOM.Recordset, sSQL, sCardCode, sListNum As String, sComponentItem As String
+        Dim oCombo As SAPbouiCOM.ComboBox, rs As SAPbobsCOM.Recordset, sSQL, sCardCode, sListNum As String, sComponentItem, sDate As String
         Dim sValue, sCategory As String, dQuantity As Double
+        Dim params As SAPbobsCOM.ItemPriceParams
+        Dim rtnParams As SAPbobsCOM.ItemPriceReturnParams
 
         oItem = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oItems)
 
@@ -7009,13 +7011,24 @@ OneLineOnly:
 
                     For Each smartpartobject In smartpartarray
                         'Iterate through the smart part and lookup component prices and tally Vendor Price
-
                         sComponentItem = smartpartobject("ItemCode")
                         sValue = smartpartobject("Value")
                         sCategory = smartpartobject("Category")
                         dQuantity = smartpartobject("Quantity")
-                        'look up the price
-                        dItemPrice = 11.11
+                        'look up the price in the Vendors PriceList 
+                        params = oCompany.GetCompanyService.GetDataInterface(SAPbobsCOM.CompanyServiceDataInterfaces.csdiItemPriceParams)
+                        params.CardCode = sCardCode
+                        params.ItemCode = sComponentItem
+                        'params.UoMEntry = 1
+                        'params.UoMQuantity = dQuantity
+                        params.InventoryQuantity = dQuantity
+                        'sDate = Now.ToString("yyyy-MM-dd")
+                        params.Date = Now
+                        'params.PriceList = sListNum
+                        '
+                        rtnParams = oCompany.GetCompanyService.GetDataInterface(SAPbobsCOM.CompanyServiceDataInterfaces.csdiItemPriceReturnParams)
+                        rtnParams = oCompany.GetCompanyService().GetItemPrice(params)
+                        dItemPrice = rtnParams.Price
                         dLineTot = dItemPrice * dQuantity
                         dTotal = dTotal + dLineTot
 
