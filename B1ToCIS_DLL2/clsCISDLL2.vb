@@ -147,7 +147,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.92"
+        sVersion = "17.96"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -1613,6 +1613,8 @@ Skip_Item:
             Dim arValue As JsonArray, oneItem As JsonObject
             For i = 0 To arParse.Count - 1
 
+                sLoc = "10.1 "
+
                 objItem = objitems(k)
                 itemid = objItem("itemid").ToString
                 Try
@@ -1621,8 +1623,11 @@ Skip_Item:
                     sPrefix = ""
                 End Try
 
+                sLoc = "10.2 "
+
                 oneResponse = arParse(i)
                 If oneResponse.Contains("""error""") Then
+                    sLoc = "10.3 "
                     oItemJson = objitems(k)
                     itemidResponse = oItemJson("itemid")
                     sErrorReason = "Item: " & itemidResponse & " " & oneResponse
@@ -1644,6 +1649,8 @@ Skip_Item:
                     WriteOneItem(w, clientid, itemid, False, quantity, "", 0.0, 0.0, "0", 0.0, Nothing, msg, True, sErrorReason)
                     w.WriteEndArray() 'End Array of Items
 
+                    sLoc = "10.4 "
+
                     sReturn = w.ToString
                     sOld = """success"":true,""resultcode"":0,"
                     sNew = """success"":false,""resultcode"":-6, ""messages"": [""Error processing request For item " & "06BR125A3" & ": Entity with the specified value does not exist.""],"
@@ -1652,6 +1659,7 @@ Skip_Item:
 
                 End If
 
+                sLoc = "10.5 "
 
                 If UCase(sCompanyCustomized) = "ANDERSON" And (sPrefix = "BD_" Or sPrefix = "UC_" Or sPrefix = "UG_") Then
                     'Custom Price Handling for Anderson Door
@@ -1678,21 +1686,25 @@ Skip_Item:
 
                         arValue = jsResponse("value")
 
+                        Dim sMsg As String
+
                         If arValue.Count = 0 Then
                             itemidResponse = itemid
-                            sLoc = "B1: No Price Found for item: " & itemid & " width: " & rd_doorwidth & " height: " & rd_doorheight
-                            Dim ex1 As New Exception()
+                            sMsg = "B1: No Price Found for item: " & itemid & " width: " & rd_doorwidth & " height: " & rd_doorheight
+                            Dim ex1 As New Exception(sMsg)
                             Throw ex1
                         ElseIf arValue.Count > 1 Then
                             itemidResponse = itemid
-                            sLoc = "B1: More than one Price found for item:  " & itemid & " width: " & rd_doorwidth & " height: " & rd_doorheight
-                            Dim ex1 As New Exception()
+                            sMsg = "B1: More than one Price found for item:  " & itemid & " width: " & rd_doorwidth & " height: " & rd_doorheight
+                            Dim ex1 As New Exception(sMsg)
                             Throw ex1
                         End If
 
                         oneItem = arValue(0)
 
                     End If
+
+                    sLoc = "10.6 "
 
                     Select Case sPrefix
                         Case "BD_"
@@ -1714,7 +1726,7 @@ Skip_Item:
                             msg = ""
                     End Select
 
-
+                    sLoc = "10.6 "
 
                     WriteOneItem(w, clientid, itemid, False, quantity, description, customerPrice, dCost, sTaxable, dealerprice, oPriceBreaks, msg)
                     j = 0
@@ -1722,7 +1734,7 @@ Skip_Item:
 
                 Else 'Standard price handling
 
-
+                    sLoc = "10.7"
 
                     jsResponse = ParseResponse(oneResponse)
 
@@ -1731,6 +1743,7 @@ Skip_Item:
                     Select Case j
 
                         Case 0
+                            sLoc = "10.8"
 
 
                             dealerprice = 0
@@ -1776,9 +1789,12 @@ Skip_Item:
 
                         Case 1
 
+                            sLoc = "10.9"
+
                             strPrice = jsResponse("Price").ToString
                             iPos = InStr(1, strPrice, "E", CompareMethod.Text)
                             If iPos > 0 Then
+                                sLoc = "10.9.1"
                                 ar1 = strPrice.Split("E")
                                 'msg = ar1(0)
                                 calcPrice = Replace(ar1(0), ",", "")
@@ -1786,10 +1802,12 @@ Skip_Item:
                                 price = calcPrice
                                 msg = "top " & calcPrice
                             Else
+                                sLoc = "10.9.2"
                                 iPos = InStr(1, strPrice, ".", CompareMethod.Text)
                                 If iPos > 0 Then
                                     ar1 = strPrice.Split(".")
-                                    strPrice = ar1(0) & "." & Left(ar1(1), 3)
+                                    strPrice = ar1(0)
+                                    strPrice = strPrice & "." & Left(ar1(1), 3)
                                     price = strPrice
                                     price = Math.Round(price, 3)
                                 Else
@@ -1801,17 +1819,23 @@ Skip_Item:
                             'price = jsResponse("Price").ToString
                             'price = Math.Round(price, 4)
                             sPriceCurrency = jsResponse("Currency")
+                            sLoc = "10.9.3"
                             If sPriceCurrency <> sB1Currency Then
                                 xrate1 = GetExchangeRateSL(sPriceCurrency, dDate)
                                 xrate1 = Math.Round(xrate1, 4)
                                 price = Math.Round(price * xrate1, 3)
                             End If
+                            sLoc = "10.9.4"
 
                             customerPrice = price
+
+                            sLoc = "10.9.5"
                             j = 2
                             GoTo Next_I
 
                         Case 2
+
+                            sLoc = "10.10"
 
                             If Not IsNumeric(sCostList) Then
                                 dCost = AvgStdPrice
@@ -1828,6 +1852,7 @@ Skip_Item:
 
                         Case 3
 
+                            sLoc = "10.11"
 
                             objItem = objitems(k)
                             itemid = objItem("itemid").ToString
@@ -1877,8 +1902,7 @@ Skip_Item:
                     End Select
 
 
-
-
+                    sLoc = "10.12"
 
 
                     j = 0
@@ -7954,7 +7978,7 @@ Next_line:
                 i = i + 1
                 j = 0
 
-                sLoc = sLoc = "10." & i.ToString
+                sLoc = "10." & i.ToString
 
                 Select Case oProductListItem.Type
 
@@ -8627,7 +8651,7 @@ next_item:
             End If
 
         Catch ex As Exception
-            sMsg = "GetOrCreateBOM_API: " & sLoc & " " & ex.Message & " "
+            sMsg = "GetOrCreateBOM_API: " & sLoc & " " & ex.Message & " " & ex.StackTrace
             Trace.WriteLine(sMsg)
             Trace.WriteLine("Stacktrace: " & ex.StackTrace)
             If Not IsNothing(oProducListConfig) Then
@@ -12110,9 +12134,10 @@ Next_Bom_Item:
             sThisItemGroup = ""
             sBomItemGrp = ""
 
+            oRecset = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
             If bServiceLayer = False Then
 
-                oRecset = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
                 ssql = "select ""ItemCode"", ""ItmsGrpCod"", ""U_JC1_BOMItmGrp"" from oitm where ""ItemCode"" =  '" & sItemCode & "'"
                 oRecset.DoQuery(ssql)
                 iCount = oRecset.RecordCount
@@ -12126,19 +12151,22 @@ Next_Bom_Item:
 
             Else
                 sCommand = "Items('" & sItemCode & "')?$select=ItemCode,ItemsGroupCode, U_JC1_BOMItmGrp"
-                jsObj = Get_PostJson("GET", sCommand)
-                jsArr = jsObj("value")
-                If jsArr.Count = 0 Then
-                    sItemCode = ""
-                    sThisItemGroup = ""
-                    Return False
-                Else
-                    jsItem = jsArr(0)
-                    sItemCode = jsItem("ItemCode")
-                    sThisItemGroup = jsItem("ItemsGroupCode")
-                    sBomItemGrp = jsItem("U_JC1_BOMItmGrp")
-
+                jsItem = Get_PostJson("GET", sCommand)
+                'jsArr = jsObj("value")
+                'If jsArr.Count = 0 Then
+                '    sItemCode = ""
+                '    sThisItemGroup = ""
+                '    Return False
+                'Else
+                '    jsItem = jsArr(0)
+                sItemCode = jsItem("ItemCode")
+                sThisItemGroup = jsItem("ItemsGroupCode").ToString
+                sBomItemGrp = jsItem("U_JC1_BOMItmGrp")
+                If IsNothing(sBomItemGrp) Then
+                    sBomItemGrp = ""
                 End If
+
+                'End If
 
             End If
 
@@ -12160,8 +12188,11 @@ Next_Bom_Item:
             Throw ex
 
         Finally
-            System.Runtime.InteropServices.Marshal.ReleaseComObject(oRecset)
-            GC.Collect()
+
+            If Not bServiceLayer Then
+                System.Runtime.InteropServices.Marshal.ReleaseComObject(oRecset)
+                GC.Collect()
+            End If
 
         End Try
 
