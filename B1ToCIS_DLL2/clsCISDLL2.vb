@@ -147,7 +147,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.97"
+        sVersion = "17.98"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -10293,7 +10293,7 @@ Next_Bom_Item:
                             oItem.ItemsGroupCode = oItemDefault.ItemsGroupCode
                             oItem.PlanningSystem = oItemDefault.PlanningSystem
                             oItem.ProcurementMethod = oItemDefault.ProcurementMethod
-                            oItem.SalesItem = oItemDefault.SalesItem
+                            oItem.SalesItem = BoYesNoEnum.tYES
                             oItem.PurchaseItem = oItemDefault.PurchaseItem
                             oItem.InventoryItem = BoYesNoEnum.tYES
                             oItem.ManageBatchNumbers = oItemDefault.ManageBatchNumbers
@@ -10366,7 +10366,7 @@ Next_Bom_Item:
 
         Catch ex As Exception
 
-            Dim ex1 As New Exception("CreateOrUpdateBOM_OITM: " & ex.Message & " | " & ex.StackTrace)
+            Dim ex1 As New Exception("CreateOrUpdateBOM_OITM: " & msg & " " & ex.Message & " | " & ex.StackTrace)
             Throw ex1
 
         End Try

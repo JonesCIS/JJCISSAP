@@ -6644,6 +6644,7 @@ Next_Field:
         Dim dPricesFromList As Double
         Dim sYN, sYNPrice, value As String
         Dim smartpartArray As JsonArray
+        Dim oCombo As SAPbouiCOM.ComboBox, sComboPrice As String
 
 
         Try
@@ -6771,8 +6772,20 @@ Next_Field:
                 'sMsg = dPrice.ToString & " | " & dPricesFromList.ToString & " | " & sYN
 
 
+
                 If bVndMkBuy = True Then
-                    UpdateVndMkBuyPrices(oForm, sBOM, sBOMPriceList, dPrice, smartpartArray, oCISDLL2.sFirstItemCode)
+                    sComboPrice = ""
+                    If bPriceLst Then
+
+                        oCombo = oForm.Items.Item("JC1CPrcLst").Specific
+                        Try
+                            sComboPrice = oCombo.Selected.Value
+                        Catch ex As Exception
+                            sComboPrice = sBOMPriceList
+                        End Try
+
+                    End If
+                    UpdateVndMkBuyPrices(sBOM, sComboPrice, dPrice, smartpartArray, oCISDLL2.sFirstItemCode)
 
                 Else
                     oCISDLL2.UpdateItemPrice(sBOM, sBOMPriceList, dPrice, oCompany, sCardCode)
@@ -6965,27 +6978,11 @@ OneLineOnly:
         End Try
 
     End Sub
-    Private Sub UpdateVndMkBuyPrices(oForm As SAPbouiCOM.Form, sItem As String, sPriceListin As String, dPrice As Double, smartpartarray As JsonArray, sFirstItemCode As String)
-        Dim oItem As SAPbobsCOM.Items, iRet, iErr As Integer, sErr As String, iPriceList, sMsg As String, sPriceList As String, dTotal, dLineTot, dItemPrice As Double
+    Private Sub UpdateVndMkBuyPrices(sItem As String, sPriceList As String, dPrice As Double, smartpartarray As JsonArray, sFirstItemCode As String)
+        Dim oItem As SAPbobsCOM.Items, iRet, iErr As Integer, sErr As String, iPriceList, sMsg As String, dLineTot, dItemPrice As Double
         Dim smartpartobject As JsonObject
         Dim oCombo As SAPbouiCOM.ComboBox, rs As SAPbobsCOM.Recordset, sSQL, sCardCode, sListNum As String, sComponentItem, sDate As String
-        Dim sValue, sCategory As String, dQuantity As Double
-        Dim params As SAPbobsCOM.ItemPriceParams
-        Dim rtnParams As SAPbobsCOM.ItemPriceReturnParams
-
         oItem = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oItems)
-
-
-        sPriceList = ""
-        If bPriceLst Then
-
-            oCombo = oForm.Items.Item("JC1CPrcLst").Specific
-            Try
-                sPriceList = oCombo.Selected.Value
-            Catch ex As Exception
-                sPriceList = sPriceListin
-            End Try
-        End If
 
         Try
 
@@ -6996,51 +6993,31 @@ OneLineOnly:
 
                 UpdateOnePriceList(oItem, iPriceList, dPrice)
 
-
-                '2 Finally - calc the vendors prices and update
-                'For each Vendor
-                'Get the Vendors price list
+                '2. Update all the sales price lists
                 rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-                sSQL = "Select T1.""CardCode"", T1.""ListNum"" FROM OSCN T0  INNER JOIN OCRD T1 On T0.""CardCode"" = T1.""CardCode"" WHERE T0.""ItemCode"" = '" & sFirstItemCode & "'"
+                sSQL = "SELECT T0.""ListNum"" FROM OPLN T0 WHERE T0.""U_JC1_AutoPrice"" = 'Y'"
                 rs.DoQuery(sSQL)
                 Do While Not rs.EoF
 
-                    sCardCode = rs.Fields.Item(0).Value
-                    sListNum = rs.Fields.Item(1).Value
-                    dTotal = 0
+                    sListNum = rs.Fields.Item(0).Value
 
-                    For Each smartpartobject In smartpartarray
-                        'Iterate through the smart part and lookup component prices and tally Vendor Price
-                        sComponentItem = smartpartobject("ItemCode")
-                        sValue = smartpartobject("Value")
-                        sCategory = smartpartobject("Category")
-                        dQuantity = smartpartobject("Quantity")
-                        'look up the price in the Vendors PriceList 
-                        params = oCompany.GetCompanyService.GetDataInterface(SAPbobsCOM.CompanyServiceDataInterfaces.csdiItemPriceParams)
-                        params.CardCode = sCardCode
-                        params.ItemCode = sComponentItem
-                        'params.UoMEntry = 1
-                        'params.UoMQuantity = dQuantity
-                        params.InventoryQuantity = dQuantity
-                        'sDate = Now.ToString("yyyy-MM-dd")
-                        params.Date = Now
-                        'params.PriceList = sListNum
-                        '
-                        rtnParams = oCompany.GetCompanyService.GetDataInterface(SAPbobsCOM.CompanyServiceDataInterfaces.csdiItemPriceReturnParams)
-                        rtnParams = oCompany.GetCompanyService().GetItemPrice(params)
-                        dItemPrice = rtnParams.Price
-                        dLineTot = dItemPrice * dQuantity
-                        dTotal = dTotal + dLineTot
-
-                    Next
-
-
-                    'Update the Vendors price list for the item.
-                    UpdateOnePriceList(oItem, CInt(sListNum), dTotal)
+                    TallyOnePrice(oItem, smartpartarray, sListNum)
                     rs.MoveNext()
                 Loop
 
 
+                '3 Finally - calc the vendors prices and update
+                'For each Vendor
+                'Get the Vendors price list
+                rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+                sSQL = "Select T1.""ListNum"" FROM OSCN T0  INNER JOIN OCRD T1 On T0.""CardCode"" = T1.""CardCode"" WHERE T0.""ItemCode"" = '" & sFirstItemCode & "'"
+                rs.DoQuery(sSQL)
+                Do While Not rs.EoF
+
+                    sListNum = rs.Fields.Item(0).Value
+                    TallyOnePrice(oItem, smartpartarray, sListNum)
+                    rs.MoveNext()
+                Loop
 
                 iRet = oItem.Update()
                 If iRet <> 0 Then
@@ -7059,6 +7036,51 @@ OneLineOnly:
         End Try
 
     End Sub
+    Private Sub TallyOnePrice(oItem As SAPbobsCOM.Items, smartpartarray As JsonArray, sListNum As String)
+        Dim smartpartobject As JsonObject, sComponentItem As String
+        Dim dQuantity As Double
+        Dim rtnParams As SAPbobsCOM.ItemPriceReturnParams
+        Dim rs As SAPbobsCOM.Recordset, dLineTot, dItemPrice As Double, iListNum As Integer
+        Dim params As SAPbobsCOM.ItemPriceParams
+        Dim dTotal As Double
+
+        dTotal = 0
+        If IsNumeric(sListNum) Then
+            iListNum = CInt(sListNum)
+        Else
+            iListNum = 0
+        End If
+
+        For Each smartpartobject In smartpartarray
+            'Iterate through the smart part and lookup component prices and tally Vendor Price
+            sComponentItem = smartpartobject("ItemCode")
+            sValue = smartpartobject("Value")
+            dQuantity = smartpartobject("Quantity")
+            'look up the price in the Vendors PriceList 
+            params = oCompany.GetCompanyService.GetDataInterface(SAPbobsCOM.CompanyServiceDataInterfaces.csdiItemPriceParams)
+            'params.CardCode = sCardCode
+            params.PriceList = iListNum
+            params.ItemCode = sComponentItem
+            'params.UoMEntry = 1
+            'params.UoMQuantity = dQuantity
+            params.InventoryQuantity = dQuantity
+            'sDate = Now.ToString("yyyy-MM-dd")
+            params.Date = Now
+            'params.PriceList = sListNum
+            '
+            rtnParams = oCompany.GetCompanyService.GetDataInterface(SAPbobsCOM.CompanyServiceDataInterfaces.csdiItemPriceReturnParams)
+            rtnParams = oCompany.GetCompanyService().GetItemPrice(params)
+            dItemPrice = rtnParams.Price
+            dLineTot = dItemPrice * dQuantity
+            dTotal = dTotal + dLineTot
+
+        Next
+
+
+        'Update the price list for the item.
+        UpdateOnePriceList(oItem, iListNum, dTotal)
+    End Sub
+
     Private Sub UpdateOnePriceList(oItem As SAPbobsCOM.Items, iPriceList As Integer, dPrice As Double)
         Dim bFound As Boolean, i As Integer
 
