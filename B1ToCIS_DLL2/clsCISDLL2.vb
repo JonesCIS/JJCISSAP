@@ -147,7 +147,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.96"
+        sVersion = "17.97"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -10296,6 +10296,8 @@ Next_Bom_Item:
                             oItem.SalesItem = oItemDefault.SalesItem
                             oItem.PurchaseItem = oItemDefault.PurchaseItem
                             oItem.InventoryItem = BoYesNoEnum.tYES
+                            oItem.ManageBatchNumbers = oItemDefault.ManageBatchNumbers
+                            oItem.ManageSerialNumbers = oItemDefault.ManageSerialNumbers
                         Else
                             Dim ex As New Exception("Series item: " & sFirstItemCode & " not found in B1")
                             Throw ex
