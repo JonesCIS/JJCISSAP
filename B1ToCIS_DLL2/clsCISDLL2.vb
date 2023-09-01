@@ -2634,6 +2634,7 @@ Curr_return:
                     request = DirectCast(WebRequest.Create(cmdQuery), HttpWebRequest)
                     request.Method = sMethod
                     request.Headers.Add("Cookie", SetCookieStr)
+                    request.Headers.Add("B1S-CaseInsensitive", "true")
                     If ContentType.Trim = String.Empty Then
                         request.ContentType = dfltContenType
                     Else
