@@ -147,7 +147,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.98"
+        sVersion = "17.99"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -7283,7 +7283,7 @@ InvalidCustomer:
                                 sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels)
                                 UpdateItemPriceSL(sBOM, sBOMUpdPr, dTotPrice)
 
-                                AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, DescriptionOverwrite, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False)
+                                AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, DescriptionOverwrite, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig.SmartDescription)
 
                                 'Add Anderson lines that have been skipped from configuration to the order
                                 For Each jsNotInBOMLine In jsNotInBOM
@@ -7850,7 +7850,7 @@ Next_line:
 
         UpdateItemPriceSL(sBOM, sBOMUpdPr, dTotPrice)
 
-        AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False)
+        AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig.SmartDescription)
 
         'Add Anderson lines that have been skipped from configuration to the order
         If sCompanyCustomized = "ANDERSON" Then
@@ -8925,6 +8925,8 @@ Next_item1:
                 sDescription = oProducListConfig.ModelName & " - " & oProducListConfig.SmartPart
             ElseIf UCase(SCustItemDesc) = "MODEL" Then
                 sDescription = oProducListConfig.ModelName
+            ElseIf UCase(SCustItemDesc) = "MODELDESC" Then
+                sDescription = oProducListConfig.ModelDescription
             ElseIf UCase(SCustItemDesc) = "SMARTPARTONLY" Then
                 sDescription = oProducListConfig.SmartPart
             ElseIf UCase(SCustItemDesc) = "SMARTPARTFULL" Then
@@ -12975,7 +12977,7 @@ Next_Bom_Item:
         blinefound = SetCurrentLineSL(oOrderSL, oProductListPartCustom.QuoteProductId, oThisLine)
 
         If blinefound Then
-            UpdateLineFieldsSL(oOrderSL, oThisLine, sCustCISItm, sItemDescription, oProductListPartCustom.Quantity, oProductListPartCustom.BaseCost, oProductListPartCustom.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartCustom.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartCustom.ItemName)
+            UpdateLineFieldsSL(oOrderSL, oThisLine, sCustCISItm, sItemDescription, oProductListPartCustom.Quantity, oProductListPartCustom.BaseCost, oProductListPartCustom.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartCustom.Taxable, dHdrDiscPct, "", "", "", "", oQuoteHeader, oProductListPartCustom.ItemName)
         Else
 
             AddOneLineSL(oOrderSL, oThisLine, bFirstLine, sCustCISItm.Trim, sItemDescription, oProductListPartCustom.Quantity, oProductListPartCustom.BaseCost, oProductListPartCustom.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartCustom.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartCustom.ItemName, Nothing, False)
@@ -12994,7 +12996,7 @@ Next_Bom_Item:
         blinefound = SetCurrentLineSL(oOrderSL, oProductListPartAggregate.QuoteProductId, oThisLine)
 
         If blinefound Then
-            UpdateLineFieldsSL(oOrderSL, oThisLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName, bAlternate)
+            UpdateLineFieldsSL(oOrderSL, oThisLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName, bAlternate)
         Else
             AddOneLineSL(oOrderSL, oThisLine, bFirstLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName, Nothing, bAlternate)
         End If
@@ -13008,7 +13010,7 @@ Next_Bom_Item:
         blinefound = SetCurrentLineSL(oOrderSL, oProductListPartAggregate.QuoteProductId, oThisLine)
 
         If blinefound Then
-            UpdateLineFieldsSL(oOrderSL, oThisLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName, bAlternate)
+            UpdateLineFieldsSL(oOrderSL, oThisLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName, bAlternate)
         Else
             AddOneLineSL(oOrderSL, oThisLine, bFirstLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName, Nothing, bAlternate)
         End If
@@ -13206,7 +13208,7 @@ Next_Bom_Item:
         Return dLineDiscount
 
     End Function
-    Private Sub UpdateLineFieldsSL(oOrderJS As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dHdrDiscpct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, Optional bAlternate As Boolean = False)
+    Private Sub UpdateLineFieldsSL(oOrderJS As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dHdrDiscpct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, sSmartDesc As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, Optional bAlternate As Boolean = False)
         Dim dDiscPct As Double, sEndCust, sPO As String, dtShip As Date, iShippingCode As Integer, dPreTaxAdjTotal, dPreTaxTotal, dMarginRatio, dCalcPrice As Double
 
         Try
@@ -13265,7 +13267,7 @@ Next_Bom_Item:
             If IsNothing(sSmartPart) Then
                 'do nothing
             ElseIf sSmartPart.Trim = "" Then
-                'do nothing
+                'Do nothing
             Else
                 Try
                     oThisLine.Add("U_JC1SMTPT", sSmartPart)
@@ -13274,7 +13276,17 @@ Next_Bom_Item:
                 End Try
             End If
 
-
+            If IsNothing(sSmartDesc) Then
+                'do nothing
+            ElseIf sSmartDesc.Trim = "" Then
+                'Do nothing
+            Else
+                Try
+                    oThisLine.Add("U_JC1SMTPTDESC", sSmartDesc)
+                Catch
+                    'Just skip if sSmartDesc does not exist
+                End Try
+            End If
 
             If IsNothing(sAnswerText) Then
                 'do nothing
@@ -13333,7 +13345,7 @@ Next_Bom_Item:
         End Try
 
     End Sub
-    Private Sub AddOneLineSL(oOrderJS As Jayrock.Json.JsonObject, ByRef newLine As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dDiscountPct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, jsNotInBOM As JsonArray, bAlternate As Boolean)
+    Private Sub AddOneLineSL(oOrderJS As Jayrock.Json.JsonObject, ByRef newLine As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dDiscountPct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, jsNotInBOM As JsonArray, bAlternate As Boolean, Optional sSmartPartDesc As String = "")
         Dim DocumentLines As Jayrock.Json.JsonArray, bUpdate As Boolean, sDocentry, sLineID As String
 
         Try
@@ -13355,7 +13367,7 @@ Next_Bom_Item:
 
             'oOrdr.Lines.SetCurrentLine(oOrdr.Lines.Count - 1)
 
-            UpdateLineFieldsSL(oOrderJS, newLine, sItemCode, sLineDescription, dQty, dPrice, iQuoteProductID, sTaxCode, sWarehouse, dAdjustment, sAnswerText, bTaxable, dDiscountPct, sUniqueID, sCartonID, sSmartPart, oQuoteHeader, sJC1CISItm, bAlternate)
+            UpdateLineFieldsSL(oOrderJS, newLine, sItemCode, sLineDescription, dQty, dPrice, iQuoteProductID, sTaxCode, sWarehouse, dAdjustment, sAnswerText, bTaxable, dDiscountPct, sUniqueID, sCartonID, sSmartPart, sSmartPartDesc, oQuoteHeader, sJC1CISItm, bAlternate)
 
             bUpdate = False
             If Not IsNothing(oOrderJS("DocEntry")) Then

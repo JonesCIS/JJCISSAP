@@ -468,12 +468,14 @@ Public Class clsORD
                     AddAlphaField("ORDR", "JC1_QuotUptd", "CIS Quote Updated", 1, "Y,N", "Yes, No", "N")
                     addField("ORDR", "JC1_StartUp", "Start Up", db_Float, 15, st_Sum, "", "", "")
                     addField("RDR1", "JC1SMTPT", "Smart Part Number", db_Memo, 100000000, st_None, "", "", "")
+                    addField("RDR1", "JC1SMTPTDESC", "Smartpart Description", db_Memo, 100000000, st_None, "", "", "")
                     AddAlphaField("RDR1", "JC1Model", "CIS Model Name", 200)
                     addField("RDR1", "JC1VNDSP", "Vendor Smart Part", db_Memo, 100000000, st_None, "", "", "")
                     addField("RDR1", "JC1VndId", "Vendor ID", db_Alpha, 50, st_None, "", "", "")
                     addField("RDR1", "JC1VndCst", "Vendor Cost", db_Float, 15, st_Sum, "", "", "")
                     addField("RDR1", "JC1CfgID", "Configuration ID", db_Alpha, 254, st_None, "", "", "")
                     addField("RDR1", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
+
                     addField("RDR1", "JC1CISItm", "CIS Item Code", db_Alpha, 50, st_None, "", "", "")
                     'addField("RDR1", "JC1_CIS_MSRP", "CIS Line ID", db_Alpha, 30, st_None, "", "", "")
                     'addField("RDR1", "JC1CfgOK", "Configuration OK", db_Alpha, 254, st_None, "", "", "")
@@ -3084,6 +3086,11 @@ next_Item:
             End If
             oAggregate.Type = CIS_API.AggregateType.Item
 
+            Try
+                oAggregate.Details = oItemSAP.ItemName
+            Catch ex As Exception
+                'no problem just skip
+            End Try
 
             'Handle Item Type - Always 1 unless 2 (segment)
             Try
@@ -6927,7 +6934,10 @@ Next_Field:
                     oEdit.Value = oProducListConfig.SmartPart
                     If bDetail Then oApplication.SetStatusBarMessage("SmartPart" + oProducListConfig.SmartPart, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
-
+                    oCol = oMatrix.Columns.Item("U_JC1SMTPTDESC")
+                    oEdit = oCol.Cells.Item(iRow).Specific
+                    oEdit.Value = oProducListConfig.SmartDescription
+                    If bDetail Then oApplication.SetStatusBarMessage("SmartDesc" + oProducListConfig.SmartDescription, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
                 End If
 
