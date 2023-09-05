@@ -147,7 +147,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "17.99"
+        sVersion = "18.00"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -10724,6 +10724,8 @@ Next_Bom_Item:
 
             ElseIf bCISSyncd = True Then
 
+                'This adds a "customer" for the dealer with no shiptos
+                'May not be correct if shipto is needed.
                 HandleOneBP(sCardCode, "N", oCompany, sCISDealerId, sErrMsg)
 
             End If

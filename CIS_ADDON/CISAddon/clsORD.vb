@@ -1374,15 +1374,20 @@ Public Class clsORD
 
             If IsDate(sUpdateDate.Trim) Then
                 sSQL &= " and ((""UpdateDate"" >= '" & sUpdateDate & "') or (""UpdateDate"" is null and ""CreateDate"" >= '" & sUpdateDate & "'))"
+
             ElseIf UCase(sUpdateDate).Trim = "ALL_DEALER" Then
-                Exit Sub
+                    Exit Sub
             End If
             rs.DoQuery(sSQL)
 
             Do While Not rs.EoF
+                l += 1
+                If l Mod 1000 = 0 Then
+                    sMSG = "SyncDealers Processed: " & l.ToString
+                    oApplication.SetStatusBarMessage(sMSG, SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                End If
                 sCardCode = rs.Fields.Item(0).Value
                 Try
-                    l += 1
                     oCISDLL2.HandleOneDealer(sCardCode, sUpdateShipTo, oCompany)
                 Catch ex As Exception
                     sMSG = "Error in HandleOneDealer " & sCardCode & " " & l.ToString & " " & ex.Message & " " & Now.ToString("yyy-MM-dd HH:mm:ss")
@@ -1470,9 +1475,14 @@ Public Class clsORD
             Do While Not rs.EoF
                 sCardCode = rs.Fields.Item(0).Value
                 sSynchFlag = rs.Fields.Item(1).Value
+                l += 1
+                If l Mod 1000 = 0 Then
+                    sMSG = "SyncBP Processed: " & l.ToString
+                    oApplication.SetStatusBarMessage(sMSG, SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                End If
                 Try
                     If bAllDealer = False Then
-                        l += 1
+
                         oCISDLL2.HandleOneBP(sCardCode, sUpdateShipTo, oCompany, "0", sErrMsg)
                         If sErrMsg.Trim <> "" Then
                             oApplication.SetStatusBarMessage(sErrMsg, SAPbouiCOM.BoMessageTime.bmt_Short, True)
@@ -1517,6 +1527,7 @@ Public Class clsORD
 
                 End If
 MoveNext:
+
                 rs.MoveNext()
             Loop
 
@@ -2769,6 +2780,7 @@ Next_i:
         Dim FieldList As CIS_API.clsGetAggregateFieldsResponse
         Dim bAll As Boolean, iRet, iErr As Integer, sErr As String
         Dim iTop As Integer, ar(), s As String, bNotInBom As Boolean
+        Dim l As Long
 
         iTop = 0
         Try
@@ -2833,6 +2845,11 @@ Next_i:
             oOITM.Browser.Recordset = rs
             If rs.RecordCount > 0 Then
                 Do While Not oOITM.Browser.EoF
+                    l += 1
+                    If l Mod 1000 = 0 Then
+                        sMSG = "SyncItemMaster Processed: " & l.ToString
+                        oApplication.SetStatusBarMessage(sMSG, SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                    End If
 
                     sItemCode = oOITM.ItemCode
 
