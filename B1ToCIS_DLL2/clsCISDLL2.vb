@@ -147,7 +147,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.00"
+        sVersion = "18.01"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -12141,9 +12141,11 @@ Next_Bom_Item:
             sThisItemGroup = ""
             sBomItemGrp = ""
 
-            oRecset = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
 
             If bServiceLayer = False Then
+
+                oRecset = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
                 ssql = "select ""ItemCode"", ""ItmsGrpCod"", ""U_JC1_BOMItmGrp"" from oitm where ""ItemCode"" =  '" & sItemCode & "'"
                 oRecset.DoQuery(ssql)
@@ -12196,10 +12198,10 @@ Next_Bom_Item:
 
         Finally
 
-            If Not bServiceLayer Then
-                System.Runtime.InteropServices.Marshal.ReleaseComObject(oRecset)
-                GC.Collect()
-            End If
+            'If Not bServiceLayer Then
+            '    System.Runtime.InteropServices.Marshal.ReleaseComObject(oRecset)
+            '    GC.Collect()
+            'End If
 
         End Try
 

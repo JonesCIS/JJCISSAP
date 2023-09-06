@@ -1383,7 +1383,7 @@ Public Class clsORD
             Do While Not rs.EoF
                 l += 1
                 If l Mod 1000 = 0 Then
-                    sMSG = "SyncDealers Processed: " & l.ToString
+                    sMSG = "CIS SyncDealers Processed: " & l.ToString
                     oApplication.SetStatusBarMessage(sMSG, SAPbouiCOM.BoMessageTime.bmt_Short, True)
                 End If
                 sCardCode = rs.Fields.Item(0).Value
@@ -1477,7 +1477,7 @@ Public Class clsORD
                 sSynchFlag = rs.Fields.Item(1).Value
                 l += 1
                 If l Mod 1000 = 0 Then
-                    sMSG = "SyncBP Processed: " & l.ToString
+                    sMSG = "CIS SyncBP Processed: " & l.ToString
                     oApplication.SetStatusBarMessage(sMSG, SAPbouiCOM.BoMessageTime.bmt_Short, True)
                 End If
                 Try
@@ -2779,22 +2779,22 @@ Next_i:
         Dim oOITM As SAPbobsCOM.Items, sItemCode, sMSG As String
         Dim FieldList As CIS_API.clsGetAggregateFieldsResponse
         Dim bAll As Boolean, iRet, iErr As Integer, sErr As String
-        Dim iTop As Integer, ar(), s As String, bNotInBom As Boolean
+        Dim iLimit As Integer, ar(), s As String, bNotInBom As Boolean
         Dim l As Long
 
-        iTop = 0
+        iLimit = 0
         Try
 
             Try
                 ar = sUpdateDate.Split(";")
                 If ar.Length > 1 Then
                     If IsNumeric(ar(1)) Then
-                        iTop = CInt(ar(1))
+                        iLimit = CInt(ar(1))
                     End If
                 End If
 
             Catch
-                'just continue with iTop = 0
+                'just continue with iLimit = 0
             End Try
 
 
@@ -2818,11 +2818,7 @@ Next_i:
 
             'Insert the Items
 
-            If iTop > 0 Then
-                sSQL = "  select top " & iTop.ToString & " * "
-            Else
-                sSQL = "  select * "
-            End If
+
 
 
             sSQL &= " from OITM  "
@@ -2831,7 +2827,7 @@ Next_i:
             ElseIf bAll = False Then
                 sSQL &= " where (""U_JC1Synch"" = 'Y')" ' or ""U_JC1Synch"" is null)"
                 sSQL &= " and (""UpdateDate"" >= '" & sUpdateDate & "' or (""UpdateDate"" is null and ""CreateDate"" >= '" & sUpdateDate & "'))"
-            ElseIf iTop > 0 Then 'bAll = true
+            ElseIf iLimit > 0 Then 'bAll = true
                 If bHANA Then
                     sSQL &= " where  (IFNULL(""U_JC1_Inserted"",'N') = 'N') "
                 Else
@@ -2840,6 +2836,8 @@ Next_i:
 
             End If
             sSQL &= " Order By ""ItemCode"""
+            'This syntax could be implemented in HANA if we ever needed to start over after a partial update.
+            'Select * from ocrd ORDER BY "CardName" LIMIT 1000000 OFFSET 1000
 
             rs.DoQuery(sSQL)
             oOITM.Browser.Recordset = rs
@@ -2847,7 +2845,7 @@ Next_i:
                 Do While Not oOITM.Browser.EoF
                     l += 1
                     If l Mod 1000 = 0 Then
-                        sMSG = "SyncItemMaster Processed: " & l.ToString
+                        sMSG = "CIS SyncItemMaster Processed: " & l.ToString
                         oApplication.SetStatusBarMessage(sMSG, SAPbouiCOM.BoMessageTime.bmt_Short, True)
                     End If
 
@@ -3103,11 +3101,15 @@ next_Item:
             End If
             oAggregate.Type = CIS_API.AggregateType.Item
 
-            Try
-                oAggregate.Details = oItemSAP.ItemName
-            Catch ex As Exception
-                'no problem just skip
-            End Try
+            If bVndMkBuy Then
+                'This is for Evenlite/H3 only for now.
+                Try
+                    oAggregate.Details = oItemSAP.ItemName
+                Catch ex As Exception
+                    'no problem just skip
+                End Try
+
+            End If
 
             'Handle Item Type - Always 1 unless 2 (segment)
             Try
