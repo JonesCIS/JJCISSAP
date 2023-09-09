@@ -421,6 +421,7 @@ Public Class clsORD
                     AddAlphaField("OITM", "JC1_ReportHide", "Hide Item in Report", 100)
                     addField("OITM", "JC1BOM", "BOM Descriptor", db_Memo, 100000000, st_None, "", "", "")
                     addField("OITM", "JC1SMTPT", "CIS Smart Part Number", db_Memo, 100000000, st_None, "", "", "")
+                    addField("OITM", "JC1SMTPTDESC", "CIS Smartpart Description", db_Memo, 100000000, st_None, "", "", "")
                     addField("OITM", "JC1MDLDSC", "CIS Model Description", db_Memo, 100000000, st_None, "", "", "")
                     addField("OITM", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
                     AddAlphaField("OITM", "JC1_ItemType", "Item or Segment", 1, "1,2", "Item,Segment", "1")

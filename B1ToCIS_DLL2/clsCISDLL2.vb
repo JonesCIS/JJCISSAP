@@ -1352,7 +1352,10 @@ next_item:
                     sb.AppendLine("Content-Transfer-Encoding:binary")
                     sb.AppendLine()
                     sb.Append("GET ")
-                    sCommand = "/b1s/v1/Items('" & itemid & "')?$select=ItemCode,CostAccountingMethod,VatLiable,AvgStdPrice,U_JC1_SPSegment"
+                    sCommand = "/b1s/v1/Items('" & itemid & "')?$select=ItemCode,CostAccountingMethod,VatLiable,AvgStdPrice"
+                    If bVndMkBuy Then
+                        sCommand = sCommand & ",U_JC1_SPSegment"
+                    End If
                     sb.AppendLine(sCommand)
                     sb.AppendLine()
                     sb.AppendLine()
@@ -1653,7 +1656,7 @@ Skip_Item:
 
                     sReturn = w.ToString
                     sOld = """success"":true,""resultcode"":0,"
-                    sNew = """success"":false,""resultcode"":-6, ""messages"": [""Error processing request For item " & "06BR125A3" & ": Entity with the specified value does not exist.""],"
+                    sNew = """success"":false,""resultcode"":-6, ""messages"": [""Error processing request For item " & itemid & ": Entity with the specified value does not exist.""],"
                     sReturn = sReturn.Replace(sOld, sNew)
                     Return sReturn
 
@@ -3168,7 +3171,8 @@ Curr_return:
             msg = "t3"
             sAttachmentPath = PathAdmin("AttachmentsFolderPath")
 
-            Config = Get_PostJson("GET", "U_JC1_CONFIG()", Nothing, "", 100)
+            'Config = Get_PostJson("GET", "U_JC1_CONFIG()", Nothing, "")
+            Config = Get_PostJson("GET", "U_JC1_CONFIG()", Nothing, "", 1000)
             msg = "t4"
             ConfigItems = Config("value")
             For Each ConfigItem In ConfigItems
@@ -7875,6 +7879,7 @@ Next_line:
         Dim sJC1BOM As String, sSeg, sLineSeg As String, dPrice, dPrice2, dCost, dLineTot As Double
         Dim sSQL, sBOM, sResult As String, rs As SAPbobsCOM.Recordset
         Dim iErr, iRet As Integer, serr, sLabelPrefix As String
+        Dim sSmartpartDesc As String
         'Dim oItem As SAPbobsCOM.Items
         Dim sDescription, sSmartPartItemCode As String
         Dim CRLF As String, bCreate, bFound, bCISNotInBOM As Boolean
@@ -8484,7 +8489,7 @@ next_item:
 
                 sLoc = "30.2"
 
-                sDescription = HandleItemDescription(oProducListConfig, B1_Desc_1, B1_Desc_2, sFirstItemGroup, sFirstItemDesc, sBOM)
+                sDescription = HandleItemDescription(oProducListConfig, B1_Desc_1, B1_Desc_2, sFirstItemGroup, sFirstItemDesc, sBOM, sSmartpartDesc)
 
                 sLoc = "40"
                 If bItemFound = True Then
@@ -8546,18 +8551,18 @@ next_item:
                     sDescription = oProducListConfig.ModelName & " - " & sBOM
                     sSmartItmGrp = GetGroupFromSmartPart(oCompany, oProducListConfig.ModelName, sSmartPartItemCode)
                     If bCreate = True Then
-                        CreateOrUpdateBOM_OITM(oCompany, sSmartPartItemCode.Trim, sBOM, sDescription, sSmartItmGrp, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False, UOMGroup, sUOM)
+                        CreateOrUpdateBOM_OITM(oCompany, sSmartPartItemCode.Trim, sBOM, sDescription, sSmartItmGrp, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False, UOMGroup, sUOM, sSmartpartDesc)
                     End If
 
                 ElseIf bCreate = False Then
                     sLoc = "50"
 
 
-                    If sCompanyCustomized = "ANDERSON" Or sBOMSmtPt = "DUPECHECK" Then
+                    If sCompanyCustomized = "ANDERSON" Or sBOMSmtPt = "DUPECHECK" Or bVndMkBuy Then
 
 
 
-                        CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sFirstItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, True, UOMGroup, sUOM)
+                        CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sFirstItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, True, UOMGroup, sUOM, sSmartpartDesc)
                     End If
 
 
@@ -8620,7 +8625,7 @@ next_item:
                     'Create the BOM item
                     sLoc = "70"
 
-                    CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sFirstItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False, UOMGroup, sUOM)
+                    CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sFirstItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False, UOMGroup, sUOM, sSmartpartDesc)
 
                     'Create the BOM
                     sLoc = "80"
@@ -8905,8 +8910,8 @@ Next_item1:
 
 
     End Function
-    Private Function HandleItemDescription(ByRef oProducListConfig As CIS_API.clsProductListConfig, B1_Desc_1 As String, B1_Desc_2 As String, sFirstItemGroup As String, sFirstItemDesc As String, sBOM As String) As String
-        Dim iAnswers, sDescription, sSmartPartDesc As String
+    Private Function HandleItemDescription(ByRef oProducListConfig As CIS_API.clsProductListConfig, B1_Desc_1 As String, B1_Desc_2 As String, sFirstItemGroup As String, sFirstItemDesc As String, sBOM As String, ByRef sSmartPartDesc As String) As String
+        Dim iAnswers, sDescription
 
 
         sDescription = ""
@@ -10086,7 +10091,7 @@ Next_Bom_Item:
 
     End Function
     Public Sub CreateOrUpdateBOM_OITM(oCompany As SAPbobsCOM.Company, sItemCode As String, oSmartPart As Object, sDescription As String, sItemGroup As String, sPlanningSystem As String,
-                         ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, sJC1BOM As String, bIntegration As Boolean, sIntegration As String, sBOMType As String, sBOMWhse As String, sAnswerText As String, jsUDFArray As JsonArray, bUpdate As Boolean, UOMGroup As String, sUOM As String)
+                         ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, sJC1BOM As String, bIntegration As Boolean, sIntegration As String, sBOMType As String, sBOMWhse As String, sAnswerText As String, jsUDFArray As JsonArray, bUpdate As Boolean, UOMGroup As String, sUOM As String, sSmartPartDesc As String)
         Dim jsOITM As JsonObject, jsObj As JsonObject, i As Integer, s, msg, sSmartPart As String
         Dim bOK As Boolean
         Dim iUOMGroup As Integer
@@ -10139,6 +10144,7 @@ Next_Bom_Item:
                 jsOITM("U_JC1BOM") = sJC1BOM
                 jsOITM("U_JC1Synch") = "N"
                 jsOITM("U_JC1SMTPT") = sSmartPart
+                'jsOITM("U_JC1SMTPTDESC") = sSmartPartDesc
                 jsOITM("User_Text") = sAnswerText
                 If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "USTC" Then
                     For Each jsObj In jsUDFArray
@@ -10271,6 +10277,7 @@ Next_Bom_Item:
                     oItem.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
                     oItem.UserFields.Fields.Item("U_JC1Synch").Value = "N"
                     oItem.UserFields.Fields.Item("U_JC1SMTPT").Value = sSmartPart
+                    oItem.UserFields.Fields.Item("U_JC1SMTPTDESC").Value = sSmartPartDesc
                     oItem.UserFields.Fields.Item("U_JC1_Standalone").Value = "N"
 
                     msg = "1.2.5"
