@@ -130,6 +130,7 @@ Public Class clsCISDLL2
     Public sBomUOM As String
     Public sUOMArray() As String
     Public bVndMkBuy As Boolean
+    Public bCISGetForSL As Boolean
     Public sFirstItemCode As String = ""
     Private bBuy As Boolean = False
     Const ERROR_BATCH_FAILURE = -6
@@ -147,7 +148,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.01"
+        sVersion = "18.02"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -3384,6 +3385,9 @@ Curr_return:
                     bVndSmtPt = SetTrueFalse(sYN)
                 Case "VndMkBuy"
                     bVndMkBuy = SetTrueFalse(sYN)
+                    'bCISGetForSL
+                Case "CISGetForSL"
+                    bCISGetForSL = SetTrueFalse(sYN)
                 Case "BomAnDsc"
                     bBomAnsDesc = SetTrueFalse(sYN)
                 Case "CVendPth"
@@ -3976,26 +3980,28 @@ Curr_return:
 
                             sMethod = "Post"
                             sCommand = "Attachments2"
-                            oResult = Get_PostJson(sMethod, sCommand, oAttachBody.ToString)
-                            sAttachmentEntry = oResult("AbsoluteEntry").ToString
-                            'If iAttachmentEntry = 0 Then
-                            '    iAttachmentEntry = oResult("AbsoluteEntry")
-                            'End If
+                            If bcisget Then
+
+                                oResult = Get_PostJson(sMethod, sCommand, oAttachBody.ToString)
+                                sAttachmentEntry = oResult("AbsoluteEntry").ToString
+                                'If iAttachmentEntry = 0 Then
+                                '    iAttachmentEntry = oResult("AbsoluteEntry")
+                                'End If
 
 
-                            tMsg = " t0.3 Service Layer - Attachments"
+                                tMsg = " t0.3 Service Layer - Attachments"
 
-                            oBody = New JsonObject
-                            oBody.Add("AttachmentEntry", sAttachmentEntry)
-                            sMethod = "PATCH"
-                            If bB1Quote Then
-                                sCommand = "Quotations(" & sDocentry & ")"
-                            Else
-                                sCommand = "Orders(" & sDocentry & ")"
+                                oBody = New JsonObject
+                                oBody.Add("AttachmentEntry", sAttachmentEntry)
+                                sMethod = "PATCH"
+                                If bB1Quote Then
+                                    sCommand = "Quotations(" & sDocentry & ")"
+                                Else
+                                    sCommand = "Orders(" & sDocentry & ")"
+                                End If
+                                oResult = Get_PostJson(sMethod, sCommand, oBody.ToString)
+
                             End If
-                            oResult = Get_PostJson(sMethod, sCommand, oBody.ToString)
-
-                        End If
 
                     Catch ex As Exception
                         'skip for onrite
@@ -4390,7 +4396,7 @@ return_success:
 
     End Sub
     Public Sub AttachOneCISDocumentSL(ByRef oAttachBody As JsonObject, arBytes() As Byte, sFileName As String, sSuffix As String)
-        Dim oResult, oAttachment As JsonObject, sMethod, sCommand As String
+        Dim oResult, oAttachment As JsonObject, sMethod, sCommand, sYN, sValue As String
         Dim sFullPath As String, bFound As Boolean, oAttachmentsLines As JsonArray
 
 
@@ -4413,7 +4419,20 @@ return_success:
 
 
         sFullPath = sTempFld & sFileName & "_" & oAttachmentsLines.Count.ToString() & "." & sSuffix
-        WriteByteArrayToFile(arBytes, sFullPath)
+        '
+        'Currently writes to local folder
+
+        GetOneConfigRec("CISGetForSL", sYN, sValue, oCompany)
+
+        If sYN = "Y" Then
+            'Upload file bytes to Service layer directly!
+
+        Else
+            'Write to local file
+            WriteByteArrayToFile(arBytes, sFullPath)
+        End If
+
+
 
 
         oAttachment = New JsonObject
@@ -10144,7 +10163,9 @@ Next_Bom_Item:
                 jsOITM("U_JC1BOM") = sJC1BOM
                 jsOITM("U_JC1Synch") = "N"
                 jsOITM("U_JC1SMTPT") = sSmartPart
-                'jsOITM("U_JC1SMTPTDESC") = sSmartPartDesc
+                If bVndMkBuy Then
+                    jsOITM("U_JC1SMTPTDESC") = sSmartPartDesc
+                End If
                 jsOITM("User_Text") = sAnswerText
                 If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "USTC" Then
                     For Each jsObj In jsUDFArray
