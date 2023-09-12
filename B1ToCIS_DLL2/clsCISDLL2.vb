@@ -135,6 +135,8 @@ Public Class clsCISDLL2
     Private bBuy As Boolean = False
     Const ERROR_BATCH_FAILURE = -6
     Const ERROR_FATAL = -99
+    Const sBoundary = "JC1-56071383e77c"
+    Const sContentTypeAttach = "multipart/form-data;boundary=" & sBoundary
 
     Public Enum CISAPIEncrType
         NONE
@@ -2601,7 +2603,7 @@ Curr_return:
 
         Return taxrate
     End Function
-    Public Function Get_PostJson(sMethod As String, strCommandType As String, Optional body As String = Nothing, Optional ContentType As String = "", Optional iMaxRecs As Integer = 0, Optional bPf As Boolean = False) As Jayrock.Json.JsonObject
+    Public Function Get_PostJson(sMethod As String, strCommandType As String, Optional body As String = Nothing, Optional ContentType As String = "", Optional iMaxRecs As Integer = 0, Optional bPf As Boolean = False, Optional attachmentBytes As Byte() = Nothing) As Jayrock.Json.JsonObject
         Dim listAdmininfo As ArrayList = New ArrayList(), s, strError As String
         'Dim interRsltAdmininfo As DataServiceQuery(Of AdminInfo)
         Dim responseStream As Stream, streamRdr As StreamReader
@@ -2671,7 +2673,14 @@ Curr_return:
                     'request.Headers.Add("Cookie", SetCookieStr)
 
                     'Add the body content
-                    If Not IsNothing(body) Then
+
+                    If IsNothing(attachmentBytes) = False And bCISGetForSL Then
+                        request.ContentLength = attachmentBytes.Length
+                        Dim newStream As Stream
+                        newStream = request.GetRequestStream()
+                        newStream.Write(attachmentBytes, 0, attachmentBytes.Length)
+
+                    ElseIf Not IsNothing(body) Then
                         Dim requestWriter As New StreamWriter(request.GetRequestStream())
                         requestWriter.Write(body)
                         requestWriter.Close()
@@ -3607,11 +3616,14 @@ Curr_return:
         Dim dtstart, dtend, dtdiff As Date
         Dim sAttachmentEntry As String, oAttachBody As JsonObject
         Dim oBody, oResult As JsonObject, sCommand, sMethod As String
+        'Dim sContentType As String, sContentDisposition As String, sBoundary As String
+        Dim attachmentBytes() As Byte
         Dim oAttachment As CIS_API.clsAttachmentRecord
         Dim oAttachmentResponse As CIS_API.clsGetQuoteAttachmentResponse
         Dim oAttachments As JsonArray, bFoundQuoteReport, bFoundPOAttachment As Boolean
         Dim oAttach2 As SAPbobsCOM.Attachments2
         Dim oBomContents As CIS_API.clsProductListQuestion()
+        Dim arTempBytes As Byte(), sAttachmentBody As String
 
 
         dtstart = Now
@@ -3935,73 +3947,63 @@ Curr_return:
                         If bFoundQuoteReport Then
                             'Write to file
                             sFileName = strCompanyDB & "_JC1QT_" & sQuoteID
-                            AttachOneCISDocumentSL(oAttachBody, arBytes, sFileName, "pdf")
+                            AttachOneCISDocumentSL(oAttachBody, arBytes, sFileName, "pdf", attachmentBytes, sAttachmentBody)
                             tMsg = " t0.1.1 Service Layer - Attachments"
                         End If
 
                         tMsg = " t0.1.2 Service Layer - Attachments: "
 
+                        j = 0
                         For Each arBytesPO In AttachmentList
-                            sFileName = strCompanyDB & "_JC1PO" & sQuoteID
-                            AttachOneCISDocumentSL(oAttachBody, arBytesPO, sFileName, "pdf")
+                            j += 1
+                            sFileName = strCompanyDB & "_JC1PO" & sQuoteID & "_" & j.ToString
+                            AttachOneCISDocumentSL(oAttachBody, arBytesPO, sFileName, "pdf", attachmentBytes, sAttachmentBody)
 
                         Next
 
                         tMsg = " t0.1.3 Service Layer - Attachments: "
 
-                        'If sCompanyCustomized = "BOGEN" Then
+
+                        sMethod = "Post"
+                        sCommand = "Attachments2"
+
+                        If bCISGetForSL And attachmentBytes.Length > 0 Then
+                            tMsg = " t0.2.1 Service Layer - Attachment Bytes"
+                            'Upload directly to Service Layer
+                            arTempBytes = Text.Encoding.Default.GetBytes("--" & sBoundary & "--")
+                            sAttachmentBody &= "--" & sBoundary & "--"
+                            attachmentBytes = MergeByteArrays(attachmentBytes, arTempBytes)
+                            oResult = Get_PostJson(sMethod, sCommand, sAttachmentBody, sContentTypeAttach, 100, False, Nothing)
+
+                        ElseIf Not IsNothing(oAttachBody) Then
+
+                            tMsg = " t0.2.2 Service Layer - Attachments"
 
 
-                        '    'Is There a PO?
-                        '    For Each oAttachment In oQuotePackage.attachments
 
-                        '        'Do we want this one?
+                            'File is already copied to attachments folder
+                            'So just update the attachments list
 
-                        '        If UCase(oAttachment.FileExtension) = "PDF" And oAttachment.SubType = "PO" Then
-                        '            'Download it 
-                        '            oAttachmentResponse = oCIS_API.GetQuoteAttachment(sQuoteID, oAttachment.AttachmentId, Nothing)
-                        '            arBytes = Convert.FromBase64String(oAttachmentResponse.Attachment)
-                        '            sFileName = "JC1PO" & sQuoteID
-                        '            AttachOneCISDocumentSL(iAttachmentEntry, arBytes, sFileName, "pdf", oAttachments)
-
-                        '        End If
-                        '    Next
-
-                        'End If
+                            oResult = Get_PostJson(sMethod, sCommand, oAttachBody.ToString)
+                            sAttachmentEntry = oResult("AbsoluteEntry").ToString
+                            'If iAttachmentEntry = 0 Then
+                            '    iAttachmentEntry = oResult("AbsoluteEntry")
+                            'End If
 
 
-                        'Dim s1 = oAttachBody.ToString
-                        'Dim ex2 As New Exception("t0.1.4 Body: " & s1)
-                        'Throw ex2
+                            tMsg = " t0.3 Service Layer - Attachments"
 
-                        If Not IsNothing(oAttachBody) Then
-
-                            tMsg = " t0.2 Service Layer - Attachments"
-
-                            sMethod = "Post"
-                            sCommand = "Attachments2"
-                            If bcisget Then
-
-                                oResult = Get_PostJson(sMethod, sCommand, oAttachBody.ToString)
-                                sAttachmentEntry = oResult("AbsoluteEntry").ToString
-                                'If iAttachmentEntry = 0 Then
-                                '    iAttachmentEntry = oResult("AbsoluteEntry")
-                                'End If
-
-
-                                tMsg = " t0.3 Service Layer - Attachments"
-
-                                oBody = New JsonObject
-                                oBody.Add("AttachmentEntry", sAttachmentEntry)
-                                sMethod = "PATCH"
-                                If bB1Quote Then
-                                    sCommand = "Quotations(" & sDocentry & ")"
-                                Else
-                                    sCommand = "Orders(" & sDocentry & ")"
-                                End If
-                                oResult = Get_PostJson(sMethod, sCommand, oBody.ToString)
-
+                            oBody = New JsonObject
+                            oBody.Add("AttachmentEntry", sAttachmentEntry)
+                            sMethod = "PATCH"
+                            If bB1Quote Then
+                                sCommand = "Quotations(" & sDocentry & ")"
+                            Else
+                                sCommand = "Orders(" & sDocentry & ")"
                             End If
+                            oResult = Get_PostJson(sMethod, sCommand, oBody.ToString)
+                        End If
+
 
                     Catch ex As Exception
                         'skip for onrite
@@ -4364,7 +4366,7 @@ return_success:
     End Sub
     Private Sub AddOneAttachmentDIAPI(ByRef sFilePrefix As String, sFileExtension As String, arBytes() As Byte, ByRef oAttach2 As SAPbobsCOM.Attachments2, ByRef bAddNewAttachment As Boolean)
         Dim sFileName, sNewPath As String, oAttach2Lines As SAPbobsCOM.Attachments2_Lines
-        Dim sAbs As String, iRet, iErr As Integer, sErr As String
+        Dim sAbs As String, iRet, iErr As Integer, sErr, sBody As String
 
         Try
 
@@ -4395,18 +4397,10 @@ return_success:
         End Try
 
     End Sub
-    Public Sub AttachOneCISDocumentSL(ByRef oAttachBody As JsonObject, arBytes() As Byte, sFileName As String, sSuffix As String)
-        Dim oResult, oAttachment As JsonObject, sMethod, sCommand, sYN, sValue As String
-        Dim sFullPath As String, bFound As Boolean, oAttachmentsLines As JsonArray
-
-
-        If IsNothing(oAttachBody) Then
-            oAttachBody = New JsonObject
-            oAttachmentsLines = New JsonArray
-            oAttachBody.Add("Attachments2_Lines", oAttachmentsLines)
-        Else
-            oAttachmentsLines = oAttachBody("Attachments2_Lines")
-        End If
+    Public Sub AttachOneCISDocumentSL(ByRef oAttachBody As JsonObject, arBytes() As Byte, sFileName As String, sSuffix As String, ByRef attachmentBytes() As Byte, ByRef attachmentBody As String)
+        Dim oResult, oAttachment As JsonObject, sMethod, sCommand, sYN, sValue, sBoundaryHeader As String
+        Dim sFullPath, sSegment As String, bFound As Boolean, oAttachmentsLines As JsonArray, arTempBytes() As Byte
+        Dim newBytes() As Byte = New Byte() {}
 
         If String.IsNullOrEmpty(sTempFld) Then
             sTempFld = "C:\Temp\"
@@ -4414,40 +4408,65 @@ return_success:
 
         If Not IsNothing(LocalFolder) Then
             sTempFld = LocalFolder
-
         End If
 
-
-        sFullPath = sTempFld & sFileName & "_" & oAttachmentsLines.Count.ToString() & "." & sSuffix
-        '
-        'Currently writes to local folder
-
-        GetOneConfigRec("CISGetForSL", sYN, sValue, oCompany)
-
-        If sYN = "Y" Then
-            'Upload file bytes to Service layer directly!
+        If bCISGetForSL Then
+            If IsNothing(attachmentBytes) Then
+                attachmentBytes = newBytes
+            End If
+            If IsNothing(attachmentBody) Then
+                attachmentBody = ""
+            End If
+            If arBytes.Length > 0 Then
+                sBoundaryHeader = "--" & sBoundary & vbCrLf
+                sBoundaryHeader &= "Content-Disposition: form-data; name=""files""; filename=""" & sFileName & "." & sSuffix & """" & vbCrLf
+                sBoundaryHeader &= "ContentType: " & sSuffix & vbCrLf & vbCrLf
+                sSegment = sBoundaryHeader & Convert.ToBase64String(arBytes) & vbCrLf
+                attachmentBody &= sSegment
+                arTempBytes = Text.Encoding.Default.GetBytes(sBoundaryHeader)
+                attachmentBytes = MergeByteArrays(attachmentBytes, arTempBytes)
+                attachmentBytes = MergeByteArrays(attachmentBytes, arBytes)
+            End If
 
         Else
             'Write to local file
+            sFullPath = sTempFld & sFileName & "_" & oAttachmentsLines.Count.ToString() & "." & sSuffix
+            If IsNothing(oAttachBody) Then
+                oAttachBody = New JsonObject
+                oAttachmentsLines = New JsonArray
+                oAttachBody.Add("Attachments2_Lines", oAttachmentsLines)
+            Else
+                oAttachmentsLines = oAttachBody("Attachments2_Lines")
+            End If
             WriteByteArrayToFile(arBytes, sFullPath)
+            oAttachment = New JsonObject
+            AddOrUpdateJSONField(oAttachment, False, "FileExtension", sSuffix)
+            AddOrUpdateJSONField(oAttachment, False, "FileName", sFileName & "_" & oAttachmentsLines.Count.ToString())
+            AddOrUpdateJSONField(oAttachment, False, "SourcePath", sTempFld)
+            AddOrUpdateJSONField(oAttachment, False, "Override", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
+            'AddOrUpdateJSONField(oAttachment, False, "UserID", oCompany.UserSignature.ToString)   
+            oAttachmentsLines.Add(oAttachment)
+
         End If
 
 
 
 
-        oAttachment = New JsonObject
-        AddOrUpdateJSONField(oAttachment, False, "FileExtension", sSuffix)
-        AddOrUpdateJSONField(oAttachment, False, "FileName", sFileName & "_" & oAttachmentsLines.Count.ToString())
-        AddOrUpdateJSONField(oAttachment, False, "SourcePath", sTempFld)
-        AddOrUpdateJSONField(oAttachment, False, "Override", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
-        'AddOrUpdateJSONField(oAttachment, False, "UserID", oCompany.UserSignature.ToString)   
-        oAttachmentsLines.Add(oAttachment)
+
 
 
 
 
 
     End Sub
+    Public Function MergeByteArrays(aByte() As Byte, bByte() As Byte) As Byte()
+        Dim mergedByte(aByte.Length + bByte.Length) As Byte
+        aByte.CopyTo(mergedByte, 0)
+        bByte.CopyTo(mergedByte, aByte.Length)
+
+        Return mergedByte
+
+    End Function
     Private Sub CancelOneB1Doc(oDoc As SAPbobsCOM.Documents, oDocJS As Jayrock.Json.JsonObject, bB1Quote As Boolean)
         Dim iret, ierr As Integer, serr, sStr As String, iDocEntry As Integer
 
@@ -4783,6 +4802,7 @@ return_success:
         If oQuoteReportResponse.success = True Then
             s2 = oQuoteReportResponse.Report
             arBytes = Convert.FromBase64String(oQuoteReportResponse.Report)
+
             Return True
         Else
             Dim Ex As New Exception("GetQuoteReport. Error retrieving Report. " & oQuoteReportResponse.message & " " & sReportType & " For Quote: " & iQuote.ToString)
