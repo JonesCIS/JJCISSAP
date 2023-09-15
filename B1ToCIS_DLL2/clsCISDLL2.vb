@@ -150,7 +150,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.02"
+        sVersion = "18.03"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -2789,7 +2789,11 @@ Curr_return:
 
         Catch ex As Exception
 
-            s = "Get_PostJson: " & bPf.ToString & " " & rqUrl & " " & ex.Message & " " & sMethod & " " & strCommandType.Substring(0, 300) & " " & strError
+            If IsNothing(strError) Then
+                strError = ""
+            End If
+
+            s = "Get_PostJson: " & strError & ex.Message & " Method:" & sMethod & " Command" & Left(strCommandType, 300) & " ProcessForce=" & bPf.ToString
             Try
                 s &= " Inner Exception: " & ex.InnerException.Message
             Catch
@@ -8590,7 +8594,7 @@ next_item:
                     sDescription = oProducListConfig.ModelName & " - " & sBOM
                     sSmartItmGrp = GetGroupFromSmartPart(oCompany, oProducListConfig.ModelName, sSmartPartItemCode)
                     If bCreate = True Then
-                        CreateOrUpdateBOM_OITM(oCompany, sSmartPartItemCode.Trim, sBOM, sDescription, sSmartItmGrp, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False, UOMGroup, sUOM, sSmartpartDesc)
+                        CreateOrUpdateBOM_OITM(oCompany, sSmartPartItemCode.Trim, sBOM, sDescription, sSmartItmGrp, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False, UOMGroup, sUOM, sSmartpartDesc, oProducListConfig)
                     End If
 
                 ElseIf bCreate = False Then
@@ -8601,7 +8605,7 @@ next_item:
 
 
 
-                        CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sFirstItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, True, UOMGroup, sUOM, sSmartpartDesc)
+                        CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sFirstItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, True, UOMGroup, sUOM, sSmartpartDesc, oProducListConfig)
                     End If
 
 
@@ -8664,7 +8668,7 @@ next_item:
                     'Create the BOM item
                     sLoc = "70"
 
-                    CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sFirstItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False, UOMGroup, sUOM, sSmartpartDesc)
+                    CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sFirstItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False, UOMGroup, sUOM, sSmartpartDesc, oProducListConfig)
 
                     'Create the BOM
                     sLoc = "80"
@@ -10130,7 +10134,7 @@ Next_Bom_Item:
 
     End Function
     Public Sub CreateOrUpdateBOM_OITM(oCompany As SAPbobsCOM.Company, sItemCode As String, oSmartPart As Object, sDescription As String, sItemGroup As String, sPlanningSystem As String,
-                         ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, sJC1BOM As String, bIntegration As Boolean, sIntegration As String, sBOMType As String, sBOMWhse As String, sAnswerText As String, jsUDFArray As JsonArray, bUpdate As Boolean, UOMGroup As String, sUOM As String, sSmartPartDesc As String)
+                         ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, sJC1BOM As String, bIntegration As Boolean, sIntegration As String, sBOMType As String, sBOMWhse As String, sAnswerText As String, jsUDFArray As JsonArray, bUpdate As Boolean, UOMGroup As String, sUOM As String, sSmartPartDesc As String, oProducListConfig As CIS_API.clsProductListConfig)
         Dim jsOITM As JsonObject, jsObj As JsonObject, i As Integer, s, msg, sSmartPart As String
         Dim bOK As Boolean
         Dim iUOMGroup As Integer
@@ -10185,6 +10189,7 @@ Next_Bom_Item:
                 jsOITM("U_JC1SMTPT") = sSmartPart
                 If bVndMkBuy Then
                     jsOITM("U_JC1SMTPTDESC") = sSmartPartDesc
+                    jsOITM("U_JC1MDLDSC") = oProducListConfig.ModelDescription
                 End If
                 jsOITM("User_Text") = sAnswerText
                 If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "USTC" Then
@@ -10318,7 +10323,10 @@ Next_Bom_Item:
                     oItem.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
                     oItem.UserFields.Fields.Item("U_JC1Synch").Value = "N"
                     oItem.UserFields.Fields.Item("U_JC1SMTPT").Value = sSmartPart
-                    oItem.UserFields.Fields.Item("U_JC1SMTPTDESC").Value = sSmartPartDesc
+                    If bVndMkBuy Then
+
+                    End If
+
                     oItem.UserFields.Fields.Item("U_JC1_Standalone").Value = "N"
 
                     msg = "1.2.5"
@@ -10332,7 +10340,8 @@ Next_Bom_Item:
                         oItem.PurchaseItem = BoYesNoEnum.tYES
                     End If
                 End If
-
+                oItem.UserFields.Fields.Item("U_JC1SMTPTDESC").Value = sSmartPartDesc
+                oItem.UserFields.Fields.Item("U_JC1MDLDSC").Value = oProducListConfig.ModelDescription
 
                 If bVndMkBuy Then
 
@@ -10349,6 +10358,8 @@ Next_Bom_Item:
                             oItem.InventoryItem = BoYesNoEnum.tYES
                             oItem.ManageBatchNumbers = oItemDefault.ManageBatchNumbers
                             oItem.ManageSerialNumbers = oItemDefault.ManageSerialNumbers
+                            oItem.UoMGroupEntry = oItemDefault.UoMGroupEntry
+
                         Else
                             Dim ex As New Exception("Series item: " & sFirstItemCode & " not found in B1")
                             Throw ex
