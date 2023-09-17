@@ -135,8 +135,10 @@ Public Class clsCISDLL2
     Private bBuy As Boolean = False
     Const ERROR_BATCH_FAILURE = -6
     Const ERROR_FATAL = -99
-    Const sBoundary = "JC1-56071383e77c"
+    Const sBoundary = "JC156071383e77c"
     Const sContentTypeAttach = "multipart/form-data;boundary=" & sBoundary
+    Const CRLF = Chr(13) & Chr(10)
+    Private attachmentBytesNoHdr() As Byte
 
     Public Enum CISAPIEncrType
         NONE
@@ -2676,9 +2678,19 @@ Curr_return:
 
                     If IsNothing(attachmentBytes) = False And bCISGetForSL Then
                         request.ContentLength = attachmentBytes.Length
-                        Dim newStream As Stream
+
+                        Dim oFileStream As System.IO.FileStream
+                        oFileStream = New System.IO.FileStream("c:\download\bytesHdr.txt", System.IO.FileMode.Create)
+                        oFileStream.Write(attachmentBytes, 0, attachmentBytes.Length)
+                        oFileStream.Close()
+                        oFileStream = New System.IO.FileStream("c:\download\bytesNoHdr.pdf", System.IO.FileMode.Create)
+                        oFileStream.Write(attachmentBytesNoHdr, 0, attachmentBytesNoHdr.Length)
+                        oFileStream.Close()
+
+                        Dim newStream As System.IO.Stream
                         newStream = request.GetRequestStream()
                         newStream.Write(attachmentBytes, 0, attachmentBytes.Length)
+                        newStream.Close()
 
                     ElseIf Not IsNothing(body) Then
                         Dim requestWriter As New StreamWriter(request.GetRequestStream())
@@ -3901,6 +3913,7 @@ Curr_return:
             'Attach quote report?
             bFoundQuoteReport = False
             bFoundPOAttachment = False
+            Dim str64 As String
             If bCISGetQt Then
                 bFoundQuoteReport = GetQuoteReport(sQuoteID, sCISGetQt, arBytes)
                 If bFoundQuoteReport = False Then
@@ -3951,7 +3964,7 @@ Curr_return:
                         If bFoundQuoteReport Then
                             'Write to file
                             sFileName = strCompanyDB & "_JC1QT_" & sQuoteID
-                            AttachOneCISDocumentSL(oAttachBody, arBytes, sFileName, "pdf", attachmentBytes, sAttachmentBody)
+                            AttachOneCISDocumentSL(oAttachBody, arBytes, str64, sFileName, "pdf", attachmentBytes, sAttachmentBody)
                             tMsg = " t0.1.1 Service Layer - Attachments"
                         End If
 
@@ -3961,7 +3974,7 @@ Curr_return:
                         For Each arBytesPO In AttachmentList
                             j += 1
                             sFileName = strCompanyDB & "_JC1PO" & sQuoteID & "_" & j.ToString
-                            AttachOneCISDocumentSL(oAttachBody, arBytesPO, sFileName, "pdf", attachmentBytes, sAttachmentBody)
+                            AttachOneCISDocumentSL(oAttachBody, arBytesPO, str64, sFileName, "pdf", attachmentBytes, sAttachmentBody)
 
                         Next
 
@@ -3974,10 +3987,12 @@ Curr_return:
                         If bCISGetForSL And attachmentBytes.Length > 0 Then
                             tMsg = " t0.2.1 Service Layer - Attachment Bytes"
                             'Upload directly to Service Layer
-                            arTempBytes = Text.Encoding.Default.GetBytes("--" & sBoundary & "--")
+                            arTempBytes = Text.Encoding.Default.GetBytes("--" & sBoundary & "--" & CRLF)
+                            sAttachmentBody &= CRLF
                             sAttachmentBody &= "--" & sBoundary & "--"
+                            sAttachmentBody &= CRLF
                             attachmentBytes = MergeByteArrays(attachmentBytes, arTempBytes)
-                            oResult = Get_PostJson(sMethod, sCommand, sAttachmentBody, sContentTypeAttach, 100, False, Nothing)
+                            oResult = Get_PostJson(sMethod, sCommand, sAttachmentBody, sContentTypeAttach, 100, False, attachmentBytes)
 
                         ElseIf Not IsNothing(oAttachBody) Then
 
@@ -4401,11 +4416,11 @@ return_success:
         End Try
 
     End Sub
-    Public Sub AttachOneCISDocumentSL(ByRef oAttachBody As JsonObject, arBytes() As Byte, sFileName As String, sSuffix As String, ByRef attachmentBytes() As Byte, ByRef attachmentBody As String)
+    Public Sub AttachOneCISDocumentSL(ByRef oAttachBody As JsonObject, arBytes() As Byte, strDecoded As String, sFileName As String, sSuffix As String, ByRef attachmentBytes() As Byte, ByRef attachmentBody As String)
         Dim oResult, oAttachment As JsonObject, sMethod, sCommand, sYN, sValue, sBoundaryHeader As String
-        Dim sFullPath, sSegment As String, bFound As Boolean, oAttachmentsLines As JsonArray, arTempBytes() As Byte
-        Dim newBytes() As Byte = New Byte() {}
-
+        Dim sFullPath, sBodySection As String, bFound As Boolean, oAttachmentsLines As JsonArray, arTempBytes() As Byte
+        Dim newBytes() As Byte = New Byte() {}, strVal As String
+        Dim utf8 As New UTF8Encoding, j As Integer, oneByte As Byte, intByte As Integer, hexValue As String
         If String.IsNullOrEmpty(sTempFld) Then
             sTempFld = "C:\Temp\"
         End If
@@ -4422,14 +4437,48 @@ return_success:
                 attachmentBody = ""
             End If
             If arBytes.Length > 0 Then
-                sBoundaryHeader = "--" & sBoundary & vbCrLf
-                sBoundaryHeader &= "Content-Disposition: form-data; name=""files""; filename=""" & sFileName & "." & sSuffix & """" & vbCrLf
-                sBoundaryHeader &= "ContentType: " & sSuffix & vbCrLf & vbCrLf
-                sSegment = sBoundaryHeader & Convert.ToBase64String(arBytes) & vbCrLf
-                attachmentBody &= sSegment
-                arTempBytes = Text.Encoding.Default.GetBytes(sBoundaryHeader)
-                attachmentBytes = MergeByteArrays(attachmentBytes, arTempBytes)
+                'For Testing with txt file
+                'sFileName = "Test20230915"
+                'sSuffix = "txt"
+                sBoundaryHeader = "--" & sBoundary & CrLf
+                sBoundaryHeader &= "Content-Disposition: form-data; name=""files""; filename=""" & sFileName & "." & sSuffix & """" & CRLF
+                sBoundaryHeader &= "Content-Type: " & sSuffix & CRLF
+                sBoundaryHeader &= CRLF
+                sBodySection = sBoundaryHeader
+                'strDecoded = System.Text.ASCIIEncoding.ASCII.GetString(arBytes)
+                'strDecoded = System.Text.Encoding.Default.GetString(arBytes)
+                'strDecoded = System.Text.ASCIIEncoding.Unicode.GetString(arBytes)
+
+                'strDecoded = System.Text.UnicodeEncoding.ASCII.GetString(arBytes)
+                'strDecoded = System.Text.Encoding.GetEncoding(65001).GetString(arBytes)
+
+                'strDecoded = utf8.GetString(arBytes)  'NO - uses question marks!
+                'strDecoded = System.Text.ASCIIEncoding.ASCII.GetString(arBytes) 'NO - uses question marks!
+                'strDecoded = System.Text.UnicodeEncoding.Unicode.GetString(arBytes) 'NO - Chinese!
+
+                'strDecoded = System.Text.UnicodeEncoding.GetEncoding(65001).GetString(arBytes) 'NO
+                'strDecoded = System.Text.UnicodeEncoding.Default.GetString(arBytes) 'NO but close
+                'strDecoded = System.Text.UnicodeEncoding.GetEncoding(28591).GetString(arBytes) 'NO -- same as default!
+
+
+                'strDecoded = utfUni.GetString(arBytes) 'NO - CHINESE!
+                Dim e As Encoding = System.Text.UnicodeEncoding.Default
+
+                strDecoded = System.Text.UnicodeEncoding.Default.GetString(arBytes) 'NO but close
+                strDecoded = System.Text.UnicodeEncoding.GetEncoding(1252).GetString(arBytes)
+
+                sBodySection &= strDecoded
+                'Convert.ToBase64String(arBytes) & CrLf
+                'sBodySection &= Convert.FromBase64CharArray(arBytes, )
+                'sBodySection &= "Introduction B1 Service Layer (SL) is a new generation of extension API for consuming B1 objects and services via web service with high scalability and high availability."
+                attachmentBody &= sBodySection
+
+                attachmentBytes = Text.Encoding.Default.GetBytes(sBoundaryHeader)
+                'attachmentBytes = arBytes
+                'attachmentBytes = arTempBytes
+                'attachmentBytes = MergeByteArrays(attachmentBytes, arTempBytes)
                 attachmentBytes = MergeByteArrays(attachmentBytes, arBytes)
+                attachmentBytesNoHdr = arBytes
             End If
 
         Else
@@ -4464,7 +4513,7 @@ return_success:
 
     End Sub
     Public Function MergeByteArrays(aByte() As Byte, bByte() As Byte) As Byte()
-        Dim mergedByte(aByte.Length + bByte.Length) As Byte
+        Dim mergedByte(aByte.Length + bByte.Length - 1) As Byte
         aByte.CopyTo(mergedByte, 0)
         bByte.CopyTo(mergedByte, aByte.Length)
 
@@ -5784,7 +5833,7 @@ InvalidCustomer:
         Dim iSlsPerId As Integer, s, sReference, sRevStat As String, iPayterms As Integer
         Dim DocumentLines, DocumentSpecialLines As Jayrock.Json.JsonArray, dFreight As Double
         Dim DocumentAdditionalExpenses = New Jayrock.Json.JsonArray
-        Dim OneExpenseLine As Jayrock.Json.JsonObject, CRLF = Chr(13) & Chr(10)
+        Dim OneExpenseLine As Jayrock.Json.JsonObject
 
 
         oClientFieldValues = oQuoteHeader.ClientFieldValues
@@ -7925,7 +7974,7 @@ Next_line:
         Dim sSmartpartDesc As String
         'Dim oItem As SAPbobsCOM.Items
         Dim sDescription, sSmartPartItemCode As String
-        Dim CRLF As String, bCreate, bFound, bCISNotInBOM As Boolean
+        Dim bCreate, bFound, bCISNotInBOM As Boolean
         Dim ar(), arUField(), sBomType As String
         Dim oProducListConfigContents() As CIS_API.clsProductListQuestion
         Dim oQuestion As New CIS_API.clsProductListQuestion
@@ -7956,7 +8005,6 @@ Next_line:
             sUOM = ""
         End If
 
-        CRLF = Chr(13) & Chr(10)
         smartpartArray = New JsonArray
 
         sLoc = "00"
