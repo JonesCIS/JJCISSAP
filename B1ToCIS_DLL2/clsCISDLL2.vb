@@ -2697,10 +2697,16 @@ Curr_return:
                         oFileStream.Write(attachmentBytesNoHdr, 0, attachmentBytesNoHdr.Length)
                         oFileStream.Close()
 
+
+
+                        'request.ContentLength = 20845
                         Dim newStream As System.IO.Stream
                         newStream = request.GetRequestStream()
                         newStream.Write(attachmentHdr, 0, attachmentHdr.Length)
-                        newStream.Write(attachmentBytes, 0, attachmentBytes.Length)
+                        newStream.Write(attachmentBytesNoHdr, 0, attachmentBytesNoHdr.Length)
+                        newStream.Write(attachmentFtr, 0, attachmentFtr.Length)
+
+                        'l = newStream.Length
                         newStream.Close()
 
 
@@ -3999,11 +4005,11 @@ Curr_return:
                         If bCISGetForSL And attachmentBytes.Length > 0 Then
                             tMsg = " t0.2.1 Service Layer - Attachment Bytes"
                             'Upload directly to Service Layer
-                            arTempBytes = Text.Encoding.Default.GetBytes("--" & sBoundary & "--" & CRLF)
+                            attachmentFtr = Text.Encoding.Default.GetBytes("--" & sBoundary & "--" & CRLF)
                             sAttachmentBody &= CRLF
                             sAttachmentBody &= "--" & sBoundary & "--"
                             sAttachmentBody &= CRLF
-                            attachmentBytes = MergeByteArrays(attachmentBytes, arTempBytes)
+                            attachmentBytes = MergeByteArrays(attachmentBytes, attachmentFtr)
                             oResult = Get_PostJson(sMethod, sCommand, sAttachmentBody, sContentTypeAttach, 100, False, attachmentBytes)
 
                         ElseIf Not IsNothing(oAttachBody) Then
@@ -4431,8 +4437,8 @@ return_success:
     Public Sub AttachOneCISDocumentSL(ByRef oAttachBody As JsonObject, arBytes() As Byte, strDecoded As String, sFileName As String, sSuffix As String, ByRef attachmentBytes() As Byte, ByRef attachmentBody As String)
         Dim oResult, oAttachment As JsonObject, sMethod, sCommand, sYN, sValue, sBoundaryHeader As String
         Dim sFullPath, sBodySection As String, bFound As Boolean, oAttachmentsLines As JsonArray, arTempBytes() As Byte
-        Dim newBytes() As Byte = New Byte() {}, strVal As String
-        Dim utf8 As New UTF8Encoding, j As Integer, oneByte As Byte, intByte As Integer, hexValue As String
+        Dim newBytes() As Byte = New Byte() {}, strVal As String, i, j As Integer
+        Dim utf8 As New UTF8Encoding, oneByte As Byte, intByte As Integer, hexValue As String, sBoundaryFtr As String
         If String.IsNullOrEmpty(sTempFld) Then
             sTempFld = "C:\Temp\"
         End If
@@ -4440,6 +4446,7 @@ return_success:
         If Not IsNothing(LocalFolder) Then
             sTempFld = LocalFolder
         End If
+
 
         If bCISGetForSL Then
             If IsNothing(attachmentBytes) Then
@@ -4455,9 +4462,12 @@ return_success:
                 sBoundaryHeader = "--" & sBoundary & CRLF
                 sBoundaryHeader &= "Content-Disposition: form-data; name=""""; filename=""" & sFileName & "." & sSuffix & """" & CRLF
                 sBoundaryHeader &= "Content-Type: application/pdf" '& sSuffix & CRLF
+                j = sBoundaryHeader.Length
                 sBoundaryHeader &= CRLF
                 sBoundaryHeader &= CRLF
                 sBodySection = sBoundaryHeader
+                j = sBoundaryHeader.Length
+
                 'strDecoded = System.Text.ASCIIEncoding.ASCII.GetString(arBytes)
                 strDecoded = System.Text.Encoding.Default.GetString(arBytes)
                 'strDecoded = System.Text.ASCIIEncoding.Unicode.GetString(arBytes)
@@ -4478,7 +4488,9 @@ return_success:
                 Dim e As Encoding = System.Text.UnicodeEncoding.Default
 
                 strDecoded = System.Text.UnicodeEncoding.Default.GetString(arBytes) 'NO but close
+                j = strDecoded.Length
                 strDecoded = System.Text.UnicodeEncoding.GetEncoding(1252).GetString(arBytes)
+                j = strDecoded.Length
 
                 sBodySection &= strDecoded
                 'Convert.ToBase64String(arBytes) & CrLf
@@ -4486,11 +4498,11 @@ return_success:
                 'sBodySection &= "Introduction B1 Service Layer (SL) is a new generation of extension API for consuming B1 objects and services via web service with high scalability and high availability."
                 attachmentBody &= sBodySection
 
-                attachmentBytes = Text.Encoding.Default.GetBytes(sBoundaryHeader)
+                attachmentHdr = Text.Encoding.Default.GetBytes(sBoundaryHeader)
                 'attachmentBytes = arBytes
                 'attachmentBytes = arTempBytes
                 'attachmentBytes = MergeByteArrays(attachmentBytes, arTempBytes)
-                attachmentBytes = MergeByteArrays(attachmentBytes, arBytes)
+                attachmentBytes = MergeByteArrays(attachmentHdr, arBytes)
                 attachmentBytesNoHdr = arBytes
             End If
 
