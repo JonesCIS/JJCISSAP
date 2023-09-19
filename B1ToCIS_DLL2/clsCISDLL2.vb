@@ -139,6 +139,8 @@ Public Class clsCISDLL2
     Const sContentTypeAttach = "multipart/form-data;boundary=" & sBoundary
     Const CRLF = Chr(13) & Chr(10)
     Private attachmentBytesNoHdr() As Byte
+    Private attachmentHdr() As Byte
+    Private attachmentFtr() As Byte
 
     Public Enum CISAPIEncrType
         NONE
@@ -2677,9 +2679,17 @@ Curr_return:
                     'Add the body content
 
                     If IsNothing(attachmentBytes) = False And bCISGetForSL Then
-                        request.ContentLength = attachmentBytes.Length
+                        'request.ContentLength = attachmentBytes.Length
+                        'request.ContentLength = 20845
+                        'request.SendChunked = True
+                        'request.TransferEncoding = "chunked"
+                        'request.Headers.Add("Accept-Encoding", "gzip, deflate, br")
 
                         Dim oFileStream As System.IO.FileStream
+                        oFileStream = New System.IO.FileStream("c:\download\bytesNoHdr.pdf", System.IO.FileMode.Open)
+                        Dim l As Long = oFileStream.Length
+                        oFileStream.Close()
+
                         oFileStream = New System.IO.FileStream("c:\download\bytesHdr.txt", System.IO.FileMode.Create)
                         oFileStream.Write(attachmentBytes, 0, attachmentBytes.Length)
                         oFileStream.Close()
@@ -2689,8 +2699,10 @@ Curr_return:
 
                         Dim newStream As System.IO.Stream
                         newStream = request.GetRequestStream()
+                        newStream.Write(attachmentHdr, 0, attachmentHdr.Length)
                         newStream.Write(attachmentBytes, 0, attachmentBytes.Length)
                         newStream.Close()
+
 
                     ElseIf Not IsNothing(body) Then
                         Dim requestWriter As New StreamWriter(request.GetRequestStream())
@@ -4440,13 +4452,14 @@ return_success:
                 'For Testing with txt file
                 'sFileName = "Test20230915"
                 'sSuffix = "txt"
-                sBoundaryHeader = "--" & sBoundary & CrLf
-                sBoundaryHeader &= "Content-Disposition: form-data; name=""files""; filename=""" & sFileName & "." & sSuffix & """" & CRLF
-                sBoundaryHeader &= "Content-Type: " & sSuffix & CRLF
+                sBoundaryHeader = "--" & sBoundary & CRLF
+                sBoundaryHeader &= "Content-Disposition: form-data; name=""""; filename=""" & sFileName & "." & sSuffix & """" & CRLF
+                sBoundaryHeader &= "Content-Type: application/pdf" '& sSuffix & CRLF
+                sBoundaryHeader &= CRLF
                 sBoundaryHeader &= CRLF
                 sBodySection = sBoundaryHeader
                 'strDecoded = System.Text.ASCIIEncoding.ASCII.GetString(arBytes)
-                'strDecoded = System.Text.Encoding.Default.GetString(arBytes)
+                strDecoded = System.Text.Encoding.Default.GetString(arBytes)
                 'strDecoded = System.Text.ASCIIEncoding.Unicode.GetString(arBytes)
 
                 'strDecoded = System.Text.UnicodeEncoding.ASCII.GetString(arBytes)
