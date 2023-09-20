@@ -2683,7 +2683,6 @@ Curr_return:
                         'request.ContentLength = 20845
                         'request.SendChunked = True
                         'request.TransferEncoding = "chunked"
-                        'request.Headers.Add("Accept-Encoding", "gzip, deflate, br")
 
                         Dim oFileStream As System.IO.FileStream
                         oFileStream = New System.IO.FileStream("c:\download\bytesNoHdr.pdf", System.IO.FileMode.Open)
@@ -2692,6 +2691,7 @@ Curr_return:
 
                         oFileStream = New System.IO.FileStream("c:\download\bytesHdr.txt", System.IO.FileMode.Create)
                         oFileStream.Write(attachmentBytes, 0, attachmentBytes.Length)
+                        'Writes 20479 bytes not 1925!!!
                         oFileStream.Close()
                         oFileStream = New System.IO.FileStream("c:\download\bytesNoHdr.pdf", System.IO.FileMode.Create)
                         oFileStream.Write(attachmentBytesNoHdr, 0, attachmentBytesNoHdr.Length)
@@ -2699,11 +2699,13 @@ Curr_return:
 
 
 
-                        'request.ContentLength = 20845
-                        Dim newStream As System.IO.Stream
+
+                        'request.ContentLength = 20631
+                        'request.Headers.Add("Accept-Encoding", "gzip, deflate, br")
+                        Dim newStream As System.IO.Stream 'Using abstract class? 
                         newStream = request.GetRequestStream()
                         newStream.Write(attachmentHdr, 0, attachmentHdr.Length)
-                        newStream.Write(attachmentBytesNoHdr, 0, attachmentBytesNoHdr.Length)
+                        newStream.Write(attachmentBytesNoHdr, 0, attachmentBytesNoHdr.Length) 'needs to write 20479 bytes not 1925.
                         newStream.Write(attachmentFtr, 0, attachmentFtr.Length)
 
                         'l = newStream.Length
@@ -2778,8 +2780,13 @@ Curr_return:
                 Catch ex As Exception
                     Try
                         Dim exWeb As System.Net.WebException = DirectCast(ex, System.Net.WebException)
-                        streamRdr = New StreamReader(exWeb.Response.GetResponseStream)
-                        strError = streamRdr.ReadToEnd
+                        Try
+                            streamRdr = New StreamReader(exWeb.Response.GetResponseStream)
+                            strError = streamRdr.ReadToEnd
+                        Catch ex3 As Exception
+                            Throw ex
+                        End Try
+
                         If bOrdrDraft Then
                             If sMethod = "POST" And strError.Contains("-2028") Then
                                 'This is probably a bug error that B1 returns 
