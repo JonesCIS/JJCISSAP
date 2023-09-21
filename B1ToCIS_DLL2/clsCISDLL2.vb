@@ -2683,33 +2683,87 @@ Curr_return:
                         'request.ContentLength = 20845
                         'request.SendChunked = True
                         'request.TransferEncoding = "chunked"
-
-                        Dim oFileStream As System.IO.FileStream
-                        oFileStream = New System.IO.FileStream("c:\download\bytesNoHdr.pdf", System.IO.FileMode.Open)
-                        Dim l As Long = oFileStream.Length
-                        oFileStream.Close()
-
-                        oFileStream = New System.IO.FileStream("c:\download\bytesHdr.txt", System.IO.FileMode.Create)
-                        oFileStream.Write(attachmentBytes, 0, attachmentBytes.Length)
-                        'Writes 20479 bytes not 1925!!!
-                        oFileStream.Close()
-                        oFileStream = New System.IO.FileStream("c:\download\bytesNoHdr.pdf", System.IO.FileMode.Create)
-                        oFileStream.Write(attachmentBytesNoHdr, 0, attachmentBytesNoHdr.Length)
-                        oFileStream.Close()
+                        request.Headers.Add(HttpRequestHeader.CacheControl, "no-cache")
+                        request.Headers.Add(HttpRequestHeader.AcceptEncoding, "gzip, deflate, br")
 
 
+                        'Dim sFileName, sBoundaryHeader As String, sBodySection, sSuffix As String
+                        'sSuffix = "txt"
+
+                        'sFileName = "QuoteTest"
+                        'sBoundaryHeader = "--" & sBoundary & CRLF
+                        'sBoundaryHeader &= "Content-Disposition: form-data; name=""""; filename=""" & sFileName & "." & sSuffix & """" & CRLF
+                        'sBoundaryHeader &= "Content-Type: application/pdf" '& sSuffix & CRLF
+                        'sBoundaryHeader &= CRLF
+                        'sBoundaryHeader &= CRLF
+                        'sBodySection = sBoundaryHeader
+                        'sBodySection &= "PartI: Introduction B1 Service Layer (SL) is a new generation of extension API for consuming B1 objects and services via web service with high scalability and high availability."
+                        'sBodySection &= CRLF
+                        'sFileName = "QuoteTest2"
+                        'sBoundaryHeader = "--" & sBoundary & CRLF
+                        'sBoundaryHeader &= "Content-Disposition: form-data; name=""""; filename=""" & sFileName & "." & sSuffix & """" & CRLF
+                        'sBoundaryHeader &= "Content-Type: application/pdf" '& sSuffix & CRLF
+                        'sBoundaryHeader &= CRLF
+                        'sBoundaryHeader &= CRLF
+                        'sBodySection &= sBoundaryHeader
+                        'sBodySection &= "PartII: Introduction B1 Service Layer (SL) is a new generation of extension API for consuming B1 objects and services via web service with high scalability and high availability."
+                        'sBodySection &= CRLF
+                        'sBodySection &= "--" & sBoundary & "--" & CRLF
+
+                        'Dim fileBytes() As Byte
+                        'fileBytes = FileToByteArray("c:\download\Test1.txt")
+
+                        'Dim oFileStream As System.IO.FileStream
+
+                        'oFileStream = New System.IO.FileStream("c:\download\bytesNoHdr.pdf", System.IO.FileMode.Open)
+                        'Dim l As Long = oFileStream.Length
+                        'oFileStream.Close()
+
+                        'oFileStream = New System.IO.FileStream("c:\download\bytesHdr.txt", System.IO.FileMode.Create)
+                        'oFileStream.Write(attachmentBytes, 0, attachmentBytes.Length)
+                        'oFileStream.Close()
+                        'oFileStream = New System.IO.FileStream("c:\download\bytesHdr.txt", System.IO.FileMode.Open)
+                        'oFileStream.Close()
+                        'fileBytes = FileToByteArray("c:\download\bytesHdr.txt")
+
+
+                        'oFileStream = New System.IO.FileStream("c:\download\bytesNoHdr.pdf", System.IO.FileMode.Create)
+                        'oFileStream.Write(attachmentBytesNoHdr, 0, attachmentBytesNoHdr.Length)
+                        'oFileStream.Close()
+
+                        Dim fileBytes() As Byte
+                        'Dim oFileStream = New System.IO.FileStream("c:\Download\Test1.txt", System.IO.FileMode.Open)
+                        'oFileStream.Read(fileBytes, 0, fileBytes.Length)
+                        'Dim requestWriter As New StreamWriter(request.GetRequestStream())
+                        'requestWriter.Write(body)
+                        'requestWriter.Close()
+
+
+                        fileBytes = FileToByteArray("c:\Download\Test1.txt")
+                        body = System.Text.UnicodeEncoding.Default.GetString(fileBytes)
+                        'Dim newStream As System.IO.Stream 'Using abstract class? 
+                        'newStream = request.GetRequestStream()
+                        'newStream.Write(fileBytes, 0, fileBytes.Length)
+                        'newStream.Close()
+
+                        Dim requestWriter As New StreamWriter(request.GetRequestStream())
+                        requestWriter.Write(body)
+                        requestWriter.Close()
 
 
                         'request.ContentLength = 20631
                         'request.Headers.Add("Accept-Encoding", "gzip, deflate, br")
-                        Dim newStream As System.IO.Stream 'Using abstract class? 
-                        newStream = request.GetRequestStream()
-                        newStream.Write(attachmentHdr, 0, attachmentHdr.Length)
-                        newStream.Write(attachmentBytesNoHdr, 0, attachmentBytesNoHdr.Length) 'needs to write 20479 bytes not 1925.
-                        newStream.Write(attachmentFtr, 0, attachmentFtr.Length)
+                        'Dim newStream As System.IO.Stream 'Using abstract class? 
+                        'newStream = request.GetRequestStream()
+                        'newStream.Write(attachmentHdr, 0, attachmentHdr.Length)
+                        'newStream = request.GetRequestStream()
+                        'newStream.Write(attachmentBytesNoHdr, 0, attachmentBytesNoHdr.Length) 'needs to write 20479 bytes not 1925.
+                        'newStream.Write(fileBytes, 0, fileBytes.Length) 'needs to write
+
+                        'newStream.Write(attachmentFtr, 0, attachmentFtr.Length)
 
                         'l = newStream.Length
-                        newStream.Close()
+                        'newStream.Close()
 
 
                     ElseIf Not IsNothing(body) Then
@@ -2840,6 +2894,23 @@ Curr_return:
         End Try
 
 
+    End Function
+    Public Function FileToByteArray(ByVal fileName As String) As Byte()
+        Try
+
+            Dim fileContent As Byte() = Nothing
+            Dim fs As System.IO.FileStream = New System.IO.FileStream(fileName, System.IO.FileMode.Open, System.IO.FileAccess.Read)
+            Dim binaryReader As System.IO.BinaryReader = New System.IO.BinaryReader(fs)
+            Dim byteLength As Long = New System.IO.FileInfo(fileName).Length
+            fileContent = binaryReader.ReadBytes(CType(byteLength, Int32))
+            fs.Close()
+            fs.Dispose()
+            binaryReader.Close()
+            Return fileContent
+
+        Catch ex As Exception
+            Throw ex
+        End Try
     End Function
     Private Function CreateHeaderItem(ByVal strName As String, ByVal strValue As String) As String
         Dim strFormat As String = "{0} : {1}" & vbLf
@@ -4012,11 +4083,11 @@ Curr_return:
                         If bCISGetForSL And attachmentBytes.Length > 0 Then
                             tMsg = " t0.2.1 Service Layer - Attachment Bytes"
                             'Upload directly to Service Layer
-                            attachmentFtr = Text.Encoding.Default.GetBytes("--" & sBoundary & "--" & CRLF)
-                            sAttachmentBody &= CRLF
-                            sAttachmentBody &= "--" & sBoundary & "--"
-                            sAttachmentBody &= CRLF
-                            attachmentBytes = MergeByteArrays(attachmentBytes, attachmentFtr)
+                            'sAttachmentBody &= CRLF
+                            'sAttachmentBody &= "--" & sBoundary & "--"
+                            'sAttachmentBody &= CRLF
+                            'attachmentFtr = Text.Encoding.Default.GetBytes("--" & sBoundary & "--" & CRLF)
+                            'attachmentBytes = MergeByteArrays(attachmentBytes, attachmentFtr)
                             oResult = Get_PostJson(sMethod, sCommand, sAttachmentBody, sContentTypeAttach, 100, False, attachmentBytes)
 
                         ElseIf Not IsNothing(oAttachBody) Then
@@ -4466,6 +4537,7 @@ return_success:
                 'For Testing with txt file
                 'sFileName = "Test20230915"
                 'sSuffix = "txt"
+                sFileName = "QuoteTest"
                 sBoundaryHeader = "--" & sBoundary & CRLF
                 sBoundaryHeader &= "Content-Disposition: form-data; name=""""; filename=""" & sFileName & "." & sSuffix & """" & CRLF
                 sBoundaryHeader &= "Content-Type: application/pdf" '& sSuffix & CRLF
@@ -4535,15 +4607,18 @@ return_success:
         End If
 
 
-
-
-
-
-
-
-
-
     End Sub
+
+    Public Function CreateUploadTestBody() As String
+
+
+
+
+
+
+    End Function
+
+
     Public Function MergeByteArrays(aByte() As Byte, bByte() As Byte) As Byte()
         Dim mergedByte(aByte.Length + bByte.Length - 1) As Byte
         aByte.CopyTo(mergedByte, 0)
