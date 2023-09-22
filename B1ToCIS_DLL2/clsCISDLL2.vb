@@ -3,6 +3,7 @@ Imports System.IO
 Imports System.Security.Cryptography
 Imports System.Security.Cryptography.X509Certificates
 Imports System.Net.Security
+Imports System.IO.Compression
 Imports System.Collections.Generic
 Imports System.Linq
 Imports System.Runtime.Serialization
@@ -2683,6 +2684,8 @@ Curr_return:
                         'request.ContentLength = 20845
                         'request.SendChunked = True
                         'request.TransferEncoding = "chunked"
+                        Dim base64 As String = Convert.ToBase64String(attachmentBytes)
+
                         request.Headers.Add(HttpRequestHeader.CacheControl, "no-cache")
                         request.Headers.Add(HttpRequestHeader.AcceptEncoding, "gzip, deflate, br")
 
@@ -2731,7 +2734,7 @@ Curr_return:
                         'oFileStream.Write(attachmentBytesNoHdr, 0, attachmentBytesNoHdr.Length)
                         'oFileStream.Close()
 
-                        Dim fileBytes() As Byte
+                        'Dim fileBytes() As Byte
                         'Dim oFileStream = New System.IO.FileStream("c:\Download\Test1.txt", System.IO.FileMode.Open)
                         'oFileStream.Read(fileBytes, 0, fileBytes.Length)
                         'Dim requestWriter As New StreamWriter(request.GetRequestStream())
@@ -2739,16 +2742,33 @@ Curr_return:
                         'requestWriter.Close()
 
 
-                        fileBytes = FileToByteArray("c:\Download\Test1.txt")
-                        body = System.Text.UnicodeEncoding.Default.GetString(fileBytes)
-                        'Dim newStream As System.IO.Stream 'Using abstract class? 
-                        'newStream = request.GetRequestStream()
-                        'newStream.Write(fileBytes, 0, fileBytes.Length)
-                        'newStream.Close()
+                        'request.ContentLength = 20845
+                        Dim headerBytes() As Byte = FileToByteArray("c:\Download\BodyHeader.txt")
+                        Dim footerBytes() As Byte = FileToByteArray("c:\Download\BodyFooter.txt")
 
-                        Dim requestWriter As New StreamWriter(request.GetRequestStream())
-                        requestWriter.Write(body)
-                        requestWriter.Close()
+                        'body = System.Text.UnicodeEncoding.Default.GetString(fileBytes)
+                        Dim uploadBytes() As Byte
+                        Dim binaryBytes() As Byte
+                        'uploadBytes = headerBytes
+                        'binaryBytes = DecompressByteStream(attachmentBytes)
+                        'uploadBytes = MergeByteArrays(uploadBytes, binaryBytes)
+                        'uploadBytes = MergeByteArrays(uploadBytes, footerBytes)
+
+
+                        Dim newStream As System.IO.Stream 'Using abstract class? 
+                        Dim fileBytes() As Byte
+                        fileBytes = FileToByteArray("c:\Download\BodyHeader.txt")
+                        uploadBytes = fileBytes
+                        uploadBytes = MergeByteArrays(uploadBytes, attachmentBytes)
+                        fileBytes = FileToByteArray("c:\Download\BodyFooter.txt")
+                        uploadBytes = MergeByteArrays(uploadBytes, fileBytes)
+                        newStream = request.GetRequestStream()
+                        newStream.Write(uploadBytes, 0, uploadBytes.Length)
+                        newStream.Close()
+
+                        'Dim requestWriter As New StreamWriter(request.GetRequestStream())
+                        'requestWriter.Write(body)
+                        'requestWriter.Close()
 
 
                         'request.ContentLength = 20631
@@ -2833,12 +2853,19 @@ Curr_return:
 
                 Catch ex As Exception
                     Try
-                        Dim exWeb As System.Net.WebException = DirectCast(ex, System.Net.WebException)
                         Try
-                            streamRdr = New StreamReader(exWeb.Response.GetResponseStream)
-                            strError = streamRdr.ReadToEnd
-                        Catch ex3 As Exception
-                            Throw ex
+
+
+                            Dim exWeb As System.Net.WebException = DirectCast(ex, System.Net.WebException)
+                            Try
+                                streamRdr = New StreamReader(exWeb.Response.GetResponseStream)
+                                strError = streamRdr.ReadToEnd
+                            Catch ex3 As Exception
+                                Throw ex
+                            End Try
+
+                        Catch ex4 As Exception
+                            Throw ex4
                         End Try
 
                         If bOrdrDraft Then
@@ -2894,6 +2921,33 @@ Curr_return:
         End Try
 
 
+    End Function
+    Function DecompressByteStream(ByVal toDecompress As Byte()) As Byte()
+        ' Get the stream of the source file.
+        Try
+
+
+            Using inputStream As MemoryStream = New MemoryStream(toDecompress)
+
+                ' Create the decompressed stream.
+                Using outputStream As MemoryStream = New MemoryStream()
+                    Using decompressionStream As DeflateStream =
+                    New DeflateStream(inputStream, CompressionMode.Decompress)
+
+                        ' Copy the decompression stream
+                        ' into the output file.
+                        decompressionStream.CopyTo(outputStream)
+
+                    End Using
+
+                    DecompressByteStream = outputStream.ToArray
+
+                End Using
+            End Using
+
+        Catch ex As Exception
+            Throw ex
+        End Try
     End Function
     Public Function FileToByteArray(ByVal fileName As String) As Byte()
         Try
@@ -4088,7 +4142,7 @@ Curr_return:
                             'sAttachmentBody &= CRLF
                             'attachmentFtr = Text.Encoding.Default.GetBytes("--" & sBoundary & "--" & CRLF)
                             'attachmentBytes = MergeByteArrays(attachmentBytes, attachmentFtr)
-                            oResult = Get_PostJson(sMethod, sCommand, sAttachmentBody, sContentTypeAttach, 100, False, attachmentBytes)
+                            oResult = Get_PostJson(sMethod, sCommand, sAttachmentBody, sContentTypeAttach, 100, False, arBytes)
 
                         ElseIf Not IsNothing(oAttachBody) Then
 
@@ -4608,16 +4662,6 @@ return_success:
 
 
     End Sub
-
-    Public Function CreateUploadTestBody() As String
-
-
-
-
-
-
-    End Function
-
 
     Public Function MergeByteArrays(aByte() As Byte, bByte() As Byte) As Byte()
         Dim mergedByte(aByte.Length + bByte.Length - 1) As Byte
