@@ -540,87 +540,98 @@ Public Class clsCISDLL2
         Dim smartpartArray As JsonArray
         Dim smartpartItem As JsonObject
 
-        'Format CIS Configuration Data for SANA/ProcessForce 
-        'Called by SANA after Configuration has been completed or changed
-        'Returns data formatted for Sana line - Quantity, Price, Answers, etc
-
-        objparameters = obj("parameters")
-        sCID = objparameters("cid")
-        dQty = 1
-
-        'e.g. {parameters: {"cid":"JC1-2022-11-16-16-52-55-1000083-1","cid":"JC1-2022-11-16-16-52-55-1000083-2"}}
-        'UTC_PILOT {parameters:{"cid":"JC1-2023-07-14-08-55-15-376-13"}} 
-        oCIS_API = Init_CIS_API_SL()
-
-        InitConstantsSL()
-
-        oCIS_API = GetCIS_Configuration(Nothing, sCID, oConfigResponse)
+        Try
 
 
-        bSingleItemBOM = CheckSingleItemBOM(oConfigResponse, oAggregate, sBOM, dQty, LinePrice, dTotPrice, DescriptionOverwrite)
-        If bSingleItemBOM Then
-            GoTo WriteOneLine
-        End If
 
-        oProductList = oConfigResponse.productList
-        oProducListConfig = oProductList.Contents(0)
+            'Format CIS Configuration Data for SANA/ProcessForce 
+            'Called by SANA after Configuration has been completed or changed
+            'Returns data formatted for Sana line - Quantity, Price, Answers, etc
+
+            objparameters = obj("parameters")
+            sCID = objparameters("cid")
+            dQty = 1
+
+            'e.g. {parameters: {"cid":"JC1-2022-11-16-16-52-55-1000083-1","cid":"JC1-2022-11-16-16-52-55-1000083-2"}}
+            'UTC_PILOT {parameters:{"cid":"JC1-2023-07-14-08-55-15-376-13"}} 
+            oCIS_API = Init_CIS_API_SL()
+
+            InitConstantsSL()
+
+            oCIS_API = GetCIS_Configuration(Nothing, sCID, oConfigResponse)
 
 
-        'HandleVendorSmartPart(oProducListConfig, "SEG1")
+            bSingleItemBOM = CheckSingleItemBOM(oConfigResponse, oAggregate, sBOM, dQty, LinePrice, dTotPrice, DescriptionOverwrite)
+            If bSingleItemBOM Then
+                GoTo WriteOneLine
+            End If
+
+            oProductList = oConfigResponse.productList
+            oProducListConfig = oProductList.Contents(0)
 
 
-        dictItemLabels = getDictLabels(oProducListConfig)
+            'HandleVendorSmartPart(oProducListConfig, "SEG1")
 
-        sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels)
 
-        If DescriptionOverwrite.Trim = "" Then
-            DescriptionOverwrite = oProducListConfig.ModelDescription
-        End If ' = oProducListConfig.ModelName
+            dictItemLabels = getDictLabels(oProducListConfig)
 
-        'For Each dLPrice In lPrices
-        '    LinePrice += dLPrice
-        'Next
-        'LineTot = Math.Round(Qty * LinePrice, 2)
+            sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels)
 
-        LinePrice = Math.Round(dTotPrice / dQty, 4)
+            If DescriptionOverwrite.Trim = "" Then
+                DescriptionOverwrite = oProducListConfig.ModelDescription
+            End If ' = oProducListConfig.ModelName
+
+            'For Each dLPrice In lPrices
+            '    LinePrice += dLPrice
+            'Next
+            'LineTot = Math.Round(Qty * LinePrice, 2)
+
+            LinePrice = Math.Round(dTotPrice / dQty, 4)
 
 WriteOneLine:
 
 
-        w.WriteStartObject()
+            w.WriteStartObject()
 
-        w.WriteMember("ItemCode")
+            w.WriteMember("ItemCode")
 
-        w.WriteString(sBOM)
+            w.WriteString(sBOM)
 
-        w.WriteMember("Description")
+            w.WriteMember("Description")
 
-        w.WriteString(DescriptionOverwrite)
+            w.WriteString(DescriptionOverwrite)
 
-        w.WriteMember("Quantity")
+            w.WriteMember("Quantity")
 
-        w.WriteNumber(dQty)
+            w.WriteNumber(dQty)
 
-        w.WriteMember("UnitPrice")
+            w.WriteMember("UnitPrice")
 
-        w.WriteNumber(LinePrice)
+            w.WriteNumber(LinePrice)
 
-        w.WriteMember("Total Price")
+            w.WriteMember("Total Price")
 
-        w.WriteNumber(dTotPrice)
+            w.WriteNumber(dTotPrice)
 
-        w.WriteMember("AnswerText")
+            w.WriteMember("AnswerText")
 
-        w.WriteString(sAnswerText)
+            w.WriteString(sAnswerText)
 
-        w.WriteMember("parameters")
+            w.WriteMember("parameters")
 
-        w.WriteString(objparameters.ToString)
+            w.WriteString(objparameters.ToString)
 
-        w.WriteEndObject()
+            w.WriteEndObject()
 
 
-        Return w.ToString
+            Return w.ToString
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("GetConfiguredLine: " & ex.Message & " | " & ex.StackTrace)
+            Throw ex1
+        End Try
+
+
 
     End Function
     Public Function CheckSingleItemBOM(oConfigResponse As CIS_API.clsGetProductListResponse, ByRef oAggregate As CIS_API.clsProductListPartAggregate,
@@ -4157,7 +4168,7 @@ Curr_return:
                             Else
                                 sCommand = "Orders(" & sDocentry & ")"
                             End If
-                            sBody = "{""Attachment"":""" & iAttachmentEntry.ToString & """}"
+                            sBody = "{""AttachmentEntry"":""" & iAttachmentEntry.ToString & """}"
                             oResult = Get_PostJson(sMethod, sCommand, sBody)
 
                         ElseIf Not IsNothing(oAttachBody) Then
@@ -6809,8 +6820,9 @@ InvalidCustomer:
     End Function
     Public Sub UpdateItemPrice(sItemCode As String, sPriceList As String, dPrice As Double, oCompany As SAPbobsCOM.Company, sCardCode As String)
         Dim oOITM As SAPbobsCOM.Items, bFound As Boolean, i, ierr, iret As Integer, serr, s As String
-        Dim oOCRD As SAPbobsCOM.BusinessPartners
-        Dim dBasePrice, dFactor, dCalcPrice As Double, iBasePriceList As Integer, msg As String
+        Dim oOCRD As SAPbobsCOM.BusinessPartners, bUpdateCustomerPriceList As Boolean
+        Dim dBasePrice, dFactor, dCalcPrice As Double, iBasePriceList As Integer, msg As String, iCustomerPriceList As Integer
+
 
         Try
 
@@ -6820,11 +6832,19 @@ InvalidCustomer:
                 Exit Sub
             End If
 
-            'If sPriceList.Trim = "-1" Then
+            If sPriceList.Trim = "-1" Then
+                bUpdateCustomerPriceList = True
+            Else
+                bUpdateCustomerPriceList = False
+            End If
+
+
             oOCRD = oCompany.GetBusinessObject(BoObjectTypes.oBusinessPartners)
             oOCRD.GetByKey(sCardCode)
             sPriceList = oOCRD.PriceListNum.ToString
-            'End If
+            iCustomerPriceList = oOCRD.PriceListNum
+            sPriceList = iCustomerPriceList.ToString
+
 
             oOITM = oCompany.GetBusinessObject(BoObjectTypes.oItems)
 
@@ -6864,16 +6884,24 @@ InvalidCustomer:
 
             msg = "1.5"
 
+            Dim iPriceListToUpdate As Integer, dPriceToUpdate As Double
+            If bUpdateCustomerPriceList Then
+                iPriceListToUpdate = iCustomerPriceList
+                dPriceToUpdate = dPrice
+            Else
+                iPriceListToUpdate = iBasePriceList
+                dPriceToUpdate = dBasePrice
+            End If
+
             bFound = False
             For i = 0 To oOITM.PriceList.Count - 1
                 oOITM.PriceList.SetCurrentLine(i)
-                If oOITM.PriceList.PriceList = iBasePriceList Then
-                    oOITM.PriceList.Price = dBasePrice
+                If oOITM.PriceList.PriceList = iPriceListToUpdate Then
+                    oOITM.PriceList.Price = dPriceToUpdate
                     bFound = True
                     Exit For
                 End If
             Next
-
 
             msg = "1.6"
 
@@ -8701,6 +8729,7 @@ next_item:
                     'bItemFound = GetItemByItemCode(oCompany, sSmartPartItemCode.Trim, sBOM, oProducListConfig.SmartPart.Trim)
                     'Else
                     bItemFound = GetItemByItemCode(oCompany, oProducListConfig.SmartPart.Trim, sBOM, oProducListConfig.SmartPart.Trim)
+
                 Else
 
                     sLoc = "30.1"
@@ -9442,20 +9471,25 @@ Next_item1:
 
             Else
                 bBOM_OK = GetItemByJC1BOM(oCompany, sJC1BOM, sBOM, sItemCode, oProducListConfig)
-                Exit Sub
+                If bVndMkBuy = False Then
+                    Exit Sub
+                    'else
+                    'Rebuild the BOM everytime for Evenlite
+                End If
+
             End If
 
             sJC1BOMNew = ""
 
             Trace.WriteLine(sItemCode)
 
+
+
             jsBOM = GetOneBOM(oCompany, sItemCode, oBOM, bAddBom)
 
 
 
             Dim NewProductTreeLines As JsonArray = HandleBOMItemsSL(jsBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany, dQtyDivide, False)
-
-
 
 
             Trace.WriteLine("Handle")
@@ -9495,7 +9529,12 @@ Next_item1:
                 Dim oJson As JsonObject
                 jsBOM("ProductTreeLines") = NewProductTreeLines
                 jsBOM("ProductDescription") = sDescription
-                oJson = Get_PostJson(sMethod, "ProductTrees('" & sItemCode & "')", jsBOM.ToString)
+                sBody = "ProductTrees('" & sItemCode & "')"
+                If bAddBom Then
+                    sMethod = "POST"
+                    sBody = "ProductTrees"
+                End If
+                oJson = Get_PostJson(sMethod, sBody, jsBOM.ToString)
             Else
 
 
@@ -9643,8 +9682,16 @@ Next_item1:
                 Try
                     sTreeCode = jsBOM("TreeCode")
                 Catch ex As Exception
-                    Dim ex1 As New Exception(" BOM Not Found: " & sBOM.Trim & " ")
-                    Throw ex1
+
+                    jsBOM = New JsonObject
+                    jsBOM("TreeCode") = sBOM
+                    jsBOM("Quantity") = 1
+                    jsBOM("TreeType") = SAPbobsCOM.BoItemTreeTypes.iProductionTree.ToString
+                    'Other fields as needed
+                    bAddBom = True
+
+                    'Dim ex1 As New Exception(" BOM Not Found: " & sBOM.Trim & " ")
+                    'Throw ex1
                 End Try
 
             Else

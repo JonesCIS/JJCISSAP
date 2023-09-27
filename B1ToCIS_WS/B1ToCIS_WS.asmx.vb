@@ -730,8 +730,6 @@ process:
     Private Function HandleReturnString(s As String, sw As StreamWriter, source As String, sTime As String) As String
         Dim sUnencrypted As String = "", CISAPIEncr As clsCISDLL2.CISAPIEncrType
 
-
-
         Try
             CISAPIEncr = oCISDLL2.CISAPIEncr
         Catch ex As Exception

@@ -6670,7 +6670,7 @@ Next_Field:
         Dim sMsg As String = ""
         Dim bQuotebuilder As Boolean = False
         Dim dPricesFromList As Double
-        Dim sYN, sYNPrice, value As String
+        Dim sYN, sBOMPrListYN, value As String
         Dim smartpartArray As JsonArray
         Dim oCombo As SAPbouiCOM.ComboBox, sComboPrice As String
 
@@ -6779,6 +6779,7 @@ Next_Field:
                 Else
 
                     'Standard B1 Bom
+                    '
                     dictItemLabels = oCISDLL2.getDictLabels(oProducListConfig)
 
                     If bDetail Then oApplication.SetStatusBarMessage("BOMType: " & sBomType, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
@@ -6786,8 +6787,8 @@ Next_Field:
                 End If
 
 
-                GetOneConfigRec("BomPrList", sYNPrice, value)
-                If sYNPrice = "Y" Then
+                GetOneConfigRec("BomPrList", sBOMPrListYN, value)
+                If sBOMPrListYN = "Y" Then
                     If Not IsNothing(lPrices) Then
                         For Each dLprice In lPrices
                             dPricesFromList = dLprice
@@ -6798,8 +6799,6 @@ Next_Field:
                 End If
 
                 'sMsg = dPrice.ToString & " | " & dPricesFromList.ToString & " | " & sYN
-
-
 
                 If bVndMkBuy = True Then
                     sComboPrice = ""
@@ -6919,12 +6918,12 @@ Next_Field:
                     oEdit = oCol.Cells.Item(iRow).Specific
                     oEdit.Value = dQty.ToString
 
-                    If sBOMPriceList.Trim = "" Or sBomType = "None" Or sYNPrice = "Y" Then
+                    If sBOMPriceList.Trim = "" Or sBomType = "None" Or sBOMPrListYN = "Y" Then
 
                         oCol = oMatrix.Columns.Item("14")
                         oEdit = oCol.Cells.Item(iRow).Specific
                         oEdit.Value = dPrice.ToString
-                        'sMsg = sMsg & " " & sYNPrice
+                        'sMsg = sMsg & " " & sBOMPrListYN
                         If bDetail Then oApplication.SetStatusBarMessage("PRICE", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
                     End If
