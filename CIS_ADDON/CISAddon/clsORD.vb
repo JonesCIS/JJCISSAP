@@ -302,6 +302,7 @@ Public Class clsORD
                     AddOneConfigRecord("_LicName", "Licensee Name", "Y", sTname)
                     AddOneConfigRecord("_SAPNum", "SAP Customer Number", "Y", sTname)
                     AddOneConfigRecord("_Version", "CIs Connector Addon Version", "N", sTname)
+                    AddOneConfigRecord("_VersionUpdt", "CIS Connector Version Last Update", "N", sTname)
                     AddOneConfigRecord("Custom", "Company Customizations ", "N", sTname)
                     AddOneConfigRecord("CustCISItm", "Custom CIS Item ", "N", sTname)
                     AddOneConfigRecord("CustItemDesc", "Custom Item Description", "N", sTname)
@@ -322,7 +323,7 @@ Public Class clsORD
                     AddOneConfigRecord("CISAPIKeyAuth", "CIS API AES Auth Key", "N", sTname)
                     AddOneConfigRecord("CISAPIKeyCrypt", "CIS API AES Crypt Key", "N", sTname)
                     AddOneConfigRecord("CISKey", "CIS Key", "N", sTname)
-                    AddOneConfigRecord("CISGetForSL", "Get Attachments for Service Layer", "N", sTname)
+                    AddOneConfigRecord("CISGetForSL", "Get Attachments for Service Layer", "Y", sTname)
                     AddOneConfigRecord("CISGetQt", "Get Quote Report PDF", "N", sTname, "CUSTOMERQUOTE")
                     AddOneConfigRecord("CISGetAt", "Get Attachments PDFs", "N", sTname, "PO")
                     AddOneConfigRecord("PyTermsKey", "Use Payterms Internal Key", "Y", sTname)
@@ -1052,12 +1053,12 @@ Public Class clsORD
                 End If
 
                 UpdateOneConfigRec("_Version", sVersion, "Y")
+                s = Today.ToString("yyyy-MM-dd hh:mm")
+                UpdateOneConfigRec("_VersionUpdt", Today.ToString("yyyy-MM-dd hh:mm"), "Y")
 
                 oApplication.SetStatusBarMessage("CIS Connector Upgrade Complete ", SAPbouiCOM.BoMessageTime.bmt_Long, False)
 
             End If
-            'oApplication.SetStatusBarMessage("CIS Connector Configuring ", SAPbouiCOM.BoMessageTime.bmt_Long, False)
-
 
             LoadMenu("Menus.xml")
 
@@ -1146,13 +1147,14 @@ Public Class clsORD
 
             Msg$ = "Class_New.0.9 - Sync Inventory"
             GetOneConfigRec("CISSynch", sYN, sLastUpdate)
-            If sYN = "Y" Then
+            If sLastUpdate = "PROCESSING" Then
+                'Skip - already in Process
+            ElseIf sYN = "Y" Then
                 oApplication.SetStatusBarMessage("CIS Connector Synchronizing Items", SAPbouiCOM.BoMessageTime.bmt_Long, False)
                 UpdateOneConfigRec("CISSynch", "PROCESSING", "N")
                 SyncItemMaster(sLastUpdate)
                 SyncResources(sLastUpdate)
                 SyncStages(sLastUpdate)
-
 
                 If sLastUpdate.Trim = "" Or UCase(sLastUpdate.Trim) = "ALL" Then
                     sYN = "N"
@@ -2820,10 +2822,7 @@ Next_i:
 
             'Insert the Items
 
-
-
-
-            sSQL &= " from OITM  "
+            sSQL &= "Select * from OITM  "
             If bNotInBom = True Then
                 sSQL &= " where (""U_JC1_CISNotInBOM"" = 'Y')" '(IFNULL(""U_JC1_Inserted"",'N') = 'N')
             ElseIf bAll = False Then

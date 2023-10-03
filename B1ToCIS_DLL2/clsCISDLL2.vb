@@ -155,7 +155,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.04"
+        sVersion = "18.06"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -8874,6 +8874,9 @@ next_item:
                     'Create the BOM item
                     sLoc = "70"
 
+                    If sFirstItemGroup.Trim = "" Then
+                        sFirstItemGroup = sItemGroup
+                    End If
                     CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sFirstItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False, UOMGroup, sUOM, sSmartpartDesc, oProducListConfig)
 
                     'Create the BOM
@@ -10520,7 +10523,7 @@ Next_Bom_Item:
                     oItem.ManageSerialNumbers = ManageSerial
                     oItem.ManageBatchNumbers = ManageBatch
                     If IsNumeric(sItemGroup) Then
-                        oItem.ItemsGroupCode = sItemGroup
+                        oItem.ItemsGroupCode = CInt(sItemGroup)
                     End If
 
                     oItem.SalesItem = BoYesNoEnum.tYES
