@@ -2699,7 +2699,7 @@ Curr_return:
                         Dim strDecoded = System.Text.Encoding.Default.GetString(attachmentBytes)
 
                         request.Headers.Add(HttpRequestHeader.CacheControl, "no-cache")
-                        request.Headers.Add(HttpRequestHeader.AcceptEncoding, "gzip, deflate, br")
+                        'request.Headers.Add(HttpRequestHeader.AcceptEncoding, "gzip, deflate, br")
 
 
                         'Dim sFileName, sBoundaryHeader As String, sBodySection, sSuffix As String
@@ -4098,14 +4098,13 @@ Curr_return:
                 If UCase(sCompanyCustomized) = "ONRITE" Then 'update the carton id
                     'HandleOnRiteCarton(oOrdr, sConfigItemCode, dConfigTotalQty, sFactory, sCartonID, sSalesItem)
 
-
-
                     UpdateOnriteLinesSL(oOrderJS)
 
                 End If
 
 
                 tMsg = " t0 Service Layer"
+
                 sDocnum = AddNewOrder_1(oOrderJS, bUpdate, bB1Quote, sDocentry, jsBP)
                 HandleSpecialProductionOrder(sDocnum, sDocentry, bUpdate, Now.ToString("yyyy-MM-dd")) ' '""
 
@@ -4125,7 +4124,7 @@ Curr_return:
 
                         If bFoundQuoteReport Then
                             'Write to file
-                            sFileName = strCompanyDB & "_JC1QT_" & sQuoteID
+                            sFileName = strCompanyDB & "_JC1QT_" & sQuoteID & "_TEST" & Now.ToString("yyMMddHHmm")
                             AttachOneCISDocumentSL(oAttachBody, arBytes, sFileName, "pdf", attachmentBytes)
                             tMsg = " t0.1.1 Service Layer - Attachments"
                         End If
@@ -4135,7 +4134,7 @@ Curr_return:
                         j = 0
                         For Each arBytesAttachments In AttachmentList
                             j += 1
-                            sFileName = strCompanyDB & "_JC1AT" & sQuoteID & "_" & j.ToString
+                            sFileName = strCompanyDB & "_JC1AT" & sQuoteID & "_" & Now.ToString("yyMMddHHmm") & "_" & j.ToString
                             AttachOneCISDocumentSL(oAttachBody, arBytesAttachments, sFileName, "pdf", attachmentBytes)
 
                         Next
