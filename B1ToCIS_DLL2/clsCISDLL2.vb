@@ -4060,8 +4060,6 @@ Curr_return:
 
             OrdrCommonFieldsSL(oQuoteHeader, oOrderJS, jsBP, bUpdate, dHdrDiscount, sDocentry, bB1Quote)
 
-            '''OrdrCommonFieldsSL(oQuoteHeader, oOrderSL, bp, bQuoteChanged, True, dHdrDiscount)
-
             sItemCodeCEC = ""
             bFirstLine = True
             sFactory = ""
@@ -4142,7 +4140,11 @@ Curr_return:
                         sMethod = "Post"
                         sCommand = "Attachments2"
 
-                        If bCISGetForSL And attachmentBytes.Length > 0 Then
+                        Dim iByteLen As Integer = 0
+                        If Not IsNothing(attachmentBytes) Then
+                            iByteLen = attachmentBytes.Length
+                        End If
+                        If bCISGetForSL And iByteLen > 0 Then
                             tMsg = " t0.2.1 Service Layer - Attachment Bytes"
                             'Upload directly to Service Layer
                             sAttachmentFtr = "--" & sBoundary & "--" & CRLF
@@ -9150,10 +9152,13 @@ Next_item1:
             End If
         Next
 
-        If sCompanyCustomized = "ANDERSON" Then
-            Dim ex As New Exception("GetExtraFieldData Error! Field not found: " & sFieldNameIn & " : " & oProductListPartAggregate.ItemName)
-            Throw ex
-        End If
+        pValue = 0
+        Return pValue
+
+        'If sCompanyCustomized = "ANDERSON" Then
+        '    Dim ex As New Exception("GetExtraFieldData Error! Field not found: " & sFieldNameIn & " : " & oProductListPartAggregate.ItemName)
+        '    Throw ex
+        'End If
 
 
 
