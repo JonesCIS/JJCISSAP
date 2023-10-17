@@ -155,7 +155,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.06"
+        sVersion = "18.07"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -4124,7 +4124,7 @@ Curr_return:
 
                         If bFoundQuoteReport Then
                             'Write to file
-                            sFileName = strCompanyDB & "_JC1QT_" & sQuoteID & "_TEST" & Now.ToString("yyMMddHHmm")
+                            sFileName = strCompanyDB & "_JC1QT_" & sQuoteID & "" & Now.ToString("yyMMddHHmm")
                             AttachOneCISDocumentSL(oAttachBody, arBytes, sFileName, "pdf", attachmentBytes)
                             tMsg = " t0.1.1 Service Layer - Attachments"
                         End If

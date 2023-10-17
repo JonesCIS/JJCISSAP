@@ -307,7 +307,7 @@ Public Class clsORD
                     AddOneConfigRecord("CustCISItm", "Custom CIS Item ", "N", sTname)
                     AddOneConfigRecord("CustItemDesc", "Custom Item Description", "N", sTname)
                     'AddOneConfigRecord("Connect", "CIs Server Connection", "N", sTname)
-                    AddOneConfigRecord("Browser", "Browser", "N", sTname, "chrome.exe")
+                    AddOneConfigRecord("Browser", "Browser", "N", sTname, "msedge.exe")
                     AddOneConfigRecord("ConfgStr", "Configurator String", "N", sTname, "<CISConfiguratorUrl>")
                     AddOneConfigRecord("CISSynch", "Synch Items to CIS", "N", sTname)
                     AddOneConfigRecord("CISSyncz", "Synch Items To CIS from Form", "Y", sTname)
