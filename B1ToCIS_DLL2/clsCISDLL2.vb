@@ -541,9 +541,6 @@ Public Class clsCISDLL2
         Dim smartpartItem As JsonObject
 
         Try
-
-
-
             'Format CIS Configuration Data for SANA/ProcessForce 
             'Called by SANA after Configuration has been completed or changed
             'Returns data formatted for Sana line - Quantity, Price, Answers, etc
@@ -10565,6 +10562,9 @@ Next_Bom_Item:
                         oItem.WarrantyTemplate = "Bronze Warranty"
                         oItem.PurchaseItem = BoYesNoEnum.tYES
                     End If
+                End If
+                If IsNothing(sSmartPartDesc) Then
+                    sSmartPartDesc = ""
                 End If
                 oItem.UserFields.Fields.Item("U_JC1SMTPTDESC").Value = sSmartPartDesc
                 oItem.UserFields.Fields.Item("U_JC1MDLDSC").Value = oProducListConfig.ModelDescription
