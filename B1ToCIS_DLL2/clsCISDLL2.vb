@@ -155,7 +155,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.07"
+        sVersion = "18.08"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -1691,7 +1691,7 @@ Skip_Item:
                     description = ""
                     customerPrice = 0
                     dCost = 0
-                    sTaxable = "0"
+                    sTaxable = "1"
                     oPriceBreaks = Nothing
                     msg = ""
 
@@ -5539,7 +5539,7 @@ return_success:
     Private Function ValidateCISCustomer(oQuoteHeader As CIS_API.clsQuote, ByRef oOCRD As SAPbobsCOM.BusinessPartners, oCIS_API As CIS_API.CIS_API5, ByRef jsBP As JsonObject) As Boolean
         Dim sCardCode As String, bFound, bFoundShipTo As Boolean, sShipToName As String, i As Integer
         Dim rs As SAPbobsCOM.Recordset, sSQL As String, iRet, iErr As Integer, sErr, sCommand As String, oShipTo As CIS_API.clsShipTo
-        Dim IDList() As Integer, oDealer As CIS_API.clsDealer, bShiptoFound As Boolean, jsBPAddresses As JsonArray
+        Dim IDList() As Integer, oDealer As CIS_API.clsDealer, bShiptoFound As Boolean, jsBPAddresses As JsonArray, sName As String
 
 
         Try
@@ -5590,7 +5590,8 @@ return_success:
                         jsBPAddresses = jsBP("BPAddresses")
                         For Each jsAddr In jsBPAddresses
                             If jsAddr("AddressType") = "bo_ShipTo" Then
-                                If jsAddr("AddressName") = sShipToName Then
+                                sName = jsAddr("AddressName")
+                                If sName.Trim = sShipToName.Trim Then
                                     bShiptoFound = True
                                     Exit For
                                 End If
@@ -8471,10 +8472,11 @@ Next_line:
                                                 dPrice2 = GetExtraFieldData(oProductListPartAggregate, "Price")
                                             End If
 
-                                            bCISNotInBOM = CheckIfNotInBOM(oProductListPartAggregate, True, jsNotInBOM, sItemCode, dQty, dPrice2)
+                                            bCISNotInBOM = CheckIfNotInBOM(oProductListPartAggregate, True, jsNotInBOM, sItemCode, dQty, dPrice)
                                             If bCISNotInBOM Then
                                                 'handling for Anderson
-                                                'Exclude from price
+                                                'Exclude from price?? 
+                                                'dTotPriceAnderson += (dPrice * dQty)
 
                                             Else '  Configurator not quotebuilder
                                                 If dPrice2 <> 0 Then
@@ -13539,7 +13541,7 @@ Next_Bom_Item:
                 oThisLine.Add("WarehouseCode", sWarehouse)
             End If
 
-            If bTaxable = False Then
+            If bTaxable = False And sCompanyCustomized <> "ANDERSON" Then
                 oThisLine("TaxCode") = sTaxExemptCode
             Else
                 If sTaxCode.Trim = "" Then
