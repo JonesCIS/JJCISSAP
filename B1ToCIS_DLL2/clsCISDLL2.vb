@@ -1649,7 +1649,7 @@ Skip_Item:
                     sLoc = "10.3 "
                     oItemJson = objitems(k)
                     itemidResponse = oItemJson("itemid")
-                    sErrorReason = "Item: " & itemidResponse & " " & oneResponse
+                    sErrorReason = "Item: " & itemidResponse & " " & oneResponse & "}"
                     objItem = objitems(k)
                     itemid = objItem("itemid").ToString
                     clientid = objItem("clientid").ToString
@@ -1667,6 +1667,7 @@ Skip_Item:
                     'w.WriteStartArray()
                     WriteOneItem(w, clientid, itemid, False, quantity, "", 0.0, 0.0, "0", 0.0, Nothing, msg, True, sErrorReason)
                     w.WriteEndArray() 'End Array of Items
+                    w.WriteEndObject()
 
                     sLoc = "10.4 "
 
@@ -8100,9 +8101,13 @@ Next_line:
 
         sBOM = GetOrCreateBOM_API(oProducListConfig, oContents, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, dQtyDiv, sBomTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels)
 
-        UpdateItemPriceSL(sBOM, sBOMUpdPr, dTotPrice)
+        If sBOM <> "" Then
 
-        AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig.SmartDescription)
+            UpdateItemPriceSL(sBOM, sBOMUpdPr, dTotPrice)
+            AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig.SmartDescription)
+
+        End If
+
 
         'Add Anderson lines that have been skipped from configuration to the order
         If sCompanyCustomized = "ANDERSON" Then
@@ -8155,6 +8160,8 @@ Next_line:
         Dim sUDFName As String, sUDFValue As String, jsObj As JsonObject
         'Dim smartpartArray As JsonArray
         Dim smartpartItem As JsonObject
+
+        sBOM = ""
 
 
         If IsNothing(sUOM) Then
@@ -8809,8 +8816,6 @@ next_item:
 
                     If sCompanyCustomized = "ANDERSON" Or sBOMSmtPt = "DUPECHECK" Or bVndMkBuy Then
 
-
-
                         CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sFirstItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, True, UOMGroup, sUOM, sSmartpartDesc, oProducListConfig)
                     End If
 
@@ -8851,18 +8856,29 @@ next_item:
                 Else 'bCreate = true
                     sLoc = "60"
                     If bBOMSmtPt = True Then
-                        sBOM = oProducListConfig.SmartPart.Trim
-                        If sBOM.Trim = "" Then
+
+
+                    End If
+                    sBOM = oProducListConfig.SmartPart.Trim
+                    If sBOM.Trim = "" Then
+                        If sCompanyCustomized = "ANDERSON" Then
+                            'EMPTY bom OK for Anderson
+                        Else
+
                             sMsg = "Smart Part Item Number Blank in Configuration! " & sBOM
                             Dim ex1 As New Exception("GetOrCreateBOM_API: " & sMsg) ' " " & sFieldName)
                             Throw ex1
                         End If
+
                         If sBOM.Length > 50 Then
                             'too long to be an ItemCode
                             sMsg = "Smart Part Item Code too long. Must be <= 50.  " & sBOM
                             Dim ex1 As New Exception("GetOrCreateBOM_API: " & sMsg) ' & " " & sFieldName)
                             Throw ex1
                         End If
+
+
+
                     Else
                         'Create 50 Character or less BOM ID.
 
@@ -10368,6 +10384,15 @@ Next_Bom_Item:
         Dim jsOITM As JsonObject, jsObj As JsonObject, i As Integer, s, msg, sSmartPart As String
         Dim bOK As Boolean
         Dim iUOMGroup As Integer
+
+
+        If sCompanyCustomized = "ANDERSON" And sItemCode = "" Then
+            'no BOM to create
+            Exit Sub
+        End If
+
+
+
         'Create the BOM item
         If IsNothing(oSmartPart) Then
             sSmartPart = ""
@@ -10730,6 +10755,10 @@ Next_Bom_Item:
                 Exit Sub 'NO BOM - only the SERIES ITEM
             End If
 
+            If sBom = "" Then
+                'No BOM to create
+                Exit Sub
+            End If
 
             If bServiceLayer Then
 
