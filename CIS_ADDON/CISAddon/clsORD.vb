@@ -426,6 +426,7 @@ Public Class clsORD
                     addField("OITM", "JC1SMTPTDESC", "CIS Smartpart Description", db_Memo, 100000000, st_None, "", "", "")
                     addField("OITM", "JC1MDLDSC", "CIS Model Description", db_Memo, 100000000, st_None, "", "", "")
                     addField("OITM", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
+                    AddAlphaField("OITM", "JC1ConfigID", "Configuration ID", 100)
                     AddAlphaField("OITM", "JC1_ItemType", "Item or Segment", 1, "1,2", "Item,Segment", "1")
                     AddAlphaField("OITM", "JC1_CISCatg", "CIS Category", 50)
                     AddAlphaField("OITM", "JC1_SPSegment", "CIS Smartpart Segment", 50)
@@ -436,6 +437,7 @@ Public Class clsORD
                     AddAlphaField("OITM", "JC1_CanBeAdj", "CIS Can-Be-Adjusted", 1, "Y,N", "Yes, No", "Y")
                     addField("OITM", "JC1_BOMItmGrp", "Bom Item Group if first item", db_Numeric, 10, st_None, "", "", "")
                     AddAlphaField("OITM", "JC1_CISNotInBOM", "Exclude from BOM", 1, "Y,N", "Yes, No", "N")
+                    '
                     AddAlphaField("OPLN", "JC1_AutoPrice", "Auto-Update Price List", 1, "Y,N", "Yes, No", "N")
 
                     addField("OCRD", "JC1_CIS_Id", "CIS Customer ID", db_Alpha, 30, st_None, "", "", "")

@@ -155,7 +155,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.08"
+        sVersion = "18.09"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -1809,10 +1809,12 @@ Skip_Item:
 
                         Case 1
 
-                            sLoc = "10.9"
+                            sLoc = "10.9 "
 
                             strPrice = jsResponse("Price").ToString
+                            sLoc = "10.9.0"
                             iPos = InStr(1, strPrice, "E", CompareMethod.Text)
+                            sLoc = "10.9.00"
                             If iPos > 0 Then
                                 sLoc = "10.9.1"
                                 ar1 = strPrice.Split("E")
@@ -1838,8 +1840,9 @@ Skip_Item:
                             End If
                             'price = jsResponse("Price").ToString
                             'price = Math.Round(price, 4)
-                            sPriceCurrency = jsResponse("Currency")
                             sLoc = "10.9.3"
+                            sPriceCurrency = jsResponse("Currency")
+                            sLoc = "10.9.3.0"
                             If sPriceCurrency <> sB1Currency Then
                                 xrate1 = GetExchangeRateSL(sPriceCurrency, dDate)
                                 xrate1 = Math.Round(xrate1, 4)
@@ -7326,15 +7329,18 @@ InvalidCustomer:
 
                                 If UCase(sBomType) <> "NONE" Then
                                     'NOT "NONE" means it will be added as a bom.
-                                    CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode, 1, sBOMTypeCIS, dictItemLabels)
+                                    CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode, 1, sBOMTypeCIS, dConfigTotalPrice, dictItemLabels)
 
                                     'this is a new stand alone aggregate so finish up the config item
                                     'AddOneLine(oOrdr, bFirstLine, sConfigItemCode, "", dConfigTotalQty, 0, 0, "", "", 100, sAnswerText, False, dHdrDiscountPct, "", "", "", oQuoteHeader)
                                     'oOrderJS.DocumentLines(oOrderJS.DocumentLines.Count - 1).LineTotal = Math.Round(dConfigTotalPrice, 2)
 
-                                    DocumentLines = oOrderJS("DocumentLines")
-                                    oThisLine = DocumentLines(DocumentLines.Count - 1)
-                                    oThisLine.Add("LineTotal", Math.Round(dConfigTotalPrice, 2))
+                                    If sCompanyCustomized <> "ANDERSON" Then
+                                        DocumentLines = oOrderJS("DocumentLines")
+                                        oThisLine = DocumentLines(DocumentLines.Count - 1)
+                                        oThisLine.Add("LineTotal", Math.Round(dConfigTotalPrice, 2))
+                                    End If
+
 
                                 Else
                                     '
@@ -7496,7 +7502,7 @@ InvalidCustomer:
                                     If UCase(oProducListConfig_Prev.ModelTag1) = B1EXPAND Then
                                         ExpandItemsSL(oOrderJS, oProducListConfig_Prev, bFirstLine, sTaxCode, "", sFactory, oQuoteHeader, oBomContents)
                                     Else
-                                        CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig_Prev, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode, oProducListConfig_Prev.Quantity, sBOMTypeCIS, dictItemLabels)
+                                        CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig_Prev, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode, oProducListConfig_Prev.Quantity, sBOMTypeCIS, dConfigTotalPrice, dictItemLabels)
                                     End If
 
 
@@ -7663,7 +7669,7 @@ Next_line:
                         ExpandItemsSL(oOrderJS, oProducListConfig_Prev, bFirstLine, sTaxCode, "", sFactory, oQuoteHeader, oBomContents)
 
                     Else
-                        CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig_Prev, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode, oProducListConfig_Prev.Quantity, sBOMTypeCIS, dictItemLabels)
+                        CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig_Prev, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode, oProducListConfig_Prev.Quantity, sBOMTypeCIS, dConfigTotalPrice, dictItemLabels)
                     End If
 
 
@@ -8081,11 +8087,11 @@ Next_line:
     End Function
     Private Sub CreateNewBomAndAddToOrderSL(ByRef sBOM As String, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(),
                                       ByRef dTotPrice As Double, ByRef dCost As Double, ByRef sLineDescription As String, lPrices As List(Of Double), oQuoteHeader As CIS_API.clsQuote,
-                                      oOrderJS As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sTaxCode As String, dQtyDiv As Decimal, sBomTypeCIS As String, Optional dictItemLabels As Dictionary(Of String, String) = Nothing)
+                                      oOrderJS As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sTaxCode As String, dQtyDiv As Decimal, sBomTypeCIS As String, dConfigTotalPrice As Double, Optional dictItemLabels As Dictionary(Of String, String) = Nothing)
         Dim oThisLine As Jayrock.Json.JsonObject, sAnswerText, DescriptionOverwrite As String, dQty As Double
         Dim SPItem As String, SPDescription As String, lInches As List(Of Double), lFeet As List(Of Double), lTotalFeet As List(Of Double), lQty As List(Of Double)
         Dim jsNotInBOM As JsonArray, jsNotInBOMLine As JsonObject, sUOM As String
-        Dim smartpartArray As JsonArray
+        Dim smartpartArray As JsonArray, DocumentLines As JsonArray
         Dim smartpartItem As JsonObject
 
         dQty = 1
@@ -8856,13 +8862,12 @@ next_item:
                 Else 'bCreate = true
                     sLoc = "60"
                     If bBOMSmtPt = True Then
-
-
+                        sBOM = oProducListConfig.SmartPart.Trim
                     End If
-                    sBOM = oProducListConfig.SmartPart.Trim
+
                     If sBOM.Trim = "" Then
                         If sCompanyCustomized = "ANDERSON" Then
-                            'EMPTY bom OK for Anderson
+                            'EMPTY bom OK for Anderson - If there are no BOM items in the product list.
                         Else
 
                             sMsg = "Smart Part Item Number Blank in Configuration! " & sBOM
@@ -10383,7 +10388,13 @@ Next_Bom_Item:
                          ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, sJC1BOM As String, bIntegration As Boolean, sIntegration As String, sBOMType As String, sBOMWhse As String, sAnswerText As String, jsUDFArray As JsonArray, bUpdate As Boolean, UOMGroup As String, sUOM As String, sSmartPartDesc As String, oProducListConfig As CIS_API.clsProductListConfig)
         Dim jsOITM As JsonObject, jsObj As JsonObject, i As Integer, s, msg, sSmartPart As String
         Dim bOK As Boolean
-        Dim iUOMGroup As Integer
+        Dim iUOMGroup As Integer, sJC1ConfigID As String
+
+        If IsNothing(oProducListConfig.ConfigId) Then
+            sJC1ConfigID = ""
+        Else
+            sJC1ConfigID = oProducListConfig.ConfigId
+        End If
 
 
         If sCompanyCustomized = "ANDERSON" And sItemCode = "" Then
@@ -10428,8 +10439,6 @@ Next_Bom_Item:
                     jsOITM("ItemName") = Left(sDescription, 200)
                 End If
 
-
-
                 jsOITM("ProcurementMethod") = SAPbobsCOM.BoProcurementMethod.bom_Make.ToString
                 If sPlanningSystem.Trim = "0" Then
                     jsOITM("PlanningSystem") = SAPbobsCOM.BoPlanningSystem.bop_MRP.ToString
@@ -10447,6 +10456,9 @@ Next_Bom_Item:
                     jsOITM("U_JC1MDLDSC") = oProducListConfig.ModelDescription
                 End If
                 jsOITM("User_Text") = sAnswerText
+                jsOITM("U_JC1Answr") = sAnswerText
+                jsOITM("U_JC1ConfigID") = sJC1ConfigID
+
                 If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "USTC" Then
                     For Each jsObj In jsUDFArray
                         jsOITM(jsObj("UDFName")) = jsObj("Value")
@@ -10578,6 +10590,9 @@ Next_Bom_Item:
                     oItem.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
                     oItem.UserFields.Fields.Item("U_JC1Synch").Value = "N"
                     oItem.UserFields.Fields.Item("U_JC1SMTPT").Value = sSmartPart
+                    oItem.UserFields.Fields.Item("U_JC1Answr").Value = sAnswerText
+                    oItem.UserFields.Fields.Item("U_JC1ConfigID").Value = sJC1ConfigID
+
                     If bVndMkBuy Then
 
                     End If
