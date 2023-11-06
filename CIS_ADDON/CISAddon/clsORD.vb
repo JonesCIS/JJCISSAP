@@ -113,6 +113,7 @@ Public Class clsORD
     Public EURLocale As String
     Public bCISSyncd As String
     Public bDealer1Price As Boolean
+    Public bValidateCfg As Boolean
     Public bBtnCpyCnfg As Boolean
     Public sBtnCpyCnfg As String
     Public bBOMForceNew As Boolean
@@ -412,6 +413,7 @@ Public Class clsORD
                     AddOneConfigRecord("PreTaxLineAdj", "Mark up line with Adjusment ", "N", sTname, "")
                     AddOneConfigRecord("Dealer1Price", "Customer Price for Dealer 1", "N", sTname, "")
                     AddOneConfigRecord("Updt_CIS_BP", "Update BP by Web", "N", sTname, "")
+                    AddOneConfigRecord("ValidateCfg", "Validate Item Configuration", "N", sTname, "")
 
 
                     Msg$ = "Class_New.0.5 User Field Data"
@@ -697,6 +699,15 @@ Public Class clsORD
                 bDealer1Price = False
             End If
             oCISDLL2.bDealer1Price = bDealer1Price
+
+            'Dealer1Price
+            GetOneConfigRec("ValidateCfg", sYN, sValue)
+            If sYN = "Y" Then
+                bValidateCfg = True
+            Else
+                bValidateCfg = False
+            End If
+            oCISDLL2.bValidateCfg = bValidateCfg
 
             'BtnCpyCnfg
             GetOneConfigRec("BtnCpyCnfg", sYN, sBtnCpyCnfg)
@@ -4136,8 +4147,6 @@ Next_Field:
         Dim oFormUser, oForm As SAPbouiCOM.Form, sUserName, sCCOK, sSuperUser As String
         Dim dtDate As Date, sDate As String, oFormSettings As SAPbouiCOM.FormSettings
 
-
-
         If pVal.BeforeAction = True Then
 
         ElseIf pVal.BeforeAction = False Then
@@ -5499,10 +5508,28 @@ Next_Field:
                         End If
                         oItem.Visible = True
 
-                        If bBtnCpyCnfg Then
+                        If bBtnCpyCnfg And bValidateCfg = False Then
+                            'Cannot be both bBtnCpyCnfg And bValidateCfg 
                             oItem3 = oForm.Items.Add("btnCpyCfg", it_BUTTON)
                             oBtn = oItem3.Specific
                             oBtn.Caption = "Copy Configuration"
+                            oItem3.Top = oItem.Top + oItem.Height + 2
+                            oItem3.Left = oItem.Left
+                            oItem3.Width = oItem.Width
+                            If sBtnCpyCnfg.Trim <> "" Then
+                                ar = sBtnGetConfig.Split(",")
+                                oItem3.Left = ar(0)
+                                oItem3.Top = ar(1)
+                                oItem3.Width = ar(2)
+                                oItem3.Height = ar(3)
+                            End If
+
+                        End If
+
+                        If bValidateCfg Then
+                            oItem3 = oForm.Items.Add("btnVldtCfg", it_BUTTON)
+                            oBtn = oItem3.Specific
+                            oBtn.Caption = "Validate Item"
                             oItem3.Top = oItem.Top + oItem.Height + 2
                             oItem3.Left = oItem.Left
                             oItem3.Width = oItem.Width
@@ -5521,7 +5548,7 @@ Next_Field:
                     If bPriceLst = True Then
                         'Add label
                         oItem3 = oForm.Items.Add("JC1LPrcLs1", it_STATIC)
-                        If bBtnCpyCnfg Then
+                        If bBtnCpyCnfg Or bValidateCfg Then
                             oItem3.Top = oItem.Top + 44
                         Else
                             oItem3.Top = oItem.Top + 22
@@ -5533,7 +5560,7 @@ Next_Field:
                         oStatic.Caption = "Price List:"
                         'Add Combo Box and populate
                         oItem3 = oForm.Items.Add("JC1CPrcLst", it_COMBO_BOX)
-                        If bBtnCpyCnfg Then
+                        If bBtnCpyCnfg Or bValidateCfg Then
                             oItem3.Top = oItem2.Top + 44
                         Else
                             oItem3.Top = oItem2.Top + 22
@@ -5582,6 +5609,7 @@ Next_Field:
                         'End If
                         oItem.Visible = True
                     End If
+
 
                 ElseIf pVal.EventType = et_FORM_CLOSE Then
 
@@ -5651,6 +5679,23 @@ Next_Field:
 
 
                         CopyConfiguration(oForm, iRow)
+
+
+                        '
+
+                    ElseIf pVal.ItemUID = "btnVldtCfg" Then
+
+                        oMatrix = oForm.Items.Item("38").Specific
+                        iRow = oMatrix.GetNextSelectedRow(0)
+                        If iRow < 1 Then
+                            oApplication.SetStatusBarMessage("Highight row to Validate Configuration", SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                            Exit Sub
+                        End If
+
+
+                        ValidateConfiguration(oForm, iRow)
+
+
                     ElseIf pVal.ItemUID = "btnCustCnf" Then
 
                         GetCISDocument(oForm, "CUSTOMERCONFIRMATION")
@@ -6170,6 +6215,10 @@ Next_Field:
 
 
     End Sub
+    Private Sub ValidateConfiguration(ByVal oForm As SAPbouiCOM.Form, iRow As Integer)
+
+    End Sub
+
     Private Sub CopyConfiguration(ByVal oForm As SAPbouiCOM.Form, iRow As Integer)
         Dim oItem As SAPbouiCOM.Item, oMatrix As SAPbouiCOM.Matrix, oColID, oColXML, oCol As SAPbouiCOM.Column
         Dim sCID, sNewCID As String, oEdit As SAPbouiCOM.EditText

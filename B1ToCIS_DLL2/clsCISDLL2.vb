@@ -132,6 +132,7 @@ Public Class clsCISDLL2
     Public sUOMArray() As String
     Public bVndMkBuy As Boolean
     Public bCISGetForSL As Boolean
+    Public bValidateCfg As Boolean
     Public sFirstItemCode As String = ""
     Private bBuy As Boolean = False
     Const ERROR_BATCH_FAILURE = -6
@@ -155,7 +156,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.09"
+        sVersion = "18.10"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -3576,6 +3577,8 @@ Curr_return:
                     'bCISGetForSL
                 Case "CISGetForSL"
                     bCISGetForSL = SetTrueFalse(sYN)
+                Case "ValidateCfg"
+                    bValidateCfg = SetTrueFalse(sYN)
                 Case "BomAnDsc"
                     bBomAnsDesc = SetTrueFalse(sYN)
                 Case "CVendPth"
