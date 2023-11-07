@@ -5687,6 +5687,8 @@ Next_Field:
 
                         oMatrix = oForm.Items.Item("38").Specific
                         iRow = oMatrix.GetNextSelectedRow(0)
+
+
                         If iRow < 1 Then
                             oApplication.SetStatusBarMessage("Highight row to Validate Configuration", SAPbouiCOM.BoMessageTime.bmt_Short, True)
                             Exit Sub
@@ -6215,9 +6217,7 @@ Next_Field:
 
 
     End Sub
-    Private Sub ValidateConfiguration(ByVal oForm As SAPbouiCOM.Form, iRow As Integer)
 
-    End Sub
 
     Private Sub CopyConfiguration(ByVal oForm As SAPbouiCOM.Form, iRow As Integer)
         Dim oItem As SAPbouiCOM.Item, oMatrix As SAPbouiCOM.Matrix, oColID, oColXML, oCol As SAPbouiCOM.Column
@@ -6278,6 +6278,146 @@ Next_Field:
 
 
     End Sub
+    Private Sub ValidateConfiguration(ByVal oForm As SAPbouiCOM.Form, iRow As Integer)
+        Dim rs As SAPbobsCOM.Recordset, sSQL, sItemCode As String
+        Dim oColXML, oCol As SAPbouiCOM.Column, oMatrix As SAPbouiCOM.Matrix, oEdit As SAPbouiCOM.EditText, oItem As SAPbouiCOM.Item
+        Dim sPreviousCID, sNewCID, sMsg, sCardCode, spricelist, crcyloc, sCurrency, sPostData As String
+        Dim response As String = String.Empty
+        Dim url, sEncryptedParam As String, postData As New StringBuilder
+        Dim sDate = Now.ToString("yyyy-MM-dd")
+        Dim oCombo As SAPbouiCOM.ComboBox
+
+        Try
+            oMatrix = oForm.Items.Item("38").Specific
+            oCol = oMatrix.Columns.Item("U_JC1CfgID")
+            oEdit = oCol.Cells.Item(iRow).Specific
+            oEdit.Value = sPreviousCID
+
+            If String.IsNullOrEmpty(sPreviousCID) Then
+                sPreviousCID = ""
+            Else
+                oApplication.MessageBox("Configuration ID already exists for this line. Delete it and try again.")
+                Exit Sub
+            End If
+
+            sCardCode = oForm.Items.Item("4").Specific.Value
+            If sCardCode.Trim = "" Then
+                Exit Sub
+            End If
+
+            crcyloc = GetCrcyLoc(sCardCode, sCurrency)
+
+            spricelist = ""
+            If bPriceLst Then
+
+                oCombo = oForm.Items.Item("JC1CPrcLst").Specific
+                Try
+                    spricelist = oCombo.Selected.Value
+                Catch ex As Exception
+                    oApplication.MessageBox("Price list required for Configurator")
+                    Exit Sub
+                End Try
+                If spricelist.Trim = "" Then
+                    oApplication.MessageBox("Price list required for Configurator")
+                    Exit Sub
+                End If
+            End If
+
+            'SEG2-S4-S5
+
+            If oForm.Mode = fm_ADD_MODE Or oForm.Mode = fm_OK_MODE Or oForm.Mode = fm_UPDATE_MODE Then
+                'no problem - just continue
+            Else
+                Exit Sub
+            End If
+
+            'Get the itemcode
+            oCol = oMatrix.Columns.Item("1")
+            oEdit = oCol.Cells.Item(iRow).Specific
+            sItemCode = oEdit.Value
+            If sItemCode.Trim = "" Then
+                Exit Sub
+            End If
+
+            'Does it have a previous configuration id?
+            rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+            sSQL = "SELECT top 1 T0.""U_JC1CfgID"" FROM RDR1 T0 WHERE T0.""ItemCode"" = '" & sItemCode & "' ORDER BY T0.""DocEntry"" desc"
+            rs.DoQuery(sSQL)
+            If rs.RecordCount < 1 Then
+                sMsg = "No existing configuration line found for " & sItemCode
+                oApplication.SetStatusBarMessage(sMsg)
+                Exit Sub
+            Else
+                sPreviousCID = rs.Fields.Item(0).Value
+                If String.IsNullOrEmpty(sPreviousCID) Then
+                    sMsg = "No existing configuration id found for " & sItemCode
+                    oApplication.SetStatusBarMessage(sMsg)
+                    Exit Sub
+                End If
+            End If
+
+            'Create request and call CIS
+            url = sConfiguratorString
+            url &= "/configurator.aspx/?"
+
+            postData.Append("mode=" & System.Web.HttpUtility.UrlEncode("silentcopy"))
+
+            postData.Append("&src=" & System.Web.HttpUtility.UrlEncode("Q"))
+
+            postData.Append("&qid=" & System.Web.HttpUtility.UrlEncode(0))
+
+            postData.Append("&cid=" & System.Web.HttpUtility.UrlEncode(sPreviousCID))
+
+            Dim _modelId = "7353ddd4-d623-4ba2-bf3f-6ae12574e9a1"
+
+            postData.Append("&mid=" & System.Web.HttpUtility.UrlEncode(_modelId))
+
+            'postData.Append("&qpid=" & System.Web.HttpUtility.UrlEncode("0"))
+
+            ''+++ CHANGE LOG
+
+            'postData.Append("&uid=" & System.Web.HttpUtility.UrlEncode(GetActiveUserId().ToString))
+
+            ''--- CHANGE LOG
+
+            'WILL NOT OPEN BROWSER - sEncryptedParam will be returned.
+            sEncryptedParam = OpenBrowser(sPreviousCID, sDate, sCardCode, spricelist, True)
+
+            postData.Append("&crcyloc=" & System.Web.HttpUtility.UrlEncode(crcyloc))
+
+            postData.Append("&data=" & sEncryptedParam)  ' ** Parameters are already encrypted and encoded for web post in sEncryptedParam
+
+            sPostData = postData.ToString
+            response = CStr(EasyHttp.Send(url, sPostData, EasyHttp.HTTPMethod.HTTP_POST))
+
+            Dim jsObj As Script.Serialization.JavaScriptSerializer = New Script.Serialization.JavaScriptSerializer
+
+            Dim tResult As clsSilentConfigResult = jsObj.Deserialize(Of clsSilentConfigResult)(response)
+
+            If tResult.Success = True Then
+                sNewCID = tResult.ConfigurationID
+            Else
+                Dim ex1 As New Exception("Error in Configuration:  " & tResult.Message)
+                Throw ex1
+            End If
+
+
+            oCol = oMatrix.Columns.Item("U_JC1CfgID")
+            oEdit = oCol.Cells.Item(iRow).Specific
+            oEdit.Value = sNewCID
+
+            GetCurrentConfiguration(oForm, iRow)
+
+        Catch ex As Exception
+            sMsg = "ValidateConfiguration " & ex.Message & "|" & ex.StackTrace
+            oApplication.MessageBox(sMsg)
+            Dim ex2 As New Exception(sMsg)
+            Throw ex2
+        End Try
+
+    End Sub
+
+
     Private Sub ConfiguratorButton(ByVal oForm As SAPbouiCOM.Form)
 
         Dim sOrder, sNowDate, sDate, sURL As String
@@ -6434,7 +6574,7 @@ Next_Field:
             End If
         End Try
     End Function
-    Private Sub OpenBrowser(sCID As String, sDate As String, sCardCode As String, sPriceList As String)
+    Private Function OpenBrowser(sCID As String, sDate As String, sCardCode As String, sPriceList As String, Optional bParamOnly As Boolean = False) As String
         Dim sb, sbParam As System.Text.StringBuilder
         Dim sDblQuote, sCompanyDB, sEncryptedParam, sEncodedParam As String
         Dim sURL, sParam As String, crcyloc, sCurrency As String
@@ -6518,7 +6658,9 @@ Next_Field:
         End If
 
 
-
+        If bParamOnly Then
+            Return sEncryptedParam
+        End If
 
 
         sb = New StringBuilder
@@ -6552,7 +6694,7 @@ Next_Field:
         End Try
 
 
-    End Sub
+    End Function
     Private Function GetNewCID(oForm As SAPbouiCOM.Form, sItem As String) As String
         Dim sUserSig, sNowDate, sOrder, sCID As String, oItem As SAPbouiCOM.Item, oEdit As SAPbouiCOM.EditText
 
@@ -8577,6 +8719,8 @@ Next_Expanded_Item:
 
 
     End Sub
+
+
     Public Sub ReleaseMDObject(ByRef myobject As Object)
 
         If Not IsNothing(myobject) Then
