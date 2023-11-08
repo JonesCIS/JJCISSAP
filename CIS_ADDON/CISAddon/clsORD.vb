@@ -4139,6 +4139,7 @@ Next_Field:
             EventHandler(FormUID, pVal, BubbleEvent)
 
         Catch ex As Exception
+            oApplication.MessageBox(ex.Message)
             oApplication.SetStatusBarMessage(ex.Message, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
         End Try
 
@@ -6279,25 +6280,32 @@ Next_Field:
 
     End Sub
     Private Sub ValidateConfiguration(ByVal oForm As SAPbouiCOM.Form, iRow As Integer)
-        Dim rs As SAPbobsCOM.Recordset, sSQL, sItemCode As String
+        Dim rs As SAPbobsCOM.Recordset, sSQL, sItemCode As String, iRet As Integer
         Dim oColXML, oCol As SAPbouiCOM.Column, oMatrix As SAPbouiCOM.Matrix, oEdit As SAPbouiCOM.EditText, oItem As SAPbouiCOM.Item
         Dim sPreviousCID, sNewCID, sMsg, sCardCode, spricelist, crcyloc, sCurrency, sPostData As String
         Dim response As String = String.Empty
         Dim url, sEncryptedParam As String, postData As New StringBuilder
         Dim sDate = Now.ToString("yyyy-MM-dd")
         Dim oCombo As SAPbouiCOM.ComboBox
+        Dim oConfigResponse As CIS_API.clsGetProductListResponse
+        Dim oProducListConfig As CIS_API.clsProductListConfig
+        Dim _modelId As String
+        Dim oProductList As CIS_API.clsProductList
+
 
         Try
             oMatrix = oForm.Items.Item("38").Specific
             oCol = oMatrix.Columns.Item("U_JC1CfgID")
             oEdit = oCol.Cells.Item(iRow).Specific
-            oEdit.Value = sPreviousCID
+            sPreviousCID = oEdit.Value
 
             If String.IsNullOrEmpty(sPreviousCID) Then
                 sPreviousCID = ""
             Else
-                oApplication.MessageBox("Configuration ID already exists for this line. Delete it and try again.")
-                Exit Sub
+                iRet = oApplication.MessageBox("Configuration ID already exists for this line. Get Configuration to refresh. Continue for updated configuration?", 2, "Yes", "No")
+                If iRet = 2 Then
+                    Exit Sub
+                End If
             End If
 
             sCardCode = oForm.Items.Item("4").Specific.Value
@@ -6356,6 +6364,15 @@ Next_Field:
                 End If
             End If
 
+            oApplication.MessageBox("Validating and Updating Item: " & sItemCode)
+
+
+            oCIS_API = oCISDLL2.GetCIS_Configuration(Nothing, sPreviousCID, oConfigResponse)
+            oProductList = oConfigResponse.productList
+            oProducListConfig = oProductList.Contents(0)
+            _modelId = oProducListConfig.ModelId
+
+
             'Create request and call CIS
             url = sConfiguratorString
             url &= "/configurator.aspx/?"
@@ -6367,8 +6384,6 @@ Next_Field:
             postData.Append("&qid=" & System.Web.HttpUtility.UrlEncode(0))
 
             postData.Append("&cid=" & System.Web.HttpUtility.UrlEncode(sPreviousCID))
-
-            Dim _modelId = "7353ddd4-d623-4ba2-bf3f-6ae12574e9a1"
 
             postData.Append("&mid=" & System.Web.HttpUtility.UrlEncode(_modelId))
 

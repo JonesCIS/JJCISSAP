@@ -8889,8 +8889,13 @@ next_item:
 
                     Else
                         'Create 50 Character or less BOM ID.
+                        If bBOMSmtPt = True Then
+                            'Just use the smart part
+                        Else
+                            sBOM = CreateBOM_Id(oCompany)
+                        End If
 
-                        sBOM = CreateBOM_Id(oCompany)
+
 
                     End If
 
@@ -10589,12 +10594,7 @@ Next_Bom_Item:
                             oItem.PurchaseItem = BoYesNoEnum.tNO
                     End Select
 
-                    oItem.User_Text = sAnswerText
-                    oItem.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
-                    oItem.UserFields.Fields.Item("U_JC1Synch").Value = "N"
-                    oItem.UserFields.Fields.Item("U_JC1SMTPT").Value = sSmartPart
-                    oItem.UserFields.Fields.Item("U_JC1Answr").Value = sAnswerText
-                    oItem.UserFields.Fields.Item("U_JC1ConfigID").Value = sJC1ConfigID
+
 
                     If bVndMkBuy Then
 
@@ -10613,11 +10613,18 @@ Next_Bom_Item:
                         oItem.PurchaseItem = BoYesNoEnum.tYES
                     End If
                 End If
+
                 If IsNothing(sSmartPartDesc) Then
                     sSmartPartDesc = ""
                 End If
                 oItem.UserFields.Fields.Item("U_JC1SMTPTDESC").Value = sSmartPartDesc
                 oItem.UserFields.Fields.Item("U_JC1MDLDSC").Value = oProducListConfig.ModelDescription
+                oItem.User_Text = sAnswerText
+                oItem.UserFields.Fields.Item("U_JC1BOM").Value = sJC1BOM
+                oItem.UserFields.Fields.Item("U_JC1Synch").Value = "N"
+                oItem.UserFields.Fields.Item("U_JC1SMTPT").Value = sSmartPart
+                oItem.UserFields.Fields.Item("U_JC1Answr").Value = sAnswerText
+                oItem.UserFields.Fields.Item("U_JC1ConfigID").Value = sJC1ConfigID
 
                 If bVndMkBuy Then
 
