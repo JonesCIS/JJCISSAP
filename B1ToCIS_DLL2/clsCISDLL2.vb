@@ -10459,9 +10459,9 @@ Next_Bom_Item:
                 jsOITM("U_JC1BOM") = sJC1BOM
                 jsOITM("U_JC1Synch") = "N"
                 jsOITM("U_JC1SMTPT") = sSmartPart
+                jsOITM("U_JC1MDLDSC") = oProducListConfig.ModelDescription
                 If bVndMkBuy Then
                     jsOITM("U_JC1SMTPTDESC") = sSmartPartDesc
-                    jsOITM("U_JC1MDLDSC") = oProducListConfig.ModelDescription
                 End If
                 jsOITM("User_Text") = sAnswerText
                 jsOITM("U_JC1Answr") = sAnswerText

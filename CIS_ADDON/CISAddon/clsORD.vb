@@ -6364,13 +6364,13 @@ Next_Field:
                 End If
             End If
 
-            oApplication.MessageBox("Validating and Updating Item: " & sItemCode)
+            oApplication.SetStatusBarMessage("Validating and Updating Item: " & sItemCode, SAPbouiCOM.BoMessageTime.bmt_Short, False)
 
-
-            oCIS_API = oCISDLL2.GetCIS_Configuration(Nothing, sPreviousCID, oConfigResponse)
-            oProductList = oConfigResponse.productList
-            oProducListConfig = oProductList.Contents(0)
-            _modelId = oProducListConfig.ModelId
+            'Not needed - silentcopy will look up the model id
+            'oCIS_API = oCISDLL2.GetCIS_Configuration(Nothing, sPreviousCID, oConfigResponse)
+            'oProductList = oConfigResponse.productList
+            'oProducListConfig = oProductList.Contents(0)
+            '_modelId = oProducListConfig.ModelId
 
 
             'Create request and call CIS
@@ -6385,7 +6385,7 @@ Next_Field:
 
             postData.Append("&cid=" & System.Web.HttpUtility.UrlEncode(sPreviousCID))
 
-            postData.Append("&mid=" & System.Web.HttpUtility.UrlEncode(_modelId))
+            ' postData.Append("&mid=" & System.Web.HttpUtility.UrlEncode(_modelId))
 
             'postData.Append("&qpid=" & System.Web.HttpUtility.UrlEncode("0"))
 
