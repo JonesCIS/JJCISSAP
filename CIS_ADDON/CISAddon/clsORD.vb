@@ -6302,7 +6302,7 @@ Next_Field:
             If String.IsNullOrEmpty(sPreviousCID) Then
                 sPreviousCID = ""
             Else
-                iRet = oApplication.MessageBox("Configuration ID already exists for this line. Get Configuration to refresh. Continue for updated configuration?", 2, "Yes", "No")
+                iRet = oApplication.MessageBox("Configuration ID already exists for this line. Click YES to create new updated configuration. No to cancel and keep existing configuration", 2, "Yes", "No")
                 If iRet = 2 Then
                     Exit Sub
                 End If
