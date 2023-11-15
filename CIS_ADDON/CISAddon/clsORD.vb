@@ -423,6 +423,7 @@ Public Class clsORD
                     AddAlphaField("OITM", "JC1_ModelID", "CIS Model ID", 254)
                     AddAlphaField("OITM", "JC1_B1Price", "Use B1 Pricing in CIS", 1, "Y,N", "Yes, No", "Y")
                     AddAlphaField("OITM", "JC1_ReportHide", "Hide Item in Report", 100)
+                    'addField("OITM", "JC1BOM", "BOM Descriptor", db_Memo, 100000000, st_None)
                     addField("OITM", "JC1BOM", "BOM Descriptor", db_Memo, 100000000, st_None, "", "", "")
                     addField("OITM", "JC1SMTPT", "CIS Smart Part Number", db_Memo, 100000000, st_None, "", "", "")
                     addField("OITM", "JC1SMTPTDESC", "CIS Smartpart Description", db_Memo, 100000000, st_None, "", "", "")

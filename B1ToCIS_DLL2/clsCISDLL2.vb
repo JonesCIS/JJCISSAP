@@ -10614,8 +10614,14 @@ Next_Bom_Item:
                     End If
                 End If
 
+                msg = "1.2.5.1"
+                Dim ModelDescription As String
+
                 If IsNothing(sSmartPartDesc) Then
                     sSmartPartDesc = ""
+                End If
+                If String.IsNullOrEmpty("") Then
+
                 End If
                 oItem.UserFields.Fields.Item("U_JC1SMTPTDESC").Value = sSmartPartDesc
                 oItem.UserFields.Fields.Item("U_JC1MDLDSC").Value = oProducListConfig.ModelDescription
@@ -10626,7 +10632,10 @@ Next_Bom_Item:
                 oItem.UserFields.Fields.Item("U_JC1Answr").Value = sAnswerText
                 oItem.UserFields.Fields.Item("U_JC1ConfigID").Value = sJC1ConfigID
 
+                msg = "1.2.6"
+
                 If bVndMkBuy Then
+                    msg = "1.2.7"
 
                     'try to  look up series item for defaults
                     If sFirstItemCode.Trim <> "" Then
@@ -10653,6 +10662,8 @@ Next_Bom_Item:
                     End If
                 End If
 
+                msg = "1.2.8"
+
 
 
                 'description = oProducListConfig.ModelName & " - " & sItem as string
@@ -10667,7 +10678,7 @@ Next_Bom_Item:
                     oItem.InventoryUOM = sUOM
                 End If
 
-                msg = "1.2.6"
+                msg = "1.2.9"
 
 
                 If bIntegration = True And sIntegration = "BXP" Then
@@ -10695,10 +10706,10 @@ Next_Bom_Item:
                 'oItem.PriceList.Price = dTotPrice.ToString
 
                 If bUpdate Then
-                    msg = "1.2.7"
+                    msg = "1.2.10"
                     iRet = oItem.Update
                 Else
-                    msg = "1.2.8"
+                    msg = "1.2.11"
                     iRet = oItem.Add
                 End If
 
