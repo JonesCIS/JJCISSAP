@@ -2861,7 +2861,7 @@ Next_i:
                     l += 1
                     If l Mod 1000 = 0 Then
                         sMSG = "CIS SyncItemMaster Processed: " & l.ToString
-                        oApplication.SetStatusBarMessage(sMSG, SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                        oApplication.SetStatusBarMessage(sMSG, SAPbouiCOM.BoMessageTime.bmt_Short, False)
                     End If
 
                     sItemCode = oOITM.ItemCode
