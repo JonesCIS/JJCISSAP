@@ -75,7 +75,7 @@ Public Class B1ToCIS_WS
         Dim obj As JsonObject = Nothing, sConfig As String, sMsg As String
         Dim objParameters As JsonObject, companyparam, sqllogon, sqluser, sqlpassword, sqlarray(), sql As String
         Dim sb As StringBuilder, parameters, ar(), customdata As String, FileName As String, bSuccess As Boolean
-        Dim dtEnd As Date, sTime As String = ""
+        Dim dtEnd, dtLoggedIn As Date, sTime As String = ""
         Dim dDiff As Double, lDiff As Long
         Dim oBody As Jayrock.Json.JsonObject
         'Dim oCISDLL2 As clsCISDLL2
@@ -608,7 +608,20 @@ process:
                     sw.WriteLine(obj.ToString)
                 End If
 
+                dtLoggedIn = Now
+                Dim lDiff2 As Long
+                lDiff = dtLoggedIn.Ticks - dtCallStart.Ticks
+                dDiff = lDiff / 10000000
+                dDiff = Math.Round(dDiff, 2)
+
+                If bDetailForceFile Then
+                    sw.Write("Login ticks: ")
+                    sw.WriteLine(dDiff.ToString)
+                End If
+
                 If operation = OP_GETITEMINFO Then
+
+
 
                     If oCISDLL2.bCISIncQtyBr Then
                         Dim ex1 As New Exception("ERROR_UNSUPPORTED (-1) CISIncQtyBr - Price Breaks for Service Layer" & operation & " Invalid request")

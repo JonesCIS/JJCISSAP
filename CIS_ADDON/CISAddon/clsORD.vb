@@ -3182,8 +3182,10 @@ next_Item:
             If oItemSAP.Frozen = SAPbobsCOM.BoYesNoEnum.tYES Or oItemSAP.Valid = SAPbobsCOM.BoYesNoEnum.tNO Then
 
                 bFrozenOrInvalid = True
+                oAggregate.Obsolete = True
             Else
                 bFrozenOrInvalid = False
+                oAggregate.Obsolete = False
             End If
 
             If sCompanyCustomized = "LECO" Then
@@ -3201,6 +3203,8 @@ next_Item:
                     End If
                 End If
                 oAggregate.Replacement = oItemSAP.UserFields.Fields.Item("U_ReplacedBy").Value.ToString.Trim
+            Else
+
             End If
 
             bCanBeAdjusted = True

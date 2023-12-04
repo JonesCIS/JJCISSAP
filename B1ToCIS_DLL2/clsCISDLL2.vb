@@ -9000,7 +9000,7 @@ next_item:
 
                     '2. Look up the Vendor segment value
                     sVendorSegmentValue = ""
-                    sSQL2 = "SELECT T1.""Substitute""FROM OITM T0  INNER JOIN OSCN T1 ON T0.""ItemCode"" = T1.""ItemCode"" WHERE T0.""ItemCode"" = '" & sVendorSegmentItem & "' and  T1.""CardCode"" = '" & sVendor & "'"
+                    sSQL2 = "SELECT T1.""Substitute"" FROM OITM T0  INNER JOIN OSCN T1 ON T0.""ItemCode"" = T1.""ItemCode"" WHERE T0.""ItemCode"" = '" & sVendorSegmentItem & "' and  T1.""CardCode"" = '" & sVendor & "'"
                     rs2.DoQuery(sSQL2)
                     If rs2.RecordCount > 1 Then
                         'This is an duplicate error. The Vendor has more that one entry for a given Item.
@@ -9042,7 +9042,7 @@ next_seg:
                             'no problem
                         Else
                             oCompany.GetLastError(ierr, serr)
-                            Dim ex As New Exception("HandleVendorSmartPart: " & serr)
+                            Dim ex As New Exception("Item: " & oProducListConfig.SmartPart.Trim & " " & serr & "Update Vendor Alternate Catalog Nbr:  ")
                             Throw ex
                         End If
 
@@ -9059,7 +9059,7 @@ next_seg:
                         'no problem
                     Else
                         oCompany.GetLastError(ierr, serr)
-                        Dim ex As New Exception("HandleVendorSmartPart: " & serr)
+                        Dim ex As New Exception("Item: " & oProducListConfig.SmartPart.Trim & " " & serr & "Add Vendor Alternate Catalog Nbr:  ")
                         Throw ex
                     End If
 
