@@ -8978,7 +8978,8 @@ next_item:
             rs2 = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
             rs3 = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
 
-            sSQL = "SELECT T0.""ItemCode"", T0.""CardCode"", T0.""Substitute"", T0.""Descriptio"" FROM OSCN  T0 WHERE T0.""ItemCode"" = '" & sFirstItemCode & "'"
+            'sSQL = "SELECT T0.""ItemCode"", T0.""CardCode"", T0.""Substitute"", T0.""Descriptio"" FROM OSCN  T0 WHERE T0.""ItemCode"" = '" & sFirstItemCode & "'"
+            sSQL = "SELECT T0.""ItemCode"", T0.""CardCode"", T0.""Substitute"", T0.""U_FormatString"" FROM OSCN  T0 WHERE T0.""ItemCode"" = '" & sFirstItemCode & "'"
             rs.DoQuery(sSQL)
             Do While Not rs.EoF
                 'For each Vendor
@@ -9042,7 +9043,7 @@ next_seg:
                             'no problem
                         Else
                             oCompany.GetLastError(ierr, serr)
-                            Dim ex As New Exception("Item: " & oProducListConfig.SmartPart.Trim & " " & serr & "Update Vendor Alternate Catalog Nbr:  ")
+                            Dim ex As New Exception("Update Item: " & oProducListConfig.SmartPart.Trim & " Vendor: " & sVendor & " " & serr & " Vendor Alternate Catalog Nbr:  ")
                             Throw ex
                         End If
 
@@ -9059,7 +9060,7 @@ next_seg:
                         'no problem
                     Else
                         oCompany.GetLastError(ierr, serr)
-                        Dim ex As New Exception("Item: " & oProducListConfig.SmartPart.Trim & " " & serr & "Add Vendor Alternate Catalog Nbr:  ")
+                        Dim ex As New Exception("Add Item: " & oProducListConfig.SmartPart.Trim & " Vendor: " & sVendor & " " & serr & " Vendor Alternate Catalog Nbr:  ")
                         Throw ex
                     End If
 
