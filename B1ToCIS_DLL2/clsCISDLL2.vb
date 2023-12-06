@@ -5699,6 +5699,7 @@ InvalidCustomer:
                 sEmailFlag = jsBP("U_JC1_EmailConf").ToString
             End If
 
+
         Else
             sCartonID = oOrdr.UserFields.Fields.Item("U_JC1_Carton").Value.ToString.Trim
             sConfirmation = oOrdr.UserFields.Fields.Item("U_JC1_UniqID").Value.ToString.Trim
@@ -5742,7 +5743,6 @@ InvalidCustomer:
         oEntry.Key = "email"
         oEntry.Value = sEmailFlag
         oClientFieldData(2) = oEntry
-
 
         QuoteUpdateDataInputs.clientFieldData = oClientFieldData
 
