@@ -156,7 +156,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.13"
+        sVersion = "18.14"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -8496,7 +8496,7 @@ Next_line:
                                                 dPrice2 = GetExtraFieldData(oProductListPartAggregate, "Price")
                                             End If
 
-                                            bCISNotInBOM = CheckIfNotInBOM(oProductListPartAggregate, True, jsNotInBOM, sItemCode, dQty, dPrice)
+                                            bCISNotInBOM = CheckIfNotInBOM(oProductListPartAggregate, True, jsNotInBOM, sItemCode, oProductListPartAggregate.Quantity, dPrice)
                                             If bCISNotInBOM Then
                                                 'handling for Anderson
                                                 'Exclude from price?? 
@@ -10592,7 +10592,11 @@ Next_Bom_Item:
                     msg = "1.2.4"
                     oItem.ItemCode = sItemCode
                     oItem.ProcurementMethod = SAPbobsCOM.BoProcurementMethod.bom_Make
-                    oItem.PlanningSystem = sPlanningSystem.Trim
+                    If sPlanningSystem.Trim = "0" Then
+                        oItem.PlanningSystem = SAPbobsCOM.BoPlanningSystem.bop_MRP
+                    Else
+                        oItem.PlanningSystem = SAPbobsCOM.BoPlanningSystem.bop_None
+                    End If
                     oItem.ManageSerialNumbers = ManageSerial
                     oItem.ManageBatchNumbers = ManageBatch
                     If IsNumeric(sItemGroup) Then
