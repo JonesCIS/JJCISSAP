@@ -219,10 +219,6 @@ Public Class clsCISDLL2
             'CreateSCRLog()
 
             'Check License Here
-
-
-
-
             Trace.WriteLine("B1 Connected")
 
             Return True
@@ -558,14 +554,16 @@ Public Class clsCISDLL2
 
             oCIS_API = GetCIS_Configuration(Nothing, sCID, oConfigResponse)
 
+            oProductList = oConfigResponse.productList
+            'oProductList = oConfigResponse.productList
+            oProducListConfig = oProductList.Contents(0)
 
-            bSingleItemBOM = CheckSingleItemBOM(oConfigResponse, oAggregate, sBOM, dQty, LinePrice, dTotPrice, DescriptionOverwrite)
+            bSingleItemBOM = CheckSingleItemBOM(oProducListConfig, oAggregate, sBOM, dQty, LinePrice, dTotPrice, DescriptionOverwrite)
             If bSingleItemBOM Then
                 GoTo WriteOneLine
             End If
 
-            oProductList = oConfigResponse.productList
-            oProducListConfig = oProductList.Contents(0)
+
 
 
             'HandleVendorSmartPart(oProducListConfig, "SEG1")
@@ -632,10 +630,12 @@ WriteOneLine:
 
 
     End Function
-    Public Function CheckSingleItemBOM(oConfigResponse As CIS_API.clsGetProductListResponse, ByRef oAggregate As CIS_API.clsProductListPartAggregate,
+    Public Function CheckSingleItemBOM(oProducListConfig As CIS_API.clsProductListConfig, ByRef oAggregate As CIS_API.clsProductListPartAggregate,
         ByRef sBOM As String, ByRef Qty As Double, ByRef LinePrice As Double, ByRef dTotPrice As Double, ByRef DescriptionOverwrite As String) As Boolean
-        Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
-        Dim oProducListConfig As CIS_API.clsProductListConfig, oProductListQuestion As CIS_API.clsProductListQuestion
+        'Dim oProductList As CIS_API.clsProductList
+        Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
+        'Dim oProducListConfig As CIS_API.clsProductListConfig
+        Dim oProductListQuestion As CIS_API.clsProductListQuestion
         Dim oAggregateItem As CIS_API.clsProductListPartAggregate
         Dim iItemCount, j As Integer
         Dim dTallyPrice As Double
@@ -647,8 +647,8 @@ WriteOneLine:
 
 
         If sCompanyCustomized = "ANDERSON" Then
-            oProductList = oConfigResponse.productList
-            oProducListConfig = oProductList.Contents(0)
+            'oProductList = oConfigResponse.productList
+            'oProducListConfig = oProductList.Contents(0)
             For i = 0 To oProducListConfig.Contents.Length - 1
                 oProductListItem = oProducListConfig.Contents(i)
                 If oProductListItem.Type = CIS_API.ProductListItemType.QUESTION_TYPE Then
@@ -812,7 +812,6 @@ WriteOneLine:
 
 
     End Function
-
     Public Function ProvisionOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String), sPFDetails As String) As String
         Dim jPFCreds As JsonObject, sPFCreds() As String, sOneConfig As String, sOneSplit() As String, sUrl, sBOMBaseCode As String, i, j As Integer
         Dim dBomQuantity As Double, pfObj, jsMFO, jsSalesOrder, jsItem, jsRoutingOperations, jsRoutingOperationsResource As JsonObject, jsArItems, jsArSalesOrders, jsArRoutingsOperations, jsArRoutingsOperationsResources As JsonArray
@@ -3879,6 +3878,7 @@ Curr_return:
             'First Get the Quote data by calling CIS API Web service here. 
             GetCIS_Quote_SL(sQuoteID, oQuoteResponse, oQuotePackage, oQuoteHeader, oQuoteProductList)
 
+            oOrderJS = New Jayrock.Json.JsonObject
             sQuoteNum = oQuoteHeader.QuoteNumberBase
             bExists = DoesOrderExist(sQuoteNum, sQuoteID, sDocentry, oOrderJS, oOrdr, bUpdate, bB1Quote) 'sQuoteID
 
@@ -7015,7 +7015,7 @@ InvalidCustomer:
             Return jsObj
 
         Catch ex As Exception
-            Dim ex1 As New Exception("POSTMfgOrd" & ex.Message)
+            Dim ex1 As New Exception("POSTMfgOrd: " & ex.Message)
             Throw ex1
         End Try
 
@@ -7051,7 +7051,7 @@ InvalidCustomer:
             Return jsObj
 
         Catch ex As Exception
-            Dim ex1 As New Exception("GetB1Order " & ex.Message)
+            Dim ex1 As New Exception("getProductionProcess " & ex.Message)
             Throw ex1
         End Try
 
@@ -7276,6 +7276,7 @@ InvalidCustomer:
         Dim jsNotInBOMLine As JsonObject, sUOM As String
         Dim smartpartArray As JsonArray
         Dim smartpartItem As JsonObject
+        Dim bSingleItemBOM As Boolean, LinePrice As Double, oAggregate As CIS_API.clsProductListPartAggregate
 
         ''Structure
         'For Each oProducListItem In oQuoteProductList.Contents
@@ -7542,10 +7543,17 @@ InvalidCustomer:
                                 'Standard Bom
 
                                 'Create BOM From Product List
+                                'bSingleItemBOM = CheckSingleItemBOM(oProducListConfig, oAggregate, sBOM, dQty, LinePrice, dTotPrice, DescriptionOverwrite)
+                                'If bSingleItemBOM Then
+                                '    GoTo WriteOneLine
+                                'End If
                                 sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels)
-                                UpdateItemPriceSL(sBOM, sBOMUpdPr, dTotPrice)
+                                dQty = oProducListConfig.Quantity
 
-                                AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, DescriptionOverwrite, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription)
+                                UpdateItemPriceSL(sBOM, sBOMUpdPr, dTotPrice)
+WriteOneLine:
+
+                                AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, DescriptionOverwrite, dQty, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription)
 
                                 'Add Anderson lines that have been skipped from configuration to the order
                                 For Each jsNotInBOMLine In jsNotInBOM
@@ -8104,6 +8112,7 @@ Next_line:
         Dim jsNotInBOM As JsonArray, jsNotInBOMLine As JsonObject, sUOM As String
         Dim smartpartArray As JsonArray, DocumentLines As JsonArray
         Dim smartpartItem As JsonObject
+        Dim bSingleItemBOM As Boolean, LinePrice As Double, oAggregate As CIS_API.clsProductListPartAggregate
 
         dQty = 1
 
@@ -8115,12 +8124,18 @@ Next_line:
 
         End If
 
+        'bSingleItemBOM = CheckSingleItemBOM(oContents, oAggregate, sBOM, dQty, LinePrice, dTotPrice, DescriptionOverwrite)
+        If bSingleItemBOM Then
+            GoTo WriteOneLine
+        End If
+
 
         sBOM = GetOrCreateBOM_API(oProducListConfig, oContents, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, dQtyDiv, sBomTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels)
-
+        dQty = oProducListConfig.Quantity
         If sBOM <> "" Then
 
             UpdateItemPriceSL(sBOM, sBOMUpdPr, dTotPrice)
+WriteOneLine:
             AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription)
 
         End If
@@ -12608,7 +12623,6 @@ Next_Bom_Item:
 
         Try
             'Serialize the object to a string
-
             sCreateDraft = jsBP("U_JC1_CreateDraft")
             If IsNothing(sCreateDraft) Then
                 sCreateDraft = "N"
