@@ -558,7 +558,8 @@ Public Class clsCISDLL2
             'oProductList = oConfigResponse.productList
             oProducListConfig = oProductList.Contents(0)
 
-            bSingleItemBOM = CheckSingleItemBOM(oProducListConfig, oAggregate, sBOM, dQty, LinePrice, dTotPrice, DescriptionOverwrite)
+
+            bSingleItemBOM = CheckSingleItemBOM(oProducListConfig, oAggregate, sBOM, dQty, LinePrice, dTotPrice, DescriptionOverwrite, Nothing)
             If bSingleItemBOM Then
                 GoTo WriteOneLine
             End If
@@ -631,7 +632,7 @@ WriteOneLine:
 
     End Function
     Public Function CheckSingleItemBOM(oProducListConfig As CIS_API.clsProductListConfig, ByRef oAggregate As CIS_API.clsProductListPartAggregate,
-        ByRef sBOM As String, ByRef Qty As Double, ByRef LinePrice As Double, ByRef dTotPrice As Double, ByRef DescriptionOverwrite As String) As Boolean
+        ByRef sBOM As String, ByRef Qty As Double, ByRef LinePrice As Double, ByRef dTotPrice As Double, ByRef DescriptionOverwrite As String, Optional oContents As CIS_API.clsProductListItem() = Nothing) As Boolean
         'Dim oProductList As CIS_API.clsProductList
         Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         'Dim oProducListConfig As CIS_API.clsProductListConfig
@@ -649,24 +650,47 @@ WriteOneLine:
         If sCompanyCustomized = "ANDERSON" Then
             'oProductList = oConfigResponse.productList
             'oProducListConfig = oProductList.Contents(0)
-            For i = 0 To oProducListConfig.Contents.Length - 1
-                oProductListItem = oProducListConfig.Contents(i)
-                If oProductListItem.Type = CIS_API.ProductListItemType.QUESTION_TYPE Then
-                    oProductListQuestion = oProductListItem
-                    For j = 0 To oProductListQuestion.Contents.Length - 1
-                        oProductListItem2 = oProductListQuestion.Contents(j)
-                        If oProductListItem2.Type = CIS_API.ProductListItemType.AGGREGATE_TYPE Then
-                            oAggregateItem = oProductListItem2
-                            TallyPrice(oAggregateItem, dTallyPrice)
-                            If oAggregateItem.AggregateType = CIS_API.AggregateType.Item Then
-                                'this is an item - skip resources and segments
-                                oAggregate = oAggregateItem
-                                iItemCount += 1
+
+            If IsNothing(oContents) Then
+                For i = 0 To oProducListConfig.Contents.Length - 1
+                    oProductListItem = oProducListConfig.Contents(i)
+                    If oProductListItem.Type = CIS_API.ProductListItemType.QUESTION_TYPE Then
+                        oProductListQuestion = oProductListItem
+                        For j = 0 To oProductListQuestion.Contents.Length - 1
+                            oProductListItem2 = oProductListQuestion.Contents(j)
+                            If oProductListItem2.Type = CIS_API.ProductListItemType.AGGREGATE_TYPE Then
+                                oAggregateItem = oProductListItem2
+                                TallyPrice(oAggregateItem, dTallyPrice)
+                                If oAggregateItem.AggregateType = CIS_API.AggregateType.Item Then
+                                    'this is an item - skip resources and segments
+                                    oAggregate = oAggregateItem
+                                    iItemCount += 1
+                                End If
                             End If
-                        End If
-                    Next
-                End If
-            Next
+                        Next
+                    End If
+                Next
+            Else
+                For i = 0 To oContents.Length - 1
+                    oProductListItem = oContents(i)
+                    If oProductListItem.Type = CIS_API.ProductListItemType.QUESTION_TYPE Then
+                        oProductListQuestion = oProductListItem
+                        For j = 0 To oProductListQuestion.Contents.Length - 1
+                            oProductListItem2 = oProductListQuestion.Contents(j)
+                            If oProductListItem2.Type = CIS_API.ProductListItemType.AGGREGATE_TYPE Then
+                                oAggregateItem = oProductListItem2
+                                TallyPrice(oAggregateItem, dTallyPrice)
+                                If oAggregateItem.AggregateType = CIS_API.AggregateType.Item Then
+                                    'this is an item - skip resources and segments
+                                    oAggregate = oAggregateItem
+                                    iItemCount += 1
+                                End If
+                            End If
+                        Next
+                    End If
+                Next
+            End If
+
         Else
             Return False 'not Anderson
         End If
@@ -7542,11 +7566,13 @@ InvalidCustomer:
 
                                 'Standard Bom
 
+
+                                bSingleItemBOM = CheckSingleItemBOM(oProducListConfig, oAggregate, sBOM, dQty, LinePrice, dTotPrice, DescriptionOverwrite)
+                                If bSingleItemBOM Then
+                                    GoTo WriteOneLine
+                                End If
+
                                 'Create BOM From Product List
-                                'bSingleItemBOM = CheckSingleItemBOM(oProducListConfig, oAggregate, sBOM, dQty, LinePrice, dTotPrice, DescriptionOverwrite)
-                                'If bSingleItemBOM Then
-                                '    GoTo WriteOneLine
-                                'End If
                                 sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels)
                                 dQty = oProducListConfig.Quantity
 
@@ -8104,7 +8130,7 @@ Next_line:
 
         End Try
     End Function
-    Private Sub CreateNewBomAndAddToOrderSL(ByRef sBOM As String, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(),
+    Private Sub CreateNewBomAndAddToOrderSL(ByRef sBOM As String, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListItem(),
                                       ByRef dTotPrice As Double, ByRef dCost As Double, ByRef sLineDescription As String, lPrices As List(Of Double), oQuoteHeader As CIS_API.clsQuote,
                                       oOrderJS As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sTaxCode As String, dQtyDiv As Decimal, sBomTypeCIS As String, dConfigTotalPrice As Double, ByRef sAnswerText As String, Optional dictItemLabels As Dictionary(Of String, String) = Nothing)
         Dim oThisLine As Jayrock.Json.JsonObject, DescriptionOverwrite As String, dQty As Double
@@ -8113,6 +8139,10 @@ Next_line:
         Dim smartpartArray As JsonArray, DocumentLines As JsonArray
         Dim smartpartItem As JsonObject
         Dim bSingleItemBOM As Boolean, LinePrice As Double, oAggregate As CIS_API.clsProductListPartAggregate
+        Dim oProducListConfigItems As CIS_API.clsProductListConfig
+        Dim oProductListItem As CIS_API.clsProductListItem
+        Dim oProductListQuestion As CIS_API.clsProductListQuestion
+        Dim contentsField() As CIS_API.clsProductListQuestion
 
         dQty = 1
 
@@ -8124,7 +8154,12 @@ Next_line:
 
         End If
 
-        'bSingleItemBOM = CheckSingleItemBOM(oContents, oAggregate, sBOM, dQty, LinePrice, dTotPrice, DescriptionOverwrite)
+        'oProductListQuestion = oContents(0)
+        'oProducListConfigItems = New CIS_API.clsProductListConfig
+        'Dim o As Object = oProductListQuestion.Contents
+        'oProducListConfigItems.Contents = o
+
+        bSingleItemBOM = CheckSingleItemBOM(Nothing, oAggregate, sBOM, dQty, LinePrice, dTotPrice, DescriptionOverwrite, oContents)
         If bSingleItemBOM Then
             GoTo WriteOneLine
         End If
@@ -8142,7 +8177,7 @@ WriteOneLine:
 
 
         'Add Anderson lines that have been skipped from configuration to the order
-        If sCompanyCustomized = "ANDERSON" Then
+        If sCompanyCustomized = "ANDERSON" And Not IsNothing(jsNotInBOM) Then
             For Each jsNotInBOMLine In jsNotInBOM
                 AddOneLineSL(oOrderJS, oThisLine, bFirstLine, jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price"), oProducListConfig.QuoteProductId, sTaxCode, "", 100, "", bBomTaxable, 0, "", "", "", oQuoteHeader, "", Nothing, False, oProducListConfig)
             Next
