@@ -5513,7 +5513,18 @@ Next_Field:
                             oItem2.Width = ar(2)
                             oItem2.Height = ar(3)
                         End If
-                        oItem.Visible = True
+                        oItem2.Visible = True
+
+
+                        If UCase(sIntegration) = "PROCESSFORCE" Then
+                            '"btnCreatePfMfo"
+                            oItem3 = oForm.Items.Add("btnCrtMfo", it_BUTTON)
+                            oBtn = oItem3.Specific
+                            oBtn.Caption = "Create Mfg Order"
+                            oItem3.Top = oItem.Top + oItem.Height + 2
+                            oItem3.Left = oItem.Left + oItem.Width + 6
+                            oItem3.Width = oItem.Width
+                        End If
 
                         If bBtnCpyCnfg And bValidateCfg = False Then
                             'Cannot be both bBtnCpyCnfg And bValidateCfg 
@@ -5675,6 +5686,24 @@ Next_Field:
 
                         GetCurrentConfiguration(oForm, iRow)
                         HandleAlternatePrices(oForm, iRow)
+
+                    ElseIf pVal.ItemUID = "btnCrtMfo" Then
+
+                        If oForm.Mode <> SAPbouiCOM.BoFormMode.fm_OK_MODE Then
+                            oApplication.SetStatusBarMessage("Add or Update to Create Mfg Order", SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                            Exit Sub
+                        End If
+
+                        oMatrix = oForm.Items.Item("38").Specific
+                        iRow = oMatrix.GetNextSelectedRow(0)
+                        If iRow < 1 Then
+                            oApplication.SetStatusBarMessage("Highight row to Create Mfg Order", SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                            Exit Sub
+                        End If
+
+                        CreateProcessForceMFO(oForm, iRow)
+
+
                     ElseIf pVal.ItemUID = "btnCpyCfg" Then
 
                         oMatrix = oForm.Items.Item("38").Specific
@@ -5736,6 +5765,7 @@ Next_Field:
 
 
     End Sub
+
     Private Sub HandleAlternatePrices(oForm As SAPbouiCOM.Form, iRow As Integer)
         Dim sItemCode, sItemList, ErrMsg As String
         Dim dTotal1 As Double, dTotal2 As Double, dTotal3 As Double
@@ -6224,8 +6254,6 @@ Next_Field:
 
 
     End Sub
-
-
     Private Sub CopyConfiguration(ByVal oForm As SAPbouiCOM.Form, iRow As Integer)
         Dim oItem As SAPbouiCOM.Item, oMatrix As SAPbouiCOM.Matrix, oColID, oColXML, oCol As SAPbouiCOM.Column
         Dim sCID, sNewCID As String, oEdit As SAPbouiCOM.EditText
@@ -6846,6 +6874,38 @@ Next_Field:
 
 
     End Function
+    Private Sub CreateProcessForceMFO(oForm As SAPbouiCOM.Form, iRow As Integer)
+        Dim oColXML, oCol As SAPbouiCOM.Column, oMatrix As SAPbouiCOM.Matrix, oEdit As SAPbouiCOM.EditText
+        Dim sCID As String
+        Dim oDBDS As SAPbouiCOM.DBDataSource, iDocEntry As Integer
+
+        Try
+
+            oForm.Freeze(True)
+
+            oApplication.SetStatusBarMessage("Creating Mfg Order ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+
+            'Get the configuration Id and DocEntry
+            oMatrix = oForm.Items.Item("38").Specific
+            oCol = oMatrix.Columns.Item("U_JC1CfgID")
+            oEdit = oCol.Cells.Item(iRow).Specific
+            sCID = oEdit.Value
+
+
+            oDBDS = oForm.DataSources.DBDataSources.Item("ORDR")
+            iDocEntry = oDBDS.GetValue("DocEntry", 0)
+
+            'Call the web service
+            'Refresh the form
+
+
+        Catch ex As Exception
+            Throw ex
+
+        Finally
+            oForm.Freeze(False)
+        End Try
+    End Sub
     Private Sub GetCurrentConfiguration(ByVal oForm As SAPbouiCOM.Form, ByVal iRow As Integer)
         Dim sSQL, sXML, sCID, sBOM As String
         Dim Command1 As New System.Data.SqlClient.SqlCommand
