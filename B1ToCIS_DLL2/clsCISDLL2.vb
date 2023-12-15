@@ -7628,14 +7628,6 @@ WriteOneLine:
 
                         End If
 
-                        'If IsNothing(oBomContents) Then
-                        '    ReDim Preserve oContents(0)
-                        'Else
-                        '    ReDim Preserve oContents(oContents.Length + 1)
-                        'End If
-
-                        'oContents(oContents.Length - 1) = oProducListItem
-
 
                         If UCase(sBomType) = "NONE" Then 'And oProducListConfig.AutoExpandItems = True
                             AddOneTextLineSL(oOrderJS, oQuestionPart.Text)
@@ -10452,7 +10444,7 @@ Next_Bom_Item:
 
     End Function
     Public Sub CreateOrUpdateBOM_OITM(oCompany As SAPbobsCOM.Company, sItemCode As String, oSmartPart As Object, sDescription As String, sItemGroup As String, sPlanningSystem As String,
-                         ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, sJC1BOM As String, bIntegration As Boolean, sIntegration As String, sBOMType As String, sBOMWhse As String, sAnswerText As String, jsUDFArray As JsonArray, bUpdate As Boolean, UOMGroup As String, sUOM As String, sSmartPartDesc As String, oProducListConfig As CIS_API.clsProductListConfig)
+                         ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, sJC1BOM As String, bIntegration As Boolean, sIntegration As String, sBOMType As String, sBOMWhse As String, sAnswerText As String, jsUDFArray As JsonArray, bUpdate As Boolean, UOMGroup As String, ByRef sUOM As String, sSmartPartDesc As String, oProducListConfig As CIS_API.clsProductListConfig)
         Dim jsOITM As JsonObject, jsObj As JsonObject, i As Integer, s, msg, sSmartPart As String
         Dim bOK As Boolean
         Dim iUOMGroup As Integer, sJC1ConfigID As String
@@ -10738,7 +10730,8 @@ Next_Bom_Item:
                             oItem.ManageBatchNumbers = oItemDefault.ManageBatchNumbers
                             oItem.ManageSerialNumbers = oItemDefault.ManageSerialNumbers
                             oItem.UoMGroupEntry = oItemDefault.UoMGroupEntry
-
+                            oItem.SalesUnit = oItemDefault.SalesUnit
+                            sUOM = oItemDefault.SalesUnit
                         Else
                             Dim ex As New Exception("Series item: " & sFirstItemCode & " not found in B1")
                             Throw ex

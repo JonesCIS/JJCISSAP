@@ -6355,7 +6355,8 @@ Next_Field:
 
             'Does it have a previous configuration id?
             rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-            sSQL = "SELECT top 1 T0.""U_JC1CfgID"" FROM RDR1 T0 WHERE T0.""ItemCode"" = '" & sItemCode & "' ORDER BY T0.""DocEntry"" desc"
+            'sSQL = "SELECT top 1 T0.""U_JC1CfgID"" FROM RDR1 T0 WHERE T0.""ItemCode"" = '" & sItemCode & "' ORDER BY T0.""DocEntry"", T0.""LineNum"" desc"
+            sSQL = "SELECT top 1 T0.""U_JC1CfgID"" FROM RDR1 T0 WHERE T0.""ItemCode"" = '" & sItemCode & "'   AND IFNULL( T0.""U_JC1CfgID"", '') <> ''  ORDER BY T0.""DocEntry"" desc, T0.""LineNum"" desc"
             rs.DoQuery(sSQL)
             If rs.RecordCount < 1 Then
                 sMsg = "No existing configuration line found for " & sItemCode
@@ -6912,7 +6913,11 @@ Next_Field:
 
             oCIS_API = oCISDLL2.GetCIS_Configuration(oCompany, sCID, oConfigResponse)
 
-            bSingleItemBOM = oCISDLL2.CheckSingleItemBOM(oConfigResponse, oAggregate, sBOM, dQty, dPrice, dTotPrice, DescriptionOverwrite)
+            oProductList = oConfigResponse.productList
+            'oProductList = oConfigResponse.productList
+            oProducListConfig = oProductList.Contents(0)
+
+            bSingleItemBOM = oCISDLL2.CheckSingleItemBOM(oProducListConfig, oAggregate, sBOM, dQty, dPrice, dTotPrice, DescriptionOverwrite)
             If bSingleItemBOM Then
                 oCol = oMatrix.Columns.Item("1")
                 oEdit = oCol.Cells.Item(iRow).Specific
