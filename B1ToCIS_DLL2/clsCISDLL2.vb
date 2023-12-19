@@ -536,6 +536,8 @@ Public Class clsCISDLL2
         Dim bSingleItemBOM As Boolean
         Dim smartpartArray As JsonArray
         Dim smartpartItem As JsonObject
+        Dim iDocEntry As Integer
+        Dim iLineId As Integer
 
         Try
             'Format CIS Configuration Data for SANA/ProcessForce 
@@ -545,9 +547,11 @@ Public Class clsCISDLL2
             objparameters = obj("parameters")
             sCID = objparameters("cid")
             dQty = 1
+            iDocEntry = objparameters("docentry")
+            iLineId = objparameters("lineid")
 
             'e.g. {parameters: {"cid":"JC1-2022-11-16-16-52-55-1000083-1","cid":"JC1-2022-11-16-16-52-55-1000083-2"}}
-            'UTC_PILOT {parameters:{"cid":"JC1-2023-07-14-08-55-15-376-13"}} 
+            'UTC_PILOT
             oCIS_API = Init_CIS_API_SL()
 
             InitConstantsSL()

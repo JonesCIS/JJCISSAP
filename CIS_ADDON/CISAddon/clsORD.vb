@@ -1395,7 +1395,7 @@ Public Class clsORD
                 sSQL &= " and ((""UpdateDate"" >= '" & sUpdateDate & "') or (""UpdateDate"" is null and ""CreateDate"" >= '" & sUpdateDate & "'))"
 
             ElseIf UCase(sUpdateDate).Trim = "ALL_DEALER" Then
-                    Exit Sub
+                Exit Sub
             End If
             rs.DoQuery(sSQL)
 
@@ -6384,7 +6384,12 @@ Next_Field:
             'Does it have a previous configuration id?
             rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
             'sSQL = "SELECT top 1 T0.""U_JC1CfgID"" FROM RDR1 T0 WHERE T0.""ItemCode"" = '" & sItemCode & "' ORDER BY T0.""DocEntry"", T0.""LineNum"" desc"
-            sSQL = "SELECT top 1 T0.""U_JC1CfgID"" FROM RDR1 T0 WHERE T0.""ItemCode"" = '" & sItemCode & "'   AND IFNULL( T0.""U_JC1CfgID"", '') <> ''  ORDER BY T0.""DocEntry"" desc, T0.""LineNum"" desc"
+            If bHANA Then
+                sSQL = "SELECT top 1 T0.""U_JC1CfgID"" FROM RDR1 T0 WHERE T0.""ItemCode"" = '" & sItemCode & "'   AND IFNULL( T0.""U_JC1CfgID"", '') <> ''  ORDER BY T0.""DocEntry"" desc, T0.""LineNum"" desc"
+            Else
+                sSQL = "SELECT top 1 T0.""U_JC1CfgID"" FROM RDR1 T0 WHERE T0.""ItemCode"" = '" & sItemCode & "'   AND ISNULL( T0.""U_JC1CfgID"", '') <> ''  ORDER BY T0.""DocEntry"" desc, T0.""LineNum"" desc"
+            End If
+
             rs.DoQuery(sSQL)
             If rs.RecordCount < 1 Then
                 sMsg = "No existing configuration line found for " & sItemCode
@@ -6876,12 +6881,13 @@ Next_Field:
     End Function
     Private Sub CreateProcessForceMFO(oForm As SAPbouiCOM.Form, iRow As Integer)
         Dim oColXML, oCol As SAPbouiCOM.Column, oMatrix As SAPbouiCOM.Matrix, oEdit As SAPbouiCOM.EditText
-        Dim sCID As String
+        Dim sCID, sResult, sParameters As String
         Dim oDBDS As SAPbouiCOM.DBDataSource, iDocEntry As Integer
+        Dim jsParameters, jsData As JsonObject
 
         Try
 
-            oForm.Freeze(True)
+            'oForm.Freeze(True)
 
             oApplication.SetStatusBarMessage("Creating Mfg Order ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
@@ -6895,7 +6901,18 @@ Next_Field:
             oDBDS = oForm.DataSources.DBDataSources.Item("ORDR")
             iDocEntry = oDBDS.GetValue("DocEntry", 0)
 
+            jsData = New JsonObject
+            jsData("cid") = sCID
+            jsData("docentry") = iDocEntry
+            jsData("lineid") = iRow
+
+            jsParameters = New JsonObject
+            jsParameters("parameters") = jsData
+            sParameters = jsParameters.ToString
+
             'Call the web service
+            sResult = Call_CIS_B1_WS("GetConfiguredLine", jsData.ToString, "DEBUG")
+
             'Refresh the form
 
 
@@ -6906,6 +6923,45 @@ Next_Field:
             oForm.Freeze(False)
         End Try
     End Sub
+    Public Function Call_CIS_B1_WS(sPath As String, sParameters As String, sSource As String) As String
+        Dim sExtUrl, sExtKey1, sParametersEncrypted, sData, sHandshake, sResult, sJSON As String, oB1ToCIS_WS As B1ToCIS_WS
+        Dim sb As StringBuilder, sSynch As String, bSkip As Boolean
+        Dim sUpdt_CIS_BP, sYN
+
+
+        'Use the web service to update the customer
+        GetOneConfigRec("ExtUrl", sYN, sExtUrl)
+        GetOneConfigRec("ExtKey", sYN, sExtKey1)
+        GetOneConfigRec("ExtHsk", sYN, sHandshake)
+
+
+        If sExtKey.Trim = "" Then
+            sData = "{""parameters"":""" & sParameters & """}"
+        Else
+            sParametersEncrypted = clsCISDLL2.Encrypt(sExtKey, sParameters)
+            sData = "{""parameters"":""" & sParametersEncrypted & """}"
+        End If
+
+
+        oB1ToCIS_WS = New B1ToCIS_WS(sExtUrl)
+
+        Try
+            sResult = oB1ToCIS_WS.Perform(sHandshake, sSource, sPath, sData)
+        Catch ex As Exception
+            Dim ex1 As New Exception("oB1ToCIS_WS.Perform " & ex.Message & " Url: " & sExtUrl)
+            Throw ex1
+        End Try
+        If sResult.Substring(0, 16) = "{""success"":false" Then
+            Dim ex1 As New Exception("oB1ToCIS_WS.Perform Result: " & sResult)
+            Throw ex1
+        End If
+
+        Return sResult
+
+
+
+    End Function
+
     Private Sub GetCurrentConfiguration(ByVal oForm As SAPbouiCOM.Form, ByVal iRow As Integer)
         Dim sSQL, sXML, sCID, sBOM As String
         Dim Command1 As New System.Data.SqlClient.SqlCommand
@@ -7206,7 +7262,7 @@ Next_Field:
 
                     End If
 
-                    If sUOM.Trim <> "" Then
+                    If sUOM.Trim <> "" And bVndMkBuy = False Then
                         oCol = oMatrix.Columns.Item("1470002145")
                         oEdit = oCol.Cells.Item(iRow).Specific
                         Try
@@ -7215,7 +7271,6 @@ Next_Field:
                         End Try
 
                     End If
-
 
                     oCol = oMatrix.Columns.Item("U_JC1CfgID")
                     oEdit = oCol.Cells.Item(iRow).Specific
