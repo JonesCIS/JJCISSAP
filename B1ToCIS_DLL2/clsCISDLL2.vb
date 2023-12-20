@@ -536,7 +536,7 @@ Public Class clsCISDLL2
         Dim bSingleItemBOM As Boolean
         Dim smartpartArray As JsonArray
         Dim smartpartItem As JsonObject
-        Dim iDocEntry As Integer
+        Dim iDocEntry As Integer, sDocEntry As String, sLineId As String
         Dim iLineId As Integer
 
         Try
@@ -547,8 +547,10 @@ Public Class clsCISDLL2
             objparameters = obj("parameters")
             sCID = objparameters("cid")
             dQty = 1
-            iDocEntry = objparameters("docentry")
-            iLineId = objparameters("lineid")
+            sDocEntry = objparameters("docentry").ToString
+            sLineId = objparameters("lineid").ToString
+            iDocEntry = CInt(sDocEntry)
+            iLineId = CInt(sLineId)
 
             'e.g. {parameters: {"cid":"JC1-2022-11-16-16-52-55-1000083-1","cid":"JC1-2022-11-16-16-52-55-1000083-2"}}
             'UTC_PILOT
@@ -2443,6 +2445,7 @@ Curr_return:
         cs.FlushFinalBlock()
         Return Convert.ToBase64String(ms.ToArray())
     End Function
+
     Public Shared Function EncryptAES(strData As String, sKey As String, sAuth As String) As String
         Dim bKey As Byte() = Encryption.AESThenHMAC.HexStringToBytes(sKey), jsonResult As String
         Dim bAuth As Byte() = Encryption.AESThenHMAC.HexStringToBytes(sAuth)
@@ -2452,7 +2455,107 @@ Curr_return:
 
         Return jsonResult
     End Function
+    Public Shared Function DecryptData(ByRef data As String, oCISDLL2 As clsCISDLL2, Optional source As String = "") As JsonObject
+        Dim sParametersJson As String = String.Empty, sParametersDecoded As String = String.Empty, s As String
+        Dim sDataDecoded As String, objItems As JsonArray, objData, objHeader, objParameters As JsonObject
+        Dim sKey As String, btKey, btAuth As Byte(), ReturnJSON As JsonObject, sDataDecypted As String
+        Try
 
+            sKey = oCISDLL2.ExtKey
+            If String.IsNullOrEmpty(sKey) And oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE Then
+                oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.DES
+            End If
+
+            If UCase(source) = "DEBUG" Then
+
+                Try
+                    ReturnJSON = JsonConvert.Import(data)
+
+                Catch ex As Exception
+                    ReturnJSON = CType(JsonConvert.Import(data), JsonObject)
+                End Try
+
+                sDataDecoded = HttpUtility.UrlDecode(data)
+                If String.IsNullOrEmpty(sDataDecoded) Then
+                    sDataDecoded = "{}"
+                End If
+                'Dim o As Object = sDataDecoded
+                'ReturnJSON = CType(o, JsonObject)
+                Try
+                    ReturnJSON = Jayrock.Json.Conversion.JsonConvert.Import(sDataDecoded)
+                Catch ex As Exception
+                    ReturnJSON = Jayrock.Json.Conversion.JsonConvert.Import(data)
+                End Try
+
+
+
+                'ReturnJSON = Jayrock.Json.Conversion.JsonConvert.Import(sDataDecoded)
+                'ReturnJSON = CType(sDataDecoded, JsonObject) 'JsonConvert.Import(sDataDecoded)
+
+
+            ElseIf UCase(source) = "DECRYPTEXTERNAL" Then
+            ElseIf UCase(source) = "DECRYPTAPI" Then
+            ElseIf oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.DES Then
+
+                If (Not String.IsNullOrEmpty(sKey)) Then
+                    objData = CType(JsonConvert.Import(data), JsonObject)
+                    sParametersJson = objData("parameters")
+                    sParametersJson = oCISDLL2.Decrypt(sKey, sParametersJson)
+                    ReturnJSON = objData
+                    ReturnJSON.Remove("parameters")
+                    'ReturnJSON.Remove("items")
+                Else
+                    ReturnJSON = New JsonObject
+                    sParametersJson = JsonConvert.ExportToString(data("parameters"))
+                    If sParametersJson.Substring(0, 1) = "[" Or sParametersJson.Substring(0, 1) = "'" Then
+                        sParametersJson = sParametersJson.Substring(2, sParametersJson.Length - 4)
+                    End If
+                    If sParametersJson.Substring(0, 3) = "%22" Then
+                        sParametersJson = sParametersJson.Substring(3, sParametersJson.Length - 6)
+                    End If
+
+                End If
+                'objItems = objData("items")
+                sParametersDecoded = HttpUtility.UrlDecode(sParametersJson)
+                objParameters = CType(JsonConvert.Import(sParametersDecoded), JsonObject)
+
+                ReturnJSON.Add("parameters", objParameters)
+                'If Not IsNothing(objItems) Then
+                '    Try
+                '        ReturnJSON.Add("items", objItems)
+                '    Catch ex As Exception
+                '        Throw ex
+                '    End Try
+                'End If
+                'Return CType(JsonConvert.Import(sParametersDecoded), JsonObject)
+
+            ElseIf oCISDLL2.CISAPIEncr = clsCISDLL2.CISAPIEncrType.AES Then
+                btKey = Encryption.AESThenHMAC.HexStringToBytes(oCISDLL2.ExtKeyCrypt)
+                btAuth = Encryption.AESThenHMAC.HexStringToBytes(oCISDLL2.ExtKeyAuth)
+                sDataDecoded = HttpUtility.UrlDecode(data)
+                sDataDecypted = Encryption.AESThenHMAC.SimpleDecrypt(sDataDecoded, btKey, btAuth)
+                ReturnJSON = CType(JsonConvert.Import(sDataDecypted), JsonObject)
+
+
+
+            Else  'CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE
+
+                sDataDecoded = HttpUtility.UrlDecode(data)
+                ReturnJSON = CType(JsonConvert.Import(sDataDecoded), JsonObject)
+
+            End If
+
+            Return ReturnJSON
+
+
+            'Return CType(JsonConvert.Import(sParametersDecoded), JsonObject)
+        Catch ex As Exception
+            s = ex.Message
+            Dim ex1 As New Exception("Error in DecryptData: " & s & " Check Encryption Keys")
+            Throw ex1
+            Return Nothing
+        End Try
+    End Function
     Public Function GetShipToInfo(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal jsonobj As JsonObject) As String
         '{"parameters":"%7b%22quoteid%22%3a100001%2c%22customerid%22%3a46%2c%22customernumber%22%3a%221003747%22%2c%22date%22%3a%222013-10-17%22%2c%22customdata%22%3a%22raz_sandbox2%2c26%22%7d", "customerid":270,"customernumber":"C00292","shiptoid":100,"shiptoname":"Harrington Surgical"}
 
@@ -4056,8 +4159,6 @@ Curr_return:
                         'No Problem - just proceed with the update for any other quote status
                     End If
                 End If
-
-
 
             End If
 
@@ -12583,8 +12684,6 @@ Next_Bom_Item:
             sThisItemGroup = ""
             sBomItemGrp = ""
 
-
-
             If bServiceLayer = False Then
 
                 oRecset = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
@@ -12628,8 +12727,6 @@ Next_Bom_Item:
                     End If
                 End If
             End If
-
-
 
             Return True
 

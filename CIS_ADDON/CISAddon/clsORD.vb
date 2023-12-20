@@ -6911,7 +6911,7 @@ Next_Field:
             sParameters = jsParameters.ToString
 
             'Call the web service
-            sResult = Call_CIS_B1_WS("GetConfiguredLine", jsData.ToString, "DEBUG")
+            sResult = Call_CIS_B1_WS("GETCONFIGUREDLINE", jsParameters.ToString, "ORDR")
 
             'Refresh the form
 
@@ -6926,7 +6926,7 @@ Next_Field:
     Public Function Call_CIS_B1_WS(sPath As String, sParameters As String, sSource As String) As String
         Dim sExtUrl, sExtKey1, sParametersEncrypted, sData, sHandshake, sResult, sJSON As String, oB1ToCIS_WS As B1ToCIS_WS
         Dim sb As StringBuilder, sSynch As String, bSkip As Boolean
-        Dim sUpdt_CIS_BP, sYN
+        Dim sEncrypted, sDecrypted, sYN As String, jsObj As Json.JsonObject
 
 
         'Use the web service to update the customer
@@ -6934,23 +6934,40 @@ Next_Field:
         GetOneConfigRec("ExtKey", sYN, sExtKey1)
         GetOneConfigRec("ExtHsk", sYN, sHandshake)
 
+        Try
+            CISAPIEncr = oCISDLL2.CISAPIEncr
+        Catch ex As Exception
+            CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE
+        End Try
 
-        If sExtKey.Trim = "" Then
-            sData = "{""parameters"":""" & sParameters & """}"
-        Else
-            sParametersEncrypted = clsCISDLL2.Encrypt(sExtKey, sParameters)
-            sData = "{""parameters"":""" & sParametersEncrypted & """}"
+        Try
+            sEncrypted = clsCISDLL2.EncryptAES(sParameters, oCISDLL2.ExtKeyCrypt, oCISDLL2.ExtKeyAuth)
+        Catch ex As Exception
+            'no encryption
+            sEncrypted = sParameters
+        End Try
+
+        If CISAPIEncr = clsCISDLL2.CISAPIEncrType.AES Then
+            sEncrypted = HttpUtility.UrlEncode(sEncrypted)
         End If
 
 
         oB1ToCIS_WS = New B1ToCIS_WS(sExtUrl)
 
         Try
-            sResult = oB1ToCIS_WS.Perform(sHandshake, sSource, sPath, sData)
+            sResult = oB1ToCIS_WS.Perform(sHandshake, sSource, sPath, sEncrypted)
         Catch ex As Exception
             Dim ex1 As New Exception("oB1ToCIS_WS.Perform " & ex.Message & " Url: " & sExtUrl)
             Throw ex1
         End Try
+        Try
+            jsObj = clsCISDLL2.DecryptData(sResult, oCISDLL2, sSource)
+        Catch ex As Exception
+            'no encryption
+            sDecrypted = sParameters
+        End Try
+
+
         If sResult.Substring(0, 16) = "{""success"":false" Then
             Dim ex1 As New Exception("oB1ToCIS_WS.Perform Result: " & sResult)
             Throw ex1

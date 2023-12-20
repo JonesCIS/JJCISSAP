@@ -552,7 +552,7 @@ process:
 
                 InsertJC1Log(operation, data, "SUBMIT")
 
-                obj = DecryptData(data, source)
+                obj = clsCISDLL2.DecryptData(data, oCISDLL2, source)
                 If bDetailForceFile Then
                     sw.Write("Decrypted: ")
                     sw.WriteLine(obj.ToString)
@@ -601,7 +601,7 @@ process:
                     oCISDLL2.LocalFolder = LocalFolder
                 End If
 
-                obj = DecryptData(data, source)
+                obj = clsCISDLL2.DecryptData(data, oCISDLL2, source)
 
                 If bDetailForceFile Then
                     sw.Write("Decrypted: ")
@@ -3417,7 +3417,7 @@ process:
         w.WriteEndObject()
 
     End Sub
-    Function DecryptData(ByRef data As String, Optional source As String = "") As JsonObject
+    Function DecryptData(ByRef data As String, oCISDLL2 As clsCISDLL2, Optional source As String = "") As JsonObject
         Dim sParametersJson As String = String.Empty, sParametersDecoded As String = String.Empty, s As String
         Dim sDataDecoded As String, objItems As JsonArray, objData, objHeader, objParameters As JsonObject
         Dim sKey As String, btKey, btAuth As Byte(), ReturnJSON As JsonObject, sDataDecypted As String
