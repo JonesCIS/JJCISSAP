@@ -254,8 +254,10 @@ Public Class clsORD
                         oPPSOne.PPSOneSetup()
                     ElseIf sIntegration = "BXP" Then
                         AddAlphaField("OITM", "BXPMTOPl", "BX MTO Item", 1, "Y, N", "Yes, No", "N")
+                    ElseIf ucase(sIntegration) = "PROCESSFORCE" Then
+                        'VALID
                     ElseIf sIntegration = "ProductionOne" Then
-                        '
+                        'VALID
                     Else
                         Dim Ex As New Exception("Invalid Product Integration - Check ProdIntg in Configuration Table")
                         Throw Ex
@@ -5520,7 +5522,7 @@ Next_Field:
                             '"btnCreatePfMfo"
                             oItem3 = oForm.Items.Add("btnCrtMfo", it_BUTTON)
                             oBtn = oItem3.Specific
-                            oBtn.Caption = "Create Mfg Order"
+                            oBtn.Caption = "Create Mfg Orders"
                             oItem3.Top = oItem.Top + oItem.Height + 2
                             oItem3.Left = oItem.Left + oItem.Width + 6
                             oItem3.Width = oItem.Width
@@ -5694,14 +5696,14 @@ Next_Field:
                             Exit Sub
                         End If
 
-                        oMatrix = oForm.Items.Item("38").Specific
-                        iRow = oMatrix.GetNextSelectedRow(0)
-                        If iRow < 1 Then
-                            oApplication.SetStatusBarMessage("Highight row to Create Mfg Order", SAPbouiCOM.BoMessageTime.bmt_Short, True)
-                            Exit Sub
-                        End If
+                        'oMatrix = oForm.Items.Item("38").Specific
+                        'iRow = oMatrix.GetNextSelectedRow(0)
+                        'If iRow < 1 Then
+                        '    oApplication.SetStatusBarMessage("Highight row to Create Mfg Order", SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                        '    Exit Sub
+                        'End If
 
-                        CreateProcessForceMFO(oForm, iRow)
+                        CreateProcessForceMFO(oForm, 0)
 
 
                     ElseIf pVal.ItemUID = "btnCpyCfg" Then
@@ -5759,7 +5761,7 @@ Next_Field:
 
         Catch ex As Exception
 
-            s = ex.Message
+            s = ex.StackTrace & " | " & ex.Message
             Throw ex
         End Try
 
@@ -6889,29 +6891,31 @@ Next_Field:
 
             'oForm.Freeze(True)
 
-            oApplication.SetStatusBarMessage("Creating Mfg Order ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+            oApplication.SetStatusBarMessage("Creating Mfg Orders ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
             'Get the configuration Id and DocEntry
-            oMatrix = oForm.Items.Item("38").Specific
-            oCol = oMatrix.Columns.Item("U_JC1CfgID")
-            oEdit = oCol.Cells.Item(iRow).Specific
-            sCID = oEdit.Value
+            'oMatrix = oForm.Items.Item("38").Specific
+            'oCol = oMatrix.Columns.Item("U_JC1CfgID")
+            'oEdit = oCol.Cells.Item(iRow).Specific
+            'sCID = oEdit.Value
 
 
             oDBDS = oForm.DataSources.DBDataSources.Item("ORDR")
             iDocEntry = oDBDS.GetValue("DocEntry", 0)
 
             jsData = New JsonObject
-            jsData("cid") = sCID
+            'jsData("cid") = sCID
             jsData("docentry") = iDocEntry
-            jsData("lineid") = iRow
+            'jsData("lineid") = iRow
 
             jsParameters = New JsonObject
             jsParameters("parameters") = jsData
             sParameters = jsParameters.ToString
 
             'Call the web service
-            sResult = Call_CIS_B1_WS("GETCONFIGUREDLINE", jsParameters.ToString, "ORDR")
+            sResult = Call_CIS_B1_WS("PROVISIONORDER", jsParameters.ToString, "ORDR")
+
+            oApplication.SetStatusBarMessage("Mfg Orders Created - Refresh Form " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
             'Refresh the form
 
@@ -6957,23 +6961,24 @@ Next_Field:
         Try
             sResult = oB1ToCIS_WS.Perform(sHandshake, sSource, sPath, sEncrypted)
         Catch ex As Exception
-            Dim ex1 As New Exception("oB1ToCIS_WS.Perform " & ex.Message & " Url: " & sExtUrl)
+            Dim ex1 As New Exception("Call_CIS_B1_WS:oB1ToCIS_WS.Perform " & ex.Message & " Url: " & sExtUrl)
             Throw ex1
         End Try
         Try
             jsObj = clsCISDLL2.DecryptData(sResult, oCISDLL2, sSource)
+            sDecrypted = jsObj.ToString
         Catch ex As Exception
             'no encryption
-            sDecrypted = sParameters
+            sDecrypted = sResult
         End Try
 
 
         If sResult.Substring(0, 16) = "{""success"":false" Then
-            Dim ex1 As New Exception("oB1ToCIS_WS.Perform Result: " & sResult)
+            Dim ex1 As New Exception("oB1ToCIS_WS.Perform Result: " & sDecrypted)
             Throw ex1
         End If
 
-        Return sResult
+        Return sDecrypted
 
 
 

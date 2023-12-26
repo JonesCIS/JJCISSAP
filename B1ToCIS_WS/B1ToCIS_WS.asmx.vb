@@ -69,7 +69,7 @@ Public Class B1ToCIS_WS
 
     <WebMethod(Description:="Perform Operation")> _
     Public Function Perform(ByVal handshake As String, ByVal source As String, ByVal operation As String, ByVal data As String) As String
-        Dim w As New JsonTextWriter, s, sh, sUnencrypted As String, bOK As Boolean
+        Dim w As New JsonTextWriter, s, s2, sh, sUnencrypted As String, bOK As Boolean
         Dim sLogFilePath, sHandshake As String, logfile As TextWriterTraceListener
         'Dim sw As System.IO.StreamWriter '"C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\LogFile.txt")
         Dim obj As JsonObject = Nothing, sConfig As String, sMsg As String
@@ -700,8 +700,8 @@ process:
                 InsertJC1Log(operation, s, "RESULT")
             End If
 
-            s = HandleReturnString(s, sw, source, sTime)
-            Return s
+            s2 = HandleReturnString(s, sw, source, sTime)
+            Return s2
 
         Catch ex As Exception
 
