@@ -5538,13 +5538,19 @@ Next_Field:
                             oItem3.Width = oItem.Width
                             If sBtnCpyCnfg.Trim <> "" Then
                                 ar = sBtnGetConfig.Split(",")
-                                oItem3.Left = ar(0)
-                                oItem3.Top = ar(1)
-                                oItem3.Width = ar(2)
-                                oItem3.Height = ar(3)
+                                If ar.Length < 4 Then
+                                    'overwrite the caption
+                                    oBtn.Caption = sBtnCpyCnfg
+                                Else
+                                    'or change the button location
+                                    oItem3.Left = ar(0)
+                                    oItem3.Top = ar(1)
+                                    oItem3.Width = ar(2)
+                                    oItem3.Height = ar(3)
+                                End If
                             End If
 
-                        End If
+                            End If
 
                         If bValidateCfg Then
                             oItem3 = oForm.Items.Add("btnVldtCfg", it_BUTTON)

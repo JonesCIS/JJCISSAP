@@ -156,7 +156,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.17"
+        sVersion = "18.18"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -861,11 +861,13 @@ WriteOneLine:
         Dim iFieldValue As Integer, dFieldValue, dFeet, dInches As Double, sItemCode As String, bFirstItem As Boolean
         Dim jsNewMFO As JsonObject, iSequence, r1, r2 As Integer
         Dim updatedB1Order, jsProductionProcess As Json.JsonObject
-        Dim objReturn As JsonObject, docDueDate As Date, LineNum As Integer
+        Dim objReturn As JsonObject, docDueDate As Date, LineNum As Integer, sLoc As String = ""
 
         'Called by Sana after new order has been created in B1 SANA/ProcessForce 
         'Loops through line items and created Mfg Order for every line - (Or Changes?)
         'Returns success or error to Sana.
+
+        sLoc = "0.0"
 
         Try
             jPFCreds = New JsonObject
@@ -884,6 +886,8 @@ WriteOneLine:
 
             End Try
 
+            sLoc = "1.0"
+
             'already logged on to the service layer
             'Get the process force details render as a json object.
             sPFCreds = sPFDetails.Split(";")
@@ -898,6 +902,9 @@ WriteOneLine:
                 End If
 
             Next
+
+            sLoc = "2.0"
+
             strPFServiceURL = sUrl
             'add the B1 credentials from slCreds
             jPFCreds("CompanySchema") = slCreds("SAPDBName")
@@ -914,11 +921,18 @@ WriteOneLine:
                 Throw ex1
             End If
 
+            sLoc = "3.0"
+
             oCIS_API = Init_CIS_API_SL()
             InitConstantsSL()
 
+
+            sLoc = "4.0"
+
             'Retrieve Order
             b1Order = handleB1Order(DocEntry)
+
+            sLoc = "5.0"
 
             If IsNothing(b1Order) Then
 
@@ -929,7 +943,11 @@ WriteOneLine:
                 Return objReturn.ToString
 
             End If
+
+
             Dim sOrder = b1Order.ToString
+
+            sLoc = "6.0"
 
             'Test Lines
             objReturn("success") = True
@@ -945,6 +963,7 @@ WriteOneLine:
 
             'loop through lines and create mfg orders
             For i = 0 To b1Lines.Length - 1
+                sLoc = sLoc & "." & i.ToString
                 ''For Each Bom create the mfg order from the template
                 ''Get the BOM Base Code
                 b1Line = b1Lines(i)
@@ -1060,6 +1079,8 @@ next_item:
 
                 Next 'Configuration Product List Item (Questions and items)
 
+                sLoc = "7.0"
+
 
                 jsMFO("Items") = jsArItems
 
@@ -1078,6 +1099,9 @@ next_item:
                 jsArSalesOrders.Add(jsSalesOrder)
                 jsMFO("SalesOrders") = jsArSalesOrders
 
+
+                sLoc = "8.0"
+
                 Dim jsRoutingOperation, jsProductionResource As Json.JsonObject, iPrd, iRsc As Integer, sSeq As String
                 Dim jsArProductionProcess, jsArProductionResources As JsonArray
                 ''Add the routings and resources. 
@@ -1090,6 +1114,7 @@ next_item:
                 jsArRoutingsOperations = New Json.JsonArray
                 For iPrd = 0 To jsArProductionProcess.Length - 1
 
+                    sLoc = "8.0." & (iPrd + 1).ToString
 
                     jsProductionProcess = jsArProductionProcess(iPrd)
                     jsRoutingOperation = New Json.JsonObject
@@ -1143,6 +1168,9 @@ next_item:
 
             Next 'Sales Order Line
 
+
+            sLoc = "9.0"
+
             '***Determine the expected delivery/production date here
             'DeliveryDate = ???
             'DeliveryDate = "20230131"
@@ -1152,6 +1180,9 @@ next_item:
             updatedB1Order("Document_Lines") = b1Lines
             handleB1Order(DocEntry, updatedB1Order)
             'Return updatedB1Order.ToString
+
+
+            sLoc = "10.0"
 
             'Return success
 
@@ -1164,7 +1195,7 @@ next_item:
 
         Catch ex As Exception
 
-            Dim ex1 As New Exception("CISDLL2.PROVISIONORDER " & ex.Message & " | " & ex.StackTrace)
+            Dim ex1 As New Exception("CISDLL2.PROVISIONORDER " & sLoc & " " & ex.Message & " | " & ex.StackTrace)
             Throw ex1
 
         End Try
