@@ -156,7 +156,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.18"
+        sVersion = "18.19"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -190,11 +190,6 @@ Public Class clsCISDLL2
             SAPDBName = System.Configuration.ConfigurationManager.AppSettings("SAPDBName")
             SAPUser = System.Configuration.ConfigurationManager.AppSettings("SAPUser")
             SAPPassword = System.Configuration.ConfigurationManager.AppSettings("SAPPassword")
-            If 1 = 2 Then
-                SAPDBName = "SBOTESTUS"
-                SAPUser = "manager"
-                SAPPassword = "Duffy01!"
-            End If
 
             bUseTrusted = False
             Try
@@ -11484,6 +11479,35 @@ Next_Bom_Item:
         Catch
         End Try
 
+
+
+
+        'ExternalReference2
+        iPayterms = 0
+        Try
+            iPayterms = oBP.PayTermsGrpCode
+        Catch ex As Exception
+        End Try
+
+
+        'ExternalReference3
+        Try
+            ExternalReference3 = oBP.UserFields.Fields.Item("U_JC1_PORequired").Value
+        Catch
+        End Try
+
+
+
+        Try
+            If UCase(sCompanyCustomized) = "RAZ" Then
+
+                ExternalReference2 = GetPaymentTerms(iPayterms, oCompany)
+                ExternalReference3 = oBP.UserFields.Fields.Item("U_JC1_FrtStatus").Value
+            End If
+
+        Catch
+        End Try
+
         If UCase(sCompanyCustomized) = "ONRITE" Then
 
             ExternalReference2 = oBP.UserFields.Fields.Item("U_CON_SHPNOTE").Value
@@ -11501,29 +11525,6 @@ Next_Bom_Item:
         Else
 
 
-
-            'ExternalReference2
-            iPayterms = 0
-            Try
-                iPayterms = oBP.PayTermsGrpCode
-            Catch ex As Exception
-            End Try
-
-            Try
-                If UCase(sCompanyCustomized) = "RAZ" Then
-                    ExternalReference2 = GetPaymentTerms(iPayterms, oCompany)
-                Else
-                    ExternalReference2 = iPayterms.ToString
-                End If
-
-            Catch
-            End Try
-
-            'ExternalReference3
-            Try
-                ExternalReference3 = oBP.UserFields.Fields.Item("U_JC1_PORequired").Value
-            Catch
-            End Try
 
             If UCase(sCompanyCustomized) = "BOGEN" Then
 

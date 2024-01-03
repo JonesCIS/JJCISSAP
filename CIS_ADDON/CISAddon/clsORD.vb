@@ -451,6 +451,7 @@ Public Class clsORD
                     AddAlphaField("OCRD", "JC1_HidePrice", "Hide Prices", 1, "Y,N", "Yes, No", "N")
                     AddAlphaField("OCRD", "JC1_CreateDraft", "CIS Create Draft Order", 1, "Y,N", "Yes, No", "N")
                     AddAlphaField("OCRD", "JC1_CISSynch", "CIS Synchronization", 1, "N,C,D", "Not Synched, Customer, Dealer", "C")
+                    AddAlphaField("OCRD", "JC1_FrtStatus", "Freight Status", 1, "S,E", "Standard, Exempt", "S")
 
                     '
                     addField("CRD1", "JC1_CIS_ID", "CIS Shipto ID", db_Alpha, 30, st_None, "", "", "")
@@ -5041,15 +5042,7 @@ Next_Field:
                     End If
                 End If
 
-
-
             End If
-
-
-
-
-
-
 
         Catch ex As Exception
             Dim ex1 As New Exception("SyncOneBP " & ex.Message)
