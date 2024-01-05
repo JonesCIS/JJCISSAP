@@ -122,6 +122,8 @@ Public Class clsORD
     Public sBOMSmtPt As String
     Public sBomUOM As String
     Public sUOMArray() As String
+    Public bFrtCostZn As Boolean
+
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -416,6 +418,7 @@ Public Class clsORD
                     AddOneConfigRecord("Dealer1Price", "Customer Price for Dealer 1", "N", sTname, "")
                     AddOneConfigRecord("Updt_CIS_BP", "Update BP by Web", "N", sTname, "")
                     AddOneConfigRecord("ValidateCfg", "Validate Item Configuration", "N", sTname, "")
+                    AddOneConfigRecord("FrtCostZn", "Freight Cost Zone Table", "N", sTname, "")
 
 
                     Msg$ = "Class_New.0.5 User Field Data"
@@ -705,7 +708,7 @@ Public Class clsORD
             End If
             oCISDLL2.bDealer1Price = bDealer1Price
 
-            'Dealer1Price
+            'Validate Config
             GetOneConfigRec("ValidateCfg", sYN, sValue)
             If sYN = "Y" Then
                 bValidateCfg = True
@@ -713,6 +716,8 @@ Public Class clsORD
                 bValidateCfg = False
             End If
             oCISDLL2.bValidateCfg = bValidateCfg
+
+
 
             'BtnCpyCnfg
             GetOneConfigRec("BtnCpyCnfg", sYN, sBtnCpyCnfg)
@@ -731,6 +736,15 @@ Public Class clsORD
             End If
             oCISDLL2.bCancelQt = bCancelQt
 
+
+            'FrtCostZn
+            GetOneConfigRec("FrtCostZn", sYN, sValue)
+            If sYN = "Y" Then
+                bFrtCostZn = True
+            Else
+                bFrtCostZn = False
+            End If
+            oCISDLL2.bFrtCostZn = bFrtCostZn
 
             'CustItemDesc
             GetOneConfigRec("CustItemDesc", sYN, sValue)
@@ -913,6 +927,18 @@ Public Class clsORD
             oCISDLL2.sCompanyCustomized = sCompanyCustomized
 
             If bUpdate = True Then
+
+                If bFrtCostZn Then
+                    sTname = "JC1_FRTCSTZN"
+                    CreateTable(sTname, "Freight Zones", SAPbobsCOM.BoUTBTableType.bott_MasterData)
+                    sTname = "@" & sTname
+                    sTname = "JC1_FRTCSTZN_Det"
+                    CreateTable(sTname, "Freight Zone Detail", SAPbobsCOM.BoUTBTableType.bott_MasterDataLines)
+                    AddAlphaField(sTname, "Size", "Size", 30)
+                    addField(sTname, "Rate", "Rate", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Rate, "", "", "")
+                    RegisterObject("JC1_FRTCSTZN", "JC1_FRTCSTZN", "JC1_FRTCSTZN", bott_MasterData, "JC1_FRTCSTZN_Det", "Name,Name", SAPbobsCOM.BoYesNoEnum.tYES, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, "", "", "", 0)
+
+                End If
 
                 If UCase(sCompanyCustomized) = "ONRITE" Then
                     Msg$ = "Class_New.6.5 Onrite Custom"

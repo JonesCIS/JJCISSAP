@@ -144,6 +144,8 @@ Public Class clsCISDLL2
     Private attachmentHdr() As Byte
     Private attachmentFtr() As Byte
     Public sAnswerText2 As String = ""
+    Public bFrtCostZn As Boolean
+
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -3820,6 +3822,8 @@ Curr_return:
                     End Try
                 Case "BomUpdCs"
                     sBOMUpdCs = sValue
+                Case "FrtCostZn"
+                    bFrtCostZn = SetTrueFalse(sYN)
                 Case "BomDfltPrc"
                     sBomDfltPrc = sValue
                 Case "CADCode"
