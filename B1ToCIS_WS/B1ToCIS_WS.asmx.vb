@@ -673,6 +673,11 @@ process:
                     '
                     s = oCISDLL2.GetConfiguredLine(source, w, obj)
 
+                ElseIf operation = OP_GETFREIGHTCOST Then
+
+                    '
+                    s = oCISDLL2.GetFreightCost(source, w, obj)
+
                 ElseIf operation = OP_UNITTEST Then
 
                     s = oCISDLL2.UpdateCarton("01")

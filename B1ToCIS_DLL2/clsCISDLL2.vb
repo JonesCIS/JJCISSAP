@@ -781,7 +781,47 @@ WriteOneLine:
 
         Return dictItemLabels
     End Function
+    Public Function GetFreightCost(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject) As String
+        Dim objparameters, jsResponse As JsonObject, shippingzone, freightcode As String
+        Dim oCopyResponse As CIS_API.clsCopyConfigurationResponse
+        Dim objFail As New JsonObject, sReturn As String, k As Integer
 
+        Try
+
+            '{"parameters":{…}, "freightcode":”xyz”,"shippingzone":"123"}
+            'objparameters = obj("parameters")
+            shippingzone = obj("shippingzone").ToString
+            If IsNumeric(shippingzone) Then
+                k = obj("shippingzone")
+                shippingzone = k.ToString
+            End If
+            freightcode = obj("freightcode").ToString
+            If IsNumeric(freightcode) Then
+                k = obj("freightcode")
+                freightcode = k.ToString
+            End If
+
+            oCIS_API = Init_CIS_API_SL()
+            InitConstantsSL()
+
+
+            jsResponse = GetFreightCostRequest(shippingzone, freightcode)
+            sReturn = jsResponse.ToString
+
+            Return sReturn
+
+        Catch ex As Exception
+            objFail = New JsonObject
+            objFail("success") = False
+            objFail("resultcode") = 500
+            objFail("Error") = ex.Message
+            sReturn = objFail.ToString
+
+        End Try
+
+
+
+    End Function
     Public Function CopyCISConfigurationSL(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String)) As String
         Dim objparameters As JsonObject, cid, targetcid, sStr As String
         Dim oCopyResponse As CIS_API.clsCopyConfigurationResponse
@@ -2656,6 +2696,60 @@ Curr_return:
         End Try
 
     End Function
+    Public Function GetFreightCostRequest(shippingzone As String, freightcode As String) As JsonObject
+        Dim listCodes As ArrayList = New ArrayList(), sVatGrp As String
+        Dim ShipCode, sFilter, s, taxcode As String, response As Object, dRate As Double = 0
+        'Dim bp As BusinessPartner, BPAddress As BPAddress
+        Dim jsObj, jsBody, jsReturn, jsResult, jsRate As JsonObject, jsBPAddresses, jsValueArray As JsonArray, sCommand As String
+        Dim sRate As String, sBody, sQueryOption As String
+
+
+        If Not String.IsNullOrEmpty(SetCookieStr) Then
+
+            Try
+
+                sCommand = "QueryService_PostQuery"
+                jsBody = New JsonObject
+                jsBody("QueryPath") = "$crossjoin(JC1_FRTCSTZN,JC1_FRTCSTZN/JC1_FRTCSTZN_DETCollection)"
+                sQueryOption = "$expand=JC1_FRTCSTZN/JC1_FRTCSTZN_DETCollection($select=U_Size,U_Rate)&$filter=JC1_FRTCSTZN/Code eq JC1_FRTCSTZN/JC1_FRTCSTZN_DETCollection/Code and JC1_FRTCSTZN/Code eq '" & shippingzone & "' "
+                sQueryOption &= "and JC1_FRTCSTZN/JC1_FRTCSTZN_DETCollection/U_Size eq '" & freightcode & "'"
+                jsBody("QueryOption") = sQueryOption
+
+                jsObj = Get_PostJson("POST", sCommand, jsBody.ToString)
+
+                jsValueArray = jsObj("value")
+
+                If jsValueArray.Count = 1 Then
+                    jsResult = jsValueArray(0)
+                    dRate = jsResult("U_Rate")
+
+
+                    jsReturn = New JsonObject
+                    jsReturn("success") = True
+                    jsReturn("resultcode") = 0
+
+                    jsRate = New JsonObject
+                    jsRate("freightcost") = jsResult("U_Rate")
+
+                    jsReturn("results") = jsRate
+
+                End If
+
+            Catch ex As Exception
+
+                Dim ex1 As New Exception("GetFreightCostSL Error! " & shippingzone & ";" & freightcode & " " & ex.Message)
+                Throw ex1
+            End Try
+
+        Else
+
+            s = "GetFreightCostSL: No B1 Session!"
+            Dim ex1 As New Exception(s)
+            Throw ex1
+
+        End If
+
+    End Function
     Public Function GetShipToTaxRateSL(CardCode As String, Address As String) As Double
         Dim listCodes As ArrayList = New ArrayList(), sVatGrp As String
         Dim ShipCode, sFilter, s, taxcode As String, response As Object, taxrate As Double = 0
@@ -2667,8 +2761,6 @@ Curr_return:
         If Not String.IsNullOrEmpty(SetCookieStr) Then
 
             Try
-
-
                 sCommand = "BusinessPartners('" & CardCode & "')"
                 jsBP = Get_PostJson("GET", sCommand)
 
