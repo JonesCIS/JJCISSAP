@@ -80,6 +80,7 @@ Public Class clsORD
     Public bCISGetAt As Boolean
     Public sCISGetAt As String
     Public sCompanyCustomized As String
+    Public sCustomDet As String
     Private oCIS_API As CIS_API.CIS_API5
     Private objCarton As clsCarton
     Private objSmartPart As clsSmartPart
@@ -309,6 +310,7 @@ Public Class clsORD
                     AddOneConfigRecord("_Version", "CIs Connector Addon Version", "N", sTname)
                     AddOneConfigRecord("_VersionUpdt", "CIS Connector Version Last Update", "N", sTname)
                     AddOneConfigRecord("Custom", "Company Customizations ", "N", sTname)
+                    AddOneConfigRecord("CustomDet", "Company Customization Details ", "N", sTname)
                     AddOneConfigRecord("CustCISItm", "Custom CIS Item ", "N", sTname)
                     AddOneConfigRecord("CustItemDesc", "Custom Item Description", "N", sTname)
                     'AddOneConfigRecord("Connect", "CIs Server Connection", "N", sTname)
@@ -445,6 +447,7 @@ Public Class clsORD
                     AddAlphaField("OITM", "JC1_CanBeAdj", "CIS Can-Be-Adjusted", 1, "Y,N", "Yes, No", "Y")
                     addField("OITM", "JC1_BOMItmGrp", "Bom Item Group if first item", db_Numeric, 10, st_None, "", "", "")
                     AddAlphaField("OITM", "JC1_CISNotInBOM", "Exclude from BOM", 1, "Y,N", "Yes, No", "N")
+                    AddAlphaField("OITM", "JC1_FreightCode", "Freight Code", 50, "", "", "")
                     '
                     AddAlphaField("OPLN", "JC1_AutoPrice", "Auto-Update Price List", 1, "Y,N", "Yes, No", "N")
 
@@ -560,7 +563,7 @@ Public Class clsORD
             GetOneConfigRec("ItmGrp", sYN, sItemGroup)
             GetOneConfigRec("BOMWhse", sYN, sBomWhse)
             GetOneConfigRec("BOMType", sYN, sBomType)
-            GetOneConfigRec("Custom", sYN, sCompanyCustomized)
+
             GetOneConfigRec("Browser", sYN, sBrowser)
             GetOneConfigRec("ConfgStr", sYN, sConfiguratorString)
             GetOneConfigRec("BtnConfg", sYN, sBtnConfig)
@@ -568,6 +571,12 @@ Public Class clsORD
             GetOneConfigRec("BtnConCp", sYN, sBtnConCp)
             GetOneConfigRec("BtnGetCp", sYN, sBtnGetCp)
             GetOneConfigRec("BomPlan", sYN, sPlanningSystem)
+
+            GetOneConfigRec("Custom", sYN, sCompanyCustomized)
+            oCISDLL2.sCompanyCustomized = sCompanyCustomized
+            GetOneConfigRec("CustomDet", sYN, sCustomDet)
+            oCISDLL2.sCustomDet = sCustomDet
+
             '
             GetOneConfigRec("BomUpdPr", sYN, sValue)
             If sYN = "Y" Then
@@ -924,7 +933,7 @@ Public Class clsORD
                 bBOMSlsPr = False
             End If
 
-            oCISDLL2.sCompanyCustomized = sCompanyCustomized
+
 
             If bUpdate = True Then
 

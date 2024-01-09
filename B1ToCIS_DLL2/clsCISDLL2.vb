@@ -145,6 +145,7 @@ Public Class clsCISDLL2
     Private attachmentFtr() As Byte
     Public sAnswerText2 As String = ""
     Public bFrtCostZn As Boolean
+    Public sCustomDet As String
 
     Public Enum CISAPIEncrType
         NONE
@@ -158,7 +159,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.19"
+        sVersion = "18.20"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -1327,6 +1328,9 @@ next_item:
         itemidResponse = ""
         Dim sErrorReason, sReturn As String
         Dim sOld, sNew As String
+        Dim priceArray As Dictionary(Of String, String)
+        Dim sCustomDetArray(), sCustomDetItem() As String
+        Dim sPriceItem As String, iItem As Integer
 
 
         Try
@@ -1605,80 +1609,103 @@ next_item:
                     sb.AppendLine("Content-Transfer-Encoding:binary")
                     sb.AppendLine()
 
-
                     sLoc = "6"
 
-                    '3. Get the cost
-                    If IsNumeric(sCostList) Then
-                        'use the configured cost list if it exists
-                    Else
-                        sCostList = "0"
-                        'This will just use the price as a placeholder. It will be ignored later.
-                    End If
 
-                    '
-                    sLoc = "7"
+                    If sCompanyCustomized = "RAZ" Then
 
-                    ItemParams("CardCode") = ""
-                    ItemParams("PriceList") = CInt(sCostList)
-                    ItemParamObject("ItemPriceParams") = ItemParams
-                    sb.AppendLine()
-                    sb.Append("POST ")
-                    sb.AppendLine("/b1s/v1/CompanyService_GetItemPrice")
-                    sb.AppendLine()
-                    sb.AppendLine()
-                    sb.AppendLine(ItemParamObject.ToString)
-                    sb.AppendLine()
-                    sb.AppendLine(sBatch)
-                    sb.AppendLine()
+                        priceArray = New Dictionary(Of String, String)
+                        sCustomDetArray = sCustomDet.Split(";")
+                        For iItem = 0 To sCustomDetArray.Length - 1
+                            sPriceItem = sCustomDetArray(iItem)
+                            sCustomDetItem = sPriceItem.Split(",")
+                            priceArray.Add(sCustomDetItem(0), sCustomDetItem(1))
+                        Next
 
+                        Dim k1, v1 As String
+                        For Each kvp As KeyValuePair(Of String, String) In priceArray
+                            k1 = kvp.Key
+                            v1 = kvp.Value
 
-                    sLoc = "8"
+                        Next
 
-                    '4. Get the Dealer Price                
-                    ItemParams("ItemCode") = itemid
-                    sLoc = "8.1 " & itemid
-                    If dealeraccount = Nothing Then
-                        dealeraccount = ""
-                    End If
-                    sLoc = "8.2  " & itemid
-                    If dealeraccount = "" Then
-                        ItemParams("CardCode") = cardcode
-                        sLoc = "8.3 " & itemid
-                    Else
-                        If dealerid = "1" And bDealer1Price Then
-                            ItemParams("CardCode") = cardcode
-                            sLoc = "8.4 " & itemid
+                    Else ' Just add the cost and dealer price
+                        'Note: this could be skipped for most customers
+                        sLoc = "6.1"
+
+                        '3. Get the cost
+                        If IsNumeric(sCostList) Then
+                            'use the configured cost list if it exists
                         Else
-                            ItemParams("CardCode") = dealeraccount
-                            sLoc = "8.5 " & itemid
+                            sCostList = "0"
+                            'This will just use the price as a placeholder. It will be ignored later.
                         End If
+
+                        '
+                        sLoc = "7"
+
+                        ItemParams("CardCode") = ""
+                        ItemParams("PriceList") = CInt(sCostList)
+                        ItemParamObject("ItemPriceParams") = ItemParams
+                        sb.AppendLine()
+                        sb.Append("POST ")
+                        sb.AppendLine("/b1s/v1/CompanyService_GetItemPrice")
+                        sb.AppendLine()
+                        sb.AppendLine()
+                        sb.AppendLine(ItemParamObject.ToString)
+                        sb.AppendLine()
+                        sb.AppendLine(sBatch)
+                        sb.AppendLine()
+
+                        sLoc = "8"
+
+                        '4. Get the Dealer Price                
+                        ItemParams("ItemCode") = itemid
+                        sLoc = "8.1 " & itemid
+                        If dealeraccount = Nothing Then
+                            dealeraccount = ""
+                        End If
+                        sLoc = "8.2  " & itemid
+                        If dealeraccount = "" Then
+                            ItemParams("CardCode") = cardcode
+                            sLoc = "8.3 " & itemid
+                        Else
+                            If dealerid = "1" And bDealer1Price Then
+                                ItemParams("CardCode") = cardcode
+                                sLoc = "8.4 " & itemid
+                            Else
+                                ItemParams("CardCode") = dealeraccount
+                                sLoc = "8.5 " & itemid
+                            End If
+                        End If
+
+                        sLoc = "8.6 " & itemid
+
+                        ItemParams("Date") = dDate.ToString("yyyyMMdd")
+                        ItemParams("Currency") = sB1Currency
+                        'ItemPriceParams.UoMEntry = "" 'if different from Inventory UOM and available
+                        ItemParams("UoMQuantity") = quantity 'This will discount by the quantity/price break if any
+                        'ItemPriceParams.InventoryQuantity = Quantity this bill cause quantity to be muliplied by price
+
+                        ItemParams("PriceList") = "0"   'non-zero price list will overwrite customer(dealers) default price list
+                        ItemParamObject("ItemPriceParams") = ItemParams
+
+                        sLoc = "8.7 " & itemid
+
+                        sb.AppendLine("Content-Type: application/http")
+                        sb.AppendLine("Content-Transfer-Encoding:binary")
+                        sb.AppendLine()
+                        sb.Append("POST ")
+                        sb.AppendLine("/b1s/v1/CompanyService_GetItemPrice")
+                        sb.AppendLine()
+                        sb.AppendLine()
+                        sb.AppendLine(ItemParamObject.ToString)
+                        sb.AppendLine()
+                        sb.AppendLine(sBatch)
+                        sb.AppendLine()
                     End If
 
-                    sLoc = "8.6 " & itemid
 
-                    ItemParams("Date") = dDate.ToString("yyyyMMdd")
-                    ItemParams("Currency") = sB1Currency
-                    'ItemPriceParams.UoMEntry = "" 'if different from Inventory UOM and available
-                    ItemParams("UoMQuantity") = quantity 'This will discount by the quantity/price break if any
-                    'ItemPriceParams.InventoryQuantity = Quantity this bill cause quantity to be muliplied by price
-
-                    ItemParams("PriceList") = "0"   'non-zero price list will overwrite customer(dealers) default price list
-                    ItemParamObject("ItemPriceParams") = ItemParams
-
-                    sLoc = "8.7 " & itemid
-
-                    sb.AppendLine("Content-Type: application/http")
-                    sb.AppendLine("Content-Transfer-Encoding:binary")
-                    sb.AppendLine()
-                    sb.Append("POST ")
-                    sb.AppendLine("/b1s/v1/CompanyService_GetItemPrice")
-                    sb.AppendLine()
-                    sb.AppendLine()
-                    sb.AppendLine(ItemParamObject.ToString)
-                    sb.AppendLine()
-                    sb.AppendLine(sBatch)
-                    sb.AppendLine()
 
                     'sLoc = "9"
 
@@ -1940,8 +1967,6 @@ Skip_Item:
                             oItemJson = objitems(k)
                             itemidResponse = oItemJson("itemid")
                             'if the jsresponse contains an error then just send the error
-
-
 
                             sVatLiable = jsResponse("VatLiable")
                             Try
@@ -3804,6 +3829,8 @@ Curr_return:
                     sTaxExemptCode = sValue
                 Case "Custom"
                     sCompanyCustomized = sValue.ToString
+                Case "CustomDet"
+                    sCustomDet = sValue.ToString
                 Case "BomPlan"
                     sPlanningSystem = sValue
                 Case "DfltBrch"
