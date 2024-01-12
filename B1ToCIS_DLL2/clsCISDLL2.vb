@@ -159,7 +159,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.19"
+        sVersion = "18.21"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -2356,8 +2356,8 @@ Next_I:
 
     End Function
     Public Sub WriteOneItem(ByRef w As Jayrock.Json.JsonTextWriter, ByVal clientid As String, ByVal itemid As String, ByVal replacement As Boolean, ByVal quantity As String, description As String, Price As Double, dCost As Double, sTaxable As String, dealerprice As Double, oPriceBreaks As JsonObject, Optional msg As String = "", Optional bError As Boolean = False, Optional sErrorReason As String = "", Optional otherPrices As Dictionary(Of String, String) = Nothing)
-
         Dim iTaxable As Integer, s As String, oPriceBreak As JsonObject, oPriceBreaksArray As JsonArray
+        Dim k1, v1 As String, kvp As KeyValuePair(Of String, String), dPrice2 As Double
 
         w.WriteStartObject()
         ' The uniqueid is required to be passed back to the client.  It has value to the client only
@@ -2379,12 +2379,22 @@ Next_I:
         w.WriteString(sTaxable)
         w.WriteMember("fields")
         w.WriteStartObject()
-
-
         '
         w.WriteMember("Price")
         If IsNothing(oPriceBreaks) Then
             w.WriteNumber(Price)
+            If sCompanyCustomized = "RAZ" Then
+                If Not IsNothing(otherPrices) Then
+                    For Each kvp In otherPrices
+                        k1 = kvp.Key
+                        v1 = kvp.Value
+                        w.WriteMember(k1)
+                        dPrice2 = CDbl(v1)
+                        w.WriteNumber(dPrice2)
+                    Next
+
+                End If
+            End If
         Else
             w.WriteStartObject()
             w.WriteMember("selectedvalue")
@@ -2411,7 +2421,9 @@ Next_I:
         'w.WriteNumber(markup)
         'w.WriteMember("Base Price")
         'w.WriteNumber(dbaseprice)
+
         If sCompanyCustomized = "RAZ" Then
+            'Do nothing
         Else
             w.WriteMember("Item Cost")
             w.WriteNumber(dCost)
