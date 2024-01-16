@@ -159,7 +159,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.21"
+        sVersion = "18.22"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -534,8 +534,8 @@ Public Class clsCISDLL2
         Dim bSingleItemBOM As Boolean
         Dim smartpartArray As JsonArray
         Dim smartpartItem As JsonObject
-        Dim iDocEntry As Integer, sDocEntry As String, sLineId As String
-        Dim iLineId As Integer
+        'Dim iDocEntry As Integer, sDocEntry As String, sLineId As String
+        'Dim iLineId As Integer
 
         Try
             'Format CIS Configuration Data for SANA/ProcessForce 
@@ -545,10 +545,10 @@ Public Class clsCISDLL2
             objparameters = obj("parameters")
             sCID = objparameters("cid")
             dQty = 1
-            sDocEntry = objparameters("docentry").ToString
-            sLineId = objparameters("lineid").ToString
-            iDocEntry = CInt(sDocEntry)
-            iLineId = CInt(sLineId)
+            'sDocEntry = objparameters("docentry").ToString
+            'sLineId = objparameters("lineid").ToString
+            'iDocEntry = CInt(sDocEntry)
+            'iLineId = CInt(sLineId)
 
             'e.g. {parameters: {"cid":"JC1-2022-11-16-16-52-55-1000083-1","cid":"JC1-2022-11-16-16-52-55-1000083-2"}}
             'UTC_PILOT
@@ -8920,9 +8920,12 @@ WriteOneLine:
 
                                             If dPrice2 = 0 Then
                                                 dPrice2 = GetExtraFieldData(oProductListPartAggregate, "Price")
+                                                If dPrice2 = 0 And dPrice <> 0 Then
+                                                    dPrice2 = dPrice
+                                                End If
                                             End If
 
-                                            bCISNotInBOM = CheckIfNotInBOM(oProductListPartAggregate, True, jsNotInBOM, sItemCode, oProductListPartAggregate.Quantity, dPrice)
+                                            bCISNotInBOM = CheckIfNotInBOM(oProductListPartAggregate, True, jsNotInBOM, sItemCode, oProductListPartAggregate.Quantity, dPrice2)
                                             If bCISNotInBOM Then
                                                 'handling for Anderson
                                                 'Exclude from price?? 
