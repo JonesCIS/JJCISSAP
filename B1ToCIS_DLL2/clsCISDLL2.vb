@@ -4235,7 +4235,17 @@ Curr_return:
         'CIS_API.QuoteStatus.SUBMIT = 5
         'CIS_API.QuoteStatus.SUPERCEDE = 9
 
-        'Standard Mode
+
+        'Cancellation
+        'UPDATESUBMITTED will cancel any quote in B1 that has a status of "Cancelled" in B1 except for LECO.
+
+        'Standard Cancel Mode
+        'For Ordered Quotes
+        'Must be enabled in CIS in System Options and the CIS user must have permission
+        'PLACEORDER is called for quote with CIS_API.QuoteStatus.CANCEL = 10
+        'The order will be cancelled in B1 if it is open. If it has no longer open (invoiced) then an error will be returned to CIS.
+
+        'CIS Cancel Mode - this has never been implemented
         'If a Submitted quote is Updated in CIS then the changes will be posted to B1 when saved. 
         'There is no checking done in B1 as to which fields are allowed to be changed so this must be enforced on the CIS side if there are restrictions such as at LECO.
         'If a CIS Quote goes into revision mode it will be cancelled both in CIS and B1.
@@ -4249,11 +4259,6 @@ Curr_return:
         'No Revision Button.
         'If there is no revision button in CIS then any changes permitted on the CIS side and made to an existing quote will be updated in CIS when UPDATESUBMITTED is called. 
         'This is implicit for all cases.
-
-        'Cancellation
-        'UPDATESUBMITTED will cancel any quote in B1 that has a status of "Cancelled" in B1 except for LECO.
-
-
 
         sCRNL = Chr(13) & Chr(10)
         sTAb = Chr(9)
