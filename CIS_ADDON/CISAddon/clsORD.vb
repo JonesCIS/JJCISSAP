@@ -1103,6 +1103,12 @@ Public Class clsORD
                     AddAlphaField("OITM", "SII_Material", "Material", 50, "", "", "")
                     AddAlphaField("OITM", "SII_BeltType", "Belt Type", 50, "", "", "")
                     AddAlphaField("OITM", "SII_SpecConfiguration", "Special Configuration", 50, "", "", "")
+                ElseIf sCompanyCustomized = "RAZ" Then
+                    AddAlphaField("OCRD", "JC1_SAPrice", "Price Standalone", 50, "", "", "")
+                    AddAlphaField("OCRD", "JC1_MSRP", "MSRP", 50, "", "", "")
+                    AddAlphaField("OCRD", "JC1_SAMSRP", "MSRP Standalone", 50, "", "", "")
+                    AddAlphaField("OCRD", "JC1_Base", "Base", 50, "", "", "")
+                    AddAlphaField("OCRD", "JC1_SABase", "Base Standalone", 50, "", "", "")
                 End If
 
                 UpdateOneConfigRec("_Version", sVersion, "Y")

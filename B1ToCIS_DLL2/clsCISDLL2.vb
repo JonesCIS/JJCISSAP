@@ -159,7 +159,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.22"
+        sVersion = "18.23"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -2084,7 +2084,7 @@ Skip_Item:
 
                             razPrices = Nothing
                             If sCompanyCustomized = "RAZ" Then
-                                razPrices = GetRAZPrices(sBatchID, itemid, 1, sB1Currency)
+                                razPrices = GetRAZPrices(sBatchID, itemid, 1, cardcode)
                             End If
 
                             WriteOneItem(w, clientid, itemid, False, quantity, description, customerPrice, dCost, sTaxable, dealerprice, oPriceBreaks, msg, False, "", razPrices)
@@ -2146,38 +2146,58 @@ Next_I:
         End Try
 
     End Function
-    Function GetRAZPrices(sBatchID As String, sItemCode As String, quantity As Double, sB1Currency As String) As Dictionary(Of String, String)
+    Function GetRAZPrices(sBatchID As String, sItemCode As String, quantity As Double, sCardcode As String) As Dictionary(Of String, String)
         Dim priceArray, oReturnDict As Dictionary(Of String, String)
         Dim sCustomDetArray(), sCustomDetItem(), sBatch, sBatchEnd As String
-        Dim sPriceItem As String, iItem As Integer, sb As StringBuilder, sContentType, strBatchRequest As String
-        Dim oJsonReturn, jsItemPrice As JsonObject, ItemParams, ItemParamObject As JsonObject
+        Dim sPriceItem As String, iItem As Integer, sb, sbCommand As StringBuilder, sContentType, strBatchRequest As String
+        Dim oJsonReturn, jsPriceNbrs, jsItemPrice, jsBP As JsonObject, ItemParams, ItemParamObject As JsonObject
         Dim k1, v1 As String, dDate As Date = Now, arParse() As String
         Dim sData, sKey, firstline, sPrice As String, SR As StringReader, dPrice As Double
         Dim al As ArrayList, nextStart, iStart, iEnd, iLength As Integer, sResponse, oneResponse, sJson As String
+        Dim SAPriceName, MSRPName, SAMSRPName, BaseName, SABaseName, sCommand As String
+        Dim SAPriceNbr, MSRPNbr, SAMSRPNbr, BaseNbr, SABasebr As String, sPriceNbr As String
 
         Try
 
 
+            'Get RAZ Price Lists for this Customer.
+            'Dim SAPriceName, MSRPName, SAMSRPName, BaseName, SABaseName As String
+
+            sCommand = "BusinessPartners('" & sCardcode & "')?$select=U_JC1_SAPrice,U_JC1_MSRP,U_JC1_SAMSRP,U_JC1_SAMSRP,U_JC1_Base,U_JC1_SABase"
+            jsBP = Get_PostJson("GET", sCommand)
+            SAPriceName = jsBP("U_JC1_SAPrice")
+            MSRPName = jsBP("U_JC1_MSRP")
+            SAMSRPName = jsBP("U_JC1_SAMSRP")
+            BaseName = jsBP("U_JC1_Base")
+            SABaseName = jsBP("U_JC1_SABase")
+            '
+            sbCommand = New StringBuilder("PriceLists?$select=PriceListNo,PriceListName")
+            sbCommand.Append("&$filter=")
+            sbCommand.Append("PriceListName eq '")
+            sbCommand.Append(SAPriceName)
+            sbCommand.Append("' or PriceListName eq '")
+            sbCommand.Append(MSRPName)
+            sbCommand.Append("' or PriceListName eq '")
+            sbCommand.Append(SAMSRPName)
+            sbCommand.Append("' or PriceListName eq '")
+            sbCommand.Append(BaseName)
+            sbCommand.Append("' or PriceListName eq '")
+            sbCommand.Append(SABaseName)
+            sbCommand.AppendLine("'")
+            sCommand = sbCommand.ToString
+
+            jsPriceNbrs = Get_PostJson("GET", sCommand)
 
             priceArray = New Dictionary(Of String, String)
-            sCustomDetArray = sCustomDet.Split(";")
+            sPriceNbr = GetPriceNum(jsPriceNbrs, SAPriceName)
+            priceArray.Add("SAPrice", sPriceNbr.ToString)
+            sPriceNbr = GetPriceNum(jsPriceNbrs, MSRPName)
+            priceArray.Add("MSRP", sPriceNbr.ToString)
+            sPriceNbr = GetPriceNum(jsPriceNbrs, BaseName)
+            priceArray.Add("Base", sPriceNbr.ToString)
+            sPriceNbr = GetPriceNum(jsPriceNbrs, SABaseName)
+            priceArray.Add("SABase", sPriceNbr.ToString)
 
-            If sCustomDetArray.Length < 1 Then
-
-                Return Nothing
-
-            End If
-
-            ItemParams = New JsonObject
-            ItemParamObject = New JsonObject
-            sb = New StringBuilder()
-            sBatch = "--" & sBatchID
-
-            For iItem = 0 To sCustomDetArray.Length - 1
-                sPriceItem = sCustomDetArray(iItem)
-                sCustomDetItem = sPriceItem.Split(",")
-                priceArray.Add(sCustomDetItem(0), sCustomDetItem(1))
-            Next
 
             For Each kvp As KeyValuePair(Of String, String) In priceArray
                 k1 = kvp.Key
@@ -2187,7 +2207,7 @@ Next_I:
                 ItemParams("CardCode") = ""
                 ItemParams("PriceList") = CInt(kvp.Value)
                 ItemParams("Date") = dDate.ToString("yyyyMMdd")
-                ItemParams("Currency") = sB1Currency
+                'ItemParams("Currency") = sB1Currency
                 ItemParams("UoMQuantity") = quantity 'This will discount by the quantity/price break if any
                 ItemParamObject("ItemPriceParams") = ItemParams
                 '
@@ -2214,10 +2234,10 @@ Next_I:
             'Parse and return as Dictionay of Price Names and prices
             sData = oJsonReturn("data")
             SR = New StringReader(sData)
-            firstLine = SR.ReadLine 'the first line is the delimiter of the responses
+            firstline = SR.ReadLine 'the first line is the delimiter of the responses
             'If the first line is blank try the second
-            If firstLine.Trim = "" Then
-                firstLine = SR.ReadLine 'the first line is the delimiter of the responses
+            If firstline.Trim = "" Then
+                firstline = SR.ReadLine 'the first line is the delimiter of the responses
             End If
 
             'splitting responses did not work for the long delimiter
@@ -2266,6 +2286,22 @@ Next_I:
         End Try
 
     End Function
+    Private Function GetPriceNum(jsPriceNbrs As JsonObject, PricelistName As String) As String
+        Dim jsArray As JsonArray, i As Integer, s, s2 As String, jsObj As JsonObject
+
+        s = ""
+        jsArray = jsPriceNbrs("value")
+        For i = 0 To jsArray.Count - 1
+            jsObj = jsArray(i)
+            s2 = jsObj("PricelistName")
+            If s2 = PricelistName Then
+                s = jsObj("PricelistNo").ToString
+                Return s
+            End If
+        Next
+
+        Return s
+    End Function
     Public Function GetExchangeRateSL(sCurrency As String, dtDate As Date) As Double
         Dim s, sMainCurncy As String
         Dim sSQL As String, bOK As Boolean, ar() As String, rate As Double
@@ -2297,7 +2333,7 @@ Next_I:
                 Else
                     If sMainCurncy = "$" Then
                         'Could happen if CIS has a dollar currency such as AUD, CAD, USD
-                        Return rate '1.0
+                Return rate '1.0
                     Else
                         s = "Exchange rate not found! Currency: " & sCurrency & " Date: " & dtDate.ToString("yyyy-MM-dd")
                         Dim ex As New Exception(s)
