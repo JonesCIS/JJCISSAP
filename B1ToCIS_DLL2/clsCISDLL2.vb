@@ -2148,7 +2148,7 @@ Next_I:
     End Function
     Function GetRAZPrices(sBatchID As String, sItemCode As String, quantity As Double, sCardcode As String) As Dictionary(Of String, String)
         Dim priceArray, oReturnDict As Dictionary(Of String, String)
-        Dim sCustomDetArray(), sCustomDetItem(), sBatch, sBatchEnd As String
+        Dim sCustomDetArray(), sCustomDetItem(), sBatchEnd As String
         Dim sPriceItem As String, iItem As Integer, sb, sbCommand As StringBuilder, sContentType, strBatchRequest As String
         Dim oJsonReturn, jsPriceNbrs, jsItemPrice, jsBP As JsonObject, ItemParams, ItemParamObject As JsonObject
         Dim k1, v1 As String, dDate As Date = Now, arParse() As String
@@ -2156,6 +2156,8 @@ Next_I:
         Dim al As ArrayList, nextStart, iStart, iEnd, iLength As Integer, sResponse, oneResponse, sJson As String
         Dim SAPriceName, MSRPName, SAMSRPName, BaseName, SABaseName, sCommand As String
         Dim SAPriceNbr, MSRPNbr, SAMSRPNbr, BaseNbr, SABasebr As String, sPriceNbr As String
+        Dim sBatch As String
+        sBatch = "--" & sBatchID
 
         Try
 
@@ -2171,7 +2173,7 @@ Next_I:
             BaseName = jsBP("U_JC1_Base")
             SABaseName = jsBP("U_JC1_SABase")
             '
-            sbCommand = New StringBuilder("PriceLists?$select=PriceListNo,PriceListName")
+            sbCommand = New StringBuilder("PriceLists?$select=PriceListName,PriceListNo")
             sbCommand.Append("&$filter=")
             sbCommand.Append("PriceListName eq '")
             sbCommand.Append(SAPriceName)
@@ -2193,16 +2195,21 @@ Next_I:
             priceArray.Add("SAPrice", sPriceNbr.ToString)
             sPriceNbr = GetPriceNum(jsPriceNbrs, MSRPName)
             priceArray.Add("MSRP", sPriceNbr.ToString)
+            sPriceNbr = GetPriceNum(jsPriceNbrs, SAMSRPName)
+            priceArray.Add("SAMSRP", sPriceNbr.ToString)
             sPriceNbr = GetPriceNum(jsPriceNbrs, BaseName)
             priceArray.Add("Base", sPriceNbr.ToString)
             sPriceNbr = GetPriceNum(jsPriceNbrs, SABaseName)
             priceArray.Add("SABase", sPriceNbr.ToString)
 
+            sb = New StringBuilder
 
             For Each kvp As KeyValuePair(Of String, String) In priceArray
                 k1 = kvp.Key
                 v1 = kvp.Value
 
+                ItemParams = New JsonObject
+                ItemParamObject = New JsonObject
                 ItemParams("ItemCode") = sItemCode
                 ItemParams("CardCode") = ""
                 ItemParams("PriceList") = CInt(kvp.Value)
@@ -2293,9 +2300,9 @@ Next_I:
         jsArray = jsPriceNbrs("value")
         For i = 0 To jsArray.Count - 1
             jsObj = jsArray(i)
-            s2 = jsObj("PricelistName")
+            s2 = jsObj("PriceListName")
             If s2 = PricelistName Then
-                s = jsObj("PricelistNo").ToString
+                s = jsObj("PriceListNo").ToString
                 Return s
             End If
         Next
