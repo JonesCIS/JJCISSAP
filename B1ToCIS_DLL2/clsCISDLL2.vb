@@ -159,7 +159,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.23"
+        sVersion = "18.24"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -8651,6 +8651,7 @@ WriteOneLine:
         Dim sUDFName As String, sUDFValue As String, jsObj As JsonObject
         'Dim smartpartArray As JsonArray
         Dim smartpartItem As JsonObject
+        Dim sTempItem As String
 
         sBOM = ""
 
@@ -9234,7 +9235,12 @@ next_item:
                 Else
 
                     sLoc = "30.1"
-                    bItemFound = GetItemByJC1BOM(oCompany, sJC1BOM, sBOM, oProducListConfig.SmartPart.Trim, oProducListConfig)
+                    If bBOMSmtPt Then
+                        sTempItem = oProducListConfig.SmartPart.Trim
+                    Else
+                        sTempItem = ""
+                    End If
+                    bItemFound = GetItemByJC1BOM(oCompany, sJC1BOM, sBOM, sTempItem, oProducListConfig)
                 End If
 
                 sLoc = "30.2"
@@ -9351,36 +9357,30 @@ next_item:
                     sLoc = "60"
                     If bBOMSmtPt = True Then
                         sBOM = oProducListConfig.SmartPart.Trim
-                    End If
-
-                    If sBOM.Trim = "" Then
-                        If sCompanyCustomized = "ANDERSON" Then
-                            'EMPTY bom OK for Anderson - If there are no BOM items in the product list.
-                        Else
-
-                            sMsg = "Smart Part Item Number Blank in Configuration! " & sBOM
-                            Dim ex1 As New Exception("GetOrCreateBOM_API: " & sMsg) ' " " & sFieldName)
-                            Throw ex1
-                        End If
 
                         If sBOM.Length > 50 Then
                             'too long to be an ItemCode
                             sMsg = "Smart Part Item Code too long. Must be <= 50.  " & sBOM
-                            Dim ex1 As New Exception("GetOrCreateBOM_API: " & sMsg) ' & " " & sFieldName)
-                            Throw ex1
+                            Dim ex2 As New Exception("GetOrCreateBOM_API: " & sMsg) ' & " " & sFieldName)
+                            Throw ex2
                         End If
 
+                        If sBOM.Trim = "" Then
+                            If sCompanyCustomized = "ANDERSON" Then
+                                '    'Blank BOM OK for Anderson - If there are no BOM items in the product list.
+                            Else
+                                sMsg = "Smart Part Item Number Blank in Configuration! " & sBOM
+                                Dim ex1 As New Exception("GetOrCreateBOM_API: " & sMsg) ' " " & sFieldName)
+                                Throw ex1
+                            End If
 
+                        End If
 
                     Else
-                        'Create 50 Character or less BOM ID.
-                        If bBOMSmtPt = True Then
-                            'Just use the smart part
-                        Else
+                        'Not Smartpart
+                        If sBOM = "" Then
                             sBOM = CreateBOM_Id(oCompany)
                         End If
-
-
 
                     End If
 
@@ -9421,7 +9421,6 @@ next_item:
                 End If
 
             End If
-
         Catch ex As Exception
             sMsg = "GetOrCreateBOM_API: " & sLoc & " " & ex.Message & " " & ex.StackTrace
             Trace.WriteLine(sMsg)
