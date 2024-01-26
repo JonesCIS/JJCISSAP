@@ -966,9 +966,10 @@ WriteOneLine:
         Dim updatedB1Order, jsProductionProcess As Json.JsonObject
         Dim objReturn As JsonObject, docDueDate As Date, LineNum As Integer, sLoc As String = ""
 
-        'Called by Sana after new order has been created in B1 SANA/ProcessForce 
+        'Called after new order has been created in B1
         'Loops through line items and created Mfg Order for every line - (Or Changes?)
-        'Returns success or error to Sana.
+        'Returns success if no errors.
+        'Errors are handled and reported then line processing resumes with next line. 
 
         sLoc = "0.0"
 
@@ -1302,6 +1303,14 @@ next_item:
             Throw ex1
 
         End Try
+
+
+    End Function
+    Public Function CreateOneMFO() As String
+
+
+
+
 
 
     End Function
