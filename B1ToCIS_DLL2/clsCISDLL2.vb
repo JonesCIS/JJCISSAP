@@ -159,7 +159,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.24"
+        sVersion = "18.25"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -1072,12 +1072,20 @@ WriteOneLine:
                 jsSalesOrder("U_DocEntry") = b1Order("DocEntry")
                 jsSalesOrder("U_DocNo") = b1Order("DocNum")
 
-                jsNewMFO = CreateOneMFO(b1Line, i, DocEntry, DocNum, sLineMsg)
+                Try
+                    jsNewMFO = CreateOneMFO(b1Line, i, DocEntry, DocNum, sLineMsg)
+                Catch ex As Exception
+                    'Issue message and go to next item
+                    GoTo NextSaleLine
+                End Try
+
+
+
                 'Update Sales Order Line with U_DocEntry and U_DocNum from the new Manufacturing Order.
                 b1Line("U_DocEntry") = jsNewMFO("DocEntry")
                 b1Line("U_DocNum") = jsNewMFO("DocNum")
-                b1Lines(i) = b1Line
                 b1Order("DocumentLines") = b1Lines
+NextSaleLine:
 
 
             Next 'Sales Order Line
@@ -1116,7 +1124,7 @@ WriteOneLine:
 
 
     End Function
-    Public Function CreateOneMFO(b1Line As JsonObject, i As Integer, iDocEntry As Integer, iDocNum As Integer, ByRef sMsg As String) As JsonObject
+    Public Function CreateOneMFO(b1Line As JsonObject, i As Integer, iDocEntry As Integer, iDocNum As Integer, ByRef sLineMsg As String) As JsonObject
         Dim sLoc, JC1CfgID As String
         Dim jsSalesOrder, jsItem As JsonObject
         Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
@@ -1137,202 +1145,211 @@ WriteOneLine:
         Dim jsProductionProcess, jsRoutingOperationsResource, jsNewMFO As JsonObject, jsArRoutingsOperations, jsArRoutingsOperationsResources As JsonArray
         Dim RtgOprCode, RtgOprCode2 As String
 
+        sLineMsg = ""
+
+        Try
 
 
-        JC1CfgID = b1Line("U_JC1CfgID")
-        oCIS_API = GetCIS_Configuration(Nothing, JC1CfgID, oConfigResponse)
-        oProductList = oConfigResponse.productList
-        oProducListConfig = oProductList.Contents(0)
+            JC1CfgID = b1Line("U_JC1CfgID")
+            oCIS_API = GetCIS_Configuration(Nothing, JC1CfgID, oConfigResponse)
+            oProductList = oConfigResponse.productList
+            oProducListConfig = oProductList.Contents(0)
 
-        ''Create the MFO
-        ''Add the 
-        jsMFO = New JsonObject
-        jsArItems = New JsonArray
-        jsArSalesOrders = New JsonArray
-
-
-        BomItemCode = b1Line("ItemCode") ''Bom
-        BomQuantity = b1Line("Quantity")
-        LineNum = CInt(b1Line("LineNum").ToString)
-        dBomQuantity = BomQuantity.ToDouble
-
-        jsMFO("U_ItemCode") = BomItemCode
-        jsMFO("U_Quantity") = dBomQuantity
-        jsMFO("U_Description") = oProducListConfig.ModelDescription
-        jsMFO("U_Remarks") = "From SANA"
-        jsMFO("U_Revision") = "code00" ''might have to look this up????
+            ''Create the MFO
+            ''Add the 
+            jsMFO = New JsonObject
+            jsArItems = New JsonArray
+            jsArSalesOrders = New JsonArray
 
 
-        '   Loop  Items and add to MFO
-        lPrices = New List(Of Double)
-        bFirstItem = True
-        iSequence = 0
-        For Each oProductListItem In oProducListConfig.Contents ' 'oContents
+            BomItemCode = b1Line("ItemCode") ''Bom
+            BomQuantity = b1Line("Quantity")
+            LineNum = CInt(b1Line("LineNum").ToString)
+            dBomQuantity = BomQuantity.ToDouble
 
-            Select Case oProductListItem.Type
-
-                Case CIS_API.ProductListItemType.QUESTION_TYPE
-
-                    oProductListQuestion = oProductListItem
-
-                    For Each oProductListItem2 In oProductListQuestion.Contents 'the item list for this question 
-
-                        If oProductListItem2 Is Nothing Then
-                            GoTo next_item
-                        End If
+            jsMFO("U_ItemCode") = BomItemCode
+            jsMFO("U_Quantity") = dBomQuantity
+            jsMFO("U_Description") = oProducListConfig.ModelDescription
+            jsMFO("U_Remarks") = "From SANA"
+            jsMFO("U_Revision") = "code00" ''might have to look this up????
 
 
+            '   Loop  Items and add to MFO
+            lPrices = New List(Of Double)
+            bFirstItem = True
+            iSequence = 0
+            For Each oProductListItem In oProducListConfig.Contents ' 'oContents
 
-                        Select Case oProductListItem2.Type
+                Select Case oProductListItem.Type
 
-                            Case CIS_API.ProductListItemType.AGGREGATE_TYPE
+                    Case CIS_API.ProductListItemType.QUESTION_TYPE
 
-                                If bFirstItem = True Then
-                                    'skip the first item which is the BOM Code
-                                    bFirstItem = False
-                                    GoTo next_item
-                                End If
+                        oProductListQuestion = oProductListItem
 
-                                oProductListPartAggregate = oProductListItem2
+                        For Each oProductListItem2 In oProductListQuestion.Contents 'the item list for this question 
 
-                                sFieldName = ""
-                                sItemCode = oProductListPartAggregate.ItemName
-                                dQty = oProductListPartAggregate.Quantity
-
-                                jsItem = New JsonObject
-                                iSequence += 10
-                                jsItem("Sequence") = iSequence.ToString
-                                jsItem("U_ItemCode") = sItemCode
-                                jsItem("U_Description") = oProductListPartAggregate.ItemDescription
-                                jsItem("U_Quantity") = dQty
-                                jsItem("U_Revision") = "code00"
-
-                                For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
-
-                                    sFieldName = OneExtraField.Name
-                                    sFieldValue = OneExtraField.Value
-
-                                    Select Case sFieldName
+                            If oProductListItem2 Is Nothing Then
+                                GoTo next_item
+                            End If
 
 
 
-                                        Case "Price"
-                                            Try
-                                                dPrice = sFieldValue
-                                            Catch
-                                                dPrice = 0
-                                            End Try
+                            Select Case oProductListItem2.Type
 
-                                            lPrices.Add(dPrice)
+                                Case CIS_API.ProductListItemType.AGGREGATE_TYPE
 
-                                            Try
-                                                dLineTot = dPrice * dQty
-                                                dTotPrice = dTotPrice + dLineTot
-                                            Catch ex As Exception
-                                                dTotPrice = dTotPrice
-                                            End Try
+                                    If bFirstItem = True Then
+                                        'skip the first item which is the BOM Code
+                                        bFirstItem = False
+                                        GoTo next_item
+                                    End If
 
-                                    End Select
-                                Next
+                                    oProductListPartAggregate = oProductListItem2
 
-                                jsArItems.Add(jsItem) 'Add the item to the MFO items list
+                                    sFieldName = ""
+                                    sItemCode = oProductListPartAggregate.ItemName
+                                    dQty = oProductListPartAggregate.Quantity
+
+                                    jsItem = New JsonObject
+                                    iSequence += 10
+                                    jsItem("Sequence") = iSequence.ToString
+                                    jsItem("U_ItemCode") = sItemCode
+                                    jsItem("U_Description") = oProductListPartAggregate.ItemDescription
+                                    jsItem("U_Quantity") = dQty
+                                    jsItem("U_Revision") = "code00"
+
+                                    For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
+
+                                        sFieldName = OneExtraField.Name
+                                        sFieldValue = OneExtraField.Value
+
+                                        Select Case sFieldName
 
 
-                            Case CIS_API.ProductListItemType.QUESTIONPART_TYPE
+
+                                            Case "Price"
+                                                Try
+                                                    dPrice = sFieldValue
+                                                Catch
+                                                    dPrice = 0
+                                                End Try
+
+                                                lPrices.Add(dPrice)
+
+                                                Try
+                                                    dLineTot = dPrice * dQty
+                                                    dTotPrice = dTotPrice + dLineTot
+                                                Catch ex As Exception
+                                                    dTotPrice = dTotPrice
+                                                End Try
+
+                                        End Select
+                                    Next
+
+                                    jsArItems.Add(jsItem) 'Add the item to the MFO items list
 
 
-                        End Select
+                                Case CIS_API.ProductListItemType.QUESTIONPART_TYPE
+
+
+                            End Select
 
 
 next_item:
-                    Next
+                        Next
 
-            End Select
+                End Select
 
-        Next 'Configuration Product List Item (Questions and items)
+            Next 'Configuration Product List Item (Questions and items)
 
-        sLoc = "7.0"
-
-
-        jsMFO("Items") = jsArItems
-
-        'Add the sales order
-        jsSalesOrder = New JsonObject
-        jsSalesOrder("U_DocEntry") = iDocEntry.ToString
-        jsSalesOrder("U_DocNo") = iDocNum.ToString
-        jsSalesOrder("U_LineNo") = i
-        jsSalesOrder("U_ItemCode") = BomItemCode
-        jsSalesOrder("U_ItemName") = oProducListConfig.ModelDescription
-        jsSalesOrder("U_Quantity") = dBomQuantity
-        jsSalesOrder("U_WhseCode") = "01" '????????????????????
-        jsSalesOrder("U_IsViaMRP") = "No"
-        jsSalesOrder("U_LineNo") = LineNum
-
-        jsArSalesOrders.Add(jsSalesOrder)
-        jsMFO("SalesOrders") = jsArSalesOrders
+            sLoc = "7.0"
 
 
-        sLoc = "8.0"
+            jsMFO("Items") = jsArItems
+
+            'Add the sales order to the MFO
+            jsSalesOrder = New JsonObject
+            jsSalesOrder("U_DocEntry") = iDocEntry.ToString
+            jsSalesOrder("U_DocNo") = iDocNum.ToString
+            jsSalesOrder("U_LineNo") = i
+            jsSalesOrder("U_ItemCode") = BomItemCode
+            jsSalesOrder("U_ItemName") = oProducListConfig.ModelDescription
+            jsSalesOrder("U_Quantity") = dBomQuantity
+            jsSalesOrder("U_WhseCode") = "01" '????????????????????
+            jsSalesOrder("U_IsViaMRP") = "No"
+            jsSalesOrder("U_LineNo") = LineNum
+
+            jsArSalesOrders.Add(jsSalesOrder)
+            jsMFO("SalesOrders") = jsArSalesOrders
 
 
-        ''Add the routings and resources. 
-        sBOMBaseCode = GetBOMBaseCode(BomItemCode)
-        'get the production process
+            sLoc = "8.0"
 
 
-        jsProductionProcess = getProductionProcess(sBOMBaseCode)
-        jsArProductionProcess = jsProductionProcess("CT_PF_BOM12Collection")
-        jsArProductionResources = jsProductionProcess("CT_PF_BOM16Collection")
+            ''Add the routings and resources. 
+            sBOMBaseCode = GetBOMBaseCode(BomItemCode)
+            'get the production process
 
-        jsArRoutingsOperations = New Json.JsonArray
-        For iPrd = 0 To jsArProductionProcess.Length - 1
 
-            sLoc = "8.0." & (iPrd + 1).ToString
+            jsProductionProcess = getProductionProcess(sBOMBaseCode)
+            jsArProductionProcess = jsProductionProcess("CT_PF_BOM12Collection")
+            jsArProductionResources = jsProductionProcess("CT_PF_BOM16Collection")
 
-            jsProductionProcess = jsArProductionProcess(iPrd)
-            jsRoutingOperation = New Json.JsonObject
-            jsRoutingOperation("U_MorCode") = jsProductionProcess("U_BomCode")
-            jsRoutingOperation("U_RevCode") = jsProductionProcess("U_RevCode")
-            jsRoutingOperation("U_RtgCode") = jsProductionProcess("U_RtgCode")
-            jsRoutingOperation("U_RtgOprCode") = jsProductionProcess("U_RtgOprCode")
-            jsRoutingOperation("U_OprCode") = jsProductionProcess("U_OprCode")
-            sSeq = ((iPrd + 1) * 10).ToString
-            jsRoutingOperation("U_OprSequence") = sSeq
-            jsArRoutingsOperationsResources = New JsonArray
+            jsArRoutingsOperations = New Json.JsonArray
+            For iPrd = 0 To jsArProductionProcess.Length - 1
 
-            RtgOprCode = jsProductionProcess("U_RtgOprCode").ToString
+                sLoc = "8.0." & (iPrd + 1).ToString
 
-            For iRsc = 0 To jsArProductionResources.Length - 1
+                jsProductionProcess = jsArProductionProcess(iPrd)
+                jsRoutingOperation = New Json.JsonObject
+                jsRoutingOperation("U_MorCode") = jsProductionProcess("U_BomCode")
+                jsRoutingOperation("U_RevCode") = jsProductionProcess("U_RevCode")
+                jsRoutingOperation("U_RtgCode") = jsProductionProcess("U_RtgCode")
+                jsRoutingOperation("U_RtgOprCode") = jsProductionProcess("U_RtgOprCode")
+                jsRoutingOperation("U_OprCode") = jsProductionProcess("U_OprCode")
+                sSeq = ((iPrd + 1) * 10).ToString
+                jsRoutingOperation("U_OprSequence") = sSeq
+                jsArRoutingsOperationsResources = New JsonArray
 
-                jsProductionResource = jsArProductionResources(iRsc)
-                RtgOprCode2 = jsProductionResource("U_RtgOprCode").ToString
-                If RtgOprCode = RtgOprCode2 Then
-                    jsRoutingOperationsResource = New JsonObject
-                    jsRoutingOperationsResource("U_MorCode") = jsProductionResource("U_BomCode")
-                    jsRoutingOperationsResource("U_RevCode") = jsProductionResource("U_RevCode")
-                    jsRoutingOperationsResource("U_RscCode") = jsProductionResource("U_RscCode")
-                    jsRoutingOperationsResource("U_RtgOprRscCode") = jsProductionResource("U_RtgOprRscCode")
-                    jsRoutingOperationsResource("U_RunTime") = jsProductionResource("U_RunTime")
-                    jsArRoutingsOperationsResources.Add(jsRoutingOperationsResource)
-                End If
+                RtgOprCode = jsProductionProcess("U_RtgOprCode").ToString
+
+                For iRsc = 0 To jsArProductionResources.Length - 1
+
+                    jsProductionResource = jsArProductionResources(iRsc)
+                    RtgOprCode2 = jsProductionResource("U_RtgOprCode").ToString
+                    If RtgOprCode = RtgOprCode2 Then
+                        jsRoutingOperationsResource = New JsonObject
+                        jsRoutingOperationsResource("U_MorCode") = jsProductionResource("U_BomCode")
+                        jsRoutingOperationsResource("U_RevCode") = jsProductionResource("U_RevCode")
+                        jsRoutingOperationsResource("U_RscCode") = jsProductionResource("U_RscCode")
+                        jsRoutingOperationsResource("U_RtgOprRscCode") = jsProductionResource("U_RtgOprRscCode")
+                        jsRoutingOperationsResource("U_RunTime") = jsProductionResource("U_RunTime")
+                        jsArRoutingsOperationsResources.Add(jsRoutingOperationsResource)
+                    End If
+
+                Next
+
+                jsRoutingOperation("RoutingOperationResources") = jsArRoutingsOperationsResources
+                jsArRoutingsOperations.Add(jsRoutingOperation)
 
             Next
 
-            jsRoutingOperation("RoutingOperationResources") = jsArRoutingsOperationsResources
-            jsArRoutingsOperations.Add(jsRoutingOperation)
+            jsMFO("RoutingOperations") = jsArRoutingsOperations
 
-        Next
+            jsNewMFO = POSTMfgOrd(jsMFO)
 
-        jsMFO("RoutingOperations") = jsArRoutingsOperations
+            If IsNothing(jsNewMFO) Then
+                Dim ex1 As New Exception("MFO Failed! Order: " & iDocNum.ToString & " Line:" & i.ToString & " BOM: " & BomItemCode)
+                Throw ex1
+            End If
 
-        jsNewMFO = POSTMfgOrd(jsMFO)
 
+        Catch ex As Exception
+            'CreateOneMFO
+            Dim ex1 As New Exception("CreateOneMFO " & sLineMsg)
+            Throw ex1
 
-        ''Update Sales Order Line with U_DocEntry and U_DocNum from the new Manufacturing Order.
-        'b1Line("U_DocEntry") = jsNewMFO("DocEntry")
-        'b1Line("U_DocNum") = jsNewMFO("DocNum")
-        'b1Lines(i) = b1Line
-        'b1Order("DocumentLines") = b1Lines
+        End Try
 
 
     End Function
@@ -8683,6 +8700,7 @@ WriteOneLine:
         'Dim smartpartArray As JsonArray
         Dim smartpartItem As JsonObject
         Dim sTempItem As String
+        Dim sNewItemCode As String
 
         sBOM = ""
 
@@ -9215,8 +9233,6 @@ next_item:
 
             IsItABuyItem(bBuy, sFirstItemCode)
 
-
-
             sLoc = "30"
 
             If sBomType = "SPOrder" Then
@@ -9276,7 +9292,13 @@ next_item:
 
                 sLoc = "30.2"
 
-                sDescription = HandleItemDescription(oProducListConfig, B1_Desc_1, B1_Desc_2, sFirstItemGroup, sFirstItemDesc, sBOM, sSmartpartDesc)
+                If sBOM = "" And bItemFound = False Then
+                    sNewItemCode = CreateBOM_Id(oCompany)
+                Else
+                    sNewItemCode = sBOM
+                End If
+
+                sDescription = HandleItemDescription(oProducListConfig, B1_Desc_1, B1_Desc_2, sFirstItemGroup, sFirstItemDesc, sNewItemCode, sSmartpartDesc)
 
                 sLoc = "40"
                 If bItemFound = True Then
@@ -9410,7 +9432,12 @@ next_item:
                     Else
                         'Not Smartpart
                         If sBOM = "" Then
-                            sBOM = CreateBOM_Id(oCompany)
+                            If sNewItemCode = "" Then
+                                sBOM = CreateBOM_Id(oCompany)
+                            Else
+                                sBOM = sNewItemCode
+                            End If
+
                         End If
 
                     End If
@@ -9931,7 +9958,6 @@ Next_item1:
                 Dim sCommand As String, jsObj, jsItem As JsonObject, jsItems As JsonArray
 
                 'Items?$select=ItemCode&$filter=startswith(U_JC1BOM,';ItemId:A00004;Quantity:1') and ItemCode eq 'CBM1000001'
-
                 sCommand = "Items?$select=ItemCode&$filter=startswith(U_JC1BOM,'" & sJC1BOM.Trim & "')"
                 If sItemCode.Trim <> "" Then
                     sCommand &= " and ItemCode eq '" & sItemCode.Trim & "'"
