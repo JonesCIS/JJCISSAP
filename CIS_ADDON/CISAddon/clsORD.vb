@@ -124,6 +124,7 @@ Public Class clsORD
     Public sBomUOM As String
     Public sUOMArray() As String
     Public bFrtCostZn As Boolean
+    Public sTestCompany As String = "SBOTESTUS"
 
     Public Enum CISAPIEncrType
         NONE
@@ -6925,7 +6926,8 @@ Next_Field:
         Dim oColXML, oCol As SAPbouiCOM.Column, oMatrix As SAPbouiCOM.Matrix, oEdit As SAPbouiCOM.EditText
         Dim sCID, sResult, sParameters As String
         Dim oDBDS As SAPbouiCOM.DBDataSource, iDocEntry As Integer
-        Dim jsParameters, jsData As JsonObject
+        Dim jsParameters, jsData As JsonObject, jsMsgArray As JsonArray
+        Dim jsResult As JsonObject
 
         Try
 
@@ -6942,6 +6944,9 @@ Next_Field:
 
             oDBDS = oForm.DataSources.DBDataSources.Item("ORDR")
             iDocEntry = oDBDS.GetValue("DocEntry", 0)
+            If oCompany.CompanyDB = sTestCompany Then
+                iDocEntry = 1376
+            End If
 
             jsData = New JsonObject
             'jsData("cid") = sCID
@@ -6953,9 +6958,25 @@ Next_Field:
             sParameters = jsParameters.ToString
 
             'Call the web service
-            sResult = Call_CIS_B1_WS("PROVISIONORDER", jsParameters.ToString, "ORDR")
+            jsResult = Call_CIS_B1_WS("PROVISIONORDER", jsParameters.ToString, "ORDR", sResult)
+            Dim sSuccess As String
 
-            oApplication.SetStatusBarMessage("Mfg Orders Created - Refresh Form " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+            sSuccess = jsResult("success")
+            If sSuccess = True Then
+                oApplication.SetStatusBarMessage("Mfg Orders Created - Refresh Form " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+            Else
+                jsMsgArray = jsResult("errMessages")
+                If jsMsgArray.Count > 0 Then
+                    oApplication.SetStatusBarMessage("Mfg Orders Error - Refresh Form " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
+                Else
+                    oApplication.SetStatusBarMessage("Mfg Orders Error - Refresh Form " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
+                End If
+
+            End If
+
+
+
+
 
             'Refresh the form
 
@@ -6967,8 +6988,8 @@ Next_Field:
             oForm.Freeze(False)
         End Try
     End Sub
-    Public Function Call_CIS_B1_WS(sPath As String, sParameters As String, sSource As String) As String
-        Dim sExtUrl, sExtKey1, sParametersEncrypted, sData, sHandshake, sResult, sJSON As String, oB1ToCIS_WS As B1ToCIS_WS
+    Public Function Call_CIS_B1_WS(sPath As String, sParameters As String, sSource As String, ByRef sResult As String) As JsonObject
+        Dim sExtUrl, sExtKey1, sParametersEncrypted, sData, sHandshake, sJSON As String, oB1ToCIS_WS As B1ToCIS_WS
         Dim sb As StringBuilder, sSynch As String, bSkip As Boolean
         Dim sEncrypted, sDecrypted, sYN As String, jsObj As Json.JsonObject
 
@@ -7013,12 +7034,9 @@ Next_Field:
         End Try
 
 
-        If sResult.Substring(0, 16) = "{""success"":false" Then
-            Dim ex1 As New Exception("oB1ToCIS_WS.Perform Result: " & sDecrypted)
-            Throw ex1
-        End If
+        sResult = sDecrypted
 
-        Return sDecrypted
+        Return jsObj
 
 
 

@@ -126,7 +126,7 @@ Public Class clsCISDLL2
     Public sBOMUpdPr As String
     Public sBOMUpdCs As String
     'This is to handle 
-    Public sTestCompany As String = "SBOTESTUS"
+
     Private dCISHdrDiscountPct As Double
     Public sBomUOM As String
     Public sUOMArray() As String
@@ -146,6 +146,7 @@ Public Class clsCISDLL2
     Public sAnswerText2 As String = ""
     Public bFrtCostZn As Boolean
     Public sCustomDet As String
+    Public sTestCompany As String = "SBOTESTUS"
 
     Public Enum CISAPIEncrType
         NONE
@@ -945,7 +946,7 @@ WriteOneLine:
 
 
     End Function
-    Public Function ProvisionOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String), sPFDetails As String, ByRef sMessages As List(Of String))
+    Public Function ProvisionOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String), sPFDetails As String)
         Dim jPFCreds As JsonObject, sPFCreds() As String, sOneConfig As String, sOneSplit() As String, sUrl, sBOMBaseCode As String, i, j As Integer
         Dim dBomQuantity As Double, pfObj, jsMFO, jsMFO_SalesOrder, jsItem, jsRoutingOperations, jsRoutingOperationsResource As JsonObject, jsArItems, jsArSalesOrders, jsArRoutingsOperations, jsArRoutingsOperationsResources As JsonArray
         Dim BomQuantity As Jayrock.Json.JsonNumber, vType
@@ -962,9 +963,10 @@ WriteOneLine:
         Dim sJC1BOM As String, sSeg, sLineSeg, sLineMsg As String, dPrice, dQty, dLineTot As Double
         Dim OneExtraField As CIS_API.T_FIELDDATA, sFieldName As String, sFieldValue As String
         Dim iFieldValue, iMfoDocentry As Integer, dFieldValue, dFeet, dInches As Double, sItemCode As String, bFirstItem As Boolean
-        Dim jsNewMFO As JsonObject
+        Dim jsNewMFO As JsonObject, oMsgArray As JsonArray, oMsg As JsonObject
         Dim updatedB1Order, jsProductionProcess As Json.JsonObject
-        Dim objReturn As JsonObject, docDueDate As Date, LineNum As Integer, sLoc As String = ""
+        Dim objReturn As JsonObject, docDueDate As Date, LineNum As Integer, sLoc As String = "", sOneMsg As String
+        Dim ErrMsgs As JsonArray
 
 
         'Called after new order has been created in B1
@@ -977,7 +979,7 @@ WriteOneLine:
         Try
             jPFCreds = New JsonObject
             objReturn = New JsonObject
-            sMessages = New List(Of String)
+            oMsgArray = New JsonArray
 
             objparameters = obj("parameters")
             Try
@@ -1086,11 +1088,11 @@ WriteOneLine:
                     jsNewMFO = CreateOneMFO(b1Line, i, DocEntry, DocNum, sLineMsg)
                 Catch ex As Exception
                     'Issue message and go to next item
-                    sMessages.Add(sLineMsg)
+                    oMsg = New JsonObject
+                    oMsg(oMsgArray.Count) = sLineMsg
+                    oMsgArray.Add(oMsg)
                     GoTo NextSaleLine
                 End Try
-
-
 
                 'Update Sales Order Line with U_DocEntry and U_DocNum from the new Manufacturing Order.
                 b1Line("U_DocEntry") = jsNewMFO("DocEntry")
@@ -1119,10 +1121,22 @@ NextSaleLine:
 
             'Return success
 
-            objReturn("success") = True
-            objReturn("resultcode") = 200
+            If oMsgArray.Count > 0 Then
+
+                objReturn("success") = False
+                objReturn("resultcode") = 500
+                objReturn("errMessages") = oMsgArray
+
+            Else
+
+                objReturn("success") = True
+                objReturn("resultcode") = 200
+            End If
+
+
             objReturn("docentry") = DocEntry
             objReturn("deliverydate") = docDueDate.ToString("yyy-MM-dd")
+
             Return objReturn.ToString
 
 
@@ -1357,8 +1371,8 @@ next_item:
 
         Catch ex As Exception
             'CreateOneMFO
-            sLineMsg = ex.Message
-            Dim ex1 As New Exception("CreateOneMFO Order: " & iDocNum.ToString & " Line:" & i.ToString & sLineMsg)
+            sLineMsg = "Order: " & iDocNum.ToString & " Line:" & (i + 1).ToString & " " & ex.Message
+            Dim ex1 As New Exception("CreateOneMFO  " & sLineMsg)
             Throw ex1
 
         End Try
@@ -1454,7 +1468,7 @@ next_item:
             sCustomerTaxable = "N"
             If cardcode.Trim <> "" Then
                 sCommand = "BusinessPartners('" & cardcode & "')?$select=VatLiable,PriceListNum"
-                jsBP = Get_PostJson("GET", sCommand)
+            jsBP = Get_PostJson("GET", sCommand)
                 If IsNothing(jsBP) Then
                     Dim ex As New Exception("Invalid Cusomer: " & cardcode)
                     Throw ex
@@ -3434,9 +3448,15 @@ Curr_return:
                 strError = ""
             End If
 
-            s = "Get_PostJson: " & strError & ex.Message & " Method:" & sMethod & " Command" & Left(strCommandType, 300) & " ProcessForce=" & bPf.ToString
+            If strError = "" Then
+                strError = ex.Message
+            End If
+
+            s = "Get_PostJson: " & strError & " Method:" & sMethod & " Command" & Left(strCommandType, 300) & " ProcessForce=" & bPf.ToString
             Try
-                s &= " Inner Exception: " & ex.InnerException.Message
+                If strError.Trim = "" Then
+                    s &= " Inner Exception: " & ex.InnerException.Message
+                End If
             Catch
             End Try
             Dim ex1 As New Exception(s)

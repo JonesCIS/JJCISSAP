@@ -665,7 +665,7 @@ process:
 
                     sPFDetails = System.Configuration.ConfigurationManager.AppSettings("ProcessForce")
 
-                    s = oCISDLL2.ProvisionOrder(source, w, obj, slCreds, sPFDetails, sMessages)
+                    s = oCISDLL2.ProvisionOrder(source, w, obj, slCreds, sPFDetails)
                 ElseIf operation = OP_COPYCONFIGURATION Then
 
                     s = oCISDLL2.CopyCISConfigurationSL(source, w, obj, slCreds)
@@ -707,7 +707,7 @@ process:
                 InsertJC1Log(operation, s, "RESULT")
             End If
 
-            s2 = HandleReturnString(s, sw, source, sTime, sMessages)
+            s2 = HandleReturnString(s, sw, source, sTime)
             Return s2
 
         Catch ex As Exception
@@ -730,7 +730,7 @@ process:
                 End If
                 'InsertJC1Log(operation, ex.Message, "ERROR")
 
-                s = HandleReturnString(w.ToString, sw, source, sTime, sMessages)
+                s = HandleReturnString(w.ToString, sw, source, sTime)
                 Return s
 
             Catch ex1 As Exception
@@ -748,10 +748,8 @@ process:
         End Try
 
     End Function
-    Private Function HandleReturnString(s As String, sw As StreamWriter, source As String, sTime As String, sMessages As List(Of String)) As String
+    Private Function HandleReturnString(s As String, sw As StreamWriter, source As String, sTime As String) As String
         Dim sUnencrypted As String = "", CISAPIEncr As clsCISDLL2.CISAPIEncrType
-
-        Dim s2 = sMessages.ToString
 
         Try
             CISAPIEncr = oCISDLL2.CISAPIEncr
