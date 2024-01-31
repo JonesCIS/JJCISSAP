@@ -945,9 +945,9 @@ WriteOneLine:
 
 
     End Function
-    Public Function ProvisionOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String), sPFDetails As String) As String
+    Public Function ProvisionOrder(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String), sPFDetails As String, ByRef sMessages As List(Of String))
         Dim jPFCreds As JsonObject, sPFCreds() As String, sOneConfig As String, sOneSplit() As String, sUrl, sBOMBaseCode As String, i, j As Integer
-        Dim dBomQuantity As Double, pfObj, jsMFO, jsSalesOrder, jsItem, jsRoutingOperations, jsRoutingOperationsResource As JsonObject, jsArItems, jsArSalesOrders, jsArRoutingsOperations, jsArRoutingsOperationsResources As JsonArray
+        Dim dBomQuantity As Double, pfObj, jsMFO, jsMFO_SalesOrder, jsItem, jsRoutingOperations, jsRoutingOperationsResource As JsonObject, jsArItems, jsArSalesOrders, jsArRoutingsOperations, jsArRoutingsOperationsResources As JsonArray
         Dim BomQuantity As Jayrock.Json.JsonNumber, vType
         Dim objparameters As JsonObject, DocEntry, DocNum, JC1CfgID, BomItemCode As String, b1Order, b1Line As JsonObject, b1Lines As JsonArray
         Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
@@ -961,10 +961,11 @@ WriteOneLine:
         Dim oProductListPartQuestion As CIS_API.clsProductListPartQuestion
         Dim sJC1BOM As String, sSeg, sLineSeg, sLineMsg As String, dPrice, dQty, dLineTot As Double
         Dim OneExtraField As CIS_API.T_FIELDDATA, sFieldName As String, sFieldValue As String
-        Dim iFieldValue As Integer, dFieldValue, dFeet, dInches As Double, sItemCode As String, bFirstItem As Boolean
-        Dim jsNewMFO As JsonObject, iSequence, r1, r2 As Integer
+        Dim iFieldValue, iMfoDocentry As Integer, dFieldValue, dFeet, dInches As Double, sItemCode As String, bFirstItem As Boolean
+        Dim jsNewMFO As JsonObject
         Dim updatedB1Order, jsProductionProcess As Json.JsonObject
         Dim objReturn As JsonObject, docDueDate As Date, LineNum As Integer, sLoc As String = ""
+
 
         'Called after new order has been created in B1
         'Loops through line items and created Mfg Order for every line - (Or Changes?)
@@ -976,6 +977,7 @@ WriteOneLine:
         Try
             jPFCreds = New JsonObject
             objReturn = New JsonObject
+            sMessages = New List(Of String)
 
             objparameters = obj("parameters")
             Try
@@ -1020,10 +1022,11 @@ WriteOneLine:
             strPFServiceURL = sUrl
             pfObj = loginPFApi(jPFCreds)
 
-            If IsProvisioned(DocEntry) Then
-                Dim ex1 As New Exception("Order Already Provisioned!")
-                Throw ex1
-            End If
+            'Need to check individual lines - Order could be partially provisioned
+            'If IsProvisioned(DocEntry) Then
+            '    Dim ex1 As New Exception("Order Already Provisioned!")
+            '    Throw ex1
+            'End If
 
             sLoc = "3.0"
 
@@ -1053,7 +1056,7 @@ WriteOneLine:
 
             sLoc = "6.0"
             '
-            DocNum = b1Order("DocNum")
+            DocNum = b1Order("DocNum").ToString
             objReturn("success") = True
             objReturn("resultcode") = 200
             objReturn("DocEntry") = DocEntry
@@ -1063,19 +1066,27 @@ WriteOneLine:
             docDueDate = b1Order("DocDueDate")
             b1Lines = b1Order("DocumentLines")
 
+            jsMFO_SalesOrder = New JsonObject
+            jsMFO_SalesOrder("U_DocEntry") = b1Order("DocEntry")
+            jsMFO_SalesOrder("U_DocNo") = b1Order("DocNum")
+
             'loop through lines and create mfg orders
             For i = 0 To b1Lines.Length - 1
+
                 sLoc = sLoc & "." & i.ToString
                 ''For Each Bom create the mfg order from the template
                 ''Get the BOM Base Code
                 b1Line = b1Lines(i)
-                jsSalesOrder("U_DocEntry") = b1Order("DocEntry")
-                jsSalesOrder("U_DocNo") = b1Order("DocNum")
+
+                If IsProvisioned(DocEntry, i, iMfoDocentry) Then
+                    GoTo NextSaleLine
+                End If
 
                 Try
                     jsNewMFO = CreateOneMFO(b1Line, i, DocEntry, DocNum, sLineMsg)
                 Catch ex As Exception
                     'Issue message and go to next item
+                    sMessages.Add(sLineMsg)
                     GoTo NextSaleLine
                 End Try
 
@@ -1346,7 +1357,8 @@ next_item:
 
         Catch ex As Exception
             'CreateOneMFO
-            Dim ex1 As New Exception("CreateOneMFO " & sLineMsg)
+            sLineMsg = ex.Message
+            Dim ex1 As New Exception("CreateOneMFO Order: " & iDocNum.ToString & " Line:" & i.ToString & sLineMsg)
             Throw ex1
 
         End Try
@@ -7484,19 +7496,24 @@ InvalidCustomer:
         End Try
 
     End Function
-    Public Function IsProvisioned(DocEntry As Integer) As Boolean
+    Public Function IsProvisioned(DocEntry As Integer, iLine As Integer, ByRef iMfoDocEntry As Integer) As Boolean
         Dim sCommand, sQuery As String, obj As Object
         Dim jsValues As JsonArray
         Dim jsBody As New JsonObject
         Dim jsObj As JsonObject
 
+        iMfoDocEntry = 0
+
         Try
             sCommand = "/api/SqlQuery"
-            sQuery = "select ""DocEntry"" from ""@CT_PF_MOR6"" where  ""U_DocEntry"" = " & DocEntry.ToString
+            sQuery = "select ""DocEntry"", ""LineId"" from ""@CT_PF_MOR6"" where ""U_DocEntry"" = " & DocEntry.ToString
+            sQuery &= " and ""U_LineNo"" = " & iLine.ToString
             jsBody("Query") = sQuery
             jsObj = Get_PostJson("POST", sCommand, jsBody.ToString, "application/json", 0, True)
             jsValues = jsObj("value")
             If jsValues.Count > 0 Then
+                jsObj = jsValues(0)
+                iMfoDocEntry = jsObj("DocEntry")
                 Return True
             Else
                 Return False

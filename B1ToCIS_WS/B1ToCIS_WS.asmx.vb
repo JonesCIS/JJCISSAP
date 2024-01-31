@@ -78,7 +78,9 @@ Public Class B1ToCIS_WS
         Dim dtEnd, dtLoggedIn As Date, sTime As String = ""
         Dim dDiff As Double, lDiff As Long
         Dim oBody As Jayrock.Json.JsonObject
-        'Dim oCISDLL2 As clsCISDLL2
+        Dim sMessages As List(Of String)
+
+        sMessages = New List(Of String)
         dtCallStart = Now
 
         If handshake.Trim = "" Then
@@ -663,7 +665,7 @@ process:
 
                     sPFDetails = System.Configuration.ConfigurationManager.AppSettings("ProcessForce")
 
-                    s = oCISDLL2.ProvisionOrder(source, w, obj, slCreds, sPFDetails)
+                    s = oCISDLL2.ProvisionOrder(source, w, obj, slCreds, sPFDetails, sMessages)
                 ElseIf operation = OP_COPYCONFIGURATION Then
 
                     s = oCISDLL2.CopyCISConfigurationSL(source, w, obj, slCreds)
@@ -705,7 +707,7 @@ process:
                 InsertJC1Log(operation, s, "RESULT")
             End If
 
-            s2 = HandleReturnString(s, sw, source, sTime)
+            s2 = HandleReturnString(s, sw, source, sTime, sMessages)
             Return s2
 
         Catch ex As Exception
@@ -728,7 +730,7 @@ process:
                 End If
                 'InsertJC1Log(operation, ex.Message, "ERROR")
 
-                s = HandleReturnString(w.ToString, sw, source, sTime)
+                s = HandleReturnString(w.ToString, sw, source, sTime, sMessages)
                 Return s
 
             Catch ex1 As Exception
@@ -746,8 +748,10 @@ process:
         End Try
 
     End Function
-    Private Function HandleReturnString(s As String, sw As StreamWriter, source As String, sTime As String) As String
+    Private Function HandleReturnString(s As String, sw As StreamWriter, source As String, sTime As String, sMessages As List(Of String)) As String
         Dim sUnencrypted As String = "", CISAPIEncr As clsCISDLL2.CISAPIEncrType
+
+        Dim s2 = sMessages.ToString
 
         Try
             CISAPIEncr = oCISDLL2.CISAPIEncr
