@@ -6925,28 +6925,24 @@ Next_Field:
     Private Sub CreateProcessForceMFO(oForm As SAPbouiCOM.Form, iRow As Integer)
         Dim oColXML, oCol As SAPbouiCOM.Column, oMatrix As SAPbouiCOM.Matrix, oEdit As SAPbouiCOM.EditText
         Dim sCID, sResult, sParameters As String
-        Dim oDBDS As SAPbouiCOM.DBDataSource, iDocEntry As Integer
-        Dim jsParameters, jsData As JsonObject, jsMsgArray As JsonArray
-        Dim jsResult As JsonObject
+        Dim oDBDS As SAPbouiCOM.DBDataSource, iDocEntry, iDocNum As Integer
+        Dim jsParameters, jsData, jsErrMsg As JsonObject, jsMsgArray As JsonArray
+        Dim jsResult As JsonObject, i As Integer
+        Dim sSuccess, sErrMsg As String, sMsg As String
 
         Try
 
             'oForm.Freeze(True)
-
-            oApplication.SetStatusBarMessage("Creating Mfg Orders ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
-
-            'Get the configuration Id and DocEntry
-            'oMatrix = oForm.Items.Item("38").Specific
-            'oCol = oMatrix.Columns.Item("U_JC1CfgID")
-            'oEdit = oCol.Cells.Item(iRow).Specific
-            'sCID = oEdit.Value
-
-
             oDBDS = oForm.DataSources.DBDataSources.Item("ORDR")
             iDocEntry = oDBDS.GetValue("DocEntry", 0)
+            iDocNum = oDBDS.GetValue("DocNum", 0)
             If oCompany.CompanyDB = sTestCompany Then
                 iDocEntry = 1376
             End If
+
+
+            oApplication.SetStatusBarMessage("Creating Mfg Orders for Order: " & iDocNum.ToString, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+
 
             jsData = New JsonObject
             'jsData("cid") = sCID
@@ -6959,27 +6955,28 @@ Next_Field:
 
             'Call the web service
             jsResult = Call_CIS_B1_WS("PROVISIONORDER", jsParameters.ToString, "ORDR", sResult)
-            Dim sSuccess As String
+
 
             sSuccess = jsResult("success")
-            If sSuccess = True Then
+            If UCase(sSuccess) = "TRUE" Then
                 oApplication.SetStatusBarMessage("Mfg Orders Created - Refresh Form " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
             Else
                 jsMsgArray = jsResult("errMessages")
-                If jsMsgArray.Count > 0 Then
-                    oApplication.SetStatusBarMessage("Mfg Orders Error - Refresh Form " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
+                If IsNothing(jsMsgArray) Then
+                    oApplication.SetStatusBarMessage("MFO Error: " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
+                ElseIf jsMsgArray.Count > 0 Then
+                    For i = 0 To jsMsgArray.Count - 1
+                        jsErrMsg = jsMsgArray(i)
+                        sErrMsg = jsErrMsg(i.ToString)
+                        oApplication.SetStatusBarMessage("MFO Error: " & sErrMsg, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
+                    Next
+                    oApplication.SetStatusBarMessage("Mfg Orders Completed with Errors - Refresh Form. Order: " & iDocNum.ToString, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
                 Else
-                    oApplication.SetStatusBarMessage("Mfg Orders Error - Refresh Form " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
+                    oApplication.SetStatusBarMessage("MFO Error: " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
                 End If
 
+
             End If
-
-
-
-
-
-            'Refresh the form
-
 
         Catch ex As Exception
             Throw ex

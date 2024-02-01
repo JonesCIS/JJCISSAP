@@ -966,7 +966,6 @@ WriteOneLine:
         Dim jsNewMFO As JsonObject, oMsgArray As JsonArray, oMsg As JsonObject
         Dim updatedB1Order, jsProductionProcess As Json.JsonObject
         Dim objReturn As JsonObject, docDueDate As Date, LineNum As Integer, sLoc As String = "", sOneMsg As String
-        Dim ErrMsgs As JsonArray
 
 
         'Called after new order has been created in B1
