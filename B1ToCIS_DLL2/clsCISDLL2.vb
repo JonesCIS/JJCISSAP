@@ -160,7 +160,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.25"
+        sVersion = "18.26"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -964,7 +964,7 @@ WriteOneLine:
         Dim OneExtraField As CIS_API.T_FIELDDATA, sFieldName As String, sFieldValue As String
         Dim iFieldValue, iMfoDocentry As Integer, dFieldValue, dFeet, dInches As Double, sItemCode As String, bFirstItem As Boolean
         Dim jsNewMFO As JsonObject, oMsgArray As JsonArray, oMsg As JsonObject
-        Dim updatedB1Order, jsProductionProcess As Json.JsonObject
+        Dim updatedB1Order, jsProductionProcess As Json.JsonObject, sRqDate As String, dtRqDate As Date
         Dim objReturn As JsonObject, docDueDate As Date, LineNum As Integer, sLoc As String = "", sOneMsg As String
 
 
@@ -1071,6 +1071,11 @@ WriteOneLine:
             jsMFO_SalesOrder("U_DocEntry") = b1Order("DocEntry")
             jsMFO_SalesOrder("U_DocNo") = b1Order("DocNum")
 
+            '***Determine requested production date here
+
+            dtRqDate = Now.AddDays(1)
+            sRqDate = dtRqDate.ToString("yyyy-MM-dd")
+
             'loop through lines and create mfg orders
             For i = 0 To b1Lines.Length - 1
 
@@ -1084,7 +1089,7 @@ WriteOneLine:
                 End If
 
                 Try
-                    jsNewMFO = CreateOneMFO(b1Line, i, DocEntry, DocNum, sLineMsg)
+                    jsNewMFO = CreateOneMFO(b1Line, i, DocEntry, DocNum, sLineMsg, sRqDate)
                 Catch ex As Exception
                     'Issue message and go to next item
                     oMsg = New JsonObject
@@ -1093,10 +1098,11 @@ WriteOneLine:
                     GoTo NextSaleLine
                 End Try
 
-                'Update Sales Order Line with U_DocEntry and U_DocNum from the new Manufacturing Order.
-                b1Line("U_DocEntry") = jsNewMFO("DocEntry")
-                b1Line("U_DocNum") = jsNewMFO("DocNum")
-                b1Order("DocumentLines") = b1Lines
+                'Not Needed - ProcessForce updates the sale with the MFO
+                ' Update Sales Order Line with U_DocEntry And U_DocNum from the New Manufacturing Order.
+                'b1Line("U_DocEntry") = jsNewMFO("DocEntry")
+                'b1Line("U_DocNum") = jsNewMFO("DocNum")
+                'b1Order("DocumentLines") = b1Lines
 NextSaleLine:
 
 
@@ -1105,14 +1111,12 @@ NextSaleLine:
 
             sLoc = "9.0"
 
-            '***Determine the expected delivery/production date here
-            'DeliveryDate = ???
-            'DeliveryDate = "20230131"
+
 
             'Update B1 Order
-            updatedB1Order = New Json.JsonObject
-            updatedB1Order("Document_Lines") = b1Lines
-            handleB1Order(DocEntry, updatedB1Order)
+            'updatedB1Order = New Json.JsonObject
+            'updatedB1Order("Document_Lines") = b1Lines
+            'handleB1Order(DocEntry, updatedB1Order)
             'Return updatedB1Order.ToString
 
 
@@ -1148,7 +1152,7 @@ NextSaleLine:
 
 
     End Function
-    Public Function CreateOneMFO(b1Line As JsonObject, i As Integer, iDocEntry As Integer, iDocNum As Integer, ByRef sLineMsg As String) As JsonObject
+    Public Function CreateOneMFO(b1Line As JsonObject, i As Integer, iDocEntry As Integer, iDocNum As Integer, ByRef sLineMsg As String, sRqDate As String) As JsonObject
         Dim sLoc, JC1CfgID As String
         Dim jsSalesOrder, jsItem As JsonObject
         Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
@@ -1167,7 +1171,7 @@ NextSaleLine:
         Dim jsRoutingOperation, jsProductionResource As Json.JsonObject, iPrd, iRsc As Integer, sSeq As String
         Dim jsArProductionProcess, jsArProductionResources As JsonArray
         Dim jsProductionProcess, jsRoutingOperationsResource, jsNewMFO As JsonObject, jsArRoutingsOperations, jsArRoutingsOperationsResources As JsonArray
-        Dim RtgOprCode, RtgOprCode2 As String
+        Dim RtgOprCode, RtgOprCode2
 
         sLineMsg = ""
 
@@ -1185,16 +1189,17 @@ NextSaleLine:
             jsArItems = New JsonArray
             jsArSalesOrders = New JsonArray
 
-
             BomItemCode = b1Line("ItemCode") ''Bom
             BomQuantity = b1Line("Quantity")
             LineNum = CInt(b1Line("LineNum").ToString)
             dBomQuantity = BomQuantity.ToDouble
 
+            'jsMFO("U_Status") = "SC"
+            jsMFO("U_RequiredDate") = sRqDate
             jsMFO("U_ItemCode") = BomItemCode
             jsMFO("U_Quantity") = dBomQuantity
             jsMFO("U_Description") = oProducListConfig.ModelDescription
-            jsMFO("U_Remarks") = "From SANA"
+            jsMFO("U_Remarks") = "From CIS"
             jsMFO("U_Revision") = "code00" ''might have to look this up????
 
 
@@ -1366,6 +1371,8 @@ next_item:
                 Dim ex1 As New Exception("MFO Failed! Order: " & iDocNum.ToString & " Line:" & i.ToString & " BOM: " & BomItemCode)
                 Throw ex1
             End If
+
+            Return jsNewMFO
 
 
         Catch ex As Exception
