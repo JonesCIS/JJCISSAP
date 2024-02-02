@@ -976,7 +976,7 @@ WriteOneLine:
         sLoc = "0.0"
 
         Try
-            jPFCreds = New JsonObject
+
             objReturn = New JsonObject
             oMsgArray = New JsonArray
 
@@ -995,33 +995,36 @@ WriteOneLine:
 
             sLoc = "1.0"
 
-            'already logged on to the service layer
-            'Get the process force details render as a json object.
-            sPFCreds = sPFDetails.Split(";")
-            Dim pfCreds = New Dictionary(Of String, String)
-            For i = 0 To sPFCreds.Length - 1
-                sOneConfig = sPFCreds(i)
-                sOneSplit = sOneConfig.Split("=")
-                If sOneSplit(0) = "url" Then
-                    sUrl = sOneSplit(1)
-                Else
-                    jPFCreds(sOneSplit(0)) = sOneSplit(1)
-                End If
+            ''already logged on to the service layer
+            ''Get the process force details render as a json object.
+            'jPFCreds = New JsonObject
+            'sPFCreds = sPFDetails.Split(";")
+            'Dim pfCreds = New Dictionary(Of String, String)
+            'For i = 0 To sPFCreds.Length - 1
+            '    sOneConfig = sPFCreds(i)
+            '    sOneSplit = sOneConfig.Split("=")
+            '    If sOneSplit(0) = "url" Then
+            '        sUrl = sOneSplit(1)
+            '    Else
+            '        jPFCreds(sOneSplit(0)) = sOneSplit(1)
+            '    End If
 
-            Next
+            'Next
 
-            sLoc = "2.0"
+            'sLoc = "2.0"
 
-            strPFServiceURL = sUrl
-            'add the B1 credentials from slCreds
-            jPFCreds("CompanySchema") = slCreds("SAPDBName")
-            jPFCreds("UserName") = slCreds("SAPUser")
-            jPFCreds("Password") = slCreds("SAPPassword")
+            'strPFServiceURL = sUrl
+            ''add the B1 credentials from slCreds
+            'jPFCreds("CompanySchema") = slCreds("SAPDBName")
+            'jPFCreds("UserName") = slCreds("SAPUser")
+            'jPFCreds("Password") = slCreds("SAPPassword")
 
-            'Log in to Process Force and get token
-            CTSession = ""
-            strPFServiceURL = sUrl
-            pfObj = loginPFApi(jPFCreds)
+            ''Log in to Process Force and get token
+            'CTSession = ""
+            'strPFServiceURL = sUrl
+
+
+            pfObj = loginPFApi(sPFDetails, slCreds)
 
             'Need to check individual lines - Order could be partially provisioned
             'If IsProvisioned(DocEntry) Then
@@ -1150,6 +1153,40 @@ NextSaleLine:
 
         End Try
 
+
+    End Function
+    Public Function UpdateOneMFO(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String), sPFDetails As String)
+        Dim objReturn, objparameters, pfObj As JsonObject, oMsgArray As JsonArray
+        Dim DocEntry, LineNum As Integer
+
+        objReturn = New JsonObject
+        oMsgArray = New JsonArray
+
+        objparameters = obj("parameters")
+        Try
+            DocEntry = objparameters("docentry").ToString
+        Catch ex As Exception
+            Try
+                DocEntry = objparameters("DocEntry").ToString
+            Catch ex2 As Exception
+                Dim ex3 As New Exception("Invalid Parameters")
+                Throw ex3
+            End Try
+        End Try
+
+        Try
+            LineNum = objparameters("linenum").ToString
+        Catch ex As Exception
+            Try
+                LineNum = objparameters("LineNum").ToString
+            Catch ex2 As Exception
+                Dim ex3 As New Exception("Invalid Parameters")
+                Throw ex3
+            End Try
+
+        End Try
+
+        pfObj = loginPFApi(sPFDetails, slCreds)
 
     End Function
     Public Function CreateOneMFO(b1Line As JsonObject, i As Integer, iDocEntry As Integer, iDocNum As Integer, ByRef sLineMsg As String, sRqDate As String) As JsonObject
@@ -7507,13 +7544,40 @@ InvalidCustomer:
         End Try
 
     End Function
-    Public Function loginPFApi(credBody As JsonObject) As JsonObject
-        Dim sCommand As String
-        Dim jsObj As JsonObject
+    Public Function loginPFApi(sPFDetails As String, slCreds As Dictionary(Of String, String)) As JsonObject
+        Dim sCommand, sPFCreds(), sOneConfig, sOneSplit(), sUrl As String
+        Dim jPFCreds As JsonObject, jsObj As JsonObject
+
+        'already logged on to the service layer
+        'Get the process force details render as a json object.
+        jPFCreds = New JsonObject
+        sPFCreds = sPFDetails.Split(";")
+        Dim pfCreds = New Dictionary(Of String, String)
+        For i = 0 To sPFCreds.Length - 1
+            sOneConfig = sPFCreds(i)
+            sOneSplit = sOneConfig.Split("=")
+            If sOneSplit(0) = "url" Then
+                sUrl = sOneSplit(1)
+            Else
+                jPFCreds(sOneSplit(0)) = sOneSplit(1)
+            End If
+
+        Next
+
+
+        strPFServiceURL = sUrl
+        'add the B1 credentials from slCreds
+        jPFCreds("CompanySchema") = slCreds("SAPDBName")
+        jPFCreds("UserName") = slCreds("SAPUser")
+        jPFCreds("Password") = slCreds("SAPPassword")
+
+        'Log in to Process Force and get token
+        CTSession = ""
+        strPFServiceURL = sUrl
 
         Try
             sCommand = "api/Login"
-            jsObj = Get_PostJson("POST", sCommand, credBody.ToString, "application/json", 0, True)
+            jsObj = Get_PostJson("POST", sCommand, jPFCreds.ToString, "application/json", 0, True)
             Return jsObj
 
         Catch ex As Exception

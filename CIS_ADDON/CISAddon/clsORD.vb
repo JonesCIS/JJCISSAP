@@ -7078,8 +7078,9 @@ Next_Field:
         Dim bQuotebuilder As Boolean = False
         Dim dPricesFromList As Double
         Dim sYN, sBOMPrListYN, value As String
-        Dim smartpartArray As JsonArray
+        Dim smartpartArray As JsonArray, iret As Integer
         Dim oCombo As SAPbouiCOM.ComboBox, sComboPrice As String
+        Dim sMFO_DocNum, sMFO_DocEntry As String, bMFO_Update As Boolean
 
 
         Try
@@ -7091,9 +7092,27 @@ Next_Field:
             oItem = oForm.Items.Item("4")
             sCardCode = oItem.Specific.Value
 
-
             oMatrix = oForm.Items.Item("38").Specific
 
+            If sCompanyCustomized = "RAZ" Then
+                oCol = oMatrix.Columns.Item("U_DocNum")
+                oEdit = oCol.Cells.Item(iRow).Specific
+                sMFO_DocNum = oEdit.Value
+                oCol = oMatrix.Columns.Item("U_DocEntry")
+                oEdit = oCol.Cells.Item(iRow).Specific
+                sMFO_DocEntry = oEdit.Value
+
+                If sMFO_DocEntry <> "" Then
+                    iret = oApplication.MessageBox("Mfg Order already exists for this line which will be overwritten. Continue?", 2, "Yes", "No")
+                    If iret = 2 Then
+                        Exit Sub
+                    Else
+                        bMFO_Update = True
+                    End If
+
+                End If
+
+            End If
 
             oCol = oMatrix.Columns.Item("U_JC1CfgID")
             oEdit = oCol.Cells.Item(iRow).Specific
@@ -7101,6 +7120,11 @@ Next_Field:
             bFirstAdd = True
             bAutoExpandItems = False
             dQty = 1
+
+            oCol = oMatrix.Columns.Item("U_DocNum")
+            oEdit = oCol.Cells.Item(iRow).Specific
+            sMFO_DocNum = oEdit.Value
+
 
             'Get the configuration from CIS_API
 
@@ -7374,9 +7398,12 @@ Next_Field:
             End If
             If bDetail Then oApplication.SetStatusBarMessage("SetCellFocus", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
+
+
             oMatrix.SetCellFocus(iRow + 1, "1")
             oCell = oMatrix.Columns.Item("0").Cells.Item(iRow + 1)
             oCell.Click()
+
             Try
 
                 If Not IsNothing(jsNotInBOM) Then
@@ -7404,9 +7431,24 @@ Next_Field:
                 oApplication.SetStatusBarMessage(ex.Message & " | " & ex.StackTrace, SAPbouiCOM.BoMessageTime.bmt_Short, False)
             End Try
 
-
-
             oApplication.SetStatusBarMessage("Getting Configuration Complete: " & sMsg, SAPbouiCOM.BoMessageTime.bmt_Short, False)
+
+            If sCompanyCustomized = "RAZ" And bMFO_Update = True Then
+                oApplication.SetStatusBarMessage("Updating Mfg Order: " & sMsg, SAPbouiCOM.BoMessageTime.bmt_Short, False)
+
+                'Call service to delete the old MFO linked to this sale and create the new one 
+                'Parameters Order.Docentry and LineNum
+
+                'Refresh the Form
+
+
+            Else
+
+
+            End If
+
+
+
 
 OneLineOnly:
 
