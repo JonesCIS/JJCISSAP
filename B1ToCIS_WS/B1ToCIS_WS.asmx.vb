@@ -40,6 +40,7 @@ Public Class B1ToCIS_WS
     Private Const OP_UNITTEST As String = "UNITTEST"
     Private Const OP_GETCONFIGUREDLINE As String = "GETCONFIGUREDLINE"
     Private Const OP_PROVISIONORDER As String = "PROVISIONORDER"
+    Private Const OP_UPDATEONEMFO As String = "UPDATEONEMFO"
     Private Const OP_COPYCONFIGURATION = "COPYCONFIGURATION"
     Private Const OP_GETDELIVERYDATE As String = "GETDELIVERYDATE"
     'Private Const OP_SPECIALPRICING = "SPECIALPRICING"
@@ -79,6 +80,7 @@ Public Class B1ToCIS_WS
         Dim dDiff As Double, lDiff As Long
         Dim oBody As Jayrock.Json.JsonObject
         Dim sMessages As List(Of String)
+        Dim sPFDetails As String
 
         sMessages = New List(Of String)
         dtCallStart = Now
@@ -661,11 +663,17 @@ process:
                     s = oCISDLL2.PlaceOrder(source, w, obj, True, True, operation)
 
                 ElseIf operation = OP_PROVISIONORDER Then
-                    Dim sPFDetails As String
+
 
                     sPFDetails = System.Configuration.ConfigurationManager.AppSettings("ProcessForce")
-
                     s = oCISDLL2.ProvisionOrder(source, w, obj, slCreds, sPFDetails)
+
+
+                ElseIf operation = OP_UPDATEONEMFO Then
+
+                    sPFDetails = System.Configuration.ConfigurationManager.AppSettings("ProcessForce")
+                    s = oCISDLL2.UpdateOneMFO(source, w, obj, slCreds, sPFDetails)
+
                 ElseIf operation = OP_COPYCONFIGURATION Then
 
                     s = oCISDLL2.CopyCISConfigurationSL(source, w, obj, slCreds)

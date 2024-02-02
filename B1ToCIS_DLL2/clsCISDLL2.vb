@@ -1155,38 +1155,82 @@ NextSaleLine:
 
 
     End Function
-    Public Function UpdateOneMFO(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String), sPFDetails As String)
+    Public Function UpdateOneMFO(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String), sPFDetails As String) As String
         Dim objReturn, objparameters, pfObj As JsonObject, oMsgArray As JsonArray
-        Dim DocEntry, LineNum As Integer
-
-        objReturn = New JsonObject
-        oMsgArray = New JsonArray
-
-        objparameters = obj("parameters")
-        Try
-            DocEntry = objparameters("docentry").ToString
-        Catch ex As Exception
-            Try
-                DocEntry = objparameters("DocEntry").ToString
-            Catch ex2 As Exception
-                Dim ex3 As New Exception("Invalid Parameters")
-                Throw ex3
-            End Try
-        End Try
+        Dim DocEntry, LineNum As Integer, b1Order, jsBody As JsonObject, sQueryOption As String
+        Dim sCommand As String, MFO_Docentry As Integer
+        Dim jsObj, jsValue, JsItem As JsonObject, jsValues As JsonArray
 
         Try
-            LineNum = objparameters("linenum").ToString
-        Catch ex As Exception
+
+            objReturn = New JsonObject
+            oMsgArray = New JsonArray
+
+            objparameters = obj("parameters")
             Try
-                LineNum = objparameters("LineNum").ToString
-            Catch ex2 As Exception
-                Dim ex3 As New Exception("Invalid Parameters")
-                Throw ex3
+                DocEntry = objparameters("docentry").ToString
+            Catch ex As Exception
+                Try
+                    DocEntry = objparameters("DocEntry").ToString
+                Catch ex2 As Exception
+                    Dim ex3 As New Exception("Invalid Parameters")
+                    Throw ex3
+                End Try
             End Try
 
+            Try
+                LineNum = objparameters("linenum").ToString
+            Catch ex As Exception
+                Try
+                    LineNum = objparameters("LineNum").ToString
+                Catch ex2 As Exception
+                    Dim ex3 As New Exception("Invalid Parameters")
+                    Throw ex3
+                End Try
+
+            End Try
+
+            pfObj = loginPFApi(sPFDetails, slCreds)
+
+            jsBody = New JsonObject
+            jsBody("QueryPath") = "$crossjoin(Orders, Orders/DocumentLines)"
+            sQueryOption = "$expand=Orders($select=DocEntry,DocNum),Orders/DocumentLines($select=U_DocEntry,U_DocNum)"
+            sQueryOption &= "&$filter=Orders/DocEntry eq Orders/DocumentLines/DocEntry and Orders/DocEntry eq " & DocEntry
+            sQueryOption &= " and Orders/DocumentLines/LineNum eq " & LineNum
+            jsBody("QueryOption") = sQueryOption
+
+            'Get the MFO for this line and delete it in B1/ProcessForce
+            sCommand = "/QueryService_PostQuery"
+            jsObj = Get_PostJson("POST", sCommand, jsBody.ToString, "application/json", 0, False)
+
+            jsValues = jsObj("value")
+            If jsValues.Count <> 1 Then
+                objReturn("success") = False
+                objReturn("resultcode") = 500
+                objReturn("DocEntry") = DocEntry
+                objReturn("LineNum") = LineNum
+                objReturn("Error") = "Order Line Not Found!"
+                Return objReturn.ToString
+            End If
+
+            jsValue = jsValues(0)
+
+            JsItem = jsValue("Orders/DocumentLines")
+            MFO_Docentry = JsItem("U_DocEntry")
+            sCommand = "/ManufacturingOrder/" & MFO_Docentry
+            jsObj = Get_PostJson("DELETE", sCommand, "", "application/json", 0, True)
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("UpdateOneMFO: " & ex.Message)
+            Throw ex1
         End Try
 
-        pfObj = loginPFApi(sPFDetails, slCreds)
+
+
+
+
+
+
 
     End Function
     Public Function CreateOneMFO(b1Line As JsonObject, i As Integer, iDocEntry As Integer, iDocNum As Integer, ByRef sLineMsg As String, sRqDate As String) As JsonObject
@@ -1511,7 +1555,7 @@ next_item:
             sCustomerTaxable = "N"
             If cardcode.Trim <> "" Then
                 sCommand = "BusinessPartners('" & cardcode & "')?$select=VatLiable,PriceListNum"
-            jsBP = Get_PostJson("GET", sCommand)
+                jsBP = Get_PostJson("GET", sCommand)
                 If IsNothing(jsBP) Then
                     Dim ex As New Exception("Invalid Cusomer: " & cardcode)
                     Throw ex
@@ -2457,7 +2501,7 @@ Next_I:
                 Else
                     If sMainCurncy = "$" Then
                         'Could happen if CIS has a dollar currency such as AUD, CAD, USD
-                Return rate '1.0
+                        Return rate '1.0
                     Else
                         s = "Exchange rate not found! Currency: " & sCurrency & " Date: " & dtDate.ToString("yyyy-MM-dd")
                         Dim ex As New Exception(s)
@@ -3440,6 +3484,9 @@ Curr_return:
                             Try
                                 streamRdr = New StreamReader(exWeb.Response.GetResponseStream)
                                 strError = streamRdr.ReadToEnd
+                                If strError.Trim = "" Then
+                                    strError = ex.Message
+                                End If
                             Catch ex3 As Exception
                                 Throw ex
                             End Try
