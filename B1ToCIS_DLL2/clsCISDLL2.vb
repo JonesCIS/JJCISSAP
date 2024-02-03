@@ -1075,7 +1075,6 @@ WriteOneLine:
             jsMFO_SalesOrder("U_DocNo") = b1Order("DocNum")
 
             '***Determine requested production date here
-
             dtRqDate = Now.AddDays(1)
             sRqDate = dtRqDate.ToString("yyyy-MM-dd")
 
@@ -1157,11 +1156,14 @@ NextSaleLine:
     End Function
     Public Function UpdateOneMFO(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String), sPFDetails As String) As String
         Dim objReturn, objparameters, pfObj As JsonObject, oMsgArray As JsonArray
-        Dim DocEntry, LineNum As Integer, b1Order, jsBody As JsonObject, sQueryOption As String
+        Dim DocEntry, DocNum, LineNum As Integer, b1Order, jsBody As JsonObject, sQueryOption As String
         Dim sCommand As String, MFO_Docentry As Integer
-        Dim jsObj, jsValue, JsItem As JsonObject, jsValues As JsonArray
+        Dim jsObj, jsMFO, jsNewMFO, jsValue, jsOrder, b1Line As JsonObject, jsSalesOrders, jsValues As JsonArray
+        Dim dtRqDate As Date, sRqDate, sLineMsg As String
 
         Try
+
+            sLineMsg = ""
 
             objReturn = New JsonObject
             oMsgArray = New JsonArray
@@ -1190,11 +1192,14 @@ NextSaleLine:
 
             End Try
 
+
             pfObj = loginPFApi(sPFDetails, slCreds)
+            oCIS_API = Init_CIS_API_SL()
+            InitConstantsSL()
 
             jsBody = New JsonObject
             jsBody("QueryPath") = "$crossjoin(Orders, Orders/DocumentLines)"
-            sQueryOption = "$expand=Orders($select=DocEntry,DocNum),Orders/DocumentLines($select=U_DocEntry,U_DocNum)"
+            sQueryOption = "$expand=Orders($select=DocEntry,DocNum),Orders/DocumentLines($select=U_DocEntry,U_DocNum,U_JC1CfgID,ItemCode,Quantity,LineNum)"
             sQueryOption &= "&$filter=Orders/DocEntry eq Orders/DocumentLines/DocEntry and Orders/DocEntry eq " & DocEntry
             sQueryOption &= " and Orders/DocumentLines/LineNum eq " & LineNum
             jsBody("QueryOption") = sQueryOption
@@ -1212,13 +1217,29 @@ NextSaleLine:
                 objReturn("Error") = "Order Line Not Found!"
                 Return objReturn.ToString
             End If
-
             jsValue = jsValues(0)
 
-            JsItem = jsValue("Orders/DocumentLines")
-            MFO_Docentry = JsItem("U_DocEntry")
-            sCommand = "/ManufacturingOrder/" & MFO_Docentry
-            jsObj = Get_PostJson("DELETE", sCommand, "", "application/json", 0, True)
+            jsOrder = jsValue("Orders")
+            DocNum = jsOrder("DocNum").ToString
+
+            b1Line = jsValue("Orders/DocumentLines")
+            MFO_Docentry = b1Line("U_DocEntry")
+            sCommand = "/api/ProcessForce/ManufacturingOrder/" & MFO_Docentry
+            'Get the manufacturing order.
+            jsMFO = Get_PostJson("GET", sCommand, Nothing, "", 0, True)
+
+            'Delete the sales order lines
+            jsSalesOrders = New JsonArray
+            jsMFO("SalesOrders") = jsSalesOrders
+            'PUT back with no sales order
+            jsObj = Get_PostJson("PUT", sCommand, jsMFO.ToString, "", 0, True)
+
+            'Create the new mfo and link this sale
+            '***Determine requested production date here
+            dtRqDate = Now.AddDays(1)
+            sRqDate = dtRqDate.ToString("yyyy-MM-dd")
+            jsNewMFO = CreateOneMFO(b1Line, LineNum, DocEntry, DocNum, sLineMsg, sRqDate)
+
 
         Catch ex As Exception
             Dim ex1 As New Exception("UpdateOneMFO: " & ex.Message)
@@ -1233,14 +1254,14 @@ NextSaleLine:
 
 
     End Function
-    Public Function CreateOneMFO(b1Line As JsonObject, i As Integer, iDocEntry As Integer, iDocNum As Integer, ByRef sLineMsg As String, sRqDate As String) As JsonObject
+    Public Function CreateOneMFO(b1Line As JsonObject, LineNum As Integer, iDocEntry As Integer, iDocNum As Integer, ByRef sLineMsg As String, sRqDate As String) As JsonObject
         Dim sLoc, JC1CfgID As String
         Dim jsSalesOrder, jsItem As JsonObject
         Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oConfigResponse As CIS_API.clsGetProductListResponse
         Dim oProducListConfig As CIS_API.clsProductListConfig
         Dim jsMFO As JsonObject, jsArItems As JsonArray, jsArSalesOrders As JsonArray
-        Dim BomItemCode, LineNum, sBOMBaseCode As String
+        Dim BomItemCode, sBOMBaseCode As String 'LineNum,
         Dim BomQuantity As Jayrock.Json.JsonNumber
         Dim dBomQuantity, dQty As Double
         Dim lPrices As List(Of Double), bFirstItem As Boolean, iSequence As Integer
@@ -1381,7 +1402,7 @@ next_item:
             jsSalesOrder = New JsonObject
             jsSalesOrder("U_DocEntry") = iDocEntry.ToString
             jsSalesOrder("U_DocNo") = iDocNum.ToString
-            jsSalesOrder("U_LineNo") = i
+            jsSalesOrder("U_LineNo") = LineNum
             jsSalesOrder("U_ItemCode") = BomItemCode
             jsSalesOrder("U_ItemName") = oProducListConfig.ModelDescription
             jsSalesOrder("U_Quantity") = dBomQuantity
@@ -1394,8 +1415,6 @@ next_item:
 
 
             sLoc = "8.0"
-
-
             ''Add the routings and resources. 
             sBOMBaseCode = GetBOMBaseCode(BomItemCode)
             'get the production process
@@ -1449,7 +1468,7 @@ next_item:
             jsNewMFO = POSTMfgOrd(jsMFO)
 
             If IsNothing(jsNewMFO) Then
-                Dim ex1 As New Exception("MFO Failed! Order: " & iDocNum.ToString & " Line:" & i.ToString & " BOM: " & BomItemCode)
+                Dim ex1 As New Exception("MFO Failed! Order: " & iDocNum.ToString & " Line:" & LineNum.ToString & " BOM: " & BomItemCode)
                 Throw ex1
             End If
 
@@ -1458,7 +1477,7 @@ next_item:
 
         Catch ex As Exception
             'CreateOneMFO
-            sLineMsg = "Order: " & iDocNum.ToString & " Line:" & (i + 1).ToString & " " & ex.Message
+            sLineMsg = "Order: " & iDocNum.ToString & " Line:" & (LineNum + 1).ToString & " " & ex.Message
             Dim ex1 As New Exception("CreateOneMFO  " & sLineMsg)
             Throw ex1
 
@@ -3293,121 +3312,21 @@ Curr_return:
                         request.Headers.Add(sPrefer)
                     End If
 
-                    'thisSession = "CompanyDB=" & strCompanyDB.Trim & ";B1SESSION=" & strB1Session
-                    'If Not String.IsNullOrEmpty(strCurrentRouteID) Then
-                    '    thisSession += "; " & strCurrentRouteID
-                    'End If
-                    'request.Headers.Add("Cookie", thisSession)
-                    'request.Headers.Add("Cookie", SetCookieStr)
-
                     'Add the body content
 
                     If IsNothing(attachmentBytes) = False And bCISGetForSL Then
-                        'request.ContentLength = attachmentBytes.Length
-                        'request.ContentLength = 20845
-                        'request.SendChunked = True
-                        'request.TransferEncoding = "chunked"
+
                         Dim base64 As String = Convert.ToBase64String(attachmentBytes)
                         Dim strDecoded = System.Text.Encoding.Default.GetString(attachmentBytes)
 
                         request.Headers.Add(HttpRequestHeader.CacheControl, "no-cache")
-                        'request.Headers.Add(HttpRequestHeader.AcceptEncoding, "gzip, deflate, br")
-
-
-                        'Dim sFileName, sBoundaryHeader As String, sBodySection, sSuffix As String
-                        'sSuffix = "txt"
-
-                        'sFileName = "QuoteTest"
-                        'sBoundaryHeader = "--" & sBoundary & CRLF
-                        'sBoundaryHeader &= "Content-Disposition: form-data; name=""""; filename=""" & sFileName & "." & sSuffix & """" & CRLF
-                        'sBoundaryHeader &= "Content-Type: application/pdf" '& sSuffix & CRLF
-                        'sBoundaryHeader &= CRLF
-                        'sBoundaryHeader &= CRLF
-                        'sBodySection = sBoundaryHeader
-                        'sBodySection &= "PartI: Introduction B1 Service Layer (SL) is a new generation of extension API for consuming B1 objects and services via web service with high scalability and high availability."
-                        'sBodySection &= CRLF
-                        'sFileName = "QuoteTest2"
-                        'sBoundaryHeader = "--" & sBoundary & CRLF
-                        'sBoundaryHeader &= "Content-Disposition: form-data; name=""""; filename=""" & sFileName & "." & sSuffix & """" & CRLF
-                        'sBoundaryHeader &= "Content-Type: application/pdf" '& sSuffix & CRLF
-                        'sBoundaryHeader &= CRLF
-                        'sBoundaryHeader &= CRLF
-                        'sBodySection &= sBoundaryHeader
-                        'sBodySection &= "PartII: Introduction B1 Service Layer (SL) is a new generation of extension API for consuming B1 objects and services via web service with high scalability and high availability."
-                        'sBodySection &= CRLF
-                        'sBodySection &= "--" & sBoundary & "--" & CRLF
-
-                        'Dim fileBytes() As Byte
-                        'fileBytes = FileToByteArray("c:\download\Test1.txt")
-
-                        'Dim oFileStream As System.IO.FileStream
-
-                        'oFileStream = New System.IO.FileStream("c:\download\bytesNoHdr.pdf", System.IO.FileMode.Open)
-                        'Dim l As Long = oFileStream.Length
-                        'oFileStream.Close()
-
-                        'oFileStream = New System.IO.FileStream("c:\download\bytesHdr.txt", System.IO.FileMode.Create)
-                        'oFileStream.Write(attachmentBytes, 0, attachmentBytes.Length)
-                        'oFileStream.Close()
-                        'oFileStream = New System.IO.FileStream("c:\download\bytesHdr.txt", System.IO.FileMode.Open)
-                        'oFileStream.Close()
-                        'fileBytes = FileToByteArray("c:\download\bytesHdr.txt")
-
-
-                        'oFileStream = New System.IO.FileStream("c:\download\bytesNoHdr.pdf", System.IO.FileMode.Create)
-                        'oFileStream.Write(attachmentBytesNoHdr, 0, attachmentBytesNoHdr.Length)
-                        'oFileStream.Close()
-
-                        'Dim fileBytes() As Byte
-                        'Dim oFileStream = New System.IO.FileStream("c:\Download\Test1.txt", System.IO.FileMode.Open)
-                        'oFileStream.Read(fileBytes, 0, fileBytes.Length)
-                        'Dim requestWriter As New StreamWriter(request.GetRequestStream())
-                        'requestWriter.Write(body)
-                        'requestWriter.Close()
-
-
-                        'request.ContentLength = 20845
-                        'Dim headerBytes() As Byte = FileToByteArray("c:\Download\BodyHeader.txt")
-                        'Dim footerBytes() As Byte = FileToByteArray("c:\Download\BodyFooter.txt")
-
-                        'body = System.Text.UnicodeEncoding.Default.GetString(fileBytes)
-                        'Dim uploadBytes() As Byte
-                        'Dim binaryBytes() As Byte
-                        'uploadBytes = headerBytes
-                        'binaryBytes = DecompressByteStream(attachmentBytes)
-                        'uploadBytes = MergeByteArrays(uploadBytes, binaryBytes)
-                        'uploadBytes = MergeByteArrays(uploadBytes, footerBytes)
 
 
                         Dim newStream As System.IO.Stream 'Using abstract class? 
-                        'Dim fileBytes() As Byte
-                        'fileBytes = FileToByteArray("c:\Download\BodyHeader.txt")
-                        'uploadBytes = fileBytes
-                        'uploadBytes = MergeByteArrays(uploadBytes, attachmentBytes)
-                        'fileBytes = FileToByteArray("c:\Download\BodyFooter.txt")
-                        'uploadBytes = MergeByteArrays(uploadBytes, fileBytes)
+
                         newStream = request.GetRequestStream()
                         newStream.Write(attachmentBytes, 0, attachmentBytes.Length)
                         newStream.Close()
-
-                        'Dim requestWriter As New StreamWriter(request.GetRequestStream())
-                        'requestWriter.Write(body)
-                        'requestWriter.Close()
-
-
-                        'request.ContentLength = 20631
-                        'request.Headers.Add("Accept-Encoding", "gzip, deflate, br")
-                        'Dim newStream As System.IO.Stream 'Using abstract class? 
-                        'newStream = request.GetRequestStream()
-                        'newStream.Write(attachmentHdr, 0, attachmentHdr.Length)
-                        'newStream = request.GetRequestStream()
-                        'newStream.Write(attachmentBytesNoHdr, 0, attachmentBytesNoHdr.Length) 'needs to write 20479 bytes not 1925.
-                        'newStream.Write(fileBytes, 0, fileBytes.Length) 'needs to write
-
-                        'newStream.Write(attachmentFtr, 0, attachmentFtr.Length)
-
-                        'l = newStream.Length
-                        'newStream.Close()
 
 
                     ElseIf Not IsNothing(body) Then
