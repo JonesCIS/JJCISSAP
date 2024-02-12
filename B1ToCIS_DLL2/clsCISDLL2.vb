@@ -2262,6 +2262,7 @@ Skip_Item:
                                 j = j
                             End If
 
+                            sLoc = "10.11.1"
                             razPrices = Nothing
                             If sCompanyCustomized = "RAZ" Then
                                 razPrices = GetRAZPrices(sBatchID, itemid, 1, cardcode)
@@ -2269,7 +2270,6 @@ Skip_Item:
 
                             WriteOneItem(w, clientid, itemid, False, quantity, description, customerPrice, dCost, sTaxable, dealerprice, oPriceBreaks, msg, False, "", razPrices)
                             j = 4
-
 
 
 
@@ -2331,8 +2331,8 @@ Next_I:
         Dim sCustomDetArray(), sCustomDetItem(), sBatchEnd As String
         Dim sPriceItem As String, iItem As Integer, sb, sbCommand As StringBuilder, sContentType, strBatchRequest As String
         Dim oJsonReturn, jsPriceNbrs, jsItemPrice, jsBP As JsonObject, ItemParams, ItemParamObject As JsonObject
-        Dim k1, v1 As String, dDate As Date = Now, arParse() As String
-        Dim sData, sKey, firstline, sPrice As String, SR As StringReader, dPrice As Double
+        Dim dDate As Date = Now, arParse() As String
+        Dim sData, sPriceListName, sPriceListNo, firstline, sPrice As String, SR As StringReader, dPrice As Double
         Dim al As ArrayList, nextStart, iStart, iEnd, iLength As Integer, sResponse, oneResponse, sJson As String
         Dim SAPriceName, MSRPName, SAMSRPName, BaseName, SABaseName, sCommand As String
         Dim SAPriceNbr, MSRPNbr, SAMSRPNbr, BaseNbr, SABasebr As String, sPriceNbr As String
@@ -2385,14 +2385,19 @@ Next_I:
             sb = New StringBuilder
 
             For Each kvp As KeyValuePair(Of String, String) In priceArray
-                k1 = kvp.Key
-                v1 = kvp.Value
+                sPriceListName = kvp.Key
+                sPriceListNo = kvp.Value
+                If IsNothing(sPriceListNo) Then
+                    sPriceListNo = ""
+                ElseIf sPriceListNo = "" Then
+                    sPriceListNo = ""
+                End If
 
                 ItemParams = New JsonObject
                 ItemParamObject = New JsonObject
                 ItemParams("ItemCode") = sItemCode
                 ItemParams("CardCode") = ""
-                ItemParams("PriceList") = CInt(kvp.Value)
+                ItemParams("PriceList") = sPriceListNo
                 ItemParams("Date") = dDate.ToString("yyyyMMdd")
                 'ItemParams("Currency") = sB1Currency
                 ItemParams("UoMQuantity") = quantity 'This will discount by the quantity/price break if any
@@ -2427,7 +2432,7 @@ Next_I:
                 firstline = SR.ReadLine 'the first line is the delimiter of the responses
             End If
 
-            'splitting responses did not work for the long delimiter
+            'splitting responses does not work for the long delimiter
             'scan through the string and split into an array
             al = New ArrayList
             nextStart = 1
@@ -2458,9 +2463,17 @@ Next_I:
                 sJson = oneResponse.Substring(iStart - 1, iEnd - iStart + 1)
                 jsItemPrice = JsonConvert.Import(sJson)
                 sPrice = jsItemPrice("Price").ToString
+                sPriceListName = priceArray.ElementAt(i).Key
+                sPriceListNo = priceArray.ElementAt(i).Value
+                'If the price list is blank or 0 then B1 might return a default non-zero price
+                'But the price needs to be zero - so this will force it.
+                If IsNothing(sPriceListNo) Then
+                    sPrice = "0"
+                ElseIf sPriceListNo = "" Then
+                    sPrice = "0"
+                End If
                 dPrice = CDbl(sPrice)
-                sKey = priceArray.ElementAt(i).Key
-                oReturnDict.Add(sKey, sPrice)
+                oReturnDict.Add(sPriceListName, sPrice)
 
             Next
 
@@ -2483,6 +2496,7 @@ Next_I:
             s2 = jsObj("PriceListName")
             If s2 = PricelistName Then
                 s = jsObj("PriceListNo").ToString
+                If IsNothing(s) Then s = "0"
                 Return s
             End If
         Next
@@ -11933,9 +11947,14 @@ Next_Bom_Item:
 
         Try
             If UCase(sCompanyCustomized) = "RAZ" Then
-
                 ExternalReference2 = GetPaymentTerms(iPayterms, oCompany)
-                ExternalReference3 = oBP.UserFields.Fields.Item("U_JC1_FrtStatus").Value
+                Dim sFreightCode As String
+                sFreightCode = oBP.UserFields.Fields.Item("U_JC1_FrtStatus").Value
+                If sFreightCode = "S" Then
+                    ExternalReference3 = "Standard"
+                ElseIf sFreightCode = "E" Then
+                    ExternalReference3 = "Exempt"
+                End If
             End If
 
         Catch
@@ -12270,7 +12289,7 @@ Next_Bom_Item:
         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
         sPayTerms = ""
 
-        If iPayterms > 0 Then
+        If iPayterms <> 0 Then
             sSQL = "Select ""PymntGroup""  from OCTG where ""GroupNum"" = " & iPayterms.ToString
             rs.DoQuery(sSQL)
             If rs.RecordCount > 0 Then
