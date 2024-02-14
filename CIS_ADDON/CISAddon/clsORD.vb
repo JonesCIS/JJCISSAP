@@ -5993,6 +5993,28 @@ Next_Field:
 
 
     End Sub
+    Private Sub RefreshSalesForm(oForm As SAPbouiCOM.Form, sDocNum As String)
+        Dim oEditText As SAPbouiCOM.EditText, oItem As SAPbouiCOM.Item
+
+
+        If oForm.Mode <> SAPbouiCOM.BoFormMode.fm_OK_MODE Then
+            oApplication.SetStatusBarMessage("Refresh Form Manually!")
+            Exit Sub
+        End If
+
+        oForm.Mode = SAPbouiCOM.BoFormMode.fm_FIND_MODE
+
+        oEditText = oForm.Items.Item("8").Specific
+
+        oEditText.Value = sDocNum
+
+        oItem = oForm.Items.Item("1")
+
+        oItem.Click()
+
+
+    End Sub
+
 
     Private Sub GetCISDocument(oForm As SAPbouiCOM.Form, sType As String)
         Dim oDBDS As SAPbouiCOM.DBDataSource, iQuoteId As Integer
@@ -7038,7 +7060,6 @@ Next_Field:
 
 
     End Function
-
     Private Sub GetCurrentConfiguration(ByVal oForm As SAPbouiCOM.Form, ByVal iRow As Integer)
         Dim sSQL, sXML, sCID, sBOM As String
         Dim Command1 As New System.Data.SqlClient.SqlCommand
