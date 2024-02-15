@@ -782,9 +782,11 @@ process:
             If bSERVICE_LAYER Then
                 Try
                     If oCISDLL2.BatchCode.Trim <> "" Then
-                        sw.WriteLine("BATCH CODE:" & oCISDLL2.BatchCode)
+                        sw.WriteLine("BATCH CODE:")
+                        sw.WriteLine(oCISDLL2.BatchCode)
                         sw.WriteLine()
-                        sw.WriteLine("BATCH DATA:" & oCISDLL2.BatchData)
+                        sw.WriteLine("BATCH DATA:")
+                        sw.WriteLine(oCISDLL2.BatchData)
                         sw.WriteLine()
                     End If
                 Catch ex As Exception

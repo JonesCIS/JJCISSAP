@@ -7115,7 +7115,8 @@ Next_Field:
 
             oMatrix = oForm.Items.Item("38").Specific
 
-            If sCompanyCustomized = "RAZ" Then
+            If bIntegration = True And UCase(sIntegration.Trim) = "PROCESSFORCE" Then
+
                 oCol = oMatrix.Columns.Item("U_DocNum")
                 oEdit = oCol.Cells.Item(iRow).Specific
                 sMFO_DocNum = oEdit.Value
@@ -7454,7 +7455,7 @@ Next_Field:
 
             oApplication.SetStatusBarMessage("Getting Configuration Complete: " & sMsg, SAPbouiCOM.BoMessageTime.bmt_Short, False)
 
-            If sCompanyCustomized = "RAZ" And bMFO_Update = True Then
+            If (bIntegration = True And UCase(sIntegration.Trim)) And bMFO_Update = True Then
                 oApplication.SetStatusBarMessage("Updating Mfg Order: " & sMsg, SAPbouiCOM.BoMessageTime.bmt_Short, False)
 
                 'Call service to delete the old MFO linked to this sale and create the new one 

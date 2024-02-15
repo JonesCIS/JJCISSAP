@@ -160,7 +160,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.26"
+        sVersion = "18.27"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -1091,7 +1091,7 @@ WriteOneLine:
                 End If
 
                 Try
-                    jsNewMFO = CreateOneMFO(b1Line, i, DocEntry, DocNum, sLineMsg, sRqDate)
+                    jsNewMFO = HandleOneMFO(b1Line, i, DocEntry, DocNum, sLineMsg, sRqDate, True)
                 Catch ex As Exception
                     'Issue message and go to next item
                     oMsg = New JsonObject
@@ -1157,9 +1157,9 @@ NextSaleLine:
     Public Function UpdateOneMFO(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject, slCreds As Dictionary(Of String, String), sPFDetails As String) As String
         Dim objReturn, objparameters, pfObj As JsonObject, oMsgArray As JsonArray
         Dim DocEntry, DocNum, LineNum As Integer, b1Order, jsBody As JsonObject, sQueryOption As String
-        Dim sCommand As String, MFO_Docentry As Integer
-        Dim jsObj, jsMFO, jsNewMFO, jsValue, jsOrder, b1Line As JsonObject, jsSalesOrders, jsValues As JsonArray
-        Dim dtRqDate As Date, sRqDate, sLineMsg As String
+        Dim sCommand As String, MFO_DocEntry, MFO_DocNum As Integer
+        Dim jsObj, jsMFO, jsNewMFO, jsNewMFO2, jsValue, jsOrder, b1Line As JsonObject, jsSalesOrders, jsValues As JsonArray
+        Dim dtRqDate As Date, sRqDate, sLineMsg, s As String
 
         Try
 
@@ -1204,7 +1204,7 @@ NextSaleLine:
             sQueryOption &= " and Orders/DocumentLines/LineNum eq " & LineNum
             jsBody("QueryOption") = sQueryOption
 
-            'Get the MFO for this line and delete it in B1/ProcessForce
+            'Get the MFO for this line and update it in B1/ProcessForce
             sCommand = "/QueryService_PostQuery"
             jsObj = Get_PostJson("POST", sCommand, jsBody.ToString, "application/json", 0, False)
 
@@ -1223,38 +1223,43 @@ NextSaleLine:
             DocNum = jsOrder("DocNum").ToString
 
             b1Line = jsValue("Orders/DocumentLines")
-            MFO_Docentry = b1Line("U_DocEntry")
-            sCommand = "/api/ProcessForce/ManufacturingOrder/" & MFO_Docentry
+            MFO_DocEntry = b1Line("U_DocEntry")
+            MFO_DocNum = b1Line("U_DocNum")
+            sCommand = "/api/ProcessForce/ManufacturingOrder/" & MFO_DocEntry
             'Get the manufacturing order.
             jsMFO = Get_PostJson("GET", sCommand, Nothing, "", 0, True)
 
-            'Delete the sales order lines
-            jsSalesOrders = New JsonArray
-            jsMFO("SalesOrders") = jsSalesOrders
-            'PUT back with no sales order
-            jsObj = Get_PostJson("PUT", sCommand, jsMFO.ToString, "", 0, True)
+            'Update the existing MF
 
-            'Create the new mfo and link this sale
             '***Determine requested production date here
             dtRqDate = Now.AddDays(1)
             sRqDate = dtRqDate.ToString("yyyy-MM-dd")
-            jsNewMFO = CreateOneMFO(b1Line, LineNum, DocEntry, DocNum, sLineMsg, sRqDate)
+            jsNewMFO = HandleOneMFO(b1Line, LineNum, DocEntry, DocNum, sLineMsg, sRqDate, False)
 
+            jsMFO("RoutingOperations") = jsNewMFO("RoutingOperations")
+
+            'jsNewMFO("DocEntry") = MFO_DocEntry.ToString
+            'jsNewMFO("DocNum") = MFO_DocNum.ToString
+            s = "Updated By CIS: "
+            s &= Now.ToString.Format("yyyy-MM-dd hh:mm")
+            jsNewMFO("U_Remarks") = s
+            sCommand = "/api/ProcessForce/ManufacturingOrder/" & MFO_DocEntry
+            jsNewMFO2 = Get_PostJson("PUT", sCommand, jsNewMFO.ToString, "", 0, True)
+
+            objReturn("success") = True
+            objReturn("resultcode") = 200
+            objReturn("MFO_Docnum") = MFO_DocNum.ToString
+            objReturn("MFO_Entry") = MFO_DocEntry.ToString
+
+            Return objReturn.ToString
 
         Catch ex As Exception
             Dim ex1 As New Exception("UpdateOneMFO: " & ex.Message)
             Throw ex1
         End Try
 
-
-
-
-
-
-
-
     End Function
-    Public Function CreateOneMFO(b1Line As JsonObject, LineNum As Integer, iDocEntry As Integer, iDocNum As Integer, ByRef sLineMsg As String, sRqDate As String) As JsonObject
+    Public Function HandleOneMFO(b1Line As JsonObject, LineNum As Integer, iDocEntry As Integer, iDocNum As Integer, ByRef sLineMsg As String, sRqDate As String, bAdd As Boolean) As JsonObject
         Dim sLoc, JC1CfgID As String
         Dim jsSalesOrder, jsItem As JsonObject
         Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
@@ -1465,20 +1470,27 @@ next_item:
 
             jsMFO("RoutingOperations") = jsArRoutingsOperations
 
-            jsNewMFO = POSTMfgOrd(jsMFO)
-
-            If IsNothing(jsNewMFO) Then
-                Dim ex1 As New Exception("MFO Failed! Order: " & iDocNum.ToString & " Line:" & LineNum.ToString & " BOM: " & BomItemCode)
-                Throw ex1
+            If bAdd Then
+                jsNewMFO = POST_PUT_MfgOrd("POST", jsMFO)
+                If IsNothing(jsNewMFO) Then
+                    Dim ex1 As New Exception("MFO Failed! Order: " & iDocNum.ToString & " Line:" & LineNum.ToString & " BOM: " & BomItemCode)
+                    Throw ex1
+                End If
+                Return jsNewMFO
+            Else
+                'just return for the routing operations
+                Return jsMFO
             End If
 
-            Return jsNewMFO
+
+
+
 
 
         Catch ex As Exception
-            'CreateOneMFO
+            'HandleOneMFO
             sLineMsg = "Order: " & iDocNum.ToString & " Line:" & (LineNum + 1).ToString & " " & ex.Message
-            Dim ex1 As New Exception("CreateOneMFO  " & sLineMsg)
+            Dim ex1 As New Exception("HandleOneMFO  " & sLineMsg)
             Throw ex1
 
         End Try
@@ -1532,16 +1544,23 @@ next_item:
 
             sLoc = "1.1"
 
-            Try
-                dealerid = objparameters("dealerid").ToString
-            Catch ex As Exception
-                dealerid = "1"
-            End Try
-            Try
-                dealeraccount = objparameters("dealeraccountnumber").ToString
-            Catch ex As Exception
+            If IsNothing(objparameters("dealerid")) Then
+                dealerid = "-1"
                 dealeraccount = String.Empty
-            End Try
+            Else
+                Try
+                    dealerid = objparameters("dealerid").ToString
+                Catch ex As Exception
+                    dealerid = "1"
+                End Try
+                Try
+                    dealeraccount = objparameters("dealeraccountnumber").ToString
+                Catch ex As Exception
+                    dealeraccount = String.Empty
+                End Try
+            End If
+
+
 
             sLoc = "1.2"
 
@@ -1576,7 +1595,7 @@ next_item:
                 sCommand = "BusinessPartners('" & cardcode & "')?$select=VatLiable,PriceListNum"
                 jsBP = Get_PostJson("GET", sCommand)
                 If IsNothing(jsBP) Then
-                    Dim ex As New Exception("Invalid Cusomer: " & cardcode)
+                    Dim ex As New Exception("Invalid Customer: " & cardcode)
                     Throw ex
                 End If
                 If jsBP("VatLiable") = "vLiable" Then
@@ -7596,13 +7615,13 @@ InvalidCustomer:
 
     End Function
 
-    Public Function POSTMfgOrd(jsMfgOrd) As JsonObject
+    Public Function POST_PUT_MfgOrd(method As String, jsMfgOrd As JsonObject) As JsonObject
         Dim sCommand As String
         Dim jsObj, jsValue As JsonObject, jsValues As JsonArray
 
         Try
             sCommand = "/api/ProcessForce/ManufacturingOrder"
-            jsObj = Get_PostJson("POST", sCommand, jsMfgOrd.ToString, "application/json", 0, True)
+            jsObj = Get_PostJson(method, sCommand, jsMfgOrd.ToString, "application/json", 0, True)
             Return jsObj
 
         Catch ex As Exception
@@ -8790,8 +8809,6 @@ WriteOneLine:
         Dim sNewItemCode As String
 
         sBOM = ""
-
-
         If IsNothing(sUOM) Then
             sUOM = ""
         End If
@@ -11096,6 +11113,7 @@ Next_Bom_Item:
                 jsOITM("U_JC1BOM") = sJC1BOM
                 jsOITM("U_JC1Synch") = "N"
                 jsOITM("U_JC1SMTPT") = sSmartPart
+                jsOITM("U_JC1_ModelID") = oProducListConfig.ModelId
                 jsOITM("U_JC1MDLDSC") = oProducListConfig.ModelDescription
                 If bVndMkBuy Then
                     jsOITM("U_JC1SMTPTDESC") = sSmartPartDesc
@@ -11274,6 +11292,8 @@ Next_Bom_Item:
                 End If
                 msg = "1.2.5.2"
                 oItem.UserFields.Fields.Item("U_JC1SMTPTDESC").Value = sSmartPartDesc
+                msg = "1.2.5.3.1"
+                oItem.UserFields.Fields.Item("U_JC1_ModelID").Value = oProducListConfig.ModelId
                 msg = "1.2.5.3"
                 oItem.UserFields.Fields.Item("U_JC1MDLDSC").Value = oProducListConfig.ModelDescription
                 msg = "1.2.5.4"
