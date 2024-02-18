@@ -5704,12 +5704,20 @@ Next_Field:
 
                         oCFL = oForm.ChooseFromLists.Item(sCFL_ID)
                         oDataTable = pVal.SelectedObjects
-                        Try
-                            o = oDataTable.GetValue("CardCode", 0)
-                            sCust = o.ToString
-                        Catch
+                        If IsNothing(oDataTable) Then
                             sCust = ""
-                        End Try
+                        Else
+                            If IsNothing(oDataTable.GetValue("CardCode", 0)) Then
+                                sCust = ""
+                            Else
+                                Try
+                                    o = oDataTable.GetValue("CardCode", 0)
+                                    sCust = o.ToString
+                                Catch
+                                    sCust = ""
+                                End Try
+                            End If
+                        End If
                         SetDefaultPriceList(oForm, sCust)
                     End If
 

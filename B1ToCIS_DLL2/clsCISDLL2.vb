@@ -313,6 +313,7 @@ Public Class clsCISDLL2
         Dim Headers As System.Net.WebHeaderCollection
         Dim iPos As Integer, strCookie As String
 
+
         If Not IsNothing(body) Then
             lenBody = body.Length
         End If
@@ -361,6 +362,9 @@ Public Class clsCISDLL2
                 webResponse = request.GetResponse()
 
 
+
+
+
                 httpResponse = DirectCast(webResponse, HttpWebResponse)
 
                 responseStream = httpResponse.GetResponseStream()
@@ -392,6 +396,7 @@ Public Class clsCISDLL2
                     'SetCookieStr = strCookie
 
                     HttpContext.Current.Application(strCompanyKey) = SetCookieStr
+
 
 
                 Else  'Logout
@@ -2717,6 +2722,11 @@ Next_I:
         If sCurrencyIn.Trim = "" Then
             'if blank in CIS the just let B1 use the default
             Return sCurrencyIn.Trim
+        End If
+
+        If sCurrencyIn.Trim = "##" Then
+            'CIS should not return "##" but does sometimes
+            Return ""
         End If
 
         If 1 = 1 Then
@@ -11063,8 +11073,6 @@ Next_Bom_Item:
             'no BOM to create
             Exit Sub
         End If
-
-
 
         'Create the BOM item
         If IsNothing(oSmartPart) Then

@@ -64,6 +64,7 @@ Public Class B1ToCIS_WS
     Private slCreds As Dictionary(Of String, String)
     Private bPLACEORDER, bUPDATEORDER, bSUBMITQUOTE, bUPDATESUBMITTED
     Private LocalFolder As String = ""
+                    Dim lDiff2 As Long
     'Private oPerform As clsPerform
 
     'Private Shared logfile As New TextWriterTraceListener("C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\LogFile.txt")
@@ -76,11 +77,12 @@ Public Class B1ToCIS_WS
         Dim obj As JsonObject = Nothing, sConfig As String, sMsg As String
         Dim objParameters As JsonObject, companyparam, sqllogon, sqluser, sqlpassword, sqlarray(), sql As String
         Dim sb As StringBuilder, parameters, ar(), customdata As String, FileName As String, bSuccess As Boolean
-        Dim dtEnd, dtLoggedIn As Date, sTime As String = ""
+        Dim dtEnd, dtStart2, dtEnd2 As Date, sTime As String = ""
         Dim dDiff As Double, lDiff As Long
         Dim oBody As Jayrock.Json.JsonObject
         Dim sMessages As List(Of String)
         Dim sPFDetails As String
+        Dim lDiff2 As Long
 
         sMessages = New List(Of String)
         dtCallStart = Now
@@ -592,10 +594,20 @@ process:
                 End If
 
             Else 'Service Layer = True
+
                 ParseServiceLayerCreds()
+                dtStart2 = Now
                 InitializeServiceLayer(dtCallStart)
+                LogSeconds(dtStart2, "InitializeServiceLayer: ")
+
+                dtStart2 = Now
                 oCISDLL2.InitConstantsSL()
+                LogSeconds(dtStart2, "InitConstants: ")
+
+                dtStart2 = Now
                 oCISDLL2.TestOperationEnabled(operation)
+                'LogSeconds(dtStart2, "TestOperationEnabled: ")
+
                 oCISDLL2.strCompanyDB = slCreds("SAPDBName")
 
                 LocalFolder = System.Configuration.ConfigurationManager.AppSettings("LocalFolder")
@@ -605,22 +617,13 @@ process:
                     oCISDLL2.LocalFolder = LocalFolder
                 End If
 
+                dtStart2 = Now
                 obj = clsCISDLL2.DecryptData(data, oCISDLL2, source)
+                LogSeconds(dtStart2, "DecryptData: ")
 
                 If bDetailForceFile Then
                     sw.Write("Decrypted: ")
                     sw.WriteLine(obj.ToString)
-                End If
-
-                dtLoggedIn = Now
-                Dim lDiff2 As Long
-                lDiff = dtLoggedIn.Ticks - dtCallStart.Ticks
-                dDiff = lDiff / 10000000
-                dDiff = Math.Round(dDiff, 2)
-
-                If bDetailForceFile Then
-                    sw.Write("Login ticks: ")
-                    sw.WriteLine(dDiff.ToString)
                 End If
 
                 If operation = OP_GETITEMINFO Then
@@ -639,8 +642,9 @@ process:
                     End If
 
 
-
+                    dtStart2 = Now
                     s = oCISDLL2.GetItemInfoSL(source, w, obj, iMSRP_PRICELIST)
+                    LogSeconds(dtStart2, "GETITEMINFO : ")
 
                 ElseIf operation = OP_SHIPTOINFO Then
 
@@ -756,6 +760,25 @@ process:
         End Try
 
     End Function
+    Private Sub LogSeconds(dtStart As Date, sMsg As String)
+        Dim dtEnd As Date, lDiff As Long, dDiff As Double
+
+        If bDetailForceFile = False Then Return
+
+        dtEnd = Now
+        lDiff = dtEnd.Ticks - dtStart.Ticks
+        dDiff = lDiff / 10000000
+        dDiff = Math.Round(dDiff, 2)
+        If bDetailForceFile Then
+            sw.Write(sMsg & ":")
+            sw.WriteLine(dDiff.ToString)
+        End If
+
+
+    End Sub
+
+
+
     Private Function HandleReturnString(s As String, sw As StreamWriter, source As String, sTime As String) As String
         Dim sUnencrypted As String = "", CISAPIEncr As clsCISDLL2.CISAPIEncrType
 
@@ -822,6 +845,7 @@ process:
         Dim sSession As String
 
 
+
         Try
 
             url = slCreds("url")
@@ -856,7 +880,10 @@ process:
 
 
             If sSession = "" Then
+                Dim dtStart, dtEnd As Date
+
                 oCISDLL2.POST_LogInOut("POST", "Login", oBody.ToString)
+
             Else
                 'test session here
                 Try
