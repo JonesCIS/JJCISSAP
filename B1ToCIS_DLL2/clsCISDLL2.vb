@@ -9421,33 +9421,33 @@ next_item:
                     If bBOMSmtPt = True Then
                         sLoc = "40.1"
                         'Check if Bom exists or the product list has changed
-                        If bVndSmtPt Then
-                            CheckSmartPartProductList(sSmartPartItemCode.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType, dQtyDivide, sDescription)
-                        Else
+                        'If bVndSmtPt Then
+                        '    CheckSmartPartProductList(sSmartPartItemCode.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType, dQtyDivide, sDescription)
+                        'Else
 
 
-                            Trace.WriteLine("Start")
-                            Trace.WriteLine(sBomType)
-                            Trace.WriteLine(sJC1BOM)
-                            Trace.WriteLine(oProducListConfig.ToString)
-                            Trace.WriteLine(oProducListConfigContents.Length.ToString)
+                        Trace.WriteLine("Start")
+                        Trace.WriteLine(sBomType)
+                        Trace.WriteLine(sJC1BOM)
+                        Trace.WriteLine(oProducListConfig.ToString)
+                        Trace.WriteLine(oProducListConfigContents.Length.ToString)
 
-                            If bBuy = False Then
-                                '
-                                'If bBomExists = False And bBuy = False Then
-                                '    CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
-                                'Else
-                                '    'not needed
-                                '    'If sCompanyCustomized = "ANDERSON" Then
-                                '    '    'Update BOM Item List
-                                '    'End If
+                        If bBuy = False Then
+                            '
+                            'If bBomExists = False And bBuy = False Then
+                            '    CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
+                            'Else
+                            '    'not needed
+                            '    'If sCompanyCustomized = "ANDERSON" Then
+                            '    '    'Update BOM Item List
+                            '    'End If
 
-                                'End If
+                            'End If
 
-                                CheckSmartPartProductList(oProducListConfig.SmartPart.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType, dQtyDivide, sDescription)
-                            End If
-
+                            CheckSmartPartProductList(oProducListConfig.SmartPart.Trim, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType, dQtyDivide, sDescription)
                         End If
+
+                        'End If
 
                     ElseIf sBOMSmtPt = "DUPECHECK" Then
 
@@ -9468,16 +9468,8 @@ next_item:
 
                 sLoc = "47"
                 '
-                If bVndSmtPt Then
-                    'Do nothing - not a B1 BOM - not supported for Service Layer
-                    sBOM = oProducListConfig.SmartPart.Trim
-                    sDescription = oProducListConfig.ModelName & " - " & sBOM
-                    sSmartItmGrp = GetGroupFromSmartPart(oCompany, oProducListConfig.ModelName, sSmartPartItemCode)
-                    If bCreate = True Then
-                        CreateOrUpdateBOM_OITM(oCompany, sSmartPartItemCode.Trim, sBOM, sDescription, sSmartItmGrp, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False, UOMGroup, sUOM, sSmartpartDesc, oProducListConfig)
-                    End If
 
-                ElseIf bCreate = False Then
+                If bCreate = False Then
                     sLoc = "50"
 
 
@@ -10142,6 +10134,7 @@ Next_item1:
         Dim oOITM As SAPbobsCOM.Items, oBOM As SAPbobsCOM.ProductTrees
         Dim jsItem, jsBOM, ProductTreeStage As JsonObject, ProductTreeStages, ProductTreeLines As JsonArray
         Dim bAddBom As Boolean, sMethod, sItemCode2, sSmartpart As String, s, ar() As String
+        Dim NewProductTreeLines As JsonArray
 
         sSmartpart = oProducListConfig.SmartPart.Trim()
 
@@ -10178,9 +10171,7 @@ Next_item1:
 
             jsBOM = GetOneBOM(oCompany, sItemCode, oBOM, bAddBom)
 
-
-
-            Dim NewProductTreeLines As JsonArray = HandleBOMItemsSL(jsBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany, dQtyDivide, False)
+            NewProductTreeLines = HandleBOMItemsSL(jsBOM, oProducListConfig, oContents, bIntegration, sIntegration, oCompany, dQtyDivide, False)
 
 
             Trace.WriteLine("Handle")

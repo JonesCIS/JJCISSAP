@@ -7463,13 +7463,10 @@ Next_Field:
 
             oApplication.SetStatusBarMessage("Getting Configuration Complete: " & sMsg, SAPbouiCOM.BoMessageTime.bmt_Short, False)
 
-            If (bIntegration = True And UCase(sIntegration.Trim)) And bMFO_Update = True Then
+            If (bIntegration = True And UCase(sIntegration.Trim = "PROCESSFORCE")) And bMFO_Update = True Then
                 oApplication.SetStatusBarMessage("Updating Mfg Order: " & sMsg, SAPbouiCOM.BoMessageTime.bmt_Short, False)
 
-                'Call service to delete the old MFO linked to this sale and create the new one 
-                'Parameters Order.Docentry and LineNum
-
-                'Refresh the Form
+                'Refresh the Form? Data has changed.
 
 
             Else
