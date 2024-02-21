@@ -1091,6 +1091,10 @@ WriteOneLine:
                 ''Get the BOM Base Code
                 b1Line = b1Lines(i)
 
+                JC1CfgID = b1Line("U_JC1CfgID")
+                If String.IsNullOrEmpty(JC1CfgID) Then
+                    GoTo NextSaleLine
+                End If
                 If IsProvisioned(DocEntry, i, iMfoDocentry) Then
                     GoTo NextSaleLine
                 End If
