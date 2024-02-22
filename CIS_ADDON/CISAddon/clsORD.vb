@@ -6967,7 +6967,7 @@ Next_Field:
             iDocEntry = oDBDS.GetValue("DocEntry", 0)
             iDocNum = oDBDS.GetValue("DocNum", 0)
             If oCompany.CompanyDB = sTestCompany Then
-                iDocEntry = 1376
+                iDocEntry = 203104
             End If
 
 
@@ -7001,6 +7001,72 @@ Next_Field:
                         oApplication.SetStatusBarMessage("MFO Error: " & sErrMsg, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
                     Next
                     oApplication.SetStatusBarMessage("Mfg Orders Completed with Errors - Refresh Form. Order: " & iDocNum.ToString, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+                Else
+                    oApplication.SetStatusBarMessage("MFO Error: " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
+                End If
+
+
+            End If
+
+        Catch ex As Exception
+            Throw ex
+
+        Finally
+            oForm.Freeze(False)
+        End Try
+    End Sub
+    Private Sub UdateProcessForceMFO(oForm As SAPbouiCOM.Form, iRow As Integer)
+        Dim oColXML, oCol As SAPbouiCOM.Column, oMatrix As SAPbouiCOM.Matrix, oEdit As SAPbouiCOM.EditText
+        Dim sCID, sResult, sParameters As String
+        Dim oDBDS, oDBDS2 As SAPbouiCOM.DBDataSource, iDocEntry, iDocNum, iLineNum As Integer
+        Dim jsParameters, jsData, jsErrMsg As JsonObject, jsMsgArray As JsonArray
+        Dim jsResult As JsonObject, i As Integer
+        Dim sSuccess, sErrMsg As String, sMsg As String
+
+        Try
+
+            'oForm.Freeze(True)
+            oDBDS = oForm.DataSources.DBDataSources.Item("ORDR")
+            oDBDS2 = oForm.DataSources.DBDataSources.Item("RDR1")
+            iDocEntry = oDBDS.GetValue("DocEntry", 0)
+            iDocNum = oDBDS.GetValue("DocNum", 0)
+            iLineNum = oDBDS2.GetValue("LineNum", iRow - 1)
+            If oCompany.CompanyDB = sTestCompany Then
+                iDocEntry = 203104
+                iLineNum = 0
+            End If
+
+            oApplication.SetStatusBarMessage("Updating Mfg Order: " & iDocNum.ToString, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+
+            jsData = New JsonObject
+            'jsData("cid") = sCID
+            jsData("docentry") = iDocEntry
+            jsData("linenum") = iLineNum
+            'jsData("lineid") = iRow
+
+            jsParameters = New JsonObject
+            jsParameters("parameters") = jsData
+            sParameters = jsParameters.ToString
+
+
+
+            'Call the web service
+            jsResult = Call_CIS_B1_WS("UPDATEONEMFO", jsParameters.ToString, "ORDR", sResult)
+
+            sSuccess = jsResult("success")
+            If UCase(sSuccess) = "TRUE" Then
+                oApplication.SetStatusBarMessage("MFO Update - Refresh Form " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+            Else
+                jsMsgArray = jsResult("errMessages")
+                If IsNothing(jsMsgArray) Then
+                    oApplication.SetStatusBarMessage("MFO Update: " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
+                ElseIf jsMsgArray.Count > 0 Then
+                    For i = 0 To jsMsgArray.Count - 1
+                        jsErrMsg = jsMsgArray(i)
+                        sErrMsg = jsErrMsg(i.ToString)
+                        oApplication.SetStatusBarMessage("MFO Update: " & sErrMsg, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
+                    Next
+                    oApplication.SetStatusBarMessage("MFO Update with Errors - Refresh Form. Order: " & iDocNum.ToString, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
                 Else
                     oApplication.SetStatusBarMessage("MFO Error: " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
                 End If
@@ -7231,15 +7297,15 @@ Next_Field:
 
 
 
-                ElseIf bIntegration = True And sIntegration.Trim <> "BXP" Then
+                    'ElseIf bIntegration = True And sIntegration.Trim <> "BXP" Then
 
-                    Dim ex As New Exception("Errorin CIS Configuration Table. Item: 'ProdIntg' is invalid.")
-                    Throw ex
+                    '    Dim ex As New Exception("Errorin CIS Configuration Table. Item: 'ProdIntg' is invalid.")
+                    '    Throw ex
 
-                ElseIf bVndSmtPt = True Then
+                    'ElseIf bVndSmtPt = True Then
 
-                    'sBOM = oProducListConfig.SmartPart
-                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM, smartpartArray)
+                    '    'sBOM = oProducListConfig.SmartPart
+                    '    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM, smartpartArray)
 
                 Else
 
@@ -7465,6 +7531,9 @@ Next_Field:
 
             If (bIntegration = True And UCase(sIntegration.Trim = "PROCESSFORCE")) And bMFO_Update = True Then
                 oApplication.SetStatusBarMessage("Updating Mfg Order: " & sMsg, SAPbouiCOM.BoMessageTime.bmt_Short, False)
+
+                UdateProcessForceMFO(oForm, iRow)
+
 
                 'Refresh the Form? Data has changed.
 
