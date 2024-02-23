@@ -160,7 +160,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.27"
+        sVersion = "18.28"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -1251,9 +1251,10 @@ NextSaleLine:
             'jsNewMFO("DocNum") = MFO_DocNum.ToString
             s = "Updated By CIS: "
             s &= Now.ToString.Format("yyyy-MM-dd hh:mm")
-            jsNewMFO("U_Remarks") = s
-            sCommand = "/api/ProcessForce/ManufacturingOrder" '& MFO_DocEntry
-            jsNewMFO2 = Get_PostJson("POST", sCommand, jsNewMFO.ToString, "", 0, True)
+            jsCurrentMFO("U_Remarks") = s
+            jsCurrentMFO("Items") = jsNewMFO("Items")
+            sCommand = "/api/ProcessForce/ManufacturingOrder/" & MFO_DocEntry
+            jsNewMFO2 = Get_PostJson("PUT", sCommand, jsCurrentMFO.ToString, "", 0, True)
 
             objReturn("success") = True
             objReturn("resultcode") = 200
@@ -1411,6 +1412,10 @@ next_item:
 
 
             jsMFO("Items") = jsArItems
+            If bAdd = False Then
+                'Only new items are needed
+                Return jsMFO
+            End If
 
             'Add the sales order to the MFO
             jsSalesOrder = New JsonObject
@@ -1426,6 +1431,8 @@ next_item:
 
             jsArSalesOrders.Add(jsSalesOrder)
             jsMFO("SalesOrders") = jsArSalesOrders
+
+
 
 
             sLoc = "8.0"

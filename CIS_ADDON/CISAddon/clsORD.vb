@@ -7048,8 +7048,6 @@ Next_Field:
             jsParameters("parameters") = jsData
             sParameters = jsParameters.ToString
 
-
-
             'Call the web service
             jsResult = Call_CIS_B1_WS("UPDATEONEMFO", jsParameters.ToString, "ORDR", sResult)
 
