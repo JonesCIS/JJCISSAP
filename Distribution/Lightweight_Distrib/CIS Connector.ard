@@ -65,6 +65,9 @@
             <File FileName="SmartPart.srf">
               <Actions />
             </File>
+            <File FileName="SQLViewer.srf">
+              <Actions />
+            </File>
           </Files>
         </Installation>
         <Uninstallation>
@@ -103,6 +106,9 @@
               <Actions />
             </File>
             <File FileName="SmartPart.srf">
+              <Actions />
+            </File>
+            <File FileName="SQLViewer.srf">
               <Actions />
             </File>
           </Files>

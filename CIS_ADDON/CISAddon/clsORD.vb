@@ -1150,6 +1150,15 @@ Public Class clsORD
                 oMenuItem.Enabled = False
             End If
 
+            If bIntegration = True And UCase(sIntegration) = "PROCESSFORCE" Then
+                'Do nothing
+            Else
+                'Turn off PROCESSFORCE Menus
+                oMenu = oApplication.Menus.Item("4352")
+                oMenuItem = oMenu.SubMenus.Item("JC1_CIS_20")
+                oMenuItem.Enabled = False
+            End If
+
 
             If bVndSmtPt = False Then
                 Try
@@ -4230,6 +4239,10 @@ Next_Field:
                     oForm = LoadForm("ImportDataFiles.xml", "JC1_IMPORTFILES")
                     objFileImport.InitPriceImport(oForm, BubbleEvent)
 
+                Case "JC1_CIS_20"
+                    oForm = Load_MFO_Form()
+                    'objFileImport.InitPriceImport(oForm, BubbleEvent)
+
 
             End Select
 
@@ -5553,7 +5566,7 @@ Next_Field:
                         oItem2.Visible = True
 
 
-                        If UCase(sIntegration) = "PROCESSFORCE" Then
+                        If bIntegration = True AND UCase(sIntegration) = "PROCESSFORCE" Then
                             '"btnCreatePfMfo"
                             oItem3 = oForm.Items.Add("btnCrtMfo", it_BUTTON)
                             oBtn = oItem3.Specific
@@ -8850,6 +8863,47 @@ Next_Expanded_Item:
 
 
     End Sub
+    Private Function Load_MFO_Form() As SAPbouiCOM.Form
+        Dim oForm As SAPbouiCOM.Form, sSQL As String, oEditTextCol As SAPbouiCOM.EditTextColumn, oChk As SAPbouiCOM.CheckBox
+        Dim oGrid As SAPbouiCOM.Grid
+
+
+        sSQL = "SELECT 'Y' ""Select"", T0.""DocNum"", T0.""CardCode"" ""Customer"", T0.""CardName"" ""Name"", T0.""DocDate"" ""Date"", T0.""DocDueDate"", T1.""DocEntry"" FROM ORDR T0  INNER JOIN RDR1 T1 ON T0.""DocEntry"" = T1.""DocEntry"" WHERE T1.""U_JC1CfgID""<> ''  and IFNULL(T1.""U_DocEntry"",0) = 0 and T0.""DocStatus"" = 'O' GROUP BY T0.""DocNum"", T0.""CardCode"" , T0.""CardName"", T0.""DocDate"", T0.""DocDueDate"", T1.""DocEntry"" ORDER BY T1.""DocEntry"" desc"
+
+        oForm = LoadSQLForm("Create Mfg Orders", sSQL, "SQLViewer.srf", "JC1_CIS_20")
+        oGrid = oForm.Items.Item("mView").Specific
+
+        oEditTextCol = oGrid.Columns.Item("Select")
+        oEditTextCol.Type = SAPbouiCOM.BoGridColumnType.gct_CheckBox
+        oEditTextCol.Editable = True
+
+        Return oForm
+
+    End Function
+    Private Function LoadSQLForm(sTitle As String, sSQL As String, sFileName As String, sFormName As String) As SAPbouiCOM.Form
+
+        Dim oForm As SAPbouiCOM.Form, oDT As SAPbouiCOM.DataTable, oGrid As SAPbouiCOM.Grid, i As Integer
+
+        oForm = LoadForm(sFileName, sFormName)
+        oForm.Title = sTitle
+
+        oDT = oForm.DataSources.DataTables.Add("tblDocuments")
+        oDT.ExecuteQuery(sSQL)
+
+
+        oGrid = oForm.Items.Item("mView").Specific
+        oGrid.DataTable = oDT
+
+        For i = 0 To oGrid.Columns.Count - 1
+            oGrid.Columns.Item(i).Editable = False
+        Next
+
+        oGrid.AutoResizeColumns()
+
+        Return oForm
+
+
+    End Function
     Private Sub RegisterObject(sCode As String, ByVal sTName As String, sName As String, ByVal TableType As SAPbobsCOM.BoUTBTableType, ByVal sChildTables As String, sFindCols As String, bDfltForm As SAPbobsCOM.BoYesNoEnum,
                                    EnableEnhanced As SAPbobsCOM.BoYesNoEnum, RebuildeEnhanced As SAPbobsCOM.BoYesNoEnum, MenuItem As SAPbobsCOM.BoYesNoEnum, MenuCaption As String, FatherMenuId As String, MenuUID As String, Position As Integer)
         Dim oNewUserObject As SAPbobsCOM.UserObjectsMD, iRetval As Integer, ierr As Integer, serr As String = ""
