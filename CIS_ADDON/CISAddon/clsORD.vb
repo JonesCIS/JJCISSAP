@@ -233,9 +233,9 @@ Public Class clsORD
             al.Add("JC1_License")
             al.Add("JC1_VENDOR_ID_MAST")
             al.Add("JC1_IMPORTFILES")
+            al.Add("JC1_CIS_20")
             '
             SetEventFilters(al)
-
 
             Try
                 GetOneConfigRec("_Version", sYN, sCurrentVersion)
@@ -4274,6 +4274,11 @@ Next_Field:
             End If
 
 
+            If oForm.TypeEx = "JC1_CIS_20" Then
+                MFO_ItemEvent(oForm, pVal, BubbleEvent)
+            End If
+
+
             Select Case UCase(oForm.TypeEx)
 
 
@@ -6986,40 +6991,7 @@ Next_Field:
 
             oApplication.SetStatusBarMessage("Creating Mfg Orders for Order: " & iDocNum.ToString, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
-
-            jsData = New JsonObject
-            'jsData("cid") = sCID
-            jsData("docentry") = iDocEntry
-            'jsData("lineid") = iRow
-
-            jsParameters = New JsonObject
-            jsParameters("parameters") = jsData
-            sParameters = jsParameters.ToString
-
-            'Call the web service
-            jsResult = Call_CIS_B1_WS("PROVISIONORDER", jsParameters.ToString, "ORDR", sResult)
-
-
-            sSuccess = jsResult("success")
-            If UCase(sSuccess) = "TRUE" Then
-                oApplication.SetStatusBarMessage("Mfg Orders Created - Refresh Form " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
-            Else
-                jsMsgArray = jsResult("errMessages")
-                If IsNothing(jsMsgArray) Then
-                    oApplication.SetStatusBarMessage("MFO Error: " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
-                ElseIf jsMsgArray.Count > 0 Then
-                    For i = 0 To jsMsgArray.Count - 1
-                        jsErrMsg = jsMsgArray(i)
-                        sErrMsg = jsErrMsg(i.ToString)
-                        oApplication.SetStatusBarMessage("MFO Error: " & sErrMsg, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
-                    Next
-                    oApplication.SetStatusBarMessage("Mfg Orders Completed with Errors - Refresh Form. Order: " & iDocNum.ToString, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
-                Else
-                    oApplication.SetStatusBarMessage("MFO Error: " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
-                End If
-
-
-            End If
+            MFO_ProcessOneMFO(iDocEntry, iDocNum, True)
 
         Catch ex As Exception
             Throw ex
@@ -8865,34 +8837,30 @@ Next_Expanded_Item:
     End Sub
     Private Function Load_MFO_Form() As SAPbouiCOM.Form
         Dim oForm As SAPbouiCOM.Form, sSQL As String, oEditTextCol As SAPbouiCOM.EditTextColumn, oChk As SAPbouiCOM.CheckBox
-        Dim oGrid As SAPbouiCOM.Grid
+        Dim oGrid As SAPbouiCOM.Grid, oDT As SAPbouiCOM.DataTable
 
+        oForm = LoadForm("SQLViewer.srf", "JC1_CIS_20")
+        oForm.Title = "Create Mfg Orders"
 
-        sSQL = "SELECT 'Y' ""Select"", T0.""DocNum"", T0.""CardCode"" ""Customer"", T0.""CardName"" ""Name"", T0.""DocDate"" ""Date"", T0.""DocDueDate"", T1.""DocEntry"" FROM ORDR T0  INNER JOIN RDR1 T1 ON T0.""DocEntry"" = T1.""DocEntry"" WHERE T1.""U_JC1CfgID""<> ''  and IFNULL(T1.""U_DocEntry"",0) = 0 and T0.""DocStatus"" = 'O' GROUP BY T0.""DocNum"", T0.""CardCode"" , T0.""CardName"", T0.""DocDate"", T0.""DocDueDate"", T1.""DocEntry"" ORDER BY T1.""DocEntry"" desc"
-
-        oForm = LoadSQLForm("Create Mfg Orders", sSQL, "SQLViewer.srf", "JC1_CIS_20")
+        oDT = oForm.DataSources.DataTables.Add("tblDocuments")
         oGrid = oForm.Items.Item("mView").Specific
+        oGrid.DataTable = oDT
 
-        oEditTextCol = oGrid.Columns.Item("Select")
-        oEditTextCol.Type = SAPbouiCOM.BoGridColumnType.gct_CheckBox
-        oEditTextCol.Editable = True
+        oForm = RefreshMFOForm(oForm)
 
         Return oForm
 
     End Function
-    Private Function LoadSQLForm(sTitle As String, sSQL As String, sFileName As String, sFormName As String) As SAPbouiCOM.Form
+    Private Function RefreshMFOForm(oForm As SAPbouiCOM.Form) As SAPbouiCOM.Form
 
-        Dim oForm As SAPbouiCOM.Form, oDT As SAPbouiCOM.DataTable, oGrid As SAPbouiCOM.Grid, i As Integer
-
-        oForm = LoadForm(sFileName, sFormName)
-        oForm.Title = sTitle
-
-        oDT = oForm.DataSources.DataTables.Add("tblDocuments")
-        oDT.ExecuteQuery(sSQL)
-
+        Dim oGrid As SAPbouiCOM.Grid, i As Integer, oEditTextCol As SAPbouiCOM.EditTextColumn, oChk As SAPbouiCOM.CheckBox
+        Dim sSQL As String, oDT As SAPbouiCOM.DataTable
 
         oGrid = oForm.Items.Item("mView").Specific
-        oGrid.DataTable = oDT
+        oDT = oGrid.DataTable
+
+        sSQL = "SELECT 'Y' ""Select"", T0.""DocNum"" ""Order"", T1.""DocEntry"" ""ID"", T0.""CardCode"" ""Customer"", T0.""CardName"" ""Name"", T0.""DocDate"" ""Date"", T0.""DocDueDate"", T2.""DocEntry"" FROM ORDR T0 INNER JOIN RDR1 T1 ON T0.""DocEntry"" = T1.""DocEntry"" LEFT OUTER JOIN ""@CT_PF_MOR6""  T2 ON T2.""U_DocEntry"" = T1.""DocEntry"" WHERE T1.""U_JC1CfgID"" <> ''   and T0.""DocStatus"" = 'O' and IFNULL(T2.""DocEntry"", 0) = 0 GROUP BY T0.""DocNum"", T1.""DocEntry"" , T0.""CardCode"" , T0.""CardName"" , T0.""DocDate"" , T0.""DocDueDate"", T2.""DocEntry"" ORDER BY T1.""DocEntry"""
+        oDT.ExecuteQuery(sSQL)
 
         For i = 0 To oGrid.Columns.Count - 1
             oGrid.Columns.Item(i).Editable = False
@@ -8900,10 +8868,178 @@ Next_Expanded_Item:
 
         oGrid.AutoResizeColumns()
 
+        oGrid = oForm.Items.Item("mView").Specific
+
+        oEditTextCol = oGrid.Columns.Item("Select")
+        oEditTextCol.Type = SAPbouiCOM.BoGridColumnType.gct_CheckBox
+        oEditTextCol.Editable = True
+
+        oEditTextCol = oGrid.Columns.Item("ID")
+        oEditTextCol.Type = SAPbouiCOM.BoGridColumnType.gct_EditText
+        oEditTextCol.LinkedObjectType = SAPbouiCOM.BoLinkedObject.lf_Order
+
+        oEditTextCol = oGrid.Columns.Item("Customer")
+        oEditTextCol.Type = SAPbouiCOM.BoGridColumnType.gct_EditText
+        oEditTextCol.LinkedObjectType = SAPbouiCOM.BoLinkedObject.lf_BusinessPartner
+
+
+        oChk = oForm.Items.Item("chkSelect").Specific
+        oChk.Checked = True
+
+
         Return oForm
 
 
     End Function
+    Public Function MFO_ItemEvent(oForm As SAPbouiCOM.Form, ByRef pVal As SAPbouiCOM.ItemEvent, ByRef BubbleEvent As Boolean)
+        Dim uds As SAPbouiCOM.UserDataSource
+        Dim oChk As SAPbouiCOM.CheckBox
+
+        If pVal.Before_Action = True Then
+
+
+        Else 'pVal.Before_Action = False
+
+            If pVal.EventType = SAPbouiCOM.BoEventTypes.et_ITEM_PRESSED Then
+
+                Select Case pVal.ItemUID
+
+                    Case "btnProcess"
+                        ProcessMFO(oForm)
+
+                    Case "chkSelect"
+
+                        oChk = oForm.Items.Item("chkSelect").Specific
+                        uds = oForm.DataSources.UserDataSources.Item("Select")
+                        SelectCol(oForm, uds.Value)
+
+                End Select
+
+
+
+            End If
+
+        End If
+
+    End Function
+
+    Private Sub SelectCol(ByVal oForm As SAPbouiCOM.Form, ByVal sYN As String)
+        Dim i As Integer
+        Dim oGrid As SAPbouiCOM.Grid, oDT As SAPbouiCOM.DataTable
+
+        oForm.Freeze(True)
+
+        oGrid = oForm.Items.Item("mView").Specific
+        oDT = oGrid.DataTable
+
+        For i = 0 To oDT.Rows.Count - 1
+            oDT.SetValue("Select", i, sYN.Trim)
+
+        Next
+
+
+        oForm.Freeze(False)
+
+    End Sub
+    Private Sub ProcessMFO(oForm As SAPbouiCOM.Form)
+        Dim iret As Integer
+        Dim i As Integer, sYN As String, sMsg As String
+        Dim oGrid As SAPbouiCOM.Grid, oDT As SAPbouiCOM.DataTable
+        Dim sDocNum, sDocEntry As String, iNumRecs As Integer
+        sDocNum = ""
+        sDocEntry = ""
+        Try
+
+            iret = oApplication.MessageBox("Create Manufacturing Orders?", 1, "Continue", "Cancel")
+            If iret = 2 Then
+                Exit Sub
+            End If
+
+
+            oForm.Freeze(True)
+
+            sMsg = "Processing MFOs"
+            oApplication.SetStatusBarMessage(sMsg, SAPbouiCOM.BoMessageTime.bmt_Short, False)
+
+            oGrid = oForm.Items.Item("mView").Specific
+            oDT = oGrid.DataTable
+
+            For i = 0 To oDT.Rows.Count - 1
+                Try
+                    sYN = oDT.GetValue("Select", i)
+                    If sYN = "Y" Then
+                        sDocNum = oDT.GetValue("Order", i)
+                        sDocEntry = oDT.GetValue("ID", i)
+                        sDocNum = "1000426"
+                        sDocEntry = "203204"
+                        MFO_ProcessOneMFO(CInt(sDocEntry), CInt(sDocNum), False)
+                    End If
+                Catch ex As Exception
+                    sMsg = "MFO Error: Order: " & sDocNum & " Line Nbr: " & (i + 1).ToString & " " & ex.Message
+                    oApplication.SetStatusBarMessage(sMsg, SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                End Try
+
+            Next
+
+            oForm = RefreshMFOForm(oForm)
+
+            sMsg = "Processing MFOs Complete"
+            oApplication.SetStatusBarMessage(sMsg, SAPbouiCOM.BoMessageTime.bmt_Short, False)
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("ProcessMFO Error: " & ex.Message)
+            Throw ex1
+
+        Finally
+            oForm.Freeze(False)
+
+        End Try
+
+    End Sub
+    Private Function MFO_ProcessOneMFO(iDocEntry As Integer, iDocNum As Integer, bMessages As Boolean)
+        Dim jsData, jsParameters, jsResult, jsErrMsg As JsonObject, sParameters, sResult, sSuccess, sErrMsg As String
+        Dim jsMsgArray As JsonArray, i As Integer
+
+        jsData = New JsonObject
+        'jsData("cid") = sCID
+        jsData("docentry") = iDocEntry
+        'jsData("lineid") = iRow
+
+        jsParameters = New JsonObject
+        jsParameters("parameters") = jsData
+        sParameters = jsParameters.ToString
+
+        'Call the web service
+        jsResult = Call_CIS_B1_WS("PROVISIONORDER", jsParameters.ToString, "ORDR", sResult)
+
+
+        sSuccess = jsResult("success")
+        If UCase(sSuccess) = "TRUE" Then
+            If bMessages Then
+                oApplication.SetStatusBarMessage("Mfg Orders Created - Refresh Form " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+            End If
+        Else
+            jsMsgArray = jsResult("errMessages")
+            If IsNothing(jsMsgArray) Then
+                oApplication.SetStatusBarMessage("MFO Error: " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
+            ElseIf jsMsgArray.Count > 0 Then
+                For i = 0 To jsMsgArray.Count - 1
+                    jsErrMsg = jsMsgArray(i)
+                    sErrMsg = jsErrMsg(i.ToString)
+                    oApplication.SetStatusBarMessage("Order: " & iDocNum.ToString & " MFO Error: " & sErrMsg, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
+                Next
+                If bMessages Then
+                    oApplication.SetStatusBarMessage("Mfg Orders Completed with Errors - Refresh Form. Order: " & iDocNum.ToString, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+                End If
+            Else
+                oApplication.SetStatusBarMessage("MFO Error: " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
+            End If
+
+
+        End If
+
+    End Function
+
     Private Sub RegisterObject(sCode As String, ByVal sTName As String, sName As String, ByVal TableType As SAPbobsCOM.BoUTBTableType, ByVal sChildTables As String, sFindCols As String, bDfltForm As SAPbobsCOM.BoYesNoEnum,
                                    EnableEnhanced As SAPbobsCOM.BoYesNoEnum, RebuildeEnhanced As SAPbobsCOM.BoYesNoEnum, MenuItem As SAPbobsCOM.BoYesNoEnum, MenuCaption As String, FatherMenuId As String, MenuUID As String, Position As Integer)
         Dim oNewUserObject As SAPbobsCOM.UserObjectsMD, iRetval As Integer, ierr As Integer, serr As String = ""
