@@ -7285,7 +7285,7 @@ Next_Field:
                     '    Dim ex As New Exception("Errorin CIS Configuration Table. Item: 'ProdIntg' is invalid.")
                     '    Throw ex
 
-                    'ElseIf bVndSmtPt = True Then
+                    'ElseIf bVndSmtPt = True Then\
 
                     '    'sBOM = oProducListConfig.SmartPart
                     '    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM, smartpartArray)
