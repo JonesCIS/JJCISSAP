@@ -46,6 +46,7 @@ Public Class clsORD
     Public sBomWhse, sValue As String
     Public sPriceLst As String
     Public bPriceLst As Boolean
+    Public bPriceAlt As Boolean
     Private bSalesOrder, bQuote, bInvoice As Boolean
     Private bShipToCreate As Boolean
     Private bBomDebug As Boolean
@@ -263,7 +264,7 @@ Public Class clsORD
                     ElseIf sIntegration = "ProductionOne" Then
                         'VALID
                     Else
-                        Dim Ex As New Exception("Invalid Product Integration - Check ProdIntg in Configuration Table")
+                        Dim Ex As New Exception("Invalid Integration - Uncheck ProdIntg in CIS Configuration")
                         Throw Ex
                     End If
 
@@ -383,6 +384,7 @@ Public Class clsORD
                     AddOneConfigRecord("MngSerBt", "Manage Serial,Batch,None", "Y", sTname, "Serial")
                     '
                     AddOneConfigRecord("PriceLst", "Price List", "N", sTname)
+                    AddOneConfigRecord("PriceAlt", "Alternate Price", "N", sTname)
                     AddOneConfigRecord("PriceWH", "PriceWH", "N", sTname)
                     AddOneConfigRecord("CostList", "Standard Cost Price List", "N", sTname)
                     AddOneConfigRecord("CostWH", "Cost Warehouse", "N", sTname)
@@ -449,6 +451,7 @@ Public Class clsORD
                     addField("OITM", "JC1_BOMItmGrp", "Bom Item Group if first item", db_Numeric, 10, st_None, "", "", "")
                     AddAlphaField("OITM", "JC1_CISNotInBOM", "Exclude from BOM", 1, "Y,N", "Yes, No", "N")
                     AddAlphaField("OITM", "JC1_FreightCode", "Freight Code", 50, "", "", "")
+
                     '
                     AddAlphaField("OPLN", "JC1_AutoPrice", "Auto-Update Price List", 1, "Y,N", "Yes, No", "N")
 
@@ -459,6 +462,7 @@ Public Class clsORD
                     AddAlphaField("OCRD", "JC1_CreateDraft", "CIS Create Draft Order", 1, "Y,N", "Yes, No", "N")
                     AddAlphaField("OCRD", "JC1_CISSynch", "CIS Synchronization", 1, "N,C,D", "Not Synched, Customer, Dealer", "C")
                     AddAlphaField("OCRD", "JC1_FrtStatus", "Freight Status", 1, "S,E", "Standard, Exempt", "S")
+                    AddAlphaField("OCRD", "JC1_AltPriceLst", "Alternate Price List", 50, "", "", "")
 
                     '
                     addField("CRD1", "JC1_CIS_ID", "CIS Shipto ID", db_Alpha, 30, st_None, "", "", "")
@@ -828,6 +832,14 @@ Public Class clsORD
             Else
                 bPriceLst = False
             End If
+
+            GetOneConfigRec("PriceAlt", sYN, sValue)
+            If sYN = "Y" Then
+                bPriceAlt = True
+            Else
+                bPriceAlt = False
+            End If
+            oCISDLL2.bPriceAlt = bPriceAlt
 
             'VndSmtPt
             GetOneConfigRec("VndSmtPt", sYN, sVndSmtPt)
