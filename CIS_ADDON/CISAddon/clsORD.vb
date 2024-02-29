@@ -8869,7 +8869,16 @@ Next_Expanded_Item:
         oGrid = oForm.Items.Item("mView").Specific
         oDT = oGrid.DataTable
 
-        sSQL = "SELECT 'Y' ""Select"", T0.""DocNum"" ""Order"", T1.""DocEntry"" ""ID"", T0.""CardCode"" ""Customer"", T0.""CardName"" ""Name"", T0.""DocDate"" ""Date"", T0.""DocDueDate"", T2.""DocEntry"" "" "" FROM ORDR T0 INNER JOIN RDR1 T1 ON T0.""DocEntry"" = T1.""DocEntry"" LEFT OUTER JOIN ""@CT_PF_MOR6""  T2 ON T2.""U_DocEntry"" = T1.""DocEntry"" WHERE T1.""U_JC1CfgID"" <> ''   and T0.""DocStatus"" = 'O' and IFNULL(T2.""DocEntry"", 0) = 0 GROUP BY T0.""DocNum"", T1.""DocEntry"" , T0.""CardCode"" , T0.""CardName"" , T0.""DocDate"" , T0.""DocDueDate"", T2.""DocEntry"" ORDER BY T1.""DocEntry"""
+        sSQL = "SELECT 'Y' ""Select"", T0.""DocNum"" ""Order"", T0.""DocEntry"" ""ID"", T0.""CardCode"" ""Customer"", T0.""CardName"" ""Name"", T0.""DocDate"" ""Date"", T0.""DocDueDate"" "
+        sSQL &= " FROM ORDR T0 Where T0.""DocStatus"" = 'O' "
+        sSQL &= " and Exists "
+        sSQL &= " ( "
+        sSQL &= " Select T1.""DocEntry"" "
+        sSQL &= " from RDR1 T1  "
+        sSQL &= " LEFT OUTER JOIN ""@CT_PF_MOR6""  T2  "
+        sSQL &= " ON T2.""U_DocEntry"" = T1.""DocEntry""  AND T1.""LineNum"" = T2.""U_LineNo"" "
+        sSQL &= " Where T1.""DocEntry"" = T0.""DocEntry"" and T1.""U_JC1CfgID""  <> '' and IFNULL(T2.""U_DocEntry"",0) = 0 "
+        sSQL &= " ) "
         oDT.ExecuteQuery(sSQL)
 
         For i = 0 To oGrid.Columns.Count - 1
