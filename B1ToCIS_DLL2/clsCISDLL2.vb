@@ -161,7 +161,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.33"
+        sVersion = "18.35"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -986,6 +986,7 @@ WriteOneLine:
             objReturn = New JsonObject
             oMsgArray = New JsonArray
 
+            '{"parameters":{"docentry":"202933"}}
             objparameters = obj("parameters")
             Try
                 DocEntry = objparameters("docentry").ToString
@@ -1001,42 +1002,9 @@ WriteOneLine:
 
             sLoc = "1.0"
 
-            ''already logged on to the service layer
-            ''Get the process force details render as a json object.
-            'jPFCreds = New JsonObject
-            'sPFCreds = sPFDetails.Split(";")
-            'Dim pfCreds = New Dictionary(Of String, String)
-            'For i = 0 To sPFCreds.Length - 1
-            '    sOneConfig = sPFCreds(i)
-            '    sOneSplit = sOneConfig.Split("=")
-            '    If sOneSplit(0) = "url" Then
-            '        sUrl = sOneSplit(1)
-            '    Else
-            '        jPFCreds(sOneSplit(0)) = sOneSplit(1)
-            '    End If
-
-            'Next
-
-            'sLoc = "2.0"
-
-            'strPFServiceURL = sUrl
-            ''add the B1 credentials from slCreds
-            'jPFCreds("CompanySchema") = slCreds("SAPDBName")
-            'jPFCreds("UserName") = slCreds("SAPUser")
-            'jPFCreds("Password") = slCreds("SAPPassword")
-
-            ''Log in to Process Force and get token
-            'CTSession = ""
-            'strPFServiceURL = sUrl
 
 
             pfObj = loginPFApi(sPFDetails, slCreds)
-
-            'Need to check individual lines - Order could be partially provisioned
-            'If IsProvisioned(DocEntry) Then
-            '    Dim ex1 As New Exception("Order Already Provisioned!")
-            '    Throw ex1
-            'End If
 
             sLoc = "3.0"
 
@@ -1119,17 +1087,6 @@ NextSaleLine:
 
 
             Next 'Sales Order Line
-
-
-            sLoc = "9.0"
-
-
-
-            'Update B1 Order
-            'updatedB1Order = New Json.JsonObject
-            'updatedB1Order("Document_Lines") = b1Lines
-            'handleB1Order(DocEntry, updatedB1Order)
-            'Return updatedB1Order.ToString
 
 
             sLoc = "10.0"
@@ -1498,10 +1455,6 @@ next_item:
                 'just return for the routing operations
                 Return jsMFO
             End If
-
-
-
-
 
 
         Catch ex As Exception

@@ -1162,7 +1162,7 @@ Public Class clsORD
                 oMenuItem.Enabled = False
             End If
 
-            If bIntegration = True And UCase(sIntegration) = "PROCESSFORCE" Then
+            If UCase(sIntegration) = "PROCESSFORCE" Then
                 'Do nothing
             Else
                 'Turn off PROCESSFORCE Menus
@@ -5583,7 +5583,7 @@ Next_Field:
                         oItem2.Visible = True
 
 
-                        If bIntegration = True AND UCase(sIntegration) = "PROCESSFORCE" Then
+                        If UCase(sIntegration) = "PROCESSFORCE" Then
                             '"btnCreatePfMfo"
                             oItem3 = oForm.Items.Add("btnCrtMfo", it_BUTTON)
                             oBtn = oItem3.Specific
@@ -5775,13 +5775,6 @@ Next_Field:
                             Exit Sub
                         End If
 
-                        'oMatrix = oForm.Items.Item("38").Specific
-                        'iRow = oMatrix.GetNextSelectedRow(0)
-                        'If iRow < 1 Then
-                        '    oApplication.SetStatusBarMessage("Highight row to Create Mfg Order", SAPbouiCOM.BoMessageTime.bmt_Short, True)
-                        '    Exit Sub
-                        'End If
-
                         CreateProcessForceMFO(oForm, 0)
 
 
@@ -5794,11 +5787,7 @@ Next_Field:
                             Exit Sub
                         End If
 
-
                         CopyConfiguration(oForm, iRow)
-
-
-                        '
 
                     ElseIf pVal.ItemUID = "btnVldtCfg" Then
 
@@ -6983,7 +6972,7 @@ Next_Field:
 
     End Function
     Private Sub CreateProcessForceMFO(oForm As SAPbouiCOM.Form, iRow As Integer)
-        Dim oColXML, oCol As SAPbouiCOM.Column, oMatrix As SAPbouiCOM.Matrix, oEdit As SAPbouiCOM.EditText
+        Dim oColXML, oCol As SAPbouiCOM.Column, oMatrix As SAPbouiCOM.Matrix, oEdit As SAPbouiCOM.EditText, oItem As SAPbouiCOM.Item
         Dim sCID, sResult, sParameters As String
         Dim oDBDS As SAPbouiCOM.DBDataSource, iDocEntry, iDocNum As Integer
         Dim jsParameters, jsData, jsErrMsg As JsonObject, jsMsgArray As JsonArray
@@ -6996,20 +6985,29 @@ Next_Field:
             oDBDS = oForm.DataSources.DBDataSources.Item("ORDR")
             iDocEntry = oDBDS.GetValue("DocEntry", 0)
             iDocNum = oDBDS.GetValue("DocNum", 0)
-            If oCompany.CompanyDB = sTestCompany Then
-                iDocEntry = 203104
-            End If
 
 
             oApplication.SetStatusBarMessage("Creating Mfg Orders for Order: " & iDocNum.ToString, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
-            MFO_ProcessOneMFO(iDocEntry, iDocNum, True)
+            'If oCompany.CompanyDB = sTestCompany Then
+            '    'Do nothing - just test form
+            'Else
+            MFO_ProcessOneOrder(iDocEntry, iDocNum, True)
+            'End If
+
+            oForm.Items.Item("1").Click()
 
         Catch ex As Exception
             Throw ex
 
         Finally
-            oForm.Freeze(False)
+            Try
+                oForm.Freeze(False)
+            Catch ex As Exception
+
+            End Try
+
+
         End Try
     End Sub
     Private Sub UdateProcessForceMFO(oForm As SAPbouiCOM.Form, iRow As Integer)
@@ -7184,7 +7182,7 @@ Next_Field:
 
             oMatrix = oForm.Items.Item("38").Specific
 
-            If bIntegration = True And UCase(sIntegration.Trim) = "PROCESSFORCE" Then
+            If UCase(sIntegration.Trim) = "PROCESSFORCE" Then
 
                 oCol = oMatrix.Columns.Item("U_DocNum")
                 oEdit = oCol.Cells.Item(iRow).Specific
@@ -7278,21 +7276,21 @@ Next_Field:
 
                 'Handle BOM or Integrations here
 
-                If bIntegration = True And sIntegration.Trim = "PPSOne" Then
+                If sIntegration.Trim = "PPSOne" Then
 
 
                     oPPSOne = New clsPPSOne(oCompany, sItemGroup, ManageSerial, ManageBatch, sBomWhse)
                     sBOM = oPPSOne.GetOrCreateArticle(oProducListConfig, dPrice, dCost)
                     AnswerLineText = oPPSOne.AnswerText
 
-                ElseIf bIntegration = True And sIntegration.Trim = "ProductionOne" Then
+                ElseIf sIntegration.Trim = "ProductionOne" Then
 
                     sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM, smartpartArray)
 
 
 
 
-                    'ElseIf bIntegration = True And sIntegration.Trim <> "BXP" Then
+                    'ElseIf sIntegration.Trim <> "BXP" Then
 
                     '    Dim ex As New Exception("Errorin CIS Configuration Table. Item: 'ProdIntg' is invalid.")
                     '    Throw ex
@@ -7524,7 +7522,7 @@ Next_Field:
 
             oApplication.SetStatusBarMessage("Getting Configuration Complete: " & sMsg, SAPbouiCOM.BoMessageTime.bmt_Short, False)
 
-            If (bIntegration = True And UCase(sIntegration.Trim = "PROCESSFORCE")) And bMFO_Update = True Then
+            If (UCase(sIntegration.Trim = "PROCESSFORCE")) And bMFO_Update = True Then
                 oApplication.SetStatusBarMessage("Updating Mfg Order: " & sMsg, SAPbouiCOM.BoMessageTime.bmt_Short, False)
 
                 UdateProcessForceMFO(oForm, iRow)
@@ -8871,7 +8869,7 @@ Next_Expanded_Item:
         oGrid = oForm.Items.Item("mView").Specific
         oDT = oGrid.DataTable
 
-        sSQL = "SELECT 'Y' ""Select"", T0.""DocNum"" ""Order"", T1.""DocEntry"" ""ID"", T0.""CardCode"" ""Customer"", T0.""CardName"" ""Name"", T0.""DocDate"" ""Date"", T0.""DocDueDate"", T2.""DocEntry"" FROM ORDR T0 INNER JOIN RDR1 T1 ON T0.""DocEntry"" = T1.""DocEntry"" LEFT OUTER JOIN ""@CT_PF_MOR6""  T2 ON T2.""U_DocEntry"" = T1.""DocEntry"" WHERE T1.""U_JC1CfgID"" <> ''   and T0.""DocStatus"" = 'O' and IFNULL(T2.""DocEntry"", 0) = 0 GROUP BY T0.""DocNum"", T1.""DocEntry"" , T0.""CardCode"" , T0.""CardName"" , T0.""DocDate"" , T0.""DocDueDate"", T2.""DocEntry"" ORDER BY T1.""DocEntry"""
+        sSQL = "SELECT 'Y' ""Select"", T0.""DocNum"" ""Order"", T1.""DocEntry"" ""ID"", T0.""CardCode"" ""Customer"", T0.""CardName"" ""Name"", T0.""DocDate"" ""Date"", T0.""DocDueDate"", T2.""DocEntry"" "" "" FROM ORDR T0 INNER JOIN RDR1 T1 ON T0.""DocEntry"" = T1.""DocEntry"" LEFT OUTER JOIN ""@CT_PF_MOR6""  T2 ON T2.""U_DocEntry"" = T1.""DocEntry"" WHERE T1.""U_JC1CfgID"" <> ''   and T0.""DocStatus"" = 'O' and IFNULL(T2.""DocEntry"", 0) = 0 GROUP BY T0.""DocNum"", T1.""DocEntry"" , T0.""CardCode"" , T0.""CardName"" , T0.""DocDate"" , T0.""DocDueDate"", T2.""DocEntry"" ORDER BY T1.""DocEntry"""
         oDT.ExecuteQuery(sSQL)
 
         For i = 0 To oGrid.Columns.Count - 1
@@ -8982,9 +8980,7 @@ Next_Expanded_Item:
                     If sYN = "Y" Then
                         sDocNum = oDT.GetValue("Order", i)
                         sDocEntry = oDT.GetValue("ID", i)
-                        sDocNum = "1000426"
-                        sDocEntry = "203204"
-                        MFO_ProcessOneMFO(CInt(sDocEntry), CInt(sDocNum), False)
+                        MFO_ProcessOneOrder(CInt(sDocEntry), CInt(sDocNum), False)
                     End If
                 Catch ex As Exception
                     sMsg = "MFO Error: Order: " & sDocNum & " Line Nbr: " & (i + 1).ToString & " " & ex.Message
@@ -9008,7 +9004,7 @@ Next_Expanded_Item:
         End Try
 
     End Sub
-    Private Function MFO_ProcessOneMFO(iDocEntry As Integer, iDocNum As Integer, bMessages As Boolean)
+    Private Function MFO_ProcessOneOrder(iDocEntry As Integer, iDocNum As Integer, bMessages As Boolean)
         Dim jsData, jsParameters, jsResult, jsErrMsg As JsonObject, sParameters, sResult, sSuccess, sErrMsg As String
         Dim jsMsgArray As JsonArray, i As Integer
 
@@ -9024,11 +9020,10 @@ Next_Expanded_Item:
         'Call the web service
         jsResult = Call_CIS_B1_WS("PROVISIONORDER", jsParameters.ToString, "ORDR", sResult)
 
-
         sSuccess = jsResult("success")
         If UCase(sSuccess) = "TRUE" Then
             If bMessages Then
-                oApplication.SetStatusBarMessage("Mfg Orders Created - Refresh Form " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+                oApplication.SetStatusBarMessage("Mfg Orders Created" & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
             End If
         Else
             jsMsgArray = jsResult("errMessages")
@@ -9041,7 +9036,7 @@ Next_Expanded_Item:
                     oApplication.SetStatusBarMessage("Order: " & iDocNum.ToString & " MFO Error: " & sErrMsg, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
                 Next
                 If bMessages Then
-                    oApplication.SetStatusBarMessage("Mfg Orders Completed with Errors - Refresh Form. Order: " & iDocNum.ToString, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+                    oApplication.SetStatusBarMessage("Mfg Orders Completed with Errors. Order: " & iDocNum.ToString, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
                 End If
             Else
                 oApplication.SetStatusBarMessage("MFO Error: " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
