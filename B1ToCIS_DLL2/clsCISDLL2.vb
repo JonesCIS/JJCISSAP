@@ -796,7 +796,7 @@ WriteOneLine:
 
         Try
 
-            '{"parameters":{}, "freightcode":"10","shippingzone":"Zone2"}
+            '{"parameters":{}, "freightcode":"AT-CAT Box","shippingzone":"5"}
             'objparameters = obj("parameters")
             shippingzone = obj("shippingzone").ToString
             'If IsNumeric(shippingzone) Then
@@ -6363,7 +6363,7 @@ return_success:
 InvalidCustomer:
 
             'If Customer Creation from CIS is ever supported then Create Here else throw error
-            Dim ex As New Exception("Invalid Business One Customer. Quote:  " & oQuoteHeader.QuoteNumberBase & " Customer: " & oQuoteHeader.CustomerName.ToString & " CardCode: " & sCardCode)
+            Dim ex As New Exception("Invalid Business One Customer: " & sCardCode & " Quote:  " & oQuoteHeader.QuoteNumberBase & " Customer: " & oQuoteHeader.CustomerName.ToString & " ")
             Throw ex
 
         Catch ex As Exception
