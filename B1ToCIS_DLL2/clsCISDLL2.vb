@@ -148,6 +148,7 @@ Public Class clsCISDLL2
     Public sCustomDet As String
     Public sTestCompany As String = "SBOTESTUS"
     Public bPriceAlt As Boolean
+    Public bBOMForceSL As Boolean
 
     Public Enum CISAPIEncrType
         NONE
@@ -161,7 +162,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.36"
+        sVersion = "18.37"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -557,7 +558,7 @@ Public Class clsCISDLL2
             'iDocEntry = CInt(sDocEntry)
             'iLineId = CInt(sLineId)
 
-            'e.g. {parameters: {"cid":"JC1-2022-11-16-16-52-55-1000083-1","cid":"JC1-2022-11-16-16-52-55-1000083-2"}}
+            'e.g. {parameters: {"cid":"JC1-2023-12-15-13-23-11-594-1"}
             'UTC_PILOT
             oCIS_API = Init_CIS_API_SL()
 
@@ -574,9 +575,6 @@ Public Class clsCISDLL2
             If bSingleItemBOM Then
                 GoTo WriteOneLine
             End If
-
-
-
 
             'HandleVendorSmartPart(oProducListConfig, "SEG1")
 
@@ -653,7 +651,7 @@ WriteOneLine:
         Dim dTallyPrice As Double
         dTallyPrice = 0
 
-        'If there is only on aggregate
+        'If there is only one aggregate
         'ignore resources except tally in price
         iItemCount = 0
 
@@ -4245,9 +4243,10 @@ Curr_return:
                 Case "BOMSmtPt"
                     bBOMSmtPt = SetTrueFalse(sYN)
                     sBOMSmtPt = sValue
-                    'bBOMForceNew
                 Case "BOMForceNew"
                     bBOMForceNew = SetTrueFalse(sYN)
+                Case "BOMForceSL"
+                    bBOMForceSL = SetTrueFalse(sYN)
                 Case "VndSmtPt"
                     bVndSmtPt = SetTrueFalse(sYN)
                 Case "VndMkBuy"
@@ -6864,20 +6863,25 @@ InvalidCustomer:
 
             Else
                 'Use the default from the customer
-
-                Try
-                    sShipType = jsBP("ShippingType").ToString
-                Catch ex As Exception
+                sTranspCode = ""
+                If IsNothing(jsBP("ShippingType")) Then
                     sShipType = ""
-                End Try
-                If IsNumeric(sShipType) Then
-                    If CInt(sShipType) > 0 Then
-                        sTranspCode = sShipType
-                    End If
                 Else
-                    sTranspCode = ""
-
+                    Try
+                        sShipType = jsBP("ShippingType").ToString
+                    Catch ex As Exception
+                        sShipType = ""
+                    End Try
+                    If IsNumeric(sShipType) Then
+                        If CInt(sShipType) > 0 Then
+                            sTranspCode = sShipType
+                        End If
+                    Else
+                        sTranspCode = ""
+                    End If
                 End If
+
+
 
             End If
 
@@ -9176,7 +9180,12 @@ WriteOneLine:
                                     If ePPSTrantype = PPSTranType.Material Then 'material
 
                                         If sFirstItemDesc = "" Then
-                                            sFirstItemDesc = oProductListPartAggregate.ItemDescription.Trim
+                                            If IsNothing(oProductListPartAggregate.ItemDescription) Then
+                                                'leave blank
+                                            Else
+                                                sFirstItemDesc = oProductListPartAggregate.ItemDescription.Trim
+                                            End If
+
                                         End If
 
                                         If sItemGroup = FIRSTITEMGROUP And sFirstItemGroup = "" Then

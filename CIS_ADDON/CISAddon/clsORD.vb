@@ -119,6 +119,7 @@ Public Class clsORD
     Public bBtnCpyCnfg As Boolean
     Public sBtnCpyCnfg As String
     Public bBOMForceNew As Boolean
+    Public bBOMForceSL As Boolean
     Public sBomDfltPrc As String
     Public bBOMSmtPt As Boolean
     Public sBOMSmtPt As String
@@ -259,7 +260,7 @@ Public Class clsORD
                         oPPSOne.PPSOneSetup()
                     ElseIf sIntegration = "BXP" Then
                         AddAlphaField("OITM", "BXPMTOPl", "BX MTO Item", 1, "Y, N", "Yes, No", "N")
-                    ElseIf ucase(sIntegration) = "PROCESSFORCE" Then
+                    ElseIf UCase(sIntegration) = "PROCESSFORCE" Then
                         'VALID
                     ElseIf sIntegration = "ProductionOne" Then
                         'VALID
@@ -365,6 +366,7 @@ Public Class clsORD
                     AddOneConfigRecord("BomPlan", "Planning System MRP=0 None=1", "Y", "JC1_CONFIG", "1")
                     AddOneConfigRecord("ItmGrp", "BOM Item Group", "N", sTname)
                     AddOneConfigRecord("BOMForceNew", "BOM Force New BOM ID", "N", sTname)
+                    AddOneConfigRecord("BOMForceSL", "BOM Force Service Layer", "N", sTname)
                     AddOneConfigRecord("BOMSmtPt", "BOM UseSmartPart", "N", sTname)
                     AddOneConfigRecord("VndSmtPt", "Vendor SmartPart", "N", sTname)
                     AddOneConfigRecord("VndMkBuy", "Vendor Handle Make/Buy", "N", sTname)
@@ -825,6 +827,16 @@ Public Class clsORD
                 bBOMForceNew = False
             End If
             oCISDLL2.bBOMForceNew = bBOMForceNew
+
+            GetOneConfigRec("BOMForceSL", sYN, sValue)
+            If sYN = "Y" Then
+                bBOMForceSL = True
+            Else
+                bBOMForceSL = False
+            End If
+            oCISDLL2.bBOMForceSL = bBOMForceSL
+
+            'bBOMForceSL
 
             GetOneConfigRec("PriceLst", sYN, sValue)
             If sYN = "Y" Then
@@ -5615,7 +5627,7 @@ Next_Field:
                                 End If
                             End If
 
-                            End If
+                        End If
 
                         If bValidateCfg Then
                             oItem3 = oForm.Items.Add("btnVldtCfg", it_BUTTON)
@@ -6256,8 +6268,6 @@ Next_Field:
         Dim dLprice As Double, iRow As Integer, oContents As CIS_API.clsProductListQuestion(), sUOM As String
         Dim smartpartArray As JsonArray
         Dim smartpartItem As JsonObject
-
-
 
         Try
 
@@ -7179,6 +7189,7 @@ Next_Field:
 
             oItem = oForm.Items.Item("4")
             sCardCode = oItem.Specific.Value
+            sMFO_DocNum = ""
 
             oMatrix = oForm.Items.Item("38").Specific
 
@@ -7201,6 +7212,7 @@ Next_Field:
 
                 End If
 
+
             End If
 
             oCol = oMatrix.Columns.Item("U_JC1CfgID")
@@ -7210,334 +7222,332 @@ Next_Field:
             bAutoExpandItems = False
             dQty = 1
 
-            oCol = oMatrix.Columns.Item("U_DocNum")
-            oEdit = oCol.Cells.Item(iRow).Specific
-            sMFO_DocNum = oEdit.Value
 
 
-            'Get the configuration from CIS_API
-
-            oCIS_API = oCISDLL2.GetCIS_Configuration(oCompany, sCID, oConfigResponse)
-
-            oProductList = oConfigResponse.productList
-            'oProductList = oConfigResponse.productList
-            oProducListConfig = oProductList.Contents(0)
-
-            bSingleItemBOM = oCISDLL2.CheckSingleItemBOM(oProducListConfig, oAggregate, sBOM, dQty, dPrice, dTotPrice, DescriptionOverwrite)
-            If bSingleItemBOM Then
-                oCol = oMatrix.Columns.Item("1")
-                oEdit = oCol.Cells.Item(iRow).Specific
-                oEdit.Value = sBOM
-                oCol = oMatrix.Columns.Item("14")
-                oEdit = oCol.Cells.Item(iRow).Specific
-                oEdit.Value = dPrice.ToString
-                oCol = oMatrix.Columns.Item("11")
-                oEdit = oCol.Cells.Item(iRow).Specific
-                oEdit.Value = dQty.ToString
+            If bBOMForceSL Then
+                'Call the Connector web service to create the BOM
+                BOMForceSL(sCID)
                 GoTo OneLineOnly
-            End If
-
-            oProductList = oConfigResponse.productList
-
-            Dim cfXml As String = oProductList.Contents.ToString
-
-            oProducListConfig = oProductList.Contents(0)
-
-            'bAutoExpandItems = oProducListConfig.AutoExpandItems()
-
-            GetOneConfigRec("BOMType", sYN, sBomType)
-            If bDetail Then oApplication.SetStatusBarMessage("BOMType: " & sBomType, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
-
-            If UCase(sBomType) = "NONE" Or UCase(oProducListConfig.ModelTag1) = B1EXPAND Then
-                bAutoExpandItems = True
-            Else
-                bAutoExpandItems = False
-            End If
-
-
-            If bAutoExpandItems = True Then
-
-                ExpandItems(oProducListConfig, oForm, bFirstAdd, iRow, AnswerLineText)
-
-                oCol = oMatrix.Columns.Item("U_JC1Answr")
-                oEdit = oCol.Cells.Item(iRow).Specific
-                oEdit.Value = AnswerLineText
-
-                oCol = oMatrix.Columns.Item("U_JC1SMTPT")
-                oEdit = oCol.Cells.Item(iRow).Specific
-                oEdit.Value = oProducListConfig.SmartPart
-
-                oCol = oMatrix.Columns.Item("U_JC1CfgID")
-                oEdit = oCol.Cells.Item(iRow).Specific
-                oEdit.Value = sCID
-
-
             Else
 
-                'Handle BOM or Integrations here
-
-                If sIntegration.Trim = "PPSOne" Then
-
-
-                    oPPSOne = New clsPPSOne(oCompany, sItemGroup, ManageSerial, ManageBatch, sBomWhse)
-                    sBOM = oPPSOne.GetOrCreateArticle(oProducListConfig, dPrice, dCost)
-                    AnswerLineText = oPPSOne.AnswerText
-
-                ElseIf sIntegration.Trim = "ProductionOne" Then
-
-                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM, smartpartArray)
 
 
 
+                'Get the configuration from CIS_API
+                oCIS_API = oCISDLL2.GetCIS_Configuration(oCompany, sCID, oConfigResponse)
 
-                    'ElseIf sIntegration.Trim <> "BXP" Then
+                oProductList = oConfigResponse.productList
+                'oProductList = oConfigResponse.productList
+                oProducListConfig = oProductList.Contents(0)
 
-                    '    Dim ex As New Exception("Errorin CIS Configuration Table. Item: 'ProdIntg' is invalid.")
-                    '    Throw ex
-
-                    'ElseIf bVndSmtPt = True Then\
-
-                    '    'sBOM = oProducListConfig.SmartPart
-                    '    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM, smartpartArray)
-
-                Else
-
-                    'Standard B1 Bom
-                    '
-                    dictItemLabels = oCISDLL2.getDictLabels(oProducListConfig)
-
-                    If bDetail Then oApplication.SetStatusBarMessage("BOMType: " & sBomType, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
-                    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels)
-                End If
-
-
-                GetOneConfigRec("BomPrList", sBOMPrListYN, value)
-                If sBOMPrListYN = "Y" Then
-                    If Not IsNothing(lPrices) Then
-                        For Each dLprice In lPrices
-                            dPricesFromList = dLprice
-                        Next
-                    Else
-                        dPricesFromList = 0
-                    End If
-                End If
-
-                'sMsg = dPrice.ToString & " | " & dPricesFromList.ToString & " | " & sYN
-
-                If bVndMkBuy = True Then
-                    sComboPrice = ""
-                    If bPriceLst Then
-
-                        oCombo = oForm.Items.Item("JC1CPrcLst").Specific
-                        Try
-                            sComboPrice = oCombo.Selected.Value
-                        Catch ex As Exception
-                            sComboPrice = sBOMPriceList
-                        End Try
-
-                    End If
-                    UpdateVndMkBuyPrices(sBOM, sComboPrice, dPrice, smartpartArray, oCISDLL2.sFirstItemCode)
-
-                Else
-                    oCISDLL2.UpdateItemPrice(sBOM, sBOMPriceList, dPrice, oCompany, sCardCode)
-                    oCISDLL2.UpdateItemPrice(sBOM, sBOMCostList, dCost, oCompany, sCardCode)
-                End If
-
-
-                oCol = oMatrix.Columns.Item("1")
-                oEdit = oCol.Cells.Item(iRow).Specific
-                oEdit.Value = sBOM
-                If bDetail Then oApplication.SetStatusBarMessage("BOM: " & sBOM, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
-
-
-                oCol = oMatrix.Columns.Item("U_JC1Model")
-                oEdit = oCol.Cells.Item(iRow).Specific
-                oEdit.Value = oProducListConfig.ModelName
-                If bDetail Then oApplication.SetStatusBarMessage("MODEL: " & oProducListConfig.ModelName, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
-
-                If sBomType = "Sales" Then
-
-                    oCol = oMatrix.Columns.Item("U_JC1CfgID")
+                bSingleItemBOM = oCISDLL2.CheckSingleItemBOM(oProducListConfig, oAggregate, sBOM, dQty, dPrice, dTotPrice, DescriptionOverwrite)
+                If bSingleItemBOM Then
+                    oCol = oMatrix.Columns.Item("1")
                     oEdit = oCol.Cells.Item(iRow).Specific
-                    oEdit.Value = sCID
-
-                    oCol = oMatrix.Columns.Item("U_JC1Answr")
+                    oEdit.Value = sBOM
+                    oCol = oMatrix.Columns.Item("14")
                     oEdit = oCol.Cells.Item(iRow).Specific
-                    oEdit.Value = AnswerLineText
-
-                    If bBOMSlsPr = True Then
-                        'Update the sales line Bom Price from Configuration
-
-                        If bTreePricOn = True Then
-                            oCol = oMatrix.Columns.Item("14")
-                            oEdit = oCol.Cells.Item(iRow).Specific
-                            oEdit.Value = dPrice.ToString
-
-                        Else
-                            For Each dLprice In lPrices
-                                iRow += 1
-                                oCol = oMatrix.Columns.Item("14")
-                                oEdit = oCol.Cells.Item(iRow).Specific
-                                oEdit.Value = dLprice
-                            Next
-
-                        End If
-
-
-                    End If
-
-                    iRow = oMatrix.RowCount - 1
-
-                ElseIf sBomType = "Template" Then
-                    'dQty As Double
-                    If UCase(sCompanyCustomized) = "METALMAX" Then
-                        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-                        oCol = oMatrix.Columns.Item("U_JC1CfgID")
-                        oEdit = oCol.Cells.Item(iRow).Specific
-                        oEdit.Value = sCID
-
-                        iThisRow = iRow + 1 'Skip Bom Line
-
-                        'Look up the BOM
-                        'Loop Through Items and populate mm user fields: Pieces, Feet, Inches
-                        sSQL = "SELECT T1.""Father"", T1.""Code"", T1.""U_Pieces"", T1.""U_Feet"", T1.""U_Inches"" FROM ""ITT1""  T1 WHERE T1.""Father"" = '" & sBOM & "'"
-                        rs.DoQuery(sSQL)
-                        Do While Not rs.EoF
-                            pieces = rs.Fields.Item("U_Pieces").Value
-                            oCol = oMatrix.Columns.Item("U_Pieces")
-                            oEdit = oCol.Cells.Item(iThisRow).Specific
-                            oEdit.Value = pieces
-
-                            dFeet = rs.Fields.Item("U_Feet").Value
-                            oCol = oMatrix.Columns.Item("U_Feet")
-                            oEdit = oCol.Cells.Item(iThisRow).Specific
-                            oEdit.Value = dFeet
-
-                            dInches = rs.Fields.Item("U_Inches").Value
-                            oCol = oMatrix.Columns.Item("U_Inches")
-                            oEdit = oCol.Cells.Item(iThisRow).Specific
-                            oEdit.Value = dInches
-
-                            oCol = oMatrix.Columns.Item("14")
-                            oEdit = oCol.Cells.Item(iThisRow).Specific
-                            oEdit.Value = 0.0 'price zero for MetalMax
-                            oCol = oMatrix.Columns.Item("21")
-                            oEdit = oCol.Cells.Item(iThisRow).Specific
-                            oEdit.Value = 0.0 'price zero for MetalMax
-
-                            iThisRow += 1
-                            rs.MoveNext()
-
-                        Loop
-
-                    End If
-
-                    iRow = oMatrix.RowCount - 1
-
-
-                Else 'Production or Assembly
-                    'iRow = oMatrix.RowCount - 1
-
+                    oEdit.Value = dPrice.ToString
                     oCol = oMatrix.Columns.Item("11")
                     oEdit = oCol.Cells.Item(iRow).Specific
                     oEdit.Value = dQty.ToString
+                    GoTo OneLineOnly
+                End If
 
-                    If sBOMPriceList.Trim = "" Or sBomType = "None" Or sBOMPrListYN = "Y" Then
+                oProductList = oConfigResponse.productList
 
-                        oCol = oMatrix.Columns.Item("14")
-                        oEdit = oCol.Cells.Item(iRow).Specific
-                        oEdit.Value = dPrice.ToString
-                        'sMsg = sMsg & " " & sBOMPrListYN
-                        If bDetail Then oApplication.SetStatusBarMessage("PRICE", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+                Dim cfXml As String = oProductList.Contents.ToString
 
-                    End If
+                oProducListConfig = oProductList.Contents(0)
 
-                    If sUOM.Trim <> "" And bVndMkBuy = False Then
-                        oCol = oMatrix.Columns.Item("1470002145")
-                        oEdit = oCol.Cells.Item(iRow).Specific
-                        Try
-                            oEdit.Value = sUOM
-                        Catch ex As Exception
-                        End Try
+                'bAutoExpandItems = oProducListConfig.AutoExpandItems()
 
-                    End If
+                GetOneConfigRec("BOMType", sYN, sBomType)
+                If bDetail Then oApplication.SetStatusBarMessage("BOMType: " & sBomType, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
-                    oCol = oMatrix.Columns.Item("U_JC1CfgID")
-                    oEdit = oCol.Cells.Item(iRow).Specific
-                    oEdit.Value = sCID
-                    If bDetail Then oApplication.SetStatusBarMessage("CID" + sCID, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+                If UCase(sBomType) = "NONE" Or UCase(oProducListConfig.ModelTag1) = B1EXPAND Then
+                    bAutoExpandItems = True
+                Else
+                    bAutoExpandItems = False
+                End If
+
+
+                If bAutoExpandItems = True Then
+
+                    ExpandItems(oProducListConfig, oForm, bFirstAdd, iRow, AnswerLineText)
 
                     oCol = oMatrix.Columns.Item("U_JC1Answr")
                     oEdit = oCol.Cells.Item(iRow).Specific
                     oEdit.Value = AnswerLineText
-                    If bDetail Then oApplication.SetStatusBarMessage("Answer" + AnswerLineText, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
                     oCol = oMatrix.Columns.Item("U_JC1SMTPT")
                     oEdit = oCol.Cells.Item(iRow).Specific
                     oEdit.Value = oProducListConfig.SmartPart
-                    If bDetail Then oApplication.SetStatusBarMessage("SmartPart" + oProducListConfig.SmartPart, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
-                    oCol = oMatrix.Columns.Item("U_JC1SMTPTDESC")
+                    oCol = oMatrix.Columns.Item("U_JC1CfgID")
                     oEdit = oCol.Cells.Item(iRow).Specific
-                    oEdit.Value = oProducListConfig.SmartDescription
-                    If bDetail Then oApplication.SetStatusBarMessage("SmartDesc" + oProducListConfig.SmartDescription, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
-
-                End If
-
-            End If
-            If bDetail Then oApplication.SetStatusBarMessage("SetCellFocus", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+                    oEdit.Value = sCID
 
 
+                Else
 
-            oMatrix.SetCellFocus(iRow + 1, "1")
-            oCell = oMatrix.Columns.Item("0").Cells.Item(iRow + 1)
-            oCell.Click()
+                    'Handle BOM or Integrations here
 
-            Try
+                    If sIntegration.Trim = "PPSOne" Then
 
-                If Not IsNothing(jsNotInBOM) Then
 
-                    iCurrentRow = oMatrix.RowCount
+                        oPPSOne = New clsPPSOne(oCompany, sItemGroup, ManageSerial, ManageBatch, sBomWhse)
+                        sBOM = oPPSOne.GetOrCreateArticle(oProducListConfig, dPrice, dCost)
+                        AnswerLineText = oPPSOne.AnswerText
 
-                    For Each jsNotInBOMLine In jsNotInBOM
-                        'AddOneLineSL(oOrderJS, oThisLine, bFirstLine, jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price"), oProducListConfig.QuoteProductId, sTaxCode, "", 100, "", bBomTaxable, 0, "", "", "", oQuoteHeader, "", Nothing, False)
-                        oCol = oMatrix.Columns.Item("1")
-                        oEdit = oCol.Cells.Item(iCurrentRow).Specific
-                        oEdit.Value = jsNotInBOMLine("ItemCode")
+                    ElseIf sIntegration.Trim = "ProductionOne" Then
+
+                        sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM, smartpartArray)
+
+
+
+
+                        'ElseIf sIntegration.Trim <> "BXP" Then
+
+                        '    Dim ex As New Exception("Errorin CIS Configuration Table. Item: 'ProdIntg' is invalid.")
+                        '    Throw ex
+
+                        'ElseIf bVndSmtPt = True Then\
+
+                        '    'sBOM = oProducListConfig.SmartPart
+                        '    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM, smartpartArray)
+
+                    Else
+
+                        'Standard B1 Bom
+                        '
+                        dictItemLabels = oCISDLL2.getDictLabels(oProducListConfig)
+
+                        If bDetail Then oApplication.SetStatusBarMessage("BOMType: " & sBomType, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+                        sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels)
+                    End If
+
+
+                    GetOneConfigRec("BomPrList", sBOMPrListYN, value)
+                    If sBOMPrListYN = "Y" Then
+                        If Not IsNothing(lPrices) Then
+                            For Each dLprice In lPrices
+                                dPricesFromList = dLprice
+                            Next
+                        Else
+                            dPricesFromList = 0
+                        End If
+                    End If
+
+                    'sMsg = dPrice.ToString & " | " & dPricesFromList.ToString & " | " & sYN
+
+                    If bVndMkBuy = True Then
+                        sComboPrice = ""
+                        If bPriceLst Then
+
+                            oCombo = oForm.Items.Item("JC1CPrcLst").Specific
+                            Try
+                                sComboPrice = oCombo.Selected.Value
+                            Catch ex As Exception
+                                sComboPrice = sBOMPriceList
+                            End Try
+
+                        End If
+                        UpdateVndMkBuyPrices(sBOM, sComboPrice, dPrice, smartpartArray, oCISDLL2.sFirstItemCode)
+
+                    Else
+                        oCISDLL2.UpdateItemPrice(sBOM, sBOMPriceList, dPrice, oCompany, sCardCode)
+                        oCISDLL2.UpdateItemPrice(sBOM, sBOMCostList, dCost, oCompany, sCardCode)
+                    End If
+
+
+                    oCol = oMatrix.Columns.Item("1")
+                    oEdit = oCol.Cells.Item(iRow).Specific
+                    oEdit.Value = sBOM
+                    If bDetail Then oApplication.SetStatusBarMessage("BOM: " & sBOM, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+
+
+                    oCol = oMatrix.Columns.Item("U_JC1Model")
+                    oEdit = oCol.Cells.Item(iRow).Specific
+                    oEdit.Value = oProducListConfig.ModelName
+                    If bDetail Then oApplication.SetStatusBarMessage("MODEL: " & oProducListConfig.ModelName, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+
+                    If sBomType = "Sales" Then
+
+                        oCol = oMatrix.Columns.Item("U_JC1CfgID")
+                        oEdit = oCol.Cells.Item(iRow).Specific
+                        oEdit.Value = sCID
+
+                        oCol = oMatrix.Columns.Item("U_JC1Answr")
+                        oEdit = oCol.Cells.Item(iRow).Specific
+                        oEdit.Value = AnswerLineText
+
+                        If bBOMSlsPr = True Then
+                            'Update the sales line Bom Price from Configuration
+                            If bTreePricOn = True Then
+                                oCol = oMatrix.Columns.Item("14")
+                                oEdit = oCol.Cells.Item(iRow).Specific
+                                oEdit.Value = dPrice.ToString
+
+                            Else
+                                For Each dLprice In lPrices
+                                    iRow += 1
+                                    oCol = oMatrix.Columns.Item("14")
+                                    oEdit = oCol.Cells.Item(iRow).Specific
+                                    oEdit.Value = dLprice
+                                Next
+
+                            End If
+
+
+                        End If
+
+                        iRow = oMatrix.RowCount - 1
+
+                    ElseIf sBomType = "Template" Then
+                        'dQty As Double
+                        If UCase(sCompanyCustomized) = "METALMAX" Then
+                            rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+                            oCol = oMatrix.Columns.Item("U_JC1CfgID")
+                            oEdit = oCol.Cells.Item(iRow).Specific
+                            oEdit.Value = sCID
+
+                            iThisRow = iRow + 1 'Skip Bom Line
+
+                            'Look up the BOM
+                            'Loop Through Items and populate mm user fields: Pieces, Feet, Inches
+                            sSQL = "SELECT T1.""Father"", T1.""Code"", T1.""U_Pieces"", T1.""U_Feet"", T1.""U_Inches"" FROM ""ITT1""  T1 WHERE T1.""Father"" = '" & sBOM & "'"
+                            rs.DoQuery(sSQL)
+                            Do While Not rs.EoF
+                                pieces = rs.Fields.Item("U_Pieces").Value
+                                oCol = oMatrix.Columns.Item("U_Pieces")
+                                oEdit = oCol.Cells.Item(iThisRow).Specific
+                                oEdit.Value = pieces
+
+                                dFeet = rs.Fields.Item("U_Feet").Value
+                                oCol = oMatrix.Columns.Item("U_Feet")
+                                oEdit = oCol.Cells.Item(iThisRow).Specific
+                                oEdit.Value = dFeet
+
+                                dInches = rs.Fields.Item("U_Inches").Value
+                                oCol = oMatrix.Columns.Item("U_Inches")
+                                oEdit = oCol.Cells.Item(iThisRow).Specific
+                                oEdit.Value = dInches
+
+                                oCol = oMatrix.Columns.Item("14")
+                                oEdit = oCol.Cells.Item(iThisRow).Specific
+                                oEdit.Value = 0.0 'price zero for MetalMax
+                                oCol = oMatrix.Columns.Item("21")
+                                oEdit = oCol.Cells.Item(iThisRow).Specific
+                                oEdit.Value = 0.0 'price zero for MetalMax
+
+                                iThisRow += 1
+                                rs.MoveNext()
+
+                            Loop
+
+                        End If
+
+                        iRow = oMatrix.RowCount - 1
+
+
+                    Else 'Production or Assembly
+                        'iRow = oMatrix.RowCount - 1
+
                         oCol = oMatrix.Columns.Item("11")
-                        oEdit = oCol.Cells.Item(iCurrentRow).Specific
-                        oEdit.Value = jsNotInBOMLine("Quantity")
-                        oCol = oMatrix.Columns.Item("14")
-                        oEdit = oCol.Cells.Item(iCurrentRow).Specific
-                        oEdit.Value = jsNotInBOMLine("Price")
-                        iCurrentRow += 1
-                    Next
+                        oEdit = oCol.Cells.Item(iRow).Specific
+                        oEdit.Value = dQty.ToString
+
+                        If sBOMPriceList.Trim = "" Or sBomType = "None" Or sBOMPrListYN = "Y" Then
+
+                            oCol = oMatrix.Columns.Item("14")
+                            oEdit = oCol.Cells.Item(iRow).Specific
+                            oEdit.Value = dPrice.ToString
+                            'sMsg = sMsg & " " & sBOMPrListYN
+                            If bDetail Then oApplication.SetStatusBarMessage("PRICE", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+
+                        End If
+
+                        If sUOM.Trim <> "" And bVndMkBuy = False Then
+                            oCol = oMatrix.Columns.Item("1470002145")
+                            oEdit = oCol.Cells.Item(iRow).Specific
+                            Try
+                                oEdit.Value = sUOM
+                            Catch ex As Exception
+                            End Try
+
+                        End If
+
+                        oCol = oMatrix.Columns.Item("U_JC1CfgID")
+                        oEdit = oCol.Cells.Item(iRow).Specific
+                        oEdit.Value = sCID
+                        If bDetail Then oApplication.SetStatusBarMessage("CID" + sCID, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+
+                        oCol = oMatrix.Columns.Item("U_JC1Answr")
+                        oEdit = oCol.Cells.Item(iRow).Specific
+                        oEdit.Value = AnswerLineText
+                        If bDetail Then oApplication.SetStatusBarMessage("Answer" + AnswerLineText, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+
+                        oCol = oMatrix.Columns.Item("U_JC1SMTPT")
+                        oEdit = oCol.Cells.Item(iRow).Specific
+                        oEdit.Value = oProducListConfig.SmartPart
+                        If bDetail Then oApplication.SetStatusBarMessage("SmartPart" + oProducListConfig.SmartPart, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+
+                        oCol = oMatrix.Columns.Item("U_JC1SMTPTDESC")
+                        oEdit = oCol.Cells.Item(iRow).Specific
+                        oEdit.Value = oProducListConfig.SmartDescription
+                        If bDetail Then oApplication.SetStatusBarMessage("SmartDesc" + oProducListConfig.SmartDescription, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+
+                    End If
 
                 End If
-
-            Catch ex As Exception
-
-                oApplication.SetStatusBarMessage(ex.Message & " | " & ex.StackTrace, SAPbouiCOM.BoMessageTime.bmt_Short, False)
-            End Try
-
-            oApplication.SetStatusBarMessage("Getting Configuration Complete: " & sMsg, SAPbouiCOM.BoMessageTime.bmt_Short, False)
-
-            If (UCase(sIntegration.Trim = "PROCESSFORCE")) And bMFO_Update = True Then
-                oApplication.SetStatusBarMessage("Updating Mfg Order: " & sMsg, SAPbouiCOM.BoMessageTime.bmt_Short, False)
-
-                UdateProcessForceMFO(oForm, iRow)
+                If bDetail Then oApplication.SetStatusBarMessage("SetCellFocus", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
 
-                'Refresh the Form? Data has changed.
 
+                oMatrix.SetCellFocus(iRow + 1, "1")
+                oCell = oMatrix.Columns.Item("0").Cells.Item(iRow + 1)
+                oCell.Click()
 
-            Else
+                Try
 
+                    If Not IsNothing(jsNotInBOM) Then
+
+                        iCurrentRow = oMatrix.RowCount
+
+                        For Each jsNotInBOMLine In jsNotInBOM
+                            'AddOneLineSL(oOrderJS, oThisLine, bFirstLine, jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price"), oProducListConfig.QuoteProductId, sTaxCode, "", 100, "", bBomTaxable, 0, "", "", "", oQuoteHeader, "", Nothing, False)
+                            oCol = oMatrix.Columns.Item("1")
+                            oEdit = oCol.Cells.Item(iCurrentRow).Specific
+                            oEdit.Value = jsNotInBOMLine("ItemCode")
+                            oCol = oMatrix.Columns.Item("11")
+                            oEdit = oCol.Cells.Item(iCurrentRow).Specific
+                            oEdit.Value = jsNotInBOMLine("Quantity")
+                            oCol = oMatrix.Columns.Item("14")
+                            oEdit = oCol.Cells.Item(iCurrentRow).Specific
+                            oEdit.Value = jsNotInBOMLine("Price")
+                            iCurrentRow += 1
+                        Next
+
+                    End If
+
+                Catch ex As Exception
+
+                    oApplication.SetStatusBarMessage(ex.Message & " | " & ex.StackTrace, SAPbouiCOM.BoMessageTime.bmt_Short, False)
+                End Try
+
+                oApplication.SetStatusBarMessage("Getting Configuration Complete: " & sMsg, SAPbouiCOM.BoMessageTime.bmt_Short, False)
+
+                If (UCase(sIntegration.Trim = "PROCESSFORCE")) And bMFO_Update = True Then
+                    oApplication.SetStatusBarMessage("Updating Mfg Order: " & sMsg, SAPbouiCOM.BoMessageTime.bmt_Short, False)
+
+                    UdateProcessForceMFO(oForm, iRow)
+                    'Refresh the Form? Data has changed.
+                Else
+                    'Do nothing
+                End If
 
             End If
-
-
-
 
 OneLineOnly:
 
@@ -9012,6 +9022,42 @@ Next_Expanded_Item:
 
         End Try
 
+    End Sub
+    Private Sub BOMForceSL(sCID As String)
+        Dim jsData, jsParameters, jsResult, jsErrMsg As JsonObject, sParameters, sResult, sSuccess, sErrMsg As String
+        Dim jsMsgArray As JsonArray, i As Integer
+
+        jsData = New JsonObject
+        jsData("cid") = sCID
+
+        jsParameters = New JsonObject
+        jsParameters("parameters") = jsData
+        sParameters = jsParameters.ToString
+
+        'Call the web service
+        jsResult = Call_CIS_B1_WS("GETCONFIGUREDLINE", jsParameters.ToString, "ORDR", sResult)
+
+        sSuccess = jsResult("success")
+        If UCase(sSuccess) = "TRUE" Then
+
+            oApplication.SetStatusBarMessage("Success" & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+        Else
+            jsMsgArray = jsResult("errMessages")
+            If IsNothing(jsMsgArray) Then
+                oApplication.SetStatusBarMessage("Error: " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
+            ElseIf jsMsgArray.Count > 0 Then
+                For i = 0 To jsMsgArray.Count - 1
+                    jsErrMsg = jsMsgArray(i)
+                    sErrMsg = jsErrMsg(i.ToString)
+                    oApplication.SetStatusBarMessage("Error: ", SAPbouiCOM.BoMessageTime.bmt_Medium, True)
+                Next
+                oApplication.SetStatusBarMessage("BOM Errors.", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+            Else
+                oApplication.SetStatusBarMessage("MFO Error: " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
+            End If
+
+
+        End If
     End Sub
     Private Function MFO_ProcessOneOrder(iDocEntry As Integer, iDocNum As Integer, bMessages As Boolean)
         Dim jsData, jsParameters, jsResult, jsErrMsg As JsonObject, sParameters, sResult, sSuccess, sErrMsg As String
