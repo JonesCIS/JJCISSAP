@@ -452,6 +452,7 @@ Public Class clsORD
                     AddAlphaField("OITM", "JC1_CanBeAdj", "CIS Can-Be-Adjusted", 1, "Y,N", "Yes, No", "Y")
                     addField("OITM", "JC1_BOMItmGrp", "Bom Item Group if first item", db_Numeric, 10, st_None, "", "", "")
                     AddAlphaField("OITM", "JC1_CISNotInBOM", "Exclude from BOM", 1, "Y,N", "Yes, No", "N")
+                    AddAlphaField("OITM", "JC1_ZeroPriceFlag", "Zero Price Flag", 1, "Y,N", "Yes, No", "N")
                     AddAlphaField("OITM", "JC1_FreightCode", "Freight Code", 50, "", "", "")
 
                     '
@@ -3359,7 +3360,7 @@ next_Item:
                     GoTo Next_Field
                 End Try
 
-                If sFieldName = "JC1_CISNotInBOM" Then
+                If sFieldName = "JC1_CISNotInBOM" Or sFieldName = "JC1_ZeroPriceFlag" Then
                     If sValue = "Y" Then
                         sValue = "1"
                     Else
@@ -4218,11 +4219,19 @@ Next_Field:
     End Sub
 
     Private Sub oApplication_ItemEvent(ByVal FormUID As String, ByRef pVal As SAPbouiCOM.ItemEvent, ByRef BubbleEvent As Boolean) Handles oApplication.ItemEvent
+        Dim oForm As SAPbouiCOM.Form
 
         Try
             EventHandler(FormUID, pVal, BubbleEvent)
 
         Catch ex As Exception
+            Try
+                oForm = oApplication.Forms.Item(FormUID)
+                oForm.Freeze(False)
+            Catch ex1 As Exception
+
+            End Try
+
             oApplication.MessageBox(ex.Message)
             oApplication.SetStatusBarMessage(ex.Message, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
         End Try
@@ -7227,7 +7236,8 @@ Next_Field:
             If bBOMForceSL Then
                 'Call the Connector web service to create the BOM
                 BOMForceSL(sCID)
-                GoTo OneLineOnly
+
+                GoTo SLBOM
             Else
 
 
@@ -7304,19 +7314,6 @@ Next_Field:
 
                         sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM, smartpartArray)
 
-
-
-
-                        'ElseIf sIntegration.Trim <> "BXP" Then
-
-                        '    Dim ex As New Exception("Errorin CIS Configuration Table. Item: 'ProdIntg' is invalid.")
-                        '    Throw ex
-
-                        'ElseIf bVndSmtPt = True Then\
-
-                        '    'sBOM = oProducListConfig.SmartPart
-                        '    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM, smartpartArray)
-
                     Else
 
                         'Standard B1 Bom
@@ -7327,6 +7324,7 @@ Next_Field:
                         sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels)
                     End If
 
+SLBOM:
 
                     GetOneConfigRec("BomPrList", sBOMPrListYN, value)
                     If sBOMPrListYN = "Y" Then
@@ -7611,8 +7609,8 @@ OneLineOnly:
 
 
         Catch ex As Exception
-            sMsg = "UpdateVndMkBuyPrices: " & ex.Message
-            Dim ex1 As New Exception
+            sMsg = "UpdateVndMkBuyPrices - Problem with Vendor setup data: " & ex.Message
+            Dim ex1 As New Exception(sMsg)
             Throw ex1
         End Try
 
@@ -9026,6 +9024,7 @@ Next_Expanded_Item:
     Private Sub BOMForceSL(sCID As String)
         Dim jsData, jsParameters, jsResult, jsErrMsg As JsonObject, sParameters, sResult, sSuccess, sErrMsg As String
         Dim jsMsgArray As JsonArray, i As Integer
+        Dim oCol As SAPbouiCOM.Column, oEdit As SAPbouiCOM.EditText
 
         jsData = New JsonObject
         jsData("cid") = sCID
@@ -9037,10 +9036,33 @@ Next_Expanded_Item:
         'Call the web service
         jsResult = Call_CIS_B1_WS("GETCONFIGUREDLINE", jsParameters.ToString, "ORDR", sResult)
 
-        sSuccess = jsResult("success")
-        If UCase(sSuccess) = "TRUE" Then
+        Dim sBOM As String, dPrice, dQty As Double
+        sBOM = ""
+        'sSuccess = jsResult("success") - not implemented
+        If Not IsNothing(jsResult("ItemCode")) Then
+            sSuccess = "TRUE"
+            sBOM = jsResult("ItemCode")
+            dPrice = jsResult("UnitPrice")
+            dPrice = jsResult("Quantity")
+        Else
+            sSuccess = "FALSE"
+        End If
 
-            oApplication.SetStatusBarMessage("Success" & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+        'sSuccess = jsResult("success")
+        If UCase(sSuccess) = "TRUE" Then
+            'Update Form Fields
+            'oCol = oMatrix.Columns.Item("1")
+            'oEdit = oCol.Cells.Item(iRow).Specific
+            'oEdit.Value = sBOM
+            'oCol = oMatrix.Columns.Item("14")
+            'oEdit = oCol.Cells.Item(iRow).Specific
+            'oEdit.Value = dPrice.ToString
+            'oCol = oMatrix.Columns.Item("11")
+            'oEdit = oCol.Cells.Item(iRow).Specific
+            'oEdit.Value = dQty.ToString
+
+
+            'oApplication.SetStatusBarMessage("Success: " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
         Else
             jsMsgArray = jsResult("errMessages")
             If IsNothing(jsMsgArray) Then

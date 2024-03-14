@@ -162,7 +162,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.37"
+        sVersion = "18.40"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -9614,6 +9614,9 @@ next_item:
 
                         If rs.RecordCount > 0 Then
                             bBomExists = True
+                        Else
+                            bBomExists = False
+                            CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
                         End If
                     End If
 
