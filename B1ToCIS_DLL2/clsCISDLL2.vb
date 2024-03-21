@@ -558,7 +558,7 @@ Public Class clsCISDLL2
             'iDocEntry = CInt(sDocEntry)
             'iLineId = CInt(sLineId)
 
-            'e.g. {parameters: {"cid":"JC1-2023-12-15-13-23-11-594-1"}
+            'e.g. {parameters: {"cid":"JC1-2023-12-15-13-23-11-594-1"}}
             'UTC_PILOT
             oCIS_API = Init_CIS_API_SL()
 
@@ -9616,7 +9616,7 @@ next_item:
                             bBomExists = True
                         Else
                             bBomExists = False
-                            CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
+                            CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide, sFirstItemCode)
                         End If
                     End If
 
@@ -9672,7 +9672,7 @@ next_item:
                     SetStatusBarMessage(oApplication, "CreateBOM(oProducListConfig ")
                     If bBuy = False Then
                         'Create the BOM - not needed if buying.
-                        CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide)
+                        CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide, sFirstItemCode)
                     End If
 
 
@@ -10304,6 +10304,9 @@ Next_item1:
 
                     If ProductTreeLine("ItemCode").Trim = sItemCode.Trim Then
                         'The header item cannot be in the item list
+                    ElseIf ProductTreeLine("ItemCode").Trim = sFirstItemCode.Trim And bVndMkBuy = True Then
+                        'The series item must be skipped for Evenlite/VndMkBuy
+
                     Else
                         sSeg = ";ItemId:" & ProductTreeLine("ItemCode").Trim
                         sJC1BOMNew &= sSeg
@@ -10681,6 +10684,13 @@ Next_item1:
                                                 GoTo Next_Bom_Item
                                             End If
 
+                                        End If
+
+                                        If bVndMkBuy Then
+                                            'omit the series item from the BOM
+                                            If sItemCode.Trim = sFirstItemCode Then
+                                                GoTo Next_Bom_Item
+                                            End If
                                         End If
 
 
@@ -11564,7 +11574,7 @@ Next_Bom_Item:
         Next
     End Sub
 
-    Public Sub CreateBOM(oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), sBom As String, oCompany As SAPbobsCOM.Company, bIntegration As Boolean, sIntegration As String, sBomType As String, dQtyDivide As Decimal)
+    Public Sub CreateBOM(oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), sBom As String, oCompany As SAPbobsCOM.Company, bIntegration As Boolean, sIntegration As String, sBomType As String, dQtyDivide As Decimal, sFirstItemCode As String)
         Dim bOK As Boolean, iRet, iErr, i As Integer, sErr, spartnumber As String
         Dim oBOM As SAPbobsCOM.ProductTrees, bFirst As Boolean, smsg As String
         Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
@@ -11575,8 +11585,9 @@ Next_Bom_Item:
 
         Try
             ar = oProducListConfig.SmartPart.Split("-")
-            If bVndMkBuy And ar.Count = 1 Then
+            If bVndMkBuy And sFirstItemCode = sBom Then
                 Exit Sub 'NO BOM - only the SERIES ITEM
+                'Else the first item must be exluded from the BOM below
             End If
 
             If sBom = "" Then
