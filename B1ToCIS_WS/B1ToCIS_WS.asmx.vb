@@ -855,15 +855,6 @@ process:
 
             sSession = ""
 
-            'Try
-            '    sSession = HttpContext.Current.Application(company)
-            'Catch ex As Exception
-            '    sSession = ""
-            'End Try
-            'If sSession Is Nothing Then
-            '    sSession = ""
-            'End If
-
             'Login
             oCISDLL2 = New clsCISDLL2(url)
             oCISDLL2.dtCallStart = dtCallStart

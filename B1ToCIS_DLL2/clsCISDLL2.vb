@@ -1172,7 +1172,6 @@ NextSaleLine:
             'Get the MFO for this line and update it in B1/ProcessForce
             sCommand = "/QueryService_PostQuery"
             jsObj = Get_PostJson("POST", sCommand, jsBody.ToString, "application/json", 0, False)
-
             jsValues = jsObj("value")
             If jsValues.Count <> 1 Then
                 objReturn("success") = False
@@ -14879,17 +14878,28 @@ Next_Expanded_Item:
 
     End Function
     Public Sub IsItABuyItem(ByRef bBuy As Boolean, sSeries As String)
-        Dim rs As SAPbobsCOM.Recordset, sSQL, s As String
+        Dim rs As SAPbobsCOM.Recordset, sSQL, s, sCommand As String
+        Dim jsObj As JsonObject
 
         Try
-
-
             If bVndMkBuy = False Or sSeries = "" Then
                 'No change to bBuy
                 Exit Sub
             Else
                 If bServiceLayer Then
-                    'not supported for service layer yet
+                    'Service Layer
+                    sCommand = "/Items('" & sSeries & "')?$select=ProcurementMethod"
+                    jsObj = Get_PostJson("GET", sCommand)
+                    If IsNothing(jsObj) Then
+                        Dim ex As New Exception("Invalid Series: " & sSeries)
+                        Throw ex
+                    End If
+                    If jsObj("ProcurementMethod") = "bom_Buy" Then
+                        bBuy = True
+                    ElseIf jsObj("ProcurementMethod") = "bom_Make" Then
+                        bBuy = False
+                    End If
+
                     Exit Sub
                 Else
                     'DIAPI
