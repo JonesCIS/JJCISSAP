@@ -4249,6 +4249,8 @@ Curr_return:
                     bBOMForceSL = SetTrueFalse(sYN)
                 Case "VndSmtPt"
                     bVndSmtPt = SetTrueFalse(sYN)
+                    'obsolete so always false
+                    bVndSmtPt = False
                 Case "VndMkBuy"
                     bVndMkBuy = SetTrueFalse(sYN)
                     'bCISGetForSL
@@ -12086,7 +12088,7 @@ Next_Bom_Item:
 
 
         Try
-            If UCase(sCompanyCustomized) = "RAZ" Then
+            If UCase(sCompanyCustomized) = "RAZ" Or bFrtCostZn Then
                 ExternalReference2 = GetPaymentTerms(iPayterms, oCompany)
                 Dim sFreightCode As String
                 sFreightCode = oBP.UserFields.Fields.Item("U_JC1_FrtStatus").Value
@@ -12158,8 +12160,6 @@ Next_Bom_Item:
     Private Sub CISCustomerFieldsUpdate(oCompany As SAPbobsCOM.Company, ByRef oCustomer As CIS_API.clsCustomer, Address As String, Block As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String,
                                          ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ExternalReference1 As String, ExternalReference2 As String, ExternalReference3 As String, sCurrency As String, sCISDealerID As String, ByRef sErrMsg As String)
         Dim s As String, CISUser, iCISDealerID As Integer, bFound As Boolean
-
-
 
         oCustomer.Address1 = Address
         oCustomer.Address2 = Block

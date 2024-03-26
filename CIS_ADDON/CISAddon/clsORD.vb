@@ -857,7 +857,9 @@ Public Class clsORD
             'VndSmtPt
             GetOneConfigRec("VndSmtPt", sYN, sVndSmtPt)
             If sYN = "Y" Then
-                bVndSmtPt = True
+                'bVndSmtPt = True
+                'obsolete always false
+                bVndSmtPt = False
             Else
                 bVndSmtPt = False
             End If
