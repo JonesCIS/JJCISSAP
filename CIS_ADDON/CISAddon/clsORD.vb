@@ -440,6 +440,7 @@ Public Class clsORD
                     addField("OITM", "JC1SMTPT", "CIS Smart Part Number", db_Memo, 100000000, st_None, "", "", "")
                     addField("OITM", "JC1SMTPTDESC", "CIS Smartpart Description", db_Memo, 100000000, st_None, "", "", "")
                     addField("OITM", "JC1MDLDSC", "CIS Model Description", db_Memo, 100000000, st_None, "", "", "")
+                    AddAlphaField("OITM", "JC1MDLNAME", "CIS Model Name", 200)
                     addField("OITM", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
                     AddAlphaField("OITM", "JC1ConfigID", "Configuration ID", 100)
                     AddAlphaField("OITM", "JC1_ItemType", "Item or Segment", 1, "1,2", "Item,Segment", "1")
@@ -3326,6 +3327,7 @@ next_Item:
                     oAggregate.ConfigCrossRef = oItemSAP.UserFields.Fields.Item("U_JC1_Density").Value
                 End If
             End If
+
 
             If UCase(sCompanyCustomized) = "LECO" Then
 

@@ -162,7 +162,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.40"
+        sVersion = "18.41"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -11235,9 +11235,8 @@ Next_Bom_Item:
                 jsOITM("U_JC1SMTPT") = sSmartPart
                 jsOITM("U_JC1_ModelID") = oProducListConfig.ModelId
                 jsOITM("U_JC1MDLDSC") = oProducListConfig.ModelDescription
-                If bVndMkBuy Then
-                    jsOITM("U_JC1SMTPTDESC") = sSmartPartDesc
-                End If
+                jsOITM("U_JC1MDLNAME") = oProducListConfig.ModelName
+                jsOITM("U_JC1SMTPTDESC") = sSmartPartDesc
 
                 jsOITM("User_Text") = sAnswerText
                 jsOITM("U_JC1Answr") = sAnswerText
