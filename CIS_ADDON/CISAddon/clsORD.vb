@@ -446,6 +446,7 @@ Public Class clsORD
                     AddAlphaField("OITM", "JC1_ItemType", "Item or Segment", 1, "1,2", "Item,Segment", "1")
                     AddAlphaField("OITM", "JC1_CISCatg", "CIS Category", 50)
                     AddAlphaField("OITM", "JC1_SPSegment", "CIS Smartpart Segment", 50)
+                    AddAlphaField("OITM", "JC1_SPSegDesc", "CIS Smartpart Seg Descr", 50)
                     AddAlphaField("OITM", "JC1_Standalone", "CIS Standalone", 1, "Y,N", "Yes, No", "Y")
                     AddAlphaField("OITM", "JC1_DsblCons", "CIS Disable Consolidation", 1, "Y,N", "Yes, No", "N")
                     AddAlphaField("OITM", "JC1_Inserted", "CIS Inserted", 1, "Y,N", "Yes, No", "N")
@@ -3204,9 +3205,14 @@ next_Item:
                 Try
                     oAggregate.Details = oItemSAP.ItemName
                 Catch ex As Exception
+
+                End Try
+            Else
+                Try
+                    oAggregate.Details = oItemSAP.UserFields.Fields.Item("U_JC1_SPSegDesc").Value
+                Catch ex As Exception
                     'no problem just skip
                 End Try
-
             End If
 
             'Handle Item Type - Always 1 unless 2 (segment)
