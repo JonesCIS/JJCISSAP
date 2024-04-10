@@ -162,7 +162,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.42"
+        sVersion = "18.43"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -9617,11 +9617,13 @@ next_item:
                             bBomExists = True
                         Else
                             bBomExists = False
-                            CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide, sFirstItemCode)
+
                         End If
                     End If
 
-
+                    If bBomExists = False Then
+                        CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide, sFirstItemCode)
+                    End If
 
                 Else 'bCreate = true
                     sLoc = "60"
@@ -10546,6 +10548,7 @@ Next_item1:
         Dim oQuestions() As CIS_API.clsProductListQuestion
         Dim sFieldName, sFieldValue As String
         Dim bCISNotInBOM As Boolean
+        Dim fieldData As CIS_API.T_FIELDDATA
 
         bFirst = True
         bFirstStage = True
@@ -10703,6 +10706,17 @@ Next_item1:
                                             If IsNumeric(sBomDfltPrc) Then
                                                 ProductTreeLine("PriceList") = sBomDfltPrc.ToString
                                             End If
+
+                                            For Each fieldData In oProductListPartAggregate.ExtraFieldData
+                                                Select Case fieldData.Name
+                                                    Case "JC1_Comments"
+                                                        ProductTreeLine("U_JC1_Comments") = fieldData.Value.ToString
+                                                    Case "JC1_CISPrice"
+                                                        ProductTreeLine("U_JC1_CISPrice") = fieldData.Value.ToString
+                                                End Select
+                                            Next
+
+
                                             If bIntegration = True Then
                                                 If sIntegration = "ProductionOne" Then
                                                     ProductTreeLine("U_NBS_MatlQty") = CStr(dQuantity)
@@ -13165,12 +13179,27 @@ Next_For:
                                                     oBOM.Items.Add()
                                                 End If
 
+
+
+
                                                 If bBOMDebug Then SetStatusBarMessage(oApplication, "sIntegration  " & sIntegration.Trim)
                                                 oBOM.Items.ItemCode = sItemCode.Trim
                                                 oBOM.Items.Quantity = dQuantity
                                                 If IsNumeric(sBomDfltPrc) Then
                                                     oBOM.Items.PriceList = sBomDfltPrc.ToString
                                                 End If
+
+                                                For Each fieldData In oProductListPartAggregate.ExtraFieldData
+                                                    Select Case fieldData.Name
+                                                        Case "JC1_Comments"
+                                                            oBOM.Items.UserFields.Fields.Item("U_JC1_Comments").Value = "test1" 'fieldData.Value.ToString
+                                                        Case "JC1_CISPrice"
+                                                            oBOM.Items.UserFields.Fields.Item("U_JC1_CISPrice").Value = "test2" 'fieldData.Value.ToString
+                                                    End Select
+
+
+                                                Next
+
                                                 If bIntegration = True Then
                                                     If sIntegration = "ProductionOne" Then
                                                         oBOM.Items.UserFields.Fields.Item("U_NBS_MatlQty").Value = dQuantity
