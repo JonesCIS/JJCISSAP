@@ -162,7 +162,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.43"
+        sVersion = "18.44"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -9611,6 +9611,7 @@ next_item:
                     Else
                         sSQL = "select * from oitt where  ""Code"" = '" & sBOM & "'"
                         rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
                         rs.DoQuery(sSQL)
 
                         If rs.RecordCount > 0 Then
@@ -10707,14 +10708,27 @@ Next_item1:
                                                 ProductTreeLine("PriceList") = sBomDfltPrc.ToString
                                             End If
 
+                                            Dim sCISPrice As String, dCISPrice As Double
+
                                             For Each fieldData In oProductListPartAggregate.ExtraFieldData
                                                 Select Case fieldData.Name
+
                                                     Case "JC1_Comments"
                                                         ProductTreeLine("U_JC1_Comments") = fieldData.Value.ToString
-                                                    Case "JC1_CISPrice"
-                                                        ProductTreeLine("U_JC1_CISPrice") = fieldData.Value.ToString
+
+                                                    Case "Price"
+                                                        sCISPrice = "0"
+                                                        If IsNumeric(fieldData.Value) Then
+                                                            dCISPrice = CDbl(fieldData.Value)
+                                                            If dCISPrice > 0 Then
+                                                                sCISPrice = dCISPrice.ToString
+                                                            End If
+                                                        End If
+
+                                                        ProductTreeLine("U_JC1_CISPrice") = sCISPrice
                                                 End Select
                                             Next
+
 
 
                                             If bIntegration = True Then
@@ -13068,7 +13082,7 @@ Next_For:
         Dim oProductListItem2 As CIS_API.clsProductListItem
         Dim oProducListQuestion As CIS_API.clsProductListQuestion
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
-        Dim sItemCode, sCategory, s As String, dQuantity As Double
+        Dim sItemCode, sCategory, s, sCISPrice As String, dQuantity, dCISPrice As Double
         Dim oProductListItem As CIS_API.clsProductListItem, sItemType As String, n, iStage, iStageEntry As Integer
         bFirst = True
         bFirstStage = True
@@ -13188,16 +13202,21 @@ Next_For:
                                                 If IsNumeric(sBomDfltPrc) Then
                                                     oBOM.Items.PriceList = sBomDfltPrc.ToString
                                                 End If
-
                                                 For Each fieldData In oProductListPartAggregate.ExtraFieldData
                                                     Select Case fieldData.Name
                                                         Case "JC1_Comments"
-                                                            oBOM.Items.UserFields.Fields.Item("U_JC1_Comments").Value = "test1" 'fieldData.Value.ToString
-                                                        Case "JC1_CISPrice"
-                                                            oBOM.Items.UserFields.Fields.Item("U_JC1_CISPrice").Value = "test2" 'fieldData.Value.ToString
+                                                            oBOM.Items.UserFields.Fields.Item("U_JC1_Comments").Value = fieldData.Value.ToString
+                                                        Case "Price"
+                                                            sCISPrice = "0"
+                                                            If IsNumeric(fieldData.Value) Then
+                                                                dCISPrice = CDbl(fieldData.Value)
+                                                                If dCISPrice > 0 Then
+                                                                    sCISPrice = dCISPrice.ToString
+                                                                End If
+                                                            End If
+
+                                                            oBOM.Items.UserFields.Fields.Item("U_JC1_CISPrice").Value = sCISPrice
                                                     End Select
-
-
                                                 Next
 
                                                 If bIntegration = True Then

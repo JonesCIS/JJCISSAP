@@ -7336,6 +7336,7 @@ Next_Field:
                         dictItemLabels = oCISDLL2.getDictLabels(oProducListConfig)
 
                         If bDetail Then oApplication.SetStatusBarMessage("BOMType: " & sBomType, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+                        Dim s1 As String = oCompany.CompanyDB
                         sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, Nothing, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels)
                     End If
 
@@ -7458,6 +7459,15 @@ SLBOM:
                                 rs.MoveNext()
 
                             Loop
+                        Else
+                            oCol = oMatrix.Columns.Item("U_JC1CfgID")
+                            oEdit = oCol.Cells.Item(iRow).Specific
+                            oEdit.Value = sCID
+
+                            'A regular template BOM so update quantity
+                            oCol = oMatrix.Columns.Item("11")
+                            oEdit = oCol.Cells.Item(iRow).Specific
+                            oEdit.Value = dQty.ToString
 
                         End If
 
