@@ -480,6 +480,7 @@ Public Class clsORD
                     'AddAlphaField("ORDR", "JC1_PrintDt", "Customer Confirmation Prnt Dt", 20)
                     addField("ORDR", "JC1_ShortDesc", "CIS ShortDescription", db_Alpha, 254, st_None, "", "", "")
                     addField("ORDR", "JC1_QNOTES", "Quote Order Notes", db_Memo, 100000000, st_None, "", "", "")
+                    addField("ORDR", "JC1_QNOTES2", "Quote Order Notes 2", db_Memo, 100000000, st_None, "", "", "")
                     addField("ORDR", "JC1_CCustPth", "Customer Confirmation Path", db_Alpha, 254, st_None, "", "", "")
                     addField("ORDR", "JC1_CVendPth", "Vendor Confirmation Path", db_Alpha, 254, st_None, "", "", "")
                     AddAlphaField("ORDR", "JC1_CConfPrt", "Customer Confirmation Printed", 1, "Y,N", "Yes, No", "Y")

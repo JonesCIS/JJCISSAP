@@ -162,7 +162,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.44"
+        sVersion = "18.45"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -1492,10 +1492,10 @@ next_item:
 
 
         Try
-
-            '{""parameters"":{""quoteid"":150860,""customerid"":48,""customernumber"":""C00292"",""dealerid"":1,""dealeraccount"":""C00007"",""pricelist"":"""",""date"":""2019-03-11"",
-            '""preferred shipping method"":"""",""default shipping notes"":"""",""hide prices in reports"":""N"",""customdata"":""raz_sandbox2,1"",""ordertype"":""C"",""currencycode"":""USD"",""msrppricelist"":"1"},
-            '""items"":[{""clientid"":""1"",""itemid"":""Z300"",""quantity"":1},{""clientid"":""2"",""itemid"":""Z405"",""quantity"":1}]}
+            'Sample request data:
+            '{"parameters":{"quoteid":150860,"customerid":48,"customernumber":"","dealerid":1,"dealeraccount":"","pricelist":"","date":"2019-03-11",
+            '"preferred shipping method":"","default shipping notes":"","hide prices in reports":"N","customdata":"raz_sandbox2,1","ordertype":"C","currencycode":"USD","msrppricelist":"1"},
+            '"items":[{"clientid":"1","itemid":"500004","quantity":1}]}}
 
             'Return data example
             '{"success":true,"results":[{"clientid":"1","itemid":"Z300","description":"","replacement":false,"quantity":"1","taxable":"1","fields":{"Price":2291.77,"Item Cost":0,"DealerPrice":2291.77,"RubberPrice":2291.77}},{"clientid":"2","itemid":"Z405","description":"","replacement":false,"quantity":"1","taxable":"1","fields":{"Price":10,"Item Cost":0,"DealerPrice":10,"RubberPrice":10}}]}
@@ -6711,6 +6711,7 @@ InvalidCustomer:
             AddOrUpdateJSONField(oOrderJS, bUpdate, "Confirmed", SAPbobsCOM.BoYesNoEnum.tYES.ToString)
 
             AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_QNOTES", oQuoteHeader.Notes1) '
+            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_QNOTES2", oQuoteHeader.Notes2)
 
             AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_ShortDesc", Left(oQuoteHeader.ShortDescription, 254))
 
@@ -9581,10 +9582,11 @@ next_item:
                     sLoc = "50"
 
 
-                    If sCompanyCustomized = "ANDERSON" Or sBOMSmtPt = "DUPECHECK" Or bVndMkBuy Then
+                    ''If sCompanyCustomized = "ANDERSON" Or sBOMSmtPt = "DUPECHECK" Or bVndMkBuy Then
+                    ''This is probably needed every time in case anything changes - even Description.
 
-                        CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sFirstItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, True, UOMGroup, sUOM, sSmartpartDesc, oProducListConfig)
-                    End If
+                    CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sFirstItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, True, UOMGroup, sUOM, sSmartpartDesc, oProducListConfig)
+                    ''End If
 
 
 
@@ -9959,6 +9961,7 @@ Next_item1:
     End Function
     Private Function HandleItemDescription(ByRef oProducListConfig As CIS_API.clsProductListConfig, B1_Desc_1 As String, B1_Desc_2 As String, sFirstItemGroup As String, sFirstItemDesc As String, sBOM As String, ByRef sSmartPartDesc As String) As String
         Dim iAnswers, sDescription
+        Dim arCustDesc() As String
 
 
         sDescription = ""
@@ -9985,6 +9988,9 @@ Next_item1:
                 sDescription = oProducListConfig.SmartPart & " - " & oProducListConfig.SmartDescription
             ElseIf UCase(SCustItemDesc) = "SMARTPARTDESC" Then
                 sDescription = sSmartPartDesc
+            ElseIf UCase(SCustItemDesc) = "GP_CUSTOM" Then
+                arCustDesc = sSmartPartDesc.Split("_")
+                sDescription = arCustDesc(0) & "-" & arCustDesc(2)
             ElseIf UCase(SCustItemDesc) = "TWOANSWERS" Then
                 sDescription = ""
                 iAnswers = 0
