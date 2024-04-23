@@ -880,7 +880,7 @@ WriteOneLine:
 
             Catch ex As Exception
 
-                Dim ex1 As New Exception("GetFreightCostSL Error! " & shippingzone & ";" & freightcode & " " & ex.Message)
+                Dim ex1 As New Exception("GetFreightCostSL Error! Zone:" & shippingzone & ";" & freightcode & " " & ex.Message)
                 Throw ex1
             End Try
 
