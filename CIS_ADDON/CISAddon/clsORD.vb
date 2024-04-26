@@ -1145,6 +1145,9 @@ Public Class clsORD
                     AddAlphaField("OCRD", "JC1_SAMSRP", "MSRP Standalone", 50, "", "", "")
                     AddAlphaField("OCRD", "JC1_Base", "Base", 50, "", "", "")
                     AddAlphaField("OCRD", "JC1_SABase", "Base Standalone", 50, "", "", "")
+                    AddAlphaField("OCRD", "JC1_Custom", "Price Custom ", 50, "", "", "")
+                    AddAlphaField("OCRD", "JC1_SACustom", "Price Custom Standalone", 50, "", "", "")
+                    AddAlphaField("OITM", "JC1_CustomPrice", "Use Custom Price List?", 1, "Y,N", "Yes, No", "N")
                 End If
 
                 UpdateOneConfigRec("_Version", sVersion, "Y")

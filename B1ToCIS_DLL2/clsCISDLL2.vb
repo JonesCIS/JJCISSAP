@@ -9988,9 +9988,6 @@ Next_item1:
                 sDescription = oProducListConfig.SmartPart & " - " & oProducListConfig.SmartDescription
             ElseIf UCase(SCustItemDesc) = "SMARTPARTDESC" Then
                 sDescription = sSmartPartDesc
-            ElseIf UCase(SCustItemDesc) = "GP_CUSTOM" Then
-                arCustDesc = sSmartPartDesc.Split("_")
-                sDescription = arCustDesc(0) & "-" & arCustDesc(2)
             ElseIf UCase(SCustItemDesc) = "TWOANSWERS" Then
                 sDescription = ""
                 iAnswers = 0
