@@ -1481,7 +1481,7 @@ next_item:
         Dim strBatchRequest As String, xrate, xrate1 As Double
         Dim rd_doorheight, rd_doorwidth As Double
         Dim customerPrice As Double
-        Dim sPriceCurrency As String
+        Dim sPriceCurrency, sCustomPrice, sRazPriceList As String
         Dim objMain, objDet As JsonObject
         dtstart = Now
         itemidResponse = ""
@@ -1497,10 +1497,13 @@ next_item:
             '"preferred shipping method":"","default shipping notes":"","hide prices in reports":"N","customdata":"raz_sandbox2,1","ordertype":"C","currencycode":"USD","msrppricelist":"1"},
             '"items":[{"clientid":"1","itemid":"500004","quantity":1}]}}
 
+            'RAZ: {"parameters":{"quoteid":10132,"customerid":3,"customernumber":"C23900","pricelist":"","date":"2024-04-29","customdata":"SBOTESTUS, 2","currencycode":"USD","IncludeQuantityPricingData":false},"items":[{"clientid":"0","itemid":"A00001","quantity":1},{"clientid":"0","itemid":"A00001A","quantity":1}]}
+
             'Return data example
             '{"success":true,"results":[{"clientid":"1","itemid":"Z300","description":"","replacement":false,"quantity":"1","taxable":"1","fields":{"Price":2291.77,"Item Cost":0,"DealerPrice":2291.77,"RubberPrice":2291.77}},{"clientid":"2","itemid":"Z405","description":"","replacement":false,"quantity":"1","taxable":"1","fields":{"Price":10,"Item Cost":0,"DealerPrice":10,"RubberPrice":10}}]}
 
             sLoc = "0"
+            sCustomPrice = "N"
 
             objparameters = obj("parameters")
             objitems = obj("items")
@@ -1623,6 +1626,11 @@ next_item:
                 itemid = objItem("itemid").ToString
                 clientid = objItem("clientid").ToString
                 quantity = objItem("quantity").ToDouble
+                If sCompanyCustomized = "RAZ" Then
+                    sCustomPrice = objItem("JC1_CustomPrice").ToString
+                End If
+
+
 
                 AddOrUpdateJSONField(objItem, False, "sPrefix", sPrefix)
                 sCommand = ""
@@ -1724,7 +1732,14 @@ next_item:
                     'ItemPriceParams.UoMEntry = "" 'if different from Inventory UOM and available
                     ItemParams("UoMQuantity") = quantity 'This will discount by the quantity/price break if any
                     'ItemPriceParams.InventoryQuantity = Quantity this bill cause quantity to be muliplied by price
-                    ItemParams("PriceList") = PricelistToUse  'non-zero price list will overwrite customer default price list
+                    If sCompanyCustomized = "RAZ" And sCustomPrice = "Y" Then
+                        'PricelistToUse = raz custom price list
+                        sRazPriceList = priceArray.Item("Custom")
+                        ItemParams("PriceList") = sRazPriceList  'non-zero price list will overwrite customer default price list
+                    Else
+                        ItemParams("PriceList") = PricelistToUse  'non-zero price list will overwrite customer default price list
+                    End If
+
                     ItemParamObject("ItemPriceParams") = ItemParams
 
                     sb.AppendLine("Content-Type: application/http")
@@ -1853,7 +1868,7 @@ next_item:
 
                     If sCompanyCustomized = "RAZ" Then
                         'Add code to pull in additional RAZ Prices
-                        GetRAZPrices(sb, priceArray, sBatch, itemid, quantity)
+                        GetRAZPrices(sb, priceArray, sBatch, itemid, quantity, sCustomPrice)
                     ElseIf bPriceAlt Then
                         GetAltPrices(sb, priceArray, sBatch, itemid, quantity)
                     End If
@@ -2363,7 +2378,7 @@ Next_I:
 
     End Function
     Function GetRAZPriceListsForThisCustomer(sCardCode As String) As Dictionary(Of String, String)
-        Dim SAPriceName, MSRPName, SAMSRPName, BaseName, SABaseName, sCommand As String
+        Dim SAPriceName, MSRPName, SAMSRPName, BaseName, SABaseName, sCustomName, sSACustomName, sCommand As String
         Dim sPriceNbr As String
         Dim jsBP, jsPriceNbrs As JsonObject, sbCommand As StringBuilder
         Dim priceArray As Dictionary(Of String, String)
@@ -2378,16 +2393,20 @@ Next_I:
                 priceArray.Add("SAMSRP", "")
                 priceArray.Add("Base", "")
                 priceArray.Add("SABase", "")
+                priceArray.Add("Custom", "")
+                priceArray.Add("SACustom", "")
                 Return priceArray
             End If
 
-            sCommand = "BusinessPartners('" & sCardCode & "')?$select=U_JC1_SAPrice,U_JC1_MSRP,U_JC1_SAMSRP,U_JC1_SAMSRP,U_JC1_Base,U_JC1_SABase"
+            sCommand = "BusinessPartners('" & sCardCode & "')?$select=U_JC1_SAPrice,U_JC1_MSRP,U_JC1_SAMSRP,U_JC1_SAMSRP,U_JC1_Base,U_JC1_SABase, U_JC1_Custom, U_JC1_SACustom "
             jsBP = Get_PostJson("GET", sCommand)
             SAPriceName = jsBP("U_JC1_SAPrice")
             MSRPName = jsBP("U_JC1_MSRP")
             SAMSRPName = jsBP("U_JC1_SAMSRP")
             BaseName = jsBP("U_JC1_Base")
             SABaseName = jsBP("U_JC1_SABase")
+            sCustomName = jsBP("U_JC1_Custom")
+            sSACustomName = jsBP("U_JC1_SACustom")
             '
             sbCommand = New StringBuilder("PriceLists?$select=PriceListName,PriceListNo")
             sbCommand.Append("&$filter=")
@@ -2401,6 +2420,10 @@ Next_I:
             sbCommand.Append(BaseName)
             sbCommand.Append("' or PriceListName eq '")
             sbCommand.Append(SABaseName)
+            sbCommand.Append("' or PriceListName eq '")
+            sbCommand.Append(sCustomName)
+            sbCommand.Append("' or PriceListName eq '")
+            sbCommand.Append(sSACustomName)
             sbCommand.AppendLine("'")
             sCommand = sbCommand.ToString
 
@@ -2416,6 +2439,10 @@ Next_I:
             priceArray.Add("Base", sPriceNbr.ToString)
             sPriceNbr = GetPriceNum(jsPriceNbrs, SABaseName)
             priceArray.Add("SABase", sPriceNbr.ToString)
+            sPriceNbr = GetPriceNum(jsPriceNbrs, sCustomName)
+            priceArray.Add("Custom", sPriceNbr.ToString)
+            sPriceNbr = GetPriceNum(jsPriceNbrs, sSACustomName)
+            priceArray.Add("SACustom", sPriceNbr.ToString)
 
             Return priceArray
 
@@ -2524,7 +2551,7 @@ Next_I:
         End Try
 
     End Function
-    Function GetRAZPrices(ByRef sb As StringBuilder, priceArray As Dictionary(Of String, String), sBatch As String, sItemCode As String, quantity As Double) As Dictionary(Of String, String)
+    Function GetRAZPrices(ByRef sb As StringBuilder, priceArray As Dictionary(Of String, String), sBatch As String, sItemCode As String, quantity As Double, sCustomPrice As String) As Dictionary(Of String, String)
         Dim oReturnDict As Dictionary(Of String, String)
         Dim sCustomDetArray(), sCustomDetItem(), sBatchEnd As String
         Dim sPriceItem As String, iItem As Integer, sbCommand As StringBuilder, sContentType, strBatchRequest As String
@@ -2534,12 +2561,26 @@ Next_I:
         Dim al As ArrayList, nextStart, iStart, iEnd, iLength As Integer, sResponse, oneResponse, sJson As String
         Dim SAPriceName, MSRPName, SAMSRPName, BaseName, SABaseName, sCommand As String
         Dim SAPriceNbr, MSRPNbr, SAMSRPNbr, BaseNbr, SABasebr As String, sPriceNbr As String
+        Dim kvp As KeyValuePair(Of String, String), sSAPriceList As String, localPriceArray As Dictionary(Of String, String)
 
 
         Try
+            sSAPriceList = ""
 
 
-            For Each kvp As KeyValuePair(Of String, String) In priceArray
+            localPriceArray = New Dictionary(Of String, String)(priceArray)
+
+            If sCustomPrice = "Y" Then
+                If priceArray.TryGetValue("SACustom", sSAPriceList) Then
+                    localPriceArray.Item("SAPrice") = sSAPriceList
+                End If
+            End If
+
+            localPriceArray.Remove("Custom")
+            localPriceArray.Remove("SACustom")
+
+            For Each kvp In localPriceArray
+
                 sPriceListName = kvp.Key
                 sPriceListNo = kvp.Value
                 If IsNothing(sPriceListNo) Then
