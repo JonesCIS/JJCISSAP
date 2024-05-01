@@ -127,6 +127,8 @@ Public Class clsORD
     Public sUOMArray() As String
     Public bFrtCostZn As Boolean
     Public sTestCompany As String = "SBOTESTUS"
+    Public bCreditCheck As Boolean
+    Public bCreateSerNbrs As Boolean
 
     Public Enum CISAPIEncrType
         NONE
@@ -426,7 +428,8 @@ Public Class clsORD
                     AddOneConfigRecord("Updt_CIS_BP", "Update BP by Web", "N", sTname, "")
                     AddOneConfigRecord("ValidateCfg", "Validate Item Configuration", "N", sTname, "")
                     AddOneConfigRecord("FrtCostZn", "Freight Cost Zone Table", "N", sTname, "")
-
+                    AddOneConfigRecord("CreditCheck", "Check B1 Credit Placing Order", "N", sTname, "")
+                    AddOneConfigRecord("CreateSerNbrs", "Create Serial Numbers", "N", sTname, "")
 
                     Msg$ = "Class_New.0.5 User Field Data"
                     'oApplication.StatusBar.SetText("SC1 Addon Initializing ", SAPbouiCOM.BoMessageTime.bmt_Long, SAPbouiCOM.BoStatusBarMessageType.smt_None)
@@ -495,6 +498,8 @@ Public Class clsORD
                     addField("ORDR", "JC1_Comm", "Commission", db_Float, 15, st_Sum, "", "", "")
                     AddAlphaField("ORDR", "JC1_QuotUptd", "CIS Quote Updated", 1, "Y,N", "Yes, No", "N")
                     addField("ORDR", "JC1_StartUp", "Start Up", db_Float, 15, st_Sum, "", "", "")
+                    addField("ORDR", "JC1_SerNbr", "CIS Generate Serial Nbr", db_Alpha, 30, st_None, "", "", "")
+                    '
                     addField("RDR1", "JC1SMTPT", "Smart Part Number", db_Memo, 100000000, st_None, "", "", "")
                     addField("RDR1", "JC1SMTPTDESC", "Smartpart Description", db_Memo, 100000000, st_None, "", "", "")
                     AddAlphaField("RDR1", "JC1Model", "CIS Model Name", 200)
@@ -503,8 +508,8 @@ Public Class clsORD
                     addField("RDR1", "JC1VndCst", "Vendor Cost", db_Float, 15, st_Sum, "", "", "")
                     addField("RDR1", "JC1CfgID", "Configuration ID", db_Alpha, 254, st_None, "", "", "")
                     addField("RDR1", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
-
                     addField("RDR1", "JC1CISItm", "CIS Item Code", db_Alpha, 50, st_None, "", "", "")
+                    addField("RDR1", "JC1_SerNbr", "CIS Generate Serial Nbr", db_Alpha, 30, st_None, "", "", "")
                     'addField("RDR1", "JC1_CIS_MSRP", "CIS Line ID", db_Alpha, 30, st_None, "", "", "")
                     'addField("RDR1", "JC1CfgOK", "Configuration OK", db_Alpha, 254, st_None, "", "", "")
                     'addField("RDR1", "JC1CfgXM", "Configuration XML", db_Memo, 100000000, st_None, "", "", "")
@@ -770,6 +775,27 @@ Public Class clsORD
                 bFrtCostZn = False
             End If
             oCISDLL2.bFrtCostZn = bFrtCostZn
+
+            'Public bCreditCheck As Boolean
+            'Public bCreateSerNbrs As Boolean
+
+            'CreditCheck
+            GetOneConfigRec("CreditCheck", sYN, sValue)
+            If sYN = "Y" Then
+                bCreditCheck = True
+            Else
+                bCreditCheck = False
+            End If
+            oCISDLL2.bCreditCheck = bCreditCheck
+
+            'CreateSerNbrs
+            GetOneConfigRec("CreateSerNbrs", sYN, sValue)
+            If sYN = "Y" Then
+                bCreateSerNbrs = True
+            Else
+                bCreateSerNbrs = False
+            End If
+            oCISDLL2.bCreateSerNbrs = bCreateSerNbrs
 
             'CustItemDesc
             GetOneConfigRec("CustItemDesc", sYN, sValue)
@@ -1148,6 +1174,7 @@ Public Class clsORD
                     AddAlphaField("OCRD", "JC1_Custom", "Price Custom ", 50, "", "", "")
                     AddAlphaField("OCRD", "JC1_SACustom", "Price Custom Standalone", 50, "", "", "")
                     AddAlphaField("OITM", "JC1_CustomPrice", "Use Custom Price List?", 1, "Y,N", "Yes, No", "N")
+                    AddAlphaField("RDR", "ClientName", "Client Name", 50, "", "", "")
                 End If
 
                 UpdateOneConfigRec("_Version", sVersion, "Y")

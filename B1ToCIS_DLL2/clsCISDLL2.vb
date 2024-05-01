@@ -149,6 +149,8 @@ Public Class clsCISDLL2
     Public sTestCompany As String = "SBOTESTUS"
     Public bPriceAlt As Boolean
     Public bBOMForceSL As Boolean
+    Public bCreditCheck As Boolean
+    Public bCreateSerNbrs As Boolean
 
     Public Enum CISAPIEncrType
         NONE
@@ -162,7 +164,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.45"
+        sVersion = "18.46"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -1537,14 +1539,11 @@ next_item:
                 End Try
             End If
 
-
-
             sLoc = "1.2"
 
             dDate = CDate(objparameters("date"))
 
             sLoc = "1.3"
-
 
             currency = objparameters("currencycode")
             currency = CheckCadCode(currency)
@@ -1627,7 +1626,10 @@ next_item:
                 clientid = objItem("clientid").ToString
                 quantity = objItem("quantity").ToDouble
                 If sCompanyCustomized = "RAZ" Then
-                    sCustomPrice = objItem("JC1_CustomPrice").ToString
+                    If Not IsNothing(objItem("JC1_CustomPrice")) Then
+                        sCustomPrice = objItem("JC1_CustomPrice").ToString
+                    End If
+
                 End If
 
 
@@ -4398,6 +4400,10 @@ Curr_return:
                     '"PriceAlt"
                 Case "PriceAlt"
                     bPriceAlt = SetTrueFalse(sYN)
+                Case "CreditCheck"
+                    bCreditCheck = SetTrueFalse(sYN)
+                Case "CreateSerNbrs"
+                    bCreateSerNbrs = SetTrueFalse(sYN)
             End Select
 
         Catch ex As Exception
@@ -6707,8 +6713,9 @@ InvalidCustomer:
         Dim DocumentLines, DocumentSpecialLines As Jayrock.Json.JsonArray, dFreight As Double
         Dim DocumentAdditionalExpenses = New Jayrock.Json.JsonArray
         Dim OneExpenseLine As Jayrock.Json.JsonObject
+        Dim sClientName As String
 
-
+        sClientName = ""
         oClientFieldValues = oQuoteHeader.ClientFieldValues
         PostTaxAdjustments = oQuoteHeader.PostTaxAdjustments
 
@@ -6876,6 +6883,7 @@ InvalidCustomer:
                 Catch ex As Exception
                 End Try
 
+
                 Select Case oClientFieldValue.Key.ToString.Trim
                     Case "shippingtype"
                         sShipType = oClientFieldValue.Value
@@ -6887,6 +6895,11 @@ InvalidCustomer:
                         'sCartonID = oEntry.Value
                     Case "receiveddate"
                         sReceivedDate = oClientFieldValue.Value
+                    Case "client"
+                        sClientName = oClientFieldValue.Value
+                        If sCompanyCustomized = "RAZ" Then
+                            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_ClientName", sClientName) '
+                        End If
                     Case "payterms"
                         Try
                             iPayterms = oClientFieldValue.Value
@@ -13480,6 +13493,14 @@ Next_Bom_Item:
 
             sBody = oOrderJS.ToString
             'sBody = JsonConvert.SerializeObject(oOrderJS, Formatting.Indented)
+
+            If sCompanyCustomized = "RAZ" Then
+                'split out the order lines
+                'Handle Serial Numbers.
+
+
+
+            End If
 
             If b1Draft Then
                 If bUpdate Then
