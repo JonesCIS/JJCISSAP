@@ -498,7 +498,7 @@ Public Class clsORD
                     addField("ORDR", "JC1_Comm", "Commission", db_Float, 15, st_Sum, "", "", "")
                     AddAlphaField("ORDR", "JC1_QuotUptd", "CIS Quote Updated", 1, "Y,N", "Yes, No", "N")
                     addField("ORDR", "JC1_StartUp", "Start Up", db_Float, 15, st_Sum, "", "", "")
-                    addField("ORDR", "JC1_SerNbr", "CIS Generate Serial Nbr", db_Alpha, 30, st_None, "", "", "")
+                    addField("ORDR", "JC1_SerNbr", "CIS Serial Nbr", db_Alpha, 30, st_None, "", "", "")
                     '
                     addField("RDR1", "JC1SMTPT", "Smart Part Number", db_Memo, 100000000, st_None, "", "", "")
                     addField("RDR1", "JC1SMTPTDESC", "Smartpart Description", db_Memo, 100000000, st_None, "", "", "")
@@ -509,7 +509,7 @@ Public Class clsORD
                     addField("RDR1", "JC1CfgID", "Configuration ID", db_Alpha, 254, st_None, "", "", "")
                     addField("RDR1", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
                     addField("RDR1", "JC1CISItm", "CIS Item Code", db_Alpha, 50, st_None, "", "", "")
-                    addField("RDR1", "JC1_SerNbr", "CIS Generate Serial Nbr", db_Alpha, 30, st_None, "", "", "")
+                    addField("RDR1", "JC1_SerNbr", "CIS Serial Nbr", db_Alpha, 30, st_None, "", "", "")
                     'addField("RDR1", "JC1_CIS_MSRP", "CIS Line ID", db_Alpha, 30, st_None, "", "", "")
                     'addField("RDR1", "JC1CfgOK", "Configuration OK", db_Alpha, 254, st_None, "", "", "")
                     'addField("RDR1", "JC1CfgXM", "Configuration XML", db_Memo, 100000000, st_None, "", "", "")
@@ -776,9 +776,6 @@ Public Class clsORD
             End If
             oCISDLL2.bFrtCostZn = bFrtCostZn
 
-            'Public bCreditCheck As Boolean
-            'Public bCreateSerNbrs As Boolean
-
             'CreditCheck
             GetOneConfigRec("CreditCheck", sYN, sValue)
             If sYN = "Y" Then
@@ -792,6 +789,13 @@ Public Class clsORD
             GetOneConfigRec("CreateSerNbrs", sYN, sValue)
             If sYN = "Y" Then
                 bCreateSerNbrs = True
+                'Create Sernbr Table
+                CreateJC1_SERIALNBR()
+                If sValue = "" Then
+                    sValue = "200001"
+                End If
+                AddOneConfigRecord("ORDER", "Order Next Serial Number", "N", "JC1_SERIALNBR", sValue)
+
             Else
                 bCreateSerNbrs = False
             End If
@@ -1007,7 +1011,7 @@ Public Class clsORD
                     CreateTable(sTname, "Freight Zone Detail", SAPbobsCOM.BoUTBTableType.bott_MasterDataLines)
                     AddAlphaField(sTname, "Size", "Size", 30)
                     addField(sTname, "Rate", "Rate", db_Float, 15, SAPbobsCOM.BoFldSubTypes.st_Rate, "", "", "")
-                    RegisterObject("JC1_FRTCSTZN", "JC1_FRTCSTZN", "JC1_FRTCSTZN", bott_MasterData, "JC1_FRTCSTZN_Det", "Name,Name", SAPbobsCOM.BoYesNoEnum.tYES, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, "", "", "", 0)
+                    RegisterObject("JC1_FRTCSTZN", "JC1_FRTCSTZN", "JC1_FRTCSTZN", bott_MasterData, "JC1_FRTCSTZN_Det", "Name, Name", SAPbobsCOM.BoYesNoEnum.tYES, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, "", "", "", 0)
 
                 End If
 
@@ -1042,10 +1046,10 @@ Public Class clsORD
                     addField("ORDR", "JC1_Factory", "Factory", db_Alpha, 30, st_None, "", "", "")
                     addField("ORDR", "JC1_UniqID", "Unique ID", db_Alpha, 30, st_None, "", "", "")
                     addField("ORDR", "CON_CartonShipdat", "Carton Ship Date", db_Date, 14, st_None, "", "", "")
-                    AddAlphaField("ORDR", "JC1_IntlDirect", "International Direct", 1, "Y,N", "Yes, No", "Y")
+                    AddAlphaField("ORDR", "JC1_IntlDirect", "International Direct", 1, "Y, N", "Yes, No", "Y")
                     AddAlphaField("ORDR", "CON_OrdKeyer", "Order Keyer", 20)
                     addField("ORDR", "CON_ShippingNt", "Shipping Note", db_Memo, 9000, st_None, "", "", "")
-                    AddAlphaField("ORDR", "CON_Stock", "Stock Order", 1, "Y,N", "Yes, No", "Y")
+                    AddAlphaField("ORDR", "CON_Stock", "Stock Order", 1, "Y, N", "Yes, No", "Y")
 
                     addField("RDR1", "JC1_UniqID", "Unique ID", db_Alpha, 30, st_None, "", "", "")
                     addField("RDR1", "JC1_Carton", "Carton ID", db_Alpha, 30, st_None, "", "", "")
@@ -1076,8 +1080,8 @@ Public Class clsORD
                     addField(sTname, "V33_ORDR_TAKER", "Order Taker", db_Alpha, 254, st_None, "", "", "")
                     AddAlphaField(sTname, "V33_CSR_HOLD2", "Hold2", 10, "Y,N", "Yes, No", "Y")
                     AddAlphaField(sTname, "V33_SO_TYPE", "Hold2", 254, "", "", "") '"Finished Goods"
-                    AddAlphaField(sTname, "BGN_SO_CNTCT_TYPE", "Hold2", 30, "", "", "") '"CIS"
-                    AddAlphaField(sTname, "BGN_ORD_SCH_CONTACT", "School Contact", 254, "", "", "") '"CIS"
+                    AddAlphaField(sTname, "BGN_SO_CNTCT_TYPE", "Hold2", 30, "", "", "") '"CIs"
+                    AddAlphaField(sTname, "BGN_ORD_SCH_CONTACT", "School Contact", 254, "", "", "") '"CIs"
                     addField(sTname, "BGN_ORD_SCH_ID", "School ID", db_Alpha, 50, st_None, "", "", "")
                     addField(sTname, "BGN_ORD_SCH_NM", "School Name", db_Alpha, 50, st_None, "", "", "")
                     addField(sTname, "BGN_ORD_SCH_STID", "State School ID", db_Alpha, 50, st_None, "", "", "")
@@ -1092,7 +1096,7 @@ Public Class clsORD
                     addField(sTname, "BGN_ORD_SCH_PHN_NUM", "School Phone Number", db_Alpha, 50, st_None, "", "", "")
                     addField(sTname, "BGN_ORD_SCH_DIST_NM", "School District Name", db_Alpha, 50, st_None, "", "", "")
                     '
-                    AddAlphaField("OCRD", "JC1_PORequired", "PO Required in QB", 1, "Y,N", "Yes, No", "Y")
+                    AddAlphaField("OCRD", "JC1_PORequired", "PO Required In QB", 1, "Y,N", "Yes, No", "Y")
                 ElseIf UCase(sCompanyCustomized.Trim) = "LECO" Then
 
                     AddAlphaField("OITM", "ReplacedBy", "Replaced By", 50, "", "", "")
@@ -1493,6 +1497,17 @@ Public Class clsORD
         CreateTable(sTname, "B1 Configurator Setup", SAPbobsCOM.BoUTBTableType.bott_NoObject)
 
 
+        AddAlphaField("@" + sTname, "OnOff", "On/Off", 1, "Y,N", "Yes, No", "N")
+        AddAlphaField("@" + sTname, "Value", "Value", 254)
+
+
+    End Sub
+
+    Private Sub CreateJC1_SERIALNBR()
+
+        sTname = "JC1_SERIALNBR"
+
+        CreateTable(sTname, "CIS Serial Numbers", SAPbobsCOM.BoUTBTableType.bott_NoObject)
         AddAlphaField("@" + sTname, "OnOff", "On/Off", 1, "Y,N", "Yes, No", "N")
         AddAlphaField("@" + sTname, "Value", "Value", 254)
 

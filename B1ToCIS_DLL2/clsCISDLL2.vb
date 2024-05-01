@@ -151,6 +151,7 @@ Public Class clsCISDLL2
     Public bBOMForceSL As Boolean
     Public bCreditCheck As Boolean
     Public bCreateSerNbrs As Boolean
+    Public sSAPB1QTY As String
 
     Public Enum CISAPIEncrType
         NONE
@@ -8380,10 +8381,20 @@ WriteOneLine:
                                     'Do nothing
                             End Select
 
+                        Else
+                            'Save Quantity for RAZ
+                            s = oQuestionPart.ExpandedSubItemQuestionIdTag
+
+                            If s.Contains("SAPB1QTY") Then
+                                sSAPB1QTY = oQuestionPart.Answers(0).NumericValue.ToString
+                            End If
+
                         End If
 
 
-                        If UCase(sBomType) = "NONE" Then 'And oProducListConfig.AutoExpandItems = True
+                            If UCase(sBomType) = "NONE" Then 'And oProducListConfig.AutoExpandItems = True
+
+
                             AddOneTextLineSL(oOrderJS, oQuestionPart.Text)
 
                         Else 'UCase(sBomType) <> "NONE"
@@ -13473,9 +13484,12 @@ Next_Bom_Item:
 
     End Function
     Public Function AddNewOrder_1(ByVal oOrderJS As Jayrock.Json.JsonObject, bUpdate As Boolean, bB1Quote As Boolean, ByRef sDocEntry As String, jsBP As JsonObject) As String
-        Dim oJsonOrder As Jayrock.Json.JsonObject, sBody, sDocNum As String
-        Dim objOrder As Jayrock.Json.JsonObject, oMember As Jayrock.Json.JsonMember, sKey As String, sCreateDraft As String = ""
-        Dim aList As New ArrayList, oArray As Jayrock.Json.JsonArray, b1Draft As Boolean = False
+        Dim oJsonOrder, oOneDocLine As Jayrock.Json.JsonObject, sBody, sDocNum As String, i, j, iLineCount As Integer, iLineQty As Integer
+        Dim oThisOrder, oThisDocLine As Jayrock.Json.JsonObject, oThisArray As JsonArray
+        Dim oMember As Jayrock.Json.JsonMember, sKey As String, sCreateDraft As String = ""
+        Dim aList As New ArrayList, oArray, oDocumentLines, oNewDocumentLines As Jayrock.Json.JsonArray, b1Draft As Boolean = False
+        Dim sNextSerialNbr As String, iNextSerialNbr As Integer, sIncrementedNbr As String, iIncrementedNbr As Integer, iSAPB1QTY As Integer
+        Dim sDocType As String
 
         Try
             'Serialize the object to a string
@@ -13488,61 +13502,119 @@ Next_Bom_Item:
                 b1Draft = True
                 'This Customer gets a draft not an order.
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "DocObjectCode", "oOrders")
-
             End If
 
-            sBody = oOrderJS.ToString
-            'sBody = JsonConvert.SerializeObject(oOrderJS, Formatting.Indented)
+
+
 
             If sCompanyCustomized = "RAZ" Then
-                'split out the order lines
-                'Handle Serial Numbers.
+                b1Draft = False
+                'If customer past limit then
+                'b1Draft = True
+                'End if
+
+                iSAPB1QTY = CInt(sSAPB1QTY)
+                iNextSerialNbr = IncrementSerNbr(iSAPB1QTY)
+
+
+                For i = 1 To iSAPB1QTY
+                    oThisOrder = New JsonObject(oOrderJS)
+                    oThisOrder("U_JC1_SerNbr") = iNextSerialNbr.ToString
+                    '
+                    If b1Draft Then
+                        oThisOrder("DocType") = "dDocument_Items"
+                        oThisOrder("DocObjectCode") = "oOrders"
+                        oJsonOrder = Get_PostJson("POST", "Drafts", oThisOrder.ToString)
+                    Else
+                        oJsonOrder = Get_PostJson("POST", "Orders", oThisOrder.ToString)
+                    End If
+
+                    iNextSerialNbr += 1
+
+                Next
+
+
+                ''Create separate sales order for each chair
+                ''Handle Serial Numbers.
+                'oDocumentLines = oOrderJS("DocumentLines")
+                'iLineCount = oDocumentLines.Length
+                'For i = 0 To iLineCount
+
+                '    oOneDocLine = oDocumentLines(i)
+                '    oThisDocLine = New JsonObject(oOneDocLine.ToString)
+                '    iLineQty = oOneDocLine("Quantity")
+
+
+                '    For j = 1 To iLineQty
+
+                '        oThisOrder = New JsonObject(oOrderJS.ToString)
+                '        oThisOrder("U_JC1_SerNbr") = iNextSerialNbr.ToString
+
+                '        oThisDocLine("Quantity") = 1
+                '        oThisDocLine("U_JC1_SerNbr") = iNextSerialNbr.ToString
+
+                '        oThisArray = New JsonArray
+                '        oThisArray.Add(oThisDocLine)
+                '        oThisOrder("DocumentLines") = oThisArray
+
+                '        oJsonOrder = Get_PostJson("POST", "Drafts", oThisOrder.ToString)
 
 
 
-            End If
+                '    Next j
 
-            If b1Draft Then
-                If bUpdate Then
-                    'Probably won't happen or work right - updating a draft from CIS
-                    oJsonOrder = Get_PostJson("PUT", "Drafts(" & sDocEntry.Trim & ")", sBody)
-                Else
-                    oJsonOrder = Get_PostJson("POST", "Drafts", sBody)
-                End If
+                'Next i
 
-            ElseIf bB1Quote Then
-                If bUpdate Then
-                    oJsonOrder = Get_PostJson("PUT", "Quotations(" & sDocEntry.Trim & ")", sBody)
-                Else
-                    oJsonOrder = Get_PostJson("POST", "Quotations", sBody)
-                End If
 
             Else
-                If bUpdate Then
-                    oJsonOrder = Get_PostJson("PUT", "Orders(" & sDocEntry.Trim & ")", sBody)
+                sBody = oOrderJS.ToString
+                'sBody = JsonConvert.SerializeoThisect(oOrderJS, Formatting.Indented)
+
+                If b1Draft Then
+                    If bUpdate Then
+                        'Probably won't happen or work right - updating a draft from CIS
+                        oJsonOrder = Get_PostJson("PUT", "Drafts(" & sDocEntry.Trim & ")", sBody)
+                    Else
+                        oJsonOrder = Get_PostJson("POST", "Drafts", sBody)
+                    End If
+
+                ElseIf bB1Quote Then
+                    If bUpdate Then
+                        oJsonOrder = Get_PostJson("PUT", "Quotations(" & sDocEntry.Trim & ")", sBody)
+                    Else
+                        oJsonOrder = Get_PostJson("POST", "Quotations", sBody)
+                    End If
+
                 Else
-                    oJsonOrder = Get_PostJson("POST", "Orders", sBody)
+                    If bUpdate Then
+                        oJsonOrder = Get_PostJson("PUT", "Orders(" & sDocEntry.Trim & ")", sBody)
+                    Else
+                        oJsonOrder = Get_PostJson("POST", "Orders", sBody)
+                    End If
+
+
                 End If
 
+
+                If bOrdrDraft Then
+                    sDocNum = UNAPPROVED
+                    sDocEntry = 0
+                Else
+                    If bUpdate Then
+                        sDocNum = oOrderJS("DocNum").ToString
+                        sDocEntry = oOrderJS("DocEntry").ToString
+                    Else
+                        sDocNum = oJsonOrder("DocNum").ToString
+                        sDocEntry = oJsonOrder("DocEntry").ToString
+                    End If
+
+                End If
+
+                Return sDocNum
 
             End If
 
 
-            If bOrdrDraft Then
-                sDocNum = UNAPPROVED
-                sDocEntry = 0
-            Else
-                If bUpdate Then
-                    sDocNum = oOrderJS("DocNum").ToString
-                    sDocEntry = oOrderJS("DocEntry").ToString
-                Else
-                    sDocNum = oJsonOrder("DocNum").ToString
-                    sDocEntry = oJsonOrder("DocEntry").ToString
-                End If
-
-            End If
-
-            Return sDocNum
 
 
         Catch ex As Exception
@@ -13552,6 +13624,31 @@ Next_Bom_Item:
         End Try
 
     End Function
+    Public Function IncrementSerNbr(iQty As Integer) As Integer
+        Dim sCommand As String, jsResult As JsonObject, sNextSrNbr As String, iNextNbr, iIncremented As Integer
+        Dim oBody As Jayrock.Json.JsonObject
+
+        Try
+            sCommand = "U_JC1_SERIALNBR('ORDER')?$select=U_Value"
+            jsResult = Get_PostJson("GET", sCommand)
+            sNextSrNbr = jsResult("U_Value")
+            iNextNbr = CInt(sNextSrNbr)
+            iIncremented = iNextNbr + iQty
+            sCommand = "U_JC1_SERIALNBR('ORDER')"
+            oBody = New JsonObject
+            oBody("U_Value") = iIncremented.ToString
+            jsResult = Get_PostJson("PATCH", sCommand, oBody.ToString)
+            Return iNextNbr
+
+        Catch ex As Exception
+
+            Dim ex1 As New Exception("IncrementSerNbr: " & ex.Message)
+            Throw ex1
+
+        End Try
+
+    End Function
+
     Sub PopulateB1Object(oOrderJS As Jayrock.Json.JsonObject, ByRef oOrdr As SAPbobsCOM.Documents, bUpdate As Boolean, bB1Quote As Boolean)
         Dim o As Object, s As String
         Dim DocumentLine As Jayrock.Json.JsonObject, bFirst As Boolean
