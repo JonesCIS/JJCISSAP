@@ -13524,6 +13524,9 @@ Next_Bom_Item:
 
                 Try
                     iRAZB1QTY = CInt(sRAZB1QTY)
+                    If iRAZB1QTY = 0 Then
+                        iRAZB1QTY = 1
+                    End If
                 Catch ex As Exception
                     iRAZB1QTY = 1
                 End Try
@@ -14903,7 +14906,7 @@ Next_Bom_Item:
     End Sub
     Private Sub AddOneTextLineSL(oOrderSL As Jayrock.Json.JsonObject, sText As String)
         Dim newTextLine As Jayrock.Json.JsonObject
-        Dim DocumentLines, DocumentSpecialLines As Jayrock.Json.JsonArray, iAfterLine As Integer
+        Dim DocumentLines, DocumentSpecialLines As Jayrock.Json.JsonArray, iAfterLine, iAfterLine2 As Integer
 
         If bAddTextLine = False Then
             Exit Sub
@@ -14914,8 +14917,8 @@ Next_Bom_Item:
         DocumentSpecialLines = oOrderSL("DocumentSpecialLines")
         DocumentLines = oOrderSL("DocumentLines")
 
-        'iAfterLine = DocumentSpecialLines.Count - 1 '?
-        iAfterLine = DocumentLines.Count - 1
+        iAfterLine = DocumentSpecialLines.Count - 1 '?
+        'iAfterLine = DocumentLines.Count - 1
 
         newTextLine.Add("AfterLineNumber", iAfterLine)
         newTextLine.Add("LineText", sText)
