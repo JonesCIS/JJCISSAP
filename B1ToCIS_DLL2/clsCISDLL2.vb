@@ -153,6 +153,7 @@ Public Class clsCISDLL2
     Public bCreateSerNbrs As Boolean
     Public sSAPB1QTY As String
     Public sRAZB1QTY As String
+    Public sModelTag As String
 
     Public Enum CISAPIEncrType
         NONE
@@ -8074,6 +8075,7 @@ InvalidCustomer:
             sConfigItemCode = ""
             dConfigTotalQty = 0
             sSAPB1QTY = "1"
+            sModelTag = ""
             s = ""
             i = 0
             dictItemLabels = New Dictionary(Of String, String)
@@ -8186,6 +8188,7 @@ InvalidCustomer:
                     ElseIf oProducListItem.Type = CIS_API.ProductListItemType.CONFIG_TYPE Then
 
                         oProducListConfig = oProducListItem
+                        sModelTag = oProducListConfig.ModelTag1
 
                         If UCase(sCompanyCustomized) = "RAZ" Then
                             sRAZB1QTY = oProducListConfig.Quantity.ToString
@@ -13484,14 +13487,15 @@ Next_Bom_Item:
     End Function
     Public Function AddNewOrder_1(ByVal oOrderJS As Jayrock.Json.JsonObject, bUpdate As Boolean, bB1Quote As Boolean, ByRef sDocEntry As String, jsBP As JsonObject) As String
         Dim oJsonOrder, oOneDocLine As Jayrock.Json.JsonObject, sBody, sDocNum As String, i, j, iLineCount As Integer, iLineQty, iNewLineQty As Integer
-        Dim oThisOrder, oThisOrderBase, oThisDocLine As Jayrock.Json.JsonObject, oThisArray, oDocumentLines As JsonArray
+        Dim oThisOrder, oThisOrderBase, oThisDocLine As Jayrock.Json.JsonObject, oThisArray, oDocumentLines, oDocumentAdditionalExpenses As JsonArray
         Dim oMember As Jayrock.Json.JsonMember, sKey As String, sCreateDraft As String = ""
         Dim aList As New ArrayList, oArray, oNewDocumentLines As Jayrock.Json.JsonArray, b1Draft As Boolean = False
         Dim sNextSerialNbr As String, iNextSerialNbr As Integer, sIncrementedNbr As String, iIncrementedNbr As Integer, iRAZB1QTY As Integer
-        Dim sDocType As String, dDocTotal As Double
+        Dim sDocType As String, dDocTotal, dLineGross, dNewLineGross As Double, sSingleItem As String
 
         Try
             b1Draft = False
+            sSingleItem = "N"
             'Serialize the object to a string
             If bB1Quote Then
                 'quotes are never draft
@@ -13538,22 +13542,41 @@ Next_Bom_Item:
                 If iRAZB1QTY > 1 Then
                     'The quantities are multiplied and must be divided.
                     oNewDocumentLines = oThisOrderBase("DocumentLines")
+                    oDocumentAdditionalExpenses = oThisOrderBase("DocumentAdditionalExpenses")
 
                     For iLineCount = 0 To oNewDocumentLines.Count - 1
+
                         oOneDocLine = oNewDocumentLines(iLineCount)
-                        iLineQty = oOneDocLine("Quantity")
-                        iNewLineQty = iLineQty / iRAZB1QTY
-                        If iNewLineQty = 0 Then
-                            iNewLineQty = 1
+                        If Not IsNothing(oOneDocLine("U_JC1_SINGLEITEM")) Then
+                            sSingleItem = oOneDocLine("U_JC1_SINGLEITEM")
                         End If
-                        oOneDocLine("Quantity") = iNewLineQty
+                        If sSingleItem <> "Y" Then
+                            iLineQty = oOneDocLine("Quantity")
+                            iNewLineQty = iLineQty / iRAZB1QTY
+                            If iNewLineQty = 0 Then
+                                iNewLineQty = 1
+                            End If
+                            oOneDocLine("Quantity") = iNewLineQty
+                        End If
+
                     Next
+
+                    For iLineCount = 0 To oDocumentAdditionalExpenses.Count - 1
+                        oOneDocLine = oDocumentAdditionalExpenses(iLineCount)
+                        dLineGross = oOneDocLine("LineGross")
+                        If dLineGross > 0 Then
+                            dNewLineGross = dLineGross / iRAZB1QTY
+                            oOneDocLine("LineGross") = dNewLineGross
+                        End If
+
+                    Next
+
 
                 End If
 
                 For i = 1 To iRAZB1QTY
                     oThisOrder = New JsonObject(oThisOrderBase)
-                    oThisOrder("U_JC1_SerNbr") = iNextSerialNbr.ToString
+                    oThisOrder("U_JC1_SerNbr") = sModelTag & iNextSerialNbr.ToString
                     '
                     oJsonOrder = Get_PostJson("POST", "Orders", oThisOrder.ToString)
 
@@ -14424,16 +14447,22 @@ Next_Bom_Item:
 
     End Sub
     Private Sub HandleOneLineAggregateSL(oOrderSL As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef bFirstLine As Boolean, sTaxCode As String, sWarehouse As String, dHdrDiscPct As Double, oQuoteHeader As CIS_API.clsQuote, Optional bAlternate As Boolean = False)
-        Dim dAdjustment As Double, blinefound As Boolean
+        Dim dAdjustment As Double, blinefound As Boolean, bSingleItem As Boolean
+
+        If oProductListPartAggregate.ExpandedSubItemParentId = 0 Then
+            bSingleItem = True
+        Else
+            bSingleItem = False
+        End If
 
         dAdjustment = oProductListPartAggregate.ItemAdjustmentPercent
 
         blinefound = SetCurrentLineSL(oOrderSL, oProductListPartAggregate.QuoteProductId, oThisLine)
 
         If blinefound Then
-            UpdateLineFieldsSL(oOrderSL, oThisLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName, Nothing, bAlternate)
+            UpdateLineFieldsSL(oOrderSL, oThisLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName, Nothing, bAlternate, bSingleItem)
         Else
-            AddOneLineSL(oOrderSL, oThisLine, bFirstLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName, Nothing, bAlternate, Nothing)
+            AddOneLineSL(oOrderSL, oThisLine, bFirstLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName, Nothing, bAlternate, Nothing, "", bSingleItem)
         End If
 
     End Sub
@@ -14629,12 +14658,19 @@ Next_Bom_Item:
         Return dLineDiscount
 
     End Function
-    Private Sub UpdateLineFieldsSL(oOrderJS As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dHdrDiscpct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, sSmartDesc As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, oProducListConfig As CIS_API.clsProductListConfig, Optional bAlternate As Boolean = False)
+    Private Sub UpdateLineFieldsSL(oOrderJS As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dHdrDiscpct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, sSmartDesc As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, oProducListConfig As CIS_API.clsProductListConfig, Optional bAlternate As Boolean = False, Optional bSingleItem As Boolean = False)
         Dim dDiscPct As Double, sEndCust, sPO As String, dtShip As Date, iShippingCode As Integer, dPreTaxAdjTotal, dPreTaxTotal, dMarginRatio, dCalcPrice As Double
 
         Try
 
             dMarginRatio = 1.0
+
+            If bSingleItem Then
+                oThisLine.Add("U_JC1_SINGLEITEM", "Y")
+            Else
+                oThisLine.Add("U_JC1_SINGLEITEM", "N")
+            End If
+
             If bPreTaxLineAdj = True Then
                 dPreTaxAdjTotal = oQuoteHeader.PreTaxAdjustmentTotal
                 dPreTaxTotal = oQuoteHeader.CustomerBasePriceTaxable + oQuoteHeader.CustomerBasePriceNonTaxable
@@ -14798,7 +14834,7 @@ Next_Bom_Item:
         End Try
 
     End Sub
-    Private Sub AddOneLineSL(oOrderJS As Jayrock.Json.JsonObject, ByRef newLine As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dDiscountPct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, jsNotInBOM As JsonArray, bAlternate As Boolean, oProducListConfig As CIS_API.clsProductListConfig, Optional sSmartPartDesc As String = "")
+    Private Sub AddOneLineSL(oOrderJS As Jayrock.Json.JsonObject, ByRef newLine As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dDiscountPct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, jsNotInBOM As JsonArray, bAlternate As Boolean, oProducListConfig As CIS_API.clsProductListConfig, Optional sSmartPartDesc As String = "", Optional bSingleItem As Boolean = False)
         Dim DocumentLines As Jayrock.Json.JsonArray, bUpdate As Boolean, sDocentry, sLineID As String
 
         Try
@@ -14820,7 +14856,7 @@ Next_Bom_Item:
 
             'oOrdr.Lines.SetCurrentLine(oOrdr.Lines.Count - 1)
 
-            UpdateLineFieldsSL(oOrderJS, newLine, sItemCode, sLineDescription, dQty, dPrice, iQuoteProductID, sTaxCode, sWarehouse, dAdjustment, sAnswerText, bTaxable, dDiscountPct, sUniqueID, sCartonID, sSmartPart, sSmartPartDesc, oQuoteHeader, sJC1CISItm, oProducListConfig, bAlternate)
+            UpdateLineFieldsSL(oOrderJS, newLine, sItemCode, sLineDescription, dQty, dPrice, iQuoteProductID, sTaxCode, sWarehouse, dAdjustment, sAnswerText, bTaxable, dDiscountPct, sUniqueID, sCartonID, sSmartPart, sSmartPartDesc, oQuoteHeader, sJC1CISItm, oProducListConfig, bAlternate, bSingleItem)
 
             bUpdate = False
             If Not IsNothing(oOrderJS("DocEntry")) Then
@@ -14867,7 +14903,7 @@ Next_Bom_Item:
     End Sub
     Private Sub AddOneTextLineSL(oOrderSL As Jayrock.Json.JsonObject, sText As String)
         Dim newTextLine As Jayrock.Json.JsonObject
-        Dim DocumentSpecialLines As Jayrock.Json.JsonArray
+        Dim DocumentLines, DocumentSpecialLines As Jayrock.Json.JsonArray, iAfterLine As Integer
 
         If bAddTextLine = False Then
             Exit Sub
@@ -14876,8 +14912,12 @@ Next_Bom_Item:
 
         newTextLine = New Jayrock.Json.JsonObject
         DocumentSpecialLines = oOrderSL("DocumentSpecialLines")
+        DocumentLines = oOrderSL("DocumentLines")
 
-        newTextLine.Add("AfterLineNumber", DocumentSpecialLines.Count - 1)
+        'iAfterLine = DocumentSpecialLines.Count - 1 '?
+        iAfterLine = DocumentLines.Count - 1
+
+        newTextLine.Add("AfterLineNumber", iAfterLine)
         newTextLine.Add("LineText", sText)
         newTextLine.Add("LineType", SAPbobsCOM.BoDocSpecialLineType.dslt_Text.ToString)
         'newTextLine.LineNum = oOrderSL.DocumentSpecialLines.Count
