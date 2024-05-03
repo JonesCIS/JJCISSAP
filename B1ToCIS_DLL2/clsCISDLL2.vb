@@ -152,6 +152,7 @@ Public Class clsCISDLL2
     Public bCreditCheck As Boolean
     Public bCreateSerNbrs As Boolean
     Public sSAPB1QTY As String
+    Public sRAZB1QTY As String
 
     Public Enum CISAPIEncrType
         NONE
@@ -3760,7 +3761,6 @@ Curr_return:
         Dim company, sapdbname, customdata, ar() As String
         Dim sMSG
 
-
         Try
 
             dtCallStart = Now
@@ -3768,8 +3768,6 @@ Curr_return:
             'data = HttpUtility.UrlDecode(data_in)
 
             'Trace.WriteLine(operation & "|" & data)
-
-
 
             Try
                 obj = CType(Jayrock.Json.Conversion.JsonConvert.Import(data_in), JsonObject)
@@ -3782,10 +3780,6 @@ Curr_return:
                 EmitErrorBlock(w, "Invalid JSON Data")
                 Return w.ToString
             End If
-
-
-
-
 
             If strCurrentServiceURL.Trim = "" Then
 
@@ -8079,6 +8073,7 @@ InvalidCustomer:
             sConfigParent = ""
             sConfigItemCode = ""
             dConfigTotalQty = 0
+            sSAPB1QTY = "1"
             s = ""
             i = 0
             dictItemLabels = New Dictionary(Of String, String)
@@ -8192,18 +8187,18 @@ InvalidCustomer:
 
                         oProducListConfig = oProducListItem
 
+                        If UCase(sCompanyCustomized) = "RAZ" Then
+                            sRAZB1QTY = oProducListConfig.Quantity.ToString
+
+                        End If
+
 
                         If UCase(sCompanyCustomized) = "ONRITE" Then
 
 
                             If sConfigParent.Trim <> "" Then
-
                                 'Close out the onrite config
-
-
-
                                 'CloseOutOnriteConfig(oOrdr, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable)
-
                                 CloseOutOnriteConfigSL(oOrderJS, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable, jsBP)
                             End If
 
@@ -8382,17 +8377,20 @@ WriteOneLine:
                             End Select
 
                         Else
-                            'Save Quantity for RAZ
+                            'Save Quantity from configuration question
+
                             s = oQuestionPart.ExpandedSubItemQuestionIdTag
 
-                            If s.Contains("SAPB1QTY") Then
-                                sSAPB1QTY = oQuestionPart.Answers(0).NumericValue.ToString
-                            End If
+                                If s.Contains("SAPB1QTY") Then
+                                    sSAPB1QTY = oQuestionPart.Answers(0).NumericValue.ToString
+                                End If
+
+
 
                         End If
 
 
-                            If UCase(sBomType) = "NONE" Then 'And oProducListConfig.AutoExpandItems = True
+                        If UCase(sBomType) = "NONE" Then 'And oProducListConfig.AutoExpandItems = True
 
 
                             AddOneTextLineSL(oOrderJS, oQuestionPart.Text)
@@ -9468,6 +9466,7 @@ WriteOneLine:
                                         If oProductListPartQuestion.QuestionIDTag = "SAPB1QTY" Then
                                             Try
                                                 dB1Qty = CDbl(oCAnswerText.Description)
+                                                sSAPB1QTY = oCAnswerText.Description
                                             Catch ex As Exception
                                                 'dB1Qty = 1
                                             End Try
@@ -13484,87 +13483,82 @@ Next_Bom_Item:
 
     End Function
     Public Function AddNewOrder_1(ByVal oOrderJS As Jayrock.Json.JsonObject, bUpdate As Boolean, bB1Quote As Boolean, ByRef sDocEntry As String, jsBP As JsonObject) As String
-        Dim oJsonOrder, oOneDocLine As Jayrock.Json.JsonObject, sBody, sDocNum As String, i, j, iLineCount As Integer, iLineQty As Integer
-        Dim oThisOrder, oThisDocLine As Jayrock.Json.JsonObject, oThisArray As JsonArray
+        Dim oJsonOrder, oOneDocLine As Jayrock.Json.JsonObject, sBody, sDocNum As String, i, j, iLineCount As Integer, iLineQty, iNewLineQty As Integer
+        Dim oThisOrder, oThisOrderBase, oThisDocLine As Jayrock.Json.JsonObject, oThisArray, oDocumentLines As JsonArray
         Dim oMember As Jayrock.Json.JsonMember, sKey As String, sCreateDraft As String = ""
-        Dim aList As New ArrayList, oArray, oDocumentLines, oNewDocumentLines As Jayrock.Json.JsonArray, b1Draft As Boolean = False
-        Dim sNextSerialNbr As String, iNextSerialNbr As Integer, sIncrementedNbr As String, iIncrementedNbr As Integer, iSAPB1QTY As Integer
-        Dim sDocType As String
+        Dim aList As New ArrayList, oArray, oNewDocumentLines As Jayrock.Json.JsonArray, b1Draft As Boolean = False
+        Dim sNextSerialNbr As String, iNextSerialNbr As Integer, sIncrementedNbr As String, iIncrementedNbr As Integer, iRAZB1QTY As Integer
+        Dim sDocType As String, dDocTotal As Double
 
         Try
+            b1Draft = False
             'Serialize the object to a string
-            sCreateDraft = jsBP("U_JC1_CreateDraft")
-            If IsNothing(sCreateDraft) Then
-                sCreateDraft = "N"
+            If bB1Quote Then
+                'quotes are never draft
+                b1Draft = False
+            Else
+                sCreateDraft = jsBP("U_JC1_CreateDraft")
+                If IsNothing(sCreateDraft) Then
+                    sCreateDraft = "N"
+                    b1Draft = False
+                ElseIf sCreateDraft = "Y" Then
+                    'This customer always gets a draft
+                    b1Draft = True
+                End If
+
+                If b1Draft = False Then
+                    'check the customer's credit
+                    If CheckB1CreditOK(oOrderJS("CardCode")) Then
+                        b1Draft = False
+                    Else
+                        b1Draft = True
+                    End If
+                End If
             End If
-
-            If bB1Quote = False And sCreateDraft = "Y" Then
-                b1Draft = True
-                'This Customer gets a draft not an order.
-                AddOrUpdateJSONField(oOrderJS, bUpdate, "DocObjectCode", "oOrders")
-            End If
-
-
-
 
             If sCompanyCustomized = "RAZ" Then
-                b1Draft = False
-                'If customer past limit then
-                'b1Draft = True
-                'End if
 
-                iSAPB1QTY = CInt(sSAPB1QTY)
-                iNextSerialNbr = IncrementSerNbr(iSAPB1QTY)
+                Try
+                    iRAZB1QTY = CInt(sRAZB1QTY)
+                Catch ex As Exception
+                    iRAZB1QTY = 1
+                End Try
+                iNextSerialNbr = IncrementSerNbr(iRAZB1QTY)
 
+                oThisOrderBase = New JsonObject(oOrderJS)
+                If b1Draft Then
+                    'Not Approved
+                    oThisOrderBase("Confirmed") = "N"
+                    oThisOrderBase("U_OT_Acc") = "Y"
+                Else
+                    'Approved
+                    oThisOrderBase("Confirmed") = "Y"
+                    oThisOrderBase("U_OT_Acc") = "N"
+                End If
+                If iRAZB1QTY > 1 Then
+                    'The quantities are multiplied and must be divided.
+                    oNewDocumentLines = oThisOrderBase("DocumentLines")
 
-                For i = 1 To iSAPB1QTY
-                    oThisOrder = New JsonObject(oOrderJS)
+                    For iLineCount = 0 To oNewDocumentLines.Count - 1
+                        oOneDocLine = oNewDocumentLines(iLineCount)
+                        iLineQty = oOneDocLine("Quantity")
+                        iNewLineQty = iLineQty / iRAZB1QTY
+                        If iNewLineQty = 0 Then
+                            iNewLineQty = 1
+                        End If
+                        oOneDocLine("Quantity") = iNewLineQty
+                    Next
+
+                End If
+
+                For i = 1 To iRAZB1QTY
+                    oThisOrder = New JsonObject(oThisOrderBase)
                     oThisOrder("U_JC1_SerNbr") = iNextSerialNbr.ToString
                     '
-                    If b1Draft Then
-                        oThisOrder("DocType") = "dDocument_Items"
-                        oThisOrder("DocObjectCode") = "oOrders"
-                        oJsonOrder = Get_PostJson("POST", "Drafts", oThisOrder.ToString)
-                    Else
-                        oJsonOrder = Get_PostJson("POST", "Orders", oThisOrder.ToString)
-                    End If
+                    oJsonOrder = Get_PostJson("POST", "Orders", oThisOrder.ToString)
 
                     iNextSerialNbr += 1
-
                 Next
-
-
-                ''Create separate sales order for each chair
-                ''Handle Serial Numbers.
-                'oDocumentLines = oOrderJS("DocumentLines")
-                'iLineCount = oDocumentLines.Length
-                'For i = 0 To iLineCount
-
-                '    oOneDocLine = oDocumentLines(i)
-                '    oThisDocLine = New JsonObject(oOneDocLine.ToString)
-                '    iLineQty = oOneDocLine("Quantity")
-
-
-                '    For j = 1 To iLineQty
-
-                '        oThisOrder = New JsonObject(oOrderJS.ToString)
-                '        oThisOrder("U_JC1_SerNbr") = iNextSerialNbr.ToString
-
-                '        oThisDocLine("Quantity") = 1
-                '        oThisDocLine("U_JC1_SerNbr") = iNextSerialNbr.ToString
-
-                '        oThisArray = New JsonArray
-                '        oThisArray.Add(oThisDocLine)
-                '        oThisOrder("DocumentLines") = oThisArray
-
-                '        oJsonOrder = Get_PostJson("POST", "Drafts", oThisOrder.ToString)
-
-
-
-                '    Next j
-
-                'Next i
-
 
             Else
                 sBody = oOrderJS.ToString
@@ -13573,9 +13567,12 @@ Next_Bom_Item:
                 If b1Draft Then
                     If bUpdate Then
                         'Probably won't happen or work right - updating a draft from CIS
+
                         oJsonOrder = Get_PostJson("PUT", "Drafts(" & sDocEntry.Trim & ")", sBody)
                     Else
-                        oJsonOrder = Get_PostJson("POST", "Drafts", sBody)
+                        oOrderJS("DocType") = "dDocument_Items"
+                        oOrderJS("DocObjectCode") = "oOrders"
+                        oJsonOrder = Get_PostJson("POST", "Drafts", oOrderJS.ToString)
                     End If
 
                 ElseIf bB1Quote Then
@@ -13596,25 +13593,25 @@ Next_Bom_Item:
                 End If
 
 
-                If bOrdrDraft Then
-                    sDocNum = UNAPPROVED
-                    sDocEntry = 0
-                Else
-                    If bUpdate Then
-                        sDocNum = oOrderJS("DocNum").ToString
-                        sDocEntry = oOrderJS("DocEntry").ToString
-                    Else
-                        sDocNum = oJsonOrder("DocNum").ToString
-                        sDocEntry = oJsonOrder("DocEntry").ToString
-                    End If
 
-                End If
-
-                Return sDocNum
 
             End If
 
+            If bOrdrDraft Then
+                sDocNum = UNAPPROVED
+                sDocEntry = 0
+            Else
+                If bUpdate Then
+                    sDocNum = oOrderJS("DocNum").ToString
+                    sDocEntry = oOrderJS("DocEntry").ToString
+                Else
+                    sDocNum = oJsonOrder("DocNum").ToString
+                    sDocEntry = oJsonOrder("DocEntry").ToString
+                End If
 
+            End If
+
+            Return sDocNum
 
 
         Catch ex As Exception
@@ -13624,6 +13621,56 @@ Next_Bom_Item:
         End Try
 
     End Function
+    Public Function CheckB1CreditOK(sCardCode As String) As Boolean
+        Dim jsObj As JsonObject, sCommand As String, jsArray As JsonArray
+        Dim CreditLimit, CurrentAccountBalance, OpenDeliveryNotesBalance, OpenOrdersBalance, dDocTotal As Double
+        Dim DocTotal As Double
+
+        Try
+
+
+
+            If bCreditCheck = False Then
+                Return True
+            End If
+
+
+            '/BusinessPartners('C20000')?$select=CurrentAccountBalance, OpenDeliveryNotesBalance, OpenOrdersBalance
+            sCommand = "BusinessPartners('" & sCardCode & "')?$select=CreditLimit, CurrentAccountBalance, OpenDeliveryNotesBalance, OpenOrdersBalance"
+            jsObj = Get_PostJson("GET", sCommand)
+            CreditLimit = CDbl(jsObj("CreditLimit").ToString)
+            CurrentAccountBalance = CDbl(jsObj("CurrentAccountBalance").ToString)
+            OpenDeliveryNotesBalance = CDbl(jsObj("OpenDeliveryNotesBalance").ToString)
+            OpenOrdersBalance = CDbl(jsObj("OpenOrdersBalance").ToString)
+
+            If CreditLimit = 0 Then
+                Return False
+            End If
+
+            If (dDocTotal + CurrentAccountBalance + OpenDeliveryNotesBalance + OpenOrdersBalance) > CreditLimit Then
+                Return False
+            End If
+
+
+            sCommand = "Invoices?$select=CardCode,DocNum,DocDueDate&$filter=CardCode eq '" & sCardCode & "' and DocDueDate le '" & Now.ToString("yyyy-MM-dd") & "'"
+            jsObj = Get_PostJson("GET", sCommand)
+            jsArray = jsObj("value")
+            If jsArray.Count > 0 Then
+                Return False
+            End If
+            'Invoices?$select=CardCode,DocNum,DocDueDate&$filter=CardCode eq '" & "'C50000'" "' and DocDueDate le '2024-05-02' 
+
+
+            Return True
+
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("CheckB1CreditOK: " & ex.Message)
+            Throw ex1
+        End Try
+
+    End Function
+
     Public Function IncrementSerNbr(iQty As Integer) As Integer
         Dim sCommand As String, jsResult As JsonObject, sNextSrNbr As String, iNextNbr, iIncremented As Integer
         Dim oBody As Jayrock.Json.JsonObject
@@ -14619,10 +14666,20 @@ Next_Bom_Item:
                 oThisLine.Add("WarehouseCode", sWarehouse)
             End If
 
-            If bTaxable = False And sCompanyCustomized <> "ANDERSON" Then
-                oThisLine("TaxCode") = sTaxExemptCode
+            If bTaxable = False Then ' oThisLine("TaxCode") = sTaxExemptCode
+                If sCompanyCustomized = "ANDERSON" Then
+                    If sTaxCode.Trim = "" Then
+                        oThisLine("TaxCode") = sTaxExemptCode
+                    Else
+                        oThisLine("TaxCode") = sTaxCode
+                    End If
+                Else
+                    oThisLine("TaxCode") = sTaxExemptCode
+                End If
+
             Else
                 If sTaxCode.Trim = "" Then
+                    oThisLine("TaxCode") = sTaxExemptCode
                 Else
                     oThisLine("TaxCode") = sTaxCode
                 End If
