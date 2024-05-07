@@ -274,7 +274,6 @@ Public Class clsORD
                 End If
             End If
 
-
             If sCurrentVersion.Trim <> sVersion Then
                 bUpdate = True
                 'Do The upgrade
@@ -459,7 +458,7 @@ Public Class clsORD
                     AddAlphaField("OITM", "JC1_CISNotInBOM", "Exclude from BOM", 1, "Y,N", "Yes, No", "N")
                     AddAlphaField("OITM", "JC1_ZeroPriceFlag", "Zero Price Flag", 1, "Y,N", "Yes, No", "N")
                     AddAlphaField("OITM", "JC1_FreightCode", "Freight Code", 50, "", "", "")
-
+                    AddAlphaField("OITM", "JC1_UseExternalData", "CIS Use External Data", 1, "Y,N", "Yes, No", "Y")
                     '
                     AddAlphaField("OPLN", "JC1_AutoPrice", "Auto-Update Price List", 1, "Y,N", "Yes, No", "N")
 
@@ -3234,6 +3233,7 @@ next_Item:
         Dim oFIELDDATA() As CIS_API.T_FIELDDATA
         Dim OneExtraField As CIS_API.T_FIELDDATA, iItemType As Integer, sStandAlone As String
         Dim bFrozenOrInvalid, bCanBeAdjusted As Boolean
+        Dim sUseExternalData As String
 
         Try
 
@@ -3285,8 +3285,6 @@ next_Item:
 
             End Try
 
-
-
             'Handle Stand Alone Flag 
             Try
                 sStandAlone = oItemSAP.UserFields.Fields.Item("U_JC1_Standalone").Value
@@ -3297,6 +3295,18 @@ next_Item:
                 oAggregate.CanBeStandAlone = False
             Else
                 oAggregate.CanBeStandAlone = True
+            End If
+
+            'Handle ExternalPricing Flag 
+            Try
+                sUseExternalData = oItemSAP.UserFields.Fields.Item("U_JC1_UseExternalData").Value.ToString
+            Catch ex As Exception
+                sUseExternalData = "Y"
+            End Try
+            If sUseExternalData = "Y" Then
+                oAggregate.UseExternalData = True
+            Else
+                oAggregate.UseExternalData = False
             End If
 
             'Handle Disable Consolidation
@@ -3317,6 +3327,8 @@ next_Item:
 
             'oAggregate.Type = CIS_API.AggregateType.Item
             oAggregate.Hidden = CIS_API.HideType.HideNever
+
+            'If oItemSAP.UserFields.Fields.Item("U_JC1_Replacement").Value.ToString.Trim
 
 
 
@@ -3360,13 +3372,6 @@ next_Item:
             Catch ex As Exception
             End Try
 
-
-            sYN = oItemSAP.UserFields.Fields.Item("U_JC1_B1Price").Value
-            If sYN = "N" Then
-                oAggregate.UseExternalData = False
-            Else
-                oAggregate.UseExternalData = True
-            End If
             oAggregate.QBHidden = CIS_API.HideType.HideNever
 
             Dim sCISCatg As String
