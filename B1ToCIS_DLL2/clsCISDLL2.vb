@@ -154,6 +154,7 @@ Public Class clsCISDLL2
     Public sSAPB1QTY As String
     Public sRAZB1QTY As String
     Public sModelTag As String
+    Public iTotalTemplateLines As Integer
 
     Public Enum CISAPIEncrType
         NONE
@@ -8052,6 +8053,7 @@ InvalidCustomer:
         Dim smartpartItem As JsonObject
         Dim bSingleItemBOM As Boolean, LinePrice As Double, oAggregate As CIS_API.clsProductListPartAggregate
 
+
         ''Structure
         'For Each oProducListItem In oQuoteProductList.Contents
         '   If oProducListItem.Type = CIS_API.ProductListItemType.AGGREGATE_TYPE Then
@@ -8078,6 +8080,7 @@ InvalidCustomer:
             sModelTag = ""
             s = ""
             i = 0
+            iTotalTemplateLines = 0
             dictItemLabels = New Dictionary(Of String, String)
 
             If Not SkipShipTo Then
@@ -8175,6 +8178,8 @@ InvalidCustomer:
                             'Else
 
                             HandleOneLineAggregateSL(oOrderJS, oThisLine, oProducListItem, bFirstLine, "", "", 0, oQuoteHeader)
+                            'Check for number of template lines 
+                            checkTemplateLines(oProducListItem)
 
                             'End If
 
@@ -8384,9 +8389,9 @@ WriteOneLine:
 
                             s = oQuestionPart.ExpandedSubItemQuestionIdTag
 
-                                If s.Contains("SAPB1QTY") Then
-                                    sSAPB1QTY = oQuestionPart.Answers(0).NumericValue.ToString
-                                End If
+                            If s.Contains("SAPB1QTY") Then
+                                sSAPB1QTY = oQuestionPart.Answers(0).NumericValue.ToString
+                            End If
 
 
 
@@ -10328,7 +10333,7 @@ Next_item1:
                 Exit Sub
             End If
 
-            If sCompanyCustomized = "ANDERSON" Or sBOMSmtPt = "DUPECHECK" Then
+            If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "PROCAMED" Or sBOMSmtPt = "DUPECHECK" Then
                 bBOM_OK = True
 
                 ar = oProducListConfig.SmartPart.Trim.Split("-")
@@ -10483,7 +10488,6 @@ Next_item1:
 
 
                 'Update the BOM
-
                 If bAddBom = True Then
                     iRet = oBOM.Add
                 Else
@@ -10630,7 +10634,7 @@ Next_item1:
         'Items marked with JCSNotInBOM = true are exluded from BOM
         'And added at the end of the sales order. 
 
-        If sCompanyCustomized = "ANDERSON" Or sBOMSmtPt = "DUPECHECK" Or bVndMkBuy Then
+        If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "PROCAMED" Or sBOMSmtPt = "DUPECHECK" Or bVndMkBuy Then
             jsBOM.Remove("ProductTreeLines")
             jsBOM.Remove("ProductTreeStages")
         End If
@@ -14576,6 +14580,30 @@ Next_Bom_Item:
         End Try
 
     End Sub
+    Public Sub checkTemplateLines(oProductListPartAggregate As CIS_API.clsProductListPartAggregate)
+        'templates get expanded by B1. Text lines must be placed after the expanded items
+        Dim jsResult As JsonObject, jsLines As JsonArray, sItemCode As String
+
+        If sCompanyCustomized = "RAZ" Then
+
+            sItemCode = oProductListPartAggregate.ItemName
+            If sItemCode.StartsWith("Z") Then
+                jsResult = Get_PostJson("GET", "ProductTrees('" & sItemCode & "')")
+                If IsNothing(jsResult) Then
+                    Exit Sub
+                Else
+                    If IsNothing(jsResult("error")) Then
+                        jsLines = jsResult("ProductTreeLines")
+                        iTotalTemplateLines = iTotalTemplateLines + jsLines.Length
+                    End If
+                End If
+
+            End If
+
+        End If
+
+    End Sub
+
     Public Sub CreateItem(oCompany As SAPbobsCOM.Company, sItemCode As String, sDescription As String, ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum,
                        sJC1BOM As String, SmartPart As String, sBomWhse As String, HeaderFields As clsPPSOne.clsHeaderFields, ModelDescription As String, AnswerText As String, Optional PurchaseItem As SAPbobsCOM.BoYesNoEnum = BoYesNoEnum.tNO)
         Dim oItem As SAPbobsCOM.Items
@@ -14917,8 +14945,11 @@ Next_Bom_Item:
         DocumentSpecialLines = oOrderSL("DocumentSpecialLines")
         DocumentLines = oOrderSL("DocumentLines")
 
-        iAfterLine = DocumentSpecialLines.Count - 1 '?
-        'iAfterLine = DocumentLines.Count - 1
+        'iAfterLine = DocumentSpecialLines.Count - 1 '?
+        iAfterLine = DocumentLines.Count - 1
+        If sCompanyCustomized = "RAZ" Then
+            iAfterLine = iAfterLine + iTotalTemplateLines
+        End If
 
         newTextLine.Add("AfterLineNumber", iAfterLine)
         newTextLine.Add("LineText", sText)
