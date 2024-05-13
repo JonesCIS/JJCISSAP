@@ -129,6 +129,7 @@ Public Class clsORD
     Public sTestCompany As String = "SBOTESTUS"
     Public bCreditCheck As Boolean
     Public bCreateSerNbrs As Boolean
+    Public bUnapproved As Boolean
 
     Public Enum CISAPIEncrType
         NONE
@@ -429,6 +430,7 @@ Public Class clsORD
                     AddOneConfigRecord("FrtCostZn", "Freight Cost Zone Table", "N", sTname, "")
                     AddOneConfigRecord("CreditCheck", "Check B1 Credit Placing Order", "N", sTname, "")
                     AddOneConfigRecord("CreateSerNbrs", "Create Serial Numbers", "N", sTname, "")
+                    AddOneConfigRecord("Unapproved", "Create Order Unapproved", "N", sTname, "")
 
                     Msg$ = "Class_New.0.5 User Field Data"
                     'oApplication.StatusBar.SetText("SC1 Addon Initializing ", SAPbouiCOM.BoMessageTime.bmt_Long, SAPbouiCOM.BoStatusBarMessageType.smt_None)
@@ -784,6 +786,15 @@ Public Class clsORD
                 bCreditCheck = False
             End If
             oCISDLL2.bCreditCheck = bCreditCheck
+
+            'Unapproved
+            GetOneConfigRec("Unapproved", sYN, sValue)
+            If sYN = "Y" Then
+                bUnapproved = True
+            Else
+                bUnapproved = False
+            End If
+            oCISDLL2.bUnapproved = bUnapproved
 
             'CreateSerNbrs
             GetOneConfigRec("CreateSerNbrs", sYN, sValue)

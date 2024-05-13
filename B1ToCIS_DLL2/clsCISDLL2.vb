@@ -155,6 +155,7 @@ Public Class clsCISDLL2
     Public sRAZB1QTY As String
     Public sModelTag As String
     Public iTotalTemplateLines As Integer
+    Public bUnapproved As Boolean
 
     Public Enum CISAPIEncrType
         NONE
@@ -168,7 +169,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.47"
+        sVersion = "18.48"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -4401,6 +4402,8 @@ Curr_return:
                     bCreditCheck = SetTrueFalse(sYN)
                 Case "CreateSerNbrs"
                     bCreateSerNbrs = SetTrueFalse(sYN)
+                Case "Unapproved"
+                    bUnapproved = SetTrueFalse(sYN)
             End Select
 
         Catch ex As Exception
@@ -4614,6 +4617,8 @@ Curr_return:
             oOrderJS = New Jayrock.Json.JsonObject
             sQuoteNum = oQuoteHeader.QuoteNumberBase
             bExists = DoesOrderExist(sQuoteNum, sQuoteID, sDocentry, oOrderJS, oOrdr, bUpdate, bB1Quote) 'sQuoteID
+
+            'Customerbasepricedtaxable
 
             If bUpdate = False Then
                 'Adding new document.
@@ -4837,7 +4842,7 @@ Curr_return:
 
                 tMsg = " t0 Service Layer"
 
-                sDocnum = AddNewOrder_1(oOrderJS, bUpdate, bB1Quote, sDocentry, jsBP)
+                sDocnum = AddNewOrder_1(oOrderJS, bUpdate, bB1Quote, sDocentry, jsBP, oQuoteHeader)
                 HandleSpecialProductionOrder(sDocnum, sDocentry, bUpdate, Now.ToString("yyyy-MM-dd")) ' '""
 
                 'Handle attachments
@@ -13489,7 +13494,7 @@ Next_Bom_Item:
         End Try
 
     End Function
-    Public Function AddNewOrder_1(ByVal oOrderJS As Jayrock.Json.JsonObject, bUpdate As Boolean, bB1Quote As Boolean, ByRef sDocEntry As String, jsBP As JsonObject) As String
+    Public Function AddNewOrder_1(ByVal oOrderJS As Jayrock.Json.JsonObject, bUpdate As Boolean, bB1Quote As Boolean, ByRef sDocEntry As String, jsBP As JsonObject, oQuoteHeader As CIS_API.clsQuote) As String
         Dim oJsonOrder, oOneDocLine As Jayrock.Json.JsonObject, sBody, sDocNum As String, i, j, iLineCount As Integer, iLineQty, iNewLineQty As Integer
         Dim oThisOrder, oThisOrderBase, oThisDocLine As Jayrock.Json.JsonObject, oThisArray, oDocumentLines, oDocumentAdditionalExpenses As JsonArray
         Dim oMember As Jayrock.Json.JsonMember, sKey As String, sCreateDraft As String = ""
@@ -13516,7 +13521,7 @@ Next_Bom_Item:
 
                 If b1Draft = False Then
                     'check the customer's credit
-                    If CheckB1CreditOK(oOrderJS("CardCode")) Then
+                    If CheckB1CreditOK(oOrderJS, oQuoteHeader) Then
                         b1Draft = False
                     Else
                         b1Draft = True
@@ -13591,7 +13596,13 @@ Next_Bom_Item:
                 Next
 
             Else
-                sBody = oOrderJS.ToString
+
+                oThisOrderBase = New JsonObject(oOrderJS)
+                If bUnapproved Then
+                    oThisOrderBase("Confirmed") = "N"
+                End If
+
+                sBody = oThisOrderBase.ToString
                 'sBody = JsonConvert.SerializeoThisect(oOrderJS, Formatting.Indented)
 
                 If b1Draft Then
@@ -13627,7 +13638,7 @@ Next_Bom_Item:
 
             End If
 
-            If bOrdrDraft Then
+            If bOrdrDraft Or bUnapproved Then
                 sDocNum = UNAPPROVED
                 sDocEntry = 0
             Else
@@ -13651,19 +13662,28 @@ Next_Bom_Item:
         End Try
 
     End Function
-    Public Function CheckB1CreditOK(sCardCode As String) As Boolean
-        Dim jsObj As JsonObject, sCommand As String, jsArray As JsonArray
+    Public Function CheckB1CreditOK(jsOrd As JsonObject, oQuoteHeader As CIS_API.clsQuote) As Boolean
+        Dim jsObj, jsLine As JsonObject, sCommand As String, jsArray, documentLines As JsonArray
         Dim CreditLimit, CurrentAccountBalance, OpenDeliveryNotesBalance, OpenOrdersBalance, dDocTotal As Double
-        Dim DocTotal As Double
-
+        Dim DocTotal As Double, sCardCode As String, i As Integer
         Try
-
-
 
             If bCreditCheck = False Then
                 Return True
             End If
 
+            sCardCode = jsOrd("CardCode")
+            'documentLines = jsOrd("DocumentLines")
+            'i = documentLines.Count
+            'DocTotal = 0
+
+            'For i = 0 To documentLines.Count - 1
+            '    jsLine = documentLines(i)
+            '    dLineTotal = jsLine("LineTotal")
+            '    DocTotal += dLineTotal
+            'Next
+
+            DocTotal = oQuoteHeader.CustomerBasePriceNonTaxable + oQuoteHeader.CustomerBasePriceTaxable
 
             '/BusinessPartners('C20000')?$select=CurrentAccountBalance, OpenDeliveryNotesBalance, OpenOrdersBalance
             sCommand = "BusinessPartners('" & sCardCode & "')?$select=CreditLimit, CurrentAccountBalance, OpenDeliveryNotesBalance, OpenOrdersBalance"
@@ -13677,10 +13697,9 @@ Next_Bom_Item:
                 Return False
             End If
 
-            If (dDocTotal + CurrentAccountBalance + OpenDeliveryNotesBalance + OpenOrdersBalance) > CreditLimit Then
+            If (DocTotal + CurrentAccountBalance + OpenDeliveryNotesBalance + OpenOrdersBalance) > CreditLimit Then
                 Return False
             End If
-
 
             sCommand = "Invoices?$select=CardCode,DocNum,DocDueDate&$filter=CardCode eq '" & sCardCode & "' and DocDueDate le '" & Now.ToString("yyyy-MM-dd") & "'"
             jsObj = Get_PostJson("GET", sCommand)
@@ -13689,10 +13708,7 @@ Next_Bom_Item:
                 Return False
             End If
             'Invoices?$select=CardCode,DocNum,DocDueDate&$filter=CardCode eq '" & "'C50000'" "' and DocDueDate le '2024-05-02' 
-
-
             Return True
-
 
         Catch ex As Exception
             Dim ex1 As New Exception("CheckB1CreditOK: " & ex.Message)
