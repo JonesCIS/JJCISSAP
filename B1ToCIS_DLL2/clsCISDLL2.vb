@@ -156,7 +156,7 @@ Public Class clsCISDLL2
     Public sModelTag As String
     Public iTotalTemplateLines As Integer
     Public bUnapproved As Boolean
-
+    Public bSlsRepRef As Boolean
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -169,7 +169,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.50"
+        sVersion = "18.51"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -4409,7 +4409,11 @@ Curr_return:
                     bCreateSerNbrs = SetTrueFalse(sYN)
                 Case "Unapproved"
                     bUnapproved = SetTrueFalse(sYN)
+                Case "SlsRepRef"
+                    bSlsRepRef = SetTrueFalse(sYN)
             End Select
+
+
 
         Catch ex As Exception
 
@@ -7181,62 +7185,68 @@ InvalidCustomer:
         Dim oqryResponse As CIS_API.clsQuoteBuilderUserQueryResponse
         Dim oUser As CIS_API.clsQuoteBuilderUser
         Dim LocationField1, LocationField2 As CIS_API.LocationField
-        Dim rs As SAPbobsCOM.Recordset, sSQL, SlpName As String
+        Dim rs As SAPbobsCOM.Recordset, sSQL, SlpName As String, bLookupByName As Boolean
 
 
         LocationField1 = CIS_API.LocationField.REFERENCE
         iCisUser = 0
 
         Try
+            If bSlsRepRef = True Then
 
-            FilterList(0) = New CIS_API.clsLocationFilter
-            FilterList(0).Field = LocationField1
-            FilterList(0).PredValue = SlpCode
-            FilterList(0).Relation = CIS_API.QueryRelation.EQ
-            '
-            '
-            qryInput.FilterList = FilterList
-            oqryResponse = oCIS_API.QueryQuoteBuilderUsers(qryInput, Nothing)
-            If oqryResponse.success = True Then
-                If oqryResponse.NumberFound > 0 Then
-                    Try
-                        oUser = oqryResponse.Users(0)
-                        iCisUser = oUser.UserID
-                        Return True
-                    Catch ex1 As Exception
-                        Throw ex1
-                    End Try
-                Else
-                    'The query failed so try to look up in CIS by Name
-                    rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
-                    sSQL = "Select ""SlpName""  from OSLP where""SlpCode"" = '" & SlpCode & "'"
-                    rs.DoQuery(sSQL)
-                    If rs.RecordCount > 0 Then
-                        'Try to look up default sales rep in CIS by Name
-                        SlpName = rs.Fields.Item(0).Value
-                        iCisUser = CISUserIDByNameQuery(SlpName)
-                        If iCisUser = 0 Then
-                            Dim ex1 As New Exception(" CIS Sales User Not Found " & SlpName)
-                            Throw ex1
-                        Else
+                FilterList(0) = New CIS_API.clsLocationFilter
+                FilterList(0).Field = LocationField1
+                FilterList(0).PredValue = SlpCode
+                FilterList(0).Relation = CIS_API.QueryRelation.EQ
+                '
+                qryInput.FilterList = FilterList
+                oqryResponse = oCIS_API.QueryQuoteBuilderUsers(qryInput, Nothing)
+                If oqryResponse.success = True Then
+                    If oqryResponse.NumberFound > 0 Then
+                        Try
+                            oUser = oqryResponse.Users(0)
+                            iCisUser = oUser.UserID
                             Return True
-                        End If
+                        Catch ex1 As Exception
+                            Throw ex1
+                        End Try
                     Else
-                        iCisUser = 0
-                        Return False
+                        'look up by Name
                     End If
+                Else
+                    'The query failed so throw error
+                    Dim ex1 As New Exception(" CIS Error:" & oqryResponse.message)
+                    Throw ex1
 
                 End If
-            Else
 
-
-                Dim ex As New Exception(oqryResponse.message)
-                Throw ex
             End If
 
 
+            'Lookup by Name
+            rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+            sSQL = "Select ""SlpName""  from OSLP where""SlpCode"" = '" & SlpCode & "'"
+            rs.DoQuery(sSQL)
+            If rs.RecordCount > 0 Then
+                'Try to look up default sales rep in CIS by Name
+                SlpName = rs.Fields.Item(0).Value
+                iCisUser = CISUserIDByNameQuery(SlpName)
+                If iCisUser = 0 Then
+                    Dim ex1 As New Exception(" CIS Sales User Not Found " & SlpName)
+                    Throw ex1
+                Else
+                    Return True
+                End If
+            Else
+                'Should not happen - sales user should always exist in B1
+                Dim ex1 As New Exception("B1 Sales User not in B1 ")
+                Throw ex1
+            End If
+
+
+
         Catch ex As Exception
-            s = "CISB1SalesmanQuery. Sales Rep: " & SlpCode & " " & ex.Message
+            s = "CISB1SalesmanQuery. Sales Rep  B1 ID: " & SlpCode & " " & ex.Message
             Dim ex1 As New Exception(s)
             Throw ex1
 
@@ -12420,15 +12430,8 @@ Next_Bom_Item:
                     'not in CIS so must be set to zero -oCustomer.SalesRepId = 0
                     'ignore - this customer will not have a default
 
-
-
-
-
                     oCustomer.SalesRepId = 0
                     If bSlsRepCk Then
-
-
-
 
                         'issue an error
                         sErrMsg = "Salesperson User not found in CIS! B1 SP Code: " & SalesPersonCode
