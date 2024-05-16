@@ -169,7 +169,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.49"
+        sVersion = "18.50"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -1631,8 +1631,11 @@ next_item:
                 clientid = objItem("clientid").ToString
                 quantity = objItem("quantity").ToDouble
                 If sCompanyCustomized = "RAZ" Then
+                    sCustomPrice = "N"
                     If Not IsNothing(objItem("JC1_CustomPrice")) Then
                         sCustomPrice = objItem("JC1_CustomPrice").ToString
+                    ElseIf Not IsNothing(objItem("jc1_customprice")) Then
+                        sCustomPrice = objItem("jc1_customprice").ToString
                     End If
 
                 End If
@@ -1739,12 +1742,14 @@ next_item:
                     'ItemPriceParams.UoMEntry = "" 'if different from Inventory UOM and available
                     ItemParams("UoMQuantity") = quantity 'This will discount by the quantity/price break if any
                     'ItemPriceParams.InventoryQuantity = Quantity this bill cause quantity to be muliplied by price
+                    ItemParams("PriceList") = PricelistToUse  'non-zero price list will overwrite customer default price list
                     If sCompanyCustomized = "RAZ" And sCustomPrice = "Y" Then
                         'PricelistToUse = raz custom price list
-                        sRazPriceList = priceArray.Item("Custom")
-                        ItemParams("PriceList") = sRazPriceList  'non-zero price list will overwrite customer default price list
+                        If priceArray.TryGetValue("Custom", sRazPriceList) Then
+                            ItemParams("PriceList") = sRazPriceList  'non-zero price list will overwrite customer default price list
+                        End If
                     Else
-                        ItemParams("PriceList") = PricelistToUse  'non-zero price list will overwrite customer default price list
+
                     End If
 
                     ItemParamObject("ItemPriceParams") = ItemParams
@@ -7169,25 +7174,24 @@ InvalidCustomer:
         End Try
 
     End Sub
-    Public Function CISB1SalesmanQuery(sKey As String, ByRef iCisUser As Integer) As Boolean
+    Public Function CISB1SalesmanQuery(SlpCode As String, ByRef iCisUser As Integer) As Boolean
         Dim qryInput As New CIS_API.clsLocationQueryInput
         Dim FilterList(0) As CIS_API.clsLocationFilter
         Dim s, FIRSTNAME, LASTNAME As String
         Dim oqryResponse As CIS_API.clsQuoteBuilderUserQueryResponse
         Dim oUser As CIS_API.clsQuoteBuilderUser
         Dim LocationField1, LocationField2 As CIS_API.LocationField
+        Dim rs As SAPbobsCOM.Recordset, sSQL, SlpName As String
 
 
         LocationField1 = CIS_API.LocationField.REFERENCE
         iCisUser = 0
 
-
         Try
-
 
             FilterList(0) = New CIS_API.clsLocationFilter
             FilterList(0).Field = LocationField1
-            FilterList(0).PredValue = sKey
+            FilterList(0).PredValue = SlpCode
             FilterList(0).Relation = CIS_API.QueryRelation.EQ
             '
             '
@@ -7203,20 +7207,36 @@ InvalidCustomer:
                         Throw ex1
                     End Try
                 Else
-                    iCisUser = 0
-                    Return False
+                    'The query failed so try to look up in CIS by Name
+                    rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
+                    sSQL = "Select ""SlpName""  from OSLP where""SlpCode"" = '" & SlpCode & "'"
+                    rs.DoQuery(sSQL)
+                    If rs.RecordCount > 0 Then
+                        'Try to look up default sales rep in CIS by Name
+                        SlpName = rs.Fields.Item(0).Value
+                        iCisUser = CISUserIDByNameQuery(SlpName)
+                        If iCisUser = 0 Then
+                            Dim ex1 As New Exception(" CIS Sales User Not Found " & SlpName)
+                            Throw ex1
+                        Else
+                            Return True
+                        End If
+                    Else
+                        iCisUser = 0
+                        Return False
+                    End If
 
                 End If
-                Return True
             Else
-                'The query failed so issue error
+
+
                 Dim ex As New Exception(oqryResponse.message)
                 Throw ex
             End If
 
 
         Catch ex As Exception
-            s = "CISB1SalesmanQuery. Sales Rep: " & sKey & " " & ex.Message
+            s = "CISB1SalesmanQuery. Sales Rep: " & SlpCode & " " & ex.Message
             Dim ex1 As New Exception(s)
             Throw ex1
 
@@ -7309,6 +7329,77 @@ InvalidCustomer:
         End Try
 
     End Function
+    Public Function CISUserIDByNameQuery(B1UserName As String) As Integer
+        Dim qryInput As New CIS_API.clsLocationQueryInput
+        Dim FilterList(0) As CIS_API.clsLocationFilter
+        Dim s, FIRSTNAME, LASTNAME As String, iCISKey As Integer
+        Dim oqryResponse As CIS_API.clsQuoteBuilderUserQueryResponse
+        Dim oUser As CIS_API.clsQuoteBuilderUser
+        Dim FirstNameField As CIS_API.LocationField
+        Dim LastNameField As CIS_API.LocationField, NameArray() As String
+
+        FirstNameField = CIS_API.LocationField.FIRSTNAME
+        LastNameField = CIS_API.LocationField.LASTNAME
+        FIRSTNAME = ""
+        LASTNAME = ""
+
+        NameArray = B1UserName.Split(" ")
+        For i As Integer = 0 To NameArray.Length - 1
+            If i = 0 Then
+                FIRSTNAME = NameArray(i)
+                FilterList(0) = New CIS_API.clsLocationFilter
+                FilterList(0).Field = FirstNameField
+                FilterList(0).PredValue = FIRSTNAME
+                FilterList(0).Relation = CIS_API.QueryRelation.EQ
+            ElseIf i = 1 Then
+                ReDim Preserve FilterList(1)
+                LASTNAME = NameArray(i)
+                FilterList(1) = New CIS_API.clsLocationFilter
+                FilterList(1).Field = LastNameField
+                FilterList(1).PredValue = LASTNAME
+                FilterList(1).Relation = CIS_API.QueryRelation.EQ
+            ElseIf i > 1 Then
+                s = " " & NameArray(i)
+                LASTNAME &= s
+                FilterList(1).PredValue = LASTNAME
+            End If
+        Next
+
+        Try
+
+            qryInput.FilterList = FilterList
+            oqryResponse = oCIS_API.QueryQuoteBuilderUsers(qryInput, Nothing)
+            If oqryResponse.success = True Then
+                If oqryResponse.NumberFound > 0 Then
+                    Try
+                        oUser = oqryResponse.Users(0)
+                        iCISKey = CInt(oUser.UserID.ToString)
+                        Return iCISKey
+                    Catch ex1 As Exception
+                        Return 0
+                        'Throw ex1
+                    End Try
+                Else
+                    Return 0
+                    'Dim ex As New Exception("CIS User not found!")
+                    'Throw ex
+                End If
+            Else
+                Return 0
+                'Dim ex As New Exception(oqryResponse.message)
+                'Throw ex
+            End If
+
+
+        Catch ex As Exception
+            s = "CISUserNameQuery. User: " & B1UserName & " " & ex.Message
+            Dim ex1 As New Exception(s)
+            Return 0
+            'Throw ex1
+
+        End Try
+
+    End Function
     Public Function CISUserQuery(sCISKey As String, ByRef sB1Key As String) As String
         Dim qryInput As New CIS_API.clsLocationQueryInput
         Dim FilterList(0) As CIS_API.clsLocationFilter
@@ -7362,6 +7453,7 @@ InvalidCustomer:
         End Try
 
     End Function
+
     Public Function GetAlternatePriceTotals(oCompany As SAPbobsCOM.Company, sItemList As String, ByRef dTotal1 As Double, ByRef dTotal2 As Double, ByRef dTotal3 As Double, ByRef ErrMsg As String) As Boolean
         Dim arItems(), arLists(), arOneItem() As String, i, j As Integer
         Dim sItemCode, sListName As String, dQty, dUnitPrice, dExtendedPrice, dTotPrice As Double
@@ -12180,6 +12272,7 @@ Next_Bom_Item:
         iPayterms = 0
         Try
             iPayterms = oBP.PayTermsGrpCode
+            ExternalReference2 = GetPaymentTerms(iPayterms, oCompany)
         Catch ex As Exception
         End Try
 
@@ -12194,7 +12287,7 @@ Next_Bom_Item:
 
         Try
             If UCase(sCompanyCustomized) = "RAZ" Or bFrtCostZn Then
-                ExternalReference2 = GetPaymentTerms(iPayterms, oCompany)
+
                 Dim sFreightCode As String
                 sFreightCode = oBP.UserFields.Fields.Item("U_JC1_FrtStatus").Value
                 If sFreightCode = "S" Then
@@ -12221,23 +12314,19 @@ Next_Bom_Item:
             Else
                 ExternalReference3 = "N"
             End If
-        Else
+        ElseIf UCase(sCompanyCustomized) = "BOGEN" Then
 
-
-
-            If UCase(sCompanyCustomized) = "BOGEN" Then
-
-                If ExternalReference3 <> "N" Then
-                    ExternalReference3 = "Y"
-                End If
-
-            ElseIf UCase(sCompanyCustomized) = "FRANKE" Then
-
-                ExternalReference1 = oBP.ChannelBP
-
+            If ExternalReference3 <> "N" Then
+                ExternalReference3 = "Y"
             End If
 
+        ElseIf UCase(sCompanyCustomized) = "FRANKE" Then
+
+            ExternalReference1 = oBP.ChannelBP
+
         End If
+
+
 
         CardName = oBP.CardName
         If IsNothing(CardName) Then
@@ -12327,10 +12416,19 @@ Next_Bom_Item:
                     'No Problem - Just use it
                     oCustomer.SalesRepId = CISUser
                 Else
+                    'Try to look up by Name in CIS
                     'not in CIS so must be set to zero -oCustomer.SalesRepId = 0
                     'ignore - this customer will not have a default
+
+
+
+
+
                     oCustomer.SalesRepId = 0
                     If bSlsRepCk Then
+
+
+
 
                         'issue an error
                         sErrMsg = "Salesperson User not found in CIS! B1 SP Code: " & SalesPersonCode
