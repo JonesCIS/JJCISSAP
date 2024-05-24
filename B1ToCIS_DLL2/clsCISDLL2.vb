@@ -169,7 +169,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.51"
+        sVersion = "18.52"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -4262,7 +4262,7 @@ Curr_return:
                 Case "Custom"
                     sCompanyCustomized = sValue.ToString
                 Case "CustomDet"
-                    sCustomDet = sValue.ToString
+                    'sCustomDet = sValue.ToString
                 Case "BomPlan"
                     sPlanningSystem = sValue
                 Case "DfltBrch"
@@ -8286,7 +8286,7 @@ InvalidCustomer:
 
                             HandleOneLineAggregateSL(oOrderJS, oThisLine, oProducListItem, bFirstLine, "", "", 0, oQuoteHeader)
                             'Check for number of template lines 
-                            checkTemplateLines(oProducListItem)
+                            checkTemplateLines(oOrderJS, oProducListItem)
 
                             'End If
 
@@ -14578,7 +14578,7 @@ Next_Bom_Item:
 
     End Sub
     Private Sub HandleOneLineAggregateSL(oOrderSL As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef bFirstLine As Boolean, sTaxCode As String, sWarehouse As String, dHdrDiscPct As Double, oQuoteHeader As CIS_API.clsQuote, Optional bAlternate As Boolean = False)
-        Dim dAdjustment As Double, blinefound As Boolean, bSingleItem As Boolean
+        Dim dAdjustment As Double, blinefound As Boolean, bSingleItem As Boolean, sDescription As String
 
         If oProductListPartAggregate.ExpandedSubItemParentId = 0 Then
             bSingleItem = True
@@ -14586,14 +14586,16 @@ Next_Bom_Item:
             bSingleItem = False
         End If
 
+        sDescription = oProductListPartAggregate.ItemDescription
+
         dAdjustment = oProductListPartAggregate.ItemAdjustmentPercent
 
         blinefound = SetCurrentLineSL(oOrderSL, oProductListPartAggregate.QuoteProductId, oThisLine)
 
         If blinefound Then
-            UpdateLineFieldsSL(oOrderSL, oThisLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName, Nothing, bAlternate, bSingleItem)
+            UpdateLineFieldsSL(oOrderSL, oThisLine, oProductListPartAggregate.ItemName, sDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName, Nothing, bAlternate, bSingleItem)
         Else
-            AddOneLineSL(oOrderSL, oThisLine, bFirstLine, oProductListPartAggregate.ItemName, oProductListPartAggregate.ItemDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName, Nothing, bAlternate, Nothing, "", bSingleItem)
+            AddOneLineSL(oOrderSL, oThisLine, bFirstLine, oProductListPartAggregate.ItemName, sDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName, Nothing, bAlternate, Nothing, "", bSingleItem)
         End If
 
     End Sub
@@ -14704,11 +14706,28 @@ Next_Bom_Item:
         End Try
 
     End Sub
-    Public Sub checkTemplateLines(oProductListPartAggregate As CIS_API.clsProductListPartAggregate)
+    Public Sub checkTemplateLines(oOrdersJS As JsonObject, oProductListPartAggregate As CIS_API.clsProductListPartAggregate)
         'templates get expanded by B1. Text lines must be placed after the expanded items
-        Dim jsResult As JsonObject, jsLines As JsonArray, sItemCode As String
+        Dim jsResult As JsonObject, jsLines As JsonArray, sItemCode, sText, sText2, sCrLF, ar() As String, i As Integer
+
+        sCrLF = Chr(13) & Chr(10)
 
         If sCompanyCustomized = "RAZ" Then
+
+            If oProductListPartAggregate.ItemComment <> "" Then
+                sText = oProductListPartAggregate.ItemComment
+                sText = sText.Replace("<p>", "")
+                sText = sText.Replace(";", "")
+                sText = sText.Replace("&nbsp", "</p>")
+                sText = sText.Replace("</p>", Chr(13))
+                ar = sText.Split(Chr(13))
+                For i = 0 To ar.Length - 1
+                    sText2 = ar(i)
+                    If sText2 <> "" Then
+                        AddOneTextLineSL(oOrdersJS, sText2)
+                    End If
+                Next
+            End If
 
             sItemCode = oProductListPartAggregate.ItemName
             If sItemCode.StartsWith("Z") Then
