@@ -11369,11 +11369,12 @@ Next_Bom_Item:
 
 
     End Function
-    Public Sub CreateOrUpdateBOM_OITM(oCompany As SAPbobsCOM.Company, sItemCode As String, oSmartPart As Object, sDescription As String, sItemGroup As String, sPlanningSystem As String,
+    Public Sub CreateOrUpdateBOM_OITM(oCompany As SAPbobsCOM.Company, sItemCode As String, oSmartPart As Object, sDescription As String, sFirstItemGroup As String, sPlanningSystem As String,
                          ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum, sJC1BOM As String, bIntegration As Boolean, sIntegration As String, sBOMType As String, sBOMWhse As String, sAnswerText As String, jsUDFArray As JsonArray, bUpdate As Boolean, UOMGroup As String, ByRef sUOM As String, sSmartPartDesc As String, oProducListConfig As CIS_API.clsProductListConfig)
         Dim jsOITM As JsonObject, jsObj As JsonObject, i As Integer, s, msg, sSmartPart As String
         Dim bOK As Boolean
-        Dim iUOMGroup As Integer, sJC1ConfigID As String
+        Dim iUOMGroup As Integer, sItemGroup As String, sJC1ConfigID As String
+
 
         If IsNothing(sAnswerText) Then
             sAnswerText = ""
@@ -11421,6 +11422,15 @@ Next_Bom_Item:
                 jsOITM("ItemCode") = sItemCode
                 'Create the BOM item
 
+
+                If sFirstItemGroup <> "" Then
+                    sItemGroup = sFirstItemGroup
+                ElseIf sCompanyCustomized = "RAZ" Then
+                    'not sure what RAZ needs for Item Group so leave blank for now
+                    sItemGroup = ""
+                ElseIf oProducListConfig.ModelTag1 <> "" Then
+                    sItemGroup = sModelTag
+                End If
                 If IsNumeric(sItemGroup) Then
                     jsOITM("ItemsGroupCode") = sItemGroup
                 End If
@@ -13734,15 +13744,12 @@ Next_Bom_Item:
 
                 End If
 
-
-
-
             End If
 
-            If bOrdrDraft Or bUnapproved Then
+            If bOrdrDraft Then
                 sDocNum = UNAPPROVED
                 sDocEntry = 0
-            Else
+            Else 'Or bUnapproved
                 If bUpdate Then
                     sDocNum = oOrderJS("DocNum").ToString
                     sDocEntry = oOrderJS("DocEntry").ToString
