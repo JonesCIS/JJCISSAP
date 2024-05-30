@@ -154,6 +154,7 @@ Public Class clsCISDLL2
     Public sSAPB1QTY As String
     Public sRAZB1QTY As String
     Public sModelTag As String
+    Public sModelTag2 As String
     Public iTotalTemplateLines As Integer
     Public bUnapproved As Boolean
     Public bSlsRepRef As Boolean
@@ -1140,6 +1141,7 @@ NextSaleLine:
             objReturn = New JsonObject
             oMsgArray = New JsonArray
 
+            '{"parameters":{"docentry":"203799", "linenum":0}}
             objparameters = obj("parameters")
             Try
                 DocEntry = objparameters("docentry").ToString
@@ -8301,6 +8303,7 @@ InvalidCustomer:
 
                         oProducListConfig = oProducListItem
                         sModelTag = oProducListConfig.ModelTag1
+                        sModelTag2 = oProducListConfig.ModelTag2
 
                         If UCase(sCompanyCustomized) = "RAZ" Then
                             sRAZB1QTY = oProducListConfig.Quantity.ToString
@@ -11426,12 +11429,13 @@ Next_Bom_Item:
                 If sFirstItemGroup <> "" Then
                     sItemGroup = sFirstItemGroup
                 ElseIf sCompanyCustomized = "RAZ" Then
-                    'not sure what RAZ needs for Item Group so leave blank for now
+                    'RAZ does not create a BOM item so this code will probably not be executed.
                     sItemGroup = ""
                 ElseIf oProducListConfig.ModelTag1 <> "" Then
                     sItemGroup = sModelTag
                 End If
                 If IsNumeric(sItemGroup) Then
+                    'If the modeltag1 has a numeric value it will be used as the itemgroup. This is standard for CIS.
                     jsOITM("ItemsGroupCode") = sItemGroup
                 End If
 
@@ -13642,6 +13646,7 @@ Next_Bom_Item:
 
             If sCompanyCustomized = "RAZ" Then
 
+                'oThisOrderBase("Confirmed") = "N"
                 Try
                     iRAZB1QTY = CInt(sRAZB1QTY)
                     If iRAZB1QTY = 0 Then
@@ -13655,11 +13660,11 @@ Next_Bom_Item:
                 oThisOrderBase = New JsonObject(oOrderJS)
                 If b1Draft Then
                     'Not Approved
-                    oThisOrderBase("Confirmed") = "N"
+                    'oThisOrderBase("Confirmed") = "N"
                     oThisOrderBase("U_OT_Acc") = "Y"
                 Else
                     'Approved
-                    oThisOrderBase("Confirmed") = "Y"
+                    'oThisOrderBase("Confirmed") = "Y"
                     oThisOrderBase("U_OT_Acc") = "N"
                 End If
                 If iRAZB1QTY > 1 Then
@@ -13707,6 +13712,7 @@ Next_Bom_Item:
                 Next
 
             Else
+
 
                 oThisOrderBase = New JsonObject(oOrderJS)
                 If bUnapproved Then
