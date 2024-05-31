@@ -6726,7 +6726,7 @@ InvalidCustomer:
         Dim DocumentLines, DocumentSpecialLines As Jayrock.Json.JsonArray, dFreight As Double
         Dim DocumentAdditionalExpenses = New Jayrock.Json.JsonArray
         Dim OneExpenseLine As Jayrock.Json.JsonObject
-        Dim sClientName As String
+        Dim sClientName As String, dtDocDueDate As Date
 
         sClientName = ""
         oClientFieldValues = oQuoteHeader.ClientFieldValues
@@ -6764,7 +6764,11 @@ InvalidCustomer:
                 If UCase(sCompanyCustomized) = "LECO" Then
                     AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDueDate", oQuoteHeader.ValidUntilDate.ToString("yyyy-MM-dd"))
                 Else
-                    AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDueDate", oQuoteHeader.DeliveryDueDate.ToString("yyyy-MM-dd"))
+                    dtDocDueDate = oQuoteHeader.DeliveryDueDate
+                    If dtDocDueDate < Now.AddYears(-100) Then
+                        dtDocDueDate = Now
+                    End If
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "DocDueDate", dtDocDueDate.ToString("yyyy-MM-dd"))
                 End If
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "Comments", Left(oQuoteHeader.Notes, 254))
             End If
@@ -8211,6 +8215,8 @@ InvalidCustomer:
                         oProductListPartAggregate = oProducListItem
 
                         If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Segment Then
+                            '
+                            TallyTotalPrice(oProducListConfig, oProductListPartAggregate, dConfigTotalPrice, dConfigTotalQty, dConfigLineTotal)
                             GoTo Next_line 'Segments used in CIS only so skip
                         End If
 
@@ -8256,18 +8262,21 @@ InvalidCustomer:
                                 If oProductListPartAggregate.Category = sGenericItemGroup Then
                                     'This is for the OnRite Generic Item
                                     sConfigItemCode = oProductListPartAggregate.ItemName
+
                                 End If
 
                                 'Tally the total config price
-                                Dim d1, d2 As Double, s1 As String
-                                d1 = oProductListPartAggregate.ItemAdjustmentAmount
-                                d2 = oProductListPartAggregate.ItemAdjustmentPercent
-                                s1 = oProductListPartAggregate.ItemAdjustmentMode.ToString
+                                TallyTotalPrice(oProducListConfig, oProductListPartAggregate, dConfigTotalPrice, dConfigTotalQty, dConfigLineTotal)
 
-                                d1 = oProductListPartAggregate.Quantity * Math.Round(oProductListPartAggregate.BaseCost, 2)
-                                dConfigTotalQty = oProducListConfig.Quantity 'oProductListPartAggregate.Quantity
-                                dConfigLineTotal = d1 + Math.Round(oProductListPartAggregate.ItemAdjustmentAmount, 2)
-                                dConfigTotalPrice = dConfigTotalPrice + dConfigLineTotal
+                                'Dim d1, d2 As Double, s1 As String
+                                'd1 = oProductListPartAggregate.ItemAdjustmentAmount
+                                'd2 = oProductListPartAggregate.ItemAdjustmentPercent
+                                's1 = oProductListPartAggregate.ItemAdjustmentMode.ToString
+
+                                'd1 = oProductListPartAggregate.Quantity * Math.Round(oProductListPartAggregate.BaseCost, 2)
+                                'dConfigTotalQty = oProducListConfig.Quantity 'oProductListPartAggregate.Quantity
+                                'dConfigLineTotal = d1 + Math.Round(oProductListPartAggregate.ItemAdjustmentAmount, 2)
+                                'dConfigTotalPrice = dConfigTotalPrice + dConfigLineTotal
 
                                 If IsNothing(oBomContents(0).Contents) Then
                                     ReDim oBomContents(0).Contents(0)
@@ -8617,6 +8626,24 @@ Next_line:
 
 
     End Sub
+    Private Sub TallyTotalPrice(oProducListConfig As CIS_API.clsProductListConfig, oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef dConfigTotalPrice As Double, ByRef dConfigTotalQty As Double, ByRef dConfigLineTotal As Double)
+        Dim d1, d2 As Double, s1 As String
+
+        If IsNothing(oProducListConfig) Then
+            Exit Sub
+        End If
+
+        d1 = oProductListPartAggregate.ItemAdjustmentAmount
+        d2 = oProductListPartAggregate.ItemAdjustmentPercent
+        s1 = oProductListPartAggregate.ItemAdjustmentMode.ToString
+
+        d1 = oProductListPartAggregate.Quantity * Math.Round(oProductListPartAggregate.BaseCost, 2)
+        dConfigTotalQty = oProducListConfig.Quantity 'oProductListPartAggregate.Quantity
+        dConfigLineTotal = d1 + Math.Round(oProductListPartAggregate.ItemAdjustmentAmount, 2)
+        dConfigTotalPrice = dConfigTotalPrice + dConfigLineTotal
+
+    End Sub
+
     Private Sub HandleOnRiteCartonSL(oOrderJS As Jayrock.Json.JsonObject, ByRef sConfigItemCode As String, ByRef dConfigTotalQty As Double, ByRef sFactory As String, ByRef sCartonID As String, ByRef sSalesitem As String)
         Dim sComments As String, dtCarton As Date
 
@@ -9015,7 +9042,7 @@ Next_line:
         Dim oProducListConfigItems As CIS_API.clsProductListConfig
         Dim oProductListItem As CIS_API.clsProductListItem
         Dim oProductListQuestion As CIS_API.clsProductListQuestion
-        Dim contentsField() As CIS_API.clsProductListQuestion
+        Dim contentsField() As CIS_API.clsProductListQuestion, dLineTotPrice As Double
 
         dQty = 1
 
@@ -9042,15 +9069,19 @@ Next_line:
         dQty = oProducListConfig.Quantity
         If sBOM <> "" Then
 
-            UpdateItemPriceSL(sBOM, sBOMUpdPr, dTotPrice)
+            If dLineTotPrice = 0 And dConfigTotalPrice > 0 Then
+                dLineTotPrice = dConfigTotalPrice
+            End If
+
+            UpdateItemPriceSL(sBOM, sBOMUpdPr, dLineTotPrice)
 WriteOneLine:
-            AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription)
+                AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dLineTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription)
 
-        End If
+            End If
 
 
-        'Add Anderson lines that have been skipped from configuration to the order
-        If sCompanyCustomized = "ANDERSON" And Not IsNothing(jsNotInBOM) Then
+            'Add Anderson lines that have been skipped from configuration to the order
+            If sCompanyCustomized = "ANDERSON" And Not IsNothing(jsNotInBOM) Then
             For Each jsNotInBOMLine In jsNotInBOM
                 AddOneLineSL(oOrderJS, oThisLine, bFirstLine, jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price"), oProducListConfig.QuoteProductId, sTaxCode, "", 100, "", bBomTaxable, 0, "", "", "", oQuoteHeader, "", Nothing, False, oProducListConfig)
             Next
@@ -11377,6 +11408,8 @@ Next_Bom_Item:
         Dim jsOITM As JsonObject, jsObj As JsonObject, i As Integer, s, msg, sSmartPart As String
         Dim bOK As Boolean
         Dim iUOMGroup As Integer, sItemGroup As String, sJC1ConfigID As String
+        Dim sBin, sBinWhs, sPath, ar() As String, iBin As Integer, jsBin As JsonObject, jsBinArray As JsonArray
+        Dim sMethod, sCommand As String, oWhsArray As JsonArray, oWhsInfo, jsItemPatch, jsBinItem As JsonObject
 
 
         If IsNothing(sAnswerText) Then
@@ -11437,6 +11470,41 @@ Next_Bom_Item:
                 If IsNumeric(sItemGroup) Then
                     'If the modeltag1 has a numeric value it will be used as the itemgroup. This is standard for CIS.
                     jsOITM("ItemsGroupCode") = sItemGroup
+                End If
+
+
+                If Not IsNothing(oProducListConfig.ModelTag2) Then
+                    If oProducListConfig.ModelTag2 <> "" Then
+                        sModelTag2 = oProducListConfig.ModelTag2
+                    End If
+
+                    If sModelTag2 <> "" Then
+                        'Get the id for the BIN
+                        sBin = ""
+                        ar = sModelTag2.Split("-")
+                        sBinWhs = ar(0)
+
+                        sPath = "BinLocations?$select=AbsEntry&$filter=BinCode eq '" & sModelTag2 & "'"
+                        jsBin = Get_PostJson("GET", sPath)
+                        jsBinArray = jsBin("value")
+                        If jsBin.Count > 0 Then
+                            jsBinItem = jsBinArray(0)
+                            sBin = jsBinItem("AbsEntry").ToString
+                            If Not IsNumeric(sBin) Then
+                                sBin = ""
+                            Else
+                                oWhsInfo = New JsonObject
+                                oWhsInfo("WarehouseCode") = sBinWhs
+                                oWhsInfo("DefaultBin") = sBin
+                                oWhsArray = New JsonArray
+                                oWhsArray.Add(oWhsInfo)
+                                jsItemPatch = New JsonObject
+                                jsItemPatch("ItemWarehouseInfoCollection") = oWhsArray
+                            End If
+                        End If
+
+                    End If
+
                 End If
 
                 'description = oProducListConfig.ModelName & " - " & sItem as string
@@ -11536,21 +11604,37 @@ Next_Bom_Item:
                     jsOITM("PurchaseItem") = BoYesNoEnum.tYES.ToString
                 End If
 
-                Dim sMethod, sCommand As String
                 If bUpdate Then
                     sMethod = "PATCH"
                     sCommand = "Items('" & sItemCode & "')"
                 Else
                     sMethod = "POST"
                     sCommand = "Items"
+                    If sBin <> "" Then
+
+                    End If
                 End If
 
                 Try
                     Get_PostJson(sMethod, sCommand, jsOITM.ToString)
                 Catch ex As Exception
-                    Dim ex1 As New Exception("CreateBOM_OITM " & ex.Message & " " & ex.StackTrace)
+                    Dim ex1 As New Exception("Error posting Item: " & ex.Message & " " & ex.StackTrace)
                     Throw ex1
                 End Try
+
+                If sBin <> "" Then
+                    'Patch the warehouse with the Default Bin
+                    Try
+                        sCommand = "Items('" & sItemCode & "')"
+                        Get_PostJson("PATCH", sCommand, jsItemPatch.ToString)
+                    Catch ex As Exception
+                        Dim ex1 As New Exception("Error patching Bin: " & ex.Message & " " & ex.StackTrace)
+                        Throw ex1
+                    End Try
+
+                End If
+
+
 
             Else 'Service Layer = false
 
@@ -13657,7 +13741,7 @@ Next_Bom_Item:
                 End Try
                 iNextSerialNbr = IncrementSerNbr(iRAZB1QTY)
 
-                oThisOrderBase = New JsonObject(oOrderJS)
+                oThisOrderBase = New JsonObject(oOrderJS) 'This might fail sometimes??
                 If b1Draft Then
                     'Not Approved
                     'oThisOrderBase("Confirmed") = "N"
@@ -13714,23 +13798,20 @@ Next_Bom_Item:
             Else
 
 
-                oThisOrderBase = New JsonObject(oOrderJS)
-                If bUnapproved Then
-                    oThisOrderBase("Confirmed") = "N"
-                End If
+                'oThisOrderBase = New JsonObject(oOrderJS)
 
-                sBody = oThisOrderBase.ToString
+
+                sBody = oOrderJS.ToString
                 'sBody = JsonConvert.SerializeoThisect(oOrderJS, Formatting.Indented)
 
                 If b1Draft Then
                     If bUpdate Then
-                        'Probably won't happen or work right - updating a draft from CIS
-
+                        'Probably won't happen or might not work right - updating a draft from CIS
                         oJsonOrder = Get_PostJson("PUT", "Drafts(" & sDocEntry.Trim & ")", sBody)
                     Else
                         oOrderJS("DocType") = "dDocument_Items"
                         oOrderJS("DocObjectCode") = "oOrders"
-                        oJsonOrder = Get_PostJson("POST", "Drafts", oOrderJS.ToString)
+                        oJsonOrder = Get_PostJson("POST", "Drafts", sBody)
                     End If
 
                 ElseIf bB1Quote Then
@@ -13744,7 +13825,10 @@ Next_Bom_Item:
                     If bUpdate Then
                         oJsonOrder = Get_PostJson("PUT", "Orders(" & sDocEntry.Trim & ")", sBody)
                     Else
-                        oJsonOrder = Get_PostJson("POST", "Orders", sBody)
+                        If bUnapproved Then
+                            oOrderJS("Confirmed") = "N"
+                        End If
+                        oJsonOrder = Get_PostJson("POST", "Orders", oOrderJS.ToString)
                     End If
 
 
