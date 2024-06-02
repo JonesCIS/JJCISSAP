@@ -741,7 +741,6 @@ process:
 
                 End If
                 'InsertJC1Log(operation, ex.Message, "ERROR")
-
                 s = HandleReturnString(w.ToString, sw, source, sTime)
                 Return s
 

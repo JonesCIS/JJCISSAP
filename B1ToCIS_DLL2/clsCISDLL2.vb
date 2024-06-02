@@ -3651,7 +3651,10 @@ Curr_return:
                 strError = ex.Message
             End If
 
-            s = "Get_PostJson: " & strError & " Method:" & sMethod & " Command" & Left(strCommandType, 300) & " ProcessForce=" & bPf.ToString
+            s = "Get_PostJson: " & strError & " Method:" & sMethod & " Command" & Left(strCommandType, 300)
+            If bPf Then
+                s &= " ProcessForce=" & bPf.ToString
+            End If
             Try
                 If strError.Trim = "" Then
                     s &= " Inner Exception: " & ex.InnerException.Message
@@ -9075,13 +9078,13 @@ Next_line:
 
             UpdateItemPriceSL(sBOM, sBOMUpdPr, dLineTotPrice)
 WriteOneLine:
-                AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dLineTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription)
+            AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dLineTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription)
 
-            End If
+        End If
 
 
-            'Add Anderson lines that have been skipped from configuration to the order
-            If sCompanyCustomized = "ANDERSON" And Not IsNothing(jsNotInBOM) Then
+        'Add Anderson lines that have been skipped from configuration to the order
+        If sCompanyCustomized = "ANDERSON" And Not IsNothing(jsNotInBOM) Then
             For Each jsNotInBOMLine In jsNotInBOM
                 AddOneLineSL(oOrderJS, oThisLine, bFirstLine, jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price"), oProducListConfig.QuoteProductId, sTaxCode, "", 100, "", bBomTaxable, 0, "", "", "", oQuoteHeader, "", Nothing, False, oProducListConfig)
             Next
@@ -13863,7 +13866,7 @@ Next_Bom_Item:
     Public Function CheckB1CreditOK(jsOrd As JsonObject, oQuoteHeader As CIS_API.clsQuote) As Boolean
         Dim jsObj, jsLine As JsonObject, sCommand As String, jsArray, documentLines As JsonArray
         Dim CreditLimit, CurrentAccountBalance, OpenDeliveryNotesBalance, OpenOrdersBalance, dDocTotal As Double
-        Dim DocTotal As Double, sCardCode As String, i As Integer
+        Dim DocTotal As Double, sCardCode, PayTermsGrpCode As String, i As Integer
         Try
 
             If bCreditCheck = False Then
@@ -13884,18 +13887,24 @@ Next_Bom_Item:
             DocTotal = oQuoteHeader.CustomerBasePriceNonTaxable + oQuoteHeader.CustomerBasePriceTaxable
 
             '/BusinessPartners('C20000')?$select=CurrentAccountBalance, OpenDeliveryNotesBalance, OpenOrdersBalance
-            sCommand = "BusinessPartners('" & sCardCode & "')?$select=CreditLimit, CurrentAccountBalance, OpenDeliveryNotesBalance, OpenOrdersBalance"
+            sCommand = "BusinessPartners('" & sCardCode & "')?$select=CreditLimit, CurrentAccountBalance, OpenDeliveryNotesBalance, OpenOrdersBalance,PayTermsGrpCode"
             jsObj = Get_PostJson("GET", sCommand)
             CreditLimit = CDbl(jsObj("CreditLimit").ToString)
             CurrentAccountBalance = CDbl(jsObj("CurrentAccountBalance").ToString)
             OpenDeliveryNotesBalance = CDbl(jsObj("OpenDeliveryNotesBalance").ToString)
             OpenOrdersBalance = CDbl(jsObj("OpenOrdersBalance").ToString)
+            PayTermsGrpCode = jsObj("PayTermsGrpCode").ToString
 
-            If CreditLimit = 0 Then
+            If PayTermsGrpCode = "1" Then
+                'Credit Card
                 Return False
             End If
 
-            If (DocTotal + CurrentAccountBalance + OpenDeliveryNotesBalance + OpenOrdersBalance) > CreditLimit Then
+            If CreditLimit = 0 Then
+                    Return False
+                End If
+
+                If (DocTotal + CurrentAccountBalance + OpenDeliveryNotesBalance + OpenOrdersBalance) > CreditLimit Then
                 Return False
             End If
 
@@ -14820,17 +14829,18 @@ Next_Bom_Item:
             End If
 
             sItemCode = oProductListPartAggregate.ItemName
-            If sItemCode.StartsWith("Z") Then
-                jsResult = Get_PostJson("GET", "ProductTrees('" & sItemCode & "')")
-                If IsNothing(jsResult) Then
-                    Exit Sub
-                Else
-                    If IsNothing(jsResult("error")) Then
+            jsResult = Get_PostJson("GET", "ProductTrees('" & sItemCode & "')")
+            If IsNothing(jsResult) Then
+                Exit Sub
+            Else
+                If IsNothing(jsResult("error")) Then
+                    If jsResult("TreeType") = "iTemplateTree" Then
                         jsLines = jsResult("ProductTreeLines")
                         iTotalTemplateLines = iTotalTemplateLines + jsLines.Length
+                    Else
+                        Exit Sub 'Not a template so no need to account for lines.
                     End If
                 End If
-
             End If
 
         End If
