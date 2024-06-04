@@ -170,7 +170,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.52"
+        sVersion = "18.53"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -13908,7 +13908,7 @@ Next_Bom_Item:
                 Return False
             End If
 
-            sCommand = "Invoices?$select=CardCode,DocNum,DocDueDate&$filter=CardCode eq '" & sCardCode & "' and DocDueDate le '" & Now.ToString("yyyy-MM-dd") & "'"
+            sCommand = "Invoices?$select=CardCode,DocNum,DocDueDate&$filter=DocumentStatus eq 'bost_Open' and CardCode eq '" & sCardCode & "' and DocDueDate le '" & Now.ToString("yyyy-MM-dd") & "'"
             jsObj = Get_PostJson("GET", sCommand)
             jsArray = jsObj("value")
             If jsArray.Count > 0 Then
