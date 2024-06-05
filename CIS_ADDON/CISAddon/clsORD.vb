@@ -132,6 +132,7 @@ Public Class clsORD
     Public bUnapproved As Boolean
     Public bSlsRepRef As Boolean
 
+
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -464,6 +465,7 @@ Public Class clsORD
                     AddAlphaField("OITM", "JC1_ZeroPriceFlag", "Zero Price Flag", 1, "Y,N", "Yes, No", "N")
                     AddAlphaField("OITM", "JC1_FreightCode", "Freight Code", 50, "", "", "")
                     AddAlphaField("OITM", "JC1_UseExternalData", "CIS Use External Data", 1, "Y,N", "Yes, No", "Y")
+                    AddAlphaField("OITM", "JC1_AltWH", "Alternate WH for Standalone Items", 50)
                     '
                     AddAlphaField("OPLN", "JC1_AutoPrice", "Auto-Update Price List", 1, "Y,N", "Yes, No", "N")
 
@@ -799,7 +801,6 @@ Public Class clsORD
             End If
             oCISDLL2.bUnapproved = bUnapproved
 
-
             'SlsRepRef 
             GetOneConfigRec("SlsRepRef", sYN, sValue)
             If sYN = "Y" Then
@@ -808,7 +809,6 @@ Public Class clsORD
                 bSlsRepRef = False
             End If
             oCISDLL2.bSlsRepRef = bSlsRepRef
-
 
             'CreateSerNbrs
             GetOneConfigRec("CreateSerNbrs", sYN, sValue)

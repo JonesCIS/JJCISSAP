@@ -7163,8 +7163,8 @@ InvalidCustomer:
 
             For Each PostTaxAdjustment In PostTaxAdjustments
 
-                If PostTaxAdjustment.Name = "Freight" Then
-                    dFreight = PostTaxAdjustment.Amount
+                If PostTaxAdjustment.Name = "Freight" Or PostTaxAdjustment.Name = "Freight Discount" Then
+                    dFreight += PostTaxAdjustment.Amount
                 End If
 
 
@@ -8167,6 +8167,7 @@ InvalidCustomer:
         Dim jsNotInBOMLine As JsonObject, sUOM As String
         Dim smartpartArray As JsonArray
         Dim smartpartItem As JsonObject
+        Dim sAltWH As String
         Dim bSingleItemBOM As Boolean, LinePrice As Double, oAggregate As CIS_API.clsProductListPartAggregate
 
 
@@ -8298,15 +8299,21 @@ InvalidCustomer:
                             '    Throw ex1
                             'Else
 
-                            HandleOneLineAggregateSL(oOrderJS, oThisLine, oProducListItem, bFirstLine, "", "", 0, oQuoteHeader)
-                            'Check for number of template lines 
-                            checkTemplateLines(oOrderJS, oProducListItem)
+                            'This is a standalone item so use the alternate WH if it exists.
+                            sAltWH = GetExtraFieldData(oProductListPartAggregate, "JC1_AltWH")
+                            If sAltWH = "0" Then
+                                sAltWH = ""
+                            End If
 
-                            'End If
+                            HandleOneLineAggregateSL(oOrderJS, oThisLine, oProducListItem, bFirstLine, "", sAltWH, 0, oQuoteHeader)
+                                'Check for number of template lines 
+                                checkTemplateLines(oOrderJS, oProducListItem)
 
-                        End If
+                                'End If
 
-                    ElseIf oProducListItem.Type = CIS_API.ProductListItemType.CUSTOMPART_TYPE Then
+                            End If
+
+                            ElseIf oProducListItem.Type = CIS_API.ProductListItemType.CUSTOMPART_TYPE Then
 
                         HandleOneLinePartCustom(oOrderJS, oThisLine, oProducListItem, bFirstLine, "", "", 0, oQuoteHeader)
 
@@ -13829,7 +13836,7 @@ Next_Bom_Item:
                         oJsonOrder = Get_PostJson("PUT", "Orders(" & sDocEntry.Trim & ")", sBody)
                     Else
                         If bUnapproved Then
-                            oOrderJS("Confirmed") = "N"
+                            oOrderJS("Confirmed") = "tNO"
                         End If
                         oJsonOrder = Get_PostJson("POST", "Orders", oOrderJS.ToString)
                     End If
