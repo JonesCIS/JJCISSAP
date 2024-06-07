@@ -150,6 +150,8 @@
               <s:element minOccurs="1" maxOccurs="1" name="AckRequestedBy" type="s:int" />
               <s:element minOccurs="1" maxOccurs="1" name="AckRecordedDate" type="s:dateTime" />
               <s:element minOccurs="1" maxOccurs="1" name="AckRecordedBy" type="s:int" />
+              <s:element minOccurs="1" maxOccurs="1" name="RevisedDate" type="s:dateTime" />
+              <s:element minOccurs="1" maxOccurs="1" name="RevisedById" type="s:int" />
               <s:element minOccurs="0" maxOccurs="1" name="CustomerName" type="s:string" />
               <s:element minOccurs="0" maxOccurs="1" name="CustomerNumber" type="s:string" />
               <s:element minOccurs="1" maxOccurs="1" name="QuoteCreatedDate" type="s:dateTime" />
@@ -207,6 +209,7 @@
               <s:element minOccurs="0" maxOccurs="1" name="ShipMobile" type="s:string" />
               <s:element minOccurs="0" maxOccurs="1" name="ShipFax" type="s:string" />
               <s:element minOccurs="0" maxOccurs="1" name="ShipEmail" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="ShipIsOneOff" type="s:boolean" />
               <s:element minOccurs="1" maxOccurs="1" name="DealerId" type="s:int" />
               <s:element minOccurs="0" maxOccurs="1" name="DealerName" type="s:string" />
               <s:element minOccurs="0" maxOccurs="1" name="FormattedBillAddr" type="s:string" />
@@ -382,8 +385,30 @@
           <s:enumeration value="IncludeQuoteSignatures" />
           <s:enumeration value="SuppressExternalWebserviceUpdates" />
           <s:enumeration value="SuppressAnalysisUpdate" />
+          <s:enumeration value="LoadDeleted" />
         </s:restriction>
       </s:simpleType>
+      <s:complexType name="clsAccessTokenResponse">
+        <s:sequence>
+          <s:element minOccurs="1" maxOccurs="1" name="success" type="s:boolean" />
+          <s:element minOccurs="0" maxOccurs="1" name="message" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="token" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="baseQuoteNumber" type="s:int" />
+          <s:element minOccurs="1" maxOccurs="1" name="quoteID" type="s:int" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="clsAccessTokenInputs">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="Username" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Password" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Action" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="CustomerNumber" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="CustomerID" type="s:int" />
+          <s:element minOccurs="1" maxOccurs="1" name="BaseQuoteNumber" type="s:int" />
+          <s:element minOccurs="1" maxOccurs="1" name="QuoteID" type="s:int" />
+          <s:element minOccurs="0" maxOccurs="1" name="IPAddress" type="s:string" />
+        </s:sequence>
+      </s:complexType>
       <s:complexType name="clsConfigurationTemplateData">
         <s:sequence>
           <s:element minOccurs="1" maxOccurs="1" name="isValid" type="s:boolean" />
@@ -664,6 +689,7 @@
           <s:element minOccurs="0" maxOccurs="1" name="Name" type="s:string" />
           <s:element minOccurs="0" maxOccurs="1" name="Value" type="s:string" />
           <s:element minOccurs="1" maxOccurs="1" name="CrossReferenceBaseValue" type="s:decimal" />
+          <s:element minOccurs="1" maxOccurs="1" name="IncludeInGII" type="s:boolean" />
         </s:sequence>
       </s:complexType>
       <s:complexType name="clsAggregateFeatureList">
@@ -1074,6 +1100,28 @@
           </s:extension>
         </s:complexContent>
       </s:complexType>
+      <s:complexType name="clsConfigDetailImages">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="DetailImages" type="tns:ArrayOfClsConfigDetailImage" />
+          <s:element minOccurs="1" maxOccurs="1" name="valid" type="s:boolean" />
+          <s:element minOccurs="0" maxOccurs="1" name="loadError" type="s:string" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ArrayOfClsConfigDetailImage">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="clsConfigDetailImage" nillable="true" type="tns:clsConfigDetailImage" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="clsConfigDetailImage">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="ConfigurationId" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="QuoteProductId" type="s:int" />
+          <s:element minOccurs="1" maxOccurs="1" name="id" type="s:int" />
+          <s:element minOccurs="0" maxOccurs="1" name="target" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="name" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="base64Image" type="s:string" />
+        </s:sequence>
+      </s:complexType>
       <s:complexType name="clsProductImages">
         <s:sequence>
           <s:element minOccurs="0" maxOccurs="1" name="compositeImages" type="tns:ArrayOfClsCompositeImageList" />
@@ -1160,6 +1208,7 @@
           <s:extension base="tns:clsApiResponse">
             <s:sequence>
               <s:element minOccurs="0" maxOccurs="1" name="productImages" type="tns:clsProductImages" />
+              <s:element minOccurs="0" maxOccurs="1" name="configDetailImages" type="tns:clsConfigDetailImages" />
             </s:sequence>
           </s:extension>
         </s:complexContent>
@@ -2297,6 +2346,21 @@
           </s:extension>
         </s:complexContent>
       </s:complexType>
+      <s:element name="GetAccessToken">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="tokenInputs" type="tns:clsAccessTokenInputs" />
+            <s:element minOccurs="0" maxOccurs="1" name="optionList" type="tns:ArrayOfString" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetAccessTokenResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetAccessTokenResult" type="tns:clsAccessTokenResponse" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
     </s:schema>
     <s:schema elementFormDefault="qualified" targetNamespace="http://CISBuilder/Reporting">
       <s:complexType name="clsReportPackage">
@@ -2810,6 +2874,15 @@
   <wsdl:message name="CopyConfigurationAPICredentials">
     <wsdl:part name="APICredentials" element="tns:APICredentials" />
   </wsdl:message>
+  <wsdl:message name="GetAccessTokenSoapIn">
+    <wsdl:part name="parameters" element="tns:GetAccessToken" />
+  </wsdl:message>
+  <wsdl:message name="GetAccessTokenSoapOut">
+    <wsdl:part name="parameters" element="tns:GetAccessTokenResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetAccessTokenAPICredentials">
+    <wsdl:part name="APICredentials" element="tns:APICredentials" />
+  </wsdl:message>
   <wsdl:portType name="CIS_API5">
     <wsdl:operation name="GetVersion">
       <wsdl:input message="tns:GetVersionSoapIn" />
@@ -3010,6 +3083,10 @@
     <wsdl:operation name="CopyConfiguration">
       <wsdl:input message="tns:CopyConfigurationSoapIn" />
       <wsdl:output message="tns:CopyConfigurationSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetAccessToken">
+      <wsdl:input message="tns:GetAccessTokenSoapIn" />
+      <wsdl:output message="tns:GetAccessTokenSoapOut" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="CIS_API5" type="tns:CIS_API5">
@@ -3509,6 +3586,16 @@
       <wsdl:input>
         <soap:body use="literal" />
         <soap:header message="tns:CopyConfigurationAPICredentials" part="APICredentials" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetAccessToken">
+      <soap:operation soapAction="http://CISBuilder/CIS_API5/GetAccessToken" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+        <soap:header message="tns:GetAccessTokenAPICredentials" part="APICredentials" use="literal" />
       </wsdl:input>
       <wsdl:output>
         <soap:body use="literal" />
@@ -4017,13 +4104,23 @@
         <soap12:body use="literal" />
       </wsdl:output>
     </wsdl:operation>
+    <wsdl:operation name="GetAccessToken">
+      <soap12:operation soapAction="http://CISBuilder/CIS_API5/GetAccessToken" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+        <soap12:header message="tns:GetAccessTokenAPICredentials" part="APICredentials" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
   </wsdl:binding>
   <wsdl:service name="CIS_API5">
     <wsdl:port name="CIS_API5" binding="tns:CIS_API5">
-      <soap:address location="https://ustc.quotebuilder.us/webservices/cis_api5.asmx" />
+      <soap:address location="https://sapb1qb.cisuat2.com/webservices/cis_api5.asmx" />
     </wsdl:port>
     <wsdl:port name="CIS_API51" binding="tns:CIS_API51">
-      <soap12:address location="https://ustc.quotebuilder.us/webservices/cis_api5.asmx" />
+      <soap12:address location="https://sapb1qb.cisuat2.com/webservices/cis_api5.asmx" />
     </wsdl:port>
   </wsdl:service>
 </wsdl:definitions>

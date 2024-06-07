@@ -158,6 +158,7 @@ Public Class clsCISDLL2
     Public iTotalTemplateLines As Integer
     Public bUnapproved As Boolean
     Public bSlsRepRef As Boolean
+    Public sB1ItemGroup As String
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -170,7 +171,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.53"
+        sVersion = "18.54"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -8170,7 +8171,6 @@ InvalidCustomer:
         Dim sAltWH As String
         Dim bSingleItemBOM As Boolean, LinePrice As Double, oAggregate As CIS_API.clsProductListPartAggregate
 
-
         ''Structure
         'For Each oProducListItem In oQuoteProductList.Contents
         '   If oProducListItem.Type = CIS_API.ProductListItemType.AGGREGATE_TYPE Then
@@ -8217,95 +8217,102 @@ InvalidCustomer:
                     If oProducListItem.Type = CIS_API.ProductListItemType.AGGREGATE_TYPE Then
 
                         oProductListPartAggregate = oProducListItem
-
-                        If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Segment Then
-                            '
-                            TallyTotalPrice(oProducListConfig, oProductListPartAggregate, dConfigTotalPrice, dConfigTotalQty, dConfigLineTotal)
-                            GoTo Next_line 'Segments used in CIS only so skip
+                        s = GetExtraFieldData(oProductListPartAggregate, "B1ItemGroup")
+                        If IsNumeric(s) Then
+                            If CInt(s) > 0 Then
+                                sB1ItemGroup = s
+                            End If
                         End If
 
-                        If sConfigParent.Trim <> "" Then
-                            'This has a parent 
-                            If oProductListPartAggregate.IsExpandedSubItem = False Then
-                                'It is a configuration
 
-                                If UCase(sBomType) <> "NONE" Then
-                                    'NOT "NONE" means it will be added as a bom.
-                                    CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode, 1, sBOMTypeCIS, dConfigTotalPrice, sAnswerText, dictItemLabels)
+                        If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Segment Then
+                                '
+                                TallyTotalPrice(oProducListConfig, oProductListPartAggregate, dConfigTotalPrice, dConfigTotalQty, dConfigLineTotal)
+                                GoTo Next_line 'Segments used in CIS only so skip
+                            End If
 
-                                    'this is a new stand alone aggregate so finish up the config item
-                                    'AddOneLine(oOrdr, bFirstLine, sConfigItemCode, "", dConfigTotalQty, 0, 0, "", "", 100, sAnswerText, False, dHdrDiscountPct, "", "", "", oQuoteHeader)
-                                    'oOrderJS.DocumentLines(oOrderJS.DocumentLines.Count - 1).LineTotal = Math.Round(dConfigTotalPrice, 2)
+                            If sConfigParent.Trim <> "" Then
+                                'This has a parent 
+                                If oProductListPartAggregate.IsExpandedSubItem = False Then
+                                    'It is a configuration
 
-                                    If sCompanyCustomized <> "ANDERSON" Then
-                                        DocumentLines = oOrderJS("DocumentLines")
-                                        oThisLine = DocumentLines(DocumentLines.Count - 1)
-                                        oThisLine.Add("LineTotal", Math.Round(dConfigTotalPrice, 2))
+                                    If UCase(sBomType) <> "NONE" Then
+                                        'NOT "NONE" means it will be added as a bom.
+                                        CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode, 1, sBOMTypeCIS, dConfigTotalPrice, sAnswerText, dictItemLabels)
+
+                                        'this is a new stand alone aggregate so finish up the config item
+                                        'AddOneLine(oOrdr, bFirstLine, sConfigItemCode, "", dConfigTotalQty, 0, 0, "", "", 100, sAnswerText, False, dHdrDiscountPct, "", "", "", oQuoteHeader)
+                                        'oOrderJS.DocumentLines(oOrderJS.DocumentLines.Count - 1).LineTotal = Math.Round(dConfigTotalPrice, 2)
+
+                                        If sCompanyCustomized <> "ANDERSON" Then
+                                            DocumentLines = oOrderJS("DocumentLines")
+                                            oThisLine = DocumentLines(DocumentLines.Count - 1)
+                                            oThisLine.Add("LineTotal", Math.Round(dConfigTotalPrice, 2))
+                                        End If
+
+
+                                    Else
+                                        '
+
                                     End If
 
+                                    HandleOneLineAggregateSL(oOrderJS, oThisLine, oProductListPartAggregate, bFirstLine, sTaxCode, sWarehouse, dHdrDiscountPct, oQuoteHeader)
 
-                                Else
-                                    '
+                                    'HandleOneLineAggregateSL(oOrderJS, oThisLine, oProducListItem, bFirstLine, "", "", dHdrDiscountPct, oQuoteHeader
+
+                                    InitializeItemContents(sConfigParent, sConfigItemCode, dConfigLineTotal, dConfigTotalPrice, dConfigTotalQty, oBomContents, sBOMTypeCIS)
+
+
+                                Else ' UCase(sBomType) = "NONE", Autoexpand = true
+
+
+                                    'The expanded items on the configuration will be consolidated as one line on the sales order
+
+
+
+                                    If oProductListPartAggregate.Category = sGenericItemGroup Then
+                                        'This is for the OnRite Generic Item
+                                        sConfigItemCode = oProductListPartAggregate.ItemName
+
+                                    End If
+
+                                    'Tally the total config price
+                                    TallyTotalPrice(oProducListConfig, oProductListPartAggregate, dConfigTotalPrice, dConfigTotalQty, dConfigLineTotal)
+
+                                    'Dim d1, d2 As Double, s1 As String
+                                    'd1 = oProductListPartAggregate.ItemAdjustmentAmount
+                                    'd2 = oProductListPartAggregate.ItemAdjustmentPercent
+                                    's1 = oProductListPartAggregate.ItemAdjustmentMode.ToString
+
+                                    'd1 = oProductListPartAggregate.Quantity * Math.Round(oProductListPartAggregate.BaseCost, 2)
+                                    'dConfigTotalQty = oProducListConfig.Quantity 'oProductListPartAggregate.Quantity
+                                    'dConfigLineTotal = d1 + Math.Round(oProductListPartAggregate.ItemAdjustmentAmount, 2)
+                                    'dConfigTotalPrice = dConfigTotalPrice + dConfigLineTotal
+
+                                    If IsNothing(oBomContents(0).Contents) Then
+                                        ReDim oBomContents(0).Contents(0)
+                                    Else
+                                        ReDim Preserve oBomContents(0).Contents(oBomContents(0).Contents.Length)
+                                    End If
+                                    oBomContents(0).Contents(oBomContents(0).Contents.Length - 1) = oProducListItem
+
 
                                 End If
 
-                                HandleOneLineAggregateSL(oOrderJS, oThisLine, oProductListPartAggregate, bFirstLine, sTaxCode, sWarehouse, dHdrDiscountPct, oQuoteHeader)
+                            Else
+                                ''A normal stand alone aggregate line item on the quote
+                                'If oProductListPartAggregate.IsExpandedSubItem = True Then
+                                '    Dim ex1 As New Exception("Error - Stand Alone Line item marked as IsExpandedSubItem. Item: " & oProductListPartAggregate.ItemName)
+                                '    Throw ex1
+                                'Else
 
-                                'HandleOneLineAggregateSL(oOrderJS, oThisLine, oProducListItem, bFirstLine, "", "", dHdrDiscountPct, oQuoteHeader
-
-                                InitializeItemContents(sConfigParent, sConfigItemCode, dConfigLineTotal, dConfigTotalPrice, dConfigTotalQty, oBomContents, sBOMTypeCIS)
-
-
-                            Else ' UCase(sBomType) = "NONE", Autoexpand = true
-
-
-                                'The expanded items on the configuration will be consolidated as one line on the sales order
-
-
-
-                                If oProductListPartAggregate.Category = sGenericItemGroup Then
-                                    'This is for the OnRite Generic Item
-                                    sConfigItemCode = oProductListPartAggregate.ItemName
-
+                                'This is a standalone item so use the alternate WH if it exists.
+                                sAltWH = GetExtraFieldData(oProductListPartAggregate, "JC1_AltWH")
+                                If sAltWH = "0" Then
+                                    sAltWH = ""
                                 End If
 
-                                'Tally the total config price
-                                TallyTotalPrice(oProducListConfig, oProductListPartAggregate, dConfigTotalPrice, dConfigTotalQty, dConfigLineTotal)
-
-                                'Dim d1, d2 As Double, s1 As String
-                                'd1 = oProductListPartAggregate.ItemAdjustmentAmount
-                                'd2 = oProductListPartAggregate.ItemAdjustmentPercent
-                                's1 = oProductListPartAggregate.ItemAdjustmentMode.ToString
-
-                                'd1 = oProductListPartAggregate.Quantity * Math.Round(oProductListPartAggregate.BaseCost, 2)
-                                'dConfigTotalQty = oProducListConfig.Quantity 'oProductListPartAggregate.Quantity
-                                'dConfigLineTotal = d1 + Math.Round(oProductListPartAggregate.ItemAdjustmentAmount, 2)
-                                'dConfigTotalPrice = dConfigTotalPrice + dConfigLineTotal
-
-                                If IsNothing(oBomContents(0).Contents) Then
-                                    ReDim oBomContents(0).Contents(0)
-                                Else
-                                    ReDim Preserve oBomContents(0).Contents(oBomContents(0).Contents.Length)
-                                End If
-                                oBomContents(0).Contents(oBomContents(0).Contents.Length - 1) = oProducListItem
-
-
-                            End If
-
-                        Else
-                            ''A normal stand alone aggregate line item on the quote
-                            'If oProductListPartAggregate.IsExpandedSubItem = True Then
-                            '    Dim ex1 As New Exception("Error - Stand Alone Line item marked as IsExpandedSubItem. Item: " & oProductListPartAggregate.ItemName)
-                            '    Throw ex1
-                            'Else
-
-                            'This is a standalone item so use the alternate WH if it exists.
-                            sAltWH = GetExtraFieldData(oProductListPartAggregate, "JC1_AltWH")
-                            If sAltWH = "0" Then
-                                sAltWH = ""
-                            End If
-
-                            HandleOneLineAggregateSL(oOrderJS, oThisLine, oProducListItem, bFirstLine, "", sAltWH, 0, oQuoteHeader)
+                                HandleOneLineAggregateSL(oOrderJS, oThisLine, oProducListItem, bFirstLine, "", sAltWH, 0, oQuoteHeader)
                                 'Check for number of template lines 
                                 checkTemplateLines(oOrderJS, oProducListItem)
 
@@ -8313,239 +8320,239 @@ InvalidCustomer:
 
                             End If
 
-                            ElseIf oProducListItem.Type = CIS_API.ProductListItemType.CUSTOMPART_TYPE Then
+                        ElseIf oProducListItem.Type = CIS_API.ProductListItemType.CUSTOMPART_TYPE Then
 
-                        HandleOneLinePartCustom(oOrderJS, oThisLine, oProducListItem, bFirstLine, "", "", 0, oQuoteHeader)
-
-
-                    ElseIf oProducListItem.Type = CIS_API.ProductListItemType.CONFIG_TYPE Then
-
-                        oProducListConfig = oProducListItem
-                        sModelTag = oProducListConfig.ModelTag1
-                        sModelTag2 = oProducListConfig.ModelTag2
-
-                        If UCase(sCompanyCustomized) = "RAZ" Then
-                            sRAZB1QTY = oProducListConfig.Quantity.ToString
-
-                        End If
+                            HandleOneLinePartCustom(oOrderJS, oThisLine, oProducListItem, bFirstLine, "", "", 0, oQuoteHeader)
 
 
-                        If UCase(sCompanyCustomized) = "ONRITE" Then
+                        ElseIf oProducListItem.Type = CIS_API.ProductListItemType.CONFIG_TYPE Then
 
+                            oProducListConfig = oProducListItem
+                            sModelTag = oProducListConfig.ModelTag1
+                            sModelTag2 = oProducListConfig.ModelTag2
 
-                            If sConfigParent.Trim <> "" Then
-                                'Close out the onrite config
-                                'CloseOutOnriteConfig(oOrdr, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable)
-                                CloseOutOnriteConfigSL(oOrderJS, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable, jsBP)
-                            End If
-
-
-
-                            'Set up this config item
-                            InitializeItemContents(sConfigParent, sConfigItemCode, dConfigLineTotal, dConfigTotalPrice, dConfigTotalQty, oBomContents, sBOMTypeCIS)
-                            sConfigParent = oProducListConfig.QuoteProductId.ToString
-                            dConfigTotalQty = oProducListConfig.Quantity
-
-                            'ElseIf oProducListConfig.IsExpandedConfig = True Then
-                            'sConfigParent = oProducListConfig.QuoteProductId
-                            'End If
-
-
-
-
-
-                        ElseIf UCase(sBomType) = "NONE" Then
-
-                            'AddOneTextLineSL(oOrderJS, oProducListConfig.ModelName)
-
-                            If oProducListConfig.AutoExpandItems = True Then
-
-                                'CIS has already expanded the items
-
-                            Else
-
-                                'CIS has not expanded the items but they should be expanded for B1
-
-                                AddOneTextLineSL(oOrderJS, oProducListConfig.ModelName)
-                                ExpandItemsSL(oOrderJS, oProducListConfig, bFirstLine, sTaxCode, "", sFactory, oQuoteHeader, Nothing)
+                            If UCase(sCompanyCustomized) = "RAZ" Then
+                                sRAZB1QTY = oProducListConfig.Quantity.ToString
 
                             End If
 
-                        Else
 
-                            If bIntegration = True And sIntegration.Trim <> "ProductionOne" Then
-                                'Production One is handled normally
-
-                                Select Case sIntegration.Trim
-
-                                    Case "PPSOne"
-                                        'Handle the BOM or PPSOne Resource List Here
-                                        sBOM = oPPSOne.GetOrCreateArticle(oProducListConfig, dPrice, dCost)
-                                        sAnswerText = oPPSOne.AnswerText
-                                        'AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dPrice, 0, "", "", 100, sAnswerText, bBomTaxable, 0, "", "", "", oQuoteHeader)
-
-                                    Case "BXP"
-                                        sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM, smartpartArray)
-
-                                        'AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
-                                        'Case "ProductionOne"
-                                        'OK
-                                    Case Else
-
-                                        Dim ex1 As New Exception("Invalid Integration - Check ProdIntg in Configuration Table " & sIntegration)
-                                        Throw ex1
-
-                                End Select
+                            If UCase(sCompanyCustomized) = "ONRITE" Then
 
 
-                            ElseIf oProducListConfig.AutoExpandItems = True Then  'UCase(sBomType) <> "NONE" - CONFIG Type
-
-                                'Create BOM by looping through oQuoteProductList.Contents that are children of this config
-                                'oProducListConfig.Contents.Count = 0 because the items are already expanded. 
-
-                                If sConfigParent.Trim = "" Then
-                                    'skip to setup
-                                ElseIf sConfigParent <> oProducListConfig.QuoteProductId.ToString Then 'will work If sConfigParent.Trim = "" also
-                                    'create the BOM here - this would only happen if there were more than one Bom
+                                If sConfigParent.Trim <> "" Then
+                                    'Close out the onrite config
                                     'CloseOutOnriteConfig(oOrdr, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable)
-                                    'ReDim oQuestions(0)
-                                    'Dim oQuestion As New CIS_API.clsProductListQuestion
-                                    'oQuestion.Type = CIS_API.ProductListItemType.QUESTION_TYPE
-                                    'oQuestion.Contents = oBomContents
-                                    'oQuestions(0) = oQuestion
-
-                                    If UCase(oProducListConfig_Prev.ModelTag1) = B1EXPAND Then
-                                        ExpandItemsSL(oOrderJS, oProducListConfig_Prev, bFirstLine, sTaxCode, "", sFactory, oQuoteHeader, oBomContents)
-                                    Else
-                                        CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig_Prev, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode, oProducListConfig_Prev.Quantity, sBOMTypeCIS, dConfigTotalPrice, sAnswerText, dictItemLabels)
-                                    End If
-
-
-
-                                    'sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oBomContents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
-
-                                    'Dim sLineDesc As String
-
-                                    'If sLineDescription <> "" Then
-                                    '    sLineDesc = sLineDescription
-                                    'Else
-                                    '    sLineDesc = ""
-                                    'End If
-
-
-                                    'AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDesc, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
-
+                                    CloseOutOnriteConfigSL(oOrderJS, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable, jsBP)
                                 End If
 
 
-                                'Initialize Configuration
+
+                                'Set up this config item
                                 InitializeItemContents(sConfigParent, sConfigItemCode, dConfigLineTotal, dConfigTotalPrice, dConfigTotalQty, oBomContents, sBOMTypeCIS)
                                 sConfigParent = oProducListConfig.QuoteProductId.ToString
                                 dConfigTotalQty = oProducListConfig.Quantity
-                                oProducListConfig_Prev = oProducListConfig
-                                Try
-                                    sBOMTypeCIS = oProducListConfig.ModelTag1.Trim
-                                Catch ex As Exception
-                                    sBOMTypeCIS = ""
-                                End Try
 
-                            Else  'UCase(sBomType) <> "NONE" - CONFIG Type
-
-                                'Standard Bom
+                                'ElseIf oProducListConfig.IsExpandedConfig = True Then
+                                'sConfigParent = oProducListConfig.QuoteProductId
+                                'End If
 
 
-                                bSingleItemBOM = CheckSingleItemBOM(oProducListConfig, oAggregate, sBOM, dQty, LinePrice, dTotPrice, DescriptionOverwrite)
-                                If bSingleItemBOM Then
-                                    GoTo WriteOneLine
+
+
+
+                            ElseIf UCase(sBomType) = "NONE" Then
+
+                                'AddOneTextLineSL(oOrderJS, oProducListConfig.ModelName)
+
+                                If oProducListConfig.AutoExpandItems = True Then
+
+                                    'CIS has already expanded the items
+
+                                Else
+
+                                    'CIS has not expanded the items but they should be expanded for B1
+
+                                    AddOneTextLineSL(oOrderJS, oProducListConfig.ModelName)
+                                    ExpandItemsSL(oOrderJS, oProducListConfig, bFirstLine, sTaxCode, "", sFactory, oQuoteHeader, Nothing)
+
                                 End If
 
-                                'Create BOM From Product List
-                                sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels)
-                                dQty = oProducListConfig.Quantity
+                            Else
 
-                                UpdateItemPriceSL(sBOM, sBOMUpdPr, dTotPrice)
+                                If bIntegration = True And sIntegration.Trim <> "ProductionOne" Then
+                                    'Production One is handled normally
+
+                                    Select Case sIntegration.Trim
+
+                                        Case "PPSOne"
+                                            'Handle the BOM or PPSOne Resource List Here
+                                            sBOM = oPPSOne.GetOrCreateArticle(oProducListConfig, dPrice, dCost)
+                                            sAnswerText = oPPSOne.AnswerText
+                                        'AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dPrice, 0, "", "", 100, sAnswerText, bBomTaxable, 0, "", "", "", oQuoteHeader)
+
+                                        Case "BXP"
+                                            sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM, smartpartArray)
+
+                                            'AddOneLine(oOrdr, bFirstLine, sBOM, "", oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
+                                            'Case "ProductionOne"
+                                            'OK
+                                        Case Else
+
+                                            Dim ex1 As New Exception("Invalid Integration - Check ProdIntg in Configuration Table " & sIntegration)
+                                            Throw ex1
+
+                                    End Select
+
+
+                                ElseIf oProducListConfig.AutoExpandItems = True Then  'UCase(sBomType) <> "NONE" - CONFIG Type
+
+                                    'Create BOM by looping through oQuoteProductList.Contents that are children of this config
+                                    'oProducListConfig.Contents.Count = 0 because the items are already expanded. 
+
+                                    If sConfigParent.Trim = "" Then
+                                        'skip to setup
+                                    ElseIf sConfigParent <> oProducListConfig.QuoteProductId.ToString Then 'will work If sConfigParent.Trim = "" also
+                                        'create the BOM here - this would only happen if there were more than one Bom
+                                        'CloseOutOnriteConfig(oOrdr, dConfigTotalQty, dConfigTotalPrice, sConfigItemCode, sConfigParent, sAnswerText, sTaxCode, sWarehouse, bFirstLine, dHdrDiscountPct, bAdd, oQuoteHeader, bTaxLiable)
+                                        'ReDim oQuestions(0)
+                                        'Dim oQuestion As New CIS_API.clsProductListQuestion
+                                        'oQuestion.Type = CIS_API.ProductListItemType.QUESTION_TYPE
+                                        'oQuestion.Contents = oBomContents
+                                        'oQuestions(0) = oQuestion
+
+                                        If UCase(oProducListConfig_Prev.ModelTag1) = B1EXPAND Then
+                                            ExpandItemsSL(oOrderJS, oProducListConfig_Prev, bFirstLine, sTaxCode, "", sFactory, oQuoteHeader, oBomContents)
+                                        Else
+                                            CreateNewBomAndAddToOrderSL(sBOM, oProducListConfig_Prev, oBomContents, dTotPrice, dCost, sLineDescription, lPrices, oQuoteHeader, oOrderJS, bFirstLine, sTaxCode, oProducListConfig_Prev.Quantity, sBOMTypeCIS, dConfigTotalPrice, sAnswerText, dictItemLabels)
+                                        End If
+
+
+
+                                        'sBOM = ClsB1CIS.GetOrCreateBOM_API(oProducListConfig, oBomContents, dTotPrice, dCost, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId)
+
+                                        'Dim sLineDesc As String
+
+                                        'If sLineDescription <> "" Then
+                                        '    sLineDesc = sLineDescription
+                                        'Else
+                                        '    sLineDesc = ""
+                                        'End If
+
+
+                                        'AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDesc, oProducListConfig.Quantity, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader)
+
+                                    End If
+
+
+                                    'Initialize Configuration
+                                    InitializeItemContents(sConfigParent, sConfigItemCode, dConfigLineTotal, dConfigTotalPrice, dConfigTotalQty, oBomContents, sBOMTypeCIS)
+                                    sConfigParent = oProducListConfig.QuoteProductId.ToString
+                                    dConfigTotalQty = oProducListConfig.Quantity
+                                    oProducListConfig_Prev = oProducListConfig
+                                    Try
+                                        sBOMTypeCIS = oProducListConfig.ModelTag1.Trim
+                                    Catch ex As Exception
+                                        sBOMTypeCIS = ""
+                                    End Try
+
+                                Else  'UCase(sBomType) <> "NONE" - CONFIG Type
+
+                                    'Standard Bom
+
+
+                                    bSingleItemBOM = CheckSingleItemBOM(oProducListConfig, oAggregate, sBOM, dQty, LinePrice, dTotPrice, DescriptionOverwrite)
+                                    If bSingleItemBOM Then
+                                        GoTo WriteOneLine
+                                    End If
+
+                                    'Create BOM From Product List
+                                    sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, True, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, oQuoteHeader.DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels)
+                                    dQty = oProducListConfig.Quantity
+
+                                    UpdateItemPriceSL(sBOM, sBOMUpdPr, dTotPrice)
 WriteOneLine:
 
-                                AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, DescriptionOverwrite, dQty, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription)
+                                    AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, DescriptionOverwrite, dQty, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription)
 
-                                'Add Anderson lines that have been skipped from configuration to the order
-                                For Each jsNotInBOMLine In jsNotInBOM
-                                    AddOneLineSL(oOrderJS, oThisLine, bFirstLine, jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price"), oProducListConfig.QuoteProductId, sTaxCode, "", 100, "", bBomTaxable, 0, "", "", "", oQuoteHeader, "", Nothing, False, oProducListConfig)
-                                Next
+                                    'Add Anderson lines that have been skipped from configuration to the order
+                                    For Each jsNotInBOMLine In jsNotInBOM
+                                        AddOneLineSL(oOrderJS, oThisLine, bFirstLine, jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price"), oProducListConfig.QuoteProductId, sTaxCode, "", 100, "", bBomTaxable, 0, "", "", "", oQuoteHeader, "", Nothing, False, oProducListConfig)
+                                    Next
+
+                                End If
 
                             End If
 
-                        End If
+
+                        ElseIf oProducListItem.Type = CIS_API.ProductListItemType.QUESTION_TYPE Then
+                            s = s
+
+                            If IsNothing(oBomContents(0).Contents) Then
+                                ReDim Preserve oBomContents(0).Contents(0)
+                            Else
+                                ReDim Preserve oBomContents(0).Contents(oBomContents(0).Contents.Length + 1)
+                            End If
+
+                            oBomContents(0).Contents(oBomContents(0).Contents.Length - 1) = oProducListItem
+                            'skip
+                        ElseIf oProducListItem.Type = CIS_API.ProductListItemType.QUESTIONPART_TYPE Then
+                            'skip
+                            s = s
+                            oQuestionPart = oProducListItem
+                            If sCompanyCustomized = "ANDERSON" Then
+                                'Store the Question Labels and ID's for lookup when creating the BOM
+                                sIdTag = oQuestionPart.ExpandedSubItemQuestionIdTag
+                                sLabel = oQuestionPart.Label
+                                sLabelPrefix = sLabel.Substring(0, 2)
+                                If oQuestionPart.Answers.Count > 0 Then
+                                    sAnswerText2 = " " & sAnswerText2 & sLabel & sQASeparator & " "
+                                    sAnswerText2 = " " & sAnswerText2 & oQuestionPart.Answers(0).Description & sAnswerSeparator & " "
+                                    sAnswerText2 = sAnswerText2 & CRLF
+                                End If
 
 
-                    ElseIf oProducListItem.Type = CIS_API.ProductListItemType.QUESTION_TYPE Then
-                        s = s
 
-                        If IsNothing(oBomContents(0).Contents) Then
-                            ReDim Preserve oBomContents(0).Contents(0)
+                                Select Case sLabelPrefix
+                                    Case "BD", "UC", "UG", "DI", "RD"
+                                        dictItemLabels.Add(sIdTag, sLabel)
+                                    Case Else
+                                        'Do nothing
+                                End Select
+
+                            Else
+                                'Save Quantity from configuration question
+
+                                s = oQuestionPart.ExpandedSubItemQuestionIdTag
+
+                                If s.Contains("SAPB1QTY") Then
+                                    sSAPB1QTY = oQuestionPart.Answers(0).NumericValue.ToString
+                                End If
+
+
+
+                            End If
+
+
+                            If UCase(sBomType) = "NONE" Then 'And oProducListConfig.AutoExpandItems = True
+
+
+                                AddOneTextLineSL(oOrderJS, oQuestionPart.Text)
+
+                            Else 'UCase(sBomType) <> "NONE"
+                                'oQuestionPart = oProducListItem
+                                If oQuestionPart.QuestionIDTag = "NAME" Then
+
+                                    sLineDescription = oQuestionPart.Answers(0).Description
+
+
+                                End If
+                            End If
+
+
                         Else
-                            ReDim Preserve oBomContents(0).Contents(oBomContents(0).Contents.Length + 1)
-                        End If
 
-                        oBomContents(0).Contents(oBomContents(0).Contents.Length - 1) = oProducListItem
-                        'skip
-                    ElseIf oProducListItem.Type = CIS_API.ProductListItemType.QUESTIONPART_TYPE Then
-                        'skip
-                        s = s
-                        oQuestionPart = oProducListItem
-                        If sCompanyCustomized = "ANDERSON" Then
-                            'Store the Question Labels and ID's for lookup when creating the BOM
-                            sIdTag = oQuestionPart.ExpandedSubItemQuestionIdTag
-                            sLabel = oQuestionPart.Label
-                            sLabelPrefix = sLabel.Substring(0, 2)
-                            If oQuestionPart.Answers.Count > 0 Then
-                                sAnswerText2 = " " & sAnswerText2 & sLabel & sQASeparator & " "
-                                sAnswerText2 = " " & sAnswerText2 & oQuestionPart.Answers(0).Description & sAnswerSeparator & " "
-                                sAnswerText2 = sAnswerText2 & CRLF
-                            End If
-
-
-
-                            Select Case sLabelPrefix
-                                Case "BD", "UC", "UG", "DI", "RD"
-                                    dictItemLabels.Add(sIdTag, sLabel)
-                                Case Else
-                                    'Do nothing
-                            End Select
-
-                        Else
-                            'Save Quantity from configuration question
-
-                            s = oQuestionPart.ExpandedSubItemQuestionIdTag
-
-                            If s.Contains("SAPB1QTY") Then
-                                sSAPB1QTY = oQuestionPart.Answers(0).NumericValue.ToString
-                            End If
-
-
-
-                        End If
-
-
-                        If UCase(sBomType) = "NONE" Then 'And oProducListConfig.AutoExpandItems = True
-
-
-                            AddOneTextLineSL(oOrderJS, oQuestionPart.Text)
-
-                        Else 'UCase(sBomType) <> "NONE"
-                            'oQuestionPart = oProducListItem
-                            If oQuestionPart.QuestionIDTag = "NAME" Then
-
-                                sLineDescription = oQuestionPart.Answers(0).Description
-
-
-                            End If
-                        End If
-
-
-                    Else
-
-                        Dim ex As New Exception("Invalid ProductListItem.Type" & oProducListItem.Type.ToString)
+                            Dim ex As New Exception("Invalid ProductListItem.Type" & oProducListItem.Type.ToString)
                         Throw ex
 
                     End If
@@ -10174,13 +10181,6 @@ Next_item1:
         pValue = 0
         Return pValue
 
-        'If sCompanyCustomized = "ANDERSON" Then
-        '    Dim ex As New Exception("GetExtraFieldData Error! Field not found: " & sFieldNameIn & " : " & oProductListPartAggregate.ItemName)
-        '    Throw ex
-        'End If
-
-
-
     End Function
     Private Function HandleItemDescription(ByRef oProducListConfig As CIS_API.clsProductListConfig, B1_Desc_1 As String, B1_Desc_2 As String, sFirstItemGroup As String, sFirstItemDesc As String, sBOM As String, ByRef sSmartPartDesc As String) As String
         Dim iAnswers, sDescription
@@ -11468,12 +11468,13 @@ Next_Bom_Item:
                 jsOITM("ItemCode") = sItemCode
                 'Create the BOM item
 
-
                 If sFirstItemGroup <> "" Then
                     sItemGroup = sFirstItemGroup
                 ElseIf sCompanyCustomized = "RAZ" Then
                     'RAZ does not create a BOM item so this code will probably not be executed.
                     sItemGroup = ""
+                ElseIf IsNumeric(sB1ItemGroup) Then
+                    sItemGroup = sB1ItemGroup
                 ElseIf oProducListConfig.ModelTag1 <> "" Then
                     sItemGroup = sModelTag
                 End If
