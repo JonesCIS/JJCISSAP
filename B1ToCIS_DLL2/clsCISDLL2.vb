@@ -8175,10 +8175,11 @@ InvalidCustomer:
         'For Each oProducListItem In oQuoteProductList.Contents
         '   If oProducListItem.Type = CIS_API.ProductListItemType.AGGREGATE_TYPE Then
         '        If sConfigParent.Trim <> ""
-        '		If oProductListPartAggregate.IsExpandedSubItem = False Then
+        '		   If oProductListPartAggregate.IsExpandedSubItem = False Then
         '			If UCase(sBomType) <> "NONE" Then
-        '        Else ''A normal stand alone aggregate line item on the quote
-        '        End                               
+        '           Else ''A normal stand alone aggregate line item on the quote
+        '               -add a standalone item
+        '           End                               
         '   ElseIf oProducListItem.Type = CIS_API.ProductListItemType.CUSTOMPART_TYPE Then
         '   ElseIf oProducListItem.Type = CIS_API.ProductListItemType.CONFIG_TYPE Then
         '   ElseIf oProducListItem.Type = CIS_API.ProductListItemType.QUESTION_TYPE Then

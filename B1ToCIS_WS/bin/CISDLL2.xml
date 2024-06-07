@@ -233,6 +233,9 @@ CISDLL2
 <member name="E:CISDLL2.CIS_API.CIS_API5.CopyConfigurationCompleted">
 <remarks/>
 </member>
+<member name="E:CISDLL2.CIS_API.CIS_API5.GetAccessTokenCompleted">
+<remarks/>
+</member>
 <member name="M:CISDLL2.CIS_API.CIS_API5.GetVersion">
 <remarks/>
 </member>
@@ -683,6 +686,15 @@ CISDLL2
 <member name="M:CISDLL2.CIS_API.CIS_API5.CopyConfigurationAsync(System.String,System.String,System.String[],System.Object)">
 <remarks/>
 </member>
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetAccessToken(CISDLL2.CIS_API.clsAccessTokenInputs,System.String[])">
+<remarks/>
+</member>
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetAccessTokenAsync(CISDLL2.CIS_API.clsAccessTokenInputs,System.String[])">
+<remarks/>
+</member>
+<member name="M:CISDLL2.CIS_API.CIS_API5.GetAccessTokenAsync(CISDLL2.CIS_API.clsAccessTokenInputs,System.String[],System.Object)">
+<remarks/>
+</member>
 <member name="M:CISDLL2.CIS_API.CIS_API5.CancelAsync(System.Object)">
 <remarks/>
 </member>
@@ -1067,6 +1079,9 @@ CISDLL2
 <member name="P:CISDLL2.CIS_API.T_FIELDDATA.CrossReferenceBaseValue">
 <remarks/>
 </member>
+<member name="P:CISDLL2.CIS_API.T_FIELDDATA.IncludeInGII">
+<remarks/>
+</member>
 <member name="T:CISDLL2.CIS_API.clsAggregateFeatureList">
 <remarks/>
 </member>
@@ -1368,6 +1383,39 @@ CISDLL2
 <remarks/>
 </member>
 <member name="P:CISDLL2.CIS_API.clsCompositeImageList.QuoteProductId">
+<remarks/>
+</member>
+<member name="T:CISDLL2.CIS_API.clsConfigDetailImage">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsConfigDetailImage.ConfigurationId">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsConfigDetailImage.QuoteProductId">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsConfigDetailImage.id">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsConfigDetailImage.target">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsConfigDetailImage.name">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsConfigDetailImage.base64Image">
+<remarks/>
+</member>
+<member name="T:CISDLL2.CIS_API.clsConfigDetailImages">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsConfigDetailImages.DetailImages">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsConfigDetailImages.valid">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsConfigDetailImages.loadError">
 <remarks/>
 </member>
 <member name="T:CISDLL2.CIS_API.clsUserSignature">
@@ -2024,6 +2072,12 @@ CISDLL2
 <member name="P:CISDLL2.CIS_API.clsQuote.AckRecordedBy">
 <remarks/>
 </member>
+<member name="P:CISDLL2.CIS_API.clsQuote.RevisedDate">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsQuote.RevisedById">
+<remarks/>
+</member>
 <member name="P:CISDLL2.CIS_API.clsQuote.CustomerName">
 <remarks/>
 </member>
@@ -2193,6 +2247,9 @@ CISDLL2
 <remarks/>
 </member>
 <member name="P:CISDLL2.CIS_API.clsQuote.ShipEmail">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsQuote.ShipIsOneOff">
 <remarks/>
 </member>
 <member name="P:CISDLL2.CIS_API.clsQuote.DealerId">
@@ -2448,6 +2505,9 @@ CISDLL2
 <remarks/>
 </member>
 <member name="F:CISDLL2.CIS_API.LoadOptions.SuppressAnalysisUpdate">
+<remarks/>
+</member>
+<member name="F:CISDLL2.CIS_API.LoadOptions.LoadDeleted">
 <remarks/>
 </member>
 <member name="T:CISDLL2.CIS_API.clsCISApplicationBase">
@@ -2930,6 +2990,51 @@ CISDLL2
 <member name="P:CISDLL2.CIS_API.clsConfigurationTemplateData.modelRevision">
 <remarks/>
 </member>
+<member name="T:CISDLL2.CIS_API.clsAccessTokenInputs">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsAccessTokenInputs.Username">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsAccessTokenInputs.Password">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsAccessTokenInputs.Action">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsAccessTokenInputs.CustomerNumber">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsAccessTokenInputs.CustomerID">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsAccessTokenInputs.BaseQuoteNumber">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsAccessTokenInputs.QuoteID">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsAccessTokenInputs.IPAddress">
+<remarks/>
+</member>
+<member name="T:CISDLL2.CIS_API.clsAccessTokenResponse">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsAccessTokenResponse.success">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsAccessTokenResponse.message">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsAccessTokenResponse.token">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsAccessTokenResponse.baseQuoteNumber">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsAccessTokenResponse.quoteID">
+<remarks/>
+</member>
 <member name="T:CISDLL2.CIS_API.clsApiResponse">
 <remarks/>
 </member>
@@ -3210,6 +3315,9 @@ CISDLL2
 <remarks/>
 </member>
 <member name="P:CISDLL2.CIS_API.clsGetProductImageResponse.productImages">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.clsGetProductImageResponse.configDetailImages">
 <remarks/>
 </member>
 <member name="T:CISDLL2.CIS_API.clsGetProductListResponse">
@@ -3717,6 +3825,15 @@ CISDLL2
 <remarks/>
 </member>
 <member name="P:CISDLL2.CIS_API.CopyConfigurationCompletedEventArgs.Result">
+<remarks/>
+</member>
+<member name="T:CISDLL2.CIS_API.GetAccessTokenCompletedEventHandler">
+<remarks/>
+</member>
+<member name="T:CISDLL2.CIS_API.GetAccessTokenCompletedEventArgs">
+<remarks/>
+</member>
+<member name="P:CISDLL2.CIS_API.GetAccessTokenCompletedEventArgs.Result">
 <remarks/>
 </member>
 </members>
