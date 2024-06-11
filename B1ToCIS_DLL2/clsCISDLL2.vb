@@ -6825,11 +6825,27 @@ InvalidCustomer:
             Else
                 If bSlsRepCk Then
                     'Look up CIS user to get B1 Sales rep id
-                    CISUserQuery(oQuoteHeader.SalesrepUserId.ToString, sReference)
-                    If IsNumeric(sReference) Then
-                        If IsNumeric(sReference) <> 0 Then
-                            iSlsPerId = CInt(sReference)
-                        End If
+                    If oQuoteHeader.SalesrepUserId = 0 Then
+                        'just leave as -1
+                    Else
+                        iSlsPerId = GetSalesRep(oQuoteHeader.SalesrepUserId, oCompany)
+
+                        'If IsNumeric(sReference) Then
+                        '    CISUserQuery(oQuoteHeader.SalesrepUserId.ToString, sReference)
+
+                        'End If
+
+                        'If IsNumeric(sReference) Then
+                        '    If CInt(sReference) = 0 Then
+                        '        iSlsPerId = -1
+                        '    Else
+
+                        '    End If
+                        '    iSlsPerId = CInt(sReference)
+                        'Else
+                        '    iSlsPerId = GetSalesRep(oQuoteHeader.SalesrepUserId, oCompany)
+                        'End If
+                        'iSlsPerId = GetSalesRep(oQuoteHeader.SalesrepUserId, oCompany)
                     End If
                 End If
             End If

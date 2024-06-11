@@ -551,12 +551,6 @@ Public Class clsORD
 
             Msg$ = "Class_New.0.5.9 - Check License"
 
-            sTname = "JC1_LICENSE"
-            'oProgressBar.Text = sTname
-            CreateTable(sTname, "JC1 License", SAPbobsCOM.BoUTBTableType.bott_NoObject)
-            sTname = "@" + sTname
-            addField(sTname, "LicenKey", "LicenKey", db_Memo, 50000, st_None, "", "", "")
-
             objLicense = New clsLicense(oCompany, oApplication, Me)
             If System.IO.File.Exists("TD16FOX.TXT") Then 'Developement file exists
                 bOK = True
