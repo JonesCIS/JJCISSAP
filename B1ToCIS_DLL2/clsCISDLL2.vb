@@ -150,12 +150,13 @@ Public Class clsCISDLL2
     Public bPriceAlt As Boolean
     Public bBOMForceSL As Boolean
     Public bCreditCheck As Boolean
+    Public sCreditCheck As String
     Public bCreateSerNbrs As Boolean
     Public sSAPB1QTY As String
     Public sRAZB1QTY As String
     Public sModelTag As String
     Public sModelTag2 As String
-    Public iTotalTemplateLines As Integer
+    Public iTotalTemplateLines, iNewTemplateLines As Integer
     Public bUnapproved As Boolean
     Public bSlsRepRef As Boolean
     Public sB1ItemGroup As String
@@ -171,7 +172,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.54"
+        sVersion = "18.55"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -4411,6 +4412,7 @@ Curr_return:
                     bPriceAlt = SetTrueFalse(sYN)
                 Case "CreditCheck"
                     bCreditCheck = SetTrueFalse(sYN)
+                    sCreditCheck = sValue
                 Case "CreateSerNbrs"
                     bCreateSerNbrs = SetTrueFalse(sYN)
                 Case "Unapproved"
@@ -8240,6 +8242,7 @@ InvalidCustomer:
                                 sB1ItemGroup = s
                             End If
                         End If
+                        s = oProductListPartAggregate.ItemName
 
 
                         If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Segment Then
@@ -13891,7 +13894,7 @@ Next_Bom_Item:
     Public Function CheckB1CreditOK(jsOrd As JsonObject, oQuoteHeader As CIS_API.clsQuote) As Boolean
         Dim jsObj, jsLine As JsonObject, sCommand As String, jsArray, documentLines As JsonArray
         Dim CreditLimit, CurrentAccountBalance, OpenDeliveryNotesBalance, OpenOrdersBalance, dDocTotal As Double
-        Dim DocTotal As Double, sCardCode, PayTermsGrpCode As String, i As Integer
+        Dim DocTotal As Double, sCardCode, PayTermsGrpCode, SkipCreditCheck As String, i As Integer
         Try
 
             If bCreditCheck = False Then
@@ -13912,15 +13915,22 @@ Next_Bom_Item:
             DocTotal = oQuoteHeader.CustomerBasePriceNonTaxable + oQuoteHeader.CustomerBasePriceTaxable
 
             '/BusinessPartners('C20000')?$select=CurrentAccountBalance, OpenDeliveryNotesBalance, OpenOrdersBalance
-            sCommand = "BusinessPartners('" & sCardCode & "')?$select=CreditLimit, CurrentAccountBalance, OpenDeliveryNotesBalance, OpenOrdersBalance,PayTermsGrpCode"
+            sCommand = "BusinessPartners('" & sCardCode & "')?$select=CreditLimit, CurrentAccountBalance, OpenDeliveryNotesBalance, OpenOrdersBalance,PayTermsGrpCode,SkipCreditCheck"
             jsObj = Get_PostJson("GET", sCommand)
             CreditLimit = CDbl(jsObj("CreditLimit").ToString)
             CurrentAccountBalance = CDbl(jsObj("CurrentAccountBalance").ToString)
             OpenDeliveryNotesBalance = CDbl(jsObj("OpenDeliveryNotesBalance").ToString)
             OpenOrdersBalance = CDbl(jsObj("OpenOrdersBalance").ToString)
             PayTermsGrpCode = jsObj("PayTermsGrpCode").ToString
+            SkipCreditCheck = "N"
+            If Not IsNothing(jsObj("U_JC1_SkipCreditCheck")) Then
+                SkipCreditCheck = jsObj("U_JC1_SkipCreditCheck").ToString
+                If SkipCreditCheck = "Y" Then
+                    Return True
+                End If
+            End If
 
-            If PayTermsGrpCode = "1" Then
+            If PayTermsGrpCode = sCreditCheck Then
                 'Credit Card
                 Return False
             End If
@@ -14835,6 +14845,7 @@ Next_Bom_Item:
         Dim jsResult As JsonObject, jsLines As JsonArray, sItemCode, sText, sText2, sCrLF, ar() As String, i As Integer
 
         sCrLF = Chr(13) & Chr(10)
+        iNewTemplateLines = 0
 
         If sCompanyCustomized = "RAZ" Then
 
@@ -14861,9 +14872,9 @@ Next_Bom_Item:
                 If IsNothing(jsResult("error")) Then
                     If jsResult("TreeType") = "iTemplateTree" Then
                         jsLines = jsResult("ProductTreeLines")
-                        iTotalTemplateLines = iTotalTemplateLines + jsLines.Length
+                        iNewTemplateLines = jsLines.Length
                     Else
-                        Exit Sub 'Not a template so no need to account for lines.
+                        Exit Sub 'Not a template 
                     End If
                 End If
             End If
@@ -15216,7 +15227,12 @@ Next_Bom_Item:
         'iAfterLine = DocumentSpecialLines.Count - 1 '?
         iAfterLine = DocumentLines.Count - 1
         If sCompanyCustomized = "RAZ" Then
-            iAfterLine = iAfterLine + iTotalTemplateLines
+            If iNewTemplateLines <> 0 Then
+                iAfterLine = iAfterLine - iNewTemplateLines
+                If iAfterLine < 0 Then
+                    iAfterLine = 0
+                End If
+            End If
         End If
 
         newTextLine.Add("AfterLineNumber", iAfterLine)

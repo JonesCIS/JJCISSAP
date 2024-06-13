@@ -128,6 +128,7 @@ Public Class clsORD
     Public bFrtCostZn As Boolean
     Public sTestCompany As String = "SBOTESTUS"
     Public bCreditCheck As Boolean
+    Public sCreditCheck As String
     Public bCreateSerNbrs As Boolean
     Public bUnapproved As Boolean
     Public bSlsRepRef As Boolean
@@ -477,6 +478,7 @@ Public Class clsORD
                     AddAlphaField("OCRD", "JC1_CISSynch", "CIS Synchronization", 1, "N,C,D", "Not Synched, Customer, Dealer", "C")
                     AddAlphaField("OCRD", "JC1_FrtStatus", "Freight Status", 1, "S,E", "Standard, Exempt", "S")
                     AddAlphaField("OCRD", "JC1_AltPriceLst", "Alternate Price List", 50, "", "", "")
+                    AddAlphaField("OCRD", "JC1_SkipCreditCheck", "Hide Prices", 1, "Y,N", "Yes, No", "N")
 
                     '
                     addField("CRD1", "JC1_CIS_ID", "CIS Shipto ID", db_Alpha, 30, st_None, "", "", "")
@@ -778,7 +780,7 @@ Public Class clsORD
             oCISDLL2.bFrtCostZn = bFrtCostZn
 
             'CreditCheck
-            GetOneConfigRec("CreditCheck", sYN, sValue)
+            GetOneConfigRec("CreditCheck", sYN, sCreditCheck)
             If sYN = "Y" Then
                 bCreditCheck = True
             Else
