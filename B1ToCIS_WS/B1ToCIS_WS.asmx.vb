@@ -8,6 +8,7 @@ Imports Jayrock.Json.Conversion
 Imports System.Xml.Serialization
 Imports System.Security.Cryptography
 Imports CISDLL2
+Imports System.Diagnostics
 'Imports CISDLL
 'Imports SAPbobsCOM.BoDocumentTypes
 'Imports B1ToCIS_WS
@@ -93,17 +94,38 @@ Public Class B1ToCIS_WS
         End If
 
 
+        If UCase(handshake) = "BROWSETO" Then
+            Dim oYourWebForm As New YourWebForm
 
+            Dim port As Integer = HttpContext.Current.Request.Url.Port
+            Dim myUrl As String = $"http://localhost:{port}/YourWebPage.aspx"
+            oYourWebForm.OpenWebPage(myUrl)
+            AddHandler oYourWebForm.MessageReceived, AddressOf OnMessageReceived
 
-        'Try
-        '    s = System.Configuration.ConfigurationManager.AppSettings("CISAPIEncr")
-        '    CISAPIEncr = CInt(s)
-        '    If CISAPIEncr = Nothing Then
-        '        CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE
-        '    End If
-        'Catch ex As Exception
-        '    CISAPIEncr = clsCISDLL2.CISAPIEncrType.NONE
-        'End Try
+            Dim sUrl, sUrlFull, sParameters As String
+            sUrl = operation
+            If sUrl = "" Then
+                sUrl = "http://ciscfg.evans-textiles.com/Configurator.aspx?cid=JC1-2024-06-24-16-08-19-1000664-1&theme=default&crcyloc=en-GB&mid=e8638aed-c50b-4641-99a2-b62ae506dafd"
+            End If
+            If data = "" Then
+                data = "&data=VvrukYXj52Xl4%2bwFNU9NcKhktK9hvRLXh0Gw97rHlctMWvYPt0gLkeBq0puXGgFJofhLB6PpmBZZWC2bBq0TKv7UUXAD1SJp2ySir7PuCVBjZ6UtkdYwGAe2reXvy1CAhfb45gl2A9ZijZqS3EtCYhyTUJKZut%2bFGVHb2uPqSRbIne5YTN%2fcKpzmORlSkmgikhv9y3ZGhMEvwfvFsMHIjX%2bqEEzPB4S9q18VofElrUY%3d"
+            End If
+            sParameters = data
+            sUrlFull = sUrl & data
+            sParameters = data
+            Try
+                Process.Start(New ProcessStartInfo(sUrlFull) With {
+            .UseShellExecute = True
+        })
+            Catch ex As Exception
+                ' Handle any errors, e.g. invalid URL or no default browser
+            End Try
+
+            'Process.Start(sUrl)
+            Return "Pages Loaded"
+
+        End If
+
 
 
         If UCase(handshake) = "DECRYPT" Then
@@ -758,7 +780,14 @@ process:
 
         End Try
 
+
     End Function
+    Private Sub OnMessageReceived(sender As Object, message As String)
+        Dim s As String
+        ' Handle the received message here
+        s = "Message received: " & message
+    End Sub
+
     Private Sub LogSeconds(dtStart As Date, sMsg As String)
         Dim dtEnd As Date, lDiff As Long, dDiff As Double
 

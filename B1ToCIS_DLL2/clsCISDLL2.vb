@@ -117,6 +117,7 @@ Public Class clsCISDLL2
     Public bBOMDebug As Boolean
     Public bShipToCreate As Boolean
     Public bDropShip As Boolean
+    Public bOneOffBillTo As Boolean
     Public bCISSyncd As String
     Public bDealer1Price As Boolean
     Private oSPOrderContents As Object
@@ -4055,7 +4056,6 @@ Curr_return:
         Dim Config, ConfigItem As JsonObject, ConfigItems As JsonArray
         Dim msg As String = "t0"
 
-
         Try
 
             sGenericItemGroup = ""
@@ -6325,7 +6325,9 @@ return_success:
                 Else
                     'this is a quote specific ship to 
                     'The address will be populated to the sales order only
-                    bDropShip = True
+                    If oShipTo.SpecificQuoteId > 0 Then
+                        bDropShip = True
+                    End If
                 End If
             End If
 
@@ -6733,10 +6735,12 @@ InvalidCustomer:
         Dim DocumentAdditionalExpenses = New Jayrock.Json.JsonArray
         Dim OneExpenseLine As Jayrock.Json.JsonObject
         Dim sClientName As String, dtDocDueDate As Date
+        Dim oAddressExtension = New Jayrock.Json.JsonObject
 
         sClientName = ""
         oClientFieldValues = oQuoteHeader.ClientFieldValues
         PostTaxAdjustments = oQuoteHeader.PostTaxAdjustments
+        bOneOffBillTo = False
 
         Try
             If bUpdate = False Then
@@ -6786,34 +6790,58 @@ InvalidCustomer:
 
             AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_ShortDesc", Left(oQuoteHeader.ShortDescription, 254))
 
+
+
+
+
             If SkipShipTo Then
                 'do nothing
             ElseIf bDropShip Then
+                oAddressExtension = New Jayrock.Json.JsonObject
                 'Populate the sales order ship to address. 
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "ShipToCode", "")
-                Dim oAddressExtension = New Jayrock.Json.JsonObject
-                Dim sCountry = oQuoteHeader.ShipCountry
+
+
+                Dim sCountry, sAddress
+                sCountry = oQuoteHeader.ShipCountry
                 If UCase(sCountry) = "US" Then
                     sCountry = "USA"
                 End If
 
-                Dim sAddress = oQuoteHeader.ShipName & CRLF & oQuoteHeader.ShipAddress1 & CRLF & oQuoteHeader.ShipAddress2 & CRLF & oQuoteHeader.ShipCity & ", " & oQuoteHeader.ShipState & "  " & oQuoteHeader.ShipZipCode & CRLF & sCountry
-                AddOrUpdateJSONField(oOrderJS, bUpdate, "Address2", sAddress)
-
-                'AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToStreet", oQuoteHeader.ShipName)
-                'AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToBlock", oQuoteHeader.ShipAddress1)
-                'AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToCity", oQuoteHeader.ShipCity)
-                'AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToZipCode", oQuoteHeader.ShipZipCode)
-                'AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipCountry", oQuoteHeader.ShipCountry)
-
-                'AddOrUpdateJSONField(oOrderJS, bUpdate, "AddressExtension", oAddressExtension)
-
-                'Dim sJ = Jayrock.Json.Conversion.JsonConvert.ExportToString(oOrderJS)
+                If sCompanyCustomized = "RAZ" Then
+                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToStreet", oQuoteHeader.ShipName)
+                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToStreetNo", oQuoteHeader.ShipAddress1)
+                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToBlock", oQuoteHeader.ShipAddress2)
+                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToBuilding", oQuoteHeader.ShipAddress3)
+                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToCity", oQuoteHeader.ShipCity)
+                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToZipCode", oQuoteHeader.ShipZipCode)
+                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipCountry", sCountry)
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "AddressExtension", oAddressExtension)
+                Else
+                    sCountry = oQuoteHeader.ShipName & CRLF & oQuoteHeader.ShipAddress1 & CRLF & oQuoteHeader.ShipAddress2 & CRLF & oQuoteHeader.ShipCity & ", " & oQuoteHeader.ShipState & "  " & oQuoteHeader.ShipZipCode & CRLF & sCountry
+                    AddOrUpdateJSONField(oOrderJS, bUpdate, "Address2", sAddress)
+                End If
 
             Else
+                'Just populate the code and use the address already in B1
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "ShipToCode", oQuoteHeader.ShipName)
             End If
             AddOrUpdateJSONField(oOrderJS, bUpdate, "NumAtCard", oQuoteHeader.ReferenceNumber)
+
+            Try
+                If jsBP("U_JC1_OneOffBillTo") = "Y" Then
+                    bOneOffBillTo = True
+                End If
+            Catch ex As Exception
+            End Try
+
+            If bOneOffBillTo = True Then
+                If oAddressExtension Is Nothing Then
+                    oAddressExtension = New Jayrock.Json.JsonObject
+                End If
+
+
+            End If
 
 
             If IsNumeric(sDfltBrch) Then
@@ -14844,10 +14872,14 @@ Next_Bom_Item:
         'templates get expanded by B1. Text lines must be placed after the expanded items
         Dim jsResult As JsonObject, jsLines As JsonArray, sItemCode, sText, sText2, sCrLF, ar() As String, i As Integer
 
+
+        sItemCode = oProductListPartAggregate.ItemName
         sCrLF = Chr(13) & Chr(10)
         iNewTemplateLines = 0
 
         If sCompanyCustomized = "RAZ" Then
+
+
 
             If oProductListPartAggregate.ItemComment <> "" Then
                 sText = oProductListPartAggregate.ItemComment
@@ -14864,7 +14896,7 @@ Next_Bom_Item:
                 Next
             End If
 
-            sItemCode = oProductListPartAggregate.ItemName
+
             jsResult = Get_PostJson("GET", "ProductTrees('" & sItemCode & "')")
             If IsNothing(jsResult) Then
                 Exit Sub
@@ -15227,12 +15259,12 @@ Next_Bom_Item:
         'iAfterLine = DocumentSpecialLines.Count - 1 '?
         iAfterLine = DocumentLines.Count - 1
         If sCompanyCustomized = "RAZ" Then
-            If iNewTemplateLines <> 0 Then
-                iAfterLine = iAfterLine + iTotalTemplateLines - iNewTemplateLines
-                If iAfterLine < 0 Then
-                    iAfterLine = 0
-                End If
+            'If iNewTemplateLines <> 0 Then
+            iAfterLine = iAfterLine + iTotalTemplateLines - iNewTemplateLines
+            If iAfterLine < 0 Then
+                iAfterLine = 0
             End If
+            'End If
         End If
 
         newTextLine.Add("AfterLineNumber", iAfterLine)

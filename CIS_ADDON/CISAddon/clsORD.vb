@@ -479,7 +479,7 @@ Public Class clsORD
                     AddAlphaField("OCRD", "JC1_FrtStatus", "Freight Status", 1, "S,E", "Standard, Exempt", "S")
                     AddAlphaField("OCRD", "JC1_AltPriceLst", "Alternate Price List", 50, "", "", "")
                     AddAlphaField("OCRD", "JC1_SkipCreditCheck", "Skip Credit Check", 1, "Y,N", "Yes, No", "N")
-                    AddAlphaField("OCRD", "JC1_OneOff", "One Off Billto Overwrite", 1, "Y,N", "Yes, No", "N")
+                    AddAlphaField("OCRD", "JC1_OneOffBillTo", "One Off Billto Overwrite", 1, "Y,N", "Yes, No", "N")
                     '
                     addField("CRD1", "JC1_CIS_ID", "CIS Shipto ID", db_Alpha, 30, st_None, "", "", "")
                     addField("CRD1", "JC1_CIS_ZN", "Shipping Zone", db_Alpha, 254, st_None, "", "", "")
