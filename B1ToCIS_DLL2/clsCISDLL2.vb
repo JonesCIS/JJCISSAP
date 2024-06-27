@@ -1509,7 +1509,7 @@ next_item:
             '"preferred shipping method":"","default shipping notes":"","hide prices in reports":"N","customdata":"raz_sandbox2,1","ordertype":"C","currencycode":"USD","msrppricelist":"1"},
             '"items":[{"clientid":"1","itemid":"500004","quantity":1}]}}
 
-            'RAZ: {"parameters":{"quoteid":10132,"customerid":3,"customernumber":"C23900","pricelist":"","date":"2024-04-29","customdata":"SBOTESTUS, 2","currencycode":"USD","IncludeQuantityPricingData":false},"items":[{"clientid":"0","itemid":"A00001","quantity":1},{"clientid":"0","itemid":"A00001A","quantity":1}]}
+            'RAZ: {"parameters":{"quoteid":10132,"customerid":3,"customernumber":"C00180","pricelist":"","date":"2024-06-26","customdata":"SBOTESTUS, 2","currencycode":"USD","IncludeQuantityPricingData":false},"items":[{"clientid":"0","itemid":"ZAB1820D","quantity":1}]}
 
             'Return data example
             '{"success":true,"results":[{"clientid":"1","itemid":"Z300","description":"","replacement":false,"quantity":"1","taxable":"1","fields":{"Price":2291.77,"Item Cost":0,"DealerPrice":2291.77,"RubberPrice":2291.77}},{"clientid":"2","itemid":"Z405","description":"","replacement":false,"quantity":"1","taxable":"1","fields":{"Price":10,"Item Cost":0,"DealerPrice":10,"RubberPrice":10}}]}
@@ -6808,7 +6808,7 @@ InvalidCustomer:
                     sCountry = "USA"
                 End If
 
-                If sCompanyCustomized = "RAZ" Then
+                If sCompanyCustomized = "RAZ??" Then
                     AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToStreet", oQuoteHeader.ShipName)
                     AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToStreetNo", oQuoteHeader.ShipAddress1)
                     AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToBlock", oQuoteHeader.ShipAddress2)
@@ -6818,7 +6818,7 @@ InvalidCustomer:
                     AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipCountry", sCountry)
                     AddOrUpdateJSONField(oOrderJS, bUpdate, "AddressExtension", oAddressExtension)
                 Else
-                    sCountry = oQuoteHeader.ShipName & CRLF & oQuoteHeader.ShipAddress1 & CRLF & oQuoteHeader.ShipAddress2 & CRLF & oQuoteHeader.ShipCity & ", " & oQuoteHeader.ShipState & "  " & oQuoteHeader.ShipZipCode & CRLF & sCountry
+                    sAddress = oQuoteHeader.ShipName & CRLF & oQuoteHeader.ShipAddress1 & CRLF & oQuoteHeader.ShipAddress2 & CRLF & oQuoteHeader.ShipCity & ", " & oQuoteHeader.ShipState & "  " & oQuoteHeader.ShipZipCode & CRLF & sCountry
                     AddOrUpdateJSONField(oOrderJS, bUpdate, "Address2", sAddress)
                 End If
 
