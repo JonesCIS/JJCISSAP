@@ -161,6 +161,7 @@ Public Class clsCISDLL2
     Public bUnapproved As Boolean
     Public bSlsRepRef As Boolean
     Public sB1ItemGroup As String
+    Private oAddressExtension As Jayrock.Json.JsonObject
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -1976,15 +1977,12 @@ Skip_Item:
             'also subract one more for reference zero - thus al.Count - 3
             ReDim arParse(al.Count - 3)
             For i = 0 To al.Count - 3
-
                 iStart = CInt(al(i) - 1)
                 iEnd = CInt(al(i + 1)) - 2
                 ilength = iEnd - iStart
                 sResponse = sData.Substring(iStart, ilength)
                 arParse(i) = sResponse
-
             Next
-
 
             sLoc = "9.3 "
 
@@ -6735,7 +6733,8 @@ InvalidCustomer:
         Dim DocumentAdditionalExpenses = New Jayrock.Json.JsonArray
         Dim OneExpenseLine As Jayrock.Json.JsonObject
         Dim sClientName As String, dtDocDueDate As Date
-        Dim oAddressExtension = New Jayrock.Json.JsonObject
+        Dim sBillCountry, sShipCountry, sAddress
+
 
         sClientName = ""
         oClientFieldValues = oQuoteHeader.ClientFieldValues
@@ -6791,9 +6790,6 @@ InvalidCustomer:
             AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_ShortDesc", Left(oQuoteHeader.ShortDescription, 254))
 
 
-
-
-
             If SkipShipTo Then
                 'do nothing
             ElseIf bDropShip Then
@@ -6801,32 +6797,27 @@ InvalidCustomer:
                 'Populate the sales order ship to address. 
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "ShipToCode", "")
 
-
-                Dim sCountry, sAddress
-                sCountry = oQuoteHeader.ShipCountry
-                If UCase(sCountry) = "US" Then
-                    sCountry = "USA"
+                'If sCompanyCustomized = "RAZ" Then
+                sShipCountry = oQuoteHeader.ShipCountry
+                If UCase(sShipCountry) = "US" Then
+                    'sShipCountry = "USA"
                 End If
-
-                If sCompanyCustomized = "RAZ??" Then
-                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToStreet", oQuoteHeader.ShipName)
-                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToStreetNo", oQuoteHeader.ShipAddress1)
-                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToBlock", oQuoteHeader.ShipAddress2)
-                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToBuilding", oQuoteHeader.ShipAddress3)
-                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToCity", oQuoteHeader.ShipCity)
-                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToZipCode", oQuoteHeader.ShipZipCode)
-                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipCountry", sCountry)
-                    AddOrUpdateJSONField(oOrderJS, bUpdate, "AddressExtension", oAddressExtension)
-                Else
-                    sAddress = oQuoteHeader.ShipName & CRLF & oQuoteHeader.ShipAddress1 & CRLF & oQuoteHeader.ShipAddress2 & CRLF & oQuoteHeader.ShipCity & ", " & oQuoteHeader.ShipState & "  " & oQuoteHeader.ShipZipCode & CRLF & sCountry
-                    AddOrUpdateJSONField(oOrderJS, bUpdate, "Address2", sAddress)
-                End If
+                AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToStreet", oQuoteHeader.ShipName)
+                AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToStreetNo", oQuoteHeader.ShipAddress1)
+                AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToBlock", oQuoteHeader.ShipAddress2)
+                AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToBuilding", oQuoteHeader.ShipAddress3)
+                AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToCity", oQuoteHeader.ShipCity)
+                AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToZipCode", oQuoteHeader.ShipZipCode)
+                AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToCountry", sShipCountry)
+                'Else
+                'sAddress = oQuoteHeader.ShipName & CRLF & oQuoteHeader.ShipAddress1 & CRLF & oQuoteHeader.ShipAddress2 & CRLF & oQuoteHeader.ShipCity & ", " & oQuoteHeader.ShipState & "  " & oQuoteHeader.ShipZipCode & CRLF & sCountry
+                'AddOrUpdateJSONField(oOrderJS, bUpdate, "Address2", sAddress)
+                'End If
 
             Else
                 'Just populate the code and use the address already in B1
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "ShipToCode", oQuoteHeader.ShipName)
             End If
-            AddOrUpdateJSONField(oOrderJS, bUpdate, "NumAtCard", oQuoteHeader.ReferenceNumber)
 
             Try
                 If jsBP("U_JC1_OneOffBillTo") = "Y" Then
@@ -6839,11 +6830,28 @@ InvalidCustomer:
                 If oAddressExtension Is Nothing Then
                     oAddressExtension = New Jayrock.Json.JsonObject
                 End If
-
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "PayToCode", "")
+                sBillCountry = oQuoteHeader.BillCountry
+                If UCase(sBillCountry) = "US" Then
+                    'sBillCountry = "USA"
+                End If
+                AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToStreet", oQuoteHeader.BillName)
+                AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToStreetNo", oQuoteHeader.BillAddress1)
+                AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToBlock", oQuoteHeader.BillAddress2)
+                AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToBuilding", oQuoteHeader.BillAddress3)
+                AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToCity", oQuoteHeader.BillCity)
+                AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToZipCode", oQuoteHeader.BillZipCode)
+                AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToCountry", sBillCountry)
 
             End If
 
+            If Not IsNothing(oAddressExtension) Then
 
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "AddressExtension", oAddressExtension)
+
+            End If
+
+            AddOrUpdateJSONField(oOrderJS, bUpdate, "NumAtCard", oQuoteHeader.ReferenceNumber)
             If IsNumeric(sDfltBrch) Then
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "BPL_IDAssignedToInvoice", sDfltBrch)
             End If
@@ -12418,8 +12426,7 @@ Next_Bom_Item:
         Dim Address As String, BillToBuildingFloorRoom As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String,
                                      ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String,
                                      Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ShippingType As Integer, ExternalReference1, ExternalReference2, ExternalReference3 As String, sYN As String,
-                                     iPayterms As Integer
-
+                                     iPayterms As Integer, bAllowMultipleBillTos As Boolean
 
 
         ExternalReference1 = ""
@@ -12509,14 +12516,19 @@ Next_Bom_Item:
             Frozen = BoYesNoEnum.tNO
         End If
 
+        bAllowMultipleBillTos = False
+        Try
+            If oBP.UserFields.Fields.Item("U_JC1_AllowMultipleBillTos").Value = "Y" Then
+                bAllowMultipleBillTos = True
+            End If
+        Catch ex As Exception
+        End Try
 
-
-        CISCustomerFieldsUpdate(oCompany, oCustomer, oBP.Address, oBP.Block, oBP.City, oBP.BillToState, oBP.ZipCode, oBP.Country, oBP.FreeText, oBP.ContactPerson, oBP.DiscountPercent, oBP.EmailAddress, oBP.Fax, Frozen, CardName, oBP.Phone1, oBP.ReferenceDetails, oBP.SalesPersonCode, ExternalReference1, ExternalReference2, ExternalReference3, sCurrency, sCISDealerID, sErrMsg)
-
+        CISCustomerFieldsUpdate(oCompany, oCustomer, oBP.Address, oBP.Block, oBP.City, oBP.BillToState, oBP.ZipCode, oBP.Country, oBP.FreeText, oBP.ContactPerson, oBP.DiscountPercent, oBP.EmailAddress, oBP.Fax, Frozen, CardName, oBP.Phone1, oBP.ReferenceDetails, oBP.SalesPersonCode, ExternalReference1, ExternalReference2, ExternalReference3, sCurrency, sCISDealerID, sErrMsg, bAllowMultipleBillTos)
 
     End Sub
     Private Sub CISCustomerFieldsUpdate(oCompany As SAPbobsCOM.Company, ByRef oCustomer As CIS_API.clsCustomer, Address As String, Block As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String,
-                                         ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ExternalReference1 As String, ExternalReference2 As String, ExternalReference3 As String, sCurrency As String, sCISDealerID As String, ByRef sErrMsg As String)
+                                         ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ExternalReference1 As String, ExternalReference2 As String, ExternalReference3 As String, sCurrency As String, sCISDealerID As String, ByRef sErrMsg As String, bAllowMultipleBillTos As Boolean)
         Dim s As String, CISUser, iCISDealerID As Integer, bFound As Boolean
 
         oCustomer.Address1 = Address
@@ -12630,6 +12642,12 @@ Next_Bom_Item:
         oCustomer.ExternalReference1 = ExternalReference1
         oCustomer.ExternalReference2 = ExternalReference2
         oCustomer.ExternalReference3 = ExternalReference3
+
+        Try
+            oCustomer.AllowMultipleBillTos = bAllowMultipleBillTos
+        Catch ex As Exception
+
+        End Try
 
 
         oCustomer.CurrencyLocale = sCurrency
@@ -14870,7 +14888,7 @@ Next_Bom_Item:
     End Sub
     Public Sub checkTemplateLines(oOrdersJS As JsonObject, oProductListPartAggregate As CIS_API.clsProductListPartAggregate)
         'templates get expanded by B1. Text lines must be placed after the expanded items
-        Dim jsResult As JsonObject, jsLines As JsonArray, sItemCode, sText, sText2, sCrLF, ar() As String, i As Integer
+        Dim jsResult, jsResult2, jsLine, jsArrayline As JsonObject, jsLines, jsArray, jsLinesArray As JsonArray, sItemCode, sText, sText2, sCrLF, sPath, ar() As String, i, j, k, iSubLines As Integer, sFilter As String
 
 
         sItemCode = oProductListPartAggregate.ItemName
@@ -14878,8 +14896,6 @@ Next_Bom_Item:
         iNewTemplateLines = 0
 
         If sCompanyCustomized = "RAZ" Then
-
-
 
             If oProductListPartAggregate.ItemComment <> "" Then
                 sText = oProductListPartAggregate.ItemComment
@@ -14897,6 +14913,9 @@ Next_Bom_Item:
             End If
 
 
+            sFilter = ""
+            iSubLines = 0
+
             jsResult = Get_PostJson("GET", "ProductTrees('" & sItemCode & "')")
             If IsNothing(jsResult) Then
                 Exit Sub
@@ -14906,6 +14925,34 @@ Next_Bom_Item:
                         jsLines = jsResult("ProductTreeLines")
                         iNewTemplateLines = jsLines.Length
                         iTotalTemplateLines += iNewTemplateLines
+                        'How many of the child lines are also templates?
+                        If jsLines.Length > 0 Then
+                            For Each jsLine In jsLines
+                                If sFilter = "" Then
+                                    sFilter = "?$filter=("
+                                Else
+                                    sFilter &= " or "
+                                End If
+                                sFilter &= "TreeCode eq '" & jsLine("ItemCode") & "'"
+                            Next
+                            sFilter &= ") and TreeType eq 'iTemplateTree'&$select=TreeCode,ProductTreeLines"
+                            'Get the sub templates and add up the lines.
+                            sPath = "ProductTrees" & sFilter
+                            jsResult2 = Get_PostJson("GET", "ProductTrees" & sFilter)
+                            If Not IsNothing(jsResult2) Then
+                                jsArray = jsResult2("value")
+                                For j = 0 To jsArray.Length - 1
+                                    jsArrayline = jsArray(j)
+                                    jsLinesArray = jsArrayline("ProductTreeLines")
+                                    iSubLines += jsLinesArray.Length
+                                Next
+
+                                iNewTemplateLines += iSubLines
+                                iTotalTemplateLines += iSubLines
+
+                            End If
+
+                        End If
                     Else
                         Exit Sub 'Not a template 
                     End If

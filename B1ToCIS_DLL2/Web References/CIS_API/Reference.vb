@@ -3375,6 +3375,9 @@ Namespace CIS_API
         
         '''<remarks/>
         FORMATTEDADDRESSRAW
+        
+        '''<remarks/>
+        BILLTOID
     End Enum
     
     '''<remarks/>
@@ -5682,6 +5685,8 @@ Namespace CIS_API
         
         Private loadedOptionsField() As LoadOptions
         
+        Private billToIdField As Integer
+        
         '''<remarks/>
         Public Property QuoteId() As Integer
             Get
@@ -7093,6 +7098,16 @@ Namespace CIS_API
                 Me.loadedOptionsField = value
             End Set
         End Property
+        
+        '''<remarks/>
+        Public Property BillToId() As Integer
+            Get
+                Return Me.billToIdField
+            End Get
+            Set
+                Me.billToIdField = value
+            End Set
+        End Property
     End Class
     
     '''<remarks/>
@@ -8477,6 +8492,8 @@ Namespace CIS_API
         
         Private fieldIndexesField() As FieldIndex
         
+        Private allowMultipleBillTosField As Boolean
+        
         '''<remarks/>
         Public Property CustomerId() As Integer
             Get
@@ -8844,6 +8861,16 @@ Namespace CIS_API
             End Get
             Set
                 Me.fieldIndexesField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property AllowMultipleBillTos() As Boolean
+            Get
+                Return Me.allowMultipleBillTosField
+            End Get
+            Set
+                Me.allowMultipleBillTosField = value
             End Set
         End Property
     End Class

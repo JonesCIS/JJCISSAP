@@ -231,6 +231,7 @@
               <s:element minOccurs="0" maxOccurs="1" name="CSRExtension" type="s:string" />
               <s:element minOccurs="0" maxOccurs="1" name="RequestedBy" type="s:string" />
               <s:element minOccurs="0" maxOccurs="1" name="LoadedOptions" type="tns:ArrayOfLoadOptions" />
+              <s:element minOccurs="1" maxOccurs="1" name="BillToId" type="s:int" />
             </s:sequence>
           </s:extension>
         </s:complexContent>
@@ -531,6 +532,7 @@
           <s:element minOccurs="0" maxOccurs="1" name="ExternalReference2" type="s:string" />
           <s:element minOccurs="0" maxOccurs="1" name="ExternalReference3" type="s:string" />
           <s:element minOccurs="0" maxOccurs="1" name="FieldIndexes" type="tns:ArrayOfFieldIndex" />
+          <s:element minOccurs="1" maxOccurs="1" name="AllowMultipleBillTos" type="s:boolean" />
         </s:sequence>
       </s:complexType>
       <s:simpleType name="CustomerStatus">
@@ -792,6 +794,7 @@
           <s:enumeration value="PHONE2" />
           <s:enumeration value="CONTACTID" />
           <s:enumeration value="FORMATTEDADDRESSRAW" />
+          <s:enumeration value="BILLTOID" />
         </s:restriction>
       </s:simpleType>
       <s:complexType name="QuoteExtProperties">
@@ -4117,10 +4120,10 @@
   </wsdl:binding>
   <wsdl:service name="CIS_API5">
     <wsdl:port name="CIS_API5" binding="tns:CIS_API5">
-      <soap:address location="https://sapb1qb.cisuat2.com/webservices/cis_api5.asmx" />
+      <soap:address location="https://razqb.cisuat2.com/webservices/cis_api5.asmx" />
     </wsdl:port>
     <wsdl:port name="CIS_API51" binding="tns:CIS_API51">
-      <soap12:address location="https://sapb1qb.cisuat2.com/webservices/cis_api5.asmx" />
+      <soap12:address location="https://razqb.cisuat2.com/webservices/cis_api5.asmx" />
     </wsdl:port>
   </wsdl:service>
 </wsdl:definitions>
