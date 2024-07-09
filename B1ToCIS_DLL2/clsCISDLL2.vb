@@ -6820,7 +6820,7 @@ InvalidCustomer:
             End If
 
             Try
-                If jsBP("U_JC1_OneOffBillTo") = "Y" Then
+                If jsBP("U_JC1_AllowMultipleBillTos") = "Y" Then
                     bOneOffBillTo = True
                 End If
             Catch ex As Exception
@@ -12646,7 +12646,7 @@ Next_Bom_Item:
         Try
             oCustomer.AllowMultipleBillTos = bAllowMultipleBillTos
         Catch ex As Exception
-
+            s = s
         End Try
 
 
