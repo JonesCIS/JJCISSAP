@@ -174,7 +174,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.56"
+        sVersion = "18.57"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -6820,7 +6820,7 @@ InvalidCustomer:
             End If
 
             Try
-                If jsBP("U_JC1_AllowMultipleBillTos") = "Y" Then
+                If oQuoteHeader.BillToId > 0 Then
                     bOneOffBillTo = True
                 End If
             Catch ex As Exception
@@ -13034,6 +13034,7 @@ Next_For:
         End Try
 
     End Sub
+
     Private Sub HandleShipTo(oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String, bIsDealer As Boolean, sCurrencyLocale As String)
         Dim i As Integer, oShipTo As CIS_API.clsShipTo
         Dim oCreateShipToResponse As CIS_API.clsCreateShipToResponse
@@ -15070,6 +15071,9 @@ Next_Bom_Item:
             End If
 
             dCalcPrice = dMarginRatio * dPrice
+            If dQty > 1 Then
+                dCalcPrice = Math.Round(dCalcPrice / dQty, 2)
+            End If
 
             If bAlternate = True Then
                 oThisLine.Add("LineType", BoDocLineType.dlt_Alternative.ToString)
