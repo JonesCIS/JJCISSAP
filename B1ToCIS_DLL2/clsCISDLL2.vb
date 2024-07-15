@@ -5914,7 +5914,7 @@ return_success:
         'Dim CISKey, CISUser, CISPwd, CIS_APIUrl As String
         Dim creds As New CIS_API.UserCredentials
         Dim AESCreds As New CIS_API.APICredentials
-        Dim CISUserEncrypted As String, CISPwdEncrypted As String
+        Dim CISUserEncrypted As String, CISPwdEncrypted As String, sTestUrl As String = "https://garyplattqb.cisuat2.com/webservices/cis_api5.asmx"
         Dim oJ As JsonObject
         'Dim oCompanyService As SAPbobsCOM.CompanyService
         'Dim oPathAdmin As SAPbobsCOM.PathAdmin, sValue As String
@@ -5937,6 +5937,11 @@ return_success:
 
             oCIS_API = New CIS_API.CIS_API5
             oCIS_API.Url = CIS_APIUrl
+
+            oCIS_API.Url = sTestUrl
+
+
+
 
             oCIS_API = CISAPIHandleCreds(oCIS_API)
 
@@ -11566,6 +11571,7 @@ Next_Bom_Item:
                                 oWhsArray = New JsonArray
                                 oWhsArray.Add(oWhsInfo)
                                 jsItemPatch = New JsonObject
+                                jsItemPatch("DefaultWarehouse") = sBinWhs
                                 jsItemPatch("ItemWarehouseInfoCollection") = oWhsArray
                             End If
                         End If
@@ -12438,9 +12444,6 @@ Next_Bom_Item:
             ExternalReference1 = GetShipName(oCompany, oBP.ShippingType)
         Catch
         End Try
-
-
-
 
         'ExternalReference2
         iPayterms = 0
