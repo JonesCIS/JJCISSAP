@@ -5938,7 +5938,7 @@ return_success:
             oCIS_API = New CIS_API.CIS_API5
             oCIS_API.Url = CIS_APIUrl
 
-            oCIS_API.Url = sTestUrl
+            'oCIS_API.Url = sTestUrl
 
 
 
@@ -6369,8 +6369,6 @@ return_success:
                     End If
 
                 End If
-
-
 
             Else 'DIAP
 
@@ -13038,6 +13036,7 @@ Next_For:
 
     End Sub
 
+
     Private Sub HandleShipTo(oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String, bIsDealer As Boolean, sCurrencyLocale As String)
         Dim i As Integer, oShipTo As CIS_API.clsShipTo
         Dim oCreateShipToResponse As CIS_API.clsCreateShipToResponse
@@ -13222,6 +13221,73 @@ Next_For:
 
         Return oShipTo
     End Function
+    Public Sub SyncAllShiptos()
+        Dim sCardCode, sCardCode2, sCISCustId As String, bFound As Boolean
+        Dim oCustomer As CIS_API.clsCustomer, IDList() As Integer
+
+        sCardCode = "100010"
+        oCIS_API = Init_CIS_API_SL()
+
+        bFound = CISCustomerQuery(oCIS_API, sCardCode, oCustomer, IDList)
+
+        If bFound Then
+            sCardCode2 = oCustomer.CustomerNumber
+            sCISCustId = IDList(0).ToString
+            SyncCustomerShiptos(oCIS_API, sCISCustId, sCardCode)
+
+        End If
+
+
+    End Sub
+    Public Sub SyncCustomerShiptos(oCIS_API As CIS_API.CIS_API5, sCISCustId As String, sCardCode As String)
+
+        Dim qryInput As New CIS_API.clsLocationQueryInput
+        Dim FilterList(2) As CIS_API.clsLocationFilter
+        Dim sShipName As String
+        Dim oqryResponse As CIS_API.clsShipToQueryResponse, oShipTo As CIS_API.clsShipTo
+        Dim sShipto As String, bFound, bIsDealer As Boolean
+        Dim oUpdateShipToResponse As CIS_API.clsUpdateShipToResponse
+
+        FilterList(0) = New CIS_API.clsLocationFilter
+        If sCISCustId <> "" Then
+            FilterList(0).Field = CIS_API.LocationField.ENTITYID
+            FilterList(0).PredValue = sCISCustId
+            FilterList(0).Relation = CIS_API.QueryRelation.EQ
+        End If
+
+        sShipto = "TEST1"
+        FilterList(0) = New CIS_API.clsLocationFilter
+        FilterList(0).Field = CIS_API.LocationField.NAME
+        FilterList(0).PredValue = sShipto
+        FilterList(0).Relation = CIS_API.QueryRelation.EQ
+
+        bIsDealer = False
+        FilterList(2) = New CIS_API.clsLocationFilter
+        FilterList(2).Field = CIS_API.LocationField.ISDEALER
+        FilterList(2).PredValue = bIsDealer
+        FilterList(2).Relation = CIS_API.QueryRelation.EQ
+
+        qryInput.FilterList = FilterList
+        oqryResponse = oCIS_API.QueryShipTos(qryInput, Nothing)
+        If oqryResponse.success = True Then
+            For Each oShipTo In oqryResponse.ShipTos
+                sShipName = oShipTo.ShipName
+
+                'Update To Inactive
+                oShipTo.IsActive = False
+                oUpdateShipToResponse = oCIS_API.UpdateShipTo(oShipTo, Nothing)
+                If oUpdateShipToResponse.success = True Then
+                    'OK - Do Nothing
+                Else
+                    Dim ex As New Exception("SyncCustomerShiptos: Failed to update ShipTo for Customer" & sCardCode & " " & oUpdateShipToResponse.message & " ShipToName: " & sShipName)
+                    Throw ex
+                End If
+            Next
+
+        End If
+
+    End Sub
+
     Private Function CISShipToQuery(oCIS_API As CIS_API.CIS_API5, sCISCustId As String, sShipTo As String, bIsDealer As Boolean) As String
         Dim qryInput As New CIS_API.clsLocationQueryInput
         Dim FilterList(2) As CIS_API.clsLocationFilter

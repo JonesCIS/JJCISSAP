@@ -35,6 +35,7 @@ Public Class B1ToCIS_WS
     Private Const OP_B1SQLTest As String = "SQLTEST"
     Private Const OP_UPDATECUSTOMER As String = "UPDATECUSTOMER"
     Private Const OP_SHIPTOINFO As String = "SHIPTOINFO"
+    Private Const OP_SYNCALLSHIPTO As String = "SYNCALLSHIPTO"
     Private Const OP_SYNCITEMS As String = "SYNCITEMS"
     Private Const OP_SUBMITQUOTE As String = "SUBMITQUOTE"
     Private Const OP_UPDATESUBMITTED As String = "UPDATESUBMITTED"
@@ -710,9 +711,11 @@ process:
                     s = oCISDLL2.GetConfiguredLine(source, w, obj)
 
                 ElseIf operation = OP_GETFREIGHTCOST Then
-
                     '
                     s = oCISDLL2.GetFreightCost(source, w, obj)
+                ElseIf operation = OP_SYNCALLSHIPTO Then
+
+                    oCISDLL2.SyncAllShiptos()
 
                 ElseIf operation = OP_UNITTEST Then
 
