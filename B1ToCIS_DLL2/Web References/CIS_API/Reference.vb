@@ -5323,6 +5323,8 @@ Namespace CIS_API
         
         Private loadErrorField As String
         
+        Private extraDataField As String
+        
         '''<remarks/>
         Public Property quote() As clsQuote
             Get
@@ -5390,6 +5392,16 @@ Namespace CIS_API
             End Get
             Set
                 Me.loadErrorField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property extraData() As String
+            Get
+                Return Me.extraDataField
+            End Get
+            Set
+                Me.extraDataField = value
             End Set
         End Property
     End Class

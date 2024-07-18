@@ -519,9 +519,12 @@ Public Class clsORD
                     addField("RDR1", "JC1CISItm", "CIS Item Code", db_Alpha, 50, st_None, "", "", "")
                     addField("RDR1", "JC1_SerNbr", "CIS Serial Nbr", db_Alpha, 30, st_None, "", "", "")
                     AddAlphaField("RDR1", "JC1_SINGLEITEM", "CIS SINGLE ITEM", 1, "Y,N", "Yes, No", "N")
+                    addField("RDR1", "JC1_ItemComment", "CIS Item Comment", db_Alpha, 255, st_None, "", "", "")
                     'addField("RDR1", "JC1_CIS_MSRP", "CIS Line ID", db_Alpha, 30, st_None, "", "", "")
                     'addField("RDR1", "JC1CfgOK", "Configuration OK", db_Alpha, 254, st_None, "", "", "")
                     'addField("RDR1", "JC1CfgXM", "Configuration XML", db_Memo, 100000000, st_None, "", "", "")
+
+
                     addField("OWOR", "JC1CfgXM", "Configuration XML", db_Memo, 100000000, st_None, "", "", "")
                     addField("OWOR", "JC1CfgID", "Configuration ID", db_Alpha, 254, st_None, "", "", "")
                     addField("OWOR", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
@@ -532,11 +535,7 @@ Public Class clsORD
                     addField("ITT1", "JC1_CISPrice", "CIS Price", db_Alpha, 50, st_None, "", "", "")
                     addField("OCRN", "JC1_CIS_Curr", "CIS Currency Locale", db_Alpha, 30, st_None, "", "", "")
 
-
-
                     addField("OSCN", "FormatString", "Vendor Smart Part Map", db_Alpha, 200, st_None, "", "", "")
-
-
 
 
                 Catch ex As Exception

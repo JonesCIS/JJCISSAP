@@ -1892,6 +1892,9 @@ CISDLL2
 <member name="P:CISDLL2.CIS_API.clsQuotePackage.loadError">
 <remarks/>
 </member>
+<member name="P:CISDLL2.CIS_API.clsQuotePackage.extraData">
+<remarks/>
+</member>
 <member name="T:CISDLL2.CIS_API.clsQuote">
 <remarks/>
 </member>
