@@ -715,7 +715,7 @@ process:
                     s = oCISDLL2.GetFreightCost(source, w, obj)
                 ElseIf operation = OP_SYNCALLSHIPTO Then
 
-                    oCISDLL2.SyncAllShiptos()
+                    oCISDLL2.SyncAllShiptos("100010")
 
                 ElseIf operation = OP_UNITTEST Then
 

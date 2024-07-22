@@ -176,7 +176,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.57"
+        sVersion = "18.63"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -5926,7 +5926,7 @@ return_success:
         Dim creds As New CIS_API.UserCredentials
         Dim AESCreds As New CIS_API.APICredentials
         Dim CISUserEncrypted As String, CISPwdEncrypted As String, sTestUrl As String = "https://garyplattqb.cisuat2.com/webservices/cis_api5.asmx"
-        Dim oJ As JsonObject
+        Dim oJ As JsonObject, bSkip As Boolean
         'Dim oCompanyService As SAPbobsCOM.CompanyService
         'Dim oPathAdmin As SAPbobsCOM.PathAdmin, sValue As String
 
@@ -5949,10 +5949,11 @@ return_success:
             oCIS_API = New CIS_API.CIS_API5
             oCIS_API.Url = CIS_APIUrl
 
-            oCIS_API.Url = sTestUrl
-
-
-
+            bSkip = False
+            bSkip = True
+            If bSkip = False Then
+                oCIS_API.Url = sTestUrl
+            End If
 
             oCIS_API = CISAPIHandleCreds(oCIS_API)
 
@@ -8236,7 +8237,7 @@ InvalidCustomer:
         Dim jsNotInBOMLine As JsonObject, sUOM As String
         Dim smartpartArray As JsonArray
         Dim smartpartItem As JsonObject
-        Dim sAltWH As String, sFreeText As String
+        Dim sAltWH As String, sProductSpecs As String
         Dim bSingleItemBOM As Boolean, LinePrice As Double, oAggregate As CIS_API.clsProductListPartAggregate
 
         ''Structure
@@ -8542,9 +8543,9 @@ InvalidCustomer:
 
                                 UpdateItemPriceSL(sBOM, sBOMUpdPr, dTotPrice)
 WriteOneLine:
-                                sFreeText = GetFreeText(oProducListConfig.ConfigId)
+                                sProductSpecs = GetProductSpecs(oProducListConfig.ConfigId)
 
-                                AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, DescriptionOverwrite, dQty, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription, False, sFreeText)
+                                AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, DescriptionOverwrite, dQty, dTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription, False, sProductSpecs)
 
                                 'Add Anderson lines that have been skipped from configuration to the order
                                 For Each jsNotInBOMLine In jsNotInBOM
@@ -8714,20 +8715,20 @@ Next_line:
 
 
     End Sub
-    Private Function GetFreeText(ConfigId As String) As String
-        Dim sFreeText As String, jsConfig1 As JsonObject
+    Private Function GetProductSpecs(ConfigId As String) As String
+        Dim sProductSpecs As String, jsConfig1 As JsonObject
 
-        sFreeText = ""
+        sProductSpecs = ""
 
         If Not IsNothing(configArray) Then
             For Each jsConfig1 In configArray
                 If jsConfig1("configId") = ConfigId Then
-                    sFreeText = jsConfig1.ToString
+                    sProductSpecs = jsConfig1.ToString
                 End If
             Next
         End If
 
-        Return sFreeText
+        Return sProductSpecs
 
 
     End Function
@@ -9148,7 +9149,7 @@ Next_line:
         Dim oProductListItem As CIS_API.clsProductListItem
         Dim oProductListQuestion As CIS_API.clsProductListQuestion
         Dim contentsField() As CIS_API.clsProductListQuestion, dLineTotPrice As Double
-        Dim sFreeText As String
+        Dim sProductSpecs As String
 
         dQty = 1
 
@@ -9180,13 +9181,12 @@ Next_line:
             End If
 
             UpdateItemPriceSL(sBOM, sBOMUpdPr, dLineTotPrice)
-            sFreeText = GetFreeText(oProducListConfig.ConfigId)
+            sProductSpecs = GetProductSpecs(oProducListConfig.ConfigId)
 
 WriteOneLine:
-            AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dLineTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription, False, sFreeText)
+            AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dLineTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription, False, sProductSpecs)
 
         End If
-
 
         'Add Anderson lines that have been skipped from configuration to the order
         If sCompanyCustomized = "ANDERSON" And Not IsNothing(jsNotInBOM) Then
@@ -11628,12 +11628,17 @@ Next_Bom_Item:
                 jsOITM("U_JC1Synch") = "N"
                 jsOITM("U_JC1SMTPT") = sSmartPart
                 jsOITM("U_JC1_ModelID") = oProducListConfig.ModelId
+                If sCompanyCustomized = "ESPEN" Then
+                    jsOITM("U_GenericModel") = oProducListConfig.ModelId
+                End If
                 jsOITM("U_JC1MDLDSC") = oProducListConfig.ModelDescription
                 jsOITM("U_JC1MDLNAME") = oProducListConfig.ModelName
                 jsOITM("U_JC1SMTPTDESC") = sSmartPartDesc
 
                 jsOITM("User_Text") = sAnswerText
                 jsOITM("U_JC1Answr") = sAnswerText
+
+
 
                 If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "USTC" Then
                     For Each jsObj In jsUDFArray
@@ -11823,6 +11828,10 @@ Next_Bom_Item:
                 oItem.UserFields.Fields.Item("U_JC1SMTPTDESC").Value = sSmartPartDesc
                 msg = "1.2.5.3.1"
                 oItem.UserFields.Fields.Item("U_JC1_ModelID").Value = oProducListConfig.ModelId
+                If sCompanyCustomized = "ESPEN" Then
+                    oItem.UserFields.Fields.Item("U_GenericModel").Value = oProducListConfig.ModelId
+                    'jsOITM("U_GenericModel") = oProducListConfig.ModelId
+                End If
                 msg = "1.2.5.3"
                 oItem.UserFields.Fields.Item("U_JC1MDLDSC").Value = oProducListConfig.ModelDescription
                 msg = "1.2.5.4"
@@ -13253,11 +13262,10 @@ Next_For:
 
         Return oShipTo
     End Function
-    Public Sub SyncAllShiptos()
-        Dim sCardCode, sCardCode2, sCISCustId As String, bFound As Boolean
+    Public Sub SyncAllShiptos(sCardCode As String)
+        Dim sCardCode2, sCISCustId As String, bFound As Boolean
         Dim oCustomer As CIS_API.clsCustomer, IDList() As Integer
 
-        sCardCode = "100010"
         oCIS_API = Init_CIS_API_SL()
 
         bFound = CISCustomerQuery(oCIS_API, sCardCode, oCustomer, IDList)
@@ -15150,7 +15158,7 @@ Next_Bom_Item:
         Return dLineDiscount
 
     End Function
-    Private Sub UpdateLineFieldsSL(oOrderJS As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dHdrDiscpct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, sSmartDesc As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, oProducListConfig As CIS_API.clsProductListConfig, Optional bAlternate As Boolean = False, Optional bSingleItem As Boolean = False, Optional sFreeText As String = "")
+    Private Sub UpdateLineFieldsSL(oOrderJS As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dHdrDiscpct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, sSmartDesc As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, oProducListConfig As CIS_API.clsProductListConfig, Optional bAlternate As Boolean = False, Optional bSingleItem As Boolean = False, Optional sProductSpecs As String = "")
         Dim dDiscPct As Double, sEndCust, sPO As String, dtShip As Date, iShippingCode As Integer, dPreTaxAdjTotal, dPreTaxTotal, dMarginRatio, dCalcPrice As Double
 
         Try
@@ -15318,12 +15326,18 @@ Next_Bom_Item:
                 End If
 
                 If Not IsNothing(oProducListConfig.ItemComment) Then
-                    oThisLine.Add("U_JC1_ItemComment", oProducListConfig.ItemComment)
+                    If sCompanyCustomized <> "RAZ" Then
+                        oThisLine.Add("U_JC1_ItemComment", oProducListConfig.ItemComment)
+                    End If
                 End If
 
             End If
 
-            oThisLine.Add("FreeText", sFreeText)
+            oThisLine.Add("U_JC1_ProductSpecs", sProductSpecs)
+
+            If sCompanyCustomized = "ESPEN" Then
+                oThisLine.Add("U_HotSheetPriceApproval", "-")
+            End If
 
 
         Catch ex As Exception
@@ -15333,7 +15347,7 @@ Next_Bom_Item:
         End Try
 
     End Sub
-    Private Sub AddOneLineSL(oOrderJS As Jayrock.Json.JsonObject, ByRef newLine As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dDiscountPct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, jsNotInBOM As JsonArray, bAlternate As Boolean, oProducListConfig As CIS_API.clsProductListConfig, Optional sSmartPartDesc As String = "", Optional bSingleItem As Boolean = False, Optional sFreeText As String = "")
+    Private Sub AddOneLineSL(oOrderJS As Jayrock.Json.JsonObject, ByRef newLine As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dDiscountPct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, jsNotInBOM As JsonArray, bAlternate As Boolean, oProducListConfig As CIS_API.clsProductListConfig, Optional sSmartPartDesc As String = "", Optional bSingleItem As Boolean = False, Optional sProductSpecs As String = "")
         Dim DocumentLines As Jayrock.Json.JsonArray, bUpdate As Boolean, sDocentry, sLineID As String
 
         Try
@@ -15355,7 +15369,7 @@ Next_Bom_Item:
 
             'oOrdr.Lines.SetCurrentLine(oOrdr.Lines.Count - 1)
 
-            UpdateLineFieldsSL(oOrderJS, newLine, sItemCode, sLineDescription, dQty, dPrice, iQuoteProductID, sTaxCode, sWarehouse, dAdjustment, sAnswerText, bTaxable, dDiscountPct, sUniqueID, sCartonID, sSmartPart, sSmartPartDesc, oQuoteHeader, sJC1CISItm, oProducListConfig, bAlternate, bSingleItem, sFreeText)
+            UpdateLineFieldsSL(oOrderJS, newLine, sItemCode, sLineDescription, dQty, dPrice, iQuoteProductID, sTaxCode, sWarehouse, dAdjustment, sAnswerText, bTaxable, dDiscountPct, sUniqueID, sCartonID, sSmartPart, sSmartPartDesc, oQuoteHeader, sJC1CISItm, oProducListConfig, bAlternate, bSingleItem, sProductSpecs)
 
             bUpdate = False
             If Not IsNothing(oOrderJS("DocEntry")) Then

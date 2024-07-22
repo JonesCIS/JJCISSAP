@@ -519,7 +519,8 @@ Public Class clsORD
                     addField("RDR1", "JC1CISItm", "CIS Item Code", db_Alpha, 50, st_None, "", "", "")
                     addField("RDR1", "JC1_SerNbr", "CIS Serial Nbr", db_Alpha, 30, st_None, "", "", "")
                     AddAlphaField("RDR1", "JC1_SINGLEITEM", "CIS SINGLE ITEM", 1, "Y,N", "Yes, No", "N")
-                    addField("RDR1", "JC1_ItemComment", "CIS Item Comment", db_Alpha, 255, st_None, "", "", "")
+                    addField("RDR1", "JC1_ItemComment", "CIS Item Comment", db_Alpha, 250, st_None, "", "", "")
+                    addField("RDR1", "JC1_ProductSpecs", "Product Specifications", db_Memo, 100000000, st_None, "", "", "")
                     'addField("RDR1", "JC1_CIS_MSRP", "CIS Line ID", db_Alpha, 30, st_None, "", "", "")
                     'addField("RDR1", "JC1CfgOK", "Configuration OK", db_Alpha, 254, st_None, "", "", "")
                     'addField("RDR1", "JC1CfgXM", "Configuration XML", db_Memo, 100000000, st_None, "", "", "")
@@ -1198,7 +1199,7 @@ Public Class clsORD
                     AddAlphaField("OCRD", "JC1_Custom", "Price Custom ", 50, "", "", "")
                     AddAlphaField("OCRD", "JC1_SACustom", "Price Custom Standalone", 50, "", "", "")
                     AddAlphaField("OITM", "JC1_CustomPrice", "Use Custom Price List?", 1, "Y,N", "Yes, No", "N")
-                    AddAlphaField("RDR", "ClientName", "Client Name", 50, "", "", "")
+                    AddAlphaField("RDR1", "ClientName", "Client Name", 50, "", "", "")
                 End If
 
                 UpdateOneConfigRec("_Version", sVersion, "Y")
@@ -1210,6 +1211,8 @@ Public Class clsORD
             End If
 
             LoadMenu("Menus.xml")
+
+
 
             Msg$ = "Class_New.0.6a"
             If UCase(sCompanyCustomized) = "ONRITE" Then
