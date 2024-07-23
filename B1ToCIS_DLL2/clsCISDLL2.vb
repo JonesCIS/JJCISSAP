@@ -176,7 +176,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.63"
+        sVersion = "18.64"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -185,7 +185,6 @@ Public Class clsCISDLL2
             bServiceLayer = False
         End If
         oPPSOne = New clsPPSOne(oCompany)
-
 
         ServicePointManager.ServerCertificateValidationCallback = New System.Net.Security.RemoteCertificateValidationCallback(AddressOf Me.ValidateServerCertficate)
         '
@@ -5949,11 +5948,11 @@ return_success:
             oCIS_API = New CIS_API.CIS_API5
             oCIS_API.Url = CIS_APIUrl
 
-            bSkip = False
-            bSkip = True
-            If bSkip = False Then
-                oCIS_API.Url = sTestUrl
-            End If
+            'bSkip = False
+            'bSkip = True
+            'If bSkip = False Then
+            '    oCIS_API.Url = sTestUrl
+            'End If
 
             oCIS_API = CISAPIHandleCreds(oCIS_API)
 
@@ -6822,11 +6821,12 @@ InvalidCustomer:
                 AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToBlock", oQuoteHeader.ShipAddress2)
                 AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToBuilding", oQuoteHeader.ShipAddress3)
                 AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToCity", oQuoteHeader.ShipCity)
+                AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToState", oQuoteHeader.ShipState)
                 AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToZipCode", oQuoteHeader.ShipZipCode)
                 AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToCountry", sShipCountry)
                 'Else
-                'sAddress = oQuoteHeader.ShipName & CRLF & oQuoteHeader.ShipAddress1 & CRLF & oQuoteHeader.ShipAddress2 & CRLF & oQuoteHeader.ShipCity & ", " & oQuoteHeader.ShipState & "  " & oQuoteHeader.ShipZipCode & CRLF & sCountry
-                'AddOrUpdateJSONField(oOrderJS, bUpdate, "Address2", sAddress)
+                sAddress = oQuoteHeader.ShipName & CRLF & oQuoteHeader.ShipAddress1 & CRLF & oQuoteHeader.ShipAddress2 & CRLF & oQuoteHeader.ShipCity & ", " & oQuoteHeader.ShipState & "  " & oQuoteHeader.ShipZipCode & CRLF & sShipCountry
+                AddOrUpdateJSONField(oOrderJS, bUpdate, "Address2", sAddress)
                 'End If
 
             Else
@@ -6855,9 +6855,11 @@ InvalidCustomer:
                 AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToBlock", oQuoteHeader.BillAddress2)
                 AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToBuilding", oQuoteHeader.BillAddress3)
                 AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToCity", oQuoteHeader.BillCity)
+                AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToState", oQuoteHeader.BillState)
                 AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToZipCode", oQuoteHeader.BillZipCode)
                 AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToCountry", sBillCountry)
-
+                'sAddress = oQuoteHeader.BillName & CRLF & oQuoteHeader.BillAddress1 & CRLF & oQuoteHeader.BillAddress2 & CRLF & oQuoteHeader.BillCity & ", " & oQuoteHeader.BillState & "  " & oQuoteHeader.BillZipCode & CRLF & sBillCountry
+                'AddOrUpdateJSONField(oOrderJS, bUpdate, "Address", sAddress)
             End If
 
             If Not IsNothing(oAddressExtension) Then
@@ -13276,7 +13278,6 @@ Next_For:
             SyncCustomerShiptos(oCIS_API, sCISCustId, sCardCode)
 
         End If
-
 
     End Sub
     Public Sub SyncCustomerShiptos(oCIS_API As CIS_API.CIS_API5, sCISCustId As String, sCardCode As String)
