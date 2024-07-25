@@ -176,7 +176,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.64"
+        sVersion = "18.65"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -1728,7 +1728,7 @@ next_item:
                     sb.AppendLine()
                     sb.Append("GET ")
                     sCommand = "/b1s/v1/Items('" & itemid & "')?$select=ItemCode,CostAccountingMethod,VatLiable,AvgStdPrice"
-                    If bVndMkBuy Then
+                    If bVndMkBuy Or sCompanyCustomized = "EVENLITE" Then
                         sCommand = sCommand & ",U_JC1_SPSegment"
                     End If
                     sb.AppendLine(sCommand)
@@ -6269,45 +6269,51 @@ return_success:
     Private Sub UpdateDocQuoteID(oDocJS As Jayrock.Json.JsonObject, oDoc As SAPbobsCOM.Documents, sQuoteID As String, bB1Quotes As Boolean)
         Dim iret, ierr As Integer, serr, s, sCommand, sBody As String, oJson, oBody As Jayrock.Json.JsonObject, iDocentry As Integer, dDocEntry As Double
 
+        Try
 
 
-        If bServiceLayer Then
-            'Update B1 Order with QuoteID
-            s = oDocJS("DocEntry").ToString
-            iDocentry = CInt(s)
 
-            oBody = New Jayrock.Json.JsonObject
-            oBody.Add("U_JC1_CIS_Id", sQuoteID)
-            sBody = oBody.ToString
+            If bServiceLayer Then
+                'Update B1 Order with QuoteID
+                s = oDocJS("DocEntry").ToString
+                iDocentry = CInt(s)
 
-            If bB1Quotes Then
-                sCommand = "Quotations(" & iDocentry.ToString & ")"
+                oBody = New Jayrock.Json.JsonObject
+                oBody.Add("U_JC1_CIS_Id", sQuoteID)
+                sBody = oBody.ToString
+
+                If bB1Quotes Then
+                    sCommand = "Quotations(" & iDocentry.ToString & ")"
+                Else
+                    sCommand = "Orders(" & iDocentry.ToString & ")"
+                End If
+
+                oJson = Get_PostJson("PATCH", sCommand, sBody)
+
             Else
-                sCommand = "Orders(" & iDocentry.ToString & ")"
+
+                'Update the user field
+
+                oDoc.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sQuoteID
+                'Trace.WriteLine(s)
+                iret = oDoc.Update
+                If iret <> 0 Then
+                    oCompany.GetLastError(ierr, serr)
+                    s = "Error UpdateOrderQuoteID : " & serr
+                    Try
+                        Trace.WriteLine(s)
+                    Catch
+                    End Try
+                    Dim ex As New Exception(s) '
+                    Throw ex
+                End If
+
+
             End If
+        Catch ex As Exception
 
-            oJson = Get_PostJson("PATCH", sCommand, sBody)
+        End Try
 
-        Else
-
-            'Update the user field
-
-            oDoc.UserFields.Fields.Item("U_JC1_CIS_Id").Value = sQuoteID
-            'Trace.WriteLine(s)
-            iret = oDoc.Update
-            If iret <> 0 Then
-                oCompany.GetLastError(ierr, serr)
-                s = "Error UpdateOrderQuoteID : " & serr
-                Try
-                    Trace.WriteLine(s)
-                Catch
-                End Try
-                Dim ex As New Exception(s) '
-                Throw ex
-            End If
-
-
-        End If
     End Sub
     Private Function ValidateCISCustomer(oQuoteHeader As CIS_API.clsQuote, ByRef oOCRD As SAPbobsCOM.BusinessPartners, oCIS_API As CIS_API.CIS_API5, ByRef jsBP As JsonObject) As Boolean
         Dim sCardCode As String, bFound, bFoundShipTo As Boolean, sShipToName As String, i As Integer
@@ -10627,7 +10633,7 @@ Next_item1:
 
                     If ProductTreeLine("ItemCode").Trim = sItemCode.Trim Then
                         'The header item cannot be in the item list
-                    ElseIf ProductTreeLine("ItemCode").Trim = sFirstItemCode.Trim And bVndMkBuy = True Then
+                    ElseIf ProductTreeLine("ItemCode").Trim = sFirstItemCode.Trim And (bVndMkBuy = True Or sCompanyCustomized = "EVENLITE") Then
                         'The series item must be skipped for Evenlite/VndMkBuy
 
                     Else
@@ -11631,7 +11637,7 @@ Next_Bom_Item:
                 jsOITM("U_JC1SMTPT") = sSmartPart
                 jsOITM("U_JC1_ModelID") = oProducListConfig.ModelId
                 If sCompanyCustomized = "ESPEN" Then
-                    jsOITM("U_GenericModel") = oProducListConfig.ModelId
+                    jsOITM("U_GenericModel") = oProducListConfig.SmartPart 
                 End If
                 jsOITM("U_JC1MDLDSC") = oProducListConfig.ModelDescription
                 jsOITM("U_JC1MDLNAME") = oProducListConfig.ModelName
@@ -11831,7 +11837,7 @@ Next_Bom_Item:
                 msg = "1.2.5.3.1"
                 oItem.UserFields.Fields.Item("U_JC1_ModelID").Value = oProducListConfig.ModelId
                 If sCompanyCustomized = "ESPEN" Then
-                    oItem.UserFields.Fields.Item("U_GenericModel").Value = oProducListConfig.ModelId
+                    oItem.UserFields.Fields.Item("U_GenericModel").Value = oProducListConfig.SmartPart
                     'jsOITM("U_GenericModel") = oProducListConfig.ModelId
                 End If
                 msg = "1.2.5.3"
@@ -12346,8 +12352,6 @@ Next_Bom_Item:
             oBP = oCompany.GetBusinessObject(BoObjectTypes.oBusinessPartners)
             bOK = oBP.GetByKey(sCardCode)
             sErrMsg = ""
-
-
 
             If bOK = False Then
                 Dim ex As New Exception(" BP not found: " & sCardCode)
@@ -13169,6 +13173,8 @@ Next_For:
 
             Next
 
+            CheckCustomerShiptos(oCIS_API, oBP, sCISCustId)
+
         Catch ex As Exception
             Dim ex1 As New Exception("Error in HandleShipto. " & ex.Message)
             Throw ex1
@@ -13264,30 +13270,34 @@ Next_For:
 
         Return oShipTo
     End Function
-    Public Sub SyncAllShiptos(sCardCode As String)
-        Dim sCardCode2, sCISCustId As String, bFound As Boolean
-        Dim oCustomer As CIS_API.clsCustomer, IDList() As Integer
+    'Public Sub SyncShiptos(sCardCode As String)
+    '    Dim sCardCode2, sCISCustId As String, bFound As Boolean
+    '    Dim oCustomer As CIS_API.clsCustomer, IDList() As Integer
 
-        oCIS_API = Init_CIS_API_SL()
+    '    oCIS_API = Init_CIS_API_SL()
 
-        bFound = CISCustomerQuery(oCIS_API, sCardCode, oCustomer, IDList)
+    '    bFound = CISCustomerQuery(oCIS_API, sCardCode, oCustomer, IDList)
 
-        If bFound Then
-            sCardCode2 = oCustomer.CustomerNumber
-            sCISCustId = IDList(0).ToString
-            SyncCustomerShiptos(oCIS_API, sCISCustId, sCardCode)
+    '    If bFound Then
+    '        sCardCode2 = oCustomer.CustomerNumber
+    '        sCISCustId = IDList(0).ToString
+    '        CheckCustomerShiptos(oCIS_API, sCISCustId, sCardCode)
 
-        End If
+    '    End If
 
-    End Sub
-    Public Sub SyncCustomerShiptos(oCIS_API As CIS_API.CIS_API5, sCISCustId As String, sCardCode As String)
+    'End Sub
+    Public Sub CheckCustomerShiptos(oCIS_API As CIS_API.CIS_API5, oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String)
+        'Set any ShipTos in CIS that are not in B1 to inactive
 
         Dim qryInput As New CIS_API.clsLocationQueryInput
-        Dim FilterList(2) As CIS_API.clsLocationFilter
+        Dim FilterList(0) As CIS_API.clsLocationFilter
         Dim sShipName As String
         Dim oqryResponse As CIS_API.clsShipToQueryResponse, oShipTo As CIS_API.clsShipTo
         Dim sShipto As String, bFound, bIsDealer As Boolean
         Dim oUpdateShipToResponse As CIS_API.clsUpdateShipToResponse
+        Dim sCardCode As String
+        Dim oCustomer As CIS_API.clsCustomer, IDList(), i As Integer
+        Dim oBPAddresses As SAPbobsCOM.BPAddresses
 
         FilterList(0) = New CIS_API.clsLocationFilter
         If sCISCustId <> "" Then
@@ -13296,33 +13306,33 @@ Next_For:
             FilterList(0).Relation = CIS_API.QueryRelation.EQ
         End If
 
-        sShipto = "TEST1"
-        FilterList(0) = New CIS_API.clsLocationFilter
-        FilterList(0).Field = CIS_API.LocationField.NAME
-        FilterList(0).PredValue = sShipto
-        FilterList(0).Relation = CIS_API.QueryRelation.EQ
-
-        bIsDealer = False
-        FilterList(2) = New CIS_API.clsLocationFilter
-        FilterList(2).Field = CIS_API.LocationField.ISDEALER
-        FilterList(2).PredValue = bIsDealer
-        FilterList(2).Relation = CIS_API.QueryRelation.EQ
-
         qryInput.FilterList = FilterList
         oqryResponse = oCIS_API.QueryShipTos(qryInput, Nothing)
         If oqryResponse.success = True Then
             For Each oShipTo In oqryResponse.ShipTos
                 sShipName = oShipTo.ShipName
+                'If exists in B1 then no problem
+                oBPAddresses = oBP.Addresses
+                bFound = False
+                For i = 0 To oBP.Addresses.Count - 1
+                    oBP.Addresses.SetCurrentLine(i)
+                    If sShipName = oBP.Addresses.AddressName And oBP.Addresses.AddressType = BoAddressType.bo_BillTo Then
+                        bFound = True
+                    End If
+                Next
 
-                'Update To Inactive
-                oShipTo.IsActive = False
-                oUpdateShipToResponse = oCIS_API.UpdateShipTo(oShipTo, Nothing)
-                If oUpdateShipToResponse.success = True Then
-                    'OK - Do Nothing
-                Else
-                    Dim ex As New Exception("SyncCustomerShiptos: Failed to update ShipTo for Customer" & sCardCode & " " & oUpdateShipToResponse.message & " ShipToName: " & sShipName)
-                    Throw ex
+                If bFound = False Then
+                    'Update To Inactive
+                    oShipTo.IsActive = False
+                    oUpdateShipToResponse = oCIS_API.UpdateShipTo(oShipTo, Nothing)
+                    If oUpdateShipToResponse.success = True Then
+                        'OK - Do Nothing
+                    Else
+                        Dim ex As New Exception("CheckCustomerShiptos: Failed to update ShipTo for Customer" & sCardCode & " " & oUpdateShipToResponse.message & " ShipToName: " & sShipName)
+                        Throw ex
+                    End If
                 End If
+
             Next
 
         End If
@@ -15004,7 +15014,7 @@ Next_Bom_Item:
 
         sItemCode = oProductListPartAggregate.ItemName
         sCrLF = Chr(13) & Chr(10)
-        iNewTemplateLines = 0
+        iNewTemplateLines = oProductListPartAggregate.ItemComment
 
         If sCompanyCustomized = "RAZ" Then
 
