@@ -507,7 +507,8 @@ Public Class clsORD
                     AddAlphaField("ORDR", "JC1_QuotUptd", "CIS Quote Updated", 1, "Y,N", "Yes, No", "N")
                     addField("ORDR", "JC1_StartUp", "Start Up", db_Float, 15, st_Sum, "", "", "")
                     addField("ORDR", "JC1_SerNbr", "CIS Serial Nbr", db_Alpha, 30, st_None, "", "", "")
-                    '
+                    addField("ORDR", "JC1_ReqBy", "Requested By", db_Alpha, 100, st_None, "", "", "")
+
                     addField("RDR1", "JC1SMTPT", "Smart Part Number", db_Memo, 100000000, st_None, "", "", "")
                     addField("RDR1", "JC1SMTPTDESC", "Smartpart Description", db_Memo, 100000000, st_None, "", "", "")
                     AddAlphaField("RDR1", "JC1Model", "CIS Model Name", 200)

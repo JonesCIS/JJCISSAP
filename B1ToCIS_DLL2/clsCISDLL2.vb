@@ -176,7 +176,7 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.65"
+        sVersion = "18.66"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -6773,7 +6773,7 @@ InvalidCustomer:
             'oOrderJS.Add("U_JC1_CIS_Id", oQuoteHeader.QuoteId.ToString)
             AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_CIS_Id", oQuoteHeader.QuoteId.ToString)
             'oOrderJS.Add("DocDate", Now.ToString("yyyy-MM-dd"))
-
+            AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_ReqBy", oQuoteHeader.RequestedBy)
 
             AddOrUpdateJSONField(oOrderJS, bUpdate, "U_JC1_CIS_RevNbr", oQuoteHeader.QuoteRevision.ToString)
             If oQuoteHeader.Status = CIS_API.QuoteStatus.SUPERCEDE Then
@@ -6814,7 +6814,7 @@ InvalidCustomer:
                 'do nothing
             ElseIf bDropShip Then
                 oAddressExtension = New Jayrock.Json.JsonObject
-                'Populate the sales order ship to address. 
+                'Populate the sales order ship to address with blank. 
                 AddOrUpdateJSONField(oOrderJS, bUpdate, "ShipToCode", "")
 
                 'If sCompanyCustomized = "RAZ" Then
@@ -6822,17 +6822,27 @@ InvalidCustomer:
                 If UCase(sShipCountry) = "US" Then
                     'sShipCountry = "USA"
                 End If
-                AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToStreet", oQuoteHeader.ShipName)
-                AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToStreetNo", oQuoteHeader.ShipAddress1)
-                AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToBlock", oQuoteHeader.ShipAddress2)
-                AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToBuilding", oQuoteHeader.ShipAddress3)
+                If sCompanyCustomized = "RAZ" Then
+                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToStreet", oQuoteHeader.ShipAddress1)
+                    'AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToStreetNo", oQuoteHeader.ShipAddress2)
+                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToBlock", oQuoteHeader.ShipAddress2)
+                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToBuilding", oQuoteHeader.ShipAddress3)
+                Else
+                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToStreet", oQuoteHeader.ShipName)
+                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToStreetNo", oQuoteHeader.ShipAddress1)
+                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToBlock", oQuoteHeader.ShipAddress2)
+                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToBuilding", oQuoteHeader.ShipAddress3)
+
+                End If
+                AddOrUpdateJSONField(oAddressExtension, bUpdate, "U_JC1_CIS_IDS", oQuoteHeader.ShipName)
                 AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToCity", oQuoteHeader.ShipCity)
                 AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToState", oQuoteHeader.ShipState)
                 AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToZipCode", oQuoteHeader.ShipZipCode)
                 AddOrUpdateJSONField(oAddressExtension, bUpdate, "ShipToCountry", sShipCountry)
+
                 'Else
-                sAddress = oQuoteHeader.ShipName & CRLF & oQuoteHeader.ShipAddress1 & CRLF & oQuoteHeader.ShipAddress2 & CRLF & oQuoteHeader.ShipCity & ", " & oQuoteHeader.ShipState & "  " & oQuoteHeader.ShipZipCode & CRLF & sShipCountry
-                AddOrUpdateJSONField(oOrderJS, bUpdate, "Address2", sAddress)
+                'sAddress = oQuoteHeader.ShipName & CRLF & oQuoteHeader.ShipAddress1 & CRLF & oQuoteHeader.ShipAddress2 & CRLF & oQuoteHeader.ShipCity & ", " & oQuoteHeader.ShipState & "  " & oQuoteHeader.ShipZipCode & CRLF & sShipCountry
+                'AddOrUpdateJSONField(oOrderJS, bUpdate, "Address2", sAddress)
                 'End If
 
             Else
@@ -6856,10 +6866,12 @@ InvalidCustomer:
                 If UCase(sBillCountry) = "US" Then
                     'sBillCountry = "USA"
                 End If
-                AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToStreet", oQuoteHeader.BillName)
-                AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToStreetNo", oQuoteHeader.BillAddress1)
-                AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToBlock", oQuoteHeader.BillAddress2)
-                AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToBuilding", oQuoteHeader.BillAddress3)
+
+                AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToStreet", oQuoteHeader.BillAddress1)
+                AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToStreetNo", oQuoteHeader.BillAddress2)
+                AddOrUpdateJSONField(oAddressExtension, bUpdate, "U_JC1_CIS_IDB", oQuoteHeader.BillName)
+                AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToBlock", oQuoteHeader.BillAddress3)
+                'AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToBuilding", oQuoteHeader.?)
                 AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToCity", oQuoteHeader.BillCity)
                 AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToState", oQuoteHeader.BillState)
                 AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToZipCode", oQuoteHeader.BillZipCode)
@@ -15014,7 +15026,7 @@ Next_Bom_Item:
 
         sItemCode = oProductListPartAggregate.ItemName
         sCrLF = Chr(13) & Chr(10)
-        iNewTemplateLines = oProductListPartAggregate.ItemComment
+        iNewTemplateLines = 0
 
         If sCompanyCustomized = "RAZ" Then
 
@@ -15191,9 +15203,9 @@ Next_Bom_Item:
             End If
 
             dCalcPrice = dMarginRatio * dPrice
-            If dQty > 1 Then
-                dCalcPrice = Math.Round(dCalcPrice / dQty, 2)
-            End If
+            'If dQty > 1 Then
+            '    dCalcPrice = Math.Round(dCalcPrice / dQty, 2)
+            'End If
 
             If bAlternate = True Then
                 oThisLine.Add("LineType", BoDocLineType.dlt_Alternative.ToString)
