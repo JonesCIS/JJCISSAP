@@ -21,6 +21,7 @@ Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 Imports SAPbobsCOM
 Public Class clsCISDLL2
+    Public sVersion As String = "18.67"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -111,7 +112,6 @@ Public Class clsCISDLL2
     Public bClientMessages As Boolean = True
     Public bPreTaxLineAdj As Boolean = False
     Public sBomDfltPrc As String
-    Public sVersion As String
     Public Admininfo As Jayrock.Json.JsonObject
     Public SkipShipTo As Boolean
     Public bBOMDebug As Boolean
@@ -176,7 +176,6 @@ Public Class clsCISDLL2
         Skip
     End Enum
     Public Sub New(_CurrentServiceURL As String)
-        sVersion = "18.66"
 
         strCurrentServiceURL = _CurrentServiceURL
         If strCurrentServiceURL.Trim <> String.Empty Then
@@ -6867,17 +6866,29 @@ InvalidCustomer:
                     'sBillCountry = "USA"
                 End If
 
-                AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToStreet", oQuoteHeader.BillAddress1)
-                AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToStreetNo", oQuoteHeader.BillAddress2)
-                AddOrUpdateJSONField(oAddressExtension, bUpdate, "U_JC1_CIS_IDB", oQuoteHeader.BillName)
-                AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToBlock", oQuoteHeader.BillAddress3)
+
+                If sCompanyCustomized = "RAZ" Then
+                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToStreet", oQuoteHeader.BillAddress1)
+                    'AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToStreetNo", oQuoteHeader.BillAddress2) - not used by RAZ
+                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToBlock", oQuoteHeader.BillAddress2)
+                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToBuilding", oQuoteHeader.BillAddress3)
+                Else
+                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToStreet", oQuoteHeader.BillAddress1)
+                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToStreetNo", oQuoteHeader.BillAddress2)
+                    AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToBlock", oQuoteHeader.BillAddress3)
+                    'AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToBuilding", oQuoteHeader.?)
+                End If
+
                 'AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToBuilding", oQuoteHeader.?)
+                AddOrUpdateJSONField(oAddressExtension, bUpdate, "U_JC1_CIS_IDB", oQuoteHeader.BillName)
                 AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToCity", oQuoteHeader.BillCity)
                 AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToState", oQuoteHeader.BillState)
                 AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToZipCode", oQuoteHeader.BillZipCode)
                 AddOrUpdateJSONField(oAddressExtension, bUpdate, "BillToCountry", sBillCountry)
                 'sAddress = oQuoteHeader.BillName & CRLF & oQuoteHeader.BillAddress1 & CRLF & oQuoteHeader.BillAddress2 & CRLF & oQuoteHeader.BillCity & ", " & oQuoteHeader.BillState & "  " & oQuoteHeader.BillZipCode & CRLF & sBillCountry
                 'AddOrUpdateJSONField(oOrderJS, bUpdate, "Address", sAddress)
+            Else
+                'B1 will handle Default Billto 
             End If
 
             If Not IsNothing(oAddressExtension) Then
@@ -8743,7 +8754,7 @@ Next_line:
         If Not IsNothing(configArray) Then
             For Each jsConfig1 In configArray
                 If jsConfig1("configId") = ConfigId Then
-                    sProductSpecs = jsConfig1.ToString
+                    sProductSpecs = jsConfig1("reportProductSpecs").ToString
                 End If
             Next
         End If
@@ -11649,7 +11660,7 @@ Next_Bom_Item:
                 jsOITM("U_JC1SMTPT") = sSmartPart
                 jsOITM("U_JC1_ModelID") = oProducListConfig.ModelId
                 If sCompanyCustomized = "ESPEN" Then
-                    jsOITM("U_GenericModel") = oProducListConfig.SmartPart 
+                    jsOITM("U_GenericModel") = oProducListConfig.SmartPart
                 End If
                 jsOITM("U_JC1MDLDSC") = oProducListConfig.ModelDescription
                 jsOITM("U_JC1MDLNAME") = oProducListConfig.ModelName
