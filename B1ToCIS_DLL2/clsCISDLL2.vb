@@ -8267,7 +8267,7 @@ InvalidCustomer:
         Dim jsNotInBOM As JsonArray
         Dim jsNotInBOMLine As JsonObject, sUOM As String
         Dim smartpartArray As JsonArray
-        Dim smartpartItem As JsonObject
+        Dim smartpartItem As JsonObject, sItem1 As String
         Dim sAltWH As String, sProductSpecs As String
         Dim bSingleItemBOM As Boolean, LinePrice As Double, oAggregate As CIS_API.clsProductListPartAggregate
 
@@ -8324,8 +8324,8 @@ InvalidCustomer:
                                 sB1ItemGroup = s
                             End If
                         End If
-                        s = oProductListPartAggregate.ItemName
 
+                        sItem1 = oProductListPartAggregate.ItemName
 
                         If oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Segment Then
                             '
@@ -8433,7 +8433,7 @@ InvalidCustomer:
                         sModelTag = oProducListConfig.ModelTag1
                         sModelTag2 = oProducListConfig.ModelTag2
 
-                        If UCase(sCompanyCustomized) = "RAZ" Then
+                        If UCase(sCompanyCustomized) = "RAZ" And i = 1 Then
                             sRAZB1QTY = oProducListConfig.Quantity.ToString
 
                         End If
@@ -13982,14 +13982,14 @@ Next_Bom_Item:
                         If Not IsNothing(oOneDocLine("U_JC1_SINGLEITEM")) Then
                             sSingleItem = oOneDocLine("U_JC1_SINGLEITEM")
                         End If
-                        If sSingleItem <> "Y" Then
-                            iLineQty = oOneDocLine("Quantity")
+                        'If sSingleItem <> "Y" Then
+                        iLineQty = oOneDocLine("Quantity")
                             iNewLineQty = iLineQty / iRAZB1QTY
                             If iNewLineQty = 0 Then
                                 iNewLineQty = 1
                             End If
                             oOneDocLine("Quantity") = iNewLineQty
-                        End If
+                        'End If
 
                     Next
 
