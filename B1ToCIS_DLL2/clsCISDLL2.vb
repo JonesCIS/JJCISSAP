@@ -6335,19 +6335,26 @@ return_success:
             End If
 
             'Is this a "quote specific" Ship to, i.e. a drop ship?
+
             bDropShip = False
             If bShipToCreate Then
                 oShipTo = CISShipToQueryByID(oCIS_API, oQuoteHeader.ShipToId)
-                If IsNothing(oShipTo.SpecificQuoteId) Then
-                    'Then this is regular ShipTo
-                    'It must be validated
-                Else
-                    'this is a quote specific ship to 
-                    'The address will be populated to the sales order only
-                    If oShipTo.SpecificQuoteId > 0 Then
-                        bDropShip = True
+
+                Try
+                    If IsNothing(oShipTo.SpecificQuoteId) Then
+                        'Then this is regular ShipTo
+                        'It must be validated
+                    Else
+                        'this is a quote specific ship to 
+                        'The address will be populated to the sales order only
+                        If oShipTo.SpecificQuoteId > 0 Then
+                            bDropShip = True
+                        End If
                     End If
-                End If
+                Catch
+                    'no problem drop ship is false
+                End Try
+
             End If
 
             If bServiceLayer = True Then
