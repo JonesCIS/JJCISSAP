@@ -5222,7 +5222,7 @@ Next_Field:
                 If sSynch = "D" Then
                     oCISDLL2.HandleOneDealer(sCardCode, sShipTo, oCompany)
                 Else
-                    oCISDLL2.HandleOneBP(sCardCode, sShipTo, oCompany, "0", sErrMsg)
+                    oCISDLL2.HandleOneBP(sCardCode, sShipTo, oCompany, "0", sErrMsg, True)
                     If sErrMsg.Trim <> "" Then
                         oApplication.SetStatusBarMessage(sErrMsg, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
                         oApplication.MessageBox(sErrMsg)
