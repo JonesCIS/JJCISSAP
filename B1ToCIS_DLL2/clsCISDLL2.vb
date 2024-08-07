@@ -9177,7 +9177,7 @@ Next_line:
     Private Sub CreateNewBomAndAddToOrderSL(ByRef sBOM As String, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListItem(),
                                       ByRef dTotPrice As Double, ByRef dCost As Double, ByRef sLineDescription As String, lPrices As List(Of Double), oQuoteHeader As CIS_API.clsQuote,
                                       oOrderJS As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sTaxCode As String, dQtyDiv As Decimal, sBomTypeCIS As String, dConfigTotalPrice As Double, ByRef sAnswerText As String, Optional dictItemLabels As Dictionary(Of String, String) = Nothing)
-        Dim oThisLine As Jayrock.Json.JsonObject, DescriptionOverwrite As String, dQty As Double
+        Dim oThisLine As Jayrock.Json.JsonObject, DescriptionOverwrite As String, dQty, dUnitPrice As Double
         Dim SPItem As String, SPDescription As String, lInches As List(Of Double), lFeet As List(Of Double), lTotalFeet As List(Of Double), lQty As List(Of Double)
         Dim jsNotInBOM As JsonArray, jsNotInBOMLine As JsonObject, sUOM As String
         Dim smartpartArray As JsonArray, DocumentLines As JsonArray
@@ -9215,14 +9215,22 @@ Next_line:
         If sBOM <> "" Then
 
             If dLineTotPrice = 0 And dConfigTotalPrice > 0 Then
+
                 dLineTotPrice = dConfigTotalPrice
+
             End If
 
-            UpdateItemPriceSL(sBOM, sBOMUpdPr, dLineTotPrice)
+            If dQty > 1 Then
+                dUnitPrice = Math.Round(dLineTotPrice / dQty, 2)
+            Else
+                dUnitPrice = dLineTotPrice
+            End If
+
+            UpdateItemPriceSL(sBOM, sBOMUpdPr, dUnitPrice)
             sProductSpecs = GetProductSpecs(oProducListConfig.ConfigId)
 
 WriteOneLine:
-            AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dLineTotPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription, False, sProductSpecs)
+            AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dUnitPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription, False, sProductSpecs)
 
         End If
 
