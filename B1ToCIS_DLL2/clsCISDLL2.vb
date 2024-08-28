@@ -1004,8 +1004,6 @@ WriteOneLine:
 
             sLoc = "1.0"
 
-
-
             pfObj = loginPFApi(sPFDetails, slCreds)
 
             sLoc = "3.0"
@@ -4864,8 +4862,6 @@ Curr_return:
                 'Handle attachments
                 If bUpdate = False Then
                     Try
-
-
                         'may need to add support for updated docs
                         'Try
                         '    iAttachmentEntry = oOrderJS("AttachmentEntry") '"DocDueDate"
@@ -7961,7 +7957,7 @@ InvalidCustomer:
             Return jsObj
 
         Catch ex As Exception
-            Dim ex1 As New Exception("GetPFToken " & ex.Message)
+            Dim ex1 As New Exception("loginPFApi " & ex.Message & " " & sPFDetails.ToString)
             Throw ex1
         End Try
 
@@ -14047,6 +14043,7 @@ Next_Bom_Item:
                 End If
 
                 For i = 1 To iRAZB1QTY
+                    'Makes one order for each serialized item based on the quantity on the quote
                     oThisOrder = New JsonObject(oThisOrderBase)
                     oThisOrder("U_JC1_SerNbr") = sModelTag & iNextSerialNbr.ToString
                     '
@@ -14059,8 +14056,6 @@ Next_Bom_Item:
 
 
                 'oThisOrderBase = New JsonObject(oOrderJS)
-
-
                 sBody = oOrderJS.ToString
                 'sBody = JsonConvert.SerializeoThisect(oOrderJS, Formatting.Indented)
 
