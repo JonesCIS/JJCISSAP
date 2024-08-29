@@ -13,7 +13,7 @@ Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 Imports SAPbobsCOM
 Public Class clsCISDLL2
-    Public sVersion As String = "18.68"
+    Public sVersion As String = "18.69"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -118,8 +118,6 @@ Public Class clsCISDLL2
     Public SAPDBName As String
     Public sBOMUpdPr As String
     Public sBOMUpdCs As String
-    'This is to handle 
-
     Private dCISHdrDiscountPct As Double
     Public sBomUOM As String
     Public sUOMArray() As String
@@ -13954,6 +13952,7 @@ Next_Bom_Item:
         Dim aList As New ArrayList, oArray, oNewDocumentLines As Jayrock.Json.JsonArray, b1Draft As Boolean = False
         Dim sNextSerialNbr As String, iNextSerialNbr As Integer, sIncrementedNbr As String, iIncrementedNbr As Integer, iRAZB1QTY As Integer
         Dim sDocType As String, dDocTotal, dLineGross, dNewLineGross As Double, sSingleItem As String
+        Dim sGroupOrder As String
 
         Try
             b1Draft = False
@@ -14020,11 +14019,11 @@ Next_Bom_Item:
                         End If
                         'If sSingleItem <> "Y" Then
                         iLineQty = oOneDocLine("Quantity")
-                            iNewLineQty = iLineQty / iRAZB1QTY
-                            If iNewLineQty = 0 Then
-                                iNewLineQty = 1
-                            End If
-                            oOneDocLine("Quantity") = iNewLineQty
+                        iNewLineQty = iLineQty / iRAZB1QTY
+                        If iNewLineQty = 0 Then
+                            iNewLineQty = 1
+                        End If
+                        oOneDocLine("Quantity") = iNewLineQty
                         'End If
 
                     Next
@@ -14044,17 +14043,15 @@ Next_Bom_Item:
 
                 For i = 1 To iRAZB1QTY
                     'Makes one order for each serialized item based on the quantity on the quote
+                    sGroupOrder = i.ToString & " of " & iRAZB1QTY.ToString
                     oThisOrder = New JsonObject(oThisOrderBase)
                     oThisOrder("U_JC1_SerNbr") = sModelTag & iNextSerialNbr.ToString
-                    '
+                    oThisOrder("U_JC1_GroupOrder") = sModelTag & iNextSerialNbr.ToString
                     oJsonOrder = Get_PostJson("POST", "Orders", oThisOrder.ToString)
-
                     iNextSerialNbr += 1
                 Next
 
             Else
-
-
                 'oThisOrderBase = New JsonObject(oOrderJS)
                 sBody = oOrderJS.ToString
                 'sBody = JsonConvert.SerializeoThisect(oOrderJS, Formatting.Indented)
