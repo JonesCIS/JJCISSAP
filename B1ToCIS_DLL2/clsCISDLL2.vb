@@ -144,7 +144,8 @@ Public Class clsCISDLL2
     Public sCreditCheck As String
     Public bCreateSerNbrs As Boolean
     Public sSAPB1QTY As String
-    Public sRAZB1QTY As String
+    Public sBulkB1QTY As String
+    Public sBulkDocentry(0) As Integer
     Public sModelTag As String
     Public sModelTag2 As String
     Public iTotalTemplateLines, iNewTemplateLines As Integer
@@ -4539,7 +4540,7 @@ Curr_return:
         Dim oAttach2 As SAPbobsCOM.Attachments2
         Dim oBomContents As CIS_API.clsProductListQuestion()
         Dim arTempBytes As Byte(), sBody As String
-        Dim sAttachmentFtr As String, iAttachmentEntry As Integer
+        Dim sAttachmentFtr As String, iAttachmentEntry, i2 As Integer
 
 
         dtstart = Now
@@ -4888,7 +4889,6 @@ Curr_return:
 
                         tMsg = " t0.1.3 Service Layer - Attachments: "
 
-
                         sMethod = "Post"
                         sCommand = "Attachments2"
 
@@ -4912,14 +4912,13 @@ Curr_return:
                             iAttachmentEntry = CInt(oJsonData("AbsoluteEntry").ToString)
 
                             'Update the attachment id field in the order/quote header
-                            sMethod = "PATCH"
-                            If bB1Quote Then
-                                sCommand = "Quotations(" & sDocentry & ")"
+                            If sBulkDocentry.Count > 0 Then
+                                For i2 = 0 To sBulkDocentry.Count - 1
+                                    oResult = UpdateAttachmentField(bB1Quote, sBulkDocentry(i2), iAttachmentEntry)
+                                Next
                             Else
-                                sCommand = "Orders(" & sDocentry & ")"
+                                oResult = UpdateAttachmentField(bB1Quote, sDocentry, iAttachmentEntry)
                             End If
-                            sBody = "{""AttachmentEntry"":""" & iAttachmentEntry.ToString & """}"
-                            oResult = Get_PostJson(sMethod, sCommand, sBody)
 
                         ElseIf Not IsNothing(oAttachBody) Then
 
@@ -5211,6 +5210,23 @@ return_success:
         End Try
 
     End Function
+    Private Function UpdateAttachmentField(bB1Quote As Boolean, sDocEntry As String, iAttachmentEntry As Integer) As JsonObject
+        'Update the attachment id field in the order/quote header
+        Dim sCommand, sBody As String, oResult As JsonObject
+        Dim sMethod As String
+
+        sMethod = "PATCH"
+        If bB1Quote Then
+            sCommand = "Quotations(" & sDocEntry & ")"
+        Else
+            sCommand = "Orders(" & sDocEntry & ")"
+        End If
+        sBody = "{""AttachmentEntry"":""" & iAttachmentEntry.ToString & """}"
+        oResult = Get_PostJson(sMethod, sCommand, sBody)
+        Return oResult
+    End Function
+
+
     Private Sub HandleSpecialProductionOrder(sDocnum As String, sDocEntry As String, bUpdate As Boolean, sDate As String)
         Dim oProductionOrderJS As Jayrock.Json.JsonObject, sAbsoluteEntry, sBody, ItemNo As String, dQty As Double
         Dim oContent As CIS_API.clsProductListQuestion
@@ -8426,9 +8442,16 @@ InvalidCustomer:
                         sModelTag = oProducListConfig.ModelTag1
                         sModelTag2 = oProducListConfig.ModelTag2
 
+                        Dim bSkip As Boolean
                         If UCase(sCompanyCustomized) = "RAZ" And i = 1 Then
-                            sRAZB1QTY = oProducListConfig.Quantity.ToString
-
+                            sBulkB1QTY = oProducListConfig.Quantity.ToString
+                        Else
+                            'bSkip = False
+                            'bSkip = True
+                            'If bSkip = False Then
+                            '    sCompanyCustomized = "RAZ"
+                            '    sBulkB1QTY = 2
+                            'End If
                         End If
 
 
@@ -13950,7 +13973,7 @@ Next_Bom_Item:
         Dim oThisOrder, oThisOrderBase, oThisDocLine As Jayrock.Json.JsonObject, oThisArray, oDocumentLines, oDocumentAdditionalExpenses As JsonArray
         Dim oMember As Jayrock.Json.JsonMember, sKey As String, sCreateDraft As String = ""
         Dim aList As New ArrayList, oArray, oNewDocumentLines As Jayrock.Json.JsonArray, b1Draft As Boolean = False
-        Dim sNextSerialNbr As String, iNextSerialNbr As Integer, sIncrementedNbr As String, iIncrementedNbr As Integer, iRAZB1QTY As Integer
+        Dim sNextSerialNbr As String, iNextSerialNbr As Integer, sIncrementedNbr As String, iIncrementedNbr As Integer, iBulkB1QTY As Integer
         Dim sDocType As String, dDocTotal, dLineGross, dNewLineGross As Double, sSingleItem As String
         Dim sGroupOrder As String
 
@@ -13985,14 +14008,14 @@ Next_Bom_Item:
 
                 'oThisOrderBase("Confirmed") = "N"
                 Try
-                    iRAZB1QTY = CInt(sRAZB1QTY)
-                    If iRAZB1QTY = 0 Then
-                        iRAZB1QTY = 1
+                    iBulkB1QTY = CInt(sBulkB1QTY)
+                    If iBulkB1QTY = 0 Then
+                        iBulkB1QTY = 1
                     End If
                 Catch ex As Exception
-                    iRAZB1QTY = 1
+                    iBulkB1QTY = 1
                 End Try
-                iNextSerialNbr = IncrementSerNbr(iRAZB1QTY)
+                iNextSerialNbr = IncrementSerNbr(iBulkB1QTY)
 
                 oThisOrderBase = New JsonObject(oOrderJS) 'This might fail sometimes??
                 If b1Draft Then
@@ -14006,10 +14029,11 @@ Next_Bom_Item:
                     oThisOrderBase("U_OT_Acc") = "N"
                     oThisOrderBase("U_OT_Unsch") = "Y"
                 End If
-                If iRAZB1QTY > 1 Then
+                If iBulkB1QTY > 1 Then
                     'The quantities are multiplied and must be divided.
                     oNewDocumentLines = oThisOrderBase("DocumentLines")
                     oDocumentAdditionalExpenses = oThisOrderBase("DocumentAdditionalExpenses")
+
 
                     For iLineCount = 0 To oNewDocumentLines.Count - 1
 
@@ -14019,7 +14043,7 @@ Next_Bom_Item:
                         End If
                         'If sSingleItem <> "Y" Then
                         iLineQty = oOneDocLine("Quantity")
-                        iNewLineQty = iLineQty / iRAZB1QTY
+                        iNewLineQty = iLineQty / iBulkB1QTY
                         If iNewLineQty = 0 Then
                             iNewLineQty = 1
                         End If
@@ -14032,7 +14056,7 @@ Next_Bom_Item:
                         oOneDocLine = oDocumentAdditionalExpenses(iLineCount)
                         dLineGross = oOneDocLine("LineGross")
                         If dLineGross > 0 Then
-                            dNewLineGross = dLineGross / iRAZB1QTY
+                            dNewLineGross = dLineGross / iBulkB1QTY
                             oOneDocLine("LineGross") = dNewLineGross
                         End If
 
@@ -14041,16 +14065,19 @@ Next_Bom_Item:
 
                 End If
 
-                For i = 1 To iRAZB1QTY
+                ReDim sBulkDocentry(iBulkB1QTY - 1)
+                Dim i2 As Integer
+                For i = 1 To iBulkB1QTY
                     'Makes one order for each serialized item based on the quantity on the quote
-                    sGroupOrder = i.ToString & " of " & iRAZB1QTY.ToString
+                    sGroupOrder = i.ToString & " of " & iBulkB1QTY.ToString
                     oThisOrder = New JsonObject(oThisOrderBase)
                     oThisOrder("U_JC1_SerNbr") = sModelTag & iNextSerialNbr.ToString
-                    oThisOrder("U_JC1_GroupOrder") = sModelTag & iNextSerialNbr.ToString
+                    oThisOrder("U_JC1_GroupOrder") = sGroupOrder
                     oJsonOrder = Get_PostJson("POST", "Orders", oThisOrder.ToString)
+                    i2 = i - 1
+                    sBulkDocentry(i2.ToString) = oJsonOrder("DocEntry").ToString
                     iNextSerialNbr += 1
                 Next
-
             Else
                 'oThisOrderBase = New JsonObject(oOrderJS)
                 sBody = oOrderJS.ToString
