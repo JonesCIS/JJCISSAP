@@ -13,7 +13,7 @@ Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 Imports SAPbobsCOM
 Public Class clsCISDLL2
-    Public sVersion As String = "18.69"
+    Public sVersion As String = "18.70"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -125,6 +125,7 @@ Public Class clsCISDLL2
     Public bCISGetForSL As Boolean
     Public bValidateCfg As Boolean
     Public sFirstItemCode As String = ""
+    Dim sFirstItemUOM As String = ""
     Private bBuy As Boolean = False
     Const ERROR_BATCH_FAILURE = -6
     Const ERROR_FATAL = -99
@@ -9567,7 +9568,7 @@ WriteOneLine:
 
                                         If sItemGroup = FIRSTITEMGROUP And sFirstItemGroup = "" Then
                                             'Look up the item group of the first item to use on BOM
-                                            ValidateItemCode(sItemCode.Trim, oCompany, sFirstItemGroup)
+                                            ValidateItemCode(sItemCode.Trim, oCompany, sFirstItemGroup, sFirstItemUOM)
                                             sFirstItemCode = sItemCode
                                         End If
 
@@ -9719,8 +9720,6 @@ WriteOneLine:
 
 
                                                 End Select
-
-
 
                                             Next
 
@@ -10221,7 +10220,6 @@ next_seg:
                 ItemCode = jsObject("ItemCode")
                 Exit For
             End If
-
 
         Next
         Return ItemCode.Trim
@@ -11566,6 +11564,7 @@ Next_Bom_Item:
         Dim iUOMGroup As Integer, sItemGroup As String, sJC1ConfigID As String
         Dim sBin, sBinWhs, sPath, ar() As String, iBin As Integer, jsBin As JsonObject, jsBinArray As JsonArray
         Dim sMethod, sCommand As String, oWhsArray As JsonArray, oWhsInfo, jsItemPatch, jsBinItem As JsonObject
+        Dim DefaultPurchasingUoMEntry, DefaultPurchasingUoMEntry As String
 
 
         If IsNothing(sAnswerText) Then
@@ -11708,6 +11707,9 @@ Next_Bom_Item:
                 jsOITM("U_JC1ConfigID") = sJC1ConfigID
 
 
+                If IsNumeric(sFirstItemGroup) And sUOM = "" Then
+                    sUOM = sFirstItemUOM
+                End If
                 If sUOM.Trim <> "" Then
                     jsOITM("SalesUnit") = sUOM
                     jsOITM("PurchaseUnit") = sUOM
@@ -11921,8 +11923,9 @@ Next_Bom_Item:
                             oItem.ManageBatchNumbers = oItemDefault.ManageBatchNumbers
                             oItem.ManageSerialNumbers = oItemDefault.ManageSerialNumbers
                             oItem.UoMGroupEntry = oItemDefault.UoMGroupEntry
-                            oItem.SalesUnit = oItemDefault.SalesUnit
-                            sUOM = oItemDefault.SalesUnit
+                            'oItem.SalesUnit = oItemDefault.SalesUnit
+                            oItem.DefaultPurchasingUoMEntry = oItemDefault.DefaultPurchasingUoMEntry
+                            oItem.DefaultSalesUoMEntry = oItemDefault.DefaultSalesUoMEntry
                         Else
                             Dim ex As New Exception("Series item: " & sFirstItemCode & " not found in B1")
                             Throw ex
@@ -11939,15 +11942,15 @@ Next_Bom_Item:
 
                 'description = oProducListConfig.ModelName & " - " & sItem as string
                 oItem.ItemName = sDescription
-                If UOMGroup.Trim <> "" Then
-                    iUOMGroup = getUOMGroup(UOMGroup)
-                    oItem.UoMGroupEntry = iUOMGroup
-                End If
-                If sUOM.Trim <> "" Then
-                    oItem.SalesUnit = sUOM
-                    oItem.PurchaseUnit = sUOM
-                    oItem.InventoryUOM = sUOM
-                End If
+                'If UOMGroup.Trim <> "" Then
+                '    iUOMGroup = getUOMGroup(UOMGroup)
+                '    oItem.UoMGroupEntry = iUOMGroup
+                'End If
+                'If sUOM.Trim <> "" Then
+                '    oItem.SalesUnit = sUOM
+                '    oItem.PurchaseUnit = sUOM
+                '    oItem.InventoryUOM = sUOM
+                'End If
 
                 msg = "1.2.9"
 
@@ -13880,12 +13883,12 @@ Next_Bom_Item:
     End Sub
     Private Function CheckForInvalidPartNumber(oBOM As SAPbobsCOM.ProductTrees, oCompany As SAPbobsCOM.Company) As String
 
-        Dim i As Integer, spartnumber As String, bOK As Boolean, sPartList As String, sThisItemGroup As String
+        Dim i As Integer, spartnumber As String, bOK As Boolean, sPartList As String, sThisItemGroup, sThisItemUOM As String
 
         For i = 0 To oBOM.Items.Count - 1
             oBOM.Items.SetCurrentLine(i)
             spartnumber = oBOM.Items.ItemCode
-            bOK = ValidateItemCode(spartnumber, oCompany, sThisItemGroup)
+            bOK = ValidateItemCode(spartnumber, oCompany, sThisItemGroup, sThisItemUOM)
             If bOK = False Then
                 sPartList &= spartnumber & ";"
 
@@ -13898,32 +13901,34 @@ Next_Bom_Item:
 
 
     End Function
-    Private Function ValidateItemCode(ByVal sItemCode As String, oCompany As SAPbobsCOM.Company, ByRef sThisItemGroup As String) As Boolean
+    Private Function ValidateItemCode(ByVal sItemCode As String, oCompany As SAPbobsCOM.Company, ByRef sThisItemGroup As String, ByRef sThisItemUOM As String) As Boolean
         Dim oRecset As SAPbobsCOM.Recordset, ssql As String, iCount As Integer
-        Dim sCommand As String, jsObj, jsItem As JsonObject, jsArr As JsonArray, sBomItemGrp As String
+        Dim sCommand As String, jsObj, jsItem As JsonObject, jsArr As JsonArray, sBomItemGrp, sUOM As String
 
         Try
 
             sThisItemGroup = ""
             sBomItemGrp = ""
+            sThisItemUOM = ""
 
             If bServiceLayer = False Then
 
                 oRecset = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
-                ssql = "select ""ItemCode"", ""ItmsGrpCod"", ""U_JC1_BOMItmGrp"" from oitm where ""ItemCode"" =  '" & sItemCode & "'"
+                ssql = "select ""ItemCode"", ""ItmsGrpCod"", ""U_JC1_BOMItmGrp"", ""InvntryUOM"" from oitm where ""ItemCode"" =  '" & sItemCode & "'"
                 oRecset.DoQuery(ssql)
                 iCount = oRecset.RecordCount
 
                 If iCount > 0 Then
                     sThisItemGroup = oRecset.Fields.Item(1).Value
                     sBomItemGrp = oRecset.Fields.Item(2).Value
+                    sUOM = oRecset.Fields.Item(3).Value
                 Else
                     Return False
                 End If
 
             Else
-                sCommand = "Items('" & sItemCode & "')?$select=ItemCode,ItemsGroupCode, U_JC1_BOMItmGrp"
+                sCommand = "Items('" & sItemCode & "')?$select=ItemCode,ItemsGroupCode, U_JC1_BOMItmGrp,InventoryUOM "
                 jsItem = Get_PostJson("GET", sCommand)
                 'jsArr = jsObj("value")
                 'If jsArr.Count = 0 Then
@@ -13934,6 +13939,8 @@ Next_Bom_Item:
                 '    jsItem = jsArr(0)
                 sItemCode = jsItem("ItemCode")
                 sThisItemGroup = jsItem("ItemsGroupCode").ToString
+                sUOM = jsItem("InventoryUOM")
+                sThisItemUOM = sUOM
                 sBomItemGrp = jsItem("U_JC1_BOMItmGrp")
                 If IsNothing(sBomItemGrp) Then
                     sBomItemGrp = ""
@@ -13947,6 +13954,7 @@ Next_Bom_Item:
                 If IsNumeric(sBomItemGrp) Then
                     If CInt(sBomItemGrp) <> 0 Then
                         sThisItemGroup = sBomItemGrp
+
                     End If
                 End If
             End If

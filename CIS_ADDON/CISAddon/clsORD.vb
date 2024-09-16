@@ -7571,7 +7571,7 @@ SLBOM:
 
                         End If
 
-                        If sUOM.Trim <> "" And bVndMkBuy = False Then
+                        If sUOM.Trim <> "" Then
                             oCol = oMatrix.Columns.Item("1470002145")
                             oEdit = oCol.Cells.Item(iRow).Specific
                             Try
