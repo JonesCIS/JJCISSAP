@@ -13,7 +13,7 @@ Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 Imports SAPbobsCOM
 Public Class clsCISDLL2
-    Public sVersion As String = "18.70"
+    Public sVersion As String = "18.71"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -11564,8 +11564,6 @@ Next_Bom_Item:
         Dim iUOMGroup As Integer, sItemGroup As String, sJC1ConfigID As String
         Dim sBin, sBinWhs, sPath, ar() As String, iBin As Integer, jsBin As JsonObject, jsBinArray As JsonArray
         Dim sMethod, sCommand As String, oWhsArray As JsonArray, oWhsInfo, jsItemPatch, jsBinItem As JsonObject
-        Dim DefaultPurchasingUoMEntry, DefaultPurchasingUoMEntry As String
-
 
         If IsNothing(sAnswerText) Then
             sAnswerText = ""
@@ -11710,11 +11708,11 @@ Next_Bom_Item:
                 If IsNumeric(sFirstItemGroup) And sUOM = "" Then
                     sUOM = sFirstItemUOM
                 End If
-                If sUOM.Trim <> "" Then
-                    jsOITM("SalesUnit") = sUOM
-                    jsOITM("PurchaseUnit") = sUOM
-                    jsOITM("InventoryUOM") = sUOM
-                End If
+                'If sUOM.Trim <> "" Then
+                '    jsOITM("SalesUnit") = sUOM
+                '    jsOITM("PurchaseUnit") = sUOM
+                '    jsOITM("InventoryUOM") = sUOM
+                'End If
 
 
                 If bIntegration = True And sIntegration = "BXP" Then
@@ -11852,6 +11850,11 @@ Next_Bom_Item:
                             oItem.PurchaseItem = BoYesNoEnum.tNO
                     End Select
 
+                    If IsNumeric(sFirstItemGroup) And sUOM = "" Then
+                        If sCompanyCustomized = "EVENLITE" Then
+                            sUOM = "pcs"
+                        End If
+                    End If
 
 
                     If bVndMkBuy Then
