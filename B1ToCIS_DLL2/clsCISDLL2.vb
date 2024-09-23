@@ -13,7 +13,7 @@ Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 Imports SAPbobsCOM
 Public Class clsCISDLL2
-    Public sVersion As String = "18.71"
+    Public sVersion As String = "18.73"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -9298,6 +9298,7 @@ WriteOneLine:
         Dim sTempItem As String
         Dim sNewItemCode As String
 
+        bBuy = False
         sBOM = ""
         If IsNothing(sUOM) Then
             sUOM = ""
@@ -11564,6 +11565,10 @@ Next_Bom_Item:
         Dim iUOMGroup As Integer, sItemGroup As String, sJC1ConfigID As String
         Dim sBin, sBinWhs, sPath, ar() As String, iBin As Integer, jsBin As JsonObject, jsBinArray As JsonArray
         Dim sMethod, sCommand As String, oWhsArray As JsonArray, oWhsInfo, jsItemPatch, jsBinItem As JsonObject
+        Dim sUOMName As String = ""
+
+        msg = "1.2.7"
+
 
         If IsNothing(sAnswerText) Then
             sAnswerText = ""
@@ -11857,10 +11862,6 @@ Next_Bom_Item:
                     End If
 
 
-                    If bVndMkBuy Then
-
-                    End If
-
                     oItem.UserFields.Fields.Item("U_JC1_Standalone").Value = "N"
 
                     msg = "1.2.5"
@@ -11910,8 +11911,6 @@ Next_Bom_Item:
                 msg = "1.2.6"
 
                 If bVndMkBuy Then
-                    msg = "1.2.7"
-
                     'try to  look up series item for defaults
                     If sFirstItemCode.Trim <> "" Then
                         If oItemDefault.GetByKey(sFirstItemCode) Then
@@ -11929,6 +11928,8 @@ Next_Bom_Item:
                             'oItem.SalesUnit = oItemDefault.SalesUnit
                             oItem.DefaultPurchasingUoMEntry = oItemDefault.DefaultPurchasingUoMEntry
                             oItem.DefaultSalesUoMEntry = oItemDefault.DefaultSalesUoMEntry
+
+                            getUOMInfo(sFirstItemCode, sUOM, sUOMName)
                         Else
                             Dim ex As New Exception("Series item: " & sFirstItemCode & " not found in B1")
                             Throw ex
@@ -11945,15 +11946,6 @@ Next_Bom_Item:
 
                 'description = oProducListConfig.ModelName & " - " & sItem as string
                 oItem.ItemName = sDescription
-                'If UOMGroup.Trim <> "" Then
-                '    iUOMGroup = getUOMGroup(UOMGroup)
-                '    oItem.UoMGroupEntry = iUOMGroup
-                'End If
-                'If sUOM.Trim <> "" Then
-                '    oItem.SalesUnit = sUOM
-                '    oItem.PurchaseUnit = sUOM
-                '    oItem.InventoryUOM = sUOM
-                'End If
 
                 msg = "1.2.9"
 
@@ -12007,22 +11999,23 @@ Next_Bom_Item:
 
 
     End Sub
-    Private Function getUOMGroup(sUOMGroup As String) As Integer
+    Public Sub getUOMInfo(sItemCode As String, ByRef UOMCode As String, ByRef UOMName As String)
         Dim rs As SAPbobsCOM.Recordset, iUOMGroup As Integer, sSQL As String
         rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
 
-        sSQL = "SELECT T0.""UgpEntry"" FROM OUGP T0 WHERE UPPER(T0.""UgpCode"") = '" & UCase(sUOMGroup) & "'"
+        UOMCode = ""
+        UOMName = ""
+
+        sSQL = "SELECT T0.""ItemCode"", T2.""UomCode"", T2.""UomName"" FROM ""OITM""  T0 INNER JOIN ""OUGP""  T1 ON T0.""UgpEntry"" = T1.""UgpEntry"" INNER JOIN OUOM T2 ON T1.""BaseUom"" = T2.""UomEntry"" WHERE T0.""ItemCode"" = '" & UCase(sItemCode) & "'"
         rs.DoQuery(sSQL)
         If rs.RecordCount > 0 Then
-            iUOMGroup = rs.Fields.Item(0).Value
-        Else
-            iUOMGroup = -1
-
+            UOMCode = rs.Fields.Item(1).Value
+            UOMName = rs.Fields.Item(2).Value
         End If
 
-        Return iUOMGroup
 
-    End Function
+
+    End Sub
     Public Sub UpdateAndersonItemUDF(oOITM As SAPbobsCOM.Items, jsUDFArray As JsonArray)
         Dim i As Integer, sFieldName As String, sFieldValue As String, sUDFValue As String, jsOITM, sPrefix As String
         For i = 0 To oOITM.UserFields.Fields.Count - 1
@@ -12683,7 +12676,10 @@ Next_Bom_Item:
             sErrMsg = ""
             'Get CIS user id for the default sales rep
             '1. Has it been set up in B1
-            If SalesPersonCode = "-1" Then
+
+            If bSlsRepCk = False Then
+                oCustomer.SalesRepId = 0
+            ElseIf SalesPersonCode = "-1" Then
                 'Not in set in B1 so must be zero
                 oCustomer.SalesRepId = 0
             Else
@@ -13699,6 +13695,13 @@ Next_For:
 
 
                                     sItemCode = oProductListPartAggregate.ItemName
+                                    If bVndMkBuy Then
+                                        'omit the series item from the BOM
+                                        If sItemCode.Trim = sFirstItemCode Then
+                                            GoTo Next_Bom_Item
+                                        End If
+                                    End If
+
                                     'sItemCode = "TESTItem"
                                     dQuantity = oProductListPartAggregate.Quantity / dQtyDivide
                                     GetMetalMaxQty(oProductListPartAggregate, dQuantity, mmPieces, mmFeet, mmInches)
@@ -13918,7 +13921,7 @@ Next_Bom_Item:
 
                 oRecset = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
-                ssql = "select ""ItemCode"", ""ItmsGrpCod"", ""U_JC1_BOMItmGrp"", ""InvntryUOM"" from oitm where ""ItemCode"" =  '" & sItemCode & "'"
+                ssql = "select ""ItemCode"", ""ItmsGrpCod"", ""U_JC1_BOMItmGrp"", ""InvntryUom"" from oitm where ""ItemCode"" =  '" & sItemCode & "'"
                 oRecset.DoQuery(ssql)
                 iCount = oRecset.RecordCount
 
@@ -13931,7 +13934,7 @@ Next_Bom_Item:
                 End If
 
             Else
-                sCommand = "Items('" & sItemCode & "')?$select=ItemCode,ItemsGroupCode, U_JC1_BOMItmGrp,InventoryUOM "
+                sCommand = "Items('" & sItemCode & "')?$select=ItemCode,ItemsGroupCode, U_JC1_BOMItmGrp, InventoryUOM "
                 jsItem = Get_PostJson("GET", sCommand)
                 'jsArr = jsObj("value")
                 'If jsArr.Count = 0 Then

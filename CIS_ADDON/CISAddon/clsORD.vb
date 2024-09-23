@@ -7669,8 +7669,11 @@ OneLineOnly:
         oItem = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oItems)
 
         Try
-
-            iPriceList = CInt(sPriceList)
+            Try
+                iPriceList = CInt(sPriceList)
+            Catch ex As Exception
+                Exit Sub
+            End Try
 
             If oItem.GetByKey(sItem) Then
                 '1. Update the item with the current sales price for the given price list
