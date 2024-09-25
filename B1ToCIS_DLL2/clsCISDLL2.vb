@@ -13,7 +13,7 @@ Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 Imports SAPbobsCOM
 Public Class clsCISDLL2
-    Public sVersion As String = "18.74"
+    Public sVersion As String = "18.75"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -12974,7 +12974,7 @@ Next_Bom_Item:
             End If
 
             sCISLocale = "en-US"
-            If sB1CurrencyCode = "EUR" Or sB1CurrencyCode = "€" Then
+            If sB1CurrencyCode = "EUR" Or sB1CurrencyCode = "€" Or sB1CurrencyCode = "£" Then
 
                 If EURLocale.Trim = "" Then
                     sCISLocale = "en-IE"
@@ -13015,7 +13015,7 @@ Next_Bom_Item:
                 Else
                     Select Case sB1CurrencyCode
 
-                        Case "EUR", "€", "DKK", "SEK"
+                        Case "EUR", "€", "DKK", "SEK", "£"
                             If EURLocale.Trim = "" Then
                                 sCISLocale = "en-IE"
                             Else
