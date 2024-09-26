@@ -14933,26 +14933,30 @@ Next_Bom_Item:
 
     End Function
     Private Sub HandleOneLinePartCustom(oOrderSL As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, oProductListPartCustom As CIS_API.clsProductListPartCustom, ByRef bFirstLine As Boolean, sTaxCode As String, sWarehouse As String, dHdrDiscPct As Double, oQuoteHeader As CIS_API.clsQuote)
-        Dim dAdjustment As Double, blinefound As Boolean, sItemDescription As String
-
+        Dim dAdjustment As Double, blinefound As Boolean, sItemDescription, sItem As String
 
         If sCustCISItm.Trim = "" Then
             Dim ex As New Exception("B1 Configuration item CustCISItm must be set up to use custom items!")
             Throw ex
         End If
 
-        sItemDescription = RemoveHTMLTags(oProductListPartCustom.ItemDescription)
+        If sCustCISItm = "@CBM" Then
+            sItem = CreateBOM_Id(oCompany)
+        Else
+            sItem = sCustCISItm
+        End If
 
+        sItemDescription = RemoveHTMLTags(oProductListPartCustom.ItemDescription)
 
         dAdjustment = oProductListPartCustom.ItemAdjustmentPercent
 
         blinefound = SetCurrentLineSL(oOrderSL, oProductListPartCustom.QuoteProductId, oThisLine)
 
         If blinefound Then
-            UpdateLineFieldsSL(oOrderSL, oThisLine, sCustCISItm, sItemDescription, oProductListPartCustom.Quantity, oProductListPartCustom.BaseCost, oProductListPartCustom.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartCustom.Taxable, dHdrDiscPct, "", "", "", "", oQuoteHeader, oProductListPartCustom.ItemName, Nothing)
+            UpdateLineFieldsSL(oOrderSL, oThisLine, sItem, sItemDescription, oProductListPartCustom.Quantity, oProductListPartCustom.BaseCost, oProductListPartCustom.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartCustom.Taxable, dHdrDiscPct, "", "", "", "", oQuoteHeader, oProductListPartCustom.ItemName, Nothing)
         Else
 
-            AddOneLineSL(oOrderSL, oThisLine, bFirstLine, sCustCISItm.Trim, sItemDescription, oProductListPartCustom.Quantity, oProductListPartCustom.BaseCost, oProductListPartCustom.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartCustom.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartCustom.ItemName, Nothing, False, Nothing)
+            AddOneLineSL(oOrderSL, oThisLine, bFirstLine, sItem.Trim, sItemDescription, oProductListPartCustom.Quantity, oProductListPartCustom.BaseCost, oProductListPartCustom.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartCustom.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartCustom.ItemName, Nothing, False, Nothing)
         End If
 
     End Sub

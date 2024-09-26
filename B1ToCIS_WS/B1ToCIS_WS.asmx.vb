@@ -67,7 +67,6 @@ Public Class B1ToCIS_WS
     Private LocalFolder As String = ""
                     Dim lDiff2 As Long
     'Private oPerform As clsPerform
-
     'Private Shared logfile As New TextWriterTraceListener("C:\Users\Mel\Documents\2013\CIS\CIS_VB\B1ToCIS_WS\LogFile.txt")
 
     <WebMethod(Description:="Perform Operation")> _
