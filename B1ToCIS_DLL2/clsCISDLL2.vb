@@ -13,7 +13,7 @@ Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 Imports SAPbobsCOM
 Public Class clsCISDLL2
-    Public sVersion As String = "18.75"
+    Public sVersion As String = "18.76"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -149,6 +149,7 @@ Public Class clsCISDLL2
     Public sBulkDocentry(0) As Integer
     Public sModelTag As String
     Public sModelTag2 As String
+    Public sConfigItemComment As String
     Public iTotalTemplateLines, iNewTemplateLines As Integer
     Public bUnapproved As Boolean
     Public bSlsRepRef As Boolean
@@ -8280,6 +8281,7 @@ InvalidCustomer:
         Dim smartpartItem As JsonObject, sItem1 As String
         Dim sAltWH As String, sProductSpecs As String
         Dim bSingleItemBOM As Boolean, LinePrice As Double, oAggregate As CIS_API.clsProductListPartAggregate
+        Dim bSkip As Boolean
 
         ''Structure
         'For Each oProducListItem In oQuoteProductList.Contents
@@ -8306,6 +8308,7 @@ InvalidCustomer:
             dConfigTotalQty = 0
             sSAPB1QTY = "1"
             sModelTag = ""
+            sConfigItemComment = ""
             s = ""
             i = 0
             iTotalTemplateLines = 0
@@ -8442,8 +8445,8 @@ InvalidCustomer:
                         oProducListConfig = oProducListItem
                         sModelTag = oProducListConfig.ModelTag1
                         sModelTag2 = oProducListConfig.ModelTag2
+                        sConfigItemComment = oProducListConfig.ItemComment
 
-                        Dim bSkip As Boolean
                         If UCase(sCompanyCustomized) = "RAZ" And i = 1 Then
                             sBulkB1QTY = oProducListConfig.Quantity.ToString
                         Else
@@ -11924,6 +11927,7 @@ Next_Bom_Item:
                             oItem.InventoryItem = BoYesNoEnum.tYES
                             oItem.ManageBatchNumbers = oItemDefault.ManageBatchNumbers
                             oItem.ManageSerialNumbers = oItemDefault.ManageSerialNumbers
+                            oItem.ManageSerialNumbersOnReleaseOnly = oItemDefault.ManageSerialNumbersOnReleaseOnly
                             oItem.UoMGroupEntry = oItemDefault.UoMGroupEntry
                             'oItem.SalesUnit = oItemDefault.SalesUnit
                             oItem.DefaultPurchasingUoMEntry = oItemDefault.DefaultPurchasingUoMEntry
@@ -14006,6 +14010,7 @@ Next_Bom_Item:
                 ElseIf sCreateDraft = "Y" Then
                     'This customer always gets a draft
                     b1Draft = True
+                    b1Draft = True
                 End If
 
                 If b1Draft = False Then
@@ -15119,11 +15124,14 @@ Next_Bom_Item:
         If sCompanyCustomized = "RAZ" Then
 
             If oProductListPartAggregate.ItemComment <> "" Then
-                sText = oProductListPartAggregate.ItemComment
-                sText = sText.Replace("<p>", "")
-                sText = sText.Replace(";", "")
-                sText = sText.Replace("&nbsp", "</p>")
-                sText = sText.Replace("</p>", Chr(13))
+                sText = CleanCISText(oProductListPartAggregate.ItemComment)
+
+                'sText = oProductListPartAggregate.ItemComment
+                'sText = sText.Replace("<p>", "")
+                'sText = sText.Replace(";", "")
+                'sText = sText.Replace("&nbsp", "</p>")
+                'sText = sText.Replace("</p>", Chr(13))
+
                 ar = sText.Split(Chr(13))
                 For i = 0 To ar.Length - 1
                     sText2 = ar(i)
@@ -15183,7 +15191,20 @@ Next_Bom_Item:
         End If
 
     End Sub
+    Public Function CleanCISText(sTextIn As String) As String
+        Dim sText As String = ""
 
+        If Not IsNothing(sTextIn) Then
+            sText = sTextIn
+            sText = sText.Replace("<p>", "")
+            sText = sText.Replace(";", "")
+            sText = sText.Replace("&nbsp", "</p>")
+            sText = sText.Replace("</p>", Chr(13))
+        End If
+
+        Return sText
+
+    End Function
     Public Sub CreateItem(oCompany As SAPbobsCOM.Company, sItemCode As String, sDescription As String, ManageSerial As SAPbobsCOM.BoYesNoEnum, ManageBatch As SAPbobsCOM.BoYesNoEnum,
                        sJC1BOM As String, SmartPart As String, sBomWhse As String, HeaderFields As clsPPSOne.clsHeaderFields, ModelDescription As String, AnswerText As String, Optional PurchaseItem As SAPbobsCOM.BoYesNoEnum = BoYesNoEnum.tNO)
         Dim oItem As SAPbobsCOM.Items
@@ -15271,6 +15292,7 @@ Next_Bom_Item:
     End Function
     Private Sub UpdateLineFieldsSL(oOrderJS As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dHdrDiscpct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, sSmartDesc As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, oProducListConfig As CIS_API.clsProductListConfig, Optional bAlternate As Boolean = False, Optional bSingleItem As Boolean = False, Optional sProductSpecs As String = "")
         Dim dDiscPct As Double, sEndCust, sPO As String, dtShip As Date, iShippingCode As Integer, dPreTaxAdjTotal, dPreTaxTotal, dMarginRatio, dCalcPrice As Double
+        Dim sItemComment As String
 
         Try
 
@@ -15438,7 +15460,9 @@ Next_Bom_Item:
 
                 If Not IsNothing(oProducListConfig.ItemComment) Then
                     If sCompanyCustomized <> "RAZ" Then
-                        oThisLine.Add("U_JC1_ItemComment", oProducListConfig.ItemComment)
+                        sItemComment = CleanCISText(oProducListConfig.ItemComment)
+                        'sItemComment = sItemCode
+                        oThisLine.Add("U_JC1_CISComment", sItemComment)
                     End If
                 End If
 

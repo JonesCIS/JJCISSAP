@@ -521,7 +521,7 @@ Public Class clsORD
                     addField("RDR1", "JC1CISItm", "CIS Item Code", db_Alpha, 50, st_None, "", "", "")
                     addField("RDR1", "JC1_SerNbr", "CIS Serial Nbr", db_Alpha, 30, st_None, "", "", "")
                     AddAlphaField("RDR1", "JC1_SINGLEITEM", "CIS SINGLE ITEM", 1, "Y,N", "Yes, No", "N")
-                    addField("RDR1", "JC1_ItemComment", "CIS Item Comment", db_Alpha, 250, st_None, "", "", "")
+                    addField("RDR1", "JC1_CISComment", "CIS Item Comment", db_Memo, 100000000, st_None, "", "", "")
                     addField("RDR1", "JC1_ProductSpecs", "Product Specifications", db_Memo, 100000000, st_None, "", "", "")
                     'addField("RDR1", "JC1_CIS_MSRP", "CIS Line ID", db_Alpha, 30, st_None, "", "", "")
                     'addField("RDR1", "JC1CfgOK", "Configuration OK", db_Alpha, 254, st_None, "", "", "")
@@ -1218,7 +1218,6 @@ Public Class clsORD
             LoadMenu("Menus.xml")
 
 
-
             Msg$ = "Class_New.0.6a"
             If UCase(sCompanyCustomized) = "ONRITE" Then
                 'Do nothing
@@ -1242,22 +1241,33 @@ Public Class clsORD
                 'Do nothing
             Else
                 'Turn off ANDERSON Menus
-                oMenu = oApplication.Menus.Item("43525")
-                oMenuItem = oMenu.SubMenus.Item("JC1_CIS_11")
-                oMenuItem.Enabled = False
+                Try
+                    oMenu = oApplication.Menus.Item("43525")
+                    oMenuItem = oMenu.SubMenus.Item("JC1_CIS_11")
+                    oMenuItem.Enabled = False
+                Catch ex As Exception
+
+                End Try
+
             End If
 
             If UCase(sIntegration) = "PROCESSFORCE" Then
                 'Do nothing
             Else
                 'Turn off PROCESSFORCE Menus
-                oMenu = oApplication.Menus.Item("4352")
-                oMenuItem = oMenu.SubMenus.Item("JC1_CIS_20")
-                oMenuItem.Enabled = False
+                Try
+
+                Catch ex As Exception
+                    oMenu = oApplication.Menus.Item("4352")
+                    oMenuItem = oMenu.SubMenus.Item("JC1_CIS_20")
+                    oMenuItem.Enabled = False
+                End Try
+
             End If
 
 
             If bVndSmtPt = False Then
+                'Turn Off Vendor Smart Part
                 Try
                     oMenu = oApplication.Menus.Item("2048")
                     oMenuItem = oMenu.SubMenus.Item("JC1_CIS_08")
@@ -4395,7 +4405,6 @@ Next_Field:
         End If
 
         Try
-
 
             If oForm.TypeEx = "JC1_PrintCConf" Then
                 objPrintConf.SBO_ItemEvent(oForm, pVal, BubbleEvent)
