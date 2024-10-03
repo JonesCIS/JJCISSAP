@@ -6607,9 +6607,11 @@ Next_Field:
 
             rs.DoQuery(sSQL)
             If rs.RecordCount < 1 Then
-                sMsg = "No existing configuration line found for " & sItemCode
-                oApplication.SetStatusBarMessage(sMsg)
-                Exit Sub
+                If String.IsNullOrEmpty(sPreviousCID) Then
+                    sMsg = "No existing configuration line found for " & sItemCode
+                    oApplication.SetStatusBarMessage(sMsg)
+                    Exit Sub
+                End If
             Else
                 sPreviousCID = rs.Fields.Item(0).Value
                 If String.IsNullOrEmpty(sPreviousCID) Then

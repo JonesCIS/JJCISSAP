@@ -13,7 +13,7 @@ Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 Imports SAPbobsCOM
 Public Class clsCISDLL2
-    Public sVersion As String = "18.76"
+    Public sVersion As String = "18.77"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -1583,8 +1583,6 @@ next_item:
             End If
 
             sLoc = "3.1"
-
-
 
             cisPriceList = objparameters("pricelist")
             If IsNumeric(cisPriceList) Then
@@ -9384,6 +9382,7 @@ WriteOneLine:
                     Case CIS_API.ProductListItemType.QUESTION_TYPE
 
                         oProductListQuestion = oProductListItem
+                        If IsNothing(oProductListQuestion.Contents) Then GoTo Skip_no_Contents 
                         For Each oProductListItem2 In oProductListQuestion.Contents 'the item list for this question 
                             If oProductListItem2 Is Nothing Then
                                 GoTo next_item
@@ -9804,6 +9803,8 @@ WriteOneLine:
 
 next_item:
                         Next
+
+Skip_no_Contents:
 
                 End Select
 
@@ -10623,6 +10624,11 @@ Next_item1:
         Dim jsItem, jsBOM, ProductTreeStage As JsonObject, ProductTreeStages, ProductTreeLines As JsonArray
         Dim bAddBom As Boolean, sMethod, sItemCode2, sSmartpart As String, s, ar() As String
         Dim NewProductTreeLines As JsonArray
+
+        If bBuy = True Then
+            Exit Sub
+        End If
+
 
         sSmartpart = oProducListConfig.SmartPart.Trim()
 
@@ -12059,6 +12065,10 @@ Next_Bom_Item:
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
         Dim sItemCode, sCategory, s As String, dQuantity As Double
         Dim jsBom As JsonObject, ar() As String
+
+        If bBuy = True Then
+            Exit Sub
+        End If
 
         Try
             ar = oProducListConfig.SmartPart.Split("-")
