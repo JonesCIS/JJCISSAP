@@ -1951,9 +1951,7 @@ process:
                 dealeraccountnumber = objParameters("dealeraccountnumber").ToString
             End If
 
-
             CardCode = oCISDLL2.GetCardCodeAndPriceList(objParameters, PriceListToUse)
-
 
             Try
                 icustomerid = CInt(customerid)

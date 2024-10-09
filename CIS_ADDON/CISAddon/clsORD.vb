@@ -526,7 +526,7 @@ Public Class clsORD
                     'addField("RDR1", "JC1_CIS_MSRP", "CIS Line ID", db_Alpha, 30, st_None, "", "", "")
                     'addField("RDR1", "JC1CfgOK", "Configuration OK", db_Alpha, 254, st_None, "", "", "")
                     'addField("RDR1", "JC1CfgXM", "Configuration XML", db_Memo, 100000000, st_None, "", "", "")
-                    addField("RDR12", "JC1_CIS_IDS", "CIS ShipTo ID", db_Alpha, 30, st_None, "", "", "")
+                    addField("RDR12", "JC1_CIS_IDS", "CIS ShipTo ID", db_Alpha, 100, st_None, "", "", "")
                     addField("RDR12", "JC1_CIS_ZNS", "CIS ShipTo Zone", db_Alpha, 30, st_None, "", "", "")
                     'addField("RDR12", "JC1_CIS_IDB", "CIS BillTo ID", db_Alpha, 30, st_None, "", "", "")
                     'addField("RDR12", "JC1_CIS_ZNB", "CIS BillTo Zone", db_Alpha, 30, st_None, "", "", "")

@@ -503,12 +503,26 @@ Public Class clsCISDLL2
             Catch ex As Exception
                 'This would only happen if CardCode = "" - such as coming from modelbuilder/configurator
                 'If price list is blank but not customer then just use price list 1 - usually base price
+
+
                 PriceListToUse = "1"
             End Try
 
         End If
 
         Return CardCode
+
+
+
+        ''2 If CIS Calls with a valid price list then overwrite with that
+        'cisPriceList = objparameters("pricelist")
+        'If IsNumeric(cisPriceList) Then
+        '    sLoc = "3.2 "
+        '    If CInt(cisPriceList) > 0 Then
+        '        PricelistToUse = CInt(cisPriceList)
+        '    End If
+        'End If
+
 
     End Function
     Public Function CheckCadCode(CurrencyIn As String) As String
@@ -1517,6 +1531,7 @@ next_item:
 
             cardcode = GetCardCodeAndPriceList(objparameters, PricelistToUse)
 
+
             If sCompanyCustomized = "RAZ" Then
                 priceArray = GetRAZPriceListsForThisCustomer(cardcode)
             ElseIf bPriceAlt = True Then
@@ -1539,6 +1554,19 @@ next_item:
                 Catch ex As Exception
                     dealeraccount = String.Empty
                 End Try
+            End If
+
+            'If dealerid <> 1 And MSRP Not blank Then use MSRP
+            If dealerid <> 1 Then 'Check for MSRP
+                'The B1 config table entry will overwrite the web.config for iMSRP_PRICELIST
+                sLoc = "3.3 "
+                If IsNumeric(sMsrpPriceList) Then
+                    iMSRP_PRICELIST = sMsrpPriceList
+                End If
+
+                If iMSRP_PRICELIST > 0 Then
+                    PricelistToUse = iMSRP_PRICELIST.ToString
+                End If
             End If
 
             sLoc = "1.2"
@@ -1582,28 +1610,8 @@ next_item:
                 's = jsBP("PriceListNum").ToString
             End If
 
-            sLoc = "3.1"
-
-            cisPriceList = objparameters("pricelist")
-            If IsNumeric(cisPriceList) Then
-                If CInt(cisPriceList) > 0 Then
-                    PricelistToUse = CInt(cisPriceList)
-                End If
-            End If
 
 
-            sLoc = "3.2 "
-            '2. If dealerid <> 1 and MSRP not blank then use MSRP
-            If dealerid <> 1 Then 'Check for MSRP
-                'The B1 config table entry will overwrite the web.config for iMSRP_PRICELIST
-                If IsNumeric(sMsrpPriceList) Then
-                    iMSRP_PRICELIST = sMsrpPriceList
-                End If
-
-                If iMSRP_PRICELIST > 0 Then
-                    PricelistToUse = iMSRP_PRICELIST.ToString
-                End If
-            End If
 
             sLoc = "4"
             'sB1Currency = GetB1CurrencyFromLocale(currency, oCompany)
@@ -1923,7 +1931,7 @@ Skip_Item:
             strBatchRequest = sb.ToString
 
             xrate = GetExchangeRateSL(sB1Currency, dDate)
-            sContentType = "multipart/mixed;boundary=" & sBatchID
+            sContentType = "multipart/mixed; boundary=" & sBatchID
             dtstart2 = Now
             oJsonReturn = Get_PostJson("POST", "$batch", strBatchRequest, sContentType)
             'LogSeconds(dtstart2, "$batch")
@@ -9382,7 +9390,7 @@ WriteOneLine:
                     Case CIS_API.ProductListItemType.QUESTION_TYPE
 
                         oProductListQuestion = oProductListItem
-                        If IsNothing(oProductListQuestion.Contents) Then GoTo Skip_no_Contents 
+                        If IsNothing(oProductListQuestion.Contents) Then GoTo Skip_no_Contents
                         For Each oProductListItem2 In oProductListQuestion.Contents 'the item list for this question 
                             If oProductListItem2 Is Nothing Then
                                 GoTo next_item
