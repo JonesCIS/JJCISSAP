@@ -13,7 +13,7 @@ Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 Imports SAPbobsCOM
 Public Class clsCISDLL2
-    Public sVersion As String = "18.77"
+    Public sVersion As String = "18.78"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -12640,11 +12640,11 @@ Next_Bom_Item:
         Catch ex As Exception
         End Try
 
-        CISCustomerFieldsUpdate(oCompany, oCustomer, oBP.Address, oBP.Block, oBP.City, oBP.BillToState, oBP.ZipCode, oBP.Country, oBP.FreeText, oBP.ContactPerson, oBP.DiscountPercent, oBP.EmailAddress, oBP.Fax, Frozen, CardName, oBP.Phone1, oBP.ReferenceDetails, oBP.SalesPersonCode, ExternalReference1, ExternalReference2, ExternalReference3, sCurrency, sCISDealerID, sErrMsg, bAllowMultipleBillTos)
+        CISCustomerFieldsUpdate(oCompany, oCustomer, oBP.Address, oBP.Block, oBP.City, oBP.BillToState, oBP.ZipCode, oBP.Country, oBP.FreeText, oBP.ContactPerson, oBP.DiscountPercent, oBP.EmailAddress, oBP.Fax, Frozen, CardName, oBP.Phone1, oBP.ReferenceDetails, oBP.SalesPersonCode, ExternalReference1, ExternalReference2, ExternalReference3, sCurrency, sCISDealerID, sErrMsg, bAllowMultipleBillTos, oBP.PriceListNum)
 
     End Sub
     Private Sub CISCustomerFieldsUpdate(oCompany As SAPbobsCOM.Company, ByRef oCustomer As CIS_API.clsCustomer, Address As String, Block As String, City As String, BillToState As String, MailZipCode As String, Country As String, FreeText As String,
-                                         ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ExternalReference1 As String, ExternalReference2 As String, ExternalReference3 As String, sCurrency As String, sCISDealerID As String, ByRef sErrMsg As String, bAllowMultipleBillTos As Boolean)
+                                         ContactPerson As String, DiscountPercent As Double, EmailAddress As String, Fax As String, Frozen As SAPbobsCOM.BoYesNoEnum, CardName As String, Phone1 As String, ReferenceDetails As String, SalesPersonCode As Integer, ExternalReference1 As String, ExternalReference2 As String, ExternalReference3 As String, sCurrency As String, sCISDealerID As String, ByRef sErrMsg As String, bAllowMultipleBillTos As Boolean, iListNum As Integer)
         Dim s As String, CISUser, iCISDealerID As Integer, bFound As Boolean
 
         oCustomer.Address1 = Address
@@ -12680,6 +12680,12 @@ Next_Bom_Item:
             oCustomer.DealerId = 1
         Catch
         End Try
+
+        Try
+            oCustomer.PriceList = iListNum
+        Catch ex As Exception
+        End Try
+
 
         If UCase(sCompanyCustomized) = "RAZ" Or UCase(sCompanyCustomized) = "BOGEN" Then
             CISUser = HandleSalesRep(SalesPersonCode, oCompany)

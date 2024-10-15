@@ -4121,10 +4121,10 @@
   </wsdl:binding>
   <wsdl:service name="CIS_API5">
     <wsdl:port name="CIS_API5" binding="tns:CIS_API5">
-      <soap:address location="https://garyplattqb.cisuat2.com/webservices/cis_api5.asmx" />
+      <soap:address location="https://raz.quotebuilder.us/webservices/cis_api5.asmx" />
     </wsdl:port>
     <wsdl:port name="CIS_API51" binding="tns:CIS_API51">
-      <soap12:address location="https://garyplattqb.cisuat2.com/webservices/cis_api5.asmx" />
+      <soap12:address location="https://raz.quotebuilder.us/webservices/cis_api5.asmx" />
     </wsdl:port>
   </wsdl:service>
 </wsdl:definitions>
