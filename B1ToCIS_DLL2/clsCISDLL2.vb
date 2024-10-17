@@ -13,7 +13,7 @@ Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 Imports SAPbobsCOM
 Public Class clsCISDLL2
-    Public sVersion As String = "18.79"
+    Public sVersion As String = "18.80"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -12614,7 +12614,7 @@ Next_Bom_Item:
 
         ElseIf UCase(sCompanyCustomized) = "RAZ" Then
             Try
-                oCustomer.ExternalReference1 = oBP.PriceListNum
+                ExternalReference1 = oBP.PriceListNum
             Catch ex As Exception
                 End Try
 
