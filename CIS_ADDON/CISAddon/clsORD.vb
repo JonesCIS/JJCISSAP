@@ -467,6 +467,7 @@ Public Class clsORD
                     AddAlphaField("OITM", "JC1_FreightCode", "Freight Code", 50, "", "", "")
                     AddAlphaField("OITM", "JC1_UseExternalData", "CIS Use External Data", 1, "Y,N", "Yes, No", "Y")
                     AddAlphaField("OITM", "JC1_AltWH", "Alternate WH for Standalone Items", 50)
+                    addField("OITM", "JC1CfgID", "Configuration ID", db_Alpha, 254, st_None, "", "", "")
                     '
                     AddAlphaField("OPLN", "JC1_AutoPrice", "Auto-Update Price List", 1, "Y,N", "Yes, No", "N")
 
@@ -909,6 +910,7 @@ Public Class clsORD
             Else
                 bPriceLst = False
             End If
+            sPriceLst = sValue
 
             GetOneConfigRec("PriceAlt", sYN, sValue)
             If sYN = "Y" Then
@@ -4176,7 +4178,6 @@ Next_Field:
 
         SboGuiApi.Connect(sConnectionString)
 
-
         ' get an initialized application object
 
         oApplication = SboGuiApi.GetApplication()
@@ -6246,7 +6247,6 @@ Next_Field:
     End Sub
     Private Sub ConfiguratorButtonBOM(ByVal oForm As SAPbouiCOM.Form)
 
-
         Dim sOrder, sNowDate, sDate, sURL As String
         Dim sCID As String, oEdit As SAPbouiCOM.EditText ', uds As SAPbouiCOM.UserDataSource
         Dim oCombo As SAPbouiCOM.ComboBox
@@ -6353,7 +6353,7 @@ Next_Field:
 
 
     End Sub
-    Private Sub GetCurrentConfigurationBOM(ByVal oForm As SAPbouiCOM.Form, Optional bProdOrder As Boolean = False)
+    Private Sub GetCurrentConfigurationOITM(ByVal oForm As SAPbouiCOM.Form, Optional bProdOrder As Boolean = False)
         Dim sSQL, sXML, sDBConnStr, sCID, sBOM As String
         Dim Command1 As New System.Data.SqlClient.SqlCommand, DBConnection As System.Data.SqlClient.SqlConnection
         Dim SQLReader As System.Data.SqlClient.SqlDataReader, sPrice, sFormUserType As String, sEncryptedXML As String
@@ -6455,6 +6455,137 @@ Next_Field:
                 oForm.Items.Item("1").Click()
 
             End If
+
+        Catch ex As Exception
+
+            s = "GetCurrentConfigurationBOM " & ex.Message & " " & ex.StackTrace
+
+            Dim ex1 As New Exception(s)
+
+            Throw ex1
+        Finally
+            oForm.Freeze(False)
+        End Try
+
+
+    End Sub
+
+    Private Sub GetCurrentConfigurationBOM(ByVal oForm As SAPbouiCOM.Form, Optional bProdOrder As Boolean = False)
+        Dim sSQL, sXML, sDBConnStr, sCID, sBOM As String
+        Dim Command1 As New System.Data.SqlClient.SqlCommand, DBConnection As System.Data.SqlClient.SqlConnection
+        Dim SQLReader As System.Data.SqlClient.SqlDataReader, sPrice, sFormUserType As String, sEncryptedXML As String
+        Dim oFormUser As SAPbouiCOM.Form, AnswerLineText As String, dQty As Double
+        Dim oMenuItem As SAPbouiCOM.MenuItem, sb As StringBuilder
+        Dim dt As DataTable, tblresponse 'As com.decisiondesign.cisb1uat_dbserv.clsDataTableResponse
+        Dim oColXML, oCol As SAPbouiCOM.Column, oMatrix As SAPbouiCOM.Matrix, oEdit As SAPbouiCOM.EditText
+        Dim dMarkup, dUprice As Double, iid, iCurrentRow As Integer
+        Dim oCIS_API As CIS_API.CIS_API5, oConfigResponse As CIS_API.clsGetProductListResponse
+        Dim bFirstAdd As Boolean
+        Dim oPPSOne As clsPPSOne
+        Dim oProductList As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
+        Dim oProducListAggregate As CIS_API.clsProductListPartAggregate
+        Dim oProducListCustomPart As CIS_API.clsProductListPartCustom
+        Dim oProducListQuestion As CIS_API.clsProductListQuestion
+        Dim oProducListQuestionPart As CIS_API.clsProductListPartQuestion, dPrice, dCost As Double
+        Dim oProducListConfig As CIS_API.clsProductListConfig
+        Dim bAutoExpandItems As Boolean, oProductListPartQuestion As CIS_API.clsProductListPartQuestion
+        Dim oMaterial As clsPPSOne.clsMaterial
+        Dim oCAnswerText As CIS_API.CAnswerText
+        Dim sItemCode As String, dQuantity As Double
+        Dim oCell As SAPbouiCOM.Cell, oBtn As SAPbouiCOM.Button
+        Dim s As String
+        Dim o, o2 As Object, lPrices As List(Of Double), lInches As List(Of Double), lFeet As List(Of Double), lTotalFeet As List(Of Double), lQty As List(Of Double)
+        Dim dLprice As Double, iRow As Integer, oContents As CIS_API.clsProductListQuestion(), sUOM As String
+        Dim smartpartArray As JsonArray
+        Dim smartpartItem As JsonObject
+
+        Try
+
+            'oForm.Freeze(True)
+
+            oApplication.SetStatusBarMessage("Getting Configuration", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+
+
+            sFormUserType = "-" & oForm.TypeEx
+
+            Try
+                oFormUser = oApplication.Forms.GetFormByTypeAndCount(sFormUserType, oForm.TypeCount)
+            Catch
+
+
+                oMenuItem = oApplication.Menus.Item("6913")
+                oMenuItem.Activate()
+                oFormUser = oApplication.Forms.GetFormByTypeAndCount(sFormUserType, oForm.TypeCount)
+
+            End Try
+
+            sCID = oFormUser.Items.Item("U_JC1CfgID").Specific.value
+
+            oApplication.SetStatusBarMessage("Getting oCIS_API ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+
+            oCISDLL2.oApplication = oApplication
+
+            oCIS_API = oCISDLL2.GetCIS_Configuration(oCompany, sCID, oConfigResponse)
+
+            oApplication.SetStatusBarMessage("Getting Product List ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+
+            oProductList = oConfigResponse.productList
+
+            oProducListConfig = oProductList.Contents(0)
+
+            bAutoExpandItems = False 'oProducListConfig.AutoExpandItems()
+
+            dQty = 1
+
+            'If bVndSmtPt = True Then
+
+            '    'sBOM = oProducListConfig.SmartPart
+            '    'Public Shared Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), Optional iDealerId As Integer = 1) As String
+            '    sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, oContents, dPrice, dCost, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", Nothing)
+
+            'Else
+
+            'Standard B1 Bom
+
+            oApplication.SetStatusBarMessage("Get or Create BOM ", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+
+            sBOM = oCISDLL2.GetOrCreateBOM_API(oProducListConfig, oContents, dPrice, dCost, dQty, AnswerLineText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, False, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, 1, "", 1, "", lFeet, lInches, lTotalFeet, lQty, Nothing, sUOM, smartpartArray)
+
+            'End If
+
+            If oCISDLL2.bBuy Then
+
+                s = "Buy Item Created : " & sBOM & " : " & oProducListConfig.SmartPart
+
+                oApplication.SetStatusBarMessage(s, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+                oFormUser.Items.Item("U_JC1CfgID").Specific.value = ""
+                oApplication.MessageBox(s)
+
+            Else
+
+                oApplication.SetStatusBarMessage("Set Form", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+
+
+                If bProdOrder Then
+
+                    oForm.Items.Item("6").Specific.Value = sBOM
+
+                    oForm.Items.Item("12").Click()
+                Else
+                    If oForm.Mode <> fm_FIND_MODE Then
+                        oForm.Mode = fm_FIND_MODE
+                    End If
+
+                    oFormUser.Items.Item("U_JC1CfgID").Specific.value = ""
+                    oForm.Items.Item("4").Specific.Value = sBOM
+
+                    oForm.Items.Item("1").Click()
+
+                End If
+
+            End If
+
+
 
         Catch ex As Exception
 
@@ -9489,6 +9620,10 @@ Next_Expanded_Item:
 
     Private Sub oApplication_ReportDataEvent(ByRef eventInfo As SAPbouiCOM.ReportDataInfo, ByRef BubbleEvent As Boolean) Handles oApplication.ReportDataEvent
 
+    End Sub
+
+    Protected Overrides Sub Finalize()
+        MyBase.Finalize()
     End Sub
 
     Private Class OneConfig

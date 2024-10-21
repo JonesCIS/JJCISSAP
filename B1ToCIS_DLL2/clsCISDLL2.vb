@@ -13,7 +13,7 @@ Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 Imports SAPbobsCOM
 Public Class clsCISDLL2
-    Public sVersion As String = "18.80"
+    Public sVersion As String = "18.81"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -126,7 +126,7 @@ Public Class clsCISDLL2
     Public bValidateCfg As Boolean
     Public sFirstItemCode As String = ""
     Dim sFirstItemUOM As String = ""
-    Private bBuy As Boolean = False
+    Public bBuy As Boolean = False
     Const ERROR_BATCH_FAILURE = -6
     Const ERROR_FATAL = -99
     Const sBoundary = "JC156071383e77c"
@@ -11946,7 +11946,10 @@ Next_Bom_Item:
                             'oItem.SalesUnit = oItemDefault.SalesUnit
                             oItem.DefaultPurchasingUoMEntry = oItemDefault.DefaultPurchasingUoMEntry
                             oItem.DefaultSalesUoMEntry = oItemDefault.DefaultSalesUoMEntry
-
+                            Try
+                                oItem.UserFields.Fields.Item("U_ShipRules").Value = oItemDefault.UserFields.Fields.Item("U_ShipRules").Value
+                            Catch ex As Exception
+                            End Try
                             getUOMInfo(sFirstItemCode, sUOM, sUOMName)
                         Else
                             Dim ex As New Exception("Series item: " & sFirstItemCode & " not found in B1")
