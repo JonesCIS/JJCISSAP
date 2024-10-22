@@ -13,7 +13,7 @@ Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 Imports SAPbobsCOM
 Public Class clsCISDLL2
-    Public sVersion As String = "18.81"
+    Public sVersion As String = "18.82"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -7654,6 +7654,23 @@ InvalidCustomer:
         End Try
 
     End Function
+    Public Function GetPriceListName(oCompany As SAPbobsCOM.Company, sPricelist As String) As String
+        Dim sSQL, sListName As String, rs As SAPbobsCOM.Recordset
+
+        sListName = ""
+        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+        sSQL = " SELECT T0.""ListName"" FROM OPLN T0 WHERE T0.""ListNum"" = '" & sPricelist.Trim & "'"
+        rs.DoQuery(sSQL)
+        If rs.RecordCount < 1 Then
+            Dim ex As New Exception("GetPriceListName - Price List/Item Not Found! " & sPricelist.Trim)
+            Throw ex
+        Else
+            sListName = rs.Fields.Item(0).Value
+            Return sListName
+        End If
+
+    End Function
     Public Function GetPriceByListName(oCompany As SAPbobsCOM.Company, sPricelist As String, sItemCode As String) As Double
         Dim sSQL As String, rs As SAPbobsCOM.Recordset, dPrice As Double
 
@@ -12614,16 +12631,12 @@ Next_Bom_Item:
 
             ExternalReference1 = oBP.ChannelBP
 
-
         ElseIf UCase(sCompanyCustomized) = "RAZ" Then
             Try
-                ExternalReference1 = oBP.PriceListNum
+                ExternalReference1 = GetPriceListName(oCompany, oBP.PriceListNum.ToString)
             Catch ex As Exception
-                End Try
-
+            End Try
         End If
-
-
 
         CardName = oBP.CardName
         If IsNothing(CardName) Then
