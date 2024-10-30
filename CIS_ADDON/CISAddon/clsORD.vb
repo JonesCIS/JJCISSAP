@@ -5710,7 +5710,6 @@ Next_Field:
 
 
                         If UCase(sIntegration) = "PROCESSFORCE" Then
-                            '"btnCreatePfMfo"
                             oItem3 = oForm.Items.Add("btnCrtMfo", it_BUTTON)
                             oBtn = oItem3.Specific
                             oBtn.Caption = "Create Mfg Orders"
@@ -9128,7 +9127,7 @@ Next_Expanded_Item:
         oDT = oGrid.DataTable
 
         sSQL = "SELECT 'Y' ""Select"", T0.""DocNum"" ""Order"", T0.""DocEntry"" ""ID"", T0.""CardCode"" ""Customer"", T0.""CardName"" ""Name"", T0.""DocDate"" ""Date"", T0.""DocDueDate"" "
-        sSQL &= " FROM ORDR T0 Where T0.""DocStatus"" = 'O' "
+        sSQL &= " FROM ORDR T0 Where T0.""DocStatus"" = 'O' and T0.""Confirmed"" = 'Y'"
         sSQL &= " and Exists "
         sSQL &= " ( "
         sSQL &= " Select T1.""DocEntry"" "
@@ -9191,8 +9190,6 @@ Next_Expanded_Item:
                         SelectCol(oForm, uds.Value)
 
                 End Select
-
-
 
             End If
 
