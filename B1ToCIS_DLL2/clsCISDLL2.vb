@@ -13,7 +13,7 @@ Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 Imports SAPbobsCOM
 Public Class clsCISDLL2
-    Public sVersion As String = "18.83"
+    Public sVersion As String = "18.84"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -988,7 +988,7 @@ WriteOneLine:
         Dim iFieldValue, iMfoDocentry As Integer, dFieldValue, dFeet, dInches As Double, sItemCode As String, bFirstItem As Boolean
         Dim jsNewMFO As JsonObject, oMsgArray As JsonArray, oMsg As JsonObject
         Dim updatedB1Order, jsProductionProcess As Json.JsonObject, sRqDate As String, dtRqDate As Date
-        Dim objReturn As JsonObject, docDueDate As Date, LineNum As Integer, sLoc As String = "", sOneMsg As String
+        Dim objReturn As JsonObject, docDueDate As Date, LineNum As Integer, sLoc As String, sOneMsg As String
 
 
         'Called after new order has been created in B1
@@ -1003,7 +1003,7 @@ WriteOneLine:
             objReturn = New JsonObject
             oMsgArray = New JsonArray
 
-            '{"parameters":{"docentry":"202933"}}
+            '{"parameters":{"docentry":"131784"}}
             objparameters = obj("parameters")
             Try
                 DocEntry = objparameters("docentry").ToString
@@ -1025,7 +1025,6 @@ WriteOneLine:
 
             oCIS_API = Init_CIS_API_SL()
             InitConstantsSL()
-
 
             sLoc = "4.0"
 
@@ -1079,7 +1078,9 @@ WriteOneLine:
                 If String.IsNullOrEmpty(JC1CfgID) Then
                     GoTo NextSaleLine
                 End If
-                If IsProvisioned(DocEntry, i, iMfoDocentry) Then
+
+                LineNum = CInt(b1Line("LineNum").ToString)
+                If IsProvisioned(DocEntry, LineNum, iMfoDocentry) Then
                     GoTo NextSaleLine
                 End If
 
@@ -8001,7 +8002,7 @@ InvalidCustomer:
         End Try
 
     End Function
-    Public Function IsProvisioned(DocEntry As Integer, iLine As Integer, ByRef iMfoDocEntry As Integer) As Boolean
+    Public Function IsProvisioned(DocEntry As Integer, sLine As String, ByRef iMfoDocEntry As Integer) As Boolean
         Dim sCommand, sQuery As String, obj As Object
         Dim jsValues As JsonArray
         Dim jsBody As New JsonObject
@@ -8012,7 +8013,7 @@ InvalidCustomer:
         Try
             sCommand = "/api/SqlQuery"
             sQuery = "select ""DocEntry"", ""LineId"" from ""@CT_PF_MOR6"" where ""U_DocEntry"" = " & DocEntry.ToString
-            sQuery &= " and ""U_LineNo"" = " & iLine.ToString
+            sQuery &= " and ""U_LineNo"" = " & sLine
             jsBody("Query") = sQuery
             jsObj = Get_PostJson("POST", sCommand, jsBody.ToString, "application/json", 0, True)
             jsValues = jsObj("value")
@@ -13183,11 +13184,13 @@ Next_For:
         Dim oGetShipToResponse As CIS_API.clsGetShipToResponse
         Dim sShipToID As String, oUpdateShipToResponse As CIS_API.clsUpdateShipToResponse
         Dim iErr, iRet As Integer, sErr, s, s2 As String, schar As String, dVatRate As Double
-        Dim sSQL As String, rs As SAPbobsCOM.Recordset
+        Dim sSQL As String, rs As SAPbobsCOM.Recordset, sLoc As String
 
         schar = Chr(34)
 
         Try
+
+            sLoc = "1.0"
 
             'get the vat rate if needed
             dVatRate = 0
@@ -13206,6 +13209,8 @@ Next_For:
 
             'sCISCustId = oBP.UserFields.Fields.Item("U_JC1_CIS_Id").Value.ToString.Trim
 
+            sLoc = "2"
+
             For i = 0 To oBP.Addresses.Count - 1
                 oBP.Addresses.SetCurrentLine(i)
                 If oBP.Addresses.AddressType = SAPbobsCOM.BoAddressType.bo_ShipTo Then
@@ -13215,6 +13220,8 @@ Next_For:
                         GoTo Next_For
                     End If
 
+                    sLoc = "2." & i.ToString & " Name: " & s
+
                     s = oBP.Addresses.AddressName
                     s2 = s.Substring(0, 1)
                     If s2 = schar Then
@@ -13223,7 +13230,11 @@ Next_For:
 
                     sShipToID = CISShipToQuery(oCIS_API, sCISCustId, s, bIsDealer)
 
+                    sLoc = "2." & i.ToString & " Name: " & s & " " & sShipToID
+
                     If sShipToID.Trim <> "" Then
+
+                        sLoc = "2." & i.ToString & " Name: " & s & " " & sShipToID & " Update"
 
                         'Update Existing
                         oGetShipToResponse = oCIS_API.GetShipTo(sShipToID, Nothing)
@@ -13238,6 +13249,7 @@ Next_For:
                         End If
 
                     Else
+                        sLoc = "2." & i.ToString & " Name: " & s & " " & sShipToID & " Add"
                         'AddNew
                         oShipTo = New CIS_API.clsShipTo
                         CISShipToFields(oShipTo, oBP, sCISCustId, sCurrencyLocale, dVatRate)
@@ -13266,6 +13278,8 @@ Next_For:
 
             Next
 
+            sLoc = "3.0"
+
             If bSyncOne = True Then
                 'only for single update from form
                 'could cause bulk sync to run slow
@@ -13274,7 +13288,7 @@ Next_For:
 
 
         Catch ex As Exception
-            Dim ex1 As New Exception("Error in HandleShipto. " & ex.Message)
+            Dim ex1 As New Exception("Error in HandleShipto. " & sLoc & " " & ex.Message & " Stacktrace: " & ex.StackTrace)
             Throw ex1
         End Try
 
@@ -13455,7 +13469,8 @@ Next_For:
 
         Catch ex As Exception
 
-            Throw ex
+            Dim ex1 As New Exception("CheckCustomerShiptos: " & ex.Message & " " & ex.StackTrace)
+            Throw ex1
 
         End Try
 
