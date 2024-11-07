@@ -13,7 +13,7 @@ Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 Imports SAPbobsCOM
 Public Class clsCISDLL2
-    Public sVersion As String = "18.84"
+    Public sVersion As String = "18.85"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -13183,7 +13183,7 @@ Next_For:
         Dim oCreateShipToResponse As CIS_API.clsCreateShipToResponse
         Dim oGetShipToResponse As CIS_API.clsGetShipToResponse
         Dim sShipToID As String, oUpdateShipToResponse As CIS_API.clsUpdateShipToResponse
-        Dim iErr, iRet As Integer, sErr, s, s2 As String, schar As String, dVatRate As Double
+        Dim iErr, iRet As Integer, sErr, s, s2, sName As String, schar As String, dVatRate As Double
         Dim sSQL As String, rs As SAPbobsCOM.Recordset, sLoc As String
 
         schar = Chr(34)
@@ -13215,26 +13215,26 @@ Next_For:
                 oBP.Addresses.SetCurrentLine(i)
                 If oBP.Addresses.AddressType = SAPbobsCOM.BoAddressType.bo_ShipTo Then
 
-                    s = oBP.Addresses.AddressName
-                    If s.Trim = "" Then
+                    sName = oBP.Addresses.AddressName
+                    If sName.Trim = "" Then
                         GoTo Next_For
                     End If
 
                     sLoc = "2." & i.ToString & " Name: " & s
 
-                    s = oBP.Addresses.AddressName
-                    s2 = s.Substring(0, 1)
+                    sName = oBP.Addresses.AddressName
+                    s2 = sName.Substring(0, 1)
                     If s2 = schar Then
-                        s = s.Substring(1)
+                        sName = sName.Substring(1)
                     End If
 
-                    sShipToID = CISShipToQuery(oCIS_API, sCISCustId, s, bIsDealer)
+                    sShipToID = CISShipToQuery(oCIS_API, sCISCustId, sName, bIsDealer)
 
-                    sLoc = "2." & i.ToString & " Name: " & s & " " & sShipToID
+                    sLoc = "2." & i.ToString & " Name: " & sName & " " & sShipToID
 
                     If sShipToID.Trim <> "" Then
 
-                        sLoc = "2." & i.ToString & " Name: " & s & " " & sShipToID & " Update"
+                        sLoc = "2." & i.ToString & " Name: " & sName & " " & sShipToID & " Update"
 
                         'Update Existing
                         oGetShipToResponse = oCIS_API.GetShipTo(sShipToID, Nothing)
@@ -13244,12 +13244,12 @@ Next_For:
                         If oUpdateShipToResponse.success = True Then
                             'OK - Do Nothing
                         Else
-                            Dim ex As New Exception("Failed to update ShipTo for Customer" & oBP.CardCode & " " & oUpdateShipToResponse.message & " ShipToName: " & oBP.Addresses.AddressName)
+                            Dim ex As New Exception("Failed to update ShipTo for Customer" & oBP.CardCode & " " & oUpdateShipToResponse.message & " ShipToName: " & sName)
                             Throw ex
                         End If
 
                     Else
-                        sLoc = "2." & i.ToString & " Name: " & s & " " & sShipToID & " Add"
+                        sLoc = "2." & i.ToString & " Name: " & sName & " " & sShipToID & " Add"
                         'AddNew
                         oShipTo = New CIS_API.clsShipTo
                         CISShipToFields(oShipTo, oBP, sCISCustId, sCurrencyLocale, dVatRate)
@@ -13267,7 +13267,7 @@ Next_For:
 
                         Else
                             s = oCreateShipToResponse.message
-                            Dim ex As New Exception("Failed to add ShipTo for Customer" & oBP.CardCode & " " & oCreateShipToResponse.message & " ShipToName: " & oBP.Addresses.AddressName)
+                            Dim ex As New Exception("Failed to add ShipTo for Customer" & oBP.CardCode & " " & oCreateShipToResponse.message & " ShipToName: " & sName)
                             Throw ex
                         End If
 
@@ -13283,7 +13283,8 @@ Next_For:
             If bSyncOne = True Then
                 'only for single update from form
                 'could cause bulk sync to run slow
-                CheckCustomerShiptos(oCIS_API, oBP, sCISCustId, bIsDealer)
+
+                CheckCustomerShiptos(oCIS_API, oBP.Addresses, sCISCustId, bIsDealer)
             End If
 
 
@@ -13398,7 +13399,7 @@ Next_For:
     '    End If
 
     'End Sub
-    Public Sub CheckCustomerShiptos(oCIS_API As CIS_API.CIS_API5, oBP As SAPbobsCOM.BusinessPartners, sCISCustId As String, bIsDealer As Boolean)
+    Public Sub CheckCustomerShiptos(oCIS_API As CIS_API.CIS_API5, oBPAddresses As SAPbobsCOM.BPAddresses, sCISCustId As String, bIsDealer As Boolean)
         'Set any ShipTos in CIS that are not in B1 to inactive
 
         Try
@@ -13412,7 +13413,7 @@ Next_For:
             Dim oUpdateShipToResponse As CIS_API.clsUpdateShipToResponse
             Dim sCardCode As String
             Dim oCustomer As CIS_API.clsCustomer, IDList(), i As Integer
-            Dim oBPAddresses As SAPbobsCOM.BPAddresses
+
 
             FilterList(0) = New CIS_API.clsLocationFilter
             If sCISCustId <> "" Then
@@ -13441,11 +13442,10 @@ Next_For:
                 For Each oShipTo In oqryResponse.ShipTos
                     sShipName = oShipTo.ShipName
                     'If exists in B1 then no problem
-                    oBPAddresses = oBP.Addresses
                     bFound = False
-                    For i = 0 To oBP.Addresses.Count - 1
-                        oBP.Addresses.SetCurrentLine(i)
-                        If sShipName = oBP.Addresses.AddressName And oBP.Addresses.AddressType = BoAddressType.bo_ShipTo Then
+                    For i = 0 To oBPAddresses.Count - 1
+                        oBPAddresses.SetCurrentLine(i)
+                        If sShipName = oBPAddresses.AddressName And oBPAddresses.AddressType = BoAddressType.bo_ShipTo Then
                             bFound = True
                         End If
                     Next
@@ -13457,8 +13457,10 @@ Next_For:
                         If oUpdateShipToResponse.success = True Then
                             'OK - Do Nothing
                         Else
-                            Dim ex As New Exception("CheckCustomerShiptos: Failed to update ShipTo for Customer" & sCardCode & " " & oUpdateShipToResponse.message & " ShipToName: " & sShipName)
-                            Throw ex
+                            ''Just do nothing it just means that the shipto will continue to show in the drop down in CIS
+                            ''Not worth interuppting the process
+                            'Dim ex As New Exception("CheckCustomerShiptos: Failed to update ShipTo for Customer" & sCardCode & " " & oUpdateShipToResponse.message & " ShipToName: " & sShipName)
+                            'Throw ex
                         End If
                     End If
 
