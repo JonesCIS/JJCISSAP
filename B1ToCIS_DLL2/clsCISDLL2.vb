@@ -13,7 +13,7 @@ Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 Imports SAPbobsCOM
 Public Class clsCISDLL2
-    Public sVersion As String = "18.85"
+    Public sVersion As String = "18.86"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -13282,9 +13282,9 @@ Next_For:
 
             If bSyncOne = True Then
                 'only for single update from form
-                'could cause bulk sync to run slow
-
-                CheckCustomerShiptos(oCIS_API, oBP.Addresses, sCISCustId, bIsDealer)
+                'could cause bulk sync to run slow           
+                'Causes a lock up in CIS
+                'CheckCustomerShiptos(oCIS_API, oBP.Addresses, sCISCustId, bIsDealer)
             End If
 
 
