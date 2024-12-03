@@ -12,8 +12,10 @@ Imports Jayrock
 Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 Imports SAPbobsCOM
+Imports System.Text.RegularExpressions
+
 Public Class clsCISDLL2
-    Public sVersion As String = "18.86"
+    Public sVersion As String = "18.88"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -1508,6 +1510,7 @@ next_item:
         Dim sOld, sNew As String
         Dim bPriceCost As Boolean = False
         Dim priceArray As Dictionary(Of String, String)
+        Dim itemDiscount As Double, strItemDiscount As String
 
 
         Try
@@ -2184,7 +2187,9 @@ Skip_Item:
 
                             sLoc = "10.9 "
 
+
                             strPrice = jsResponse("Price").ToString
+                            '
                             sLoc = "10.9.0"
                             iPos = InStr(1, strPrice, "E", CompareMethod.Text)
                             sLoc = "10.9.00"
@@ -2223,7 +2228,23 @@ Skip_Item:
                             End If
                             sLoc = "10.9.4"
 
-                            customerPrice = price
+                            strItemDiscount = jsResponse("Discount").ToString
+                            itemDiscount = strItemDiscount
+                            If itemDiscount = 0 Then
+                                customerPrice = price
+                            Else
+                                itemDiscount = (100 - itemDiscount) / 100
+                                customerPrice = price * itemDiscount
+                            End If
+
+
+
+
+
+
+
+
+
 
                             sLoc = "10.9.5"
                             j = 2
@@ -6777,6 +6798,8 @@ InvalidCustomer:
         oClientFieldValues = oQuoteHeader.ClientFieldValues
         PostTaxAdjustments = oQuoteHeader.PostTaxAdjustments
         bOneOffBillTo = False
+
+
 
         Try
             If bUpdate = False Then
@@ -11720,12 +11743,14 @@ Next_Bom_Item:
                 jsOITM("U_JC1Synch") = "N"
                 jsOITM("U_JC1SMTPT") = sSmartPart
                 jsOITM("U_JC1_ModelID") = oProducListConfig.ModelId
-                If sCompanyCustomized = "ESPEN" Then
-                    jsOITM("U_GenericModel") = oProducListConfig.SmartPart
-                End If
+
                 jsOITM("U_JC1MDLDSC") = oProducListConfig.ModelDescription
                 jsOITM("U_JC1MDLNAME") = oProducListConfig.ModelName
                 jsOITM("U_JC1SMTPTDESC") = sSmartPartDesc
+                If sCompanyCustomized = "ESPEN" Then
+                    jsOITM("U_GenericModel") = oProducListConfig.SmartPart
+                    jsOITM("U_Enh_Desc") = sSmartPartDesc
+                End If
 
                 jsOITM("User_Text") = sAnswerText
                 jsOITM("U_JC1Answr") = sAnswerText
@@ -11926,7 +11951,7 @@ Next_Bom_Item:
                 oItem.UserFields.Fields.Item("U_JC1_ModelID").Value = oProducListConfig.ModelId
                 If sCompanyCustomized = "ESPEN" Then
                     oItem.UserFields.Fields.Item("U_GenericModel").Value = oProducListConfig.SmartPart
-                    'jsOITM("U_GenericModel") = oProducListConfig.ModelId
+                    oItem.UserFields.Fields.Item("U_Enh_Desc").Value = sSmartPartDesc
                 End If
                 msg = "1.2.5.3"
                 oItem.UserFields.Fields.Item("U_JC1MDLDSC").Value = oProducListConfig.ModelDescription
@@ -14144,18 +14169,55 @@ Next_Bom_Item:
                 End If
 
                 ReDim sBulkDocentry(iBulkB1QTY - 1)
-                Dim i2 As Integer
+                Dim i2 As Integer, sBatchID As String, sBatch, sContentType, strBatchRequest, strBodySeg As String
+                Dim sb As StringBuilder, oJsonReturn As JsonObject
+
+                sBatchID = "batch_36522ad7-fc75-4b56-8c71-56071383e77c"
+                sBatch = "--" & sBatchID
+                sb = New StringBuilder(sBatch)
+                sb.AppendLine(sBatch)
+                sBatch = sBatch & "--"
+                sb.AppendLine()
+
                 For i = 1 To iBulkB1QTY
                     'Makes one order for each serialized item based on the quantity on the quote
+                    sb.AppendLine("Content-Type: application/http")
+                    sb.AppendLine("Content-Transfer-Encoding:binary")
+                    sb.AppendLine()
+                    sb.AppendLine("POST Orders")
+                    sb.AppendLine()
+                    sb.AppendLine()
+
                     sGroupOrder = i.ToString & " of " & iBulkB1QTY.ToString
                     oThisOrder = New JsonObject(oThisOrderBase)
                     oThisOrder("U_JC1_SerNbr") = sModelTag & iNextSerialNbr.ToString
                     oThisOrder("U_JC1_GroupOrder") = sGroupOrder
-                    oJsonOrder = Get_PostJson("POST", "Orders", oThisOrder.ToString)
+                    strBodySeg = oThisOrder.ToString
+                    sb.AppendLine(strBodySeg)
+                    sb.AppendLine()
+                    sb.AppendLine(sBatch)
+                    sb.AppendLine()
+
+                    'oJsonOrder = Get_PostJson("POST", "Orders", oThisOrder.ToString)
                     i2 = i - 1
-                    sBulkDocentry(i2.ToString) = oJsonOrder("DocEntry").ToString
+                    'sBulkDocentry(i2.ToString) = oJsonOrder("DocEntry").ToString
                     iNextSerialNbr += 1
                 Next
+
+                strBatchRequest = sb.ToString
+                sContentType = "multipart/mixed; boundary=" & sBatchID
+                oJsonReturn = Get_PostJson("POST", "$batch", strBatchRequest, sContentType)
+
+                Dim lJsonOrders As List(Of String), sJsonOrder, sJsonReturn As String
+
+                sJsonReturn = oJsonReturn.ToString
+
+                'JsonOrders = ExtractJsonOrders(oJsonReturn.ToString)
+                'sJsonOrder = JsonOrders.Last
+                'oJsonOrder = ConvertJsonStringToObject(sJsonOrder)
+                'oOrderJS = oJsonOrder
+
+
             Else
                 'oThisOrderBase = New JsonObject(oOrderJS)
                 sBody = oOrderJS.ToString
@@ -14217,6 +14279,54 @@ Next_Bom_Item:
         End Try
 
     End Function
+    Public Shared Function ConvertJsonStringToObject(jsonString As String) As JsonObject
+        Try
+            ' Create a JsonTextReader from the string
+            Using reader As JsonTextReader = New JsonTextReader(New StringReader(jsonString))
+                ' Parse the JSON string into a JsonObject
+                Dim jsonObject As New JsonObject
+                jsonObject.Import(reader)
+
+                Return jsonObject
+            End Using
+        Catch ex As Exception
+            ' Handle any parsing errors
+            Console.WriteLine($"Error parsing JSON: {ex.Message}")
+            Return Nothing
+        End Try
+    End Function
+
+    Public Shared Function ExtractJsonOrders(httpResponse As String) As List(Of String)
+        ' List to store extracted JSON order documents
+        Dim extractedOrders As New List(Of String)()
+
+        ' Regex pattern to match the batch separator and JSON content
+        Dim pattern As String
+        'pattern = "--batch_[0-9a-f-]+\r\nContent-Type: application/http\r\nContent-Transfer-Encoding:binary\r\nPOST Orders\r\n({.*?})\r\n--"
+        pattern = "DocNum"
+        ' Create a regex to find all matching JSON orders
+        Dim matches As MatchCollection = Regex.Matches(httpResponse, pattern, RegexOptions.Singleline)
+
+        ' Extract and validate each matched JSON order
+        For Each match As Match In matches
+            If match.Groups.Count > 0 Then
+                Dim jsonOrder As String = match.Groups(1).Value
+
+                ' Optional: Validate the JSON (you can add more specific validation)
+                'Try
+                '    ' Attempt to parse the JSON to ensure it's valid
+                '    Dim parsedJson As Object = JsonConvert.DeserializeObject(jsonOrder)
+                '    extractedOrders.Add(jsonOrder)
+                'Catch ex As Exception
+                '    ' Log or handle invalid JSON if needed
+                '    Console.WriteLine($"Invalid JSON found: {ex.Message}")
+                'End Try
+            End If
+        Next
+
+        Return extractedOrders
+    End Function
+
     Public Function CheckB1CreditOK(jsOrd As JsonObject, oQuoteHeader As CIS_API.clsQuote) As Boolean
         Dim jsObj, jsLine As JsonObject, sCommand As String, jsArray, documentLines As JsonArray
         Dim CreditLimit, CurrentAccountBalance, OpenDeliveryNotesBalance, OpenOrdersBalance, dDocTotal As Double
@@ -15445,6 +15555,9 @@ Next_Bom_Item:
             Else
                 Try
                     oThisLine.Add("U_JC1SMTPTDESC", sSmartDesc)
+                    If sCompanyCustomized = "ESPEN" Then
+                        oThisLine.Add("U_Enh_Desc", sSmartDesc)
+                    End If
                 Catch
                     'Just skip if sSmartDesc does not exist
                 End Try

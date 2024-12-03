@@ -7740,7 +7740,14 @@ SLBOM:
                         oCol = oMatrix.Columns.Item("U_JC1SMTPTDESC")
                         oEdit = oCol.Cells.Item(iRow).Specific
                         oEdit.Value = oProducListConfig.SmartDescription
-                        If bDetail Then oApplication.SetStatusBarMessage("SmartDesc" + oProducListConfig.SmartDescription, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+                        If sCompanyCustomized = "ESPEN" Then
+                            oCol = oMatrix.Columns.Item("U_Enh_Desc")
+                            oEdit = oCol.Cells.Item(iRow).Specific
+                            If Not IsNothing(oProducListConfig.SmartDescription) Then
+                                oEdit.Value = oProducListConfig.SmartDescription
+                            End If
+                        End If
+                            If bDetail Then oApplication.SetStatusBarMessage("SmartDesc" + oProducListConfig.SmartDescription, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
                     End If
 
