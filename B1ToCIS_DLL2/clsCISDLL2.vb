@@ -4985,7 +4985,7 @@ Curr_return:
                             tMsg = " t0.3.1 " & sCompanyCustomized
                             'skip attachment errors for now for OnRite
                         Else
-                            tMsg = " t0.3.2 " & sCompanyCustomized
+                            tMsg = " t0.3.2 " & sCompanyCustomized & " "
                             Throw ex
                         End If
                     End Try
@@ -14198,7 +14198,7 @@ Next_Bom_Item:
                     sb.AppendLine(sBatch)
                     sb.AppendLine()
 
-                    'oJsonOrder = Get_PostJson("POST", "Orders", oThisOrder.ToString)
+
                     i2 = i - 1
                     'sBulkDocentry(i2.ToString) = oJsonOrder("DocEntry").ToString
                     iNextSerialNbr += 1
@@ -14208,15 +14208,20 @@ Next_Bom_Item:
                 sContentType = "multipart/mixed; boundary=" & sBatchID
                 oJsonReturn = Get_PostJson("POST", "$batch", strBatchRequest, sContentType)
 
-                Dim lJsonOrders As List(Of String), sJsonOrder, sJsonReturn As String
+                Dim lJsonOrders As List(Of String), sJsonOrder, sJsonReturn As String, aJsonArray As JsonArray, oJsonObj As JsonObject, sRequest As String
 
-                sJsonReturn = oJsonReturn.ToString
+                sRequest = "Orders?$filter= U_JC1_CIS_Id eq '" & oQuoteHeader.QuoteId & "'&$orderby=DocEntry"
 
-                'JsonOrders = ExtractJsonOrders(oJsonReturn.ToString)
-                'sJsonOrder = JsonOrders.Last
-                'oJsonOrder = ConvertJsonStringToObject(sJsonOrder)
-                'oOrderJS = oJsonOrder
+                'Get the DocNum and Docentry of the first order in the series.
+                oJsonObj = Get_PostJson("Get", sRequest)
+                aJsonArray = oJsonObj("value")
+                For i2 = 0 To sBulkDocentry.Count - 1
+                    oJsonOrder = aJsonArray(i2)
+                    sBulkDocentry(i2.ToString) = oJsonOrder("DocEntry").ToString
+                Next
 
+                oJsonOrder = aJsonArray(0)
+                oOrderJS = oJsonOrder
 
             Else
                 'oThisOrderBase = New JsonObject(oOrderJS)
