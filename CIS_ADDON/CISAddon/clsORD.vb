@@ -1207,6 +1207,15 @@ Public Class clsORD
                     AddAlphaField("OCRD", "JC1_SACustom", "Price Custom Standalone", 50, "", "", "")
                     AddAlphaField("OITM", "JC1_CustomPrice", "Use Custom Price List?", 1, "Y,N", "Yes, No", "N")
                     AddAlphaField("RDR1", "ClientName", "Client Name", 50, "", "", "")
+                ElseIf sCompanyCustomized = "REMAX" Then
+                    addField("OITM", "REM_MtrSqr", "", db_Float, 15, st_Rate, "", "", "")
+                    AddAlphaField("OITM", "REM_GLGroup", "GL Group", 50, "", "", "")
+                    addField("ITT1", "REM_CutQty", "Cut Qty", db_Numeric, 10, SAPbobsCOM.BoFldSubTypes.st_None, "", "", "")
+                    addField("ITT1", "REM_CutLength", "Cut Length", db_Float, 10, SAPbobsCOM.BoFldSubTypes.st_None, "", "", "")
+                    addField("ITT1", "REM_CutHeight", "Cut Height", db_Float, 10, SAPbobsCOM.BoFldSubTypes.st_None, "", "", "")
+                    addField("ITT1", "REM_CutWidth", "Cut Width", db_Float, 10, SAPbobsCOM.BoFldSubTypes.st_None, "", "", "")
+                    AddAlphaField("ITT1", "REM_HideProdOrder", "Hide Production Order", 1, "Y,N", "Yes, No", "N")
+                    AddAlphaField("ITT1", "REM_ShowLoadMan", "Show on Load Manifest", 128, "", "", "")
                 End If
 
                 UpdateOneConfigRec("_Version", sVersion, "Y")

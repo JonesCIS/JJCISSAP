@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "18.88"
+    Public sVersion As String = "18.89"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -4942,9 +4942,11 @@ Curr_return:
                             iAttachmentEntry = CInt(oJsonData("AbsoluteEntry").ToString)
 
                             'Update the attachment id field in the order/quote header
+                            Dim sTempDocEntry As String
                             If sBulkDocentry.Count > 0 Then
                                 For i2 = 0 To sBulkDocentry.Count - 1
-                                    oResult = UpdateAttachmentField(bB1Quote, sBulkDocentry(i2), iAttachmentEntry)
+                                    sTempDocEntry = sBulkDocentry(i2).ToString
+                                    oResult = UpdateAttachmentField(bB1Quote, sTempDocEntry, iAttachmentEntry)
                                 Next
                             Else
                                 oResult = UpdateAttachmentField(bB1Quote, sDocentry, iAttachmentEntry)
@@ -10978,6 +10980,7 @@ Next_item1:
         Dim sFieldName, sFieldValue As String
         Dim bCISNotInBOM As Boolean
         Dim fieldData As CIS_API.T_FIELDDATA
+        Dim sCISPrice As String, dCISPrice As Double, FNAME As String
 
         bFirst = True
         bFirstStage = True
@@ -11126,8 +11129,6 @@ Next_item1:
                                             End If
                                         End If
 
-
-
                                         If sItemCode.Trim <> "" Then
                                             ProductTreeLine = New JsonObject
                                             ProductTreeLine("ItemCode") = sItemCode.Trim
@@ -11136,26 +11137,58 @@ Next_item1:
                                                 ProductTreeLine("PriceList") = sBomDfltPrc.ToString
                                             End If
 
-                                            Dim sCISPrice As String, dCISPrice As Double
+                                            Try
+                                                For Each fieldData In oProductListPartAggregate.ExtraFieldData
+                                                    FNAME = UCase(fieldData.Name)
+                                                    Select Case FNAME
 
-                                            For Each fieldData In oProductListPartAggregate.ExtraFieldData
-                                                Select Case fieldData.Name
+                                                        Case UCase("JC1_Comments")
+                                                            ProductTreeLine("U_JC1_Comments") = fieldData.Value.ToString
 
-                                                    Case "JC1_Comments"
-                                                        ProductTreeLine("U_JC1_Comments") = fieldData.Value.ToString
+                                                        Case UCase("Price")
+                                                            sCISPrice = "0"
 
-                                                    Case "Price"
-                                                        sCISPrice = "0"
-                                                        If IsNumeric(fieldData.Value) Then
-                                                            dCISPrice = CDbl(fieldData.Value)
-                                                            If dCISPrice > 0 Then
-                                                                sCISPrice = dCISPrice.ToString
-                                                            End If
-                                                        End If
+                                                            dCISPrice = 0
+                                                            Try
+                                                                If IsNumeric(fieldData.Value) Then
+                                                                    dCISPrice = CDbl(fieldData.Value)
+                                                                    If dCISPrice > 0 Then
+                                                                        sCISPrice = dCISPrice.ToString
+                                                                    End If
+                                                                End If
+                                                            Catch ex As Exception
 
-                                                        ProductTreeLine("U_JC1_CISPrice") = sCISPrice
-                                                End Select
-                                            Next
+                                                            End Try
+
+
+                                                            ProductTreeLine("U_JC1_CISPrice") = sCISPrice
+
+                                                    'Custom Fields for REMAX
+                                                        Case UCase("REM_CutQty")
+                                                            ProductTreeLine("U_REM_CutQty") = fieldData.Value.ToString
+                                                        Case UCase("REM_CutLength")
+                                                            ProductTreeLine("U_REM_CutLength") = fieldData.Value.ToString
+                                                        Case UCase("REM_CutHeight")
+                                                            ProductTreeLine("U_REM_CutHeight") = fieldData.Value.ToString
+                                                        Case UCase("REM_CutWidth")
+                                                            ProductTreeLine("U_REM_CutWidth") = fieldData.Value.ToString
+                                                        Case UCase("REM_HideProdOrder")
+                                                            ProductTreeLine("U_REM_HideProdOrder") = fieldData.Value.ToString
+                                                        Case UCase("REM_ShowLoadMan")
+                                                            ProductTreeLine("U_REM_ShowLoadMan") = fieldData.Value.ToString
+                                                        Case UCase("REM_ShortDesc")
+                                                            ProductTreeLine("U_REM_ShortDesc") = fieldData.Value.ToString
+                                                    End Select
+
+
+
+                                                Next
+                                            Catch ex As Exception
+                                                Throw ex
+                                            End Try
+
+
+
 
 
 
@@ -11621,9 +11654,9 @@ Next_Bom_Item:
         Dim jsOITM As JsonObject, jsObj As JsonObject, i As Integer, s, msg, sSmartPart As String
         Dim bOK As Boolean
         Dim iUOMGroup As Integer, sItemGroup As String, sJC1ConfigID As String
-        Dim sBin, sBinWhs, sPath, ar() As String, iBin As Integer, jsBin As JsonObject, jsBinArray As JsonArray
+        Dim sBin, sBinWhs, sPath, ar(), arSmtPt() As String, iBin As Integer, jsBin As JsonObject, jsBinArray As JsonArray
         Dim sMethod, sCommand As String, oWhsArray As JsonArray, oWhsInfo, jsItemPatch, jsBinItem As JsonObject
-        Dim sUOMName As String = ""
+        Dim sUOMName As String = "", FirstSegment As String
 
         msg = "1.2.7"
 
@@ -11764,6 +11797,22 @@ Next_Bom_Item:
 
                     jsOITM("User_Text") = LTrim(sAnswerText2)
                     jsOITM("U_JC1Answr") = LTrim(sAnswerText2)
+                End If
+
+                Dim sUserFieldVal As String
+                If sCompanyCustomized = "REMAX" Then
+                    arSmtPt = oProducListConfig.SmartPart.Split("-")
+                    FirstSegment = ""
+                    If arSmtPt.Length > 0 Then
+                        FirstSegment = arSmtPt(0)
+                    End If
+                    If FirstSegment.Trim <> "" Then
+                        'Look up the gl group in the segment item user field
+                        'populate to the BOM item user field U_REM_GLGroup
+                        sUserFieldVal = GetItemUserField(oCompany, FirstSegment, "U_REM_GLGroup")
+                        jsOITM("U_REM_GLGroup") = sUserFieldVal
+                    End If
+
                 End If
 
 
@@ -12117,7 +12166,7 @@ Next_Bom_Item:
         Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oProducListQuestion As CIS_API.clsProductListQuestion
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
-        Dim sItemCode, sCategory, s As String, dQuantity As Double
+        Dim sItemCode, sCategory, s As String, dQuantity As Double, FirstSegment As String
         Dim jsBom As JsonObject, ar() As String
 
         If bBuy = True Then
@@ -12126,6 +12175,10 @@ Next_Bom_Item:
 
         Try
             ar = oProducListConfig.SmartPart.Split("-")
+            FirstSegment = ""
+            If ar.Length > 0 Then
+                FirstSegment = ar(0)
+            End If
             If bVndMkBuy And sFirstItemCode = sBom Then
                 Exit Sub 'NO BOM - only the SERIES ITEM
                 'Else the first item must be exluded from the BOM below
@@ -14078,6 +14131,7 @@ Next_Bom_Item:
         Dim sNextSerialNbr As String, iNextSerialNbr As Integer, sIncrementedNbr As String, iIncrementedNbr As Integer, iBulkB1QTY As Integer
         Dim sDocType As String, dDocTotal, dLineGross, dNewLineGross As Double, sSingleItem As String
         Dim sGroupOrder As String
+        Dim aJsonArray As JsonArray, oJsonObj As JsonObject, sRequest As String
 
         Try
             b1Draft = False
@@ -14176,13 +14230,17 @@ Next_Bom_Item:
                 sBatch = "--" & sBatchID
                 sb = New StringBuilder(sBatch)
                 sb.AppendLine(sBatch)
+                sb.AppendLine("Content-Type: multipart/mixed; boundary=changesetresponse_x2NWhfNA-ltac-ya2C-t0wB-PIuv3zxopaaw")
+
                 sBatch = sBatch & "--"
                 sb.AppendLine()
 
                 For i = 1 To iBulkB1QTY
                     'Makes one order for each serialized item based on the quantity on the quote
+                    sb.AppendLine("--changeset_77162fcd-b8da-41ac-a9f8-9357efbbd")
                     sb.AppendLine("Content-Type: application/http")
                     sb.AppendLine("Content-Transfer-Encoding:binary")
+                    sb.AppendLine("Content-ID: " & i.ToString)
                     sb.AppendLine()
                     sb.AppendLine("POST Orders")
                     sb.AppendLine()
@@ -14195,8 +14253,6 @@ Next_Bom_Item:
                     strBodySeg = oThisOrder.ToString
                     sb.AppendLine(strBodySeg)
                     sb.AppendLine()
-                    sb.AppendLine(sBatch)
-                    sb.AppendLine()
 
 
                     i2 = i - 1
@@ -14204,16 +14260,18 @@ Next_Bom_Item:
                     iNextSerialNbr += 1
                 Next
 
+                sb.AppendLine("--changeset_77162fcd-b8da-41ac-a9f8-9357efbbd--")
+                sb.AppendLine(sBatch)
+                sb.AppendLine()
+
+
                 strBatchRequest = sb.ToString
                 sContentType = "multipart/mixed; boundary=" & sBatchID
                 oJsonReturn = Get_PostJson("POST", "$batch", strBatchRequest, sContentType)
 
-                Dim lJsonOrders As List(Of String), sJsonOrder, sJsonReturn As String, aJsonArray As JsonArray, oJsonObj As JsonObject, sRequest As String
-
-                sRequest = "Orders?$filter= U_JC1_CIS_Id eq '" & oQuoteHeader.QuoteId & "'&$orderby=DocEntry"
-
                 'Get the DocNum and Docentry of the first order in the series.
-                oJsonObj = Get_PostJson("Get", sRequest)
+                sRequest = "Orders?$filter= U_JC1_CIS_Id eq '" & oQuoteHeader.QuoteId & "'&$orderby=DocEntry&$select=DocEntry,DocNum&$top=" & sBulkDocentry.Count.ToString
+                oJsonObj = Get_PostJson("Get", sRequest, Nothing, "", sBulkDocentry.Count)
                 aJsonArray = oJsonObj("value")
                 For i2 = 0 To sBulkDocentry.Count - 1
                     oJsonOrder = aJsonArray(i2)
@@ -15898,6 +15956,40 @@ Next_Expanded_Item:
         End If
 
     End Sub
+    Public Function GetItemUserField(oCompany As SAPbobsCOM.Company, sItemCode As String, sUserField As String) As String
+        Dim rs As SAPbobsCOM.Recordset, sSQL, sUserFieldValue As String
+        Dim sCommand As String, jsObj As JsonObject
+
+
+        If bServiceLayer Then
+
+            sCommand = "Items('" & sItemCode & "')?$select=" & sUserField
+            jsObj = Get_PostJson("GET", sCommand)
+            Try
+                sUserFieldValue = jsObj(sUserField)
+                Return sUserFieldValue
+            Catch ex As Exception
+                Return ""
+            End Try
+
+
+        Else
+            rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+            sSQL = "select " & sUserField & " from OITM where ""ItemCode"" = '" & sItemCode & "'"
+            rs.DoQuery(sSQL)
+            If rs.RecordCount > 0 Then
+                sUserFieldValue = rs.Fields.Item(0).Value
+                Return sUserFieldValue
+
+            Else
+
+                Return ""
+            End If
+        End If
+
+
+    End Function
     Public Function GetItemDesc(oCompany As SAPbobsCOM.Company, sItemCode As String, ByRef sCardCode As String, ByRef sSalesItem As String) As String
         Dim rs As SAPbobsCOM.Recordset, sSQL, sItemName As String
         Dim sCommand As String, jsObj As JsonObject
