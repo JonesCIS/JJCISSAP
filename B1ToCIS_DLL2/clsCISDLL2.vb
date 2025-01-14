@@ -1537,7 +1537,9 @@ next_item:
 
 
             If sCompanyCustomized = "RAZ" Then
-                priceArray = GetRAZPriceListsForThisCustomer(cardcode)
+                If cardcode <> "" Then
+                    priceArray = GetRAZPriceListsForThisCustomer(cardcode)
+                End If
             ElseIf bPriceAlt = True Then
                 priceArray = GetAltPriceListsForThisCustomer(cardcode)
             End If
@@ -1750,7 +1752,7 @@ next_item:
                     ItemParams("UoMQuantity") = quantity 'This will discount by the quantity/price break if any
                     'ItemPriceParams.InventoryQuantity = Quantity this bill cause quantity to be muliplied by price
                     ItemParams("PriceList") = PricelistToUse  'non-zero price list will overwrite customer default price list
-                    If sCompanyCustomized = "RAZ" And sCustomPrice = "Y" Then
+                    If sCompanyCustomized = "RAZ" And sCustomPrice = "Y" And Not IsNothing(priceArray) Then
                         'PricelistToUse = raz custom price list
                         If priceArray.TryGetValue("Custom", sRazPriceList) Then
                             ItemParams("PriceList") = sRazPriceList  'non-zero price list will overwrite customer default price list
@@ -1887,7 +1889,9 @@ next_item:
 
                     If sCompanyCustomized = "RAZ" Then
                         'Add code to pull in additional RAZ Prices
-                        GetRAZPrices(sb, priceArray, sBatch, itemid, quantity, sCustomPrice)
+                        If Not IsNothing(priceArray) Then
+                            GetRAZPrices(sb, priceArray, sBatch, itemid, quantity, sCustomPrice)
+                        End If
                     ElseIf bPriceAlt Then
                         GetAltPrices(sb, priceArray, sBatch, itemid, quantity)
                     End If
@@ -2275,7 +2279,11 @@ Skip_Item:
                             itemid = objItem("itemid").ToString
                             clientid = objItem("clientid").ToString
                             quantity = objItem("quantity").ToDouble
-                            tempPrice = jsResponse("Price").ToString
+                            tempPrice = 0
+                            If Not IsNothing(jsResponse) Then
+                                tempPrice = jsResponse("Price").ToString
+                            End If
+
 
                             If sPriceCurrency <> sB1Currency Then
                                 'xrate1 = GetExchangeRateSL(sPriceCurrency, dDate)
@@ -2317,7 +2325,7 @@ Skip_Item:
                             altPrices = Nothing
                             j = 4
 
-                            If sCompanyCustomized = "RAZ" Then
+                            If sCompanyCustomized = "RAZ" And Not IsNothing(priceArray) Then
                                 'Get the raz prices
                                 GoTo Next_I
                             ElseIf bPriceAlt Then
@@ -2330,14 +2338,16 @@ Skip_Item:
                             End If
 
                         Case 4
-                            altPrices = New Dictionary(Of String, String)
-                            ParseAltPrices(jsResponse, 0, priceArray, altPrices)
-                            j = 5
-                            If sCompanyCustomized = "RAZ" Then
-                                GoTo Next_I
-                            Else
-                                'This includes the alternate price
-                                WriteOneItem(w, clientid, itemid, False, quantity, description, customerPrice, dCost, sTaxable, dealerprice, oPriceBreaks, msg, False, "", altPrices)
+                            If Not IsNothing(priceArray) Then
+                                altPrices = New Dictionary(Of String, String)
+                                ParseAltPrices(jsResponse, 0, priceArray, altPrices)
+                                j = 5
+                                If sCompanyCustomized = "RAZ" Then
+                                    GoTo Next_I
+                                Else
+                                    'This includes the alternate price
+                                    WriteOneItem(w, clientid, itemid, False, quantity, description, customerPrice, dCost, sTaxable, dealerprice, oPriceBreaks, msg, False, "", altPrices)
+                                End If
                             End If
 
                         Case 5
@@ -10225,6 +10235,7 @@ next_seg:
                     Else
                         'update
                         oAtlCat.Substitute = sVendorSmartPart
+                        oAtlCat.IsDefault = BoYesNoEnum.tYES
                         iret = oAtlCat.Update
                         If iret = 0 Then
                             'no problem
@@ -10242,6 +10253,7 @@ next_seg:
                     oAtlCat.CardCode = sVendor
                     oAtlCat.ItemCode = oProducListConfig.SmartPart.Trim
                     oAtlCat.Substitute = sVendorSmartPart
+                    oAtlCat.IsDefault = BoYesNoEnum.tYES
                     iret = oAtlCat.Add
                     If iret = 0 Then
                         'no problem
