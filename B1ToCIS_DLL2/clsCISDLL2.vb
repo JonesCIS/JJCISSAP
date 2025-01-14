@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "18.89"
+    Public sVersion As String = "18.90"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -9278,6 +9278,9 @@ Next_line:
 
         bSingleItemBOM = CheckSingleItemBOM(Nothing, oAggregate, sBOM, dQty, LinePrice, dTotPrice, DescriptionOverwrite, oContents)
         If bSingleItemBOM Then
+            If sCompanyCustomized = "ANDERSON" Then
+                dUnitPrice = dTotPrice / dQtyDiv
+            End If
             GoTo WriteOneLine
         End If
 
