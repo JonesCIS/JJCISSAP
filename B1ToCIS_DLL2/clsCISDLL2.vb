@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "18.90"
+    Public sVersion As String = "18.91"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -14145,8 +14145,10 @@ Next_Bom_Item:
         Dim aList As New ArrayList, oArray, oNewDocumentLines As Jayrock.Json.JsonArray, b1Draft As Boolean = False
         Dim sNextSerialNbr As String, iNextSerialNbr As Integer, sIncrementedNbr As String, iIncrementedNbr As Integer, iBulkB1QTY As Integer
         Dim sDocType As String, dDocTotal, dLineGross, dNewLineGross As Double, sSingleItem As String
-        Dim sGroupOrder As String
+        Dim sGroupOrder As String, bPartsOK As Boolean
         Dim aJsonArray As JsonArray, oJsonObj As JsonObject, sRequest As String
+
+        bPartsOK = CheckPartsShortage(oOrderJS)
 
         Try
             b1Draft = False
@@ -14177,7 +14179,6 @@ Next_Bom_Item:
             End If
 
             If sCompanyCustomized = "RAZ" Then
-
                 'oThisOrderBase("Confirmed") = "N"
                 Try
                     iBulkB1QTY = CInt(sBulkB1QTY)
@@ -14198,8 +14199,15 @@ Next_Bom_Item:
                 Else
                     'Approved
                     'oThisOrderBase("Confirmed") = "Y"
+                    'CheckPartsShortage
                     oThisOrderBase("U_OT_Acc") = "N"
                     oThisOrderBase("U_OT_Unsch") = "Y"
+                    bPartsOK = CheckPartsShortage(oOrderJS)
+                    If bPartsOK Then
+                        oThisOrderBase("U_OT_PrtShort") = "Y"
+                    Else
+                        oThisOrderBase("U_OT_PrtShort") = "N"
+                    End If
                 End If
                 If iBulkB1QTY > 1 Then
                     'The quantities are multiplied and must be divided.
@@ -14357,6 +14365,136 @@ Next_Bom_Item:
         End Try
 
     End Function
+    Public Function CheckPartsShortage(oOrderJS As Jayrock.Json.JsonObject) As Boolean
+        Dim oDocumentLines As JsonArray, oLine, oJsonReturn As JsonObject, i As Integer
+        Dim sItemCode, sBatch, sBatchDelim, sBatchID, sQuery, strBatchRequest, sContentType As String, sb As StringBuilder
+        Dim al As ArrayList, nextStart, iStart As Integer, arJson As JsonArray, oJson As JsonObject
+        Dim b1ItemCode, InventoryItem As String, QuantityOnStock, QuantityOrderedByCustomers, CurrentOrderQty, CalcQty As Double
+        'Create batch request to check on hand minus commited minus current order qty for all items.
+        'If negative for any line then return false
+
+
+        Try
+
+
+            sb = New StringBuilder()
+            sBatchID = "batch_36522ad7-fc75-4b56-8c71-56071383e77c"
+            sBatch = "--" & sBatchID
+            sb.AppendLine(sBatch)
+
+            sBatchDelim = sBatch & "--"
+
+            oDocumentLines = oOrderJS("DocumentLines")
+            For i = 0 To oDocumentLines.Count - 1
+
+                oLine = oDocumentLines(i)
+                sItemCode = oLine("ItemCode")
+                sb.AppendLine("Content-Type: application/http")
+                sb.AppendLine("Content-Transfer-Encoding:binary")
+                sb.AppendLine()
+                sQuery = "GET /b1s/v1/Items('" & sItemCode & "')?$select=ItemCode,QuantityOnStock,QuantityOrderedByCustomers,InventoryItem"
+                sb.AppendLine(sQuery)
+                sb.AppendLine()
+                sb.AppendLine()
+                sb.AppendLine(sBatchDelim)
+                sb.AppendLine()
+
+            Next
+
+            strBatchRequest = sb.ToString
+            sContentType = "multipart/mixed; boundary=" & sBatchID
+            oJsonReturn = Get_PostJson("POST", "$batch", strBatchRequest, sContentType)
+
+            arJson = splitBatchResult(oJsonReturn)
+
+            For i = 0 To arJson.Count - 1
+                oJson = arJson(i)
+                oLine = oDocumentLines(i)
+                b1ItemCode = oJson("ItemCode")
+                sItemCode = oLine("ItemCode")
+                CurrentOrderQty = oLine("Quantity")
+                If b1ItemCode <> sItemCode Then
+                    Dim ex As New Exception("Error! Mismatched Inventory Codes!")
+                    Throw ex
+                End If
+
+                InventoryItem = oJson("InventoryItem")
+                If InventoryItem = "tYES" Then
+                    'check the inventory quantity - if not inventory then skip
+                    QuantityOnStock = CDbl(oJson("QuantityOnStock").ToString)
+                    QuantityOrderedByCustomers = CDbl(oJson("QuantityOrderedByCustomers").ToString)
+                    CalcQty = QuantityOnStock - QuantityOrderedByCustomers - CurrentOrderQty
+                    If CalcQty < 0 Then
+                        Return False
+                    End If
+                End If
+
+            Next
+
+            Return True 'OK
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("CheckPartsShortage " & ex.Message)
+            Throw ex1
+        End Try
+
+
+    End Function
+    Public Shared Function splitBatchResult(oJsonReturn As JsonObject) As JsonArray
+        Dim sData As String, firstline As String, sr As StringReader
+        Dim al As ArrayList, nextStart, iStart, iEnd, iStart2, iEnd2, iLength As Integer, sResponse As String
+        Dim arParse(), sJson As String, oJson As JsonObject, arJson As JsonArray
+
+        Try
+
+            sData = oJsonReturn("data")
+            sr = New StringReader(sData)
+            arJson = New JsonArray
+
+            firstline = sr.ReadLine 'the first line is the delimiter of the responses
+            'If the first line is blank try the second
+            If firstline.Trim = "" Then
+                firstline = sr.ReadLine 'the first line is the delimiter of the responses
+            End If
+            'splitting responses did not work for the long delimiter
+            'scan through the string and split into an array
+
+            al = New ArrayList
+            nextStart = 1
+            iStart = -1
+            Do Until iStart = 0
+                iStart = InStr(nextStart, sData, firstline, CompareMethod.Text)
+                al.Add(iStart)
+                nextStart = iStart + firstline.Length
+            Loop
+
+            'result list has two extra elements at end
+            'ignore them
+            'also subract one more for reference zero - thus al.Count - 3
+            ReDim arParse(al.Count - 3)
+            For i = 0 To al.Count - 3
+                iStart = CInt(al(i) - 1)
+                iEnd = CInt(al(i + 1)) - 2
+                iLength = iEnd - iStart
+                sResponse = sData.Substring(iStart, iLength)
+                'strip out the JSON
+                iStart2 = InStr(sResponse, "{")
+                iEnd2 = InStr(sResponse, "}")
+                sJson = sResponse.Substring(iStart2 - 1)
+                oJson = Conversion.JsonConvert.Import(sJson)
+                arJson.Add(oJson)
+
+            Next
+
+            Return arJson
+
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("splitBatchResult " & ex.Message)
+            Throw ex1
+        End Try
+
+    End Function
     Public Shared Function ConvertJsonStringToObject(jsonString As String) As JsonObject
         Try
             ' Create a JsonTextReader from the string
@@ -14369,7 +14507,7 @@ Next_Bom_Item:
             End Using
         Catch ex As Exception
             ' Handle any parsing errors
-            Console.WriteLine($"Error parsing JSON: {ex.Message}")
+            Console.WriteLine($"Error parsing JSON:  {ex.Message}")
             Return Nothing
         End Try
     End Function
