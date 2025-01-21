@@ -3447,12 +3447,6 @@ next_Item:
 
             End If
 
-
-            'oAggregate()
-
-
-
-
             'If any added user fields in CIS match by name and "U_" they will be populated to CIS from B1
             'E.g. "U_ExtraField"  >> CIS field "ExtraField"
             For Each OneAggField In FieldList.Fields
@@ -6667,8 +6661,25 @@ Next_Field:
 
 
     End Sub
+    Private Sub ValidateConfigurationBOM(sItemCode As String)
+        Dim sPreviousCID, sNewCID As String
+        Dim crcyloc As String = "en-US"
+        ''Does it have a previous configuration id?
+        ''Is it the most recent? Could there be one on a BOM that was not on an order?
+
+        sPreviousCID = CheckPreviousConfiguration(sItemCode)
+        If sPreviousCID.Trim = "" Then
+            Exit Sub
+        End If
+
+        sNewCID = ValidateAndUpdateBOM(sItemCode, sPreviousCID, "", 0, crcyloc)
+
+
+    End Sub
+
+
     Private Sub ValidateConfiguration(ByVal oForm As SAPbouiCOM.Form, iRow As Integer)
-        Dim rs As SAPbobsCOM.Recordset, sSQL, sItemCode As String, iRet As Integer
+        Dim rs As SAPbobsCOM.Recordset, sSQL, iRet As Integer, sItemCode As String
         Dim oColXML, oCol As SAPbouiCOM.Column, oMatrix As SAPbouiCOM.Matrix, oEdit As SAPbouiCOM.EditText, oItem As SAPbouiCOM.Item
         Dim sPreviousCID, sNewCID, sMsg, sCardCode, spricelist, crcyloc, sCurrency, sPostData As String
         Dim response As String = String.Empty
@@ -6680,8 +6691,9 @@ Next_Field:
         Dim _modelId As String
         Dim oProductList As CIS_API.clsProductList
 
-
         Try
+
+
             oMatrix = oForm.Items.Item("38").Specific
             oCol = oMatrix.Columns.Item("U_JC1CfgID")
             oEdit = oCol.Cells.Item(iRow).Specific
@@ -6735,30 +6747,38 @@ Next_Field:
                 Exit Sub
             End If
 
-            'Does it have a previous configuration id?
-            rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-            'sSQL = "SELECT top 1 T0.""U_JC1CfgID"" FROM RDR1 T0 WHERE T0.""ItemCode"" = '" & sItemCode & "' ORDER BY T0.""DocEntry"", T0.""LineNum"" desc"
-            If bHANA Then
-                sSQL = "SELECT top 1 T0.""U_JC1CfgID"" FROM RDR1 T0 WHERE T0.""ItemCode"" = '" & sItemCode & "'   AND IFNULL( T0.""U_JC1CfgID"", '') <> ''  ORDER BY T0.""DocEntry"" desc, T0.""LineNum"" desc"
-            Else
-                sSQL = "SELECT top 1 T0.""U_JC1CfgID"" FROM RDR1 T0 WHERE T0.""ItemCode"" = '" & sItemCode & "'   AND ISNULL( T0.""U_JC1CfgID"", '') <> ''  ORDER BY T0.""DocEntry"" desc, T0.""LineNum"" desc"
+
+            ''Does it have a previous configuration id?
+            sPreviousCID = CheckPreviousConfiguration(sItemCode)
+            If sPreviousCID.Trim = "" Then
+                Exit Sub
             End If
 
-            rs.DoQuery(sSQL)
-            If rs.RecordCount < 1 Then
-                If String.IsNullOrEmpty(sPreviousCID) Then
-                    sMsg = "No existing configuration line found for " & sItemCode
-                    oApplication.SetStatusBarMessage(sMsg)
-                    Exit Sub
-                End If
-            Else
-                sPreviousCID = rs.Fields.Item(0).Value
-                If String.IsNullOrEmpty(sPreviousCID) Then
-                    sMsg = "No existing configuration id found for " & sItemCode
-                    oApplication.SetStatusBarMessage(sMsg)
-                    Exit Sub
-                End If
-            End If
+            'rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+            ''sSQL = "SELECT top 1 T0.""U_JC1CfgID"" FROM RDR1 T0 WHERE T0.""ItemCode"" = '" & sItemCode & "' ORDER BY T0.""DocEntry"", T0.""LineNum"" desc"
+            'If bHANA Then
+            '    sSQL = "SELECT top 1 T0.""U_JC1CfgID"" FROM RDR1 T0 WHERE T0.""ItemCode"" = '" & sItemCode & "'   AND IFNULL( T0.""U_JC1CfgID"", '') <> ''  ORDER BY T0.""DocEntry"" desc, T0.""LineNum"" desc"
+            'Else
+            '    sSQL = "SELECT top 1 T0.""U_JC1CfgID"" FROM RDR1 T0 WHERE T0.""ItemCode"" = '" & sItemCode & "'   AND ISNULL( T0.""U_JC1CfgID"", '') <> ''  ORDER BY T0.""DocEntry"" desc, T0.""LineNum"" desc"
+            'End If
+
+            'rs.DoQuery(sSQL)
+            'If rs.RecordCount < 1 Then
+            '    If String.IsNullOrEmpty(sPreviousCID) Then
+            '        sMsg = "No existing configuration line found for " & sItemCode
+            '        oApplication.SetStatusBarMessage(sMsg)
+            '        Exit Sub
+            '    End If
+            'Else
+            '    sPreviousCID = rs.Fields.Item(0).Value
+            '    If String.IsNullOrEmpty(sPreviousCID) Then
+            '        sMsg = "No existing configuration id found for " & sItemCode
+            '        oApplication.SetStatusBarMessage(sMsg)
+            '        Exit Sub
+            '    End If
+            'End If
+
+
 
             oApplication.SetStatusBarMessage("Validating and Updating Item: " & sItemCode, SAPbouiCOM.BoMessageTime.bmt_Short, False)
 
@@ -6768,49 +6788,51 @@ Next_Field:
             'oProducListConfig = oProductList.Contents(0)
             '_modelId = oProducListConfig.ModelId
 
+            sNewCID = ValidateAndUpdateBOM(sItemCode, sPreviousCID, sCardCode, spricelist, crcyloc)
 
-            'Create request and call CIS
-            url = sConfiguratorString
-            url &= "/configurator.aspx/?"
 
-            postData.Append("mode=" & System.Web.HttpUtility.UrlEncode("silentcopy"))
+            ''Create request and call CIS
+            'url = sConfiguratorString
+            'url &= "/configurator.aspx/?"
 
-            postData.Append("&src=" & System.Web.HttpUtility.UrlEncode("Q"))
+            'postData.Append("mode=" & System.Web.HttpUtility.UrlEncode("silentcopy"))
 
-            postData.Append("&qid=" & System.Web.HttpUtility.UrlEncode(0))
+            'postData.Append("&src=" & System.Web.HttpUtility.UrlEncode("Q"))
 
-            postData.Append("&cid=" & System.Web.HttpUtility.UrlEncode(sPreviousCID))
+            'postData.Append("&qid=" & System.Web.HttpUtility.UrlEncode(0))
 
-            ' postData.Append("&mid=" & System.Web.HttpUtility.UrlEncode(_modelId))
+            'postData.Append("&cid=" & System.Web.HttpUtility.UrlEncode(sPreviousCID))
 
-            'postData.Append("&qpid=" & System.Web.HttpUtility.UrlEncode("0"))
+            '' postData.Append("&mid=" & System.Web.HttpUtility.UrlEncode(_modelId))
 
-            ''+++ CHANGE LOG
+            ''postData.Append("&qpid=" & System.Web.HttpUtility.UrlEncode("0"))
 
-            'postData.Append("&uid=" & System.Web.HttpUtility.UrlEncode(GetActiveUserId().ToString))
+            '''+++ CHANGE LOG
 
-            ''--- CHANGE LOG
+            ''postData.Append("&uid=" & System.Web.HttpUtility.UrlEncode(GetActiveUserId().ToString))
 
-            'WILL NOT OPEN BROWSER - sEncryptedParam will be returned.
-            sEncryptedParam = OpenBrowser(sPreviousCID, sDate, sCardCode, spricelist, True)
+            '''--- CHANGE LOG
 
-            postData.Append("&crcyloc=" & System.Web.HttpUtility.UrlEncode(crcyloc))
+            ''WILL NOT OPEN BROWSER - sEncryptedParam will be returned.
+            'sEncryptedParam = OpenBrowser(sPreviousCID, sDate, sCardCode, spricelist, True)
 
-            postData.Append("&data=" & sEncryptedParam)  ' ** Parameters are already encrypted and encoded for web post in sEncryptedParam
+            'postData.Append("&crcyloc=" & System.Web.HttpUtility.UrlEncode(crcyloc))
 
-            sPostData = postData.ToString
-            response = CStr(EasyHttp.Send(url, sPostData, EasyHttp.HTTPMethod.HTTP_POST))
+            'postData.Append("&data=" & sEncryptedParam)  ' ** Parameters are already encrypted and encoded for web post in sEncryptedParam
 
-            Dim jsObj As Script.Serialization.JavaScriptSerializer = New Script.Serialization.JavaScriptSerializer
+            'sPostData = postData.ToString
+            'response = CStr(EasyHttp.Send(url, sPostData, EasyHttp.HTTPMethod.HTTP_POST))
 
-            Dim tResult As clsSilentConfigResult = jsObj.Deserialize(Of clsSilentConfigResult)(response)
+            'Dim jsObj As Script.Serialization.JavaScriptSerializer = New Script.Serialization.JavaScriptSerializer
 
-            If tResult.Success = True Then
-                sNewCID = tResult.ConfigurationID
-            Else
-                Dim ex1 As New Exception("Error in Configuration:  " & tResult.Message)
-                Throw ex1
-            End If
+            'Dim tResult As clsSilentConfigResult = jsObj.Deserialize(Of clsSilentConfigResult)(response)
+
+            'If tResult.Success = True Then
+            '    sNewCID = tResult.ConfigurationID
+            'Else
+            '    Dim ex1 As New Exception("Error in Configuration:  " & tResult.Message)
+            '    Throw ex1
+            'End If
 
 
             oCol = oMatrix.Columns.Item("U_JC1CfgID")
@@ -6827,7 +6849,100 @@ Next_Field:
         End Try
 
     End Sub
+    Private Function ValidateAndUpdateBOM(sItemCode As String, sPreviousCID As String, sCardCode As String, sPriceList As String, crcyloc As String) As String
+        Dim url, sEncryptedParam As String, postData As New StringBuilder
+        Dim sDate = Now.ToString("yyyy-MM-dd")
+        Dim sPostData, response, sNewCID As String
 
+        oApplication.SetStatusBarMessage("Validating and Updating Item: " & sItemCode, SAPbouiCOM.BoMessageTime.bmt_Short, False)
+
+        'Not needed - silentcopy will look up the model id
+        'oCIS_API = oCISDLL2.GetCIS_Configuration(Nothing, sPreviousCID, oConfigResponse)
+        'oProductList = oConfigResponse.productList
+        'oProducListConfig = oProductList.Contents(0)
+        '_modelId = oProducListConfig.ModelId
+
+
+        'Create request and call CIS
+        url = sConfiguratorString
+        url &= "/configurator.aspx/?"
+
+        postData.Append("mode=" & System.Web.HttpUtility.UrlEncode("silentcopy"))
+
+        postData.Append("&src=" & System.Web.HttpUtility.UrlEncode("Q"))
+
+        postData.Append("&qid=" & System.Web.HttpUtility.UrlEncode(0))
+
+        postData.Append("&cid=" & System.Web.HttpUtility.UrlEncode(sPreviousCID))
+
+        ' postData.Append("&mid=" & System.Web.HttpUtility.UrlEncode(_modelId))
+
+        'postData.Append("&qpid=" & System.Web.HttpUtility.UrlEncode("0"))
+
+        ''+++ CHANGE LOG
+
+        'postData.Append("&uid=" & System.Web.HttpUtility.UrlEncode(GetActiveUserId().ToString))
+
+        ''--- CHANGE LOG
+
+        'WILL NOT OPEN BROWSER - sEncryptedParam will be returned.
+        sEncryptedParam = OpenBrowser(sPreviousCID, sDate, sCardCode, sPriceList, True)
+
+        postData.Append("&crcyloc=" & System.Web.HttpUtility.UrlEncode(crcyloc))
+
+        postData.Append("&data=" & sEncryptedParam)  ' ** Parameters are already encrypted and encoded for web post in sEncryptedParam
+
+        sPostData = postData.ToString
+        response = CStr(EasyHttp.Send(url, sPostData, EasyHttp.HTTPMethod.HTTP_POST))
+
+        Dim jsObj As Script.Serialization.JavaScriptSerializer = New Script.Serialization.JavaScriptSerializer
+
+        Dim tResult As clsSilentConfigResult = jsObj.Deserialize(Of clsSilentConfigResult)(response)
+
+        If tResult.Success = True Then
+            sNewCID = tResult.ConfigurationID
+        Else
+            Dim ex1 As New Exception("Error in Configuration:  " & tResult.Message)
+            Throw ex1
+        End If
+
+        Return sNewCID
+
+
+    End Function
+
+    Private Function CheckPreviousConfiguration(sItemCode As String) As String
+        Dim rs As SAPbobsCOM.Recordset, sSQL, sMsg, sPreviousCID As String, iRet As Integer, bExists As Boolean
+        sPreviousCID = ""
+
+        'Does it have a previous configuration id?
+        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+        'sSQL = "SELECT top 1 T0.""U_JC1CfgID"" FROM RDR1 T0 WHERE T0.""ItemCode"" = '" & sItemCode & "' ORDER BY T0.""DocEntry"", T0.""LineNum"" desc"
+        If bHANA Then
+            sSQL = "SELECT top 1 T0.""U_JC1CfgID"" FROM RDR1 T0 WHERE T0.""ItemCode"" = '" & sItemCode & "'   AND IFNULL( T0.""U_JC1CfgID"", '') <> ''  ORDER BY T0.""DocEntry"" desc, T0.""LineNum"" desc"
+        Else
+            sSQL = "SELECT top 1 T0.""U_JC1CfgID"" FROM RDR1 T0 WHERE T0.""ItemCode"" = '" & sItemCode & "'   AND ISNULL( T0.""U_JC1CfgID"", '') <> ''  ORDER BY T0.""DocEntry"" desc, T0.""LineNum"" desc"
+        End If
+
+        rs.DoQuery(sSQL)
+        If rs.RecordCount < 1 Then
+            If String.IsNullOrEmpty(sPreviousCID) Then
+                sMsg = "No existing configuration line found for " & sItemCode
+                oApplication.SetStatusBarMessage(sMsg)
+                Return ""
+            End If
+        Else
+            sPreviousCID = rs.Fields.Item(0).Value
+            If String.IsNullOrEmpty(sPreviousCID) Then
+                sMsg = "No existing configuration id found for " & sItemCode
+                oApplication.SetStatusBarMessage(sMsg)
+                Return ""
+            End If
+        End If
+
+        Return sPreviousCID
+
+    End Function
 
     Private Sub ConfiguratorButton(ByVal oForm As SAPbouiCOM.Form)
 

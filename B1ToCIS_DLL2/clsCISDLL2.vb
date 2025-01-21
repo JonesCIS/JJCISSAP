@@ -10772,6 +10772,7 @@ Next_item1:
 
                 'The new BOM for overwrite
                 Dim oJson As JsonObject
+                jsBOM("U_JC1CfgID") = oProducListConfig.ConfigId
                 jsBOM("ProductTreeLines") = NewProductTreeLines
                 jsBOM("ProductDescription") = sDescription
                 sBody = "ProductTrees('" & sItemCode & "')"
@@ -10859,6 +10860,7 @@ Next_item1:
 
 
                 'Update the BOM
+                oBOM.UserFields.item("U_JC1_CfgID") = oProducListConfig.ConfigId
                 If bAddBom = True Then
                     iRet = oBOM.Add
                 Else
@@ -12213,6 +12215,7 @@ Next_Bom_Item:
                 If IsNumeric(sBomDfltPrc) Then
                     jsBom("PriceList") = sBomDfltPrc.ToString
                 End If
+                jsBom("U_JC1CfgID") = oProducListConfig.ConfigId
 
                 Select Case sBomType
                     Case "Sales"
@@ -12248,6 +12251,7 @@ Next_Bom_Item:
                 oBOM.Quantity = 1
                 oBOM.TreeCode = sBom
                 oBOM.TreeType = SAPbobsCOM.BoItemTreeTypes.iProductionTree
+                oBOM.UserFields.Fields.Item("U_JC1CfgID").Value = oProducListConfig.ConfigId
                 If IsNumeric(sBomDfltPrc) Then
                     Try
                         oBOM.PriceList = CInt(sBomDfltPrc)
@@ -14148,8 +14152,6 @@ Next_Bom_Item:
         Dim sGroupOrder As String, bPartsOK As Boolean
         Dim aJsonArray As JsonArray, oJsonObj As JsonObject, sRequest As String
 
-        bPartsOK = CheckPartsShortage(oOrderJS)
-
         Try
             b1Draft = False
             sSingleItem = "N"
@@ -14204,9 +14206,11 @@ Next_Bom_Item:
                     oThisOrderBase("U_OT_Unsch") = "Y"
                     bPartsOK = CheckPartsShortage(oOrderJS)
                     If bPartsOK Then
-                        oThisOrderBase("U_OT_PrtShort") = "Y"
-                    Else
                         oThisOrderBase("U_OT_PrtShort") = "N"
+                        oThisOrderBase("U_OT_Unsch") = "Y"
+                    Else
+                        oThisOrderBase("U_OT_PrtShort") = "Y"
+                        oThisOrderBase("U_OT_Unsch") = "N"
                     End If
                 End If
                 If iBulkB1QTY > 1 Then
