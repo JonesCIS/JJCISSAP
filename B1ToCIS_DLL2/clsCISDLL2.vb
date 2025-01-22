@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "18.91"
+    Public sVersion As String = "18.92"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -11795,144 +11795,149 @@ Next_Bom_Item:
                 jsOITM("U_JC1_ModelID") = oProducListConfig.ModelId
 
                 jsOITM("U_JC1MDLDSC") = oProducListConfig.ModelDescription
-                jsOITM("U_JC1MDLNAME") = oProducListConfig.ModelName
+                If sCompanyCustomized = "ANDERSON" Then
+                    'SKIP U_JC1MDLNAME
+                Else
+                    jsOITM("U_JC1MDLNAME") = oProducListConfig.ModelName
+                End If
+
                 jsOITM("U_JC1SMTPTDESC") = sSmartPartDesc
-                If sCompanyCustomized = "ESPEN" Then
-                    jsOITM("U_GenericModel") = oProducListConfig.SmartPart
-                    jsOITM("U_Enh_Desc") = sSmartPartDesc
-                End If
-
-                jsOITM("User_Text") = sAnswerText
-                jsOITM("U_JC1Answr") = sAnswerText
-
-
-
-                If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "USTC" Then
-                    For Each jsObj In jsUDFArray
-                        jsOITM(jsObj("UDFName")) = jsObj("Value")
-                    Next
-
-                    jsOITM("User_Text") = LTrim(sAnswerText2)
-                    jsOITM("U_JC1Answr") = LTrim(sAnswerText2)
-                End If
-
-                Dim sUserFieldVal As String
-                If sCompanyCustomized = "REMAX" Then
-                    arSmtPt = oProducListConfig.SmartPart.Split("-")
-                    FirstSegment = ""
-                    If arSmtPt.Length > 0 Then
-                        FirstSegment = arSmtPt(0)
-                    End If
-                    If FirstSegment.Trim <> "" Then
-                        'Look up the gl group in the segment item user field
-                        'populate to the BOM item user field U_REM_GLGroup
-                        sUserFieldVal = GetItemUserField(oCompany, FirstSegment, "U_REM_GLGroup")
-                        jsOITM("U_REM_GLGroup") = sUserFieldVal
+                    If sCompanyCustomized = "ESPEN" Then
+                        jsOITM("U_GenericModel") = oProducListConfig.SmartPart
+                        jsOITM("U_Enh_Desc") = sSmartPartDesc
                     End If
 
-                End If
+                    jsOITM("User_Text") = sAnswerText
+                    jsOITM("U_JC1Answr") = sAnswerText
 
 
-                jsOITM("U_JC1ConfigID") = sJC1ConfigID
 
+                    If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "USTC" Then
+                        For Each jsObj In jsUDFArray
+                            jsOITM(jsObj("UDFName")) = jsObj("Value")
+                        Next
 
-                If IsNumeric(sFirstItemGroup) And sUOM = "" Then
-                    sUOM = sFirstItemUOM
-                End If
-                'If sUOM.Trim <> "" Then
-                '    jsOITM("SalesUnit") = sUOM
-                '    jsOITM("PurchaseUnit") = sUOM
-                '    jsOITM("InventoryUOM") = sUOM
-                'End If
+                        jsOITM("User_Text") = LTrim(sAnswerText2)
+                        jsOITM("U_JC1Answr") = LTrim(sAnswerText2)
+                    End If
 
-
-                If bIntegration = True And sIntegration = "BXP" Then
-                    Try
-                        ''''jsOITM("U_BXPMTOPl = "Y"
-                    Catch ex As Exception
-                    End Try
-                End If
-                'For SED/Valogix integration
-                Try
-                    ''''jsOITM("U_VLGX_VIV = "N"
-                Catch
-                    'Just Skip
-                End Try
-
-                'oItem.
-
-                If sBOMWhse.Trim <> "" Then
-                    jsOITM("DefaultWarehouse") = sBOMWhse
-                End If
-                jsOITM("SalesItem") = BoYesNoEnum.tYES.ToString
-                jsOITM("ManageSerialNumbers") = BoYesNoEnum.tNO.ToString
-                jsOITM("ManageBatchNumbers") = BoYesNoEnum.tNO.ToString
-                jsOITM("User_Text") = sAnswerText
-                Select Case sBOMType
-                    Case "Sales", "Assembly", "Template"
-                        jsOITM("InventoryItem") = BoYesNoEnum.tNO.ToString
-                        jsOITM("PurchaseItem") = BoYesNoEnum.tNO.ToString
-                    Case "None"
-                        jsOITM("InventoryItem") = BoYesNoEnum.tNO.ToString
-                        jsOITM("PurchaseItem") = BoYesNoEnum.tYES.ToString
-                    Case "SmartPart"
-                        jsOITM("InventoryItem") = BoYesNoEnum.tYES.ToString
-                        jsOITM("PurchaseItem") = BoYesNoEnum.tYES.ToString
-                    Case Else 'Production
-                        jsOITM("InventoryItem") = BoYesNoEnum.tYES.ToString
-                        If bVndMkBuy = True Then
-                            jsOITM("PurchaseItem") = BoYesNoEnum.tYES.ToString
-                        Else
-                            jsOITM("PurchaseItem") = BoYesNoEnum.tNO.ToString
+                    Dim sUserFieldVal As String
+                    If sCompanyCustomized = "REMAX" Then
+                        arSmtPt = oProducListConfig.SmartPart.Split("-")
+                        FirstSegment = ""
+                        If arSmtPt.Length > 0 Then
+                            FirstSegment = arSmtPt(0)
+                        End If
+                        If FirstSegment.Trim <> "" Then
+                            'Look up the gl group in the segment item user field
+                            'populate to the BOM item user field U_REM_GLGroup
+                            sUserFieldVal = GetItemUserField(oCompany, FirstSegment, "U_REM_GLGroup")
+                            jsOITM("U_REM_GLGroup") = sUserFieldVal
                         End If
 
-                End Select
-
-                jsOITM("PurchaseItem") = BoYesNoEnum.tNO.ToString
-                If bIntegration And sIntegration = "PPSONE" Then
-                    jsOITM("PurchaseItem") = BoYesNoEnum.tYES.ToString
-                End If
-
-                If UCase(sCompanyCustomized) = "VISION33" Then
-                    jsOITM("WarrantyTemplate") = "Bronze Warranty"
-                    jsOITM("PurchaseItem") = BoYesNoEnum.tYES.ToString
-                End If
-
-                If bUpdate Then
-                    sMethod = "PATCH"
-                    sCommand = "Items('" & sItemCode & "')"
-                Else
-                    sMethod = "POST"
-                    sCommand = "Items"
-                    If sBin <> "" Then
-
                     End If
-                End If
 
-                Try
-                    Get_PostJson(sMethod, sCommand, jsOITM.ToString)
-                Catch ex As Exception
-                    Dim ex1 As New Exception("Error posting Item: " & ex.Message & " " & ex.StackTrace)
-                    Throw ex1
-                End Try
 
-                If sBin <> "" Then
-                    'Patch the warehouse with the Default Bin
+                    jsOITM("U_JC1ConfigID") = sJC1ConfigID
+
+
+                    If IsNumeric(sFirstItemGroup) And sUOM = "" Then
+                        sUOM = sFirstItemUOM
+                    End If
+                    'If sUOM.Trim <> "" Then
+                    '    jsOITM("SalesUnit") = sUOM
+                    '    jsOITM("PurchaseUnit") = sUOM
+                    '    jsOITM("InventoryUOM") = sUOM
+                    'End If
+
+
+                    If bIntegration = True And sIntegration = "BXP" Then
+                        Try
+                            ''''jsOITM("U_BXPMTOPl = "Y"
+                        Catch ex As Exception
+                        End Try
+                    End If
+                    'For SED/Valogix integration
                     Try
+                        ''''jsOITM("U_VLGX_VIV = "N"
+                    Catch
+                        'Just Skip
+                    End Try
+
+                    'oItem.
+
+                    If sBOMWhse.Trim <> "" Then
+                        jsOITM("DefaultWarehouse") = sBOMWhse
+                    End If
+                    jsOITM("SalesItem") = BoYesNoEnum.tYES.ToString
+                    jsOITM("ManageSerialNumbers") = BoYesNoEnum.tNO.ToString
+                    jsOITM("ManageBatchNumbers") = BoYesNoEnum.tNO.ToString
+                    jsOITM("User_Text") = sAnswerText
+                    Select Case sBOMType
+                        Case "Sales", "Assembly", "Template"
+                            jsOITM("InventoryItem") = BoYesNoEnum.tNO.ToString
+                            jsOITM("PurchaseItem") = BoYesNoEnum.tNO.ToString
+                        Case "None"
+                            jsOITM("InventoryItem") = BoYesNoEnum.tNO.ToString
+                            jsOITM("PurchaseItem") = BoYesNoEnum.tYES.ToString
+                        Case "SmartPart"
+                            jsOITM("InventoryItem") = BoYesNoEnum.tYES.ToString
+                            jsOITM("PurchaseItem") = BoYesNoEnum.tYES.ToString
+                        Case Else 'Production
+                            jsOITM("InventoryItem") = BoYesNoEnum.tYES.ToString
+                            If bVndMkBuy = True Then
+                                jsOITM("PurchaseItem") = BoYesNoEnum.tYES.ToString
+                            Else
+                                jsOITM("PurchaseItem") = BoYesNoEnum.tNO.ToString
+                            End If
+
+                    End Select
+
+                    jsOITM("PurchaseItem") = BoYesNoEnum.tNO.ToString
+                    If bIntegration And sIntegration = "PPSONE" Then
+                        jsOITM("PurchaseItem") = BoYesNoEnum.tYES.ToString
+                    End If
+
+                    If UCase(sCompanyCustomized) = "VISION33" Then
+                        jsOITM("WarrantyTemplate") = "Bronze Warranty"
+                        jsOITM("PurchaseItem") = BoYesNoEnum.tYES.ToString
+                    End If
+
+                    If bUpdate Then
+                        sMethod = "PATCH"
                         sCommand = "Items('" & sItemCode & "')"
-                        Get_PostJson("PATCH", sCommand, jsItemPatch.ToString)
+                    Else
+                        sMethod = "POST"
+                        sCommand = "Items"
+                        If sBin <> "" Then
+
+                        End If
+                    End If
+
+                    Try
+                        Get_PostJson(sMethod, sCommand, jsOITM.ToString)
                     Catch ex As Exception
-                        Dim ex1 As New Exception("Error patching Bin: " & ex.Message & " " & ex.StackTrace)
+                        Dim ex1 As New Exception("Error posting Item: " & ex.Message & " " & ex.StackTrace)
                         Throw ex1
                     End Try
 
-                End If
+                    If sBin <> "" Then
+                        'Patch the warehouse with the Default Bin
+                        Try
+                            sCommand = "Items('" & sItemCode & "')"
+                            Get_PostJson("PATCH", sCommand, jsItemPatch.ToString)
+                        Catch ex As Exception
+                            Dim ex1 As New Exception("Error patching Bin: " & ex.Message & " " & ex.StackTrace)
+                            Throw ex1
+                        End Try
+
+                    End If
 
 
 
-            Else 'Service Layer = false
+                Else 'Service Layer = false
 
-                msg = "1.2"
+                    msg = "1.2"
                 Dim oItem, oItemDefault As SAPbobsCOM.Items, iRet, iErr As Integer, sErr As String
 
                 oItem = oCompany.GetBusinessObject(BoObjectTypes.oItems)
