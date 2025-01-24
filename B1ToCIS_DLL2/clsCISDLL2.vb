@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "18.92"
+    Public sVersion As String = "18.93"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -545,6 +545,51 @@ Public Class clsCISDLL2
         Return sCurrency
 
     End Function
+    Public Function UpdateB1BomFromConfig(sCID As String)
+        Dim oProductList, oProductList2 As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
+        Dim oAggregate As CIS_API.clsProductListPartAggregate
+        Dim oConfigResponse As CIS_API.clsGetProductListResponse
+        Dim oProducListConfig As CIS_API.clsProductListConfig
+        Dim objparameters As JsonObject
+        Dim sBOM As String, sAnswerText As String = "", dTotPrice, dCost As Double
+        Dim lPrices As List(Of Double), DealerId As String, DescriptionOverwrite As String, sBOMTypeCIS As String = "", lFeet As List(Of Double), lInches As List(Of Double), lTotalFeet As List(Of Double), lQty As List(Of Double)
+        Dim LineTot, dLPrice, LinePrice As Double, bQuotebuilder As Boolean = False
+        Dim dQty As Double
+        Dim jsNotInBOM As JsonArray
+        Dim dictItemLabels As Dictionary(Of String, String), sLabelPrefix, sIDTag, sLabel As String
+        Dim oQuestionPart As CIS_API.clsProductListPartQuestion
+        Dim oQuestion As CIS_API.clsProductListQuestion, s, sUOM As String
+        Dim bSingleItemBOM As Boolean
+        Dim smartpartArray As JsonArray
+        Dim smartpartItem As JsonObject
+        'Dim iDocEntry As Integer, sDocEntry As String, sLineId As String
+        'Dim iLineId As Integer
+
+        Try
+            oCIS_API = Init_CIS_API_SL()
+
+            InitConstants()
+
+            oCIS_API = GetCIS_Configuration(Nothing, sCID, oConfigResponse)
+
+            oProductList = oConfigResponse.productList
+            'oProductList = oConfigResponse.productList
+            oProducListConfig = oProductList.Contents(0)
+
+
+            dictItemLabels = getDictLabels(oProducListConfig)
+
+            sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels)
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("GetConfiguredLine: " & ex.Message & " | " & ex.StackTrace)
+            Throw ex1
+        End Try
+
+        Return True
+
+    End Function
+
     Public Function GetConfiguredLine(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject)
         Dim sCID As String
         Dim oProductList, oProductList2 As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
@@ -10783,11 +10828,10 @@ Next_item1:
                 oJson = Get_PostJson(sMethod, sBody, jsBOM.ToString)
             Else
 
-
-
                 ''''Copy the lines to the Bom
                 oBOM.ProductDescription = sDescription
                 ProductTreeStages = jsBOM("ProductTreeStages")
+                oBOM.UserFields.Fields.Item("U_JC1CfgID").Value = oProducListConfig.ConfigId
                 For Each ProductTreeStage In ProductTreeStages
 
                     oBOM.Stages.Add()

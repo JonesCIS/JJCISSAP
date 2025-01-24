@@ -5497,10 +5497,9 @@ Next_Field:
     End Sub
     Private Sub EventHandler672(ByVal oForm As SAPbouiCOM.Form, ByRef pVal As SAPbouiCOM.ItemEvent, ByRef BubbleEvent As Boolean)
 
-        Dim oItem, oItem1, oItem2 As SAPbouiCOM.Item
-        Dim oBtn As SAPbouiCOM.Button
+        Dim oItem, oItem1, oItem2, oItem3 As SAPbouiCOM.Item
+        Dim oBtn As SAPbouiCOM.Button, ar() As String
         Dim oCombo As SAPbouiCOM.ComboBox
-
 
         If pVal.Before_Action = True Then
 
@@ -5529,7 +5528,26 @@ Next_Field:
                     oItem2.Width = oItem.Width
                     oItem2.Height = oItem.Height
 
+                    If bValidateCfg Then
+                        oItem3 = oForm.Items.Add("btnVldtCfg", it_BUTTON)
+                        oBtn = oItem3.Specific
+                        oBtn.Caption = "Validate Item"
+                        oItem3.Top = oItem2.Top + oItem2.Height + 2
+                        oItem3.Left = oItem2.Left
+                        oItem3.Width = oItem2.Width
+                        If sBtnCpyCnfg.Trim <> "" Then
+                            ar = sBtnGetConfig.Split(",")
+                            oItem3.Left = ar(0)
+                            oItem3.Top = ar(1)
+                            oItem3.Width = ar(2)
+                            oItem3.Height = ar(3)
+                        End If
+
+                    End If
+
                 End If
+
+
             End If
 
 
@@ -5541,6 +5559,10 @@ Next_Field:
                 ElseIf pVal.ItemUID = "btnGetCfg" Then
 
                     GetCurrentConfigurationBOM(oForm)
+
+                ElseIf pVal.ItemUID = "btnVldtCfg" Then
+
+                    ValidateConfigurationBOM(oForm)
 
                 ElseIf pVal.ItemUID = "1" Then
 
@@ -6661,19 +6683,57 @@ Next_Field:
 
 
     End Sub
-    Private Sub ValidateConfigurationBOM(sItemCode As String)
-        Dim sPreviousCID, sNewCID As String
-        Dim crcyloc As String = "en-US"
-        ''Does it have a previous configuration id?
-        ''Is it the most recent? Could there be one on a BOM that was not on an order?
+    Private Sub ValidateConfigurationBOM(ByVal oForm As SAPbouiCOM.Form)
+        Dim sPreviousCID, sNewCID, sItemCode As String
+        Dim crcyloc As String = "en-US", oFormUser As SAPbouiCOM.Form
+        Dim oMenuItem As SAPbouiCOM.MenuItem, sFormUserType As String
 
-        sPreviousCID = CheckPreviousConfiguration(sItemCode)
-        If sPreviousCID.Trim = "" Then
-            Exit Sub
-        End If
+        Try
 
-        sNewCID = ValidateAndUpdateBOM(sItemCode, sPreviousCID, "", 0, crcyloc)
+            If oForm.Mode <> SAPbouiCOM.BoFormMode.fm_OK_MODE Then
 
+                oApplication.MessageBox("Form must be in OK Mode!")
+                Exit Sub
+
+            End If
+
+
+            sItemCode = oForm.Items.Item("4").Specific.Value
+            ''Does it have a previous configuration id?
+            sFormUserType = "-" & oForm.TypeEx
+            Try
+                oFormUser = oApplication.Forms.GetFormByTypeAndCount(sFormUserType, oForm.TypeCount)
+            Catch
+                oMenuItem = oApplication.Menus.Item("6913")
+                oMenuItem.Activate()
+                oFormUser = oApplication.Forms.GetFormByTypeAndCount(sFormUserType, oForm.TypeCount)
+            End Try
+            sPreviousCID = oFormUser.Items.Item("U_JC1CfgID").Specific.value
+
+            If sPreviousCID.Trim = "" Then
+                sPreviousCID = CheckPreviousConfiguration(sItemCode)
+                'Try to get from sale line?
+                If sPreviousCID.Trim = "" Then
+                    Exit Sub
+                End If
+            End If
+
+            sNewCID = ValidateAndUpdateBOM(sItemCode, sPreviousCID, "", 0, crcyloc)
+            If sNewCID <> "" Then
+                oApplication.SetStatusBarMessage("Updating B1: " & sNewCID, SAPbouiCOM.BoMessageTime.bmt_Short, False)
+                oCISDLL2.UpdateB1BomFromConfig(sNewCID)
+                oApplication.SetStatusBarMessage("BOM updated - Configuration ID: " & sNewCID, SAPbouiCOM.BoMessageTime.bmt_Short, False)
+                oForm.Mode = SAPbouiCOM.BoFormMode.fm_FIND_MODE
+                oForm.Items.Item("4").Specific.Value = sItemCode
+                oForm.Items.Item("1").Click()
+            Else
+                oApplication.SetStatusBarMessage("Error - Bom not updated")
+            End If
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("ValidateConfigurationBOM Error:" & ex.Message)
+            Throw ex1
+        End Try
 
     End Sub
 
