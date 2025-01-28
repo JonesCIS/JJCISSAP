@@ -44,6 +44,8 @@ Public Class B1ToCIS_WS
     Private Const OP_UPDATEONEMFO As String = "UPDATEONEMFO"
     Private Const OP_COPYCONFIGURATION = "COPYCONFIGURATION"
     Private Const OP_GETDELIVERYDATE As String = "GETDELIVERYDATE"
+    Private Const OP_UpdateVndPrices = "UPDATEVNDPRICES"
+    'UpdateVndMkBuyPricesAPI
     'Private Const OP_SPECIALPRICING = "SPECIALPRICING"
     Private ConnectionString_B1 As String
     Private company As String
@@ -715,6 +717,10 @@ process:
                 ElseIf operation = OP_UNITTEST Then
 
                     s = oCISDLL2.UpdateCarton("01")
+                    Return s
+
+                ElseIf operation = OP_UpdateVndPrices Then
+                    s = oCISDLL2.UpdateVndPrices(source, w, obj)
                     Return s
 
                 Else

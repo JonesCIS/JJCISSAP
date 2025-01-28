@@ -7660,9 +7660,6 @@ Next_Field:
                 GoTo SLBOM
             Else
 
-
-
-
                 'Get the configuration from CIS_API
                 oCIS_API = oCISDLL2.GetCIS_Configuration(oCompany, sCID, oConfigResponse)
 

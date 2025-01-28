@@ -616,6 +616,7 @@ Public Class clsCISDLL2
             'Called by SANA after Configuration has been completed or changed
             'Returns data formatted for Sana line - Quantity, Price, Answers, etc
 
+            'e.g. {parameters: {"cid":"JC1-2023-12-15-13-23-11-594-1"}}
             objparameters = obj("parameters")
             sCID = objparameters("cid")
             dQty = 1
@@ -624,7 +625,7 @@ Public Class clsCISDLL2
             'iDocEntry = CInt(sDocEntry)
             'iLineId = CInt(sLineId)
 
-            'e.g. {parameters: {"cid":"JC1-2023-12-15-13-23-11-594-1"}}
+
             'UTC_PILOT
             oCIS_API = Init_CIS_API_SL()
 
@@ -8008,7 +8009,90 @@ InvalidCustomer:
 
 
     End Sub
+    Public Function UpdateVndPrices(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject) As String
+        '(sItem As String, sPriceList As String, dPrice As Double, smartpartarray As JsonArray, sFirstItemCode As String)
 
+        Dim iRet, iErr As Integer, sErr As String, iPriceList, sMsg As String, dLineTot, dItemPrice As Double
+        Dim smartpartobject As JsonObject
+        Dim oCombo As SAPbouiCOM.ComboBox, rs As SAPbobsCOM.Recordset, sSQL, sCardCode, sListNum, sItemCode As String, sComponentItem, sDate As String
+        Dim objparameters As JsonObject
+
+        Try
+            'e.g. {parameters: {"ItemCode":"123456"}}
+            objparameters = obj("parameters")
+            sItemCode = objparameters("ItemCode")
+
+            'Try
+            '    iPriceList = CInt(sPriceList)
+            'Catch ex As Exception
+            '    Throw ex
+            'End Try
+
+            'If oItem.GetByKey(sItem) Then
+            '    '1. Update the item with the current sales price for the given price list
+
+            '    UpdateOnePriceListAPI(oItem, iPriceList, dPrice)
+
+            '    '2. Update all the sales price lists
+            '    rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+            '    sSQL = "SELECT T0.""ListNum"" FROM OPLN T0 WHERE T0.""U_JC1_AutoPrice"" = 'Y'"
+            '    rs.DoQuery(sSQL)
+            '    Do While Not rs.EoF
+
+            '        sListNum = rs.Fields.Item(0).Value
+
+            '        TallyOnePrice(oItem, smartpartarray, sListNum)
+            '        rs.MoveNext()
+            '    Loop
+
+
+            '    '3 Finally - calc the vendors prices and update
+            '    'For each Vendor
+            '    'Get the Vendors price list
+            '    rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+            '    sSQL = "Select T1.""ListNum"" FROM OSCN T0  INNER JOIN OCRD T1 On T0.""CardCode"" = T1.""CardCode"" WHERE T0.""ItemCode"" = '" & sFirstItemCode & "'"
+            '    rs.DoQuery(sSQL)
+            '    Do While Not rs.EoF
+
+            '        sListNum = rs.Fields.Item(0).Value
+            '        TallyOnePrice(oItem, smartpartarray, sListNum)
+            '        rs.MoveNext()
+            '    Loop
+
+            '    iRet = oItem.Update()
+            '    If iRet <> 0 Then
+            '        oCompany.GetLastError(iErr, sErr)
+            '        Dim ex As New Exception(sErr)
+            '        Throw ex
+            '    End If
+
+            'End If
+
+            Return sItemCode
+
+
+        Catch ex As Exception
+            sMsg = "UpdateVndMkBuyPricesAPI - Problem with Updating Prices: " & ex.Message & " " & ex.StackTrace
+            Dim ex1 As New Exception(sMsg)
+            Throw ex1
+        End Try
+
+    End Function
+    Public Sub UpdateOnePriceListAPI(oItem As SAPbobsCOM.Items, iPriceList As Integer, dPrice As Double)
+        Dim bFound As Boolean, i As Integer
+
+        bFound = False
+        For i = 0 To oItem.PriceList.Count - 1
+            oItem.PriceList.SetCurrentLine(i)
+            If oItem.PriceList.PriceList = iPriceList Then
+                oItem.PriceList.Price = dPrice
+                bFound = True
+                Exit For
+            End If
+        Next
+
+
+    End Sub
     Private Function GetTransportationCode(sName As String) As String
         Dim rs As SAPbobsCOM.Recordset, sSQL As String, sCode As String
 
