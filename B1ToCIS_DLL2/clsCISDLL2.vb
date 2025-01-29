@@ -8011,22 +8011,82 @@ InvalidCustomer:
     End Sub
     Public Function UpdateVndPrices(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject) As String
         '(sItem As String, sPriceList As String, dPrice As Double, smartpartarray As JsonArray, sFirstItemCode As String)
-
         Dim iRet, iErr As Integer, sErr As String, iPriceList, sMsg As String, dLineTot, dItemPrice As Double
-        Dim smartpartobject As JsonObject
-        Dim oCombo As SAPbouiCOM.ComboBox, rs As SAPbobsCOM.Recordset, sSQL, sCardCode, sListNum, sItemCode As String, sComponentItem, sDate As String
-        Dim objparameters As JsonObject
+        Dim smartpartobject, newpriceobject, pricelistobject, bpObject, itemObject As JsonObject, smartpartarray, pricearray, newpricearray, pricelistarray As JsonArray
+        Dim oCombo As SAPbouiCOM.ComboBox, rs As SAPbobsCOM.Recordset, sSQL, sCardCode, sListNum
+        Dim sItemCode, sfirstItemCode, sPriceList, sPrice, sCommand As String, sComponentItem, sDate As String
+        Dim objparameters As JsonObject, jsResponse, jsList As JsonObject, sTotalPrice As String, dTotalPrice As Double
 
         Try
-            'e.g. {parameters: {"ItemCode":"123456"}}
+            'e.g. {"parameters":{"itemCode":"SEG2-S3", "priceList":"5", "price":"1650","smartpartarray":[{"ItemCode":"SEG2-SEGMENT","Value":"SEG2","Category":"SERIES","Quantity":1},{"ItemCode":"SEG3","Value":"S3","Category":"Test1","Quantity":1}],"firstItemCode":"SEG2"}}
             objparameters = obj("parameters")
-            sItemCode = objparameters("ItemCode")
+            sItemCode = objparameters("itemCode")
+            sPriceList = objparameters("priceList")
+            sPrice = objparameters("price")
+            smartpartarray = objparameters("smartpartarray")
+            sfirstItemCode = objparameters("firstItemCode")
 
-            'Try
-            '    iPriceList = CInt(sPriceList)
-            'Catch ex As Exception
-            '    Throw ex
-            'End Try
+            Try
+                iPriceList = CInt(sPriceList)
+            Catch ex As Exception
+                Throw ex
+            End Try
+
+            newpricearray = New JsonArray
+            newpriceobject = New JsonObject
+
+
+            ''1. Update the item with the current sales price for the given price list
+            newpriceobject = New JsonObject
+            newpriceobject("PriceList") = iPriceList.ToString
+            newpriceobject("Price") = sPrice
+            newpricearray.Add(newpriceobject)
+
+            ''2. Get all the automatic price lists and update (Update all the sales price lists)
+            sCommand = "PriceLists?$select=PriceListNo&$filter=U_JC1_AutoPrice eq 'Y'"
+            jsResponse = Get_PostJson("GET", sCommand)
+            pricearray = jsResponse("value")
+            For i = 0 To pricearray.Count - 1
+                pricelistobject = pricearray(i)
+                sListNum = pricelistobject("PriceListNo").ToString
+                dTotalPrice = TallyOnePriceAPI(smartpartarray, sListNum)
+                '
+                newpriceobject = New JsonObject
+                newpriceobject("PriceList") = sListNum
+                newpriceobject("Price") = dTotalPrice.ToString
+                newpricearray.Add(newpriceobject)
+
+            Next
+
+            '3 Finally - calc the vendors prices and update
+            sCommand = " https://hanab1vm2:50000/b1s/v1/$crossjoin(BusinessPartners,AlternateCatNum)?$expand=BusinessPartners($select=PriceListNum)&$filter=BusinessPartners/CardCode "
+            sCommand &= " eq AlternateCatNum/CardCode  "
+            sCommand &= " And AlternateCatNum/ItemCode eq 'SEG3' "
+            jsResponse = Get_PostJson("GET", sCommand)
+            pricearray = jsResponse("value")
+            For Each pricelistobject In pricearray
+                bpObject = pricelistobject("BusinessPartners")
+                sListNum = bpObject("PriceListNum")
+                dTotalPrice = TallyOnePriceAPI(smartpartarray, sListNum)
+                '
+                newpriceobject = New JsonObject
+                newpriceobject("PriceList") = sListNum
+                newpriceobject("Price") = dTotalPrice.ToString
+                newpricearray.Add(newpriceobject)
+
+            Next
+
+            'Patch the Item
+            itemObject = New JsonObject
+            itemObject("ItemCode") = sItemCode
+            itemObject("Item_Prices") = newpricearray
+            sCommand = "Items('" & sItemCode & "')"
+
+
+            jsResponse = Get_PostJson("PATCH", sCommand, itemObject.ToString)
+
+
+            'pricearray = jsResponse("ItemPrices").
 
             'If oItem.GetByKey(sItem) Then
             '    '1. Update the item with the current sales price for the given price list
@@ -8072,27 +8132,79 @@ InvalidCustomer:
 
 
         Catch ex As Exception
-            sMsg = "UpdateVndMkBuyPricesAPI - Problem with Updating Prices: " & ex.Message & " " & ex.StackTrace
+            sMsg = "UpdateVndPrices - Error Updating Prices: " & ex.Message & " " & ex.StackTrace
             Dim ex1 As New Exception(sMsg)
             Throw ex1
         End Try
 
     End Function
-    Public Sub UpdateOnePriceListAPI(oItem As SAPbobsCOM.Items, iPriceList As Integer, dPrice As Double)
-        Dim bFound As Boolean, i As Integer
+    Private Function TallyOnePriceAPI(smartpartarray As JsonArray, sListNum As String) As Double
+        Dim smartpartobject As JsonObject, sComponentItem, sValue, sItemPrice As String
+        Dim dQuantity As Double
+        Dim rtnParams As SAPbobsCOM.ItemPriceReturnParams
+        Dim rs As SAPbobsCOM.Recordset, dLineTot, dItemPrice As Double, iListNum As Integer
+        Dim params As SAPbobsCOM.ItemPriceParams
+        Dim dTotal As Double, jsResponse As JsonObject
+        Dim ItemParamObject, ItemParams As Jayrock.Json.JsonObject
+        Dim dDate As Date
 
-        bFound = False
-        For i = 0 To oItem.PriceList.Count - 1
-            oItem.PriceList.SetCurrentLine(i)
-            If oItem.PriceList.PriceList = iPriceList Then
-                oItem.PriceList.Price = dPrice
-                bFound = True
-                Exit For
-            End If
+        dDate = Now
+        dTotal = 0
+        If IsNumeric(sListNum) Then
+            iListNum = CInt(sListNum)
+        Else
+            iListNum = 0
+        End If
+
+        For Each smartpartobject In smartpartarray
+            'Iterate through the smart part and lookup component prices and tally Vendor Price
+            sComponentItem = smartpartobject("ItemCode")
+            sValue = smartpartobject("Value")
+            dQuantity = CDbl(smartpartobject("Quantity").ToString)
+
+            ItemParamObject = New Jayrock.Json.JsonObject
+            ItemParams = New Jayrock.Json.JsonObject
+            ItemParams("ItemCode") = sComponentItem
+            ItemParams("Date") = dDate.ToString("yyyyMMdd")
+            'ItemParams("Currency") = 
+            'ItemPriceParams.UoMEntry = "" 'if different from Inventory UOM and available
+            ItemParams("UoMQuantity") = dQuantity.ToString 'This will discount by the quantity/price break if any
+            'ItemPriceParams.InventoryQuantity = Quantity this bill cause quantity to be muliplied by price
+            ItemParams("PriceList") = sListNum 'non-zero price list will overwrite customer default price list
+            ItemParamObject("ItemPriceParams") = ItemParams
+            jsResponse = Get_PostJson("POST", "CompanyService_GetItemPrice", ItemParamObject.ToString)
+            sItemPrice = jsResponse("Price").ToString
+
+            dItemPrice = CDbl(sItemPrice)
+            dLineTot = dItemPrice * dQuantity
+            dTotal = dTotal + dLineTot
+
+
+            'CompanyService_GetItemPrice
+
+            ''look up the price in the Vendors PriceList 
+            'params = oCompany.GetCompanyService.GetDataInterface(SAPbobsCOM.CompanyServiceDataInterfaces.csdiItemPriceParams)
+            ''params.CardCode = sCardCode
+            'params.PriceList = iListNum
+            'params.ItemCode = sComponentItem
+            ''params.UoMEntry = 1
+            ''params.UoMQuantity = dQuantity
+            'params.InventoryQuantity = dQuantity
+            ''sDate = Now.ToString("yyyy-MM-dd")
+            'params.Date = Now
+            ''params.PriceList = sListNum
+            ''
+            'rtnParams = oCompany.GetCompanyService.GetDataInterface(SAPbobsCOM.CompanyServiceDataInterfaces.csdiItemPriceReturnParams)
+            'rtnParams = oCompany.GetCompanyService().GetItemPrice(params)
+
+
         Next
 
+        Return dTotal
 
-    End Sub
+        'Update the price list for the item.
+        'UpdateOnePriceList(oItem, iListNum, dTotal)
+    End Function
     Private Function GetTransportationCode(sName As String) As String
         Dim rs As SAPbobsCOM.Recordset, sSQL As String, sCode As String
 
