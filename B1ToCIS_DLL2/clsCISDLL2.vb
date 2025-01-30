@@ -8014,7 +8014,7 @@ InvalidCustomer:
         Dim iRet, iErr As Integer, sErr As String, iPriceList, sMsg As String, dLineTot, dItemPrice As Double
         Dim smartpartobject, newpriceobject, pricelistobject, bpObject, itemObject As JsonObject, smartpartarray, pricearray, newpricearray, pricelistarray As JsonArray
         Dim oCombo As SAPbouiCOM.ComboBox, rs As SAPbobsCOM.Recordset, sSQL, sCardCode, sListNum
-        Dim sItemCode, sfirstItemCode, sPriceList, sPrice, sCommand As String, sComponentItem, sDate As String
+        Dim sItemCode, sfirstItemCode, sPriceList, sPrice, sCommand, s As String, sComponentItem, sDate As String
         Dim objparameters As JsonObject, jsResponse, jsList As JsonObject, sTotalPrice As String, dTotalPrice As Double
 
         Try
@@ -8053,20 +8053,22 @@ InvalidCustomer:
                 '
                 newpriceobject = New JsonObject
                 newpriceobject("PriceList") = sListNum
-                newpriceobject("Price") = dTotalPrice.ToString
+                s = dTotalPrice.ToString
+                newpriceobject("Price") = s
                 newpricearray.Add(newpriceobject)
 
             Next
 
             '3 Finally - calc the vendors prices and update
-            sCommand = " https://hanab1vm2:50000/b1s/v1/$crossjoin(BusinessPartners,AlternateCatNum)?$expand=BusinessPartners($select=PriceListNum)&$filter=BusinessPartners/CardCode "
+            sCommand = "$crossjoin(BusinessPartners,AlternateCatNum)?$expand=BusinessPartners($select=PriceListNum)&$filter=BusinessPartners/CardCode "
             sCommand &= " eq AlternateCatNum/CardCode  "
-            sCommand &= " And AlternateCatNum/ItemCode eq 'SEG3' "
+            sCommand &= " and AlternateCatNum/ItemCode eq '" & sfirstItemCode & "'"
+
             jsResponse = Get_PostJson("GET", sCommand)
             pricearray = jsResponse("value")
             For Each pricelistobject In pricearray
                 bpObject = pricelistobject("BusinessPartners")
-                sListNum = bpObject("PriceListNum")
+                sListNum = bpObject("PriceListNum").ToString
                 dTotalPrice = TallyOnePriceAPI(smartpartarray, sListNum)
                 '
                 newpriceobject = New JsonObject
@@ -8079,57 +8081,14 @@ InvalidCustomer:
             'Patch the Item
             itemObject = New JsonObject
             itemObject("ItemCode") = sItemCode
-            itemObject("Item_Prices") = newpricearray
+            itemObject("ItemPrices") = newpricearray
             sCommand = "Items('" & sItemCode & "')"
 
 
             jsResponse = Get_PostJson("PATCH", sCommand, itemObject.ToString)
 
 
-            'pricearray = jsResponse("ItemPrices").
-
-            'If oItem.GetByKey(sItem) Then
-            '    '1. Update the item with the current sales price for the given price list
-
-            '    UpdateOnePriceListAPI(oItem, iPriceList, dPrice)
-
-            '    '2. Update all the sales price lists
-            '    rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-            '    sSQL = "SELECT T0.""ListNum"" FROM OPLN T0 WHERE T0.""U_JC1_AutoPrice"" = 'Y'"
-            '    rs.DoQuery(sSQL)
-            '    Do While Not rs.EoF
-
-            '        sListNum = rs.Fields.Item(0).Value
-
-            '        TallyOnePrice(oItem, smartpartarray, sListNum)
-            '        rs.MoveNext()
-            '    Loop
-
-
-            '    '3 Finally - calc the vendors prices and update
-            '    'For each Vendor
-            '    'Get the Vendors price list
-            '    rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-            '    sSQL = "Select T1.""ListNum"" FROM OSCN T0  INNER JOIN OCRD T1 On T0.""CardCode"" = T1.""CardCode"" WHERE T0.""ItemCode"" = '" & sFirstItemCode & "'"
-            '    rs.DoQuery(sSQL)
-            '    Do While Not rs.EoF
-
-            '        sListNum = rs.Fields.Item(0).Value
-            '        TallyOnePrice(oItem, smartpartarray, sListNum)
-            '        rs.MoveNext()
-            '    Loop
-
-            '    iRet = oItem.Update()
-            '    If iRet <> 0 Then
-            '        oCompany.GetLastError(iErr, sErr)
-            '        Dim ex As New Exception(sErr)
-            '        Throw ex
-            '    End If
-
-            'End If
-
-            Return sItemCode
-
+            Return "Prices Updated :" & sItemCode
 
         Catch ex As Exception
             sMsg = "UpdateVndPrices - Error Updating Prices: " & ex.Message & " " & ex.StackTrace

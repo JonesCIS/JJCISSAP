@@ -7769,6 +7769,10 @@ SLBOM:
                             End Try
 
                         End If
+
+
+
+
                         UpdateVndMkBuyPrices(sBOM, sComboPrice, dPrice, smartpartArray, oCISDLL2.sFirstItemCode)
 
                     Else
@@ -7928,7 +7932,7 @@ SLBOM:
                                 oEdit.Value = oProducListConfig.SmartDescription
                             End If
                         End If
-                            If bDetail Then oApplication.SetStatusBarMessage("SmartDesc" + oProducListConfig.SmartDescription, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+                        If bDetail Then oApplication.SetStatusBarMessage("SmartDesc" + oProducListConfig.SmartDescription, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
                     End If
 
@@ -7989,6 +7993,59 @@ OneLineOnly:
         Finally
             oForm.Freeze(False)
         End Try
+
+    End Sub
+    Private Sub UpdateVndMkBuyPricesExt(sItem As String, sPriceList As String, dPrice As Double, smartpartarray As JsonArray, sFirstItemCode As String)
+        '{"parameters":{"itemCode":"SEG2-S3", "priceList":"5", "price":"1650","smartpartarray":[{"ItemCode":"SEG2-SEGMENT","Value":"SEG2","Category":"SERIES","Quantity":1},{"ItemCode":"SEG3","Value":"S3","Category":"Test1","Quantity":1}],"firstItemCode":"SEG2"}}
+
+
+        Dim sYN, sExtUrl, sExtKey, sHandshake, sParameters, sParametersEncrypted, sData, sSource, sResult As String
+        Dim oB1ToCIS_WS As B1ToCIS_WS
+
+
+        'Use the web service to update the customer
+        GetOneConfigRec("ExtUrl", sYN, sExtUrl)
+        GetOneConfigRec("ExtKey", sYN, sExtKey)
+        GetOneConfigRec("ExtHsk", sYN, sHandshake)
+
+
+        'oDBDS = oForm.DataSources.DBDataSources.Item("OCRD")
+        'sCardCode = oDBDS.GetValue("CardCode", 0)
+        'sCardType = oDBDS.GetValue("CardType", 0)
+
+
+
+        '"{""parameters"":{""customdata"":""ONRITE_TEST_09""} ,""cardcode"":""1130641""}"
+        sParameters = "{""customdata"":""" & oCompany.CompanyDB & """}"
+        If sExtKey.Trim = "" Then
+            sData = "{""parameters"":" & sParameters & " ,""cardcode"":""" & sCardCode & """}"
+        Else
+            sParametersEncrypted = oCISDLL2.Encrypt(sExtKey, sParameters)
+            sData = "{""parameters"":""" & sParametersEncrypted & """ ,""cardcode"":""" & sCardCode & """}"
+        End If
+
+
+        oB1ToCIS_WS = New B1ToCIS_WS(sExtUrl)
+
+        'If oCISDLL2.sTestCompany = "" Then
+        sSource = ""
+        ' Else
+        'sSource = "OCRD"
+        'End If
+        Try
+            sResult = oB1ToCIS_WS.Perform(sHandshake, sSource, "UPDATEVNDPRICES", sData)
+        Catch ex As Exception
+            Dim ex1 As New Exception("oB1ToCIS_WS.Perform " & ex.Message & " Url: " & sExtUrl)
+            Throw ex1
+        End Try
+        If sResult.Substring(0, 16) = "{""success"":false" Then
+            Dim ex1 As New Exception("oB1ToCIS_WS.Perform Result: " & sResult)
+            Throw ex1
+        End If
+
+
+
+
 
     End Sub
     Private Sub UpdateVndMkBuyPrices(sItem As String, sPriceList As String, dPrice As Double, smartpartarray As JsonArray, sFirstItemCode As String)
