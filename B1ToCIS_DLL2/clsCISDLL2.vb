@@ -9043,8 +9043,13 @@ Next_line:
 
     End Function
     Private Sub TallyTotalPrice(oProducListConfig As CIS_API.clsProductListConfig, oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef dConfigTotalPrice As Double, ByRef dConfigTotalQty As Double, ByRef dConfigLineTotal As Double)
-        Dim d1, d2 As Double, s1 As String
+        Dim d1, d2 As Double, s1, fData As String
 
+        fData = GetExtraFieldData(oProductListPartAggregate, "jc1_cisnotinbom")
+        If fData = "1" Then
+            'Item not in BOM so do not tally
+            Exit Sub
+        End If
         If IsNothing(oProducListConfig) Then
             Exit Sub
         End If
