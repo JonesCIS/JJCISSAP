@@ -7612,6 +7612,23 @@ Next_Field:
 
         Try
 
+            sComboPrice = ""
+            If bPriceLst Then
+
+                oCombo = oForm.Items.Item("JC1CPrcLst").Specific
+                Try
+                    sComboPrice = oCombo.Selected.Value
+                Catch ex As Exception
+                    oApplication.MessageBox("Price list required for Configurator")
+                    Exit Sub
+                End Try
+                If sComboPrice.Trim = "" Then
+                    oApplication.MessageBox("Price list required for Configurator")
+                    Exit Sub
+                End If
+            End If
+
+
             oForm.Freeze(True)
 
             oApplication.SetStatusBarMessage("Getting Configuration", SAPbouiCOM.BoMessageTime.bmt_Medium, False)
@@ -7758,22 +7775,9 @@ SLBOM:
                     'sMsg = dPrice.ToString & " | " & dPricesFromList.ToString & " | " & sYN
 
                     If bVndMkBuy = True Then
-                        sComboPrice = ""
-                        If bPriceLst Then
 
-                            oCombo = oForm.Items.Item("JC1CPrcLst").Specific
-                            Try
-                                sComboPrice = oCombo.Selected.Value
-                            Catch ex As Exception
-                                sComboPrice = sBOMPriceList
-                            End Try
-
-                        End If
-
-
-
-
-                        UpdateVndMkBuyPrices(sBOM, sComboPrice, dPrice, smartpartArray, oCISDLL2.sFirstItemCode)
+                        'UpdateVndMkBuyPrices(sBOM, sComboPrice, dPrice, smartpartArray, oCISDLL2.sFirstItemCode)
+                        UpdateVndMkBuyPricesExt(sBOM, sComboPrice, dPrice, smartpartArray, oCISDLL2.sFirstItemCode)
 
                     Else
                         oCISDLL2.UpdateItemPrice(sBOM, sBOMPriceList, dPrice, oCompany, sCardCode)
@@ -7972,7 +7976,7 @@ SLBOM:
                     oApplication.SetStatusBarMessage(ex.Message & " | " & ex.StackTrace, SAPbouiCOM.BoMessageTime.bmt_Short, False)
                 End Try
 
-                oApplication.SetStatusBarMessage("Getting Configuration Complete: " & sMsg, SAPbouiCOM.BoMessageTime.bmt_Short, False)
+                oApplication.SetStatusBarMessage("Getting Configuration Complete " & sMsg, SAPbouiCOM.BoMessageTime.bmt_Short, False)
 
                 If (UCase(sIntegration.Trim = "PROCESSFORCE")) And bMFO_Update = True Then
                     oApplication.SetStatusBarMessage("Updating Mfg Order: " & sMsg, SAPbouiCOM.BoMessageTime.bmt_Short, False)
@@ -7996,44 +8000,59 @@ OneLineOnly:
 
     End Sub
     Private Sub UpdateVndMkBuyPricesExt(sItem As String, sPriceList As String, dPrice As Double, smartpartarray As JsonArray, sFirstItemCode As String)
+        Dim jsData, jsParameters As JsonObject
+        Dim sEncodedParam, sData As String
+        Dim sYN, sExtUrl, sExtKey, sHandshake, sParameters, sDataEncrypted, sSource, sResult As String
+        Dim oB1ToCIS_WS As B1ToCIS_WS
+        Dim q1, q2 As String
+
         '{"parameters":{"itemCode":"SEG2-S3", "priceList":"5", "price":"1650","smartpartarray":[{"ItemCode":"SEG2-SEGMENT","Value":"SEG2","Category":"SERIES","Quantity":1},{"ItemCode":"SEG3","Value":"S3","Category":"Test1","Quantity":1}],"firstItemCode":"SEG2"}}
 
-
-        Dim sYN, sExtUrl, sExtKey, sHandshake, sParameters, sParametersEncrypted, sData, sSource, sResult As String
-        Dim oB1ToCIS_WS As B1ToCIS_WS
-
-
+        q1 = Chr(34)
+        q2 = q1 & q1
         'Use the web service to update the customer
         GetOneConfigRec("ExtUrl", sYN, sExtUrl)
         GetOneConfigRec("ExtKey", sYN, sExtKey)
         GetOneConfigRec("ExtHsk", sYN, sHandshake)
 
-
         'oDBDS = oForm.DataSources.DBDataSources.Item("OCRD")
         'sCardCode = oDBDS.GetValue("CardCode", 0)
         'sCardType = oDBDS.GetValue("CardType", 0)
 
+        jsParameters = New JsonObject
+        jsParameters("itemCode") = sItem
+        jsParameters("priceList") = sPriceList
+        jsParameters("price") = dPrice.ToString
+        jsParameters("smartpartarray") = smartpartarray
+        jsParameters("firstItemCode") = sFirstItemCode
 
+        '{"parameters":{"itemCode":"SEG2-S3", "priceList":"5", "price":"1650","smartpartarray":[{"ItemCode":"SEG2-SEGMENT","Value":"SEG2","Category":"SERIES","Quantity":1},{"ItemCode":"SEG3","Value":"S3","Category":"Test1","Quantity":1}],"firstItemCode":"SEG2"}}
+        sParameters = jsParameters.ToString
 
-        '"{""parameters"":{""customdata"":""ONRITE_TEST_09""} ,""cardcode"":""1130641""}"
-        sParameters = "{""customdata"":""" & oCompany.CompanyDB & """}"
-        If sExtKey.Trim = "" Then
-            sData = "{""parameters"":" & sParameters & " ,""cardcode"":""" & sCardCode & """}"
+        jsData = New JsonObject
+        jsData("parameters") = jsParameters
+        sData = Jayrock.Json.Conversion.JsonConvert.ExportToString(jsData)
+
+        If CISAPIEncr = CISAPIEncrType.AES Then
+            sDataEncrypted = clsCISDLL2.EncryptAES(sData, oCISDLL2.ExtKeyCrypt, oCISDLL2.ExtKeyAuth)
+            sDataEncrypted = HttpUtility.UrlEncode(sDataEncrypted)
         Else
-            sParametersEncrypted = oCISDLL2.Encrypt(sExtKey, sParameters)
-            sData = "{""parameters"":""" & sParametersEncrypted & """ ,""cardcode"":""" & sCardCode & """}"
+            sEncodedParam = HttpUtility.UrlEncode(sData)
+            If sExtKey.Trim = "" Then
+                sDataEncrypted = sEncodedParam
+            Else
+                sDataEncrypted = Encrypt(sExtKey, sEncodedParam)
+            End If
         End If
 
 
+        'sData = jsData.ToString
         oB1ToCIS_WS = New B1ToCIS_WS(sExtUrl)
+        sSource = "PriceUpdate"
 
-        'If oCISDLL2.sTestCompany = "" Then
-        sSource = ""
-        ' Else
-        'sSource = "OCRD"
-        'End If
+
         Try
-            sResult = oB1ToCIS_WS.Perform(sHandshake, sSource, "UPDATEVNDPRICES", sData)
+            sResult = oB1ToCIS_WS.Perform(sHandshake, sSource, "UPDATEVNDPRICES", sDataEncrypted)
         Catch ex As Exception
             Dim ex1 As New Exception("oB1ToCIS_WS.Perform " & ex.Message & " Url: " & sExtUrl)
             Throw ex1
@@ -8042,10 +8061,6 @@ OneLineOnly:
             Dim ex1 As New Exception("oB1ToCIS_WS.Perform Result: " & sResult)
             Throw ex1
         End If
-
-
-
-
 
     End Sub
     Private Sub UpdateVndMkBuyPrices(sItem As String, sPriceList As String, dPrice As Double, smartpartarray As JsonArray, sFirstItemCode As String)
