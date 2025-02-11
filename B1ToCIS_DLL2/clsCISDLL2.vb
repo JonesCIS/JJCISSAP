@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "18.93"
+    Public sVersion As String = "18.94"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -14360,7 +14360,7 @@ Next_Bom_Item:
         Dim sNextSerialNbr As String, iNextSerialNbr As Integer, sIncrementedNbr As String, iIncrementedNbr As Integer, iBulkB1QTY As Integer
         Dim sDocType As String, dDocTotal, dLineGross, dNewLineGross As Double, sSingleItem As String
         Dim sGroupOrder As String, bPartsOK As Boolean
-        Dim aJsonArray As JsonArray, oJsonObj As JsonObject, sRequest As String
+        Dim aJsonArray As JsonArray, oJsonObj As JsonObject, sRequest, sData As String
 
         Try
             b1Draft = False
@@ -14505,6 +14505,13 @@ Next_Bom_Item:
                 strBatchRequest = sb.ToString
                 sContentType = "multipart/mixed; boundary=" & sBatchID
                 oJsonReturn = Get_PostJson("POST", "$batch", strBatchRequest, sContentType)
+                sData = oJsonReturn("data")
+                If InStr(sData, "Bad Request") Then
+                    Dim ex1 As New Exception(sData)
+                    Throw ex1
+                End If
+
+
 
                 'Get the DocNum and Docentry of the first order in the series.
                 sRequest = "Orders?$filter= U_JC1_CIS_Id eq '" & oQuoteHeader.QuoteId & "'&$orderby=DocEntry&$select=DocEntry,DocNum&$top=" & sBulkDocentry.Count.ToString
