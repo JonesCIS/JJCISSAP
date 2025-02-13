@@ -10545,10 +10545,11 @@ Next_item1:
     Public Function CheckIfNotInBOM(oProductListPartAggregate As CIS_API.clsProductListPartAggregate, bAdd As Boolean, ByRef jsNotInBOM As JsonArray, sItemCode As String, dQty As Double, dPrice As Double) As Boolean
         Dim sFieldValue As String, bCISNotInBOM As Boolean, jsNotInBOMLine As JsonObject
 
+        PopulateExtraFieldData(oProductListPartAggregate, jsNotInBOMLine)
+
         If sCompanyCustomized <> "ANDERSON" Then
             Return False
         End If
-
 
         Try
             sFieldValue = GetExtraFieldData(oProductListPartAggregate, "JC1_CISNotInBOM")
@@ -10560,7 +10561,6 @@ Next_item1:
             End If
 
         End Try
-
 
         If sFieldValue = "Y" Or sFieldValue <> "0" Then
             bCISNotInBOM = True
@@ -10601,7 +10601,7 @@ Next_item1:
 
     End Function
     Private Function PopulateExtraFieldData(oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef oThisLine As Jayrock.Json.JsonObject) As Boolean
-        Dim pValue As Object, sFieldName As String
+        Dim pValue As Object, sFieldName, sValue As String
 
         For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
             sFieldName = UCase(OneExtraField.Name)
@@ -10636,6 +10636,10 @@ Next_item1:
                         oThisLine("U_JC1_LogoL") = CStr(OneExtraField.Value)
                     Case UCase("JC1_Tag")
                         oThisLine("U_JC1_Tag") = CStr(OneExtraField.Value)
+                    Case UCase("JC1_CISNotInBOM")
+                        'TEST only comment out later
+                        sValue = CStr(OneExtraField.Value)
+                        sValue = sValue
                 End Select
             End If
 
