@@ -9470,10 +9470,8 @@ Next_line:
 
         If dQtyDiv = 0 Then 'oProducListConfig.Quantity
             dQtyDiv = 1
-
         Else
             dQtyDiv = oProducListConfig.Quantity
-
         End If
 
         'oProductListQuestion = oContents(0)
@@ -9510,14 +9508,14 @@ Next_line:
             sProductSpecs = GetProductSpecs(oProducListConfig.ConfigId)
 
 WriteOneLine:
-            AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dUnitPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription, False, sProductSpecs)
+            AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dUnitPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription, False, sProductSpecs, oContents)
 
         End If
 
         'Add Anderson lines that have been skipped from configuration to the order
         If sCompanyCustomized = "ANDERSON" And Not IsNothing(jsNotInBOM) Then
             For Each jsNotInBOMLine In jsNotInBOM
-                AddOneLineSL(oOrderJS, oThisLine, bFirstLine, jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price"), oProducListConfig.QuoteProductId, sTaxCode, "", 100, "", bBomTaxable, 0, "", "", "", oQuoteHeader, "", Nothing, False, oProducListConfig)
+                AddOneLineSL(oOrderJS, oThisLine, bFirstLine, jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price"), oProducListConfig.QuoteProductId, sTaxCode, "", 100, "", bBomTaxable, 0, "", "", "", oQuoteHeader, "", Nothing, False, oProducListConfig, "")
             Next
         End If
 
@@ -10593,6 +10591,55 @@ Next_item1:
 
         For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
             If UCase(sFieldNameIn) = UCase(OneExtraField.Name) Then
+                pValue = OneExtraField.Value
+                Return pValue
+            End If
+        Next
+
+        pValue = 0
+        Return pValue
+
+    End Function
+    Private Function PopulateExtraFieldData(oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef oThisLine As Jayrock.Json.JsonObject) As Boolean
+        Dim pValue As Object, sFieldName As String
+
+        For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
+            sFieldName = UCase(OneExtraField.Name)
+
+            If UCase(sCompanyCustomized) = "LUXWALL" Then
+                Select Case sFieldName
+                    Case UCase("JC1_Width")
+                        oThisLine("U_JC1_Width") = CDbl(OneExtraField.Value)
+                    Case UCase("JC1_Height")
+                        oThisLine("U_JC1_Height") = CDbl(OneExtraField.Value)
+                    Case UCase("JC1_HT")
+                        oThisLine("U_JC1_HT") = CStr(OneExtraField.Value)
+                    Case UCase("JC1_HS")
+                        oThisLine("U_JC1_HS") = CStr(OneExtraField.Value)
+                    Case UCase("JC1_SQFT")
+                        oThisLine("U_JC1_SQFT") = CDbl(OneExtraField.Value)
+                    Case UCase("JC1_LF")
+                        oThisLine("U_JC1_LF") = CDbl(OneExtraField.Value)
+                    Case UCase("JC1_Aspect")
+                        oThisLine("U_JC1_Aspect") = CDbl(OneExtraField.Value)
+                    Case UCase("JC1_DPRating")
+                        oThisLine("U_JC1_DPRating") = CStr(OneExtraField.Value)
+                    Case UCase("JC1_Thickness")
+                        oThisLine("U_JC1_Thickness") = CDbl(OneExtraField.Value)
+                    Case UCase("JC1_Symmetry")
+                        oThisLine("U_JC1_Symmetry") = CStr(OneExtraField.Value)
+                    Case UCase("JC1_CapLoc")
+                        oThisLine("U_JC1_CapLoc") = CStr(OneExtraField.Value)
+                    Case UCase("JC1_LogoC")
+                        oThisLine("U_JC1_LogoC") = CStr(OneExtraField.Value)
+                    Case UCase("JC1_LogoL")
+                        oThisLine("U_JC1_LogoL") = CStr(OneExtraField.Value)
+                    Case UCase("JC1_Tag")
+                        oThisLine("U_JC1_Tag") = CStr(OneExtraField.Value)
+                End Select
+            End If
+
+            If UCase(sFieldName) = UCase(OneExtraField.Name) Then
                 pValue = OneExtraField.Value
                 Return pValue
             End If
@@ -15896,7 +15943,7 @@ Next_Bom_Item:
         Return dLineDiscount
 
     End Function
-    Private Sub UpdateLineFieldsSL(oOrderJS As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dHdrDiscpct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, sSmartDesc As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, oProducListConfig As CIS_API.clsProductListConfig, Optional bAlternate As Boolean = False, Optional bSingleItem As Boolean = False, Optional sProductSpecs As String = "")
+    Private Sub UpdateLineFieldsSL(oOrderJS As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dHdrDiscpct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, sSmartDesc As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, oProducListConfig As CIS_API.clsProductListConfig, Optional bAlternate As Boolean = False, Optional bSingleItem As Boolean = False, Optional sProductSpecs As String = "", Optional oContents As CIS_API.clsProductListItem() = Nothing)
         Dim dDiscPct As Double, sEndCust, sPO As String, dtShip As Date, iShippingCode As Integer, dPreTaxAdjTotal, dPreTaxTotal, dMarginRatio, dCalcPrice As Double
         Dim sItemComment As String
 
@@ -16012,6 +16059,13 @@ Next_Bom_Item:
                 oThisLine.Add("U_JC1Answr", sAnswerText)
             End If
 
+
+            If sCompanyCustomized = "LUXWALL" And sItemCode = sFirstItemCode Then
+                'loop through user fields and post to B1
+
+
+
+            End If
             '
 
             If UCase(sCompanyCustomized) = "ONRITE" Then
@@ -16091,7 +16145,7 @@ Next_Bom_Item:
         End Try
 
     End Sub
-    Private Sub AddOneLineSL(oOrderJS As Jayrock.Json.JsonObject, ByRef newLine As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dDiscountPct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, jsNotInBOM As JsonArray, bAlternate As Boolean, oProducListConfig As CIS_API.clsProductListConfig, Optional sSmartPartDesc As String = "", Optional bSingleItem As Boolean = False, Optional sProductSpecs As String = "")
+    Private Sub AddOneLineSL(oOrderJS As Jayrock.Json.JsonObject, ByRef newLine As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dDiscountPct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, jsNotInBOM As JsonArray, bAlternate As Boolean, oProducListConfig As CIS_API.clsProductListConfig, Optional sSmartPartDesc As String = "", Optional bSingleItem As Boolean = False, Optional sProductSpecs As String = "", Optional oContents As CIS_API.clsProductListItem() = Nothing)
         Dim DocumentLines As Jayrock.Json.JsonArray, bUpdate As Boolean, sDocentry, sLineID As String
 
         Try

@@ -1216,6 +1216,21 @@ Public Class clsORD
                     addField("ITT1", "REM_CutWidth", "Cut Width", db_Float, 10, SAPbobsCOM.BoFldSubTypes.st_None, "", "", "")
                     AddAlphaField("ITT1", "REM_HideProdOrder", "Hide Production Order", 1, "Y,N", "Yes, No", "N")
                     AddAlphaField("ITT1", "REM_ShowLoadMan", "Show on Load Manifest", 128, "", "", "")
+                ElseIf sCompanyCustomized = "LUXWALL" Then
+                    addField("RDR1", "JC1_Width", "Width", db_Float, 10, SAPbobsCOM.BoFldSubTypes.st_Measurement, "", "", "")
+                    addField("RDR1", "JC1_Height", "Height", db_Float, 10, SAPbobsCOM.BoFldSubTypes.st_Measurement, "", "", "")
+                    AddAlphaField("RDR1", "JC1_HT", "Heat Treat", 10, "HS,FT", "HS,FT", "")
+                    AddAlphaField("RDR1", "JC1_HS", "Heat Soak", 10, "HS,FT", "HS,NoHS", "")
+                    addField("RDR1", "JC1_SQFT", "Square Feet", db_Float, 10, SAPbobsCOM.BoFldSubTypes.st_Measurement, "", "", "")
+                    addField("RDR1", "JC1_LF", "Linear Feet", db_Float, 10, SAPbobsCOM.BoFldSubTypes.st_Measurement, "", "", "")
+                    addField("RDR1", "JC1_Aspect", "Aspect", db_Float, 10, SAPbobsCOM.BoFldSubTypes.st_Measurement, "", "", "")
+                    AddAlphaField("RDR1", "JC1_DPRating", "DP Rating", 10, "DP30,DP40,DP50,DP60,DPundef", "DP30,DP40,DP50,DP60,DPundef", "")
+                    addField("RDR1", "JC1_Thickness", "Thickness", db_Float, 10, SAPbobsCOM.BoFldSubTypes.st_Sum, "", "", "")
+                    AddAlphaField("RDR1", "JC1_Symmetry", "Symmetry", 10, "Sym,Asym", "Sym,Asym", "")
+                    AddAlphaField("RDR1", "JC1_CapLoc", "Cap Location", 10, "UL,UR,LL,LR", "UL,UR,LL,LR", "")
+                    AddAlphaField("RDR1", "JC1_LogoC", "Logo Location (Customer)", 10, "UL,UR,LL,LR,NA", "UL,UR,LL,LR,NA", "")
+                    AddAlphaField("RDR1", "JC1_LogoL", "Logo Location (Luxwall)", 10, "UL,UR,LL,LR,NA", "UL,UR,LL,LR,NA", "")
+                    AddAlphaField("RDR1", "JC1_Tag", "Tag(Elevation-Location text)", 254, "", "", "")
                 End If
 
                 UpdateOneConfigRec("_Version", sVersion, "Y")
