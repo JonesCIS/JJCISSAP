@@ -132,8 +132,6 @@ Public Class clsORD
     Public bCreateSerNbrs As Boolean
     Public bUnapproved As Boolean
     Public bSlsRepRef As Boolean
-
-
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -979,8 +977,6 @@ Public Class clsORD
             Else
                 bSlsRepCk = False
             End If
-
-
 
             If bUpdate = True Then
                 If bVndMkBuy = True Then

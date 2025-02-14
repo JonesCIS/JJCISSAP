@@ -101,6 +101,7 @@ Public Class clsCISDLL2
     Public CISAPIKey As String
     Public CISAPIKeyAuth As String
     Public CISAPIKeyCrypt As String
+    Public CISAuthKey As String
     Public bCustItemDesc As Boolean
     Public SCustItemDesc As String
     Public bClientMessages As Boolean = True
@@ -343,7 +344,9 @@ Public Class clsCISDLL2
                 request.AllowAutoRedirect = True
                 request.Timeout = 10000000
 
-
+                If CISAuthKey.Trim <> "" Then
+                    request.Headers.Add("Authkey", CISAuthKey)
+                End If
 
                 'strB1Session = "B1SESSION=" & String.Empty
                 'If Not String.IsNullOrEmpty(strCurrentRouteIDString) Then strB1Session += "; " & strCurrentRouteIDString
@@ -366,13 +369,7 @@ Public Class clsCISDLL2
                     requestWriter.Close()
                 End If
 
-
-
                 webResponse = request.GetResponse()
-
-
-
-
 
                 httpResponse = DirectCast(webResponse, HttpWebResponse)
 
@@ -3552,6 +3549,9 @@ Curr_return:
 
                     request = DirectCast(WebRequest.Create(cmdQuery), HttpWebRequest)
                     request.Method = sMethod
+                    If CISAuthKey.Trim <> "" Then
+                        request.Headers.Add("Authkey", CISAuthKey)
+                    End If
                     request.Headers.Add("Cookie", SetCookieStr)
                     request.Headers.Add("B1S-CaseInsensitive", "true")
                     If ContentType.Trim = String.Empty Then
@@ -9509,6 +9509,8 @@ Next_line:
 
 WriteOneLine:
             AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dUnitPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription, False, sProductSpecs, oContents)
+            'need the first aggregate on the ProductList
+            PopulateExtraFieldData(Nothing, oThisLine)
 
         End If
 
@@ -10545,8 +10547,6 @@ Next_item1:
     Public Function CheckIfNotInBOM(oProductListPartAggregate As CIS_API.clsProductListPartAggregate, bAdd As Boolean, ByRef jsNotInBOM As JsonArray, sItemCode As String, dQty As Double, dPrice As Double) As Boolean
         Dim sFieldValue As String, bCISNotInBOM As Boolean, jsNotInBOMLine As JsonObject
 
-        PopulateExtraFieldData(oProductListPartAggregate, jsNotInBOMLine)
-
         If sCompanyCustomized <> "ANDERSON" Then
             Return False
         End If
@@ -10600,13 +10600,17 @@ Next_item1:
         Return pValue
 
     End Function
-    Private Function PopulateExtraFieldData(oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef oThisLine As Jayrock.Json.JsonObject) As Boolean
+    Private Function PopulateExtraFieldData(oProducListConfig As CIS_API.clsProductListConfig, ByRef oThisLine As Jayrock.Json.JsonObject) As Boolean
         Dim pValue As Object, sFieldName, sValue As String
+        Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
 
-        For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
-            sFieldName = UCase(OneExtraField.Name)
 
-            If UCase(sCompanyCustomized) = "LUXWALL" Then
+        If UCase(sCompanyCustomized) = "LUXWALL" Then
+            'Get the first aggregate in the Product List
+
+            For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
+                sFieldName = UCase(OneExtraField.Name)
+
                 Select Case sFieldName
                     Case UCase("JC1_Width")
                         oThisLine("U_JC1_Width") = CDbl(OneExtraField.Value)
@@ -10636,21 +10640,9 @@ Next_item1:
                         oThisLine("U_JC1_LogoL") = CStr(OneExtraField.Value)
                     Case UCase("JC1_Tag")
                         oThisLine("U_JC1_Tag") = CStr(OneExtraField.Value)
-                    Case UCase("JC1_CISNotInBOM")
-                        'TEST only comment out later
-                        sValue = CStr(OneExtraField.Value)
-                        sValue = sValue
                 End Select
-            End If
-
-            If UCase(sFieldName) = UCase(OneExtraField.Name) Then
-                pValue = OneExtraField.Value
-                Return pValue
-            End If
-        Next
-
-        pValue = 0
-        Return pValue
+            Next
+        End If
 
     End Function
     Private Function HandleItemDescription(ByRef oProducListConfig As CIS_API.clsProductListConfig, B1_Desc_1 As String, B1_Desc_2 As String, sFirstItemGroup As String, sFirstItemDesc As String, sBOM As String, ByRef sSmartPartDesc As String) As String

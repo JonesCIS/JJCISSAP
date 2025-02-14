@@ -874,7 +874,7 @@ process:
 
         Dim SAPDBName, SAPUser, SAPPassword, url As String
         Dim oBody As JsonObject
-        Dim sSession As String
+        Dim sSession, CISAuthKey As String
 
 
 
@@ -884,6 +884,8 @@ process:
             SAPDBName = slCreds("SAPDBName")
             SAPUser = slCreds("SAPUser")
             SAPPassword = slCreds("SAPPassword")
+            CISAuthKey = slCreds("CISAuthKey")
+
 
             sSession = ""
 
@@ -894,6 +896,8 @@ process:
             oCISDLL2.strCompanyKey = company
             oCISDLL2.SetCookieStr = sSession
             oCISDLL2.SAPDBName = SAPDBName
+            oCISDLL2.CISAuthKey = CISAuthKey
+
 
 
             oBody = New Jayrock.Json.JsonObject
