@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "18.94"
+    Public sVersion As String = "18.95"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -28,6 +28,7 @@ Public Class clsCISDLL2
     Public sAnswerSeparator As String
     Public sQASeparator As String
     Public sCompanyCustomized As String
+    Public bCompanyCustomized As Boolean
     Public sGenericItemGroup As String
     Public sAttachmentPath As String
     Public bBranchHandling As Boolean
@@ -720,7 +721,7 @@ WriteOneLine:
         iItemCount = 0
 
 
-        If sCompanyCustomized = "ANDERSON" Then
+        If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "LUXWALL" Then
             'oProductList = oConfigResponse.productList
             'oProducListConfig = oProductList.Contents(0)
 
@@ -858,7 +859,7 @@ WriteOneLine:
 
         Try
 
-            '{"parameters":{}, "freightcode":"AT-CAT Box","shippingzone":"5"}
+            '{"parameters":"freightcode":"AT-CAT Box","shippingzone":"5"}
             'objparameters = obj("parameters")
             shippingzone = obj("shippingzone").ToString
             'If IsNumeric(shippingzone) Then
@@ -4341,6 +4342,7 @@ Curr_return:
                     sTaxExemptCode = sValue
                 Case "Custom"
                     sCompanyCustomized = sValue.ToString
+                    bCompanyCustomized = SetTrueFalse(sYN)
                 Case "CustomDet"
                     'sCustomDet = sValue.ToString
                 Case "BomPlan"
@@ -8618,7 +8620,9 @@ InvalidCustomer:
                                     'AddOneLine(oOrdr, bFirstLine, sConfigItemCode, "", dConfigTotalQty, 0, 0, "", "", 100, sAnswerText, False, dHdrDiscountPct, "", "", "", oQuoteHeader)
                                     'oOrderJS.DocumentLines(oOrderJS.DocumentLines.Count - 1).LineTotal = Math.Round(dConfigTotalPrice, 2)
 
-                                    If sCompanyCustomized <> "ANDERSON" Then
+                                    If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "LUXWALL" Then
+                                        'Do nothing
+                                    Else
                                         DocumentLines = oOrderJS("DocumentLines")
                                         oThisLine = DocumentLines(DocumentLines.Count - 1)
                                         oThisLine.Add("LineTotal", Math.Round(dConfigTotalPrice, 2))
@@ -9481,7 +9485,7 @@ Next_line:
 
         bSingleItemBOM = CheckSingleItemBOM(Nothing, oAggregate, sBOM, dQty, LinePrice, dTotPrice, DescriptionOverwrite, oContents)
         If bSingleItemBOM Then
-            If sCompanyCustomized = "ANDERSON" Then
+            If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "LUXWALL" Then
                 dUnitPrice = dTotPrice / dQtyDiv
             End If
             GoTo WriteOneLine
@@ -9510,12 +9514,13 @@ Next_line:
 WriteOneLine:
             AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dUnitPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription, False, sProductSpecs, oContents)
             'need the first aggregate on the ProductList
-            PopulateExtraFieldData(Nothing, oThisLine)
+
+            PopulateExtraFieldData(oContents(0), oThisLine)
 
         End If
 
         'Add Anderson lines that have been skipped from configuration to the order
-        If sCompanyCustomized = "ANDERSON" And Not IsNothing(jsNotInBOM) Then
+        If (sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "LUXWALL") And Not IsNothing(jsNotInBOM) Then
             For Each jsNotInBOMLine In jsNotInBOM
                 AddOneLineSL(oOrderJS, oThisLine, bFirstLine, jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price"), oProducListConfig.QuoteProductId, sTaxCode, "", 100, "", bBomTaxable, 0, "", "", "", oQuoteHeader, "", Nothing, False, oProducListConfig, "")
             Next
@@ -9558,7 +9563,7 @@ WriteOneLine:
         Dim mmInches, mmFeet, mmPieces As Double
         Dim jsUDF As JsonObject, jsUDFArray As JsonArray
         Dim jsNotInBOMLine As JsonObject
-        Dim dTotPriceAnderson As Double, sAndersonLabel, sDictKey, sDictKeyItem() As String
+        Dim dTotPriceAlternate As Double, sAndersonLabel, sDictKey, sDictKeyItem() As String
         Dim dBaseCost As Double, iUOM As Integer
         Dim SAPB1UOM As String = "", UOMGroup As String = "", sSeries As String = ""
         Dim jso As JsonObject, sLoc As String
@@ -9635,7 +9640,7 @@ WriteOneLine:
             lQty = New List(Of Double)
             sResList = ""
             bCISNotInBOM = False
-            dTotPriceAnderson = 0
+            dTotPriceAlternate = 0
 
             For Each oProductListItem In oProducListConfigContents 'oProducListConfig.Contents 'oContents
                 QuestionIDTag = ""
@@ -9753,7 +9758,7 @@ WriteOneLine:
                                                     Else
                                                         dPrice = dBaseCost
                                                     End If
-                                                    dTotPriceAnderson += dPrice
+                                                    dTotPriceAlternate += dPrice
 
                                                 Case Else
 
@@ -9898,13 +9903,13 @@ WriteOneLine:
                                             If bCISNotInBOM Then
                                                 'handling for Anderson
                                                 'Exclude from price?? 
-                                                'dTotPriceAnderson += (dPrice * dQty)
+                                                'dTotPriceAlternate += (dPrice * dQty)
 
                                             Else '  Configurator not quotebuilder
                                                 If dPrice2 <> 0 Then
-                                                    dTotPriceAnderson += (dPrice2 * dQty)
+                                                    dTotPriceAlternate += (dPrice2 * dQty)
                                                 Else
-                                                    dTotPriceAnderson += (dPrice * dQty)
+                                                    dTotPriceAlternate += (dPrice * dQty)
                                                 End If
 
                                             End If
@@ -10340,8 +10345,8 @@ Skip_no_Contents:
 
                 sLoc = "90"
 
-                If sCompanyCustomized = "ANDERSON" Then
-                    dTotPrice = dTotPriceAnderson
+                If sCompanyCustomized = "ANDERSON" Then 'Or sCompanyCustomized = "LUXWALL"  ????????
+                    dTotPrice = dTotPriceAlternate
                 End If
                 If bVndSmtPt Then
                     Return sSmartPartItemCode
@@ -10600,49 +10605,70 @@ Next_item1:
         Return pValue
 
     End Function
-    Private Function PopulateExtraFieldData(oProducListConfig As CIS_API.clsProductListConfig, ByRef oThisLine As Jayrock.Json.JsonObject) As Boolean
+    Private Function PopulateExtraFieldData(oProductQuestion As CIS_API.clsProductListQuestion, ByRef oThisLine As Jayrock.Json.JsonObject) As Boolean
         Dim pValue As Object, sFieldName, sValue As String
-        Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
+        Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate, oProductListItem As CIS_API.clsProductListItem
 
+        Try
 
-        If UCase(sCompanyCustomized) = "LUXWALL" Then
-            'Get the first aggregate in the Product List
+            oProductListPartAggregate = oProductQuestion.Contents(0)
 
-            For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
-                sFieldName = UCase(OneExtraField.Name)
+            If UCase(sCompanyCustomized) = "LUXWALL" And bCompanyCustomized = True Then
+                'Get the first aggregate in the Product List
 
-                Select Case sFieldName
-                    Case UCase("JC1_Width")
-                        oThisLine("U_JC1_Width") = CDbl(OneExtraField.Value)
-                    Case UCase("JC1_Height")
-                        oThisLine("U_JC1_Height") = CDbl(OneExtraField.Value)
-                    Case UCase("JC1_HT")
-                        oThisLine("U_JC1_HT") = CStr(OneExtraField.Value)
-                    Case UCase("JC1_HS")
-                        oThisLine("U_JC1_HS") = CStr(OneExtraField.Value)
-                    Case UCase("JC1_SQFT")
-                        oThisLine("U_JC1_SQFT") = CDbl(OneExtraField.Value)
-                    Case UCase("JC1_LF")
-                        oThisLine("U_JC1_LF") = CDbl(OneExtraField.Value)
-                    Case UCase("JC1_Aspect")
-                        oThisLine("U_JC1_Aspect") = CDbl(OneExtraField.Value)
-                    Case UCase("JC1_DPRating")
-                        oThisLine("U_JC1_DPRating") = CStr(OneExtraField.Value)
-                    Case UCase("JC1_Thickness")
-                        oThisLine("U_JC1_Thickness") = CDbl(OneExtraField.Value)
-                    Case UCase("JC1_Symmetry")
-                        oThisLine("U_JC1_Symmetry") = CStr(OneExtraField.Value)
-                    Case UCase("JC1_CapLoc")
-                        oThisLine("U_JC1_CapLoc") = CStr(OneExtraField.Value)
-                    Case UCase("JC1_LogoC")
-                        oThisLine("U_JC1_LogoC") = CStr(OneExtraField.Value)
-                    Case UCase("JC1_LogoL")
-                        oThisLine("U_JC1_LogoL") = CStr(OneExtraField.Value)
-                    Case UCase("JC1_Tag")
-                        oThisLine("U_JC1_Tag") = CStr(OneExtraField.Value)
-                End Select
-            Next
-        End If
+                For Each OneExtraField In oProductListPartAggregate.ExtraFieldData
+                    sFieldName = UCase(OneExtraField.Name)
+
+                    Select Case sFieldName
+                        Case UCase("Width")
+                            If IsNumeric(OneExtraField.Value) Then
+                                oThisLine("U_JC1_Width") = CDbl(OneExtraField.Value)
+                            End If
+                        Case UCase("Height")
+                            If IsNumeric(OneExtraField.Value) Then
+                                oThisLine("U_JC1_Height") = CDbl(OneExtraField.Value)
+                            End If
+                        Case UCase("HT")
+                            oThisLine("U_JC1_HT") = CStr(OneExtraField.Value)
+                        Case UCase("HS")
+                            oThisLine("U_JC1_HS") = CStr(OneExtraField.Value)
+                        Case UCase("SQFT")
+                            If IsNumeric(OneExtraField.Value) Then
+                                oThisLine("U_JC1_SQFT") = CDbl(OneExtraField.Value)
+                            End If
+                        Case UCase("LF")
+                            If IsNumeric(OneExtraField.Value) Then
+                                oThisLine("U_JC1_LF") = CDbl(OneExtraField.Value)
+                            End If
+                        Case UCase("Aspect")
+                            If IsNumeric(OneExtraField.Value) Then
+                                oThisLine("U_JC1_Aspect") = CDbl(OneExtraField.Value)
+                            End If
+                        Case UCase("DPRating")
+                            oThisLine("U_JC1_DPRating") = CStr(OneExtraField.Value)
+                        Case UCase("Thickness")
+                            If IsNumeric(OneExtraField.Value) Then
+                                oThisLine("U_JC1_Thickness") = CDbl(OneExtraField.Value)
+                            End If
+                        Case UCase("Symmetry")
+                            oThisLine("U_JC1_Symmetry") = CStr(OneExtraField.Value)
+                        Case UCase("CapLoc")
+                            oThisLine("U_JC1_CapLoc") = CStr(OneExtraField.Value)
+                        Case UCase("LogoC")
+                            oThisLine("U_JC1_LogoC") = CStr(OneExtraField.Value)
+                        Case UCase("LogoL")
+                            oThisLine("U_JC1_LogoL") = CStr(OneExtraField.Value)
+                        Case UCase("Tag")
+                            oThisLine("U_JC1_Tag") = CStr(OneExtraField.Value)
+                    End Select
+                Next
+            End If
+
+        Catch ex As Exception
+            Dim ex1 As New Exception("PopulateExtraFieldData: " & ex.Message)
+            Throw ex1
+
+        End Try
 
     End Function
     Private Function HandleItemDescription(ByRef oProducListConfig As CIS_API.clsProductListConfig, B1_Desc_1 As String, B1_Desc_2 As String, sFirstItemGroup As String, sFirstItemDesc As String, sBOM As String, ByRef sSmartPartDesc As String) As String
@@ -11256,7 +11282,7 @@ Next_item1:
         'Items marked with JCSNotInBOM = true are exluded from BOM
         'And added at the end of the sales order. 
 
-        If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "PROCAMED" Or sBOMSmtPt = "DUPECHECK" Or bVndMkBuy Then
+        If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "PROCAMED" Or sCompanyCustomized = "LUXWALL" Or sBOMSmtPt = "DUPECHECK" Or bVndMkBuy Then
             jsBOM.Remove("ProductTreeLines")
             jsBOM.Remove("ProductTreeStages")
         End If
@@ -11379,7 +11405,7 @@ Next_item1:
                                         End If
 
                                         Dim jsNotInBOM As JsonArray, dQty, dPrice As Double
-                                        If sCompanyCustomized = "ANDERSON" Then
+                                        If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "LUXWALL" Then
                                             bCISNotInBOM = CheckIfNotInBOM(oProductListPartAggregate, False, jsNotInBOM, sItemCode, dQty, dPrice)
                                             If bCISNotInBOM Then
                                                 GoTo Next_Bom_Item
@@ -11473,19 +11499,21 @@ Next_item1:
                                             If iStage <> 0 Then
                                                 ProductTreeLine("StageID") = iStage.ToString
                                             End If
-                                            ProductTreeLine("PriceList") = -2
+                                            If IsNumeric(sBomDfltPrc) Then
+                                                ProductTreeLine("PriceList") = sBomDfltPrc
+                                            End If
                                             If sCategory.Trim = "B1_Resources" Then 'This is for backwards compatibility - some customers may still be using this.
                                                 ProductTreeLine("ItemType") = ProductionItemType.pit_Resource.ToString
                                             Else
                                                 ProductTreeLine("ItemType") = ProductionItemType.pit_Item.ToString
+                                                End If
+
+                                                ProductTreeLines.Add(ProductTreeLine)
+
                                             End If
 
-                                            ProductTreeLines.Add(ProductTreeLine)
 
-                                        End If
-
-
-                                    ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Resource Then
+                                        ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Resource Then
 
                                         If sItemCode.Trim <> "" Then
 
@@ -11941,7 +11969,7 @@ Next_Bom_Item:
         End If
 
 
-        If sCompanyCustomized = "ANDERSON" And sItemCode = "" Then
+        If (sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "LUXWALL") And sItemCode = "" Then
             'no BOM to create
             Exit Sub
         End If
@@ -12118,8 +12146,8 @@ Next_Bom_Item:
                     jsOITM("DefaultWarehouse") = sBOMWhse
                 End If
                 jsOITM("SalesItem") = BoYesNoEnum.tYES.ToString
-                jsOITM("ManageSerialNumbers") = BoYesNoEnum.tNO.ToString
-                jsOITM("ManageBatchNumbers") = BoYesNoEnum.tNO.ToString
+                'jsOITM("ManageSerialNumbers") = BoYesNoEnum.tNO.ToString
+                'jsOITM("ManageBatchNumbers") = BoYesNoEnum.tNO.ToString
                 jsOITM("User_Text") = sAnswerText
                 Select Case sBOMType
                     Case "Sales", "Assembly", "Template"
@@ -12431,7 +12459,7 @@ Next_Bom_Item:
     End Sub
 
     Public Sub CreateBOM(oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), sBom As String, oCompany As SAPbobsCOM.Company, bIntegration As Boolean, sIntegration As String, sBomType As String, dQtyDivide As Decimal, sFirstItemCode As String)
-        Dim bOK As Boolean, iRet, iErr, i As Integer, sErr, spartnumber As String
+        Dim bOK As Boolean, iRet, iErr, i As Integer, sErr, sBody, spartnumber As String
         Dim oBOM As SAPbobsCOM.ProductTrees, bFirst As Boolean, smsg As String
         Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oProducListQuestion As CIS_API.clsProductListQuestion
@@ -12495,8 +12523,14 @@ Next_Bom_Item:
                 HandleBOMItemsSL(jsBom, oProducListConfig, oContents, bIntegration, sIntegration, oCompany, dQtyDivide, False)
 
                 sErr = jsBom.ToString
+                sBody = jsBom.ToString
 
-                Get_PostJson("POST", "ProductTrees", jsBom.ToString)
+
+                If sCompanyCustomized = "LUXWALL" Then
+                    'sBody = sBody.Replace("pit_Item", "itItems")
+                End If
+
+                Get_PostJson("POST", "ProductTrees", sBody)
             Else
 
                 CreateBOMHeader(oBOM, sBom)
@@ -16055,14 +16089,6 @@ Next_Bom_Item:
                 oThisLine.Add("U_JC1Answr", sAnswerText)
             End If
 
-
-            If sCompanyCustomized = "LUXWALL" And sItemCode = sFirstItemCode Then
-                'loop through user fields and post to B1
-
-
-
-            End If
-            '
 
             If UCase(sCompanyCustomized) = "ONRITE" Then
 
