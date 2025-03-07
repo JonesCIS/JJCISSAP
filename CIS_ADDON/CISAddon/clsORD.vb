@@ -8061,7 +8061,6 @@ OneLineOnly:
         oB1ToCIS_WS = New B1ToCIS_WS(sExtUrl)
         sSource = "PriceUpdate"
 
-
         Try
             sResult = oB1ToCIS_WS.Perform(sHandshake, sSource, "UPDATEVNDPRICES", sDataEncrypted)
         Catch ex As Exception
