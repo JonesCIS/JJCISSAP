@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "18.96"
+    Public sVersion As String = "18.97"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -8832,6 +8832,7 @@ InvalidCustomer:
 
                                 'Initialize Configuration
                                 InitializeItemContents(sConfigParent, sConfigItemCode, dConfigLineTotal, dConfigTotalPrice, dConfigTotalQty, oBomContents, sBOMTypeCIS)
+
                                 sConfigParent = oProducListConfig.QuoteProductId.ToString
                                 dConfigTotalQty = oProducListConfig.Quantity
                                 oProducListConfig_Prev = oProducListConfig
@@ -8886,7 +8887,7 @@ WriteOneLine:
                         'skip
                         s = s
                         oQuestionPart = oProducListItem
-                        If sCompanyCustomized = "ANDERSON" Then
+                        If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "LUXWALL" Then
                             'Store the Question Labels and ID's for lookup when creating the BOM
                             sIdTag = oQuestionPart.ExpandedSubItemQuestionIdTag
                             sLabel = oQuestionPart.Label
@@ -9730,7 +9731,7 @@ WriteOneLine:
                                                         End If
                                                     ElseIf sLabelPrefix = "DI" Then
                                                         jsUDF("UDFName") = "U_JC1_DI_SODiscount"
-                                                        jsUDF("Value") = jsUDF("Quantity")
+                                                        jsUDF("Value") = CStr(Math.Round(dBaseCost / dTotPriceAlternate * -100, 2))
                                                         jsUDFArray.Add(jsUDF)
                                                     ElseIf sLabelPrefix = "UC" Then
                                                         jsUDF("UDFName") = "U_JC1_" & sAndersonLabel
@@ -10552,43 +10553,49 @@ Next_item1:
     Public Function CheckIfNotInBOM(oProductListPartAggregate As CIS_API.clsProductListPartAggregate, bAdd As Boolean, ByRef jsNotInBOM As JsonArray, sItemCode As String, dQty As Double, dPrice As Double) As Boolean
         Dim sFieldValue As String, bCISNotInBOM As Boolean, jsNotInBOMLine As JsonObject
 
-        If sCompanyCustomized <> "ANDERSON" Then
+        If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "LUXWALL" Then
+
+
+            Try
+                sFieldValue = GetExtraFieldData(oProductListPartAggregate, "JC1_CISNotInBOM")
+            Catch ex As Exception
+                If sCompanyCustomized = "ANDERSON" Then
+                    Throw ex
+                Else
+                    Return False
+                End If
+
+            End Try
+
+            If sFieldValue = "Y" Or sFieldValue <> "0" Then
+                bCISNotInBOM = True
+                'dPrice = 0 'This item will not total into the price
+                'it will be added as a line item after the BOM
+            ElseIf sFieldValue = "N" Then
+                bCISNotInBOM = False
+            Else
+                bCISNotInBOM = False
+            End If
+
+            If bAdd And bCISNotInBOM Then
+
+                jsNotInBOMLine = New JsonObject
+                'jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price")
+                jsNotInBOMLine("ItemCode") = sItemCode
+                jsNotInBOMLine("Quantity") = dQty.ToString
+                jsNotInBOMLine("Price") = dPrice.ToString
+                jsNotInBOM.Add(jsNotInBOMLine)
+
+            End If
+
+            Return bCISNotInBOM
+
+        Else
+
             Return False
         End If
 
-        Try
-            sFieldValue = GetExtraFieldData(oProductListPartAggregate, "JC1_CISNotInBOM")
-        Catch ex As Exception
-            If sCompanyCustomized = "ANDERSON" Then
-                Throw ex
-            Else
-                Return False
-            End If
 
-        End Try
-
-        If sFieldValue = "Y" Or sFieldValue <> "0" Then
-            bCISNotInBOM = True
-            'dPrice = 0 'This item will not total into the price
-            'it will be added as a line item after the BOM
-        ElseIf sFieldValue = "N" Then
-            bCISNotInBOM = False
-        Else
-            bCISNotInBOM = False
-        End If
-
-        If bAdd And bCISNotInBOM Then
-
-            jsNotInBOMLine = New JsonObject
-            'jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price")
-            jsNotInBOMLine("ItemCode") = sItemCode
-            jsNotInBOMLine("Quantity") = dQty.ToString
-            jsNotInBOMLine("Price") = dPrice.ToString
-            jsNotInBOM.Add(jsNotInBOMLine)
-
-        End If
-
-        Return bCISNotInBOM
     End Function
 
     Private Function GetExtraFieldData(oProductListPartAggregate As CIS_API.clsProductListPartAggregate, sFieldNameIn As String) As Object
@@ -11405,12 +11412,9 @@ Next_item1:
                                         End If
 
                                         Dim jsNotInBOM As JsonArray, dQty, dPrice As Double
-                                        If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "LUXWALL" Then
-                                            bCISNotInBOM = CheckIfNotInBOM(oProductListPartAggregate, False, jsNotInBOM, sItemCode, dQty, dPrice)
-                                            If bCISNotInBOM Then
-                                                GoTo Next_Bom_Item
-                                            End If
-
+                                        bCISNotInBOM = CheckIfNotInBOM(oProductListPartAggregate, False, jsNotInBOM, sItemCode, dQty, dPrice)
+                                        If bCISNotInBOM Then
+                                            GoTo Next_Bom_Item
                                         End If
 
                                         If bVndMkBuy Then
@@ -11506,14 +11510,14 @@ Next_item1:
                                                 ProductTreeLine("ItemType") = ProductionItemType.pit_Resource.ToString
                                             Else
                                                 ProductTreeLine("ItemType") = ProductionItemType.pit_Item.ToString
-                                                End If
-
-                                                ProductTreeLines.Add(ProductTreeLine)
-
                                             End If
 
+                                            ProductTreeLines.Add(ProductTreeLine)
 
-                                        ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Resource Then
+                                        End If
+
+
+                                    ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Resource Then
 
                                         If sItemCode.Trim <> "" Then
 
@@ -16083,7 +16087,7 @@ Next_Bom_Item:
 
                 sAnswerText = ""
             End If
-            If sCompanyCustomized = "ANDERSON" Then
+            If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "LUXWALL" Then
                 oThisLine.Add("U_JC1Answr", LTrim(sAnswerText2))
             Else
                 oThisLine.Add("U_JC1Answr", sAnswerText)
