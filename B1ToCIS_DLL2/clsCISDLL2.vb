@@ -11213,7 +11213,17 @@ Next_item1:
                     jsBOM = New JsonObject
                     jsBOM("TreeCode") = sBOM
                     jsBOM("Quantity") = 1
-                    jsBOM("TreeType") = SAPbobsCOM.BoItemTreeTypes.iProductionTree.ToString
+                    Select Case sBomType
+                        Case "Sales"
+                            jsBOM("TreeType") = SAPbobsCOM.BoItemTreeTypes.iSalesTree.ToString
+                        Case "Assembly"
+                            jsBOM("TreeType") = SAPbobsCOM.BoItemTreeTypes.iAssemblyTree.ToString
+                        Case "Template"
+                            jsBOM("TreeType") = SAPbobsCOM.BoItemTreeTypes.iTemplateTree.ToString
+                        Case Else 'Production
+                            jsBOM("TreeType") = SAPbobsCOM.BoItemTreeTypes.iProductionTree.ToString
+                    End Select
+
                     'Other fields as needed
                     bAddBom = True
 
@@ -12172,6 +12182,10 @@ Next_Bom_Item:
                         End If
 
                 End Select
+
+                If ManageSerial = BoYesNoEnum.tYES Or ManageBatch = BoYesNoEnum.tYES Then
+                    jsOITM("InventoryItem") = BoYesNoEnum.tYES
+                End If
 
                 jsOITM("PurchaseItem") = BoYesNoEnum.tNO.ToString
                 If bIntegration And sIntegration = "PPSONE" Then
