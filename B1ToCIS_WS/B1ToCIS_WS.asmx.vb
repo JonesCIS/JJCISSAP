@@ -773,7 +773,6 @@ process:
             Catch ex1 As Exception
                 EmitErrorBlock(w, ex1.Message)
                 Return w.ToString
-
             End Try
         Finally
             Try

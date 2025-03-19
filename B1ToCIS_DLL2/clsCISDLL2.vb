@@ -161,6 +161,8 @@ Public Class clsCISDLL2
     Private oAddressExtension As Jayrock.Json.JsonObject
     Private productSpecifications As JsonObject
     Private configArray As JsonArray
+    Private arExtraFieldData As CIS_API.T_FIELDDATA()
+
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -9470,6 +9472,7 @@ Next_line:
         Dim oProductListQuestion As CIS_API.clsProductListQuestion
         Dim contentsField() As CIS_API.clsProductListQuestion, dLineTotPrice As Double
         Dim sProductSpecs As String
+        Dim oneProductListQuestion As CIS_API.clsProductListQuestion, cCount As Integer
 
         dQty = 1
 
@@ -9513,17 +9516,27 @@ Next_line:
             sProductSpecs = GetProductSpecs(oProducListConfig.ConfigId)
 
 WriteOneLine:
-            AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dUnitPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription, False, sProductSpecs, oContents)
-            'need the first aggregate on the ProductList
 
-            PopulateExtraFieldData(oContents(0), oThisLine)
+            oneProductListQuestion = oContents(0)
+            cCount = oneProductListQuestion.Contents.Count
+            If sCompanyCustomized = "LUXWALL" And jsNotInBOM.Count = cCount Then
+                'Skip this line  - no BOM needed because no contents
+            Else
+                AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dUnitPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription, False, sProductSpecs, oContents)
+                'need the first aggregate on the ProductList
+
+                PopulateExtraFieldData(oContents(0), oThisLine)
+            End If
 
         End If
 
-        'Add Anderson lines that have been skipped from configuration to the order
-        If (sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "LUXWALL") And Not IsNothing(jsNotInBOM) Then
+            'Add Anderson lines that have been skipped from configuration to the order
+            If (sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "LUXWALL") And Not IsNothing(jsNotInBOM) Then
             For Each jsNotInBOMLine In jsNotInBOM
                 AddOneLineSL(oOrderJS, oThisLine, bFirstLine, jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price"), oProducListConfig.QuoteProductId, sTaxCode, "", 100, "", bBomTaxable, 0, "", "", "", oQuoteHeader, "", Nothing, False, oProducListConfig, "")
+                If sCompanyCustomized = "LUXWALL" Then
+                    PopulateExtraFieldData(oContents(0), oThisLine)
+                End If
             Next
         End If
 
@@ -9581,6 +9594,8 @@ WriteOneLine:
         End If
 
         smartpartArray = New JsonArray
+        arExtraFieldData = Nothing
+
 
         sLoc = "00"
         If IsNothing(sBOMTypeCIS) Then
@@ -10075,7 +10090,6 @@ WriteOneLine:
                             End Select
 
                             sFieldName = ""
-
 next_item:
                         Next
 
@@ -10667,6 +10681,8 @@ Next_item1:
                             oThisLine("U_JC1_LogoL") = CStr(OneExtraField.Value)
                         Case UCase("Tag")
                             oThisLine("U_JC1_Tag") = CStr(OneExtraField.Value)
+                        Case UCase("CapType")
+                            oThisLine("U_JC1_CapType") = CStr(OneExtraField.Value)
                     End Select
                 Next
             End If
@@ -16245,6 +16261,8 @@ Next_Bom_Item:
         dConfigTotalPrice = 0
         dConfigTotalQty = 0
         sBOMTypeCIS = ""
+
+        ReDim arExtraFieldData(0)
 
         ReDim oBomContents(0)
         oQuestion.Type = CIS_API.ProductListItemType.QUESTION_TYPE

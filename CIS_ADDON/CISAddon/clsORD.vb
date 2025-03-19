@@ -1227,6 +1227,7 @@ Public Class clsORD
                     AddAlphaField("RDR1", "JC1_LogoC", "Logo Location (Customer)", 10, "UL,UR,LL,LR,NA", "UL,UR,LL,LR,NA", "")
                     AddAlphaField("RDR1", "JC1_LogoL", "Logo Location (Luxwall)", 10, "UL,UR,LL,LR,NA", "UL,UR,LL,LR,NA", "")
                     AddAlphaField("RDR1", "JC1_Tag", "Tag(Elevation-Location text)", 254, "", "", "")
+                    AddAlphaField("RDR1", "JC1_CapType", "CapType", 254, "", "", "")
                 End If
 
                 UpdateOneConfigRec("_Version", sVersion, "Y")
