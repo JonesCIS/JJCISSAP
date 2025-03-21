@@ -6848,20 +6848,20 @@ InvalidCustomer:
         Dim arBytes As Byte(), sFileName As String, sFullPath, sReceivedDate As String, dtReceived As Date, sCurrency As String
         Dim oClientFieldValues() As CIS_API.DictionaryEntry, oClientFieldValue As CIS_API.DictionaryEntry, sB1_UFieldName As String
         Dim PostTaxAdjustments() As CIS_API.QuoteAdjustment, oPostTaxAdjustmentdValue As CIS_API.QuoteAdjustment
+        Dim PreTaxAdjustments() As CIS_API.QuoteAdjustment, oPreTaxAdjustmentdValue As CIS_API.QuoteAdjustment
         Dim iSlsPerId As Integer, s, sReference, sRevStat As String, iPayterms As Integer
         Dim DocumentLines, DocumentSpecialLines As Jayrock.Json.JsonArray, dFreight As Double
         Dim DocumentAdditionalExpenses = New Jayrock.Json.JsonArray
         Dim OneExpenseLine As Jayrock.Json.JsonObject
         Dim sClientName As String, dtDocDueDate As Date
-        Dim sBillCountry, sShipCountry, sAddress
+        Dim sBillCountry, sShipCountry, sAddress, sExpenseCode As String
 
 
         sClientName = ""
         oClientFieldValues = oQuoteHeader.ClientFieldValues
         PostTaxAdjustments = oQuoteHeader.PostTaxAdjustments
+        PreTaxAdjustments = oQuoteHeader.PreTaxAdjustments
         bOneOffBillTo = False
-
-
 
         Try
             If bUpdate = False Then
@@ -7363,26 +7363,45 @@ InvalidCustomer:
             End If
 
             'Freight
+
+            sExpenseCode = "3"
+            If sCompanyCustomized = "LUXWALL" Then
+                sExpenseCode = "2"
+            End If
+
             dFreight = 0
-
             For Each PostTaxAdjustment In PostTaxAdjustments
-
                 If PostTaxAdjustment.Name = "Freight" Or PostTaxAdjustment.Name = "Freight Discount" Then
                     dFreight += PostTaxAdjustment.Amount
                 End If
-
-
             Next
-
             If dFreight <> 0 Then
                 OneExpenseLine = New Jayrock.Json.JsonObject
-                OneExpenseLine.Add("ExpenseCode", "3")
+                OneExpenseLine.Add("ExpenseCode", sExpenseCode)
                 OneExpenseLine.Add("LineGross", dFreight)
                 OneExpenseLine.Add("DistributionMethod", "aedm_RowTotal")
                 OneExpenseLine.Add("TaxLiable", "tNO")
                 DocumentAdditionalExpenses.Add(OneExpenseLine)
 
             End If
+
+            dFreight = 0
+            For Each PreTaxAdjustment In PreTaxAdjustments
+                If PreTaxAdjustment.Name = "Freight" Or PreTaxAdjustment.Name = "Freight Discount" Then
+                    dFreight += PreTaxAdjustment.Amount
+                End If
+            Next
+            If dFreight <> 0 Then
+                OneExpenseLine = New Jayrock.Json.JsonObject
+                OneExpenseLine.Add("ExpenseCode", sExpenseCode)
+                OneExpenseLine.Add("LineGross", dFreight)
+                OneExpenseLine.Add("DistributionMethod", "aedm_RowTotal")
+                OneExpenseLine.Add("TaxLiable", "tYES")
+                DocumentAdditionalExpenses.Add(OneExpenseLine)
+
+            End If
+
+
 
         Catch ex As Exception
             Dim ex1 As New Exception("OrdrCommonFieldsSL: " & ex.Message & " Stacktrace: " & ex.StackTrace)
