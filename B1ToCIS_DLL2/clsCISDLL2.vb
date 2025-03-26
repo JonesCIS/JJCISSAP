@@ -9549,8 +9549,12 @@ WriteOneLine:
 
         End If
 
-            'Add Anderson lines that have been skipped from configuration to the order
-            If (sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "LUXWALL") And Not IsNothing(jsNotInBOM) Then
+
+        'Add Anderson lines that have been skipped from configuration to the order
+        If (sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "LUXWALL") And Not IsNothing(jsNotInBOM) Then
+            If sCompanyCustomized = "LUXWALL" Then
+                sAnswerText2 = ""
+            End If
             For Each jsNotInBOMLine In jsNotInBOM
                 AddOneLineSL(oOrderJS, oThisLine, bFirstLine, jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price"), oProducListConfig.QuoteProductId, sTaxCode, "", 100, "", bBomTaxable, 0, "", "", "", oQuoteHeader, "", Nothing, False, oProducListConfig, "")
                 If sCompanyCustomized = "LUXWALL" Then
@@ -9932,6 +9936,9 @@ WriteOneLine:
                                                 If dPrice2 = 0 And dPrice <> 0 Then
                                                     dPrice2 = dPrice
                                                 End If
+                                            Else
+                                                'dPrice2 <> 0 
+                                                dPrice2 = dPrice2
                                             End If
 
                                             bCISNotInBOM = CheckIfNotInBOM(oProductListPartAggregate, True, jsNotInBOM, sItemCode, oProductListPartAggregate.Quantity, dPrice2)
@@ -16043,15 +16050,13 @@ Next_Bom_Item:
             If bPreTaxLineAdj = True Then
                 dPreTaxAdjTotal = oQuoteHeader.PreTaxAdjustmentTotal
                 dPreTaxTotal = oQuoteHeader.CustomerBasePriceTaxable + oQuoteHeader.CustomerBasePriceNonTaxable
-                If dPreTaxAdjTotal <> 0 Then
-                    dMarginRatio = (dPreTaxAdjTotal / dPreTaxTotal) + 1
-                End If
+                    If dPreTaxAdjTotal <> 0 Then
+                        dMarginRatio = (dPreTaxAdjTotal / dPreTaxTotal) + 1
+                    End If
+                'End If
             End If
 
             dCalcPrice = dMarginRatio * dPrice
-            'If dQty > 1 Then
-            '    dCalcPrice = Math.Round(dCalcPrice / dQty, 2)
-            'End If
 
             If bAlternate = True Then
                 oThisLine.Add("LineType", BoDocLineType.dlt_Alternative.ToString)
