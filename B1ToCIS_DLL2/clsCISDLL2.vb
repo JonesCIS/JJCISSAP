@@ -7200,10 +7200,16 @@ InvalidCustomer:
 
 
             dOrderTotal = oQuoteHeader.CustomerBasePriceNonTaxable + oQuoteHeader.CustomerBasePriceTaxable
+            dDiscountAmt = 0
             If bPreTaxLineAdj = False Then
-                dDiscountAmt = oQuoteHeader.PreTaxAdjustmentTotal * -1
+                If sCompanyCustomized = "LUXWALL" Then
+                    dDiscountAmt = 0
+                Else
+                    dDiscountAmt = oQuoteHeader.PreTaxAdjustmentTotal * -1
+                End If
+
             Else
-                dDiscountAmt = 0
+                    dDiscountAmt = 0
             End If
 
             If dDiscountAmt <> 0 Then
@@ -14513,7 +14519,6 @@ Next_Bom_Item:
                     b1Draft = False
                 ElseIf sCreateDraft = "Y" Then
                     'This customer always gets a draft
-                    b1Draft = True
                     b1Draft = True
                 End If
 
