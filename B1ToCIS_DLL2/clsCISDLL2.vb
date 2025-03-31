@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "18.97"
+    Public sVersion As String = "18.98"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -10326,7 +10326,16 @@ Skip_no_Contents:
                     End If
 
                     If bBomExists = False Then
-                        CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide, sFirstItemCode)
+                        'Create the BOM - not needed if buying.
+                        If jsNotInBOM.Count <> oProducListConfigContents(0).Contents.Count Then
+                            CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide, sFirstItemCode)
+                        Else
+                            'no items in BOM so Skip
+                            sBOM = ""
+                            GoTo Skip_BOM
+                        End If
+
+
                     End If
 
                 Else 'bCreate = true
@@ -10379,7 +10388,14 @@ Skip_no_Contents:
                     SetStatusBarMessage(oApplication, "CreateBOM(oProducListConfig ")
                     If bBuy = False Then
                         'Create the BOM - not needed if buying.
-                        CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide, sFirstItemCode)
+                        If jsNotInBOM.Count <> oProducListConfigContents(0).Contents.Count Then
+                            CreateBOM(oProducListConfig, oProducListConfigContents, sBOM, oCompany, bIntegration, sIntegration, sBomType, dQtyDivide, sFirstItemCode)
+                        Else
+                            'no items in BOM so Skip
+                            sBOM = ""
+                            GoTo Skip_BOM
+                        End If
+
                     End If
 
 
@@ -10400,6 +10416,8 @@ Skip_no_Contents:
                 Else
                     Return sBOM
                 End If
+Skip_BOM:
+
 
             End If
         Catch ex As Exception
@@ -12525,7 +12543,7 @@ Next_Bom_Item:
     End Sub
 
     Public Sub CreateBOM(oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), sBom As String, oCompany As SAPbobsCOM.Company, bIntegration As Boolean, sIntegration As String, sBomType As String, dQtyDivide As Decimal, sFirstItemCode As String)
-        Dim bOK As Boolean, iRet, iErr, i As Integer, sErr, sBody, spartnumber As String
+        Dim bOK As Boolean, iRet, iErr, i, cCount As Integer, sErr, sBody, spartnumber As String
         Dim oBOM As SAPbobsCOM.ProductTrees, bFirst As Boolean, smsg As String
         Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oProducListQuestion As CIS_API.clsProductListQuestion

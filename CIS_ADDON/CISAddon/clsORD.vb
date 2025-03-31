@@ -7616,15 +7616,15 @@ Next_Field:
         Dim sMsg As String = ""
         Dim bQuotebuilder As Boolean = False
         Dim dPricesFromList As Double
-        Dim sYN, sBOMPrListYN, value As String
+        Dim sYN, sBOMPrListYN, value, sSuccess As String
         Dim smartpartArray As JsonArray, iret As Integer
         Dim oCombo As SAPbouiCOM.ComboBox, sComboPrice As String
         Dim sMFO_DocNum, sMFO_DocEntry As String, bMFO_Update As Boolean
 
-
         Try
 
             sComboPrice = ""
+            sUOM = ""
             If bPriceLst Then
 
                 oCombo = oForm.Items.Item("JC1CPrcLst").Specific
@@ -7681,40 +7681,31 @@ Next_Field:
             dQty = 1
 
 
+            'Get the configuration from CIS_API
+            oCIS_API = oCISDLL2.GetCIS_Configuration(oCompany, sCID, oConfigResponse)
 
+            oProductList = oConfigResponse.productList
+            oProducListConfig = oProductList.Contents(0)
+
+            bSingleItemBOM = oCISDLL2.CheckSingleItemBOM(oProducListConfig, oAggregate, sBOM, dQty, dPrice, dTotPrice, DescriptionOverwrite)
+            If bSingleItemBOM Then
+                oCol = oMatrix.Columns.Item("1")
+                oEdit = oCol.Cells.Item(iRow).Specific
+                oEdit.Value = sBOM
+                oCol = oMatrix.Columns.Item("14")
+                oEdit = oCol.Cells.Item(iRow).Specific
+                oEdit.Value = dPrice.ToString
+                oCol = oMatrix.Columns.Item("11")
+                oEdit = oCol.Cells.Item(iRow).Specific
+                oEdit.Value = dQty.ToString
+                GoTo OneLineOnly
+            End If
             If bBOMForceSL Then
                 'Call the Connector web service to create the BOM
-                BOMForceSL(sCID)
-
+                BOMForceSL(sCID, oMatrix, iRow, sBOM, AnswerLineText, dPrice, dQty)
                 GoTo SLBOM
             Else
 
-                'Get the configuration from CIS_API
-                oCIS_API = oCISDLL2.GetCIS_Configuration(oCompany, sCID, oConfigResponse)
-
-                oProductList = oConfigResponse.productList
-                'oProductList = oConfigResponse.productList
-                oProducListConfig = oProductList.Contents(0)
-
-                bSingleItemBOM = oCISDLL2.CheckSingleItemBOM(oProducListConfig, oAggregate, sBOM, dQty, dPrice, dTotPrice, DescriptionOverwrite)
-                If bSingleItemBOM Then
-                    oCol = oMatrix.Columns.Item("1")
-                    oEdit = oCol.Cells.Item(iRow).Specific
-                    oEdit.Value = sBOM
-                    oCol = oMatrix.Columns.Item("14")
-                    oEdit = oCol.Cells.Item(iRow).Specific
-                    oEdit.Value = dPrice.ToString
-                    oCol = oMatrix.Columns.Item("11")
-                    oEdit = oCol.Cells.Item(iRow).Specific
-                    oEdit.Value = dQty.ToString
-                    GoTo OneLineOnly
-                End If
-
-                oProductList = oConfigResponse.productList
-
-                Dim cfXml As String = oProductList.Contents.ToString
-
-                oProducListConfig = oProductList.Contents(0)
 
                 'bAutoExpandItems = oProducListConfig.AutoExpandItems()
 
@@ -7949,6 +7940,7 @@ SLBOM:
                             End If
                         End If
                         If bDetail Then oApplication.SetStatusBarMessage("SmartDesc" + oProducListConfig.SmartDescription, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+
 
                     End If
 
@@ -9539,8 +9531,8 @@ Next_Expanded_Item:
         End Try
 
     End Sub
-    Private Sub BOMForceSL(sCID As String)
-        Dim jsData, jsParameters, jsResult, jsErrMsg As JsonObject, sParameters, sResult, sSuccess, sErrMsg As String
+    Private Function BOMForceSL(sCID As String, oMatrix As SAPbouiCOM.Matrix, iRow As Integer, ByRef sBOM As String, ByRef AnswerLineText As String, ByRef dPrice As Double, ByRef dQty As Double) As Boolean
+        Dim jsData, jsParameters, jsResult, jsErrMsg As JsonObject, sParameters, sResult, sErrMsg As String
         Dim jsMsgArray As JsonArray, i As Integer
         Dim oCol As SAPbouiCOM.Column, oEdit As SAPbouiCOM.EditText
 
@@ -9551,34 +9543,26 @@ Next_Expanded_Item:
         jsParameters("parameters") = jsData
         sParameters = jsParameters.ToString
 
+        Dim sSuccess As String
+
         'Call the web service
         jsResult = Call_CIS_B1_WS("GETCONFIGUREDLINE", jsParameters.ToString, "ORDR", sResult)
 
-        Dim sBOM As String, dPrice, dQty As Double
         sBOM = ""
         'sSuccess = jsResult("success") - not implemented
         If Not IsNothing(jsResult("ItemCode")) Then
             sSuccess = "TRUE"
             sBOM = jsResult("ItemCode")
-            dPrice = jsResult("UnitPrice")
-            dPrice = jsResult("Quantity")
+            dPrice = CDbl(jsResult("UnitPrice").ToString)
+            dQty = CDbl(jsResult("Quantity").ToString)
+            AnswerLineText = jsResult("AnswerText")
         Else
             sSuccess = "FALSE"
         End If
 
-        'sSuccess = jsResult("success")
         If UCase(sSuccess) = "TRUE" Then
-            'Update Form Fields
-            'oCol = oMatrix.Columns.Item("1")
-            'oEdit = oCol.Cells.Item(iRow).Specific
-            'oEdit.Value = sBOM
-            'oCol = oMatrix.Columns.Item("14")
-            'oEdit = oCol.Cells.Item(iRow).Specific
-            'oEdit.Value = dPrice.ToString
-            'oCol = oMatrix.Columns.Item("11")
-            'oEdit = oCol.Cells.Item(iRow).Specific
-            'oEdit.Value = dQty.ToString
 
+            Return True
 
             'oApplication.SetStatusBarMessage("Success: " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
         Else
@@ -9596,9 +9580,10 @@ Next_Expanded_Item:
                 oApplication.SetStatusBarMessage("MFO Error: " & sResult, SAPbouiCOM.BoMessageTime.bmt_Medium, True)
             End If
 
+            Return False
 
         End If
-    End Sub
+    End Function
     Private Function MFO_ProcessOneOrder(iDocEntry As Integer, iDocNum As Integer, bMessages As Boolean)
         Dim jsData, jsParameters, jsResult, jsErrMsg As JsonObject, sParameters, sResult, sSuccess, sErrMsg As String
         Dim jsMsgArray As JsonArray, i As Integer
