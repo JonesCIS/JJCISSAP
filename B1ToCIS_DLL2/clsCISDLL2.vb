@@ -9497,7 +9497,7 @@ Next_line:
         Dim oProductListQuestion As CIS_API.clsProductListQuestion
         Dim contentsField() As CIS_API.clsProductListQuestion, dLineTotPrice As Double
         Dim sProductSpecs As String
-        Dim oneProductListQuestion As CIS_API.clsProductListQuestion, cCount As Integer
+        Dim oneProductListQuestion As CIS_API.clsProductListQuestion, cCount, notCount As Integer
 
         dQty = 1
 
@@ -9544,7 +9544,12 @@ WriteOneLine:
 
             oneProductListQuestion = oContents(0)
             cCount = oneProductListQuestion.Contents.Count
-            If sCompanyCustomized = "LUXWALL" And jsNotInBOM.Count = cCount Then
+            notCount = 0
+            Try
+                notCount = jsNotInBOM.Count
+            Catch
+            End Try
+            If sCompanyCustomized = "LUXWALL" And notCount = cCount Then
                 'Skip this line  - no BOM needed because no contents
             Else
                 AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dUnitPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription, False, sProductSpecs, oContents)
