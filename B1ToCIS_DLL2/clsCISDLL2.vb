@@ -9724,6 +9724,7 @@ WriteOneLine:
                                     sItemCode = oProductListPartAggregate.ItemName
                                     dBaseCost = oProductListPartAggregate.BaseCost
 
+
                                     If sCompanyCustomized = "ANDERSON" And oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Resource Then
                                         sResList &= "ItemId:" & sItemCode.Trim
                                         sResList &= ";Quantity:" & oProductListPartAggregate.Quantity.ToString & CRLF
@@ -9744,6 +9745,11 @@ WriteOneLine:
                                             End If
 
                                             sItemPrefix = sItemCode.Substring(0, 2)
+                                            If dBaseCost = 0 Then
+                                                'try to get price from "Price" field
+                                                dBaseCost = CDbl(GetExtraFieldData(oProductListPartAggregate, "Price"))
+
+                                            End If
                                             Select Case sLabelPrefix
                                                 Case "BD", "UC", "UG", "DI"
                                                     If sItemPrefix <> sLabelPrefix Then
@@ -9795,11 +9801,7 @@ WriteOneLine:
                                                         End If
                                                     End If
 
-                                                    If dBaseCost = 0 Then
-                                                        'try to get price from "Price" field
-                                                        dBaseCost = CDbl(GetExtraFieldData(oProductListPartAggregate, "Price"))
 
-                                                    End If
 
                                                     If sLabelPrefix = "UG" Then
                                                         dPrice = dBaseCost * oProductListPartAggregate.Quantity
@@ -12170,16 +12172,16 @@ Next_Bom_Item:
 
                 jsOITM("User_Text") = sAnswerText
                 jsOITM("U_JC1Answr") = sAnswerText
-
-
+                If sCompanyCustomized = "USTC" Then
+                    jsOITM("User_Text") = LTrim(sAnswerText2)
+                    jsOITM("U_JC1Answr") = LTrim(sAnswerText2)
+                End If
 
                 If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "USTC" Then
                     For Each jsObj In jsUDFArray
                         jsOITM(jsObj("UDFName")) = jsObj("Value")
                     Next
 
-                    jsOITM("User_Text") = LTrim(sAnswerText2)
-                    jsOITM("U_JC1Answr") = LTrim(sAnswerText2)
                 End If
 
                 Dim sUserFieldVal As String

@@ -7607,7 +7607,7 @@ Next_Field:
         Dim bDetail As Boolean = False
         Dim totalInches, totalFeet, pieces, qtyFeet As Double
         Dim iThisRow, iInchesRow As Integer
-        Dim rs As SAPbobsCOM.Recordset, dQty As Double
+        Dim rs As SAPbobsCOM.Recordset, dQty, dCurrentQty As Double
         Dim oAggregate As CIS_API.clsProductListPartAggregate
         Dim dictItemLabels As Dictionary(Of String, String)
         Dim jsNotInBOM As Jayrock.Json.JsonArray
@@ -7620,6 +7620,7 @@ Next_Field:
         Dim smartpartArray As JsonArray, iret As Integer
         Dim oCombo As SAPbouiCOM.ComboBox, sComboPrice As String
         Dim sMFO_DocNum, sMFO_DocEntry As String, bMFO_Update As Boolean
+        Dim bBOMFirstTime As Boolean
 
         Try
 
@@ -7790,6 +7791,11 @@ SLBOM:
 
                     oCol = oMatrix.Columns.Item("1")
                     oEdit = oCol.Cells.Item(iRow).Specific
+                    If oEdit.Value.ToString = "" Then
+                        bBOMFirstTime = True
+                    Else
+                        bBOMFirstTime = False
+                    End If
                     oEdit.Value = sBOM
                     If bDetail Then oApplication.SetStatusBarMessage("BOM: " & sBOM, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
 
@@ -7892,7 +7898,11 @@ SLBOM:
 
                         oCol = oMatrix.Columns.Item("11")
                         oEdit = oCol.Cells.Item(iRow).Specific
-                        oEdit.Value = dQty.ToString
+
+                        If bBOMFirstTime = True Then
+                            oEdit.Value = dQty.ToString
+                        End If
+
 
                         If sBOMPriceList.Trim = "" Or sBomType = "None" Or sBOMPrListYN = "Y" Then
 
