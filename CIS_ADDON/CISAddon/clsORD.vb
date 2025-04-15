@@ -7703,7 +7703,7 @@ Next_Field:
             End If
             If bBOMForceSL Then
                 'Call the Connector web service to create the BOM
-                BOMForceSL(sCID, oMatrix, iRow, sBOM, AnswerLineText, dPrice, dQty)
+                BOMForceSL(sCID, oMatrix, iRow, sBOM, AnswerLineText, dPrice, dQty, jsNotInBOM)
                 GoTo SLBOM
             Else
 
@@ -9541,10 +9541,10 @@ Next_Expanded_Item:
         End Try
 
     End Sub
-    Private Function BOMForceSL(sCID As String, oMatrix As SAPbouiCOM.Matrix, iRow As Integer, ByRef sBOM As String, ByRef AnswerLineText As String, ByRef dPrice As Double, ByRef dQty As Double) As Boolean
-        Dim jsData, jsParameters, jsResult, jsErrMsg As JsonObject, sParameters, sResult, sErrMsg As String
+    Private Function BOMForceSL(sCID As String, oMatrix As SAPbouiCOM.Matrix, iRow As Integer, ByRef sBOM As String, ByRef AnswerLineText As String, ByRef dPrice As Double, ByRef dQty As Double, ByRef jsNotInBOM As Jayrock.Json.JsonArray) As Boolean
+        Dim jsData, jsParameters, jsResult, jsErrMsg, jsNotBOM As JsonObject, sParameters, sResult, sErrMsg As String
         Dim jsMsgArray As JsonArray, i As Integer
-        Dim oCol As SAPbouiCOM.Column, oEdit As SAPbouiCOM.EditText
+        Dim oCol As SAPbouiCOM.Column, oEdit As SAPbouiCOM.EditText, sJsNotInBOM As String
 
         jsData = New JsonObject
         jsData("cid") = sCID
@@ -9566,6 +9566,12 @@ Next_Expanded_Item:
             dPrice = CDbl(jsResult("UnitPrice").ToString)
             dQty = CDbl(jsResult("Quantity").ToString)
             AnswerLineText = jsResult("AnswerText")
+            sJsNotInBOM = jsResult("jsNotInBOM")
+            Try
+                jsNotInBOM = Jayrock.Json.Conversion.JsonConvert.Import(sJsNotInBOM)
+            Catch ex As Exception
+                sJsNotInBOM = ""
+            End Try
         Else
             sSuccess = "FALSE"
         End If

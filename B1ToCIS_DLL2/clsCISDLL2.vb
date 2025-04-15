@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "18.98"
+    Public sVersion As String = "19.01"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -589,7 +589,6 @@ Public Class clsCISDLL2
         Return True
 
     End Function
-
     Public Function GetConfiguredLine(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject)
         Dim sCID As String
         Dim oProductList, oProductList2 As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
@@ -604,7 +603,7 @@ Public Class clsCISDLL2
         Dim jsNotInBOM As JsonArray
         Dim dictItemLabels As Dictionary(Of String, String), sLabelPrefix, sIDTag, sLabel As String
         Dim oQuestionPart As CIS_API.clsProductListPartQuestion
-        Dim oQuestion As CIS_API.clsProductListQuestion, s, sUOM As String
+        Dim oQuestion As CIS_API.clsProductListQuestion, s, sUOM, sJsNotInBOM As String
         Dim bSingleItemBOM As Boolean
         Dim smartpartArray As JsonArray
         Dim smartpartItem As JsonObject
@@ -650,6 +649,12 @@ Public Class clsCISDLL2
 
             sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels)
 
+            If IsNothing(jsNotInBOM) Then
+                sJsNotInBOM = ""
+            Else
+                sJsNotInBOM = jsNotInBOM.ToString
+            End If
+
             If DescriptionOverwrite.Trim = "" Then
                 DescriptionOverwrite = oProducListConfig.ModelDescription
             End If ' = oProducListConfig.ModelName
@@ -693,6 +698,10 @@ WriteOneLine:
             w.WriteMember("parameters")
 
             w.WriteString(objparameters.ToString)
+
+            w.WriteMember("jsNotInBOM")
+
+            w.WriteString(sJsNotInBOM)
 
             w.WriteEndObject()
 
@@ -13956,7 +13965,7 @@ Next_For:
 
     Private Function CISShipToQuery(oCIS_API As CIS_API.CIS_API5, sCISCustId As String, sShipTo As String, bIsDealer As Boolean) As String
         Dim qryInput As New CIS_API.clsLocationQueryInput
-        Dim FilterList(3) As CIS_API.clsLocationFilter
+        Dim FilterList(2) As CIS_API.clsLocationFilter
         Dim s As String
         Dim oqryResponse As CIS_API.clsShipToQueryResponse, oShipTo As CIS_API.clsShipTo
 
@@ -13976,10 +13985,10 @@ Next_For:
         FilterList(2).PredValue = bIsDealer
         FilterList(2).Relation = CIS_API.QueryRelation.EQ
 
-        FilterList(3) = New CIS_API.clsLocationFilter
-        FilterList(3).Field = CIS_API.LocationField.ISACTIVE
-        FilterList(3).PredValue = True
-        FilterList(3).Relation = CIS_API.QueryRelation.EQ
+        'FilterList(3) = New CIS_API.clsLocationFilter
+        'FilterList(3).Field = CIS_API.LocationField.ISACTIVE
+        'FilterList(3).PredValue = True
+        'FilterList(3).Relation = CIS_API.QueryRelation.EQ
 
         qryInput.FilterList = FilterList
         oqryResponse = oCIS_API.QueryShipTos(qryInput, Nothing)
