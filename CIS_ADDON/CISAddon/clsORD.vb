@@ -1203,6 +1203,12 @@ Public Class clsORD
                     AddAlphaField("OCRD", "JC1_SACustom", "Price Custom Standalone", 50, "", "", "")
                     AddAlphaField("OITM", "JC1_CustomPrice", "Use Custom Price List?", 1, "Y,N", "Yes, No", "N")
                     AddAlphaField("RDR1", "ClientName", "Client Name", 50, "", "", "")
+
+                    sTname = "JC1_ENGINEER"
+                    CreateTable(sTname, "Engineering", SAPbobsCOM.BoUTBTableType.bott_MasterData)
+                    RegisterObject("JC1_ENGINEER", "JC1_ENGINEER", "JC1_ENGINEER", bott_MasterData, "", "Name,Name", SAPbobsCOM.BoYesNoEnum.tYES, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, "", "", "", 0)
+
+
                 ElseIf sCompanyCustomized = "REMAX" Then
                     addField("OITM", "REM_MtrSqr", "", db_Float, 15, st_Rate, "", "", "")
                     AddAlphaField("OITM", "REM_GLGroup", "GL Group", 50, "", "", "")
@@ -9670,16 +9676,16 @@ Next_Expanded_Item:
             oNewUserObject.ManageSeries = SAPbobsCOM.BoYesNoEnum.tYES
 
             'UI Form
-            'oNewUserObject.CanCreateDefaultForm = bDfltForm
-            'If bDfltForm = SAPbobsCOM.BoYesNoEnum.tYES Then
-            '    oNewUserObject.EnableEnhancedForm = EnableEnhanced
-            '    oNewUserObject.RebuildEnhancedForm = RebuildeEnhanced
-            '    'oNewUserObject.MenuItem = MenuItem
-            '    'oNewUserObject.MenuCaption = MenuCaption
-            '    'oNewUserObject.FatherMenuID = FatherMenuId
-            '    'oNewUserObject.MenuUID = MenuUID
-            '    'oNewUserObject.Position = Position
-            'End If
+            oNewUserObject.CanCreateDefaultForm = bDfltForm
+            If bDfltForm = SAPbobsCOM.BoYesNoEnum.tYES Then
+                oNewUserObject.EnableEnhancedForm = EnableEnhanced
+                oNewUserObject.RebuildEnhancedForm = RebuildeEnhanced
+                'oNewUserObject.MenuItem = MenuItem
+                'oNewUserObject.MenuCaption = MenuCaption
+                'oNewUserObject.FatherMenuID = FatherMenuId
+                'oNewUserObject.MenuUID = MenuUID
+                'oNewUserObject.Position = Position
+            End If
 
             '
             If sTName = "JC1_VENDOR_ID_MAST" Then
