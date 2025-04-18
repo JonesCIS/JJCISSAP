@@ -1204,9 +1204,10 @@ Public Class clsORD
                     AddAlphaField("OITM", "JC1_CustomPrice", "Use Custom Price List?", 1, "Y,N", "Yes, No", "N")
                     AddAlphaField("RDR1", "ClientName", "Client Name", 50, "", "", "")
 
-                    sTname = "JC1_ENGINEER"
-                    CreateTable(sTname, "Engineering", SAPbobsCOM.BoUTBTableType.bott_MasterData)
-                    RegisterObject("JC1_ENGINEER", "JC1_ENGINEER", "JC1_ENGINEER", bott_MasterData, "", "Name,Name", SAPbobsCOM.BoYesNoEnum.tYES, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, "", "", "", 0)
+                    sTname = "JC1_ENGINEER1"
+                    CreateTable(sTname, "Engineering", SAPbobsCOM.BoUTBTableType.bott_Document)
+                    AddAlphaField(sTname, "SmartPart", "Smart Part", 254, "", "", "")
+                    RegisterObject("JC1_ENGINEER1", "JC1_ENGINEER1", "JC1_ENGINEER1", bott_Document, "", "U_SmartPart,SmartPart", SAPbobsCOM.BoYesNoEnum.tYES, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, SAPbobsCOM.BoYesNoEnum.tNO, "", "", "", 0)
 
 
                 ElseIf sCompanyCustomized = "REMAX" Then
@@ -1285,14 +1286,25 @@ Public Class clsORD
             Else
                 'Turn off PROCESSFORCE Menus
                 Try
-
                 Catch ex As Exception
                     oMenu = oApplication.Menus.Item("4352")
                     oMenuItem = oMenu.SubMenus.Item("JC1_CIS_20")
                     oMenuItem.Enabled = False
                 End Try
-
             End If
+
+            If UCase(sIntegration) = "RAZ" Then
+                'Do nothing
+            Else
+                'Turn off RAZ Menus
+                Try
+                Catch ex As Exception
+                    oMenu = oApplication.Menus.Item("4352")
+                    oMenuItem = oMenu.SubMenus.Item("JC1_CIS_21")
+                    oMenuItem.Enabled = False
+                End Try
+            End If
+
 
 
             If bVndSmtPt = False Then
