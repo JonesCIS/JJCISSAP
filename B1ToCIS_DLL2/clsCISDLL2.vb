@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "19.02"
+    Public sVersion As String = "19.04"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String

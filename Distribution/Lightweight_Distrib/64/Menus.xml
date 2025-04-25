@@ -10,6 +10,7 @@
           <Menu Checked="0" Enabled="1" FatherUID="2048" Position="99" String="Smart Part" Type="1" UniqueID="JC1_CIS_08" />
 		  <Menu Checked="0" Enabled="1" FatherUID="43525" Position="99" String="Import Price Data" Type="1" UniqueID="JC1_CIS_11" />
 		  <Menu Checked="0" Enabled="1" FatherUID="4352" Position="99" String="Create Mfg Orders" Type="1" UniqueID="JC1_CIS_20" />
+		  <Menu Checked="0" Enabled="1" FatherUID="4352" Position="98" String="Engineering SmartParts" Type="1" UniqueID="JC1_CIS_21" />
 		 
 	  </action>
  </Menus>

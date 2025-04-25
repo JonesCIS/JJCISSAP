@@ -240,6 +240,8 @@ Public Class clsORD
             al.Add("JC1_VENDOR_ID_MAST")
             al.Add("JC1_IMPORTFILES")
             al.Add("JC1_CIS_20")
+            al.Add("JC1_CIS_21")
+            al.Add("Engineering Smartparts")
             '
             SetEventFilters(al)
 
@@ -4415,6 +4417,19 @@ Next_Field:
                     oForm = Load_MFO_Form()
                     'objFileImport.InitPriceImport(oForm, BubbleEvent)
 
+                Case "JC1_CIS_21"
+                    oForm = LoadForm("Engineer1.xml", "Engineering Smartparts")
+                    oForm.Mode = SAPbouiCOM.BoFormMode.fm_ADD_MODE
+
+                Case "1281", "1282" 'Find and Add Buttons
+
+                    oForm = oApplication.Forms.ActiveForm
+
+                    Select Case oForm.TypeEx
+                        Case "Engineering Smartparts"
+                            B1_MenuEvent(pVal, BubbleEvent)
+
+                    End Select
 
             End Select
 
@@ -4422,6 +4437,39 @@ Next_Field:
         End If 'before/after
 
 
+
+    End Sub
+    Public Sub B1_MenuEvent(ByRef pVal As SAPbouiCOM.MenuEvent, ByRef BubbleEvent As Boolean)
+        Dim oForm As SAPbouiCOM.Form
+
+        oForm = oApplication.Forms.ActiveForm
+
+        If pVal.BeforeAction = True Then
+
+        Else
+
+            If pVal.MenuUID = "1282" Then 'Add Mode
+
+                InitAddMode(oForm)
+
+
+            ElseIf pVal.MenuUID = "1281" Then 'Find Mode
+
+                InitFindMode(oForm)
+
+            End If
+
+        End If
+
+    End Sub
+    Private Sub InitAddMode(oForm As SAPbouiCOM.Form)
+        oForm.Mode = SAPbouiCOM.BoFormMode.fm_ADD_MODE
+
+
+    End Sub
+    Private Sub InitFindMode(oForm As SAPbouiCOM.Form)
+
+        oForm.Mode = SAPbouiCOM.BoFormMode.fm_FIND_MODE
 
     End Sub
     Private Sub LoadConfig()
@@ -4449,6 +4497,18 @@ Next_Field:
                 MFO_ItemEvent(oForm, pVal, BubbleEvent)
             End If
 
+
+            If oForm.TypeEx = "Engineering Smartparts" Then
+
+                Engineering_ItemEvent(oForm, pVal, BubbleEvent)
+
+            End If
+
+
+
+            If oForm.TypeEx = "Engineering Smartparts" Then
+                Engineering_ItemEvent(oForm, pVal, BubbleEvent)
+            End If
 
             Select Case UCase(oForm.TypeEx)
 
@@ -4851,6 +4911,21 @@ Next_Field:
 
                     End If
 
+
+                Case "Engineering Smartparts" 'Stages
+
+                    If BusinessObjectInfo.EventType = et_FORM_DATA_ADD Then
+                        If BusinessObjectInfo.BeforeAction = True Then
+                            'if dupe smartpart exists - give error
+                            BubbleEvent = IsSmartPartOK(oForm)
+                            Return
+                        End If
+
+                    End If
+
+
+
+
             End Select
 
         Catch ex As Exception
@@ -4864,6 +4939,27 @@ Next_Field:
         End Try
 
     End Sub
+    Private Function IsSmartPartOK(oForm As SAPbouiCOM.Form) As Boolean
+        Dim rs As SAPbobsCOM.Recordset, sSQL, sSmartPart, sMsg As String
+        Dim oDBDS As SAPbouiCOM.DBDataSource
+
+        rs = oCompany.GetBusinessObject(BoRecordset)
+        oDBDS = oForm.DataSources.DBDataSources.Item("@JC1_ENGINEER1")
+        sSmartPart = oDBDS.GetValue("U_SmartPart", 0)
+
+        sSQL = "SELECT T0.""DocNum"", T0.""U_SmartPart"" FROM ""@JC1_ENGINEER1""  T0 WHERE T0.""U_SmartPart"" = '" & sSmartPart & "'"
+        rs.DoQuery(sSQL)
+        If rs.RecordCount > 0 Then
+            sMsg = "Error! SmartPart already exists!"
+            oApplication.SetStatusBarMessage(sMsg)
+            oApplication.MessageBox(sMsg)
+            Return False
+        Else
+            Return True
+        End If
+
+
+    End Function
     Private Sub UpdateCISQuoteFromNewOrder(oForm As SAPbouiCOM.Form, bUpdate As Boolean)
         Dim oDBDS, oDBDS2 As SAPbouiCOM.DBDataSource, sDocEntry, sQuoteID, sDocNum, sYN, sValue As String
         Dim oQuotePlaceOrderUpdates As CIS_API.clsQuotePlaceOrderInputs, sOptions(0), sOrderDate, sQuotUptd As String, dOrderDate As Date
@@ -9479,6 +9575,37 @@ Next_Expanded_Item:
                         oChk = oForm.Items.Item("chkSelect").Specific
                         uds = oForm.DataSources.UserDataSources.Item("Select")
                         SelectCol(oForm, uds.Value)
+
+                End Select
+
+            End If
+
+        End If
+
+    End Function
+    Public Function Engineering_ItemEvent(oForm As SAPbouiCOM.Form, ByRef pVal As SAPbouiCOM.ItemEvent, ByRef BubbleEvent As Boolean)
+        Dim uds As SAPbouiCOM.UserDataSource
+        Dim oChk As SAPbouiCOM.CheckBox, sXML As String
+
+        If pVal.Before_Action = True Then
+
+
+        Else 'pVal.Before_Action = False
+
+
+
+            If pVal.EventType = SAPbouiCOM.BoEventTypes.et_FORM_LOAD Then
+                sXML = oForm.GetAsXML
+
+
+            End If
+
+            If pVal.EventType = SAPbouiCOM.BoEventTypes.et_ITEM_PRESSED Then
+
+                Select Case pVal.ItemUID
+
+                    Case ""
+                        'Handle Event
 
                 End Select
 

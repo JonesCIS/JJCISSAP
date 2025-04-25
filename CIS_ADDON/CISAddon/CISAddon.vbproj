@@ -182,6 +182,7 @@
     </BootstrapperPackage>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="bin\Engineer1.xml" />
     <Content Include="bin\LicenseText.txt" />
     <Content Include="bin\License.xml" />
     <Content Include="bin\Release\XMLFile2.xml">
