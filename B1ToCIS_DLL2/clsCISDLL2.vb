@@ -162,6 +162,7 @@ Public Class clsCISDLL2
     Private productSpecifications As JsonObject
     Private configArray As JsonArray
     Private arExtraFieldData As CIS_API.T_FIELDDATA()
+    Private firstAggregate As CIS_API.clsProductListPartAggregate
 
     Public Enum CISAPIEncrType
         NONE
@@ -8627,6 +8628,10 @@ InvalidCustomer:
 
                     If oProducListItem.Type = CIS_API.ProductListItemType.AGGREGATE_TYPE Then
 
+                        If IsNothing(firstAggregate) Then
+                            firstAggregate = oProducListItem
+                        End If
+
                         oProductListPartAggregate = oProducListItem
                         s = GetExtraFieldData(oProductListPartAggregate, "B1ItemGroup")
                         If IsNumeric(s) Then
@@ -8868,6 +8873,7 @@ InvalidCustomer:
 
                                 'Initialize Configuration
                                 InitializeItemContents(sConfigParent, sConfigItemCode, dConfigLineTotal, dConfigTotalPrice, dConfigTotalQty, oBomContents, sBOMTypeCIS)
+                                firstAggregate = Nothing
 
                                 sConfigParent = oProducListConfig.QuoteProductId.ToString
                                 dConfigTotalQty = oProducListConfig.Quantity
@@ -9558,28 +9564,30 @@ WriteOneLine:
                 notCount = jsNotInBOM.Count
             Catch
             End Try
-            If sCompanyCustomized = "LUXWALL" And notCount = cCount Then
+            If notCount = cCount Then
                 'Skip this line  - no BOM needed because no contents
             Else
                 AddOneLineSL(oOrderJS, oThisLine, bFirstLine, sBOM, sLineDescription, oProducListConfig.Quantity, dUnitPrice, oProducListConfig.QuoteProductId, sTaxCode, "", 100, sAnswerText, bBomTaxable, 0, "", "", oProducListConfig.SmartPart, oQuoteHeader, sBOM, Nothing, False, oProducListConfig, oProducListConfig.SmartDescription, False, sProductSpecs, oContents)
-                'need the first aggregate on the ProductList
+                'need the first aggregate on the ProductList for luxwall
+                If sCompanyCustomized = "LUXWALL" And Not IsNothing(firstAggregate) Then
+                    PopulateExtraFieldData(firstAggregate, oThisLine)
+                Else
+                    'oProductListPartAggregate = oProductQuestion.Contents(0)
+                    PopulateExtraFieldData(oneProductListQuestion.Contents(0), oThisLine)
+                End If
 
-                PopulateExtraFieldData(oContents(0), oThisLine)
             End If
 
         End If
 
 
-        'Add Anderson lines that have been skipped from configuration to the order
+        'Add lines that have been skipped from configuration to the order
         If (sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "LUXWALL") And Not IsNothing(jsNotInBOM) Then
             If sCompanyCustomized = "LUXWALL" Then
                 sAnswerText2 = ""
             End If
             For Each jsNotInBOMLine In jsNotInBOM
                 AddOneLineSL(oOrderJS, oThisLine, bFirstLine, jsNotInBOMLine("ItemCode"), "", jsNotInBOMLine("Quantity"), jsNotInBOMLine("Price"), oProducListConfig.QuoteProductId, sTaxCode, "", 100, "", bBomTaxable, 0, "", "", "", oQuoteHeader, "", Nothing, False, oProducListConfig, "")
-                If sCompanyCustomized = "LUXWALL" Then
-                    PopulateExtraFieldData(oContents(0), oThisLine)
-                End If
             Next
         End If
 
@@ -10692,13 +10700,13 @@ Next_item1:
         Return pValue
 
     End Function
-    Private Function PopulateExtraFieldData(oProductQuestion As CIS_API.clsProductListQuestion, ByRef oThisLine As Jayrock.Json.JsonObject) As Boolean
+    Private Function PopulateExtraFieldData(oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef oThisLine As Jayrock.Json.JsonObject) As Boolean
         Dim pValue As Object, sFieldName, sValue As String
-        Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate, oProductListItem As CIS_API.clsProductListItem
+        Dim oProductListItem As CIS_API.clsProductListItem
 
         Try
 
-            oProductListPartAggregate = oProductQuestion.Contents(0)
+            'oProductListPartAggregate = oProductQuestion.Contents(0)
 
             If UCase(sCompanyCustomized) = "LUXWALL" And bCompanyCustomized = True Then
                 'Get the first aggregate in the Product List
@@ -10749,6 +10757,12 @@ Next_item1:
                             oThisLine("U_JC1_Tag") = CStr(OneExtraField.Value)
                         Case UCase("CapType")
                             oThisLine("U_JC1_CapType") = CStr(OneExtraField.Value)
+                        Case UCase("Spec")
+                            oThisLine("U_JC1_Spec") = CStr(OneExtraField.Value)
+                        Case UCase("Tint")
+                            oThisLine("U_JC1_Tint") = CStr(OneExtraField.Value)
+                        Case UCase("Spandrel")
+                            oThisLine("U_JC1_Spandrel") = CStr(OneExtraField.Value)
                     End Select
                 Next
             End If
