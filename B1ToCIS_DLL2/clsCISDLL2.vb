@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "19.05"
+    Public sVersion As String = "19.06"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -5053,7 +5053,7 @@ Curr_return:
                     Catch ex As Exception
                         'skip for onrite
                         Trace.WriteLine("Error t0.3.0: " & ex.Message & "Stacktrace: " & ex.StackTrace)
-                        If sCompanyCustomized = "ONRITE" Then
+                        If sCompanyCustomized = "ONRITE" Or sCompanyCustomized = "RAZ" Then
                             tMsg = " t0.3.1 " & sCompanyCustomized
                             'skip attachment errors for now for OnRite
                         Else
