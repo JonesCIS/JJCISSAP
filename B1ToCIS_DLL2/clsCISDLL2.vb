@@ -12195,7 +12195,7 @@ Next_Bom_Item:
 
                 jsOITM("User_Text") = sAnswerText
                 jsOITM("U_JC1Answr") = sAnswerText
-                If sCompanyCustomized = "USTC" Then
+                If sCompanyCustomized = "USTC" Or sCompanyCustomized = "ANDERSON" Then
                     jsOITM("User_Text") = LTrim(sAnswerText2)
                     jsOITM("U_JC1Answr") = LTrim(sAnswerText2)
                 End If
@@ -12258,7 +12258,6 @@ Next_Bom_Item:
                 jsOITM("SalesItem") = BoYesNoEnum.tYES.ToString
                 'jsOITM("ManageSerialNumbers") = BoYesNoEnum.tNO.ToString
                 'jsOITM("ManageBatchNumbers") = BoYesNoEnum.tNO.ToString
-                jsOITM("User_Text") = sAnswerText
                 Select Case sBOMType
                     Case "Sales", "Assembly", "Template"
                         jsOITM("InventoryItem") = BoYesNoEnum.tNO.ToString
