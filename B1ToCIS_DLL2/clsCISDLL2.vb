@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "19.06"
+    Public sVersion As String = "19.07"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -420,8 +420,6 @@ Public Class clsCISDLL2
 
 
             Catch ex As Exception
-
-
 
                 Try
                     Dim exWeb As System.Net.WebException = DirectCast(ex, System.Net.WebException)
@@ -11373,9 +11371,9 @@ Next_item1:
         Dim bFirst, bFirstStage As Boolean, smsg As String
         Dim oProductListItem2 As CIS_API.clsProductListItem
         Dim oProducListQuestion As CIS_API.clsProductListQuestion
-        Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
+        Dim oProductListPartAggregate, oProductListPartAggregateSegment, oProductListPartAggregateSegment1 As CIS_API.clsProductListPartAggregate
         Dim sItemCode, sCategory, s As String, dQuantity As Double
-        Dim oProductListItem As CIS_API.clsProductListItem, sItemType As String, n, iStage, iStageEntry As Integer
+        Dim oProductListItem, oProductListItemSeg As CIS_API.clsProductListItem, sItemType As String, n, iStage, iStageEntry As Integer
         Dim ProductTreeStage As JsonObject, ProductTreeStages As JsonArray
         Dim ProductTreeLine, jsObj As JsonObject, ProductTreeLines As JsonArray
         Dim oProducListConfigContents() As CIS_API.clsProductListQuestion
@@ -11440,10 +11438,6 @@ Next_item1:
         End If
 
 
-
-
-
-
         If oContents Is Nothing Then
             'Question array from unexpanded product list
             oProducListConfigContents = oProducListConfig.Contents
@@ -11458,11 +11452,28 @@ Next_item1:
 
         For Each oProductListItem In oProducListConfigContents 'oProducListConfig.Contents
 
+            oProductListPartAggregateSegment = Nothing
+
             Select Case oProductListItem.Type
 
                 Case CIS_API.ProductListItemType.QUESTION_TYPE
 
                     oProducListQuestion = oProductListItem
+
+                    If sCompanyCustomized = "Mariner" Then
+                        'Get the segment answer in this question to use for the B1 item user fields
+                        'The segment may come before or after the item 
+                        For Each oProductListItemSeg In oProducListQuestion.Contents
+                            If oProductListItemSeg.Type = CIS_API.ProductListItemType.AGGREGATE_TYPE Then
+                                oProductListPartAggregateSegment1 = oProductListItemSeg
+                                If oProductListPartAggregateSegment1.AggregateType = CIS_API.AggregateType.Segment Then
+                                    oProductListPartAggregateSegment = oProductListPartAggregateSegment1
+                                End If
+                            End If
+                        Next
+
+                    End If
+
                     For Each oProductListItem2 In oProducListQuestion.Contents 'the item list for this question
 
                         If oProductListItem2 Is Nothing Then
@@ -11477,6 +11488,7 @@ Next_item1:
                                 dQuantity = oProductListPartAggregate.Quantity / dQtyDivide
 
                                 sCategory = oProductListPartAggregate.Category
+
 
                                 Try
 
@@ -11538,6 +11550,10 @@ Next_item1:
                                                 ProductTreeLine("PriceList") = sBomDfltPrc.ToString
                                             End If
 
+                                            If sCompanyCustomized = "Mariner" Then
+                                                ProductTreeLine("U_MA_CISSegment") = sItemCode.Trim
+                                            End If
+
                                             Try
                                                 For Each fieldData In oProductListPartAggregate.ExtraFieldData
                                                     FNAME = UCase(fieldData.Name)
@@ -11579,19 +11595,45 @@ Next_item1:
                                                             ProductTreeLine("U_REM_ShowLoadMan") = fieldData.Value.ToString
                                                         Case UCase("REM_ShortDesc")
                                                             ProductTreeLine("U_REM_ShortDesc") = fieldData.Value.ToString
+
+
                                                     End Select
 
 
-
                                                 Next
+                                                If sCompanyCustomized = "Mariner" Then
+                                                    If Not IsNothing(oProductListPartAggregateSegment) Then
+                                                        'Custom Fields for Mariner
+                                                        ProductTreeLine("U_MA_CISSegment") = oProductListPartAggregateSegment.ItemDescription
+                                                        For Each fieldData In oProductListPartAggregateSegment.ExtraFieldData
+                                                            FNAME = UCase(fieldData.Name)
+                                                            Select Case FNAME
+                                                                Case UCase("Partnerpreisliste_CHF")
+                                                                    If fieldData.Value.ToString <> "" Then
+                                                                        ProductTreeLine("U_MA_Price1") = fieldData.Value.ToString
+                                                                    End If
+                                                                Case UCase("Partnerpreisliste_EUR")
+                                                                    If fieldData.Value.ToString <> "" Then
+                                                                        ProductTreeLine("U_MA_Price2") = fieldData.Value.ToString
+                                                                    End If
+                                                                Case UCase("Endkundenpreisliste_CHF")
+                                                                    If fieldData.Value.ToString <> "" Then
+                                                                        ProductTreeLine("U_MA_Price3") = fieldData.Value.ToString
+                                                                    End If
+                                                                Case UCase("Comments")
+                                                                    If fieldData.Value.ToString <> "" Then
+                                                                        ProductTreeLine("U_JC1_Comments") = fieldData.Value.ToString
+                                                                    End If
+                                                            End Select
+                                                        Next
+
+                                                    End If
+                                                End If
+
+
                                             Catch ex As Exception
                                                 Throw ex
                                             End Try
-
-
-
-
-
 
                                             If bIntegration = True Then
                                                 If sIntegration = "ProductionOne" Then
@@ -11606,6 +11648,7 @@ Next_item1:
                                                     ProductTreeLine("U_NBS_LineNum") = "0"
                                                 End If
                                             End If
+
                                             If iStage <> 0 Then
                                                 ProductTreeLine("StageID") = iStage.ToString
                                             End If
@@ -11655,6 +11698,10 @@ Next_item1:
                                             'End If
 
                                         End If
+
+                                    ElseIf oProductListPartAggregate.AggregateType = CIS_API.AggregateType.Segment Then
+                                        'Do nothing
+
                                     Else
                                         GoTo Next_Bom_Item
                                     End If
@@ -12195,9 +12242,16 @@ Next_Bom_Item:
 
                 jsOITM("User_Text") = sAnswerText
                 jsOITM("U_JC1Answr") = sAnswerText
-                If sCompanyCustomized = "USTC" Or sCompanyCustomized = "ANDERSON" Then
+                If sCompanyCustomized = "USTC" Then
                     jsOITM("User_Text") = LTrim(sAnswerText2)
                     jsOITM("U_JC1Answr") = LTrim(sAnswerText2)
+                ElseIf sCompanyCustomized = "ANDERSON" Then
+                    If sAnswerText2 = "" Then
+                        sAnswerText2 = sAnswerText
+                        jsOITM("User_Text") = LTrim(sAnswerText2)
+                        jsOITM("U_JC1Answr") = LTrim(sAnswerText2)
+                    End If
+
                 End If
 
                 If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "USTC" Then
