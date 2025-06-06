@@ -163,6 +163,7 @@ Public Class clsCISDLL2
     Private configArray As JsonArray
     Private arExtraFieldData As CIS_API.T_FIELDDATA()
     Private firstAggregate As CIS_API.clsProductListPartAggregate
+    Public sHeaderSmartPart As String
 
     Public Enum CISAPIEncrType
         NONE
@@ -4640,7 +4641,6 @@ Curr_return:
         Dim arTempBytes As Byte(), sBody As String
         Dim sAttachmentFtr As String, iAttachmentEntry, i2 As Integer
 
-
         dtstart = Now
 
         'Quote(Statuses)
@@ -6864,11 +6864,11 @@ InvalidCustomer:
         Dim sClientName As String, dtDocDueDate As Date
         Dim sBillCountry, sShipCountry, sAddress, sExpenseCode As String
 
-
         sClientName = ""
         oClientFieldValues = oQuoteHeader.ClientFieldValues
         PostTaxAdjustments = oQuoteHeader.PostTaxAdjustments
         PreTaxAdjustments = oQuoteHeader.PreTaxAdjustments
+
         bOneOffBillTo = False
 
         Try
@@ -7217,7 +7217,7 @@ InvalidCustomer:
                 End If
 
             Else
-                    dDiscountAmt = 0
+                dDiscountAmt = 0
             End If
 
             If dDiscountAmt <> 0 Then
@@ -8748,6 +8748,7 @@ InvalidCustomer:
                         sModelTag = oProducListConfig.ModelTag1
                         sModelTag2 = oProducListConfig.ModelTag2
                         sConfigItemComment = oProducListConfig.ItemComment
+                        sHeaderSmartPart = oProducListConfig.SmartPart
 
                         If UCase(sCompanyCustomized) = "RAZ" And i = 1 Then
                             sBulkB1QTY = oProducListConfig.Quantity.ToString
@@ -12248,9 +12249,9 @@ Next_Bom_Item:
                 ElseIf sCompanyCustomized = "ANDERSON" Then
                     If sAnswerText2 = "" Then
                         sAnswerText2 = sAnswerText
-                        jsOITM("User_Text") = LTrim(sAnswerText2)
-                        jsOITM("U_JC1Answr") = LTrim(sAnswerText2)
                     End If
+                    jsOITM("User_Text") = LTrim(sAnswerText2)
+                    jsOITM("U_JC1Answr") = LTrim(sAnswerText2)
 
                 End If
 
@@ -14603,7 +14604,7 @@ Next_Bom_Item:
         Dim aList As New ArrayList, oArray, oNewDocumentLines As Jayrock.Json.JsonArray, b1Draft As Boolean = False
         Dim sNextSerialNbr As String, iNextSerialNbr As Integer, sIncrementedNbr As String, iIncrementedNbr As Integer, iBulkB1QTY As Integer
         Dim sDocType As String, dDocTotal, dLineGross, dNewLineGross As Double, sSingleItem As String
-        Dim sGroupOrder As String, bPartsOK As Boolean
+        Dim sGroupOrder As String, bPartsOK, bEngineeringDocOK As Boolean
         Dim aJsonArray As JsonArray, oJsonObj As JsonObject, sRequest, sData As String
 
         Try
@@ -14653,6 +14654,7 @@ Next_Bom_Item:
                     oThisOrderBase("U_OT_Unsch") = "N"
                 Else
                     'Approved
+                    bEngineeringDocOK = CheckEngineeringDoc(sHeaderSmartPart)
                     'oThisOrderBase("Confirmed") = "Y"
                     'CheckPartsShortage
                     oThisOrderBase("U_OT_Acc") = "N"
@@ -14827,6 +14829,19 @@ Next_Bom_Item:
             Throw ex1
 
         End Try
+
+    End Function
+    Public Function CheckEngineeringDoc(sSmartPart As String) As Boolean
+        Dim sRequest As String, DocumentLines, aJsonArray As JsonArray, DocumentLine, oJsonObj As JsonObject
+
+        sRequest = "JC1_ENGINEER1?$select=U_SmartPart&$filter=U_SmartPart eq '" & sSmartPart & "'"
+        oJsonObj = Get_PostJson("Get", sRequest, Nothing)
+        aJsonArray = oJsonObj("value")
+        If aJsonArray.Count = 0 Then
+            Return False
+        Else
+            Return True
+        End If
 
     End Function
     Public Function CheckPartsShortage(oOrderJS As Jayrock.Json.JsonObject) As Boolean
@@ -16156,9 +16171,9 @@ Next_Bom_Item:
             If bPreTaxLineAdj = True Then
                 dPreTaxAdjTotal = oQuoteHeader.PreTaxAdjustmentTotal
                 dPreTaxTotal = oQuoteHeader.CustomerBasePriceTaxable + oQuoteHeader.CustomerBasePriceNonTaxable
-                    If dPreTaxAdjTotal <> 0 Then
-                        dMarginRatio = (dPreTaxAdjTotal / dPreTaxTotal) + 1
-                    End If
+                If dPreTaxAdjTotal <> 0 Then
+                    dMarginRatio = (dPreTaxAdjTotal / dPreTaxTotal) + 1
+                End If
                 'End If
             End If
 
