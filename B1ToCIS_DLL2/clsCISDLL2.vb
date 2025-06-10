@@ -3653,6 +3653,9 @@ Curr_return:
                                     oJsonArray = CType(oJsonArray, Jayrock.Json.JsonArray)
                                     oJsonReturn = New JsonObject
                                     oJsonReturn.Add("value", oJsonArray)
+                                ElseIf IsNumeric(data_in) Then
+                                    oJsonReturn = New JsonObject
+                                    oJsonReturn.Add("count", data_in)
                                 Else
                                     oJsonReturn = Jayrock.Json.Conversion.JsonConvert.Import(data_in)
                                     oJsonReturn = CType(oJsonReturn, Jayrock.Json.JsonObject)
@@ -14604,7 +14607,7 @@ Next_Bom_Item:
         Dim aList As New ArrayList, oArray, oNewDocumentLines As Jayrock.Json.JsonArray, b1Draft As Boolean = False
         Dim sNextSerialNbr As String, iNextSerialNbr As Integer, sIncrementedNbr As String, iIncrementedNbr As Integer, iBulkB1QTY As Integer
         Dim sDocType As String, dDocTotal, dLineGross, dNewLineGross As Double, sSingleItem As String
-        Dim sGroupOrder As String, bPartsOK, bEngineeringDocOK As Boolean
+        Dim sGroupOrder As String, bPartsOK, bEngineeringDocOK, bEngineeringCustom, bFabrication As Boolean
         Dim aJsonArray As JsonArray, oJsonObj As JsonObject, sRequest, sData As String
 
         Try
@@ -14654,7 +14657,7 @@ Next_Bom_Item:
                     oThisOrderBase("U_OT_Unsch") = "N"
                 Else
                     'Approved
-                    bEngineeringDocOK = CheckEngineeringDoc(sHeaderSmartPart)
+
                     'oThisOrderBase("Confirmed") = "Y"
                     'CheckPartsShortage
                     oThisOrderBase("U_OT_Acc") = "N"
@@ -14668,6 +14671,40 @@ Next_Bom_Item:
                         oThisOrderBase("U_OT_Unsch") = "N"
                     End If
                 End If
+
+
+                oThisOrderBase("U_OT_Seat") = "N"
+                oThisOrderBase("U_OT_Eng") = "N"
+                bEngineeringCustom = CheckIfZCUSTOM(oThisOrderBase)
+                If bEngineeringCustom Then
+                    'no further checks needed
+                    oThisOrderBase("U_OT_Eng") = "Y"
+                Else
+                    'Seating Check
+                    bEngineeringDocOK = CheckEngineeringDoc(sHeaderSmartPart)
+                    If bEngineeringDocOK Then
+                        'There is an engineering doc found so no need to engineer
+                        oThisOrderBase("U_OT_Eng") = "N"
+                        oThisOrderBase("U_OT_Seat") = "Y"
+                        '!!!!!!!!!!!!!!!!!!!!!!!!
+                        ''Create production Order for the smart part
+                    Else
+                        'Engineering doc not OK
+                        'Check for fabrication
+                        oThisOrderBase("U_OT_Eng") = "Y"
+                        bFabrication = CheckFabrication(oThisOrderBase)
+                        If bFabrication Then
+                            ''Create Production Order
+                        Else
+
+                            'Check for sewing 
+
+                        End If
+
+                    End If
+                End If
+
+
                 If iBulkB1QTY > 1 Then
                     'The quantities are multiplied and must be divided.
                     oNewDocumentLines = oThisOrderBase("DocumentLines")
@@ -14829,6 +14866,58 @@ Next_Bom_Item:
             Throw ex1
 
         End Try
+
+    End Function
+    Private Function CheckFabrication(oThisOrderBase As JsonObject) As Boolean
+        Dim DocumentLines As JsonArray, DocumentLine As JsonObject, i As Integer, sItemCode, sORstatement, sRequest, sMsg As String
+        Dim oJsonObj As JsonObject, iRecCount As Integer
+        'Items/$count?$filter=U_ProdType eq 'Custom Fab' and (ItemCode eq 'A00001-14' or ItemCode eq 'ZZUMTKSP')       
+        'Construct "OR" statement
+        Try
+
+
+            DocumentLines = oThisOrderBase("DocumentLines")
+            sORstatement = ""
+            For i = 0 To DocumentLines.Count - 1
+                DocumentLine = DocumentLines(i)
+                sItemCode = DocumentLine("ItemCode")
+                If i > 0 Then
+                    sORstatement &= " or "
+                End If
+                sORstatement &= "ItemCode eq '" & sItemCode & "'"
+            Next
+            'Contruct query
+            sRequest = "Items/$count?$filter=U_ProdType eq 'Custom Fab' and (" & sORstatement & ")"
+            oJsonObj = Get_PostJson("GET", sRequest)
+            iRecCount = CInt(oJsonObj("Count"))
+            If iRecCount > 0 Then
+                Return True
+            Else
+                Return False
+            End If
+
+        Catch ex As Exception
+            sMsg = "Error - CheckFabrication " & ex.Message
+            Dim ex1 As New Exception(sMsg)
+            Throw ex1
+        End Try
+
+    End Function
+    Private Function CheckIfZCUSTOM(oThisOrderBase As JsonObject) As Boolean
+        Dim DocumentLines As JsonArray, DocumentLine As JsonObject, i As Integer, sItemCode As String
+
+        DocumentLines = oThisOrderBase("DocumentLines")
+        For i = 0 To DocumentLines.Count - 1
+            DocumentLine = DocumentLines(i)
+            sItemCode = DocumentLine("ItemCode")
+            If sItemCode.StartsWith("ZCUSTOM") Then
+                oThisOrderBase("U_OT_Eng") = "Y"
+                Return True
+            End If
+        Next
+
+        oThisOrderBase("U_OT_Eng") = "N"
+        Return False
 
     End Function
     Public Function CheckEngineeringDoc(sSmartPart As String) As Boolean
