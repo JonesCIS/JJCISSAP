@@ -14607,7 +14607,7 @@ Next_Bom_Item:
         Dim aList As New ArrayList, oArray, oNewDocumentLines As Jayrock.Json.JsonArray, b1Draft As Boolean = False
         Dim sNextSerialNbr As String, iNextSerialNbr As Integer, sIncrementedNbr As String, iIncrementedNbr As Integer, iBulkB1QTY As Integer
         Dim sDocType As String, dDocTotal, dLineGross, dNewLineGross As Double, sSingleItem As String
-        Dim sGroupOrder As String, bPartsOK, bEngineeringDocOK, bEngineeringCustom, bFabrication As Boolean
+        Dim sGroupOrder As String, bPartsOK, bEngineeringDocOK, bEngineeringCustom, bFabrication, bSewing As Boolean
         Dim aJsonArray As JsonArray, oJsonObj As JsonObject, sRequest, sData As String
 
         Try
@@ -14694,10 +14694,15 @@ Next_Bom_Item:
                         oThisOrderBase("U_OT_Eng") = "Y"
                         bFabrication = CheckFabrication(oThisOrderBase)
                         If bFabrication Then
+                            oThisOrderBase("U_OT_Fab") = "Y"
                             ''Create Production Order
                         Else
-
                             'Check for sewing 
+                            bSewing = CheckSewing(oThisOrderBase)
+                            If bSewing Then
+                            Else
+                                '
+                            End If
 
                         End If
 
@@ -14898,6 +14903,40 @@ Next_Bom_Item:
 
         Catch ex As Exception
             sMsg = "Error - CheckFabrication " & ex.Message
+            Dim ex1 As New Exception(sMsg)
+            Throw ex1
+        End Try
+
+    End Function
+    Private Function CheckSewing(oThisOrderBase As JsonObject) As Boolean
+        Dim DocumentLines As JsonArray, DocumentLine As JsonObject, i As Integer, sItemCode, sORstatement, sRequest, sMsg As String
+        Dim oJsonObj As JsonObject, iRecCount As Integer
+        'Items/$count?$filter=U_ProdType eq 'Custom Fab' and (ItemCode eq 'A00001-14' or ItemCode eq 'ZZUMTKSP')       
+        'Construct "OR" statement
+        Try
+
+            DocumentLines = oThisOrderBase("DocumentLines")
+            sORstatement = ""
+            For i = 0 To DocumentLines.Count - 1
+                DocumentLine = DocumentLines(i)
+                sItemCode = DocumentLine("ItemCode")
+                If i > 0 Then
+                    sORstatement &= " or "
+                End If
+                sORstatement &= "ItemCode eq '" & sItemCode & "'"
+            Next
+            'Contruct query
+            sRequest = "Items/$count?$filter=U_ProdType eq 'Sewing' and (" & sORstatement & ")"
+            oJsonObj = Get_PostJson("GET", sRequest)
+            iRecCount = CInt(oJsonObj("Count"))
+            If iRecCount > 0 Then
+                Return True
+            Else
+                Return False
+            End If
+
+        Catch ex As Exception
+            sMsg = "Error - CheckSewing " & ex.Message
             Dim ex1 As New Exception(sMsg)
             Throw ex1
         End Try
