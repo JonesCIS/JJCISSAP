@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "19.07"
+    Public sVersion As String = "19.08"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -8931,7 +8931,7 @@ WriteOneLine:
                         'skip
                         s = s
                         oQuestionPart = oProducListItem
-                        If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "LUXWALL" Then
+                        If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "LUXWALL" Or sCompanyCustomized = "PLASTPRO" Then
                             'Store the Question Labels and ID's for lookup when creating the BOM
                             sIdTag = oQuestionPart.ExpandedSubItemQuestionIdTag
                             sLabel = oQuestionPart.Label
@@ -14608,11 +14608,12 @@ Next_Bom_Item:
         Dim sNextSerialNbr As String, iNextSerialNbr As Integer, sIncrementedNbr As String, iIncrementedNbr As Integer, iBulkB1QTY As Integer
         Dim sDocType As String, dDocTotal, dLineGross, dNewLineGross As Double, sSingleItem As String
         Dim sGroupOrder As String, bPartsOK, bEngineeringDocOK, bEngineeringCustom, bFabrication, bSewing As Boolean
-        Dim aJsonArray As JsonArray, oJsonObj As JsonObject, sRequest, sData As String
+        Dim aJsonArray, ProdWkOrders As JsonArray, oJsonObj As JsonObject, sRequest, sData, sWhs As String
 
         Try
             b1Draft = False
             sSingleItem = "N"
+            ProdWkOrders = New JsonArray
             'Serialize the object to a string
             If bB1Quote Then
                 'quotes are never draft
@@ -14688,20 +14689,24 @@ Next_Bom_Item:
                         oThisOrderBase("U_OT_Seat") = "Y"
                         '!!!!!!!!!!!!!!!!!!!!!!!!
                         ''Create production Order for the smart part
+                        'sItemCode As String, dtDate As Date, PlannedQuantity As Double, sWarehouse As String, ByRef ProdWkOrders As JsonArray
+                        AddtoProdWOArray(sHeaderSmartPart, Now, 1, "", ProdWkOrders)
                     Else
                         'Engineering doc not OK
                         'Check for fabrication
                         oThisOrderBase("U_OT_Eng") = "Y"
                         bFabrication = CheckFabrication(oThisOrderBase)
                         If bFabrication Then
-                            oThisOrderBase("U_OT_Fab") = "Y"
+                            oThisOrderBase("U_OT_Sewing") = "Y"
                             ''Create Production Order
+
+
                         Else
                             'Check for sewing 
                             bSewing = CheckSewing(oThisOrderBase)
                             If bSewing Then
                             Else
-                                '
+                                'Sub-assembly Check
                             End If
 
                         End If
@@ -14873,13 +14878,40 @@ Next_Bom_Item:
         End Try
 
     End Function
+    Private Sub AddtoProdWOArray(sItemCode As String, dtDate As Date, PlannedQuantity As Double, sWarehouse As String, ByRef ProdWkOrders As JsonArray)
+        Dim dBody As JsonObject, oJsonReturn, oOrderLine As JsonObject, sMsg As String, oOrderLines As JsonArray
+        Try
+
+            dBody = New JsonObject
+            dBody("ItemNo") = sItemCode
+            dBody("DueDate") = dtDate.ToString("yyyyMMdd")
+            dBody("PostingDate") = dtDate.ToString("yyyyMMdd")
+            dBody("Warehouse") = sWarehouse
+            dBody("ProductionOrderType") = "bopotStandard"
+            dBody("ProductionOrderOrigin") = "bopooSalesOrder"
+            dBody("ProductionOrderOriginEntry") = "0"
+            dBody("PlannedQuantity") = PlannedQuantity.ToString
+            oOrderLine = New JsonObject
+            oOrderLine("LineNumber") = "0"
+            oOrderLine("BaseEntry") = "0"
+            oOrderLines = New JsonArray
+            oOrderLines.Add(oOrderLine)
+
+            ProdWkOrders.Add(dBody)
+
+        Catch ex As Exception
+            sMsg = "AddtoProdWOArray Error: " & ex.Message
+            Dim ex1 As New Exception(sMsg)
+            Throw ex1
+        End Try
+
+    End Sub
     Private Function CheckFabrication(oThisOrderBase As JsonObject) As Boolean
         Dim DocumentLines As JsonArray, DocumentLine As JsonObject, i As Integer, sItemCode, sORstatement, sRequest, sMsg As String
         Dim oJsonObj As JsonObject, iRecCount As Integer
         'Items/$count?$filter=U_ProdType eq 'Custom Fab' and (ItemCode eq 'A00001-14' or ItemCode eq 'ZZUMTKSP')       
         'Construct "OR" statement
         Try
-
 
             DocumentLines = oThisOrderBase("DocumentLines")
             sORstatement = ""
@@ -16390,7 +16422,7 @@ Next_Bom_Item:
 
                 sAnswerText = ""
             End If
-            If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "LUXWALL" Then
+            If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "LUXWALL" Or sCompanyCustomized = "PLASTPRO" Then
                 oThisLine.Add("U_JC1Answr", LTrim(sAnswerText2))
             Else
                 oThisLine.Add("U_JC1Answr", sAnswerText)
