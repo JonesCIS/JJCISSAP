@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "19.09"
+    Public sVersion As String = "19.10"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -4643,7 +4643,8 @@ Curr_return:
         Dim oAttach2 As SAPbobsCOM.Attachments2
         Dim oBomContents As CIS_API.clsProductListQuestion()
         Dim arTempBytes As Byte(), sBody As String
-        Dim sAttachmentFtr As String, iAttachmentEntry, i2 As Integer
+        Dim sAttachmentFtr As String, iAttachmentEntry, i2 As Integer, oJsonObj As JsonObject
+
 
         dtstart = Now
 
@@ -4806,7 +4807,15 @@ Curr_return:
                             'CIS revisions will be updated in B1
                         Else
 
-                            GoTo return_success
+                            If sCompanyCustomized = "RAZ" Then
+                                'Check for Production Work Orders
+                                oJsonObj = HandleRAZProductionOrders(oQuoteHeader.QuoteId)
+                                GoTo return_success
+                            Else
+                                GoTo return_success
+                            End If
+
+
 
                         End If
 
@@ -14610,6 +14619,8 @@ Next_Bom_Item:
         Dim sDocType As String, dDocTotal, dLineGross, dNewLineGross As Double, sSingleItem As String
         Dim sGroupOrder As String, bPartsOK, bEngineeringDocOK, bEngineeringCustom, bFabrication, bSewing As Boolean
         Dim aJsonArray, ProdWkOrders As JsonArray, oJsonObj As JsonObject, sRequest, sData, sWhs As String
+        Dim oJsonBody As JsonObject
+        Dim WoList As JsonArray
 
         Try
             b1Draft = False
@@ -14641,7 +14652,7 @@ Next_Bom_Item:
 
             If sCompanyCustomized = "RAZ" Then
 
-                oThisOrderBase = New JsonObject(oOrderJS) 'This might fail sometimes??
+                oThisOrderBase = New JsonObject(oOrderJS)
                 oThisOrderBase("U_OT_Eng") = "N"
                 oThisOrderBase("U_OT_Seat") = "N"
                 oThisOrderBase("U_OT_Fab") = "N"
@@ -14664,24 +14675,23 @@ Next_Bom_Item:
                     'Not Approved
                     'oThisOrderBase("Confirmed") = "N"
                     oThisOrderBase("U_OT_Acc") = "Y"
-                    oThisOrderBase("U_OT_Unsch") = "N"
+                    oThisOrderBase("U_OT_Workable") = "N"
                 Else
                     'Approved
 
                     'oThisOrderBase("Confirmed") = "Y"
                     'CheckPartsShortage
                     oThisOrderBase("U_OT_Acc") = "N"
-                    oThisOrderBase("U_OT_Unsch") = "Y"
+                    oThisOrderBase("U_OT_Workable") = "Y"
                     bPartsOK = CheckPartsShortage(oOrderJS)
                     If bPartsOK Then
                         oThisOrderBase("U_OT_PrtShort") = "N"
-                        oThisOrderBase("U_OT_Unsch") = "Y"
+                        oThisOrderBase("U_OT_Workable") = "Y"
                     Else
                         oThisOrderBase("U_OT_PrtShort") = "Y"
-                        oThisOrderBase("U_OT_Unsch") = "N"
+                        oThisOrderBase("U_OT_Workable") = "N"
                     End If
                 End If
-
 
 
                 bEngineeringCustom = CheckIfZCUSTOM(oThisOrderBase)
@@ -14700,8 +14710,7 @@ Next_Bom_Item:
 
                 End If
 
-                'Get WOList and set production type flags
-                Dim WoList As JsonArray
+                'Get WOList And set production type flags
                 WoList = GetProdWOList(oThisOrderBase, iBulkB1QTY)
 
                 If iBulkB1QTY > 1 Then
@@ -14792,22 +14801,37 @@ Next_Bom_Item:
                     Throw ex1
                 End If
 
-                'Get the DocNum and Docentry of the first order in the series.
-                sRequest = "Orders?$filter= U_JC1_CIS_Id eq '" & oQuoteHeader.QuoteId & "'&$orderby=DocEntry&$select=DocEntry,DocNum&$top=" & sBulkDocentry.Count.ToString
-                oJsonObj = Get_PostJson("Get", sRequest, Nothing, "", sBulkDocentry.Count)
+                'Get the DocNum and Docentry of the first order in the series with the list Production work orders
+                'Also for RAZ get the production orders that need to be created and create then
+                ''sRequest = "QueryService_PostQuery"
+                ''oJsonBody = New JsonObject
+                ''oJsonBody("QueryPath") = "$crossjoin(Orders,Orders/DocumentLines, Items)"
+                ''oJsonBody("QueryOption") = "$expand=Orders($select=DocEntry,DocNum,U_JC1_CIS_Id),Orders/DocumentLines($select=ItemCode,LineNum,Quantity),Items($select=ItemCode,U_ProdType)&$filter=Orders/DocEntry eq Orders/DocumentLines/DocEntry and Orders/DocumentLines/ItemCode eq Items/ItemCode and startswith(Items/U_ProdType, 'Custom') and Orders/U_JC1_CIS_Id eq '" & oQuoteHeader.QuoteId & "'"
+                ''oJsonObj = Get_PostJson("POST", sRequest, oJsonBody.ToString, "", 1000)
+
+                '''sRequest = "Orders?$filter= U_JC1_CIS_Id eq '" & oQuoteHeader.QuoteId & "'&$orderby=DocEntry&$select=DocEntry,DocNum&$top=" & sBulkDocentry.Count.ToString
+                '''oJsonObj = Get_PostJson("Get", sRequest, Nothing, "", sBulkDocentry.Count)
+
+                '''Save ids for use with attachments later 
+                ''aJsonArray = oJsonObj("value")
+
+                '''Create and Post Batch of Production WOs for RAZ
+                ''If aJsonArray.Count > 0 Then
+                ''    oJsonReturn = CreateProdWOs(aJsonArray)
+                ''End If
+
+                ''sRequest = "Orders?$filter= U_JC1_CIS_Id eq '" & oQuoteHeader.QuoteId & "'&$orderby=DocEntry&$select=DocEntry,DocNum&$top=" & sBulkDocentry.Count.ToString
+                ''oJsonObj = Get_PostJson("Get", sRequest, Nothing, "", sBulkDocentry.Count)
+
+                oJsonObj = HandleRAZProductionOrders(oQuoteHeader.QuoteId)
+
                 aJsonArray = oJsonObj("value")
+
                 For i2 = 0 To sBulkDocentry.Count - 1
                     oJsonOrder = aJsonArray(i2)
                     sBulkDocentry(i2.ToString) = oJsonOrder("DocEntry").ToString
                     sBulkDocNum(i2.ToString) = oJsonOrder("DocNum").ToString
                 Next
-
-                'Create and Post Batch of Production WOs for RAZ
-                CreateProdWOs(aJsonArray, ProdWkOrders)
-
-
-
-
 
                 oJsonOrder = aJsonArray(0)
                 oOrderJS = oJsonOrder
@@ -14844,7 +14868,6 @@ Next_Bom_Item:
                         oJsonOrder = Get_PostJson("POST", "Orders", oOrderJS.ToString)
                     End If
 
-
                 End If
 
             End If
@@ -14873,45 +14896,78 @@ Next_Bom_Item:
         End Try
 
     End Function
-    Private Sub CreateProdWOs(Orders As JsonArray, ProdWkOrders As JsonArray)
+    Private Function HandleRAZProductionOrders(QuoteId As Integer) As JsonObject
+        Dim sRequest As String, oJsonBody, oJsonObj, oJsonReturn As JsonObject, aJsonArray As JsonArray
+
+        sRequest = "QueryService_PostQuery"
+        oJsonBody = New JsonObject
+        oJsonBody("QueryPath") = "$crossjoin(Orders,Orders/DocumentLines, Items)"
+        oJsonBody("QueryOption") = "$expand=Orders($select=DocEntry,DocNum,U_JC1_CIS_Id),Orders/DocumentLines($select=ItemCode,LineNum,Quantity),Items($select=ItemCode,U_ProdType)&$filter=Orders/DocEntry eq Orders/DocumentLines/DocEntry and Orders/DocumentLines/ItemCode eq Items/ItemCode and startswith(Items/U_ProdType, 'Custom') and Orders/U_JC1_CIS_Id eq '" & QuoteId.ToString & "'"
+        oJsonObj = Get_PostJson("POST", sRequest, oJsonBody.ToString, "", 1000)
+
+        'sRequest = "Orders?$filter= U_JC1_CIS_Id eq '" & oQuoteHeader.QuoteId & "'&$orderby=DocEntry&$select=DocEntry,DocNum&$top=" & sBulkDocentry.Count.ToString
+        'oJsonObj = Get_PostJson("Get", sRequest, Nothing, "", sBulkDocentry.Count)
+
+        'Save ids for use with attachments later 
+        aJsonArray = oJsonObj("value")
+
+
+        'Create and Post Batch of Production WOs for RAZ
+        If aJsonArray.Count > 0 Then
+            oJsonReturn = CreateProdWOs(aJsonArray)
+        End If
+
+        sRequest = "Orders?$filter= U_JC1_CIS_Id eq '" & QuoteId.ToString & "'&$orderby=DocEntry&$select=DocEntry,DocNum&$top=" & sBulkDocentry.Count.ToString
+        oJsonObj = Get_PostJson("Get", sRequest, Nothing, "", sBulkDocentry.Count)
+
+        Return oJsonObj
+
+    End Function
+
+
+
+    Private Function CreateProdWOs(ProdWkOrders As JsonArray) As JsonObject
         Dim oOrder, ProdWkOrder As JsonObject, sDocNum, sDocEntry, sBatch, sBatchID As String, sb As StringBuilder
-        Dim i As Integer, strBodySeg As String
+        Dim i As Integer, jsonBody As JsonObject, strBodySeg As String, ItemCodes As String
+
 
         sBatchID = "batch_36522ad7-fc75-4b56-8c71-56071383e77c"
         sBatch = "--" & sBatchID
         sb = New StringBuilder(sBatch)
         sb.AppendLine(sBatch)
-        sb.AppendLine("Content-Type: multipart/mixed; boundary=changesetresponse_x2NWhfNA-ltac-ya2C-t0wB-PIuv3zxopaaw")
+        sb.AppendLine("Content-Type: multipart/mixed; boundary=changeset_77162fcd-b8da-41ac-a9f8-9357efbbd")
         sBatch &= "--"
         sb.AppendLine()
 
         i = 1
-        For Each oOrder In Orders
-            sDocEntry = oOrder("DocEntry").ToString
-            sDocNum = oOrder("DocNum").ToString
+        'For Each oOrder In Orders
+        '    sDocEntry = oOrder("DocEntry").ToString
+        '    sDocNum = oOrder("DocNum").ToString
 
+        For Each ProdWkOrder In ProdWkOrders
 
-            For Each ProdWkOrder In ProdWkOrders
+            'Add the work orders
+            sb.AppendLine("--changeset_77162fcd-b8da-41ac-a9f8-9357efbbd")
+            sb.AppendLine("Content-Type: application/http")
+            sb.AppendLine("Content-Transfer-Encoding:binary")
+            sb.AppendLine("Content-ID: " & i.ToString)
+            sb.AppendLine()
+            sb.AppendLine("POST ProductionOrders")
+            sb.AppendLine()
+            sb.AppendLine()
 
-                'Add the work orders
-                sb.AppendLine("--changeset_77162fcd-b8da-41ac-a9f8-9357efbbd")
-                sb.AppendLine("Content-Type: application/http")
-                sb.AppendLine("Content-Transfer-Encoding:binary")
-                sb.AppendLine("Content-ID: " & i.ToString)
-                sb.AppendLine()
-                sb.AppendLine("POST Orders")
-                sb.AppendLine()
-                sb.AppendLine()
+            jsonBody = ProdWOJson(ProdWkOrder)
+            ItemCodes &= jsonBody("ItemNo")
+            ItemCodes &= ", "
 
+            strBodySeg = jsonBody.ToString
+            sb.AppendLine(strBodySeg)
+            sb.AppendLine()
 
-                strBodySeg = ProdWkOrder.ToString
-                sb.AppendLine(strBodySeg)
-                sb.AppendLine()
-
-                i += 1
-            Next
-
+            i += 1
         Next
+
+        'Next
 
         sb.AppendLine("--changeset_77162fcd-b8da-41ac-a9f8-9357efbbd--")
         sb.AppendLine(sBatch)
@@ -14924,41 +14980,52 @@ Next_Bom_Item:
         oJsonReturn = Get_PostJson("POST", "$batch", strBatchRequest, sContentType)
         sData = oJsonReturn("data")
         If InStr(sData, "Bad Request") Then
-            Dim ex1 As New Exception("CreateProdWOs: " & sData)
+            Dim ex1 As New Exception("CreateProdWOs - ItemCodes: " & ItemCodes & " - " & sData)
             Throw ex1
         End If
 
-    End Sub
-    Private Sub AddtoProdWOArray(sItemCode As String, dtDate As Date, PlannedQuantity As Double, sWarehouse As String, sLineNumber As String, ByRef ProdWkOrders As JsonArray)
+        Return oJsonReturn
+
+    End Function
+    Private Function ProdWOJson(ProdWkOrder As JsonObject) As JsonObject
         Dim dBody As JsonObject, oJsonReturn, oOrderLine As JsonObject, sMsg As String, oOrderLines As JsonArray
+        Dim Order, Line, Item As JsonObject
+
         Try
 
+            Order = ProdWkOrder("Orders")
+            Line = ProdWkOrder("Orders/DocumentLines")
+            Item = ProdWkOrder("Items")
+
             dBody = New JsonObject
-            dBody("ItemNo") = sItemCode
-            dBody("DueDate") = dtDate.ToString("yyyyMMdd")
-            dBody("PostingDate") = dtDate.ToString("yyyyMMdd")
-            dBody("Warehouse") = sWarehouse
+            dBody("ItemNo") = Line("ItemCode")
+            dBody("PlannedQuantity") = Line("Quantity").ToString
             dBody("ProductionOrderType") = "bopotStandard"
+            dBody("ProductionOrderStatus") = "boposPlanned"
+            dBody("DueDate") = Now.ToString("yyyyMMdd")
+            dBody("PostingDate") = Now.ToString("yyyyMMdd")
             dBody("ProductionOrderOrigin") = "bopooSalesOrder"
-            dBody("ProductionOrderOriginEntry") = "0"
-            dBody("ProductionOrderOriginNumber") = "0"
-            dBody("PlannedQuantity") = PlannedQuantity.ToString
+            dBody("ProductionOrderOriginNumber") = Order("DocNum").ToString
+            dBody("ProductionOrderOriginEntry") = Order("DocEntry").ToString
+            dBody("Warehouse") = sBomWhse
+            '
             oOrderLine = New JsonObject
-            oOrderLine("BaseAbsEntry") = "0"
-            oOrderLine("BaseNumber") = "0"
-            oOrderLine("BaseLine") = sLineNumber
+            oOrderLine("BaseNumber") = Order("DocNum").ToString
+            oOrderLine("BaseAbsEntry") = Order("DocEntry").ToString
+            oOrderLine("BaseLine") = Line("LineNum").ToString
             oOrderLines = New JsonArray
             oOrderLines.Add(oOrderLine)
+            dBody("ProductionOrdersSalesOrderLines") = oOrderLines
 
-            ProdWkOrders.Add(dBody)
+            Return dBody
 
         Catch ex As Exception
-            sMsg = "AddtoProdWOArray Error: " & ex.Message
+            sMsg = "ProdWOJson: " & ex.Message
             Dim ex1 As New Exception(sMsg)
             Throw ex1
         End Try
 
-    End Sub
+    End Function
 
 
     Private Function GetProdWOList(ByRef oThisOrderBase As JsonObject, iBulkB1Qty As Integer) As JsonArray
@@ -14997,18 +15064,6 @@ Next_Bom_Item:
                     Case "Custom Sub"
                         oThisOrderBase("U_OT_Sub") = "Y"
                 End Select
-
-                'Get the line number?
-                For i = 0 To DocumentLines.Count - 1
-                    DocumentLine = DocumentLines(i)
-                    sItemCode = DocumentLine("ItemCode")
-                    If sItemCode = oJsonWO("ItemCode") Then
-                        oJsonWO("LineNbr") = i.ToString
-
-                        Exit For
-                    End If
-                Next
-
 
             Next
 
@@ -15054,13 +15109,11 @@ Next_Bom_Item:
         Dim oDocumentLines As JsonArray, oLine, oJsonReturn As JsonObject, i As Integer
         Dim sItemCode, sBatch, sBatchDelim, sBatchID, sQuery, strBatchRequest, sContentType As String, sb As StringBuilder
         Dim al As ArrayList, nextStart, iStart As Integer, arJson As JsonArray, oJson As JsonObject
-        Dim b1ItemCode, InventoryItem As String, QuantityOnStock, QuantityOrderedByCustomers, CurrentOrderQty, CalcQty As Double
+        Dim b1ItemCode, InventoryItem, ProcurementMethod As String, QuantityOnStock, QuantityOrderedByCustomers, CurrentOrderQty, CalcQty As Double
         'Create batch request to check on hand minus commited minus current order qty for all items.
         'If negative for any line then return false
 
-
         Try
-
 
             sb = New StringBuilder()
             sBatchID = "batch_36522ad7-fc75-4b56-8c71-56071383e77c"
@@ -15077,7 +15130,7 @@ Next_Bom_Item:
                 sb.AppendLine("Content-Type: application/http")
                 sb.AppendLine("Content-Transfer-Encoding:binary")
                 sb.AppendLine()
-                sQuery = "GET /b1s/v1/Items('" & sItemCode & "')?$select=ItemCode,QuantityOnStock,QuantityOrderedByCustomers,InventoryItem"
+                sQuery = "GET /b1s/v1/Items('" & sItemCode & "')?$select=ItemCode,QuantityOnStock,QuantityOrderedByCustomers,InventoryItem,ProcurementMethod"
                 sb.AppendLine(sQuery)
                 sb.AppendLine()
                 sb.AppendLine()
@@ -15104,7 +15157,8 @@ Next_Bom_Item:
                 End If
 
                 InventoryItem = oJson("InventoryItem")
-                If InventoryItem = "tYES" Then
+                ProcurementMethod = oJson("ProcurementMethod")
+                If InventoryItem = "tYES" And ProcurementMethod = "bom_Buy" Then
                     'check the inventory quantity - if not inventory then skip
                     QuantityOnStock = CDbl(oJson("QuantityOnStock").ToString)
                     QuantityOrderedByCustomers = CDbl(oJson("QuantityOrderedByCustomers").ToString)
