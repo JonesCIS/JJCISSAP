@@ -1465,8 +1465,6 @@ next_item:
             jsMFO("SalesOrders") = jsArSalesOrders
 
 
-
-
             sLoc = "8.0"
             ''Add the routings and resources. 
             sBOMBaseCode = GetBOMBaseCode(BomItemCode)
@@ -4732,9 +4730,7 @@ Curr_return:
                 configArray = Nothing
             End Try
 
-            bExists = DoesOrderExist(sQuoteNum, sQuoteID, sDocentry, oOrderJS, oOrdr, bUpdate, bB1Quote) 'sQuoteID
-
-            'Customerbasepricedtaxable
+            bExists = DoesOrderExist(sQuoteNum, sQuoteID, sDocentry, oOrderJS, oOrdr, bUpdate, bB1Quote)
 
             If bUpdate = False Then
                 'Adding new document.
@@ -14618,7 +14614,7 @@ Next_Bom_Item:
         Dim sNextSerialNbr As String, iNextSerialNbr As Integer, sIncrementedNbr As String, iIncrementedNbr As Integer, iBulkB1QTY As Integer
         Dim sDocType As String, dDocTotal, dLineGross, dNewLineGross As Double, sSingleItem As String
         Dim sGroupOrder As String, bPartsOK, bEngineeringDocOK, bEngineeringCustom, bFabrication, bSewing As Boolean
-        Dim aJsonArray, ProdWkOrders As JsonArray, oJsonObj As JsonObject, sRequest, sData, sWhs As String
+        Dim aJsonArray, ProdWkOrders As JsonArray, oJsonObj As JsonObject, sRequest, sData, sWhs, zItemCode As String
         Dim oJsonBody As JsonObject
         Dim WoList As JsonArray
 
@@ -14658,8 +14654,9 @@ Next_Bom_Item:
                 oThisOrderBase("U_OT_Fab") = "N"
                 oThisOrderBase("U_OT_Sew") = "N"
                 oThisOrderBase("U_OT_Sub") = "N"
-                oThisOrderBase("U_OT_Workable") = "N"
+                oThisOrderBase("U_OT_Workable") = "Y"
                 oThisOrderBase("U_OT_PrtShort") = "N"
+                oThisOrderBase("U_JC1SMTPT") = sHeaderSmartPart
 
                 Try
                     iBulkB1QTY = CInt(sBulkB1QTY)
@@ -14678,25 +14675,22 @@ Next_Bom_Item:
                     oThisOrderBase("U_OT_Workable") = "N"
                 Else
                     'Approved
-
                     'oThisOrderBase("Confirmed") = "Y"
                     'CheckPartsShortage
                     oThisOrderBase("U_OT_Acc") = "N"
-                    oThisOrderBase("U_OT_Workable") = "Y"
                     bPartsOK = CheckPartsShortage(oOrderJS)
                     If bPartsOK Then
                         oThisOrderBase("U_OT_PrtShort") = "N"
-                        oThisOrderBase("U_OT_Workable") = "Y"
                     Else
                         oThisOrderBase("U_OT_PrtShort") = "Y"
                         oThisOrderBase("U_OT_Workable") = "N"
                     End If
                 End If
 
-
                 bEngineeringCustom = CheckIfZCUSTOM(oThisOrderBase)
                 If bEngineeringCustom Then
                     oThisOrderBase("U_OT_Eng") = "Y"
+                    oThisOrderBase("U_OT_Workable") = "N"
                 Else
                     'Seating Check
                     bEngineeringDocOK = CheckEngineeringDoc(sHeaderSmartPart)
@@ -14706,12 +14700,16 @@ Next_Bom_Item:
                     Else
                         'Engineering required
                         oThisOrderBase("U_OT_Eng") = "Y"
+                        oThisOrderBase("U_OT_Workable") = "N"
                     End If
 
                 End If
 
                 'Get WOList And set production type flags
-                WoList = GetProdWOList(oThisOrderBase, iBulkB1QTY)
+                WoList = GetProdWOList(oThisOrderBase, iBulkB1QTY, zItemCode)
+                If WoList.Count > 0 Then
+                    oThisOrderBase("U_OT_Workable") = "N"
+                End If
 
                 If iBulkB1QTY > 1 Then
                     'The quantities are multiplied and must be divided.
@@ -14732,6 +14730,9 @@ Next_Bom_Item:
                             iNewLineQty = 1
                         End If
                         oOneDocLine("Quantity") = iNewLineQty
+                        If zItemCode = oOneDocLine("ItemCode") Then
+                            oOneDocLine("U_JC1SMTPT") = sHeaderSmartPart
+                        End If
                         'End If
 
                     Next
@@ -14801,27 +14802,6 @@ Next_Bom_Item:
                     Throw ex1
                 End If
 
-                'Get the DocNum and Docentry of the first order in the series with the list Production work orders
-                'Also for RAZ get the production orders that need to be created and create then
-                ''sRequest = "QueryService_PostQuery"
-                ''oJsonBody = New JsonObject
-                ''oJsonBody("QueryPath") = "$crossjoin(Orders,Orders/DocumentLines, Items)"
-                ''oJsonBody("QueryOption") = "$expand=Orders($select=DocEntry,DocNum,U_JC1_CIS_Id),Orders/DocumentLines($select=ItemCode,LineNum,Quantity),Items($select=ItemCode,U_ProdType)&$filter=Orders/DocEntry eq Orders/DocumentLines/DocEntry and Orders/DocumentLines/ItemCode eq Items/ItemCode and startswith(Items/U_ProdType, 'Custom') and Orders/U_JC1_CIS_Id eq '" & oQuoteHeader.QuoteId & "'"
-                ''oJsonObj = Get_PostJson("POST", sRequest, oJsonBody.ToString, "", 1000)
-
-                '''sRequest = "Orders?$filter= U_JC1_CIS_Id eq '" & oQuoteHeader.QuoteId & "'&$orderby=DocEntry&$select=DocEntry,DocNum&$top=" & sBulkDocentry.Count.ToString
-                '''oJsonObj = Get_PostJson("Get", sRequest, Nothing, "", sBulkDocentry.Count)
-
-                '''Save ids for use with attachments later 
-                ''aJsonArray = oJsonObj("value")
-
-                '''Create and Post Batch of Production WOs for RAZ
-                ''If aJsonArray.Count > 0 Then
-                ''    oJsonReturn = CreateProdWOs(aJsonArray)
-                ''End If
-
-                ''sRequest = "Orders?$filter= U_JC1_CIS_Id eq '" & oQuoteHeader.QuoteId & "'&$orderby=DocEntry&$select=DocEntry,DocNum&$top=" & sBulkDocentry.Count.ToString
-                ''oJsonObj = Get_PostJson("Get", sRequest, Nothing, "", sBulkDocentry.Count)
 
                 oJsonObj = HandleRAZProductionOrders(oQuoteHeader.QuoteId)
 
@@ -15028,7 +15008,7 @@ Next_Bom_Item:
     End Function
 
 
-    Private Function GetProdWOList(ByRef oThisOrderBase As JsonObject, iBulkB1Qty As Integer) As JsonArray
+    Private Function GetProdWOList(ByRef oThisOrderBase As JsonObject, iBulkB1Qty As Integer, ByRef zItemCode As String) As JsonArray
         Dim WOList, DocumentLines As JsonArray, DocumentLine As JsonObject, i As Integer, sItemCode, sORstatement, sRequest, sMsg As String
         Dim oJsonReturn, oJsonWO As JsonObject, iRecCount As Integer
         'Items/$count?$filter=U_ProdType eq 'Custom Fab' and (ItemCode eq 'A00001-14' or ItemCode eq 'ZZUMTKSP')       
@@ -15038,6 +15018,7 @@ Next_Bom_Item:
 
             DocumentLines = oThisOrderBase("DocumentLines")
             sORstatement = ""
+            zItemCode = ""
             For i = 0 To DocumentLines.Count - 1
                 DocumentLine = DocumentLines(i)
                 sItemCode = DocumentLine("ItemCode")
@@ -15057,6 +15038,7 @@ Next_Bom_Item:
                 Select Case oJsonWO("U_ProdType")
                     Case "Custom Seat"
                         oThisOrderBase("U_OT_Seat") = "Y"
+                        zItemCode = oJsonWO("ItemCode")
                     Case "Custom Fab"
                         oThisOrderBase("U_OT_Fab") = "Y"
                     Case "Custom Sewing"
