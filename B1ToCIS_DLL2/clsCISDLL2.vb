@@ -14687,28 +14687,34 @@ Next_Bom_Item:
                     End If
                 End If
 
-                bEngineeringCustom = CheckIfZCUSTOM(oThisOrderBase)
-                If bEngineeringCustom Then
-                    oThisOrderBase("U_OT_Eng") = "Y"
-                    oThisOrderBase("U_OT_Workable") = "N"
-                Else
-                    'Seating Check
-                    bEngineeringDocOK = CheckEngineeringDoc(sHeaderSmartPart)
-                    If bEngineeringDocOK Then
-                        'There is an engineering doc found so no need to engineer
-                        oThisOrderBase("U_OT_Eng") = "N"
-                    Else
-                        'Engineering required
-                        oThisOrderBase("U_OT_Eng") = "Y"
-                        oThisOrderBase("U_OT_Workable") = "N"
-                    End If
-
-                End If
 
                 'Get WOList And set production type flags
                 WoList = GetProdWOList(oThisOrderBase, iBulkB1QTY, zItemCode)
                 If WoList.Count > 0 Then
                     oThisOrderBase("U_OT_Workable") = "N"
+                End If
+
+                bEngineeringCustom = CheckIfZCUSTOM(oThisOrderBase)
+                If bEngineeringCustom Then
+                    'Engineering is always required for Custom Seating
+                    oThisOrderBase("U_OT_Eng") = "Y"
+                    oThisOrderBase("U_OT_Workable") = "N"
+                Else
+                    'Seating Check
+                    If zItemCode = "" Then 'No Seating so No Engineering needed
+                        oThisOrderBase("U_OT_Eng") = "N"
+                    Else 'There is seating
+                        'Is Seating Engineering required?
+                        bEngineeringDocOK = CheckEngineeringDoc(sHeaderSmartPart)
+                        If bEngineeringDocOK Then
+                            'There is an engineering doc found so no need to engineer
+                            oThisOrderBase("U_OT_Eng") = "N"
+                        Else
+                            oThisOrderBase("U_OT_Eng") = "Y"
+                            oThisOrderBase("U_OT_Workable") = "N"
+                        End If
+                    End If
+
                 End If
 
                 If iBulkB1QTY > 1 Then
