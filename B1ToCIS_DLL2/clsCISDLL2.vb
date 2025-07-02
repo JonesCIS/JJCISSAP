@@ -329,7 +329,6 @@ Public Class clsCISDLL2
         Dim Headers As System.Net.WebHeaderCollection
         Dim iPos As Integer, strCookie As String
 
-
         If Not IsNothing(body) Then
             lenBody = body.Length
         End If
@@ -14655,6 +14654,7 @@ Next_Bom_Item:
                 oThisOrderBase("U_OT_Sew") = "N"
                 oThisOrderBase("U_OT_Sub") = "N"
                 oThisOrderBase("U_OT_Workable") = "Y"
+                oThisOrderBase("U_OT_Unsch") = "Y"
                 oThisOrderBase("U_OT_PrtShort") = "N"
                 oThisOrderBase("U_JC1SMTPT") = sHeaderSmartPart
 
@@ -14688,8 +14688,15 @@ Next_Bom_Item:
                 End If
 
 
+                bEngineeringCustom = CheckIfZCUSTOM(oThisOrderBase)
+                If bEngineeringCustom Then
+                    'Engineering is always required for Custom Seating
+                    oThisOrderBase("U_OT_Eng") = "Y"
+                    oThisOrderBase("U_OT_Workable") = "N"
+                End If
+
                 'Get WOList And set production type flags
-                WoList = GetProdWOList(oThisOrderBase, iBulkB1QTY, zItemCode)
+                WoList = GetProdWOList(oThisOrderBase, iBulkB1QTY, zItemCode, bEngineeringCustom)
                 If WoList.Count > 0 Then
                     oThisOrderBase("U_OT_Workable") = "N"
                 End If
@@ -14699,23 +14706,23 @@ Next_Bom_Item:
                     'Engineering is always required for Custom Seating
                     oThisOrderBase("U_OT_Eng") = "Y"
                     oThisOrderBase("U_OT_Workable") = "N"
-                Else
-                    'Seating Check
-                    If zItemCode = "" Then 'No Seating so No Engineering needed
-                        oThisOrderBase("U_OT_Eng") = "N"
-                    Else 'There is seating
-                        'Is Seating Engineering required?
-                        bEngineeringDocOK = CheckEngineeringDoc(sHeaderSmartPart)
-                        If bEngineeringDocOK Then
-                            'There is an engineering doc found so no need to engineer
-                            oThisOrderBase("U_OT_Eng") = "N"
-                        Else
-                            oThisOrderBase("U_OT_Eng") = "Y"
-                            oThisOrderBase("U_OT_Workable") = "N"
-                        End If
-                    End If
-
                 End If
+                'Seating Check
+                If zItemCode = "" And bEngineeringCustom = False Then 'No Seating so No Engineering needed
+                    oThisOrderBase("U_OT_Eng") = "N"
+                Else 'There is seating
+                    'Is Seating Engineering required?
+                    bEngineeringDocOK = CheckEngineeringDoc(sHeaderSmartPart)
+                    If bEngineeringDocOK And bEngineeringCustom = False Then
+                        'There is an engineering doc found so no need to engineer
+                        oThisOrderBase("U_OT_Eng") = "N"
+                    Else
+                        oThisOrderBase("U_OT_Eng") = "Y"
+                        oThisOrderBase("U_OT_Workable") = "N"
+                    End If
+                End If
+
+
 
                 If iBulkB1QTY > 1 Then
                     'The quantities are multiplied and must be divided.
@@ -14798,7 +14805,6 @@ Next_Bom_Item:
                 sb.AppendLine(sBatch)
                 sb.AppendLine()
 
-
                 strBatchRequest = sb.ToString
                 sContentType = "multipart/mixed; boundary=" & sBatchID
                 oJsonReturn = Get_PostJson("POST", "$batch", strBatchRequest, sContentType)
@@ -14807,7 +14813,6 @@ Next_Bom_Item:
                     Dim ex1 As New Exception(sData)
                     Throw ex1
                 End If
-
 
                 oJsonObj = HandleRAZProductionOrders(oQuoteHeader.QuoteId)
 
@@ -14822,8 +14827,14 @@ Next_Bom_Item:
                 oJsonOrder = aJsonArray(0)
                 oOrderJS = oJsonOrder
 
-            Else
+            Else 'Not RAZ 
                 'oThisOrderBase = New JsonObject(oOrderJS)
+                If sCompanyCustomized = "Mariner" Then
+                    'Update Item Descriptions based on language
+                    UpdateItemDescriptions(oOrderJS, jsBP)
+
+                End If
+
                 sBody = oOrderJS.ToString
                 'sBody = JsonConvert.SerializeoThisect(oOrderJS, Formatting.Indented)
 
@@ -14882,13 +14893,52 @@ Next_Bom_Item:
         End Try
 
     End Function
+    Private Sub UpdateItemDescriptions(ByRef oThisOrderBase As JsonObject, jsBP As JsonObject)
+        Dim TranslationsArray, DocumentLines As JsonArray, sORstatement, sRequest, sMsg, sQueryOption, ThisItem, ThisTranslation As String
+        Dim oJsonReturn, oOneItemTranslation, oBody, obj1, obj2, DocumentLine As JsonObject, iLanguageCode As Integer
+
+        Try
+            iLanguageCode = CInt(jsBP("LanguageCode").ToString)
+
+            sORstatement = GetOrStatment(oThisOrderBase, "MultiLanguageTranslations/PrimaryKeyofobject")
+            oBody = New JsonObject
+            oBody("QueryPath") = "$crossjoin(MultiLanguageTranslations,MultiLanguageTranslations/TranslationsInUserLanguages)"
+            sQueryOption = "$expand=MultiLanguageTranslations($select=TableName,FieldAlias,PrimaryKeyofobject)"
+            sQueryOption &= ",MultiLanguageTranslations/TranslationsInUserLanguages($select=LanguageCodeOfUserLanguage,Translationscontent)"
+            sQueryOption &= "&$filter=MultiLanguageTranslations/Numerator eq MultiLanguageTranslations/TranslationsInUserLanguages/KeyFromHeaderTable "
+            sQueryOption &= " and MultiLanguageTranslations/TableName eq 'OITM' and MultiLanguageTranslations/FieldAlias eq 'ItemName' and MultiLanguageTranslations/TranslationsInUserLanguages/LanguageCodeOfUserLanguage eq " & iLanguageCode.ToString
+            sQueryOption &= " and (" & sORstatement & ")"
+
+            sRequest = "QueryService_PostQuery"
+            oJsonReturn = Get_PostJson("POST", sRequest)
+            TranslationsArray = oJsonReturn("value")
+            DocumentLines = oThisOrderBase("DocumentLines")
+            For Each oOneItemTranslation In TranslationsArray
+                obj1 = oOneItemTranslation("MultiLanguageTranslations")
+                ThisItem = obj1("PrimaryKeyofobject")
+                obj2 = oOneItemTranslation("MultiLanguageTranslations/TranslationsInUserLanguages")
+                ThisTranslation = oOneItemTranslation("Translationscontent")
+                For Each DocumentLine In DocumentLines
+                    If DocumentLine("ItemCode") = ThisItem Then
+                        DocumentLine("ItemDescription") = ThisTranslation
+                    End If
+                Next
+            Next
+
+        Catch ex As Exception
+            sMsg = "UpdateItemDescriptions Error: " & ex.Message
+            Dim ex1 As New Exception(sMsg)
+            Throw ex1
+        End Try
+
+    End Sub
     Private Function HandleRAZProductionOrders(QuoteId As Integer) As JsonObject
         Dim sRequest As String, oJsonBody, oJsonObj, oJsonReturn As JsonObject, aJsonArray As JsonArray
 
         sRequest = "QueryService_PostQuery"
         oJsonBody = New JsonObject
         oJsonBody("QueryPath") = "$crossjoin(Orders,Orders/DocumentLines, Items)"
-        oJsonBody("QueryOption") = "$expand=Orders($select=DocEntry,DocNum,U_JC1_CIS_Id),Orders/DocumentLines($select=ItemCode,LineNum,Quantity),Items($select=ItemCode,U_ProdType)&$filter=Orders/DocEntry eq Orders/DocumentLines/DocEntry and Orders/DocumentLines/ItemCode eq Items/ItemCode and startswith(Items/U_ProdType, 'Custom') and Orders/U_JC1_CIS_Id eq '" & QuoteId.ToString & "'"
+        oJsonBody("QueryOption") = "$expand=Orders($select=DocEntry,DocNum,U_JC1_CIS_Id),Orders/DocumentLines($select=ItemCode,LineNum,Quantity),Items($select=ItemCode,U_ProdType)&$filter=Orders/DocEntry eq Orders/DocumentLines/DocEntry And Orders/DocumentLines/ItemCode eq Items/ItemCode And startswith(Items/U_ProdType, 'Custom') and Orders/U_JC1_CIS_Id eq '" & QuoteId.ToString & "'"
         oJsonObj = Get_PostJson("POST", sRequest, oJsonBody.ToString, "", 1000)
 
         'sRequest = "Orders?$filter= U_JC1_CIS_Id eq '" & oQuoteHeader.QuoteId & "'&$orderby=DocEntry&$select=DocEntry,DocNum&$top=" & sBulkDocentry.Count.ToString
@@ -14909,8 +14959,6 @@ Next_Bom_Item:
         Return oJsonObj
 
     End Function
-
-
 
     Private Function CreateProdWOs(ProdWkOrders As JsonArray) As JsonObject
         Dim oOrder, ProdWkOrder As JsonObject, sDocNum, sDocEntry, sBatch, sBatchID As String, sb As StringBuilder
@@ -15013,8 +15061,7 @@ Next_Bom_Item:
 
     End Function
 
-
-    Private Function GetProdWOList(ByRef oThisOrderBase As JsonObject, iBulkB1Qty As Integer, ByRef zItemCode As String) As JsonArray
+    Private Function GetProdWOList(ByRef oThisOrderBase As JsonObject, iBulkB1Qty As Integer, ByRef zItemCode As String, bEngineeringCustom As Boolean) As JsonArray
         Dim WOList, DocumentLines As JsonArray, DocumentLine As JsonObject, i As Integer, sItemCode, sORstatement, sRequest, sMsg As String
         Dim oJsonReturn, oJsonWO As JsonObject, iRecCount As Integer
         'Items/$count?$filter=U_ProdType eq 'Custom Fab' and (ItemCode eq 'A00001-14' or ItemCode eq 'ZZUMTKSP')       
@@ -15022,19 +15069,26 @@ Next_Bom_Item:
 
         Try
 
-            DocumentLines = oThisOrderBase("DocumentLines")
-            sORstatement = ""
-            zItemCode = ""
-            For i = 0 To DocumentLines.Count - 1
-                DocumentLine = DocumentLines(i)
-                sItemCode = DocumentLine("ItemCode")
-                If i > 0 Then
-                    sORstatement &= " or "
-                End If
-                sORstatement &= "ItemCode eq '" & sItemCode & "'"
-            Next
+            sORstatement = GetOrStatment(oThisOrderBase, "ItemCode")
+
+            'DocumentLines = oThisOrderBase("DocumentLines")
+            'sORstatement = ""
+            'zItemCode = ""
+            'For i = 0 To DocumentLines.Count - 1
+            '    DocumentLine = DocumentLines(i)
+            '    sItemCode = DocumentLine("ItemCode")
+            '    If i > 0 Then
+            '        sORstatement &= " or "
+            '    End If
+            '    sORstatement &= "ItemCode eq '" & sItemCode & "'"
+            'Next
             'Contruct query
-            sRequest = "Items/?$select=ItemCode,U_ProdType&$filter=(U_ProdType eq 'Custom Sewing' or U_ProdType eq 'Custom Seat' or U_ProdType eq 'Custom Fab' or U_ProdType eq 'Custom Sub') and (" & sORstatement & ")"
+            '
+            If bEngineeringCustom Then
+                sRequest = "Items/?$select=ItemCode,U_ProdType&$filter=(U_ProdType eq 'Custom Seat') and (" & sORstatement & ")"
+            Else
+                sRequest = "Items/?$select=ItemCode,U_ProdType&$filter=(U_ProdType eq 'Custom Sewing' or U_ProdType eq 'Custom Seat' or U_ProdType eq 'Custom Fab' or U_ProdType eq 'Custom Sub') and (" & sORstatement & ")"
+            End If
             oJsonReturn = Get_PostJson("GET", sRequest)
 
             WOList = oJsonReturn("value")
@@ -15064,6 +15118,23 @@ Next_Bom_Item:
             Throw ex1
         End Try
 
+    End Function
+    Private Function GetOrStatment(oThisOrderBase As JsonObject, sField As String) As String
+        Dim DocumentLines As JsonArray, sORstatement As String, sItemCode As String
+        Dim DocumentLine As JsonObject
+
+        DocumentLines = oThisOrderBase("DocumentLines")
+        sORstatement = ""
+        For i = 0 To DocumentLines.Count - 1
+            DocumentLine = DocumentLines(i)
+            sItemCode = DocumentLine("ItemCode")
+            If i > 0 Then
+                sORstatement &= " or "
+            End If
+            sORstatement &= sField & " eq '" & sItemCode & "'"
+        Next
+
+        Return sORstatement
     End Function
     Private Function CheckIfZCUSTOM(oThisOrderBase As JsonObject) As Boolean
         Dim DocumentLines As JsonArray, DocumentLine As JsonObject, i As Integer, sItemCode As String
