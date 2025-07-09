@@ -165,6 +165,7 @@ Public Class clsCISDLL2
     Private arExtraFieldData As CIS_API.T_FIELDDATA()
     Private firstAggregate As CIS_API.clsProductListPartAggregate
     Public sHeaderSmartPart As String
+    Private iLangCode As Integer
 
     Public Enum CISAPIEncrType
         NONE
@@ -604,7 +605,7 @@ Public Class clsCISDLL2
         Dim dictItemLabels As Dictionary(Of String, String), sLabelPrefix, sIDTag, sLabel As String
         Dim oQuestionPart As CIS_API.clsProductListPartQuestion
         Dim oQuestion As CIS_API.clsProductListQuestion, s, sUOM, sJsNotInBOM As String
-        Dim bSingleItemBOM As Boolean
+        Dim bSingleItemBOM As Boolean, iCountryCode As Integer
         Dim smartpartArray As JsonArray
         Dim smartpartItem As JsonObject
         'Dim iDocEntry As Integer, sDocEntry As String, sLineId As String
@@ -619,6 +620,12 @@ Public Class clsCISDLL2
             objparameters = obj("parameters")
             sCID = objparameters("cid")
             dQty = 1
+            Try
+                iLangCode = objparameters("LangCode")
+            Catch ex As Exception
+                iLangCode = 0
+            End Try
+
             'sDocEntry = objparameters("docentry").ToString
             'sLineId = objparameters("lineid").ToString
             'iDocEntry = CInt(sDocEntry)
@@ -649,11 +656,16 @@ Public Class clsCISDLL2
 
             sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels)
 
+
+
+
+
             If IsNothing(jsNotInBOM) Then
                 sJsNotInBOM = ""
             Else
                 sJsNotInBOM = jsNotInBOM.ToString
             End If
+
 
             If DescriptionOverwrite.Trim = "" Then
                 DescriptionOverwrite = oProducListConfig.ModelDescription
@@ -11734,7 +11746,6 @@ Next_Bom_Item:
 
 
 
-
         If bProductionOrder Then
             '"ProductionOrderLines"
             jsBOM("ProductionOrderLines") = ProductTreeLines
@@ -12115,7 +12126,7 @@ Next_Bom_Item:
         Dim iUOMGroup As Integer, sItemGroup As String, sJC1ConfigID As String
         Dim sBin, sBinWhs, sPath, ar(), arSmtPt() As String, iBin As Integer, jsBin As JsonObject, jsBinArray As JsonArray
         Dim sMethod, sCommand As String, oWhsArray As JsonArray, oWhsInfo, jsItemPatch, jsBinItem As JsonObject
-        Dim sUOMName As String = "", FirstSegment As String
+        Dim sUOMName As String = "", FirstSegment, TranslatedDescription As String
 
         msg = "1.2.7"
 
@@ -12218,8 +12229,15 @@ Next_Bom_Item:
                 End If
 
                 'description = oProducListConfig.ModelName & " - " & sItem as string
+
                 If Not IsNothing(sDescription) Then
                     jsOITM("ItemName") = Left(sDescription, 200)
+                End If
+                If sCompanyCustomized = "Mariner" Then
+                    TranslatedDescription = GetTranslatedDescription(sItemCode)
+                    If TranslatedDescription <> "" Then
+                        jsOITM("ItemName") = TranslatedDescription
+                    End If
                 End If
 
                 jsOITM("ProcurementMethod") = SAPbobsCOM.BoProcurementMethod.bom_Make.ToString
@@ -12586,6 +12604,40 @@ Next_Bom_Item:
 
 
     End Sub
+    Private Function GetTranslatedDescription(sItemCode As String) As String
+        Dim TranslationsArray As JsonArray, sRequest, sMsg, sQueryOption, ThisItem, ThisTranslation As String
+        Dim oJsonReturn, oOneItemTranslation, oBody, obj1 As JsonObject
+        'Need to update 
+
+        Try
+            ThisTranslation = ""
+            oBody = New JsonObject
+            oBody("QueryPath") = "$crossjoin(MultiLanguageTranslations,MultiLanguageTranslations/TranslationsInUserLanguages)"
+            sQueryOption = "$expand=MultiLanguageTranslations($select=TableName,FieldAlias,PrimaryKeyofobject)"
+            sQueryOption &= ",MultiLanguageTranslations/TranslationsInUserLanguages($select=LanguageCodeOfUserLanguage,Translationscontent)"
+            sQueryOption &= "&$filter=MultiLanguageTranslations/Numerator eq MultiLanguageTranslations/TranslationsInUserLanguages/KeyFromHeaderTable "
+            sQueryOption &= " and MultiLanguageTranslations/TableName eq 'OITM' and MultiLanguageTranslations/FieldAlias eq 'ItemName' and MultiLanguageTranslations/TranslationsInUserLanguages/LanguageCodeOfUserLanguage eq " & iLangCode.ToString
+            sQueryOption &= " and MultiLanguageTranslations/PrimaryKeyofobject eq '" & sItemCode & "'"
+            oBody("QueryOption") = sQueryOption
+            '
+            sRequest = "QueryService_PostQuery"
+            oJsonReturn = Get_PostJson("POST", sRequest, oBody.ToString)
+            TranslationsArray = oJsonReturn("value")
+            If TranslationsArray.Count > 0 Then
+                oOneItemTranslation = TranslationsArray(0)
+                obj1 = oOneItemTranslation("MultiLanguageTranslations/TranslationsInUserLanguages")
+                ThisTranslation = obj1("Translationscontent")
+            End If
+
+            Return ThisTranslation
+
+        Catch ex As Exception
+            sMsg = "UpdateItemDescriptions Error: " & ex.Message
+            Dim ex1 As New Exception(sMsg)
+            Throw ex1
+        End Try
+
+    End Function
     Public Sub getUOMInfo(sItemCode As String, ByRef UOMCode As String, ByRef UOMName As String)
         Dim rs As SAPbobsCOM.Recordset, iUOMGroup As Integer, sSQL As String
         rs = oCompany.GetBusinessObject(BoObjectTypes.BoRecordset)
@@ -14722,8 +14774,6 @@ Next_Bom_Item:
                     End If
                 End If
 
-
-
                 If iBulkB1QTY > 1 Then
                     'The quantities are multiplied and must be divided.
                     oNewDocumentLines = oThisOrderBase("DocumentLines")
@@ -14829,11 +14879,7 @@ Next_Bom_Item:
 
             Else 'Not RAZ 
                 'oThisOrderBase = New JsonObject(oOrderJS)
-                If sCompanyCustomized = "Mariner" Then
-                    'Update Item Descriptions based on language
-                    UpdateItemDescriptions(oOrderJS, jsBP)
 
-                End If
 
                 sBody = oOrderJS.ToString
                 'sBody = JsonConvert.SerializeoThisect(oOrderJS, Formatting.Indented)
@@ -14893,9 +14939,10 @@ Next_Bom_Item:
         End Try
 
     End Function
-    Private Sub UpdateItemDescriptions(ByRef oThisOrderBase As JsonObject, jsBP As JsonObject)
+    Private Sub TranslateItemDescriptions(ByRef oThisOrderBase As JsonObject, jsBP As JsonObject)
         Dim TranslationsArray, DocumentLines As JsonArray, sORstatement, sRequest, sMsg, sQueryOption, ThisItem, ThisTranslation As String
         Dim oJsonReturn, oOneItemTranslation, oBody, obj1, obj2, DocumentLine As JsonObject, iLanguageCode As Integer
+        'Need to update 
 
         Try
             iLanguageCode = CInt(jsBP("LanguageCode").ToString)
@@ -15120,6 +15167,23 @@ Next_Bom_Item:
 
     End Function
     Private Function GetOrStatment(oThisOrderBase As JsonObject, sField As String) As String
+        Dim DocumentLines As JsonArray, sORstatement As String, sItemCode As String
+        Dim DocumentLine As JsonObject
+
+        DocumentLines = oThisOrderBase("DocumentLines")
+        sORstatement = ""
+        For i = 0 To DocumentLines.Count - 1
+            DocumentLine = DocumentLines(i)
+            sItemCode = DocumentLine("ItemCode")
+            If i > 0 Then
+                sORstatement &= " or "
+            End If
+            sORstatement &= sField & " eq '" & sItemCode & "'"
+        Next
+
+        Return sORstatement
+    End Function
+    Private Function GetOrStatmentBOM(oThisOrderBase As JsonObject, sField As String) As String
         Dim DocumentLines As JsonArray, sORstatement As String, sItemCode As String
         Dim DocumentLine As JsonObject
 

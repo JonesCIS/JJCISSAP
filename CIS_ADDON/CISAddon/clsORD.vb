@@ -132,6 +132,7 @@ Public Class clsORD
     Public bCreateSerNbrs As Boolean
     Public bUnapproved As Boolean
     Public bSlsRepRef As Boolean
+    Private suppressEvents As Boolean = False
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -1205,6 +1206,7 @@ Public Class clsORD
                     AddAlphaField("OCRD", "JC1_SACustom", "Price Custom Standalone", 50, "", "", "")
                     AddAlphaField("OITM", "JC1_CustomPrice", "Use Custom Price List?", 1, "Y,N", "Yes, No", "N")
                     AddAlphaField("RDR1", "ClientName", "Client Name", 50, "", "", "")
+                    AddAlphaField("OWOR", "JC1_SmartPart", "Smart Part", 254, "", "", "")
 
                     sTname = "JC1_ENGINEER1"
                     CreateTable(sTname, "Engineering", SAPbobsCOM.BoUTBTableType.bott_Document)
@@ -3511,11 +3513,9 @@ next_Item:
 
                 End If
 
-
                 OneExtraField = New CIS_API.T_FIELDDATA
                 OneExtraField.Name = sFieldName
                 OneExtraField.Value = sValue
-
 
                 If oFIELDDATA Is Nothing Then
                     ReDim oFIELDDATA(0)
@@ -7735,6 +7735,7 @@ Next_Field:
         Dim oCombo As SAPbouiCOM.ComboBox, sComboPrice As String
         Dim sMFO_DocNum, sMFO_DocEntry As String, bMFO_Update As Boolean
         Dim bBOMFirstTime As Boolean
+        Dim sTranslatedItemDesc As String, iLangCode As Integer
 
         Try
 
@@ -7817,7 +7818,8 @@ Next_Field:
             End If
             If bBOMForceSL Then
                 'Call the Connector web service to create the BOM
-                BOMForceSL(sCID, oMatrix, iRow, sBOM, AnswerLineText, dPrice, dQty, jsNotInBOM)
+                iLangCode = oForm.DataSources.DBDataSources.Item(0).GetValue("LangCode", 0)
+                BOMForceSL(sCID, iLangCode, oMatrix, iRow, sBOM, AnswerLineText, dPrice, dQty, jsNotInBOM)
                 GoTo SLBOM
             Else
 
@@ -7912,7 +7914,23 @@ SLBOM:
                     End If
                     oEdit.Value = sBOM
                     If bDetail Then oApplication.SetStatusBarMessage("BOM: " & sBOM, SAPbouiCOM.BoMessageTime.bmt_Medium, False)
+                    'JC1-2025-04-04-13-38-25-666-1
 
+                    'If sCompanyCustomized = "Mariner" Then
+                    '    sTranslatedItemDesc = GetTranslatedItemDesc(oForm, oProducListConfig.SmartPart)
+                    '    If sTranslatedItemDesc <> "" Then
+
+                    '        SetDescriptionWithoutValidation(oForm, iRow, sTranslatedItemDesc)
+                    '        'oCol = oMatrix.Columns.Item("3")
+                    '        'oEdit = oCol.Cells.Item(iRow).Specific
+                    '        'oEdit.String = sTranslatedItemDesc
+                    '        oCol = oMatrix.Columns.Item("11")
+                    '        oCell = oCol.Cells.Item(iRow + 1)
+
+
+                    '        oCell.Click(SAPbouiCOM.BoCellClickType.ct_Regular, SAPbouiCOM.BoModifiersEnum.mt_CTRL)
+                    '    End If
+                    'End If
 
                     oCol = oMatrix.Columns.Item("U_JC1Model")
                     oEdit = oCol.Cells.Item(iRow).Specific
@@ -7935,7 +7953,6 @@ SLBOM:
                                 oCol = oMatrix.Columns.Item("14")
                                 oEdit = oCol.Cells.Item(iRow).Specific
                                 oEdit.Value = dPrice.ToString
-
                             Else
                                 For Each dLprice In lPrices
                                     iRow += 1
@@ -7943,10 +7960,7 @@ SLBOM:
                                     oEdit = oCol.Cells.Item(iRow).Specific
                                     oEdit.Value = dLprice
                                 Next
-
                             End If
-
-
                         End If
 
                         iRow = oMatrix.RowCount - 1
@@ -8127,6 +8141,85 @@ OneLineOnly:
         End Try
 
     End Sub
+
+    Private Sub SetDescriptionWithoutValidation(form As SAPbouiCOM.Form, rowIndex As Integer, newDescription As String)
+        Try
+            ' Suppress events
+            suppressEvents = True
+
+            ' Get the matrix
+            Dim matrix As SAPbouiCOM.Matrix = DirectCast(form.Items.Item("38").Specific, SAPbouiCOM.Matrix)
+
+            ' Get the Description column (column 3)
+            Dim description As SAPbouiCOM.EditText = DirectCast(matrix.Columns.Item("3").Cells.Item(rowIndex).Specific, SAPbouiCOM.EditText)
+
+            ' Store the currently focused item and column
+            'Dim currentFocusedItem As String = form.ActiveItem
+            'Dim currentFocusedColumn As String = If(matrix.GetCellFocus()?.ColumnUID, Nothing)
+
+            ' Set the Description value
+            description.String = newDescription
+
+            ' Move focus to the next column (mimicking Shift+Tab)
+            'Dim nextColumn As String = GetNextColumn(matrix, "11")
+            'If Not String.IsNullOrEmpty(nextColumn) Then
+            '    matrix.Columns.Item(nextColumn).Cells.Item(rowIndex).Click()
+            'End If
+
+            ' Restore original focus if needed
+            'If Not String.IsNullOrEmpty(currentFocusedItem) AndAlso Not String.IsNullOrEmpty(currentFocusedColumn) Then
+            '    matrix.Columns.Item(currentFocusedColumn).Cells.Item(rowIndex).Click()
+            'End If
+        Catch ex As Exception
+            oApplication.MessageBox($"Error: {ex.Message}")
+        Finally
+            ' Re-enable events
+            suppressEvents = False
+        End Try
+    End Sub
+
+
+
+    ' Helper method to determine the next column
+    Private Function GetNextColumn(matrix As SAPbouiCOM.Matrix, currentColumnUID As String) As String
+        Dim columns As SAPbouiCOM.Columns = matrix.Columns
+        For i As Integer = 0 To columns.Count - 1
+            If columns.Item(i).UniqueID = currentColumnUID AndAlso i + 1 < columns.Count Then
+                Return columns.Item(i + 1).UniqueID
+            End If
+        Next
+        Return Nothing
+    End Function
+
+
+    Private Function GetTranslatedItemDesc(oForm As SAPbouiCOM.Form, sSmartPart As String) As String
+        Dim iLangCode As Integer, sDesciption, sSQL, sVal As String
+        Dim rs As SAPbobsCOM.Recordset
+
+        If sSmartPart.Trim = "" Then
+            Return ""
+        End If
+
+        iLangCode = oForm.DataSources.DBDataSources.Item(0).GetValue("LangCode", 0)
+        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+        sSQL = "SELECT T1.""Trans"" FROM OMLT T0 , MLT1 T1 WHERE T0.""TranEntry"" = T1.""TranEntry"" and  T0.""TableName"" = 'OITM' and   T0.""FieldAlias"" = 'ItemName' and   T1.""LangCode"" = " & iLangCode.ToString
+        sSQL &= "  and T0.""PK"" = '" & sSmartPart & "'"
+
+        rs.DoQuery(sSQL)
+
+        If rs.RecordCount = 0 Then
+            Return ""
+        End If
+
+        rs.MoveFirst()
+
+        sVal = rs.Fields.Item(0).Value.ToString
+
+        Return sVal
+
+    End Function
+
     Private Sub UpdateVndMkBuyPricesExt(sItem As String, sPriceList As String, dPrice As Double, smartpartarray As JsonArray, sFirstItemCode As String)
         Dim jsData, jsParameters As JsonObject
         Dim sEncodedParam, sData As String
@@ -9686,13 +9779,14 @@ Next_Expanded_Item:
         End Try
 
     End Sub
-    Private Function BOMForceSL(sCID As String, oMatrix As SAPbouiCOM.Matrix, iRow As Integer, ByRef sBOM As String, ByRef AnswerLineText As String, ByRef dPrice As Double, ByRef dQty As Double, ByRef jsNotInBOM As Jayrock.Json.JsonArray) As Boolean
+    Private Function BOMForceSL(sCID As String, iLangCode As Integer, oMatrix As SAPbouiCOM.Matrix, iRow As Integer, ByRef sBOM As String, ByRef AnswerLineText As String, ByRef dPrice As Double, ByRef dQty As Double, ByRef jsNotInBOM As Jayrock.Json.JsonArray) As Boolean
         Dim jsData, jsParameters, jsResult, jsErrMsg, jsNotBOM As JsonObject, sParameters, sResult, sErrMsg As String
         Dim jsMsgArray As JsonArray, i As Integer
         Dim oCol As SAPbouiCOM.Column, oEdit As SAPbouiCOM.EditText, sJsNotInBOM As String
 
         jsData = New JsonObject
         jsData("cid") = sCID
+        jsData("LangCode") = iLangCode.ToString
 
         jsParameters = New JsonObject
         jsParameters("parameters") = jsData
