@@ -14927,7 +14927,7 @@ Next_Bom_Item:
         End Try
 
     End Function
-    Private Sub TranslateItemDescriptions(ByRef oThisOrderBase As JsonObject, jsBP As JsonObject)
+    Private Sub TranslateItemDescriptions(ByRef oThisOrderBase As JsonObject, jsBP As JsonObject, ByRef sOrStatmentAccesories As String)
         Dim TranslationsArray, DocumentLines As JsonArray, sORstatement, sRequest, sMsg, sQueryOption, ThisItem, ThisTranslation As String
         Dim oJsonReturn, oOneItemTranslation, oBody, obj1, obj2, DocumentLine As JsonObject, iLanguageCode As Integer
         'Need to update 
@@ -14935,7 +14935,7 @@ Next_Bom_Item:
         Try
             iLanguageCode = CInt(jsBP("LanguageCode").ToString)
 
-            sORstatement = GetOrStatment(oThisOrderBase, "MultiLanguageTranslations/PrimaryKeyofobject")
+            sORstatement = GetOrStatment(oThisOrderBase, "MultiLanguageTranslations/PrimaryKeyofobject", sOrStatmentAccesories)
             oBody = New JsonObject
             oBody("QueryPath") = "$crossjoin(MultiLanguageTranslations,MultiLanguageTranslations/TranslationsInUserLanguages)"
             sQueryOption = "$expand=MultiLanguageTranslations($select=TableName,FieldAlias,PrimaryKeyofobject)"
@@ -15107,36 +15107,26 @@ Next_Bom_Item:
 
     End Function
     Private Function GetProdWOList(ByRef oThisOrderBase As JsonObject, iBulkB1Qty As Integer, ByRef zItemCode As String, bEngineeringCustom As Boolean) As JsonArray
-        Dim WOList, DocumentLines As JsonArray, DocumentLine As JsonObject, i As Integer, sItemCode, sORstatement, sRequest, sMsg As String
-        Dim oJsonReturn, oJsonWO As JsonObject, iRecCount As Integer
+        Dim WOList, DocumentLines As JsonArray, DocumentLine As JsonObject, i As Integer, sItemCode, sORstatement, sRequest, sTreeType, sMsg, sORStatementSubAssemblies As String
+        Dim oJsonReturn, oJsonWO, oJsBody, oJSSubAssembly, oJsItem, oneWO, oItem, oProducTree As JsonObject, iRecCount As Integer, oItemArray, oProducTreeArray, oJSAssemblyArray As JsonArray
         'Items/$count?$filter=U_ProdType eq 'Custom Fab' and (ItemCode eq 'A00001-14' or ItemCode eq 'ZZUMTKSP')       
         'Construct "OR" statement
 
         Try
 
-            sORstatement = GetOrStatment(oThisOrderBase, "ItemCode")
+            sORstatement = GetOrStatment(oThisOrderBase, "ItemCode", sORStatementSubAssemblies)
 
-            'DocumentLines = oThisOrderBase("DocumentLines")
-            'sORstatement = ""
-            'zItemCode = ""
-            'For i = 0 To DocumentLines.Count - 1
-            '    DocumentLine = DocumentLines(i)
-            '    sItemCode = DocumentLine("ItemCode")
-            '    If i > 0 Then
-            '        sORstatement &= " or "
-            '    End If
-            '    sORstatement &= "ItemCode eq '" & sItemCode & "'"
-            'Next
-            'Contruct query
-            '
             If bEngineeringCustom Then
                 sRequest = "Items/?$select=ItemCode,U_ProdType&$filter=(U_ProdType eq 'Custom Seat') and (" & sORstatement & ")"
             Else
-                sRequest = "Items/?$select=ItemCode,U_ProdType&$filter=(U_ProdType eq 'Custom Sewing' or U_ProdType eq 'Custom Seat' or U_ProdType eq 'Custom Fab' or U_ProdType eq 'Custom Sub') and (" & sORstatement & ")"
+                sRequest = "Items/?$select=ItemCode,U_ProdType&$filter=(U_ProdType eq 'Custom Sewing' or U_ProdType eq 'Custom Seat' or U_ProdType eq 'Custom Fab' or U_ProdType eq 'Custom Sub'or U_ProdType eq 'Accessory') and (" & sORstatement & ")"
             End If
             oJsonReturn = Get_PostJson("GET", sRequest)
 
             WOList = oJsonReturn("value")
+
+            'Get the "-A" items that have production BOMs and skip the other BOM Types such as 
+
 
             'set the Order Tracker flags
             For Each oJsonWO In WOList
@@ -15150,10 +15140,40 @@ Next_Bom_Item:
                         oThisOrderBase("U_OT_Sew") = "Y"
                     Case "Custom Sub"
                         oThisOrderBase("U_OT_Sub") = "Y"
+                    Case "Custom Sub"
+                        oThisOrderBase("U_OT_Sub") = "Y"
+                        'Case "Accessory"
+                        '    oThisOrderBase("U_OT_Acc") = "Y"
                 End Select
 
             Next
+            sRequest = "QueryService_PostQuery"
+            oJsBody = New JsonObject
+            oJsBody("QueryPath") = "$crossjoin(ProductTrees, Items)"
+            oJsBody("QueryOption") = "$expand=Items($Select=ItemCode, U_ProdType)&$filter=ProductTrees/TreeCode eq Items/ItemCode And (" & sORStatementSubAssemblies & "')"
 
+            oJSSubAssembly = Get_PostJson("POST", sRequest, oJsBody.ToString)
+            oJSAssemblyArray = oJSSubAssembly("value")
+
+            For Each oJsItem In oJSAssemblyArray
+                oneWO = New JsonObject
+
+                oItem = oneWO("Items")
+                oProducTree = oneWO("ProductTrees")
+
+                oneWO("ItemCode") = oItem("ItemCode")
+                oneWO("U_ProdType") = oItem("U_ProdType")
+                If IsNothing(oProducTree("U_TreeType")) Then
+                    sTreeType = ""
+                Else
+                    sTreeType = oProducTree("U_TreeType")
+                End If
+                If sTreeType = "P" Or sTreeType = "iProductionTree" Then
+                    WOList.Add(oneWO)
+                End If
+                '
+                oThisOrderBase("U_OT_Sub") = "Y"
+            Next
 
             Return WOList
 
@@ -15164,7 +15184,7 @@ Next_Bom_Item:
         End Try
 
     End Function
-    Private Function GetOrStatment(oThisOrderBase As JsonObject, sField As String) As String
+    Private Function GetOrStatment(oThisOrderBase As JsonObject, sField As String, ByRef sORStatementSubAssemblies As String) As String
         Dim DocumentLines As JsonArray, sORstatement As String, sItemCode As String
         Dim DocumentLine As JsonObject
 
@@ -15177,6 +15197,19 @@ Next_Bom_Item:
                 sORstatement &= " or "
             End If
             sORstatement &= sField & " eq '" & sItemCode & "'"
+        Next
+
+        sORStatementSubAssemblies = ""
+        For i = 0 To DocumentLines.Count - 1
+            DocumentLine = DocumentLines(i)
+            sItemCode = DocumentLine("ItemCode")
+            If Right(sItemCode, 2) = "-A" Then
+                If i > 0 Then
+                    sORStatementSubAssemblies &= " or "
+                End If
+                sORStatementSubAssemblies &= sField & " eq '" & sItemCode & "'"
+            End If
+
         Next
 
         Return sORstatement
