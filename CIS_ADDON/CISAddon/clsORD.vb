@@ -7159,11 +7159,8 @@ Next_Field:
             oCol.Cells.Item(iRow).Click()
         End If
 
-
         oColID = oMatrix.Columns.Item("U_JC1CfgID")
         oEdit = oColID.Cells.Item(iRow).Specific
-
-
 
         If iRow = -1 Then
             sCID = GetNewCID(oForm, "8")
@@ -7181,7 +7178,6 @@ Next_Field:
                 oEdit.Value = sCID
             End If
         End If
-
 
         oMatrix.SetCellFocus(iRow, "1")
         If Not oMatrix.IsRowSelected(iRow) Then
@@ -7288,13 +7284,23 @@ Next_Field:
     End Function
     Private Function OpenBrowser(sCID As String, sDate As String, sCardCode As String, sPriceList As String, Optional bParamOnly As Boolean = False) As String
         Dim sb, sbParam As System.Text.StringBuilder
-        Dim sDblQuote, sCompanyDB, sEncryptedParam, sEncodedParam As String
-        Dim sURL, sParam As String, crcyloc, sCurrency As String
+        Dim sDblQuote, sCompanyDB, sEncryptedParam, sEncodedParam, sLanguageCode As String
+        Dim sURL, sSQL, sParam As String, crcyloc, sCurrency As String, rs As SAPbobsCOM.Recordset
 
 
         sDblQuote = Chr(34)
         sCompanyDB = oCompany.CompanyDB
         crcyloc = GetCrcyLoc(sCardCode, sCurrency)
+        rs = oCompany.GetBusinessObject(BoRecordset)
+
+        'GetLanguage Code
+        sSQL = "SELECT T1.""ShortName"" FROM OCRD T0  INNER JOIN OLNG T1 ON T0.""LangCode"" = T1.""Code"" WHERE T0.""CardCode"" = '" & sCardCode & "'"
+        rs.DoQuery(sSQL)
+        If rs.RecordCount > 0 Then
+            sLanguageCode = rs.Fields.Item(0).Value
+        Else
+            sLanguageCode = ""
+        End If
 
         ''http://cisb1uat-config.decisiondesign.com/configurator.aspx?cid=2013-07-24-jc1-02&theme=default&data={"quoteid":0,"date":"2013-06-28","customer":"C30000", "company":"CIS_API"}
 
@@ -7340,6 +7346,16 @@ Next_Field:
         sbParam.Append(sCompanyDB.Trim)
         sbParam.Append(sDblQuote)
 
+        sbParam.Append(",")
+        sbParam.Append(sDblQuote)
+        sbParam.Append("LanguageCode")
+        sbParam.Append(sDblQuote)
+        sbParam.Append(":")
+        sbParam.Append(sDblQuote)
+        sbParam.Append(sLanguageCode)
+        sbParam.Append(sDblQuote)
+
+
         If bPriceLst Then
             sbParam.Append(",")
             sbParam.Append(sDblQuote)
@@ -7369,11 +7385,9 @@ Next_Field:
             End If
         End If
 
-
         If bParamOnly Then
             Return sEncryptedParam
         End If
-
 
         sb = New StringBuilder
         sb.Append(sConfiguratorString)

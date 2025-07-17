@@ -165,7 +165,10 @@ Public Class clsCISDLL2
     Private arExtraFieldData As CIS_API.T_FIELDDATA()
     Private firstAggregate As CIS_API.clsProductListPartAggregate
     Public sHeaderSmartPart As String
+    Public oOtherSmartParts As JsonArray
+    Public oOneSmartPart As JsonObject
     Private iLangCode As Integer
+    Public bFirstLineConfig As Boolean
 
     Public Enum CISAPIEncrType
         NONE
@@ -8623,6 +8626,8 @@ InvalidCustomer:
             i = 0
             iTotalTemplateLines = 0
             dictItemLabels = New Dictionary(Of String, String)
+            bFirstLineConfig = False
+            oOtherSmartParts = New JsonArray
 
             If Not SkipShipTo Then
                 ValidateShipTo(oOrderJS("CardCode"), oOrderJS("ShipToCode"), sTaxCode, bTaxLiable, jsBP)
@@ -8759,10 +8764,23 @@ InvalidCustomer:
                     ElseIf oProducListItem.Type = CIS_API.ProductListItemType.CONFIG_TYPE Then
 
                         oProducListConfig = oProducListItem
+                        If i = 1 Then
+                            bFirstLineConfig = True
+                            sHeaderSmartPart = oProducListConfig.SmartPart
+                        Else
+                            'This is an additional configuration with a smart part
+                            oOneSmartPart = New JsonObject
+                            oOneSmartPart("SmartPart") = oProducListConfig.SmartPart
+                            oOneSmartPart("ItemCode") = oProducListConfig.SmartPart
+                            oOtherSmartParts.Add(oOneSmartPart)
+
+
+                        End If
+
                         sModelTag = oProducListConfig.ModelTag1
                         sModelTag2 = oProducListConfig.ModelTag2
                         sConfigItemComment = oProducListConfig.ItemComment
-                        sHeaderSmartPart = oProducListConfig.SmartPart
+
 
                         If UCase(sCompanyCustomized) = "RAZ" And i = 1 Then
                             sBulkB1QTY = oProducListConfig.Quantity.ToString
@@ -15125,8 +15143,6 @@ Next_Bom_Item:
 
             WOList = oJsonReturn("value")
 
-            'Get the "-A" items that have production BOMs and skip the other BOM Types such as 
-
 
             'set the Order Tracker flags
             For Each oJsonWO In WOList
@@ -15142,11 +15158,13 @@ Next_Bom_Item:
                         oThisOrderBase("U_OT_Sub") = "Y"
                     Case "Custom Sub"
                         oThisOrderBase("U_OT_Sub") = "Y"
-                        'Case "Accessory"
-                        '    oThisOrderBase("U_OT_Acc") = "Y"
+                    Case "Accessory"
+                        oThisOrderBase("U_OT_Acc") = "Y"
                 End Select
 
             Next
+
+            'Get all the "-A' items
             sRequest = "QueryService_PostQuery"
             oJsBody = New JsonObject
             oJsBody("QueryPath") = "$crossjoin(ProductTrees, Items)"
@@ -15163,12 +15181,19 @@ Next_Bom_Item:
 
                 oneWO("ItemCode") = oItem("ItemCode")
                 oneWO("U_ProdType") = oItem("U_ProdType")
+
+                If oItem("U_ProdType") = "Seating" Then
+                    'Check for smart part
+
+                End If
+
                 If IsNothing(oProducTree("U_TreeType")) Then
                     sTreeType = ""
                 Else
                     sTreeType = oProducTree("U_TreeType")
                 End If
                 If sTreeType = "P" Or sTreeType = "iProductionTree" Then
+                    'Add to the work order list
                     WOList.Add(oneWO)
                 End If
                 '
