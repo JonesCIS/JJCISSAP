@@ -15192,8 +15192,8 @@ Next_Bom_Item:
             'This must be a cross join to get the BOM type
             sRequest = "QueryService_PostQuery"
             oJsBody = New JsonObject
-            oJsBody("QueryPath") = "$crossjoin(ProductTrees, Items)"
-            oJsBody("QueryOption") = "$expand=Items($Select=ItemCode, U_ProdType),ProductTrees($select=TreeType)&$filter=ProductTrees/TreeCode eq Items/ItemCode And U_ProdType eq 'Custom Seat' and (" & sORstatement & ")"
+            oJsBody("QueryPath") = "$crossjoin(Items, ProductTrees)"
+            oJsBody("QueryOption") = "$expand=Items($select=ItemCode, U_ProdType),ProductTrees($select=TreeType)&$filter=ProductTrees/TreeCode eq Items/ItemCode and Items/U_ProdType eq 'Custom Seat' and (" & sORstatement & ")"
             oJsonReturn = Get_PostJson("POST", sRequest, oJsBody.ToString)
             jsSeatingArray = oJsonReturn("value")
 
@@ -15238,12 +15238,11 @@ Next_Bom_Item:
 
             j = 0
 
-
             'Get all the "-A' items
             sRequest = "QueryService_PostQuery"
             oJsBody = New JsonObject
             oJsBody("QueryPath") = "$crossjoin(ProductTrees, Items)"
-            oJsBody("QueryOption") = "$expand=Items($Select=ItemCode, U_ProdType),ProductTrees($select=TreeType)&$filter=ProductTrees/TreeCode eq Items/ItemCode And (" & sORStatementSubAssemblies & "')"
+            oJsBody("QueryOption") = "$expand=Items($select=ItemCode, U_ProdType),ProductTrees($select=TreeType)&$filter=ProductTrees/TreeCode eq Items/ItemCode And (" & sORStatementSubAssemblies & "')"
 
             oJSSubAssembly = Get_PostJson("POST", sRequest, oJsBody.ToString)
             oJSAssemblyArray = oJSSubAssembly("value")
