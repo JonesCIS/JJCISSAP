@@ -174,7 +174,6 @@ Public Class clsORD
             Call SetApplication()
             oApplication.SetStatusBarMessage("CIS Connector Initializing ", SAPbouiCOM.BoMessageTime.bmt_Long, False)
 
-
             If oCompany.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_HANADB Then
                 bHANA = True
             Else

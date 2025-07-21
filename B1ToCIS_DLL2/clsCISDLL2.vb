@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "19.10"
+    Public sVersion As String = "19.11"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -165,7 +165,7 @@ Public Class clsCISDLL2
     Private arExtraFieldData As CIS_API.T_FIELDDATA()
     Private firstAggregate As CIS_API.clsProductListPartAggregate
     Public sHeaderSmartPart As String
-    Public oOtherSmartParts As JsonArray
+    Public allSmartParts As JsonArray
     Public oOneSmartPart As JsonObject
     Private iLangCode As Integer
     Public bFirstLineConfig As Boolean
@@ -8627,7 +8627,7 @@ InvalidCustomer:
             iTotalTemplateLines = 0
             dictItemLabels = New Dictionary(Of String, String)
             bFirstLineConfig = False
-            oOtherSmartParts = New JsonArray
+            allSmartParts = New JsonArray
 
             If Not SkipShipTo Then
                 ValidateShipTo(oOrderJS("CardCode"), oOrderJS("ShipToCode"), sTaxCode, bTaxLiable, jsBP)
@@ -8767,15 +8767,12 @@ InvalidCustomer:
                         If i = 1 Then
                             bFirstLineConfig = True
                             sHeaderSmartPart = oProducListConfig.SmartPart
-                        Else
-                            'This is an additional configuration with a smart part
-                            oOneSmartPart = New JsonObject
-                            oOneSmartPart("SmartPart") = oProducListConfig.SmartPart
-                            oOneSmartPart("ItemCode") = oProducListConfig.SmartPart
-                            oOtherSmartParts.Add(oOneSmartPart)
-
-
                         End If
+                        'Store all smartparts/configurations in an array for later'If i = 1 Then
+                        oOneSmartPart = New JsonObject
+                        oOneSmartPart("SmartPart") = oProducListConfig.SmartPart
+                        oOneSmartPart("ItemNumber") = i.ToString
+                        allSmartParts.Add(oOneSmartPart)
 
                         sModelTag = oProducListConfig.ModelTag1
                         sModelTag2 = oProducListConfig.ModelTag2
@@ -14678,7 +14675,7 @@ Next_Bom_Item:
         Dim sDocType As String, dDocTotal, dLineGross, dNewLineGross As Double, sSingleItem As String
         Dim sGroupOrder As String, bPartsOK, bEngineeringDocOK, bEngineeringCustom, bFabrication, bSewing As Boolean
         Dim aJsonArray, ProdWkOrders As JsonArray, oJsonObj As JsonObject, sRequest, sData, sWhs, zItemCode As String
-        Dim oJsonBody As JsonObject
+        Dim oJsonBody, oneSmartPart As JsonObject
         Dim WoList As JsonArray
 
         Try
@@ -14751,7 +14748,6 @@ Next_Bom_Item:
                     End If
                 End If
 
-
                 bEngineeringCustom = CheckIfZCUSTOM(oThisOrderBase)
                 If bEngineeringCustom Then
                     'Engineering is always required for Custom Seating
@@ -14765,19 +14761,49 @@ Next_Bom_Item:
                     oThisOrderBase("U_OT_Workable") = "N"
                 End If
 
-                'Seating Check
-                If zItemCode = "" And bEngineeringCustom = False Then 'No Seating so No Engineering needed
-                    oThisOrderBase("U_OT_Eng") = "N"
-                Else 'There is seating
-                    'Is Seating Engineering required?
-                    bEngineeringDocOK = CheckEngineeringDoc(sHeaderSmartPart)
-                    If bEngineeringDocOK And bEngineeringCustom = False Then
-                        'There is an engineering doc found so no need to engineer
-                        oThisOrderBase("U_OT_Eng") = "N"
-                    Else
-                        oThisOrderBase("U_OT_Eng") = "Y"
-                        oThisOrderBase("U_OT_Workable") = "N"
+                'Custom Seating Check
+
+                If Not bEngineeringCustom Then
+
+                    'Handle all smartparts if engineering needed.
+                    If allSmartParts.Count > 1 Then
+                        'This will create the work orders for the the smart part items or send to engineering
+                        For i = 0 To allSmartParts.Count - 1
+                            oneSmartPart = allSmartParts(i)
+                            'Find the seat item for this work order
+                            'It will be the first one like "ZCSEAT-P" after the config item with the smart part
+                            bEngineeringDocOK = CheckEngineeringDoc(oneSmartPart("SmartPart"))
+                            If bEngineeringDocOK = True Then
+                                'create wo - add to the wolist
+                            Else
+                                'Send it to engineering 
+                                oThisOrderBase("U_OT_Eng") = "Y"
+                                oThisOrderBase("U_OT_Workable") = "N"
+                            End If
+
+                        Next i
+
+
+                        If zItemCode = "" And bEngineeringCustom = False Then 'No Seating so No Engineering needed
+                            oThisOrderBase("U_OT_Eng") = "N"
+                        Else 'There is seating
+
+                        End If
+
+
+
                     End If
+
+
+                    ''Is Seating Engineering required?
+                    'bEngineeringDocOK = CheckEngineeringDoc(sHeaderSmartPart)
+                    'If bEngineeringDocOK And bEngineeringCustom = False Then
+                    '    'There is an engineering doc found so no need to engineer
+
+                    'Else
+                    '    oThisOrderBase("U_OT_Eng") = "Y"
+                    '    oThisOrderBase("U_OT_Workable") = "N"
+                    'End If
                 End If
 
 
@@ -15126,7 +15152,8 @@ Next_Bom_Item:
     End Function
     Private Function GetProdWOList(ByRef oThisOrderBase As JsonObject, iBulkB1Qty As Integer, ByRef zItemCode As String, bEngineeringCustom As Boolean) As JsonArray
         Dim WOList, DocumentLines As JsonArray, DocumentLine As JsonObject, i As Integer, sItemCode, sORstatement, sRequest, sTreeType, sMsg, sORStatementSubAssemblies As String
-        Dim oJsonReturn, oJsonWO, oJsBody, oJSSubAssembly, oJsItem, oneWO, oItem, oProducTree As JsonObject, iRecCount As Integer, oItemArray, oProducTreeArray, oJSAssemblyArray As JsonArray
+        Dim oJsonReturn, oJsonWO, oJsBody, oJSSubAssembly, oJsItem, oneWO, oItem, oProducTree, oneSmartPart, oneProductTree As JsonObject, iRecCount As Integer
+        Dim oItemArray, oProducTreeArray, oJSAssemblyArray, jsSeatingArray As JsonArray, j As Integer, bEngineeringDoc As Boolean
         'Items/$count?$filter=U_ProdType eq 'Custom Fab' and (ItemCode eq 'A00001-14' or ItemCode eq 'ZZUMTKSP')       
         'Construct "OR" statement
 
@@ -15134,28 +15161,25 @@ Next_Bom_Item:
 
             sORstatement = GetOrStatment(oThisOrderBase, "ItemCode", sORStatementSubAssemblies)
 
-            If bEngineeringCustom Then
-                sRequest = "Items/?$select=ItemCode,U_ProdType&$filter=(U_ProdType eq 'Custom Seat') and (" & sORstatement & ")"
-            Else
-                sRequest = "Items/?$select=ItemCode,U_ProdType&$filter=(U_ProdType eq 'Custom Sewing' or U_ProdType eq 'Custom Seat' or U_ProdType eq 'Custom Fab' or U_ProdType eq 'Custom Sub'or U_ProdType eq 'Accessory') and (" & sORstatement & ")"
-            End If
+            'If bEngineeringCustom Then
+            '    sRequest = "Items/?$select=ItemCode,U_ProdType&$filter=(U_ProdType eq 'Custom Seat') and (" & sORstatement & ")"
+            'Else
+            sRequest = "Items/?$select=ItemCode,U_ProdType&$filter=(U_ProdType eq 'Custom Sewing'  or U_ProdType eq 'Custom Fab' or U_ProdType eq 'Custom Sub'or U_ProdType eq 'Accessory') and (" & sORstatement & ")"
+            'End If
             oJsonReturn = Get_PostJson("GET", sRequest)
 
             WOList = oJsonReturn("value")
 
-
             'set the Order Tracker flags
             For Each oJsonWO In WOList
                 Select Case oJsonWO("U_ProdType")
-                    Case "Custom Seat"
-                        oThisOrderBase("U_OT_Seat") = "Y"
-                        zItemCode = oJsonWO("ItemCode")
+                    'Case "Custom Seat"
+                    '    oThisOrderBase("U_OT_Seat") = "Y"
+                    '    zItemCode = oJsonWO("ItemCode")
                     Case "Custom Fab"
                         oThisOrderBase("U_OT_Fab") = "Y"
                     Case "Custom Sewing"
                         oThisOrderBase("U_OT_Sew") = "Y"
-                    Case "Custom Sub"
-                        oThisOrderBase("U_OT_Sub") = "Y"
                     Case "Custom Sub"
                         oThisOrderBase("U_OT_Sub") = "Y"
                     Case "Accessory"
@@ -15164,11 +15188,62 @@ Next_Bom_Item:
 
             Next
 
+            'Get the Custom Seating Items - if smart part exists then create production order, else send to engineering
+            'This must be a cross join to get the BOM type
+            sRequest = "QueryService_PostQuery"
+            oJsBody = New JsonObject
+            oJsBody("QueryPath") = "$crossjoin(ProductTrees, Items)"
+            oJsBody("QueryOption") = "$expand=Items($Select=ItemCode, U_ProdType),ProductTrees($select=TreeType)&$filter=ProductTrees/TreeCode eq Items/ItemCode And U_ProdType eq 'Custom Seat' and (" & sORstatement & ")"
+            oJsonReturn = Get_PostJson("POST", sRequest, oJsBody.ToString)
+            jsSeatingArray = oJsonReturn("value")
+
+
+            If allSmartParts.Count = jsSeatingArray.Count Then
+                j = 0
+                For Each oJsItem In jsSeatingArray
+                    oThisOrderBase("U_OT_Seat") = "Y"
+                    'Check smart part
+                    oneProductTree = oJsItem("ProductTrees")
+                    oItem = oJsItem("Items")
+                    sTreeType = oneProductTree("TreeType")
+
+                    If sTreeType = "P" Or sTreeType = "iProductionTree" Then
+                        'Add to the work order list
+                        bEngineeringDoc = CheckEngineeringDoc(allSmartParts(j))
+                        If bEngineeringDoc Then
+                            'create PWO
+                            oneWO = New JsonObject
+                            oneWO("ItemCode") = oItem("ItemCode")
+                            oneWO("U_ProdType") = "Custom Seat"
+                            oneWO("U_JC1_SmartPart") = allSmartParts(j)
+                            WOList.Add(oneWO)
+                        Else
+                            'Send to engineering
+                            oThisOrderBase("U_OT_Eng") = "Y"
+                        End If
+                    End If
+
+                    j += 1
+                Next
+
+
+            ElseIf allSmartParts.Count > jsSeatingArray.Count Then
+                'This is an error - there should be a smart part for each
+                Dim ex As New Exception(" missing custom seating item for smart part")
+                Throw ex
+            Else 'allSmartParts.Count < jsSeatingArray.Count
+                Dim ex As New Exception(" missing smart part for custom seating item")
+                Throw ex
+            End If
+
+            j = 0
+
+
             'Get all the "-A' items
             sRequest = "QueryService_PostQuery"
             oJsBody = New JsonObject
             oJsBody("QueryPath") = "$crossjoin(ProductTrees, Items)"
-            oJsBody("QueryOption") = "$expand=Items($Select=ItemCode, U_ProdType)&$filter=ProductTrees/TreeCode eq Items/ItemCode And (" & sORStatementSubAssemblies & "')"
+            oJsBody("QueryOption") = "$expand=Items($Select=ItemCode, U_ProdType),ProductTrees($select=TreeType)&$filter=ProductTrees/TreeCode eq Items/ItemCode And (" & sORStatementSubAssemblies & "')"
 
             oJSSubAssembly = Get_PostJson("POST", sRequest, oJsBody.ToString)
             oJSAssemblyArray = oJSSubAssembly("value")
@@ -15183,8 +15258,7 @@ Next_Bom_Item:
                 oneWO("U_ProdType") = oItem("U_ProdType")
 
                 If oItem("U_ProdType") = "Seating" Then
-                    'Check for smart part
-
+                    'Seating will be added to the list later with all smart part items
                 End If
 
                 If IsNothing(oProducTree("U_TreeType")) Then
