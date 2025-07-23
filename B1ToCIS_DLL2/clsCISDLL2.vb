@@ -14715,7 +14715,7 @@ Next_Bom_Item:
                 oThisOrderBase("U_OT_Sew") = "N"
                 oThisOrderBase("U_OT_Sub") = "N"
                 oThisOrderBase("U_OT_Workable") = "Y"
-                oThisOrderBase("U_OT_Unsch") = "Y"
+                oThisOrderBase("U_OT_Unsch") = "N"
                 oThisOrderBase("U_OT_PrtShort") = "N"
                 oThisOrderBase("U_JC1SMTPT") = sHeaderSmartPart
 
@@ -14753,59 +14753,15 @@ Next_Bom_Item:
                     'Engineering is always required for Custom Seating
                     oThisOrderBase("U_OT_Eng") = "Y"
                     oThisOrderBase("U_OT_Workable") = "N"
+                    oThisOrderBase("U_OT_Unsch") = "Y"
                 End If
 
                 'Get WOList And set production type flags
                 WoList = GetProdWOList(oThisOrderBase, iBulkB1QTY, zItemCode, bEngineeringCustom)
                 If WoList.Count > 0 Then
                     oThisOrderBase("U_OT_Workable") = "N"
+                    oThisOrderBase("U_OT_Unsch") = "Y"
                 End If
-
-                'Custom Seating Check
-
-                'If Not bEngineeringCustom Then
-
-                '    'Handle all smartparts if engineering needed.
-                '    If allSmartParts.Count > 1 Then
-                '        'This will create the work orders for the the smart part items or send to engineering
-                '        For i = 0 To allSmartParts.Count - 1
-                '            oneSmartPart = allSmartParts(i)
-                '            'Find the seat item for this work order
-                '            'It will be the first one like "ZCSEAT-P" after the config item with the smart part
-                '            bEngineeringDocOK = CheckEngineeringDoc(oneSmartPart("SmartPart"))
-                '            If bEngineeringDocOK = True Then
-                '                'create wo - add to the wolist
-                '            Else
-                '                'Send it to engineering 
-                '                oThisOrderBase("U_OT_Eng") = "Y"
-                '                oThisOrderBase("U_OT_Workable") = "N"
-                '            End If
-
-                '        Next i
-
-
-                '        If zItemCode = "" And bEngineeringCustom = False Then 'No Seating so No Engineering needed
-                '            oThisOrderBase("U_OT_Eng") = "N"
-                '        Else 'There is seating
-
-                '        End If
-
-
-
-                '    End If
-
-
-                ''Is Seating Engineering required?
-                'bEngineeringDocOK = CheckEngineeringDoc(sHeaderSmartPart)
-                'If bEngineeringDocOK And bEngineeringCustom = False Then
-                '    'There is an engineering doc found so no need to engineer
-
-                'Else
-                '    oThisOrderBase("U_OT_Eng") = "Y"
-                '    oThisOrderBase("U_OT_Workable") = "N"
-                'End If
-                'End If
-
 
                 oNewDocumentLines = oThisOrderBase("DocumentLines")
                 oDocumentAdditionalExpenses = oThisOrderBase("DocumentAdditionalExpenses")
@@ -15016,12 +14972,10 @@ Next_Bom_Item:
 
         Try
 
-
-
             sRequest = "QueryService_PostQuery"
             oJsonBody = New JsonObject
-            oJsonBody("QueryPath") = "$crossjoin(Orders,Orders/DocumentLines, Items)"
-            oJsonBody("QueryOption") = "$expand=Orders($select=DocEntry,DocNum,U_JC1_CIS_Id),Orders/DocumentLines($select=ItemCode,LineNum,Quantity,U_JC1SMTPT),Items($select=ItemCode,U_ProdType)&$filter=Orders/DocEntry eq Orders/DocumentLines/DocEntry and Orders/DocumentLines/ItemCode eq Items/ItemCode and startswith(Items/U_ProdType, 'Custom') and Orders/U_JC1_CIS_Id eq '" & QuoteId.ToString & "'"
+            oJsonBody("QueryPath") = "$crossjoin(Orders,Orders/DocumentLines, Items, JC1_ENGINEER1)"
+            oJsonBody("QueryOption") = "$expand=Orders($select=DocEntry,DocNum,U_JC1_CIS_Id),Orders/DocumentLines($select=ItemCode,LineNum,Quantity,U_JC1SMTPT,U_JC1Answr),Items($select=ItemCode,U_ProdType)&$filter=Orders/DocEntry eq Orders/DocumentLines/DocEntry and Orders/DocumentLines/ItemCode eq Items/ItemCode and startswith(Items/U_ProdType, 'Custom') and JC1_ENGINEER1/U_SmartPart eq Orders/DocumentLines/U_JC1SMTPT and Orders/U_JC1_CIS_Id eq '" & QuoteId.ToString & "'"
             oJsonObj = Get_PostJson("POST", sRequest, oJsonBody.ToString)
 
             'sRequest = "Orders?$filter= U_JC1_CIS_Id eq '" & oQuoteHeader.QuoteId & "'&$orderby=DocEntry&$select=DocEntry,DocNum&$top=" & sBulkDocentry.Count.ToString
@@ -15039,7 +14993,6 @@ Next_Bom_Item:
             oJsonObj = Get_PostJson("Get", sRequest, Nothing, "", sBulkDocentry.Count)
 
             Return oJsonObj
-
 
         Catch ex As Exception
             Throw ex
@@ -15122,7 +15075,9 @@ Next_Bom_Item:
             dBody("ItemNo") = Line("ItemCode")
             dBody("PlannedQuantity") = Line("Quantity").ToString
             dBody("U_JC1Answr") = Line("U_JC1Answr").ToString
-            dBody("U_JC1_SmartPart") = Line("U_JC1SMTPT").ToString
+            If Not IsNothing(Line("U_JC1SMTPT")) Then
+                dBody("U_JC1_SmartPart") = Line("U_JC1SMTPT").ToString
+            End If
             dBody("ProductionOrderType") = "bopotStandard"
             dBody("ProductionOrderStatus") = "boposPlanned"
             dBody("DueDate") = Now.ToString("yyyyMMdd")
@@ -15151,7 +15106,7 @@ Next_Bom_Item:
 
     End Function
     Private Function GetProdWOList(ByRef oThisOrderBase As JsonObject, iBulkB1Qty As Integer, ByRef zItemCode As String, bEngineeringCustom As Boolean) As JsonArray
-        Dim WOList, DocumentLines As JsonArray, DocumentLine As JsonObject, i As Integer, sItemCode, sORstatement, sRequest, sTreeType, sMsg, sORStatementSubAssemblies As String
+        Dim WOList, DocumentLines As JsonArray, DocumentLine As JsonObject, i As Integer, sItemCode, sORstatement, sORstatement2, sRequest, sTreeType, sMsg, sORStatementSubAssemblies As String
         Dim oJsonReturn, oJsonWO, oJsBody, oJSSubAssembly, oJsItem, oneWO, oItem, oProducTree, oneSmartPart, oneProductTree As JsonObject, iRecCount As Integer
         Dim oItemArray, oProducTreeArray, oJSAssemblyArray, jsCustomSeatingArray As JsonArray, j, k As Integer, bEngineeringDoc, bCustomSeating As Boolean
         Dim ThisSmartPart As String, iNextLine As Integer, oThisOrderLine, OneSmartPartItem As JsonObject
@@ -15177,22 +15132,27 @@ Next_Bom_Item:
                     '    zItemCode = oJsonWO("ItemCode")
                         Case "Custom Fab"
                             oThisOrderBase("U_OT_Fab") = "Y"
+                            oThisOrderBase("U_OT_Unsch") = "Y"
                         Case "Custom Sewing"
                             oThisOrderBase("U_OT_Sew") = "Y"
+                            oThisOrderBase("U_OT_Unsch") = "Y"
                         Case "Custom Sub"
                             oThisOrderBase("U_OT_Sub") = "Y"
+                            oThisOrderBase("U_OT_Unsch") = "Y"
                         Case "Accessory"
                             oThisOrderBase("U_OT_Acc") = "Y"
+
                     End Select
 
                 Next
 
                 'Get the Custom Seating Items - if smart part exists then create production order, else send to engineering
                 'This must be a cross join to get the BOM type
+                sORstatement2 = sORstatement.Replace("ItemCode", "Items/ItemCode")
                 sRequest = "QueryService_PostQuery"
                 oJsBody = New JsonObject
                 oJsBody("QueryPath") = "$crossjoin(Items, ProductTrees)"
-                oJsBody("QueryOption") = "$expand=Items($select=ItemCode, U_ProdType),ProductTrees($select=TreeType)&$filter=ProductTrees/TreeCode eq Items/ItemCode and Items/U_ProdType eq 'Custom Seat' and (" & sORstatement & ")"
+                oJsBody("QueryOption") = "$expand=Items($select=ItemCode, U_ProdType),ProductTrees($select=TreeType)&$filter=ProductTrees/TreeCode eq Items/ItemCode and Items/U_ProdType eq 'Custom Seat' and (" & sORstatement2 & ")"
                 oJsonReturn = Get_PostJson("POST", sRequest, oJsBody.ToString)
                 jsCustomSeatingArray = oJsonReturn("value")
 
@@ -15251,9 +15211,10 @@ Next_SmartPart:
                     If sTreeType = "P" Or sTreeType = "iProductionTree" Then
                         'Add to the work order list
                         WOList.Add(oneWO)
+                        oThisOrderBase("U_OT_Unsch") = "Y"
                     End If
                     '
-                    oThisOrderBase("U_OT_Sub") = "Y"
+
                 Next
 
             End If
@@ -15300,11 +15261,11 @@ Next_SmartPart:
                             'Send to engineering ?
                             oThisOrderBase("U_OT_Eng") = "Y"
                         End If
-
+                        oThisOrderBase("U_OT_Unsch") = "Y"
                         'ElseIf sTreeType = "T" Or sTreeType = "iTemplateTree" Then
 
                     End If
-                    DocumentLine("U_JC1_SmartPart") = ThisSmartPart
+                    DocumentLine("U_JC1SMTPT") = ThisSmartPart
                     Return True
                 End If
 
