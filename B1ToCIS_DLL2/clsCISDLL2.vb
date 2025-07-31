@@ -8592,7 +8592,7 @@ InvalidCustomer:
         Dim smartpartItem As JsonObject, sItem1 As String
         Dim sAltWH As String, sProductSpecs As String
         Dim bSingleItemBOM As Boolean, LinePrice As Double, oAggregate As CIS_API.clsProductListPartAggregate
-        Dim thisSmartPart, thisText As JsonObject, textArray As JsonArray
+        Dim thisSmartPart, thisText As JsonObject
         Dim bSkip As Boolean
 
         ''Structure
@@ -8771,6 +8771,7 @@ InvalidCustomer:
                         oOneSmartPart = New JsonObject
                         oOneSmartPart("SmartPart") = oProducListConfig.SmartPart
                         oOneSmartPart("LineNumber") = (i - 1).ToString
+                        oOneSmartPart("Notes") = ""
 
                         allSmartParts.Add(oOneSmartPart)
 
@@ -8994,17 +8995,16 @@ WriteOneLine:
 
                             AddOneTextLineSL(oOrderJS, oQuestionPart.Text)
 
+                            Dim sNotes, sNote As String, sbNote As StringBuilder
 
                             'This next section is for RAZ
                             If Not IsNothing(allSmartParts) Then
                                 thisSmartPart = allSmartParts(allSmartParts.Count - 1)
-                                If IsNothing(thisSmartPart("textArray")) Then
-                                    textArray = New JsonArray
-                                    thisSmartPart("textArray") = textArray
-                                End If
-                                thisText = New JsonObject
-                                thisText("text") = oQuestionPart.Label & ":  " & oQuestionPart.Answers(0).Description
-                                textArray.Add(thisText)
+                                sNotes = thisSmartPart("Notes")
+                                sbNote = New StringBuilder(sNotes)
+                                sNote = oQuestionPart.Label & ":  " & oQuestionPart.Answers(0).Description
+                                sbNote.AppendLine(sNote)
+                                thisSmartPart("Notes") = sbNote.ToString
                             End If
 
                         Else 'UCase(sBomType) <> "NONE"
@@ -14683,7 +14683,7 @@ Next_Bom_Item:
         Dim sNextSerialNbr As String, iNextSerialNbr As Integer, sIncrementedNbr As String, iIncrementedNbr As Integer, iBulkB1QTY As Integer
         Dim sDocType As String, dDocTotal, dLineGross, dNewLineGross As Double, sSingleItem As String
         Dim sGroupOrder As String, bPartsOK, bEngineeringDocOK, bEngineeringCustom, bFabrication, bSewing As Boolean
-        Dim aJsonArray, ProdWkOrders As JsonArray, oJsonObj As JsonObject, sRequest, sData, sWhs, zItemCode As String
+        Dim aJsonArray, ProdWkOrders As JsonArray, oJsonObj As JsonObject, sRequest, sData, sWhs
         Dim oJsonBody, oneSmartPart As JsonObject
         Dim WoList As JsonArray
 
@@ -14765,8 +14765,8 @@ Next_Bom_Item:
                     oThisOrderBase("U_OT_Unsch") = "Y"
                 End If
 
-                'Get Set production type flags
-                WoList = GetProdWOList(oThisOrderBase, iBulkB1QTY, zItemCode, bEngineeringCustom)
+                'Set Order Tracer Flags
+                WoList = SetOrderTrackerFlags(oThisOrderBase, iBulkB1QTY, bEngineeringCustom)
                 If WoList.Count > 0 Then
                     oThisOrderBase("U_OT_Workable") = "N"
                     oThisOrderBase("U_OT_Unsch") = "Y"
@@ -14861,7 +14861,17 @@ Next_Bom_Item:
                     Throw ex1
                 End If
 
-                oJsonObj = HandleRAZProductionOrders(oQuoteHeader.QuoteId, sHeaderSmartPart, WoList)
+                oJsonObj = HandleRAZProductionOrders(oQuoteHeader.QuoteId, sHeaderSmartPart)
+
+                'Set Flags Here?
+                'oThisOrderBase("U_OT_Eng") = "N"
+                'oThisOrderBase("U_OT_Seat") = "N"
+                'oThisOrderBase("U_OT_Fab") = "N"
+                'oThisOrderBase("U_OT_Sew") = "N"
+                'oThisOrderBase("U_OT_Sub") = "N"
+                'oThisOrderBase("U_OT_Workable") = "Y"
+                'oThisOrderBase("U_OT_Unsch") = "N"
+                'oThisOrderBase("U_OT_PrtShort") = "N"
 
                 aJsonArray = oJsonObj("value")
 
@@ -14976,8 +14986,8 @@ Next_Bom_Item:
     '    End Try
 
     'End Sub
-    Private Function HandleRAZProductionOrders(QuoteId As Integer, sHeaderSmartPart As String, WoList As JsonArray) As JsonObject
-        Dim sRequest, sQueryOption, smartPart As String, oJsonBody, oJsonObj, oJsonReturn, oneOrder, oOneWO, line, item As JsonObject, PWOArray, aOrderArray, aWOArray, aSubAssembliesArray As JsonArray, onePWO As JsonObject
+    Private Function HandleRAZProductionOrders(QuoteId As Integer, sHeaderSmartPart As String) As JsonObject
+        Dim sRequest, sQueryOption, smartPart As String, oJsonBody, oJsonObj, oJsonReturn, oneOrder, oJsonCount, oOneWO, line, item As JsonObject, PWOArray, aOrderArray, aWOArray, aSubAssembliesArray As JsonArray, onePWO As JsonObject
         Dim iDocEntry, iDocNum As Integer, bFound As Boolean
 
         Try
@@ -14987,24 +14997,23 @@ Next_Bom_Item:
             'Get all the B1 order numbers
             sRequest = "Orders?$filter= U_JC1_CIS_Id eq '" & QuoteId.ToString & "'&$select=DocEntry,DocNum &$orderby=DocEntry&$select=DocEntry,DocNum&$top=" & sBulkDocentry.Count.ToString
             'Save ids for use with attachments later 
-            oJsonObj = Get_PostJson("Get", sRequest, Nothing, "", sBulkDocentry.Count)
+            oJsonCount = Get_PostJson("Get", sRequest, Nothing, "", sBulkDocentry.Count)
 
             sRequest = "QueryService_PostQuery"
             oJsonBody = New JsonObject
             'This should get all the lines that need Production Orders for custom seats
             oJsonBody("QueryPath") = "$crossjoin(Orders,Orders/DocumentLines, Items)"
-            oJsonBody("QueryOption") = "$expand=Orders($select=DocEntry,DocNum,U_JC1_CIS_Id),Orders/DocumentLines($select=ItemCode,LineNum,Quantity,U_JC1SMTPT,U_JC1Answr),Items($select=ItemCode,U_ProdType)&$filter=Orders/DocEntry eq Orders/DocumentLines/DocEntry and Orders/DocumentLines/ItemCode eq Items/ItemCode and Items/U_ProdType eq 'Custom Seats' and Orders/U_JC1_CIS_Id eq '" & QuoteId.ToString & "'"
+            oJsonBody("QueryOption") = "$expand=Orders($select=DocEntry,DocNum,U_JC1_CIS_Id),Orders/DocumentLines($select=ItemCode,LineNum,Quantity,U_JC1SMTPT,U_JC1Answr),Items($select=ItemCode,U_ProdType)&$filter=Orders/DocEntry eq Orders/DocumentLines/DocEntry and Orders/DocumentLines/ItemCode eq Items/ItemCode and startswith(Items/U_ProdType,'Custom Seat') and Orders/U_JC1_CIS_Id eq '" & QuoteId.ToString & "'"
             oJsonObj = Get_PostJson("POST", sRequest, oJsonBody.ToString)
             ' add to PWO array
             aWOArray = oJsonObj("value")
             For Each oOneWO In aWOArray
                 'exclude those with missing engineering docs here
-                Line = oOneWO("Orders/DocumentLines")
+                line = oOneWO("Orders/DocumentLines")
                 item = oOneWO("Items")
                 smartPart = line("U_JC1SMTPT")
                 bFound = CheckEngineeringDoc(smartPart)
                 If bFound Then
-                    item("ItemCode") = line("U_JC1SMTPT")
                     PWOArray.Add(oOneWO)
                 End If
             Next
@@ -15019,11 +15028,11 @@ Next_Bom_Item:
                 PWOArray.Add(oOneWO)
             Next
             'Create and Post Batch of Production WOs for RAZ
-            If aWOArray.Count > 0 Then
+            If PWOArray.Count > 0 Then
                 oJsonReturn = CreateProdWOs(PWOArray)
             End If
 
-            Return oJsonObj
+            Return oJsonCount
 
         Catch ex As Exception
             Throw ex
@@ -15140,7 +15149,7 @@ Next_Bom_Item:
         End Try
 
     End Function
-    Private Function GetProdWOList(ByRef oThisOrderBase As JsonObject, iBulkB1Qty As Integer, ByRef zItemCode As String, bEngineeringCustom As Boolean) As JsonArray
+    Private Function SetOrderTrackerFlags(ByRef oThisOrderBase As JsonObject, iBulkB1Qty As Integer, bEngineeringCustom As Boolean) As JsonArray
         Dim WOList, DocumentLines As JsonArray, DocumentLine As JsonObject, i As Integer, sItemCode, sORstatement, sORstatement2, sRequest, sTreeType, sMsg, sORStatementSubAssemblies As String
         Dim oJsonReturn, oJsonWO, oJsBody, oJSSubAssembly, oJsItem, oneWO, oItem, oProducTree, oneSmartPart, oneProductTree As JsonObject, iRecCount As Integer
         Dim oItemArray, oProducTreeArray, oJSAssemblyArray, jsCustomSeatingArray As JsonArray, j, k As Integer, bEngineeringDoc, bCustomSeating As Boolean
@@ -15154,6 +15163,11 @@ Next_Bom_Item:
                 WOList = New JsonArray
             End If
 
+            'Post the order as a draft to do queries against
+            oThisOrderBase("DocObjectCode") = "17"
+            oJsonReturn = Get_PostJson("POST", "Drafts?$select=DocEntry", oThisOrderBase.ToString, 0, False, Nothing)
+            oThisOrderBase.Remove("DocObjectCode")
+
 
             'Check the product type of the items to set order tracker flags
             sORstatement = GetOrStatment(oThisOrderBase, "ItemCode", sORStatementSubAssemblies)
@@ -15164,9 +15178,8 @@ Next_Bom_Item:
                 'set the Order Tracker flags
                 For Each oJsonWO In WOList
                     Select Case oJsonWO("U_ProdType")
-                    'Case "Custom Seat"
-                    '    oThisOrderBase("U_OT_Seat") = "Y"
-                    '    zItemCode = oJsonWO("ItemCode")
+                    'Case "Custom Seat" (handled below)
+
                         Case "Custom Fab"
                             oThisOrderBase("U_OT_Fab") = "Y"
                             oThisOrderBase("U_OT_Unsch") = "Y"
@@ -15185,7 +15198,7 @@ Next_Bom_Item:
                 sRequest = "QueryService_PostQuery"
                 oJsBody = New JsonObject
                 oJsBody("QueryPath") = "$crossjoin(Items, ProductTrees)"
-                oJsBody("QueryOption") = "$expand=Items($select=ItemCode, U_ProdType),ProductTrees($select=TreeType)&$filter=ProductTrees/TreeCode eq Items/ItemCode and Items/U_ProdType eq 'Custom Seat' and (" & sORstatement2 & ")"
+                oJsBody("QueryOption") = "$expand=Items($select=ItemCode, U_ProdType),ProductTrees($select=TreeType)&$filter=ProductTrees/TreeCode eq Items/ItemCode and startswith(Items/U_ProdType,'Custom Seat') and (" & sORstatement2 & ")"
                 oJsonReturn = Get_PostJson("POST", sRequest, oJsBody.ToString)
                 jsCustomSeatingArray = oJsonReturn("value")
                 j = 0
@@ -15193,7 +15206,6 @@ Next_Bom_Item:
                 'link the smart parts to the correct sale line
                 'This populates the smartpart field of the docment line
                 'For each config - get the smart part in allSmartParts
-
                 DocumentLines = oThisOrderBase("DocumentLines")
                 iNextLine = 0
                 For Each OneSmartPartItem In allSmartParts
@@ -15257,14 +15269,14 @@ Next_SmartPart:
             Return WOList
 
         Catch ex As Exception
-            sMsg = "GetProdWOList Error: " & ex.Message
+            sMsg = "SetOrderTrackerFlags Error: " & ex.Message
             Dim ex1 As New Exception(sMsg)
             Throw ex1
         End Try
 
     End Function
     Private Function CheckIfCustomSeating(jsCustomSeatingArray As JsonArray, DocumentLine As JsonObject, OneSmartPartItem As JsonObject, ByRef oThisOrderBase As JsonObject, ByRef WOList As JsonArray, ByRef iNextLine As Integer) As Boolean
-        Dim bReturn, bEngineeringDoc As Boolean, oneProductTree, oItem As JsonObject, sTreeType, sItemCode As String, oneWO As JsonObject, textArray As JsonArray
+        Dim bReturn, bEngineeringDoc As Boolean, oneProductTree, oItem As JsonObject, sTreeType, sItemCode As String, oneWO As JsonObject
         Dim thisSmartPart, thisText As String
 
         Try
@@ -15286,9 +15298,9 @@ Next_SmartPart:
 
                     If sTreeType = "P" Or sTreeType = "iProductionTree" Then
                         'Add to the work order list
-                        If Not IsNothing(OneSmartPartItem("textArray")) Then
-                            textArray = OneSmartPartItem("textArray")
-                            thisText = textArray.ToString
+                        If Not IsNothing(OneSmartPartItem("Notes")) Then
+
+                            thisText = (OneSmartPartItem("Notes"))
                         End If
                         bEngineeringDoc = CheckEngineeringDoc(ThisSmartPart)
                         If bEngineeringDoc Then
@@ -15298,7 +15310,6 @@ Next_SmartPart:
                             oneWO("U_ProdType") = "Custom Seat"
                             oneWO("U_JC1_SmartPart") = ThisSmartPart
                             oneWO("U_JC1_Answr") = thisText
-                            'thisSmartPart("textArray")
                             WOList.Add(oneWO)
                             oThisOrderBase("U_OT_Seat") = "Y"  '???
                         Else
