@@ -15150,12 +15150,12 @@ Next_Bom_Item:
 
     End Function
     Private Function SetOrderTrackerFlags(ByRef oThisOrderBase As JsonObject, iBulkB1Qty As Integer, bEngineeringCustom As Boolean) As JsonArray
-        Dim WOList, DocumentLines As JsonArray, DocumentLine As JsonObject, i As Integer, sItemCode, sORstatement, sORstatement2, sRequest, sTreeType, sMsg, sORStatementSubAssemblies As String
-        Dim oJsonReturn, oJsonWO, oJsBody, oJSSubAssembly, oJsItem, oneWO, oItem, oProducTree, oneSmartPart, oneProductTree As JsonObject, iRecCount As Integer
-        Dim oItemArray, oProducTreeArray, oJSAssemblyArray, jsCustomSeatingArray As JsonArray, j, k As Integer, bEngineeringDoc, bCustomSeating As Boolean
-        Dim ThisSmartPart As String, iNextLine As Integer, oThisOrderLine, OneSmartPartItem As JsonObject
-        'Items/$count?$filter=U_ProdType eq 'Custom Fab' and (ItemCode eq 'A00001-14' or ItemCode eq 'ZZUMTKSP')       
-        'Construct "OR" statement
+        Dim WOList, DocumentLines As JsonArray, DocumentLine As JsonObject, i As Integer
+        Dim sItemCode, sORstatement, sORstatement2, sRequest, sTreeType, sProdType, sMsg, sORStatementSubAssemblies As String
+        Dim oJsonReturn, oJsonWO, oJsBody, oJSSubAssembly, oJsItem, oneWO, oItem, oProducTree, oneSmartPart, oneProductTree, oneResult As JsonObject, iRecCount As Integer
+        Dim oItemArray, oProducTreeArray, oJSAssemblyArray, jsResultsArray As JsonArray, j, k, iDraftDocEntry As Integer, bEngineeringDoc, bCustomSeating As Boolean
+        Dim ThisSmartPart, TheseNotes As String, iNextLine, iNextSmartPart As Integer, oThisOrderLine, OneSmartPartItem, JsParams As JsonObject
+
 
         Try
 
@@ -15163,66 +15163,138 @@ Next_Bom_Item:
                 WOList = New JsonArray
             End If
 
+            iNextSmartPart = 0
+            iNextLine = 0
+            DocumentLines = oThisOrderBase("DocumentLines")
+
             'Post the order as a draft to do queries against
             oThisOrderBase("DocObjectCode") = "17"
-            oJsonReturn = Get_PostJson("POST", "Drafts?$select=DocEntry", oThisOrderBase.ToString, 0, False, Nothing)
+            'oJsonReturn = Get_PostJson("POST", "Drafts", oThisOrderBase.ToString, 0, False, Nothing)
+            oJsonReturn = Get_PostJson("POST", "Drafts", oThisOrderBase.ToString, "", 200)
+            iDraftDocEntry = CInt(oJsonReturn("DocEntry").ToString)
             oThisOrderBase.Remove("DocObjectCode")
 
+            'Get the custom item
+            JsParams = New JsonObject
+            JsParams("ParamList") = "docEntry=" & iDraftDocEntry.ToString '"ParamList": "docEntry=28"
+
+            oJsonReturn = Get_PostJson("POST", "SQLQueries('JC1OrderTracker')/List", JsParams.ToString, "", 200, False)
+            jsResultsArray = oJsonReturn("value")
+            For Each oneResult In jsResultsArray
+                sItemCode = oneResult("ItemCode")
+                sTreeType = oneResult("TreeType")
+                If IsNothing(sTreeType) Then
+                    sTreeType = ""
+                End If
+                sProdType = oneResult("U_ProdType")
+                If IsNothing(sProdType) Then
+                    sProdType = ""
+                End If
+                If sProdType = "Custom Fab" Then
+                    oThisOrderBase("U_OT_Fab") = "Y"
+                    oThisOrderBase("U_OT_Unsch") = "Y"
+                ElseIf sProdType = "Custom Sewing" Then
+                    oThisOrderBase("U_OT_Sew") = "Y"
+                    oThisOrderBase("U_OT_Unsch") = "Y"
+                ElseIf sProdType = "Custom Sub" Then
+                    oThisOrderBase("U_OT_Sub") = "Y"
+                    oThisOrderBase("U_OT_Unsch") = "Y"
+                ElseIf sProdType.StartsWith("Custom Seat") Then
+                    'Handle this item - Get smart part and notes
+                    'get the next smartpart for this item from AllSmartParts
+                    oneSmartPart = allSmartParts(iNextSmartPart)
+                    ThisSmartPart = oneSmartPart("SmartPart")
+                    TheseNotes = oneSmartPart("Notes")
+                    bEngineeringDoc = CheckEngineeringDoc(ThisSmartPart)
+                    If bEngineeringDoc Then
+                        oThisOrderBase("U_OT_Eng") = "Y"
+                    Else
+                        oThisOrderBase("U_OT_Unsch") = "Y"
+                    End If
+                    'Update the order line itself with smart part And notes
+                    'Find the first custom seating item after  - e.g. ZCSeatP  if it exists And update it
+                    For k = iNextLine To DocumentLines.Count - 1 - iNextLine
+                        DocumentLine = DocumentLines(k)
+                        If sItemCode = DocumentLine("ItemCode") Then
+                            DocumentLine("U_JC1SMTPT") = ThisSmartPart
+                            DocumentLine("U_Answr") = TheseNotes
+                            GoTo nextItem
+                        End If
+                    Next
+nextItem:
+                    iNextSmartPart += 1
+                    iNextLine = k + 1
+
+                ElseIf Right(sItemCode, 2) = "-A" And sTreeType = "P" Then
+                    oThisOrderBase("U_OT_Unsch") = "Y"
+                End If
+
+
+            Next
+
+
+
+            'link the smart parts to the correct sale line
+            'This populates the smartpart field of the docment line
+            'For each config - get the smart part in allSmartParts
+            DocumentLines = oThisOrderBase("DocumentLines")
+            '            iNextLine = 0
+            '            For Each OneSmartPartItem In allSmartParts
+
+            '                'Find the first custom seating item after  - e.g. ZCSeatP  if it exists and update it
+            '                For k = iNextLine To DocumentLines.Count - 1
+            '                    DocumentLine = DocumentLines(k)
+            '                    bCustomSeating = CheckIfCustomSeating(jsCustomSeatingArray, DocumentLine, OneSmartPartItem, oThisOrderBase, WOList, iNextLine)
+            '                    If bCustomSeating Then
+            '                        GoTo Next_SmartPart
+            '                    End If
+
+            '                Next
+            'Next_SmartPart:
+            '            Next
+
+
+            'SELECT T0.[DocNum], T1.[ItemCode], T1.[LineNum], U_ProdType, T1.[U_JC1SMTPT] FROM ODRF T0  INNER JOIN DRF1 T1 ON T0.[DocEntry] = T1.[DocEntry] INNER JOIN OITM T2 ON T1.[ItemCode] = T2.[ItemCode] WHERE T0.[DocEntry] = 28 and T2.[U_ProdType] like 'Custom%' ORDER BY T1.[DocEntry], T1.[LineNum]
 
             'Check the product type of the items to set order tracker flags
-            sORstatement = GetOrStatment(oThisOrderBase, "ItemCode", sORStatementSubAssemblies)
-            If sORstatement <> "" Then
-                sRequest = "Items/?$select=ItemCode,U_ProdType&$filter=(U_ProdType eq 'Custom Sewing'  or U_ProdType eq 'Custom Fab' or U_ProdType eq 'Custom Sub') and (" & sORstatement & ")"
-                oJsonReturn = Get_PostJson("GET", sRequest)
-                WOList = oJsonReturn("value")
-                'set the Order Tracker flags
-                For Each oJsonWO In WOList
-                    Select Case oJsonWO("U_ProdType")
-                    'Case "Custom Seat" (handled below)
 
-                        Case "Custom Fab"
-                            oThisOrderBase("U_OT_Fab") = "Y"
-                            oThisOrderBase("U_OT_Unsch") = "Y"
-                        Case "Custom Sewing"
-                            oThisOrderBase("U_OT_Sew") = "Y"
-                            oThisOrderBase("U_OT_Unsch") = "Y"
-                        Case "Custom Sub"
-                            oThisOrderBase("U_OT_Sub") = "Y"
-                            oThisOrderBase("U_OT_Unsch") = "Y"
-                    End Select
 
-                Next
+            '            'sORstatement = GetOrStatment(oThisOrderBase, "ItemCode", sORStatementSubAssemblies)
+            '            If sORstatement <> "" Then
+            '                sRequest = "Items/?$select=ItemCode,U_ProdType&$filter=(U_ProdType eq 'Custom Sewing'  or U_ProdType eq 'Custom Fab' or U_ProdType eq 'Custom Sub') and (" & sORstatement & ")"
+            '                oJsonReturn = Get_PostJson("GET", sRequest)
+            '                WOList = oJsonReturn("value")
+            '                'set the Order Tracker flags
+            '                For Each oJsonWO In WOList
+            '                    Select Case oJsonWO("U_ProdType")
+            '                    'Case "Custom Seat" (handled below)
 
-                'Are there any custom seating items
-                sORstatement2 = sORstatement.Replace("ItemCode", "Items/ItemCode")
-                sRequest = "QueryService_PostQuery"
-                oJsBody = New JsonObject
-                oJsBody("QueryPath") = "$crossjoin(Items, ProductTrees)"
-                oJsBody("QueryOption") = "$expand=Items($select=ItemCode, U_ProdType),ProductTrees($select=TreeType)&$filter=ProductTrees/TreeCode eq Items/ItemCode and startswith(Items/U_ProdType,'Custom Seat') and (" & sORstatement2 & ")"
-                oJsonReturn = Get_PostJson("POST", sRequest, oJsBody.ToString)
-                jsCustomSeatingArray = oJsonReturn("value")
-                j = 0
+            '                        Case "Custom Fab"
+            '                            oThisOrderBase("U_OT_Fab") = "Y"
+            '                            oThisOrderBase("U_OT_Unsch") = "Y"
+            '                        Case "Custom Sewing"
+            '                            oThisOrderBase("U_OT_Sew") = "Y"
+            '                            oThisOrderBase("U_OT_Unsch") = "Y"
+            '                        Case "Custom Sub"
+            '                            oThisOrderBase("U_OT_Sub") = "Y"
+            '                            oThisOrderBase("U_OT_Unsch") = "Y"
+            '                    End Select
 
-                'link the smart parts to the correct sale line
-                'This populates the smartpart field of the docment line
-                'For each config - get the smart part in allSmartParts
-                DocumentLines = oThisOrderBase("DocumentLines")
-                iNextLine = 0
-                For Each OneSmartPartItem In allSmartParts
+            '                Next
 
-                    'Find the first custom seating item after  - e.g. ZCSeatP  if it exists and update it
-                    For k = iNextLine To DocumentLines.Count - 1
-                        DocumentLine = DocumentLines(k)
-                        bCustomSeating = CheckIfCustomSeating(jsCustomSeatingArray, DocumentLine, OneSmartPartItem, oThisOrderBase, WOList, iNextLine)
-                        If bCustomSeating Then
-                            GoTo Next_SmartPart
-                        End If
+            '                'Are there any custom seating items
+            '                sORstatement2 = sORstatement.Replace("ItemCode", "Items/ItemCode")
+            '                sRequest = "QueryService_PostQuery"
+            '                oJsBody = New JsonObject
+            '                oJsBody("QueryPath") = "$crossjoin(Items, ProductTrees)"
+            '                oJsBody("QueryOption") = "$expand=Items($select=ItemCode, U_ProdType),ProductTrees($select=TreeType)&$filter=ProductTrees/TreeCode eq Items/ItemCode and startswith(Items/U_ProdType,'Custom Seat') and (" & sORstatement2 & ")"
+            '                oJsonReturn = Get_PostJson("POST", sRequest, oJsBody.ToString)
+            '                jsCustomSeatingArray = oJsonReturn("value")
+            '                j = 0
 
-                    Next
-Next_SmartPart:
-                Next
 
-            End If
+
+            '            End If
 
             j = 0
 
