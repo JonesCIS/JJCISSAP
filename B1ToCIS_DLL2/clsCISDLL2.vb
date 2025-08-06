@@ -169,6 +169,7 @@ Public Class clsCISDLL2
     Public oOneSmartPart As JsonObject
     Private iLangCode As Integer
     Public bFirstLineConfig As Boolean
+    Private bRAZChair As Boolean
 
     Public Enum CISAPIEncrType
         NONE
@@ -8627,6 +8628,7 @@ InvalidCustomer:
             dictItemLabels = New Dictionary(Of String, String)
             bFirstLineConfig = False
             allSmartParts = New JsonArray
+            bRAZChair = False
 
             If Not SkipShipTo Then
                 ValidateShipTo(oOrderJS("CardCode"), oOrderJS("ShipToCode"), sTaxCode, bTaxLiable, jsBP)
@@ -8779,8 +8781,15 @@ InvalidCustomer:
                         sModelTag2 = oProducListConfig.ModelTag2
                         sConfigItemComment = oProducListConfig.ItemComment
 
+                        If sModelTag.Trim <> "" Then
+                            bRAZChair = True
+                        End If
+
                         If UCase(sCompanyCustomized) = "RAZ" And i = 1 Then
                             sBulkB1QTY = oProducListConfig.Quantity.ToString
+                            If sModelTag.Trim <> "" Then
+                                bRAZChair = True
+                            End If
                         Else
                             'bSkip = False
                             'bSkip = True
@@ -14717,16 +14726,24 @@ Next_Bom_Item:
 
             If sCompanyCustomized = "RAZ" Then
 
+
+
                 oThisOrderBase = New JsonObject(oOrderJS)
                 oThisOrderBase("U_OT_Eng") = "N"
                 oThisOrderBase("U_OT_Seat") = "N"
                 oThisOrderBase("U_OT_Fab") = "N"
                 oThisOrderBase("U_OT_Sew") = "N"
                 oThisOrderBase("U_OT_Sub") = "N"
-                oThisOrderBase("U_OT_Workable") = "Y"
-                oThisOrderBase("U_OT_Unsch") = "N"
+                oThisOrderBase("U_OT_Workable") = "N"
+                oThisOrderBase("U_OT_Unsch") = "Y"
                 oThisOrderBase("U_OT_PrtShort") = "N"
                 oThisOrderBase("U_JC1SMTPT") = sHeaderSmartPart
+
+                If bRAZChair = True Then
+                    oThisOrderBase("U_OrderType") = "C"
+                Else
+                    oThisOrderBase("U_OrderType") = "P"
+                End If
 
                 Try
                     iBulkB1QTY = CInt(sBulkB1QTY)
@@ -14742,7 +14759,6 @@ Next_Bom_Item:
                     'Not Approved
                     'oThisOrderBase("Confirmed") = "N"
                     oThisOrderBase("U_OT_Acc") = "Y"
-                    oThisOrderBase("U_OT_Workable") = "N"
                 Else
                     'Approved
                     'oThisOrderBase("Confirmed") = "Y"
@@ -14753,7 +14769,6 @@ Next_Bom_Item:
                         oThisOrderBase("U_OT_PrtShort") = "N"
                     Else
                         oThisOrderBase("U_OT_PrtShort") = "Y"
-                        oThisOrderBase("U_OT_Workable") = "N"
                     End If
                 End If
 
@@ -15006,20 +15021,21 @@ Next_Bom_Item:
                 If Not IsNothing(smartPart) Then
                     smartPart = oOneWO("U_JC1SMTPT")
                 End If
+                aWOArray.Add(oOneWO)
                 prodType = oOneWO("U_ProdType")
-                If Left(prodType, 12) = "Custom Seat" Then
-                    If smartPart.Trim = "" Then
-                        Dim ex As New Exception("No smart part for custom seat!")
-                        Throw ex
-                    End If
-                    bFound = CheckEngineeringDoc(smartPart)
-                    If bFound Then
-                        aWOArray.Add(oOneWO)
-                    End If
-                Else
-                    'Not a custom seat so add WO
-                    aWOArray.Add(oOneWO)
-                End If
+                'If Left(prodType, 12) = "Custom Seat" Then
+                '    If smartPart.Trim = "" Then
+                '        Dim ex As New Exception("No smart part for custom seat!")
+                '        Throw ex
+                '    End If
+                '    bFound = CheckEngineeringDoc(smartPart)
+                '    If bFound Then
+                '        aWOArray.Add(oOneWO)
+                '    End If
+                'Else
+                '    'Not a custom seat so add WO
+                '    aWOArray.Add(oOneWO)
+                'End If
             Next
 
             'Create and Post Batch of Production WOs for RAZ
@@ -15203,13 +15219,10 @@ Next_Bom_Item:
                 End If
                 If sProdType = "Custom Fab" Then
                     oThisOrderBase("U_OT_Fab") = "Y"
-                    oThisOrderBase("U_OT_Unsch") = "Y"
                 ElseIf sProdType = "Custom Sewing" Then
                     oThisOrderBase("U_OT_Sew") = "Y"
-                    oThisOrderBase("U_OT_Unsch") = "Y"
                 ElseIf sProdType = "Custom Sub" Then
                     oThisOrderBase("U_OT_Sub") = "Y"
-                    oThisOrderBase("U_OT_Unsch") = "Y"
                 ElseIf sProdType.StartsWith("Custom Seat") Then
                     'Handle this item - Get smart part and notes
                     'get the next smartpart for this item from AllSmartParts
@@ -15236,18 +15249,24 @@ nextItem:
                     iNextSmartPart += 1
                     iNextLine = k + 1
 
-                ElseIf Right(sItemCode, 2) = "-A" And sTreeType = "P" Then
-                    oThisOrderBase("U_OT_Unsch") = "Y"
                 End If
             Next
+
 
             If oThisOrderBase("U_OT_Eng") = "Y" Then
                 oThisOrderBase("U_OT_Seat") = "N"
                 oThisOrderBase("U_OT_Fab") = "N"
                 oThisOrderBase("U_OT_Sew") = "N"
                 oThisOrderBase("U_OT_Sub") = "N"
-                oThisOrderBase("U_OT_Workable") = "N"
-                oThisOrderBase("U_OT_Unsch") = "Y"
+                oThisOrderBase("U_OT_Unsch") = "N"
+            ElseIf oThisOrderBase("U_OT_Seat") = "Y" Then
+                oThisOrderBase("U_OT_Unsch") = "N"
+            ElseIf oThisOrderBase("U_OT_Fab") = "Y" Then
+                oThisOrderBase("U_OT_Unsch") = "N"
+            ElseIf oThisOrderBase("U_OT_Sew") = "Y" Then
+                oThisOrderBase("U_OT_Unsch") = "N"
+            ElseIf oThisOrderBase("U_OT_Sub") = "Y" Then
+                oThisOrderBase("U_OT_Unsch") = "N"
             End If
 
 
