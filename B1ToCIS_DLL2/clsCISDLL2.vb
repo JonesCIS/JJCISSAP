@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "19.11"
+    Public sVersion As String = "19.12"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -595,7 +595,7 @@ Public Class clsCISDLL2
 
     End Function
     Public Function GetConfiguredLine(ByVal source As String, ByRef w As Jayrock.Json.JsonTextWriter, ByVal obj As Jayrock.Json.JsonObject)
-        Dim sCID As String
+        Dim sCID, B1BOM As String
         Dim oProductList, oProductList2 As CIS_API.clsProductList, oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oAggregate As CIS_API.clsProductListPartAggregate
         Dim oConfigResponse As CIS_API.clsGetProductListResponse
@@ -629,6 +629,12 @@ Public Class clsCISDLL2
             Catch ex As Exception
                 iLangCode = 0
             End Try
+            Try
+                B1BOM = objparameters("BOM")
+            Catch ex As Exception
+                B1BOM = ""
+            End Try
+
 
             'sDocEntry = objparameters("docentry").ToString
             'sLineId = objparameters("lineid").ToString
@@ -658,7 +664,7 @@ Public Class clsCISDLL2
 
             dictItemLabels = getDictLabels(oProducListConfig)
 
-            sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels)
+            sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels, B1BOM)
 
             If IsNothing(jsNotInBOM) Then
                 sJsNotInBOM = ""
@@ -9640,7 +9646,7 @@ WriteOneLine:
 
 
     End Sub
-    Public Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, oBomContents As CIS_API.clsProductListQuestion(), ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef dB1Qty As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType_In As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), iDealerId As Integer, ByRef DescriptionOverwrite As String, dQtyDivide As Decimal, sBOMTypeCIS As String, ByRef lFeet As List(Of Double), ByRef lInches As List(Of Double), ByRef lTotalFeet As List(Of Double), lQty As List(Of Double), ByRef jsNotInBOM As JsonArray, ByRef sUOM As String, ByRef smartpartArray As JsonArray, Optional dictItemLabels As Dictionary(Of String, String) = Nothing) As String
+    Public Function GetOrCreateBOM_API(oProducListConfig As CIS_API.clsProductListConfig, oBomContents As CIS_API.clsProductListQuestion(), ByRef dTotPrice As Double, ByRef dTotCost As Double, ByRef dB1Qty As Double, ByRef sAnswerText As String, oCompany As SAPbobsCOM.Company, sItemGroup As String, sBomWhse As String, ManageSerial As String, ManageBatch As String, bIntegration As Boolean, sIntegration As String, sBomType_In As String, bQuoteBuilder As Boolean, bIncludeQuestion As Boolean, sAnswerSeparator As String, sPlanningSystem As String, ByRef lPrices As List(Of Double), iDealerId As Integer, ByRef DescriptionOverwrite As String, dQtyDivide As Decimal, sBOMTypeCIS As String, ByRef lFeet As List(Of Double), ByRef lInches As List(Of Double), ByRef lTotalFeet As List(Of Double), lQty As List(Of Double), ByRef jsNotInBOM As JsonArray, ByRef sUOM As String, ByRef smartpartArray As JsonArray, Optional dictItemLabels As Dictionary(Of String, String) = Nothing, Optional B1BOM As String = "") As String
         Dim oProductListQuestion As CIS_API.clsProductListQuestion
         Dim oProductListItem, oProductListItem2 As CIS_API.clsProductListItem
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
@@ -10281,6 +10287,9 @@ Skip_no_Contents:
                     Else
                         sTempItem = ""
                     End If
+                    If sBOM = "" And B1BOM <> "" Then
+                        sBOM = B1BOM
+                    End If
                     bItemFound = GetItemByJC1BOM(oCompany, sJC1BOM, sBOM, sTempItem, oProducListConfig)
                 End If
 
@@ -10329,7 +10338,7 @@ Skip_no_Contents:
 
                         'End If
 
-                    ElseIf sBOMSmtPt = "DUPECHECK" Then
+                    ElseIf sBOMSmtPt = "DUPECHECK" Or B1BOM <> "" Then
 
                         sLoc = "40.2"
                         CheckSmartPartProductList(sBOM, sJC1BOM, oCompany, oProducListConfig, oProducListConfigContents, bIntegration, sIntegration, sBomType, dQtyDivide, sDescription)
@@ -11019,6 +11028,7 @@ Next_item1:
     End Function
     Public Function GetItemByJC1BOM(oCompany As SAPbobsCOM.Company, sJC1BOM As String, ByRef sBOM As String, sItemCode As String, oProducListConfig As CIS_API.clsProductListConfig) As Boolean
         Dim sSQL As String, rs As SAPbobsCOM.Recordset, sSmartPart As String
+        Dim sCommand As String, jsObj, jsItem As JsonObject, jsItems As JsonArray
 
         Try
             sSmartPart = oProducListConfig.SmartPart
@@ -11028,19 +11038,26 @@ Next_item1:
 
         Try
 
-
-
             If bBOMForceNew Then
                 'Force a new BOM ID everytime
                 'Do not re-use existing BOMs
                 Return False
             End If
 
-            'If checking by for smartpart dupe then look up by smartpart and get the itemcode.
 
             If bServiceLayer = True Then
-                Dim sCommand As String, jsObj, jsItem As JsonObject, jsItems As JsonArray
 
+                If sBOM <> "" Then
+                    'This is coming from the validate function so the B1 BOM should exist
+                    'If it does then return true to update it.
+                    sCommand = "Items('" & sBOM & "')"
+                    jsObj = Get_PostJson("GET", sCommand)
+                    If Not IsNothing(jsObj("ItemCode")) Then
+                        Return True
+                    End If
+                End If
+
+                'If checking by for smartpart dupe then look up by smartpart and get the itemcode.
                 'Items?$select=ItemCode&$filter=startswith(U_JC1BOM,';ItemId:A00004;Quantity:1') and ItemCode eq 'CBM1000001'
                 sCommand = "Items?$select=ItemCode&$filter=startswith(U_JC1BOM,'" & sJC1BOM.Trim & "')"
                 If sItemCode.Trim <> "" Then
@@ -12260,22 +12277,31 @@ Next_Bom_Item:
                 If Not IsNothing(sDescription) Then
                     jsOITM("ItemName") = Left(sDescription, 200)
                 End If
-                If sCompanyCustomized = "Mariner" Then
-                    TranslatedDescription = GetTranslatedDescription(sItemCode)
-                    If TranslatedDescription <> "" Then
-                        jsOITM("ItemName") = TranslatedDescription
+                'If sCompanyCustomized = "Mariner" Then
+                '    TranslatedDescription = GetTranslatedDescription(sItemCode)
+                '    If TranslatedDescription <> "" Then
+                '        jsOITM("ItemName") = TranslatedDescription
+                '    End If
+                'End If
+
+
+                If bUpdate = False Then
+                    If bBuy Then
+                        jsOITM("ProcurementMethod") = SAPbobsCOM.BoProcurementMethod.bom_Buy.ToString
+                    Else
+                        jsOITM("ProcurementMethod") = SAPbobsCOM.BoProcurementMethod.bom_Make.ToString
                     End If
+
+                    If sPlanningSystem.Trim = "0" Then
+                        jsOITM("PlanningSystem") = SAPbobsCOM.BoPlanningSystem.bop_MRP.ToString
+                    Else
+                        jsOITM("PlanningSystem") = SAPbobsCOM.BoPlanningSystem.bop_None.ToString
+                    End If
+                    'sPlanningSystem.Trim
+                    jsOITM("ManageSerialNumbers") = ManageSerial
+                    jsOITM("ManageBatchNumbers") = ManageBatch
                 End If
 
-                jsOITM("ProcurementMethod") = SAPbobsCOM.BoProcurementMethod.bom_Make.ToString
-                If sPlanningSystem.Trim = "0" Then
-                    jsOITM("PlanningSystem") = SAPbobsCOM.BoPlanningSystem.bop_MRP.ToString
-                Else
-                    jsOITM("PlanningSystem") = SAPbobsCOM.BoPlanningSystem.bop_None.ToString
-                End If
-                'sPlanningSystem.Trim
-                jsOITM("ManageSerialNumbers") = ManageSerial
-                jsOITM("ManageBatchNumbers") = ManageBatch
                 jsOITM("U_JC1BOM") = sJC1BOM
                 jsOITM("U_JC1Synch") = "N"
                 jsOITM("U_JC1SMTPT") = sSmartPart
@@ -12721,6 +12747,7 @@ Next_Bom_Item:
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
         Dim sItemCode, sCategory, s As String, dQuantity As Double, FirstSegment As String
         Dim jsBom As JsonObject, ar() As String
+        Dim jsresult As JsonObject
 
         If bBuy = True Then
             Exit Sub
@@ -12785,7 +12812,15 @@ Next_Bom_Item:
                     'sBody = sBody.Replace("pit_Item", "itItems")
                 End If
 
-                Get_PostJson("POST", "ProductTrees", sBody)
+                'IF BOM exists then patch else Post
+
+                Try
+                    jsresult = Get_PostJson("POST", "ProductTrees", sBody)
+                Catch ex As Exception
+                    'Probably already exists so PATCH
+                    jsresult = Get_PostJson("PATCH", "ProductTrees('" & sBom & "')", sBody)
+                End Try
+
             Else
 
                 CreateBOMHeader(oBOM, sBom)
@@ -15392,7 +15427,7 @@ nextItem:
             bReturn = False
             iNextLine += 1
 
-            ThisSmartPart = OneSmartPartItem("SmartPart")
+            thisSmartPart = OneSmartPartItem("SmartPart")
 
             sItemCode = DocumentLine("ItemCode")
             For Each oJsItem In jsCustomSeatingArray
@@ -15410,13 +15445,13 @@ nextItem:
 
                             thisText = (OneSmartPartItem("Notes"))
                         End If
-                        bEngineeringDoc = CheckEngineeringDoc(ThisSmartPart)
+                        bEngineeringDoc = CheckEngineeringDoc(thisSmartPart)
                         If bEngineeringDoc Then
                             'create PWO
                             oneWO = New JsonObject
                             oneWO("ItemCode") = oItem("ItemCode")
                             oneWO("U_ProdType") = "Custom Seat"
-                            oneWO("U_JC1_SmartPart") = ThisSmartPart
+                            oneWO("U_JC1_SmartPart") = thisSmartPart
                             oneWO("U_JC1_Answr") = thisText
                             WOList.Add(oneWO)
                             oThisOrderBase("U_OT_Seat") = "Y"  '???
@@ -15428,7 +15463,7 @@ nextItem:
                         'ElseIf sTreeType = "T" Or sTreeType = "iTemplateTree" Then
 
                     End If
-                    DocumentLine("U_JC1SMTPT") = ThisSmartPart
+                    DocumentLine("U_JC1SMTPT") = thisSmartPart
                     DocumentLine("U_JC1Answr") = thisText
                     '"U_JC1Answr" thisText
 

@@ -7684,6 +7684,7 @@ Next_Field:
         oB1ToCIS_WS = New B1ToCIS_WS(sExtUrl)
 
         Try
+            oB1ToCIS_WS.Timeout = 120000
             sResult = oB1ToCIS_WS.Perform(sHandshake, sSource, sPath, sEncrypted)
         Catch ex As Exception
             Dim ex1 As New Exception("Call_CIS_B1_WS:oB1ToCIS_WS.Perform " & ex.Message & " Url: " & sExtUrl)
@@ -7802,6 +7803,8 @@ Next_Field:
 
             End If
 
+            oForm.Freeze(False)
+
             oCol = oMatrix.Columns.Item("U_JC1CfgID")
             oEdit = oCol.Cells.Item(iRow).Specific
             sCID = oEdit.Value
@@ -7830,7 +7833,14 @@ Next_Field:
                 GoTo OneLineOnly
             End If
             If bBOMForceSL Then
-                'Call the Connector web service to create the BOM
+                'Call the Connector web service to create the BOM or update
+                oCol = oMatrix.Columns.Item("1")
+                oEdit = oCol.Cells.Item(iRow).Specific
+                Try
+                    sBOM = oEdit.Value.ToString
+                Catch ex As Exception
+                End Try
+
                 iLangCode = oForm.DataSources.DBDataSources.Item(0).GetValue("LangCode", 0)
                 BOMForceSL(sCID, iLangCode, oMatrix, iRow, sBOM, AnswerLineText, dPrice, dQty, jsNotInBOM)
                 GoTo SLBOM
@@ -9800,6 +9810,7 @@ Next_Expanded_Item:
         jsData = New JsonObject
         jsData("cid") = sCID
         jsData("LangCode") = iLangCode.ToString
+        jsData("BOM") = sBOM
 
         jsParameters = New JsonObject
         jsParameters("parameters") = jsData
