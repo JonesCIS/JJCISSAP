@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "19.12"
+    Public sVersion As String = "19.13"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -5221,17 +5221,17 @@ Curr_return:
                 Else
                     Try
 
-                        tMsg = " t0.3.1"
+                        tMsg = " t0.3.1.1 - Update Carton"
                         UpdateCarton(oOrderJS("U_JC1_Carton").ToString)
-                        'tMsg = " t0.3.2"
 
+                        tMsg = " t0.3.2 Onrite CIS Fields Could not Update CIS with order number"
                         UpdateOnriteFields(oOrdr, sQuoteID, oCIS_API, oOCRD, oOrderJS, jsBP)
                         tMsg = " t0.3.3"
 
 
                     Catch ex As Exception
 
-                        Dim ex1 As New Exception("Error - Onrite Fields " & serr)
+                        Dim ex1 As New Exception("Error - Onrite Fields " & serr & "" & ex.Message & " " & ex.StackTrace)
                         Throw ex1
 
                     End Try
@@ -6592,21 +6592,29 @@ InvalidCustomer:
     Private Sub UpdateOnriteFields(oOrdr As SAPbobsCOM.Documents, sQuoteID As String, oCIS_API As CIS_API.CIS_API5, oOCRD As SAPbobsCOM.BusinessPartners, oOrderJS As JsonObject, jsBP As JsonObject)
         Dim sCartonID, sConfirmation As String, sEmailFlag As String
 
-        If bServiceLayer Then
-            sCartonID = oOrderJS("U_JC1_Carton").ToString
-            sConfirmation = oOrderJS("U_JC1_UniqID").ToString
-            If IsNothing(jsBP("U_JC1_EmailConf")) Then
-                sEmailFlag = "no"
+
+        Try
+            If bServiceLayer Then
+                sCartonID = oOrderJS("U_JC1_Carton").ToString
+                sConfirmation = oOrderJS("U_JC1_UniqID").ToString
+                If IsNothing(jsBP("U_JC1_EmailConf")) Then
+                    sEmailFlag = "no"
+                Else
+                    sEmailFlag = jsBP("U_JC1_EmailConf").ToString
+                End If
+
+
             Else
-                sEmailFlag = jsBP("U_JC1_EmailConf").ToString
+                sCartonID = oOrdr.UserFields.Fields.Item("U_JC1_Carton").Value.ToString.Trim
+                sConfirmation = oOrdr.UserFields.Fields.Item("U_JC1_UniqID").Value.ToString.Trim
+                sEmailFlag = oOCRD.UserFields.Fields.Item("U_JC1_EmailConf").Value
             End If
+        Catch ex As Exception
+            Dim ex1 As New Exception(" -UpdateOnriteFields - B1 update failed " & ex.Message)
+            Throw ex1
+        End Try
 
 
-        Else
-            sCartonID = oOrdr.UserFields.Fields.Item("U_JC1_Carton").Value.ToString.Trim
-            sConfirmation = oOrdr.UserFields.Fields.Item("U_JC1_UniqID").Value.ToString.Trim
-            sEmailFlag = oOCRD.UserFields.Fields.Item("U_JC1_EmailConf").Value
-        End If
 
 
         If sEmailFlag = "Y" Then
@@ -16423,93 +16431,103 @@ nextItem:
         Dim iOrders, i, j As Integer, iUnits As Integer, jsORD, jsLine, jsBody As JsonObject
         Dim jsDocLines, jsValue As JsonArray, dQty As Double
 
+        Try
 
-        If bServiceLayer Then
+            If bServiceLayer Then
 
-            'Count the orders for this carton
-            sCommand = "Orders?$inlinecount=allpages&$filter=U_JC1_Carton eq '" & sCode & "'"
-            jsORD = Get_PostJson("GET", sCommand)
-            s = jsORD("@odata.count").ToString()
-            iOrders = CInt(s)
+                'Count the orders for this carton
+                sCommand = "Orders?$inlinecount=allpages&$filter=U_JC1_Carton eq '" & sCode & "'"
+                jsORD = Get_PostJson("GET", sCommand)
+                Try
+                    s = jsORD("@odata.count").ToString()
+                Catch ex As Exception
+                    s = jsORD("odata.count").ToString()
+                End Try
+                iOrders = CInt(s)
 
-            'Count the units for this carton
-            iUnits = 0
-            jsValue = jsORD("value")
-            For i = 0 To jsValue.Length - 1
-                jsORD = jsValue(i)
-                jsDocLines = jsORD("DocumentLines")
-                For j = 0 To jsDocLines.Length - 1
-                    jsLine = jsDocLines(j)
-                    s = jsLine("Quantity").ToString
-                    If IsNumeric(s) Then
-                        iUnits = iUnits + CInt(s)
-                    End If
-                Next
-            Next
-
-
-            'Update the record for this carton
-            jsBody = New JsonObject
-            jsBody("Code") = sCode
-            jsBody("U_CON_Orders") = iOrders.ToString
-            jsBody("U_CON_Units") = iUnits.ToString
-            sCommand = "U_CON_CIS_CARTON('" & sCode & "')"
-            jsORD = Get_PostJson("PATCH", sCommand, jsBody.ToString)
-
-        Else
-            rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-
-
-
-            Dim bHANA As Boolean 'Where is this?
-            If oCompany.CompanyName = sTestCompany Then
-                bHANA = True
-            End If
-
-            If bHANA Then
-                sSQL = "Select IFNULL(count(*),0) from ordr  where ordr.""U_JC1_Carton"" = '" & sCode & "'"
-            Else
-                sSQL = "Select isnull(count(*),0) from ordr  with(NOLOCK)  where ordr.U_JC1_Carton = '" & sCode & "'"
-            End If
-
-            rs.DoQuery(sSQL)
-            iOrders = rs.Fields.Item(0).Value
-            If bHANA Then
-                sSQL = "Select IFNULL(Sum(""Quantity""),0)  from rdr1  where rdr1.""U_JC1_Carton"" = '" & sCode & "'"
-            Else
-                sSQL = "select isnull(Sum(Quantity),0) from rdr1  with(NOLOCK) where rdr1.U_JC1_Carton = '" & sCode & "'"
-            End If
-
-
-
-            rs.DoQuery(sSQL)
-            Try
-                iUnits = rs.Fields.Item(0).Value
-            Catch ex As Exception
+                'Count the units for this carton
                 iUnits = 0
-            End Try
+                jsValue = jsORD("value")
+                For i = 0 To jsValue.Length - 1
+                    jsORD = jsValue(i)
+                    jsDocLines = jsORD("DocumentLines")
+                    For j = 0 To jsDocLines.Length - 1
+                        jsLine = jsDocLines(j)
+                        s = jsLine("Quantity").ToString
+                        If IsNumeric(s) Then
+                            iUnits = iUnits + CInt(s)
+                        End If
+                    Next
+                Next
 
 
-            If bHANA Then
-                sSQL = "UPDATE ""@CON_CIS_CARTON"""
-                sSQL &= " SET "
-                sSQL &= "       ""U_CON_Orders"" = " & iOrders.ToString
-                sSQL &= "       ,""U_CON_Units"" = " & iUnits.ToString
-                sSQL &= "  WHERE ""Code"" = '" & sCode & "'"
+                'Update the record for this carton
+                jsBody = New JsonObject
+                jsBody("Code") = sCode
+                jsBody("U_CON_Orders") = iOrders.ToString
+                jsBody("U_CON_Units") = iUnits.ToString
+                sCommand = "U_CON_CIS_CARTON('" & sCode & "')"
+                jsORD = Get_PostJson("PATCH", sCommand, jsBody.ToString)
+
             Else
+                rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
-                sSQL = "UPDATE [@CON_CIS_CARTON]"
-                sSQL &= " SET "
-                sSQL &= "       [U_CON_Orders] = " & iOrders.ToString
-                sSQL &= "       ,[U_CON_Units] = " & iUnits.ToString
-                sSQL &= "  WHERE Code = '" & sCode & "'"
+
+
+                Dim bHANA As Boolean 'Where is this?
+                If oCompany.CompanyName = sTestCompany Then
+                    bHANA = True
+                End If
+
+                If bHANA Then
+                    sSQL = "Select IFNULL(count(*),0) from ordr  where ordr.""U_JC1_Carton"" = '" & sCode & "'"
+                Else
+                    sSQL = "Select isnull(count(*),0) from ordr  with(NOLOCK)  where ordr.U_JC1_Carton = '" & sCode & "'"
+                End If
+
+                rs.DoQuery(sSQL)
+                iOrders = rs.Fields.Item(0).Value
+                If bHANA Then
+                    sSQL = "Select IFNULL(Sum(""Quantity""),0)  from rdr1  where rdr1.""U_JC1_Carton"" = '" & sCode & "'"
+                Else
+                    sSQL = "select isnull(Sum(Quantity),0) from rdr1  with(NOLOCK) where rdr1.U_JC1_Carton = '" & sCode & "'"
+                End If
+
+
+
+                rs.DoQuery(sSQL)
+                Try
+                    iUnits = rs.Fields.Item(0).Value
+                Catch ex As Exception
+                    iUnits = 0
+                End Try
+
+
+                If bHANA Then
+                    sSQL = "UPDATE ""@CON_CIS_CARTON"""
+                    sSQL &= " SET "
+                    sSQL &= "       ""U_CON_Orders"" = " & iOrders.ToString
+                    sSQL &= "       ,""U_CON_Units"" = " & iUnits.ToString
+                    sSQL &= "  WHERE ""Code"" = '" & sCode & "'"
+                Else
+
+                    sSQL = "UPDATE [@CON_CIS_CARTON]"
+                    sSQL &= " SET "
+                    sSQL &= "       [U_CON_Orders] = " & iOrders.ToString
+                    sSQL &= "       ,[U_CON_Units] = " & iUnits.ToString
+                    sSQL &= "  WHERE Code = '" & sCode & "'"
+                End If
+
+
+                rs.DoQuery(sSQL)
             End If
 
+            Return ("UpdateCarton: " & iUnits.ToString)
 
-            rs.DoQuery(sSQL)
-        End If
-
-        Return ("UpdateCarton: " & iUnits.ToString)
+        Catch ex As Exception
+            Dim ex1 As New Exception("UpdateCarton " & ex.Message & ex.StackTrace)
+            Throw ex1
+        End Try
 
     End Function
     Private Sub HandleOneLinePartCustom(oOrderSL As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, oProductListPartCustom As CIS_API.clsProductListPartCustom, ByRef bFirstLine As Boolean, sTaxCode As String, sWarehouse As String, dHdrDiscPct As Double, oQuoteHeader As CIS_API.clsQuote)

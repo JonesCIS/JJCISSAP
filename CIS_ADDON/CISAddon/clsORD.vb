@@ -1106,6 +1106,7 @@ Public Class clsORD
                     addField(sTname, "V33_ORDR_TAKER", "Order Taker", db_Alpha, 254, st_None, "", "", "")
                     AddAlphaField(sTname, "V33_CSR_HOLD2", "Hold2", 10, "Y,N", "Yes, No", "Y")
                     AddAlphaField(sTname, "V33_SO_TYPE", "Hold2", 254, "", "", "") '"Finished Goods"
+                    AddAlphaField(sTname, "V33_GrantID", "Grant ID", 50, "", "", "")
                     AddAlphaField(sTname, "BGN_SO_CNTCT_TYPE", "Hold2", 30, "", "", "") '"CIs"
                     AddAlphaField(sTname, "BGN_ORD_SCH_CONTACT", "School Contact", 254, "", "", "") '"CIs"
                     addField(sTname, "BGN_ORD_SCH_ID", "School ID", db_Alpha, 50, st_None, "", "", "")
