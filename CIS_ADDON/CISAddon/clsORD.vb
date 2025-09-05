@@ -133,6 +133,7 @@ Public Class clsORD
     Public bUnapproved As Boolean
     Public bSlsRepRef As Boolean
     Private suppressEvents As Boolean = False
+    Private iQCId As Long
     Public Enum CISAPIEncrType
         NONE
         AES
@@ -164,6 +165,7 @@ Public Class clsORD
         Dim ar(), s, s2 As String, bUpdate As Boolean, j As Integer
         Dim VendorSmartPart As String, ErrMsg, sItemCode As String, dQty As Double
         Dim a As String = "xyz"
+        Dim sQuery As String
         '*************************************************************
         ' set oApplication with an initialized application object
         '*************************************************************
@@ -1286,7 +1288,11 @@ Public Class clsORD
             End If
 
             If UCase(sIntegration) = "PROCESSFORCE" Then
-                'Do nothing
+                'Set up named query                
+                iQCId = AddQueryCategory("z_PF_MFO")
+                sQuery = GetMFO_SQL()
+                AddQuery("Create Manufacturing Work Orders", sQuery, iQCId, False)
+
             Else
                 'Turn off PROCESSFORCE Menus
                 Try
@@ -1430,6 +1436,146 @@ Public Class clsORD
         End Try
 
     End Sub
+    Private Function AddQueryCategory(ByVal sCategoryName As String) As Integer
+        Dim oQ As SAPbobsCOM.QueryCategories, ID As Integer
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String, sCode As String
+
+        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+        oQ = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oQueryCategories)
+
+
+        sSQL = "SELECT ""CategoryId"" FROM OQCN WHERE ""CatName"" = " & EnQuote(sCategoryName)
+        rs.DoQuery(sSQL)
+        If rs.RecordCount > 0 Then
+            oQ.Browser.Recordset = rs
+            oQ.Browser.MoveFirst()
+            sCode = oQ.Code
+            ReleaseMDObject(oQ)
+            ReleaseMDObject(rs)
+            Return sCode
+
+        Else
+
+            oQ.Name = sCategoryName
+            Try
+                oQ.Add()
+                ID = oCompany.GetNewObjectKey
+                ReleaseMDObject(oQ)
+                Return ID
+            Catch
+                Dim ex As New Exception("AddQueryCategory Failed")
+                Throw ex
+            End Try
+
+        End If
+
+        ReleaseMDObject(oQ)
+        ReleaseMDObject(rs)
+
+
+    End Function
+    Private Function AddQuery(ByVal sQname As String, ByVal sQuery As String, ByVal iQCId As Integer, ByVal bReplace As Boolean) As Long
+
+        Dim oUQ As SAPbobsCOM.UserQueries, iRet As Integer, lQueryId As Long
+        Dim oFS As SAPbobsCOM.FormattedSearches, arS() As String, ierr As Integer, serr As String
+        Dim rs As SAPbobsCOM.Recordset, sSQL As String
+
+        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+        ReDim arS(1)
+
+        oUQ = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oUserQueries)
+        oFS = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oFormattedSearches)
+
+        sSQL = "Select ""IntrnalKey"" FROM OUQR WHERE ""QName"" = " + EnQuote(sQname) + " And ""QCategory"" = " + EnNumber(iQCId)
+        rs.DoQuery(sSQL)
+        If rs.RecordCount > 0 Then
+            If bReplace Then
+                'overwrite the query
+                lQueryId = rs.Fields.Item(0).Value
+                oUQ.Browser.Recordset = rs
+                oUQ.Query = sQuery
+                iRet = oUQ.Update()
+                If iRet <> 0 Then
+                    oCompany.GetLastError(ierr, serr)
+                    Dim ex As New Exception("Query Update Failed: " + sQname + " " + serr)
+                    Throw ex
+                End If
+            Else
+                'Just leave the query - do not overwrite
+            End If
+
+        Else
+            'Create query
+            oUQ.QueryDescription = sQname
+            oUQ.QueryCategory = iQCId
+            oUQ.Query = sQuery
+            iRet = oUQ.Add()
+            If iRet <> 0 Then
+                oCompany.GetLastError(ierr, serr)
+                Dim ex As New Exception("Query Add Failed: " + sQname + " " + serr)
+                Throw ex
+            Else
+                Dim s As String = oCompany.GetNewObjectKey
+                arS = s.Split(Chr(9))
+                lQueryId = CLng(arS(0))
+
+
+            End If
+        End If
+
+
+
+        ReleaseMDObject(oUQ)
+        ReleaseMDObject(rs)
+
+
+
+        Return lQueryId
+
+
+    End Function
+
+
+    Function EnQuote(ByVal s As String) As String
+
+        Dim strTemp As String
+
+        strTemp = Chr(39) + Trim$(s) + Chr(39)
+
+        EnQuote = strTemp
+
+    End Function
+    Function EnNumber(ByVal InNumber) As String
+
+        If Not IsNumeric(InNumber) Then
+            Call Err.Raise(vbObjectError, "EnNumber", "Error")
+        End If
+
+
+        EnNumber = Microsoft.VisualBasic.Format(InNumber, "")
+    End Function
+
+    Private Function GetMFO_SQL() As String
+        Dim sSQL
+
+        sSQL = "SELECT 'Y' ""Select"", T0.""DocNum"" ""Order"", T0.""DocEntry"" ""ID"", T0.""CardCode"" ""Customer"", T0.""CardName"" ""Name"", T0.""DocDate"" ""Date"", T0.""DocDueDate"" "
+        sSQL &= " FROM ORDR T0 Where T0.""DocStatus"" = 'O' and T0.""Confirmed"" = 'Y'"
+        sSQL &= " and Exists "
+        sSQL &= " ( "
+        sSQL &= " Select T1.""DocEntry"" "
+        sSQL &= " from RDR1 T1  "
+        sSQL &= " LEFT OUTER JOIN ""@CT_PF_MOR6""  T2  "
+        sSQL &= " ON T2.""U_DocEntry"" = T1.""DocEntry""  AND T1.""LineNum"" = T2.""U_LineNo"" "
+        sSQL &= " Where T1.""DocEntry"" = T0.""DocEntry"" and T1.""U_JC1CfgID""  <> '' and IFNULL(T2.""U_DocEntry"",0) = 0 "
+        sSQL &= " ) "
+
+
+        Return sSQL
+
+
+    End Function
+
     Private Function CheckVat() As Boolean
         Dim sSQL As String, rs As SAPbobsCOM.Recordset, bVat As Boolean
 
@@ -9630,16 +9776,18 @@ Next_Expanded_Item:
         oGrid = oForm.Items.Item("mView").Specific
         oDT = oGrid.DataTable
 
-        sSQL = "SELECT 'Y' ""Select"", T0.""DocNum"" ""Order"", T0.""DocEntry"" ""ID"", T0.""CardCode"" ""Customer"", T0.""CardName"" ""Name"", T0.""DocDate"" ""Date"", T0.""DocDueDate"" "
-        sSQL &= " FROM ORDR T0 Where T0.""DocStatus"" = 'O' and T0.""Confirmed"" = 'Y'"
-        sSQL &= " and Exists "
-        sSQL &= " ( "
-        sSQL &= " Select T1.""DocEntry"" "
-        sSQL &= " from RDR1 T1  "
-        sSQL &= " LEFT OUTER JOIN ""@CT_PF_MOR6""  T2  "
-        sSQL &= " ON T2.""U_DocEntry"" = T1.""DocEntry""  AND T1.""LineNum"" = T2.""U_LineNo"" "
-        sSQL &= " Where T1.""DocEntry"" = T0.""DocEntry"" and T1.""U_JC1CfgID""  <> '' and IFNULL(T2.""U_DocEntry"",0) = 0 "
-        sSQL &= " ) "
+        sSQL = GetUserQuery("Create Manufacturing Work Orders")
+
+        'sSQL = "SELECT 'Y' ""Select"", T0.""DocNum"" ""Order"", T0.""DocEntry"" ""ID"", T0.""CardCode"" ""Customer"", T0.""CardName"" ""Name"", T0.""DocDate"" ""Date"", T0.""DocDueDate"" "
+        'sSQL &= " FROM ORDR T0 Where T0.""DocStatus"" = 'O' and T0.""Confirmed"" = 'Y'"
+        'sSQL &= " and Exists "
+        'sSQL &= " ( "
+        'sSQL &= " Select T1.""DocEntry"" "
+        'sSQL &= " from RDR1 T1  "
+        'sSQL &= " LEFT OUTER JOIN ""@CT_PF_MOR6""  T2  "
+        'sSQL &= " ON T2.""U_DocEntry"" = T1.""DocEntry""  AND T1.""LineNum"" = T2.""U_LineNo"" "
+        'sSQL &= " Where T1.""DocEntry"" = T0.""DocEntry"" and T1.""U_JC1CfgID""  <> '' and IFNULL(T2.""U_DocEntry"",0) = 0 "
+        'sSQL &= " ) "
         oDT.ExecuteQuery(sSQL)
 
         For i = 0 To oGrid.Columns.Count - 1
@@ -9671,6 +9819,32 @@ Next_Expanded_Item:
 
 
     End Function
+    Private Function GetUserQuery(ByVal sQname As String, Optional ByVal sQtype As String = "") As String
+        Dim oUQ As SAPbobsCOM.UserQueries, iRet As Integer, lQueryId As Long, sSQL, sQuery As String
+        Dim rs As SAPbobsCOM.Recordset, sQCId As String
+
+        oUQ = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oUserQueries)
+
+        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+        sSQL = "SELECT ""QString"" FROM OUQR WHERE ""QName"" = '" + sQname + "'  AND ""QCategory"" = " + iQCId.ToString
+        rs.DoQuery(sSQL)
+        If rs.RecordCount > 0 Then
+            sQuery = rs.Fields.Item(0).Value
+            Return sQuery
+        Else
+
+            oApplication.SetStatusBarMessage("Query not found: " & sQname, SAPbouiCOM.BoMessageTime.bmt_Short, True)
+
+
+            'Dim ex As New Exception("Query not found: " & sQname)
+            'Throw ex
+        End If
+
+
+
+    End Function
+
     Public Function MFO_ItemEvent(oForm As SAPbouiCOM.Form, ByRef pVal As SAPbouiCOM.ItemEvent, ByRef BubbleEvent As Boolean)
         Dim uds As SAPbouiCOM.UserDataSource
         Dim oChk As SAPbouiCOM.CheckBox
