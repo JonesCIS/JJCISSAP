@@ -21,7 +21,7 @@ Imports System.Diagnostics
 Public Class B1ToCIS_WS
 
     Inherits System.Web.Services.WebService
-    '
+
     Private Const OP_GETCUSTOMERINFO As String = "GETCUSTOMERINFO"
     Private Const OP_GETFREIGHTCOST As String = "GETFREIGHTCOST"
     Private Const OP_VALIDATEADDRESS As String = "VALIDATEADDRESS"

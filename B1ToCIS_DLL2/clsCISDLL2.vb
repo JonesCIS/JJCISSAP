@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "19.13"
+    Public sVersion As String = "19.15"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -11449,7 +11449,7 @@ Next_item1:
         Dim oQuestion As New CIS_API.clsProductListQuestion
         Dim oQuestions() As CIS_API.clsProductListQuestion
         Dim sFieldName, sFieldValue As String
-        Dim bCISNotInBOM As Boolean
+        Dim bCISNotInBOM As Boolean, bNewQuestion As Boolean
         Dim fieldData As CIS_API.T_FIELDDATA
         Dim sCISPrice As String, dCISPrice As Double, FNAME As String
 
@@ -11543,6 +11543,7 @@ Next_item1:
 
                     End If
 
+                    bNewQuestion = True
                     For Each oProductListItem2 In oProducListQuestion.Contents 'the item list for this question
 
                         If oProductListItem2 Is Nothing Then
@@ -11670,9 +11671,15 @@ Next_item1:
 
 
                                                 Next
-                                                If sCompanyCustomized = "Mariner" Then
+
+                                                If sItemCode = "127027" Then
+                                                    sFieldName = ""
+                                                End If
+
+                                                If sCompanyCustomized = "Mariner" And bNewQuestion = True Then
                                                     If Not IsNothing(oProductListPartAggregateSegment) Then
                                                         'Custom Fields for Mariner
+                                                        'These fields are being copied to all items in the question and they need to be copied only to one!
                                                         ProductTreeLine("U_MA_CISSegment") = oProductListPartAggregateSegment.ItemDescription
                                                         For Each fieldData In oProductListPartAggregateSegment.ExtraFieldData
                                                             FNAME = UCase(fieldData.Name)
@@ -11698,7 +11705,7 @@ Next_item1:
 
                                                     End If
                                                 End If
-
+                                                bNewQuestion = False
 
                                             Catch ex As Exception
                                                 Throw ex
@@ -11786,8 +11793,7 @@ Next_item1:
 Next_Bom_Item:
 
                     Next
-
-
+                    bNewQuestion = False
             End Select
 
         Next
@@ -14825,6 +14831,10 @@ Next_Bom_Item:
                 'Set Order Tracer Flags
                 SetOrderTrackerFlags(oThisOrderBase, iBulkB1QTY, bEngineeringCustom)
 
+                If Not bPartsOK Then
+                    oThisOrderBase("U_OT_Unsch") = "N"
+                End If
+
                 oNewDocumentLines = oThisOrderBase("DocumentLines")
                 oDocumentAdditionalExpenses = oThisOrderBase("DocumentAdditionalExpenses")
 
@@ -14914,24 +14924,22 @@ Next_Bom_Item:
                     Throw ex1
                 End If
 
-                If iBulkB1QTY = 1 Then
-                    oJsonObj = HandleRAZProductionOrders(oQuoteHeader.QuoteId, sHeaderSmartPart)
-                Else
-                    'do not create production orders for bulk orders
-                End If
+
+                oJsonObj = HandleRAZProductionOrders(oQuoteHeader.QuoteId, sHeaderSmartPart, iBulkB1QTY)
 
 
-                'Set Flags Here?
-                'oThisOrderBase("U_OT_Eng") = "N"
-                'oThisOrderBase("U_OT_Seat") = "N"
-                'oThisOrderBase("U_OT_Fab") = "N"
-                'oThisOrderBase("U_OT_Sew") = "N"
-                'oThisOrderBase("U_OT_Sub") = "N"
-                'oThisOrderBase("U_OT_Workable") = "Y"
-                'oThisOrderBase("U_OT_Unsch") = "N"
-                'oThisOrderBase("U_OT_PrtShort") = "N"
 
-                aJsonArray = oJsonObj("value")
+                    'Set Flags Here?
+                    'oThisOrderBase("U_OT_Eng") = "N"
+                    'oThisOrderBase("U_OT_Seat") = "N"
+                    'oThisOrderBase("U_OT_Fab") = "N"
+                    'oThisOrderBase("U_OT_Sew") = "N"
+                    'oThisOrderBase("U_OT_Sub") = "N"
+                    'oThisOrderBase("U_OT_Workable") = "Y"
+                    'oThisOrderBase("U_OT_Unsch") = "N"
+                    'oThisOrderBase("U_OT_PrtShort") = "N"
+
+                    aJsonArray = oJsonObj("value")
 
                 For i2 = 0 To sBulkDocentry.Count - 1
                     oJsonOrder = aJsonArray(i2)
@@ -15044,9 +15052,9 @@ Next_Bom_Item:
     '    End Try
 
     'End Sub
-    Private Function HandleRAZProductionOrders(QuoteId As Integer, sHeaderSmartPart As String) As JsonObject
+    Private Function HandleRAZProductionOrders(QuoteId As Integer, sHeaderSmartPart As String, iBulkB1QTY As Integer) As JsonObject
         Dim sRequest, sQueryOption, smartPart, prodType As String, oJsonBody, oJsonObj, oJsonReturn, oneOrder, oJsonCount, oOneWO, JsParams As JsonObject, PWOArray, aOrderArray, aWOArray, aSubAssembliesArray As JsonArray, onePWO As JsonObject
-        Dim iDocEntry, iDocNum As Integer, bFound As Boolean, OnHand, IsCommited, Quantity, Available As Double
+        Dim iDocEntry, iDocNum As Integer, bFound As Boolean, OnHand, IsCommited, Quantity, Available As Double, sProdType As String
 
         Try
 
@@ -15066,24 +15074,38 @@ Next_Bom_Item:
             For Each oOneWO In PWOArray
 
                 smartPart = ""
+                sProdType = ""
                 If Not IsNothing(oOneWO("U_JC1SMTPT")) Then
                     smartPart = oOneWO("U_JC1SMTPT")
+                End If
+                If Not IsNothing(oOneWO("U_ProdType")) Then
+                    sProdType = oOneWO("U_ProdType")
                 End If
                 If smartPart <> "" Then
                     'always add smartpart PWO
                     'Regardless of whether engineering doc exists
                     aWOArray.Add(oOneWO)
                 Else
-                    Quantity = CDbl(oOneWO("Quantity").ToString)
-                    OnHand = CDbl(oOneWO("OnHand").ToString)
-                    IsCommited = CDbl(oOneWO("IsCommited").ToString)
-                    Available = OnHand - IsCommited
-                    Available = 3
-                    If Available <= 0 Then
+                    If iBulkB1QTY > 1 Then
+                        'create production work orders for bulk regardless of on hand
                         aWOArray.Add(oOneWO)
-                    ElseIf Quantity > Available Then
+                    ElseIf Left(sProdType, 6) = "Custom" Then
+                        'Always create work orders for Custom
                         aWOArray.Add(oOneWO)
+                    Else
+                        'Check on hand qty before creating production work order
+                        Quantity = CDbl(oOneWO("Quantity").ToString)
+                        OnHand = CDbl(oOneWO("OnHand").ToString)
+                        IsCommited = CDbl(oOneWO("IsCommited").ToString)
+                        Available = OnHand - IsCommited
+                        Available = 3
+                        If Available <= 0 Then
+                            aWOArray.Add(oOneWO)
+                        ElseIf Quantity > Available Then
+                            aWOArray.Add(oOneWO)
+                        End If
                     End If
+
                 End If
 
             Next
@@ -15276,7 +15298,10 @@ Next_Bom_Item:
                     oThisOrderBase("U_OT_Sew") = "Y"
                 ElseIf sProdType = "Custom Sub" Then
                     oThisOrderBase("U_OT_Sub") = "Y"
+                ElseIf sProdType = "Custom Accessory" Then
+                    oThisOrderBase("U_OT_Sub") = "Y"
                 ElseIf sProdType.StartsWith("Custom Seat") Then
+                    oThisOrderBase("U_OT_Seat") = "Y"
                     'Handle this item - Get smart part and notes
                     'get the next smartpart for this item from AllSmartParts
                     oneSmartPart = allSmartParts(iNextSmartPart)
