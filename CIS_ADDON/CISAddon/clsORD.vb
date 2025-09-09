@@ -5127,6 +5127,8 @@ Next_Field:
 
             oCombo = oForm.Items.Item("81").Specific
 
+
+
             sStatus = oCombo.Selected.Value
             If sStatus <> "6" Then
                 Exit Sub
@@ -6406,7 +6408,7 @@ Next_Field:
 
 
     End Sub
-    Private Sub PopulateComboBox(ByVal sFormUID As String, ByVal sCombo As String, ByVal sSQL As String, Optional ByVal sMatrix As String = "")
+    Private Sub PopulateComboBox(ByVal sFormUID As String, ByVal sCombo As String, ByVal sSQL As String, Optional ByVal sMatrix As String = "", Optional bDesc As Boolean = False)
         Dim rs As SAPbobsCOM.Recordset, oCombo As SAPbouiCOM.ComboBox, oForm As SAPbouiCOM.Form
         Dim oMatrix As SAPbouiCOM.Matrix, oVV As SAPbouiCOM.ValidValues, oCol As SAPbouiCOM.Column, v1 As String, v2 As String
 
@@ -6420,8 +6422,14 @@ Next_Field:
         If sMatrix = "" Then
             oCombo = oForm.Items.Item(sCombo).Specific
             Do While Not rs.EoF
-                v1 = rs.Fields.Item(0).Value
-                v2 = rs.Fields.Item(1).Value
+                If bDesc Then
+                    v1 = rs.Fields.Item(1).Value
+                    v2 = rs.Fields.Item(0).Value
+                Else
+                    v1 = rs.Fields.Item(0).Value
+                    v2 = rs.Fields.Item(1).Value
+                End If
+
                 Try
                     oCombo.ValidValues.Add(v1, v2)
                 Catch ex As Exception
@@ -9754,16 +9762,21 @@ Next_Expanded_Item:
     End Sub
     Private Function Load_MFO_Form() As SAPbouiCOM.Form
         Dim oForm As SAPbouiCOM.Form, sSQL As String, oEditTextCol As SAPbouiCOM.EditTextColumn, oChk As SAPbouiCOM.CheckBox
-        Dim oGrid As SAPbouiCOM.Grid, oDT As SAPbouiCOM.DataTable
+        Dim oGrid As SAPbouiCOM.Grid, oDT As SAPbouiCOM.DataTable, oCombo1 As SAPbouiCOM.ComboBox, oItem As SAPbouiCOM.Item
 
-        oForm = LoadForm("SQLViewer.srf", "JC1_CIS_20")
+        oForm = LoadForm("SQLViewerList.srf", "JC1_CIS_20")
         oForm.Title = "Create Mfg Orders"
 
+        oForm.DataSources.UserDataSources.Add("combo1", SAPbouiCOM.BoDataType.dt_SHORT_TEXT, 254)
+        oCombo1 = oForm.Items.Item("combo1").Specific
+        oCombo1.DataBind.SetBound(True, "", "combo1")
+
+        PopulateComboBox(oForm.UniqueID, "combo1", "SELECT t1.""IntrnalKey"", T1.""QName"" FROM OQCN T0 INNER JOIN OUQR T1 ON T1.""QCategory"" = T0.""CategoryId"" Where T0.""CatName"" = 'z_PF_MFO'", "", True)
         oDT = oForm.DataSources.DataTables.Add("tblDocuments")
         oGrid = oForm.Items.Item("mView").Specific
         oGrid.DataTable = oDT
 
-        oForm = RefreshMFOForm(oForm)
+        'oForm = RefreshMFOForm(oForm)
 
         Return oForm
 
@@ -9771,23 +9784,23 @@ Next_Expanded_Item:
     Private Function RefreshMFOForm(oForm As SAPbouiCOM.Form) As SAPbouiCOM.Form
 
         Dim oGrid As SAPbouiCOM.Grid, i As Integer, oEditTextCol As SAPbouiCOM.EditTextColumn, oChk As SAPbouiCOM.CheckBox
-        Dim sSQL As String, oDT As SAPbouiCOM.DataTable
+        Dim sSQL As String, oDT As SAPbouiCOM.DataTable, oComboBox As SAPbouiCOM.ComboBox, sQname As String
+
+
+
+        oComboBox = oForm.Items.Item("combo1").Specific
+        Try
+            sQname = oComboBox.Selected.Value
+        Catch ex As Exception
+            sQname = "Create Manufacturing Work Orders"
+        End Try
+
 
         oGrid = oForm.Items.Item("mView").Specific
         oDT = oGrid.DataTable
 
-        sSQL = GetUserQuery("Create Manufacturing Work Orders")
+        sSQL = GetUserQueryByName(sQname)
 
-        'sSQL = "SELECT 'Y' ""Select"", T0.""DocNum"" ""Order"", T0.""DocEntry"" ""ID"", T0.""CardCode"" ""Customer"", T0.""CardName"" ""Name"", T0.""DocDate"" ""Date"", T0.""DocDueDate"" "
-        'sSQL &= " FROM ORDR T0 Where T0.""DocStatus"" = 'O' and T0.""Confirmed"" = 'Y'"
-        'sSQL &= " and Exists "
-        'sSQL &= " ( "
-        'sSQL &= " Select T1.""DocEntry"" "
-        'sSQL &= " from RDR1 T1  "
-        'sSQL &= " LEFT OUTER JOIN ""@CT_PF_MOR6""  T2  "
-        'sSQL &= " ON T2.""U_DocEntry"" = T1.""DocEntry""  AND T1.""LineNum"" = T2.""U_LineNo"" "
-        'sSQL &= " Where T1.""DocEntry"" = T0.""DocEntry"" and T1.""U_JC1CfgID""  <> '' and IFNULL(T2.""U_DocEntry"",0) = 0 "
-        'sSQL &= " ) "
         oDT.ExecuteQuery(sSQL)
 
         For i = 0 To oGrid.Columns.Count - 1
@@ -9819,6 +9832,32 @@ Next_Expanded_Item:
 
 
     End Function
+    Private Function GetUserQueryByName(ByVal sQname As String) As String
+        Dim oUQ As SAPbobsCOM.UserQueries, iRet As Integer, lQueryId As Long, sSQL, sQuery As String
+        Dim rs As SAPbobsCOM.Recordset, sQCId As String
+
+        oUQ = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oUserQueries)
+
+        rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+        sSQL = "SELECT ""QString"" FROM OUQR WHERE ""QName"" = '" + sQname + "'"
+        rs.DoQuery(sSQL)
+        If rs.RecordCount > 0 Then
+            sQuery = rs.Fields.Item(0).Value
+            Return sQuery
+        Else
+
+            oApplication.SetStatusBarMessage("Query not found: " & sQname, SAPbouiCOM.BoMessageTime.bmt_Short, True)
+
+
+            'Dim ex As New Exception("Query not found: " & sQname)
+            'Throw ex
+        End If
+
+
+
+    End Function
+
     Private Function GetUserQuery(ByVal sQname As String, Optional ByVal sQtype As String = "") As String
         Dim oUQ As SAPbobsCOM.UserQueries, iRet As Integer, lQueryId As Long, sSQL, sQuery As String
         Dim rs As SAPbobsCOM.Recordset, sQCId As String
@@ -9846,8 +9885,9 @@ Next_Expanded_Item:
     End Function
 
     Public Function MFO_ItemEvent(oForm As SAPbouiCOM.Form, ByRef pVal As SAPbouiCOM.ItemEvent, ByRef BubbleEvent As Boolean)
-        Dim uds As SAPbouiCOM.UserDataSource
+        Dim uds As SAPbouiCOM.UserDataSource, sDescription As String
         Dim oChk As SAPbouiCOM.CheckBox
+        Dim oCombo As SAPbouiCOM.ComboBox
 
         If pVal.Before_Action = True Then
 
@@ -9868,6 +9908,16 @@ Next_Expanded_Item:
                         SelectCol(oForm, uds.Value)
 
                 End Select
+
+            ElseIf pVal.EventType = SAPbouiCOM.BoEventTypes.et_COMBO_SELECT Then
+                oCombo = oForm.Items.Item("combo1").Specific
+                If Not IsNothing(oCombo.Selected) Then
+
+                    sDescription = oCombo.Selected.Description
+                    RefreshMFOForm(oForm)
+
+                End If
+
 
             End If
 
@@ -9958,6 +10008,8 @@ Next_Expanded_Item:
                 Catch ex As Exception
                     sMsg = "MFO Error: Order: " & sDocNum & " Line Nbr: " & (i + 1).ToString & " " & ex.Message
                     oApplication.SetStatusBarMessage(sMsg, SAPbouiCOM.BoMessageTime.bmt_Short, True)
+                    Dim ex1 As New Exception(sMsg)
+                    Throw ex1
                 End Try
 
             Next
