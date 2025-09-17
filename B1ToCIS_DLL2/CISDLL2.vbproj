@@ -184,6 +184,9 @@
     <None Include="Web References\CIS_API\clsGetProductListResponse.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
+    <None Include="Web References\CIS_API\clsGetQuestionListResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
     <None Include="Web References\CIS_API\clsGetQuoteAttachmentResponse.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
@@ -265,10 +268,10 @@
     <WebReferences Include="Web References\" />
   </ItemGroup>
   <ItemGroup>
-    <WebReferenceUrl Include="https://raz.quotebuilder.us//webservices/cis_api5.asmx">
+    <WebReferenceUrl Include="https://Sapb1qb.cisuat2.com/webservices/cis_api5.asmx">
       <UrlBehavior>Dynamic</UrlBehavior>
       <RelPath>Web References\CIS_API\</RelPath>
-      <UpdateFromURL>https://raz.quotebuilder.us//webservices/cis_api5.asmx</UpdateFromURL>
+      <UpdateFromURL>https://Sapb1qb.cisuat2.com/webservices/cis_api5.asmx</UpdateFromURL>
       <ServiceLocationURL>
       </ServiceLocationURL>
       <CachedDynamicPropName>

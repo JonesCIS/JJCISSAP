@@ -140,6 +140,8 @@ Namespace CIS_API
         
         Private GetAccessTokenOperationCompleted As System.Threading.SendOrPostCallback
         
+        Private GetQuoteQuestionListOperationCompleted As System.Threading.SendOrPostCallback
+        
         Private useDefaultCredentialsSetExplicitly As Boolean
         
         '''<remarks/>
@@ -339,6 +341,9 @@ Namespace CIS_API
         
         '''<remarks/>
         Public Event GetAccessTokenCompleted As GetAccessTokenCompletedEventHandler
+        
+        '''<remarks/>
+        Public Event GetQuoteQuestionListCompleted As GetQuoteQuestionListCompletedEventHandler
         
         '''<remarks/>
         <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
@@ -1766,6 +1771,34 @@ Namespace CIS_API
             If (Not (Me.GetAccessTokenCompletedEvent) Is Nothing) Then
                 Dim invokeArgs As System.Web.Services.Protocols.InvokeCompletedEventArgs = CType(arg,System.Web.Services.Protocols.InvokeCompletedEventArgs)
                 RaiseEvent GetAccessTokenCompleted(Me, New GetAccessTokenCompletedEventArgs(invokeArgs.Results, invokeArgs.Error, invokeArgs.Cancelled, invokeArgs.UserState))
+            End If
+        End Sub
+        
+        '''<remarks/>
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetQuoteQuestionList", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        Public Function GetQuoteQuestionList(ByVal iQuote As Integer, ByVal optionList() As String) As clsGetQuestionListResponse
+            Dim results() As Object = Me.Invoke("GetQuoteQuestionList", New Object() {iQuote, optionList})
+            Return CType(results(0),clsGetQuestionListResponse)
+        End Function
+        
+        '''<remarks/>
+        Public Overloads Sub GetQuoteQuestionListAsync(ByVal iQuote As Integer, ByVal optionList() As String)
+            Me.GetQuoteQuestionListAsync(iQuote, optionList, Nothing)
+        End Sub
+        
+        '''<remarks/>
+        Public Overloads Sub GetQuoteQuestionListAsync(ByVal iQuote As Integer, ByVal optionList() As String, ByVal userState As Object)
+            If (Me.GetQuoteQuestionListOperationCompleted Is Nothing) Then
+                Me.GetQuoteQuestionListOperationCompleted = AddressOf Me.OnGetQuoteQuestionListOperationCompleted
+            End If
+            Me.InvokeAsync("GetQuoteQuestionList", New Object() {iQuote, optionList}, Me.GetQuoteQuestionListOperationCompleted, userState)
+        End Sub
+        
+        Private Sub OnGetQuoteQuestionListOperationCompleted(ByVal arg As Object)
+            If (Not (Me.GetQuoteQuestionListCompletedEvent) Is Nothing) Then
+                Dim invokeArgs As System.Web.Services.Protocols.InvokeCompletedEventArgs = CType(arg,System.Web.Services.Protocols.InvokeCompletedEventArgs)
+                RaiseEvent GetQuoteQuestionListCompleted(Me, New GetQuoteQuestionListCompletedEventArgs(invokeArgs.Results, invokeArgs.Error, invokeArgs.Cancelled, invokeArgs.UserState))
             End If
         End Sub
         
@@ -4262,6 +4295,10 @@ Namespace CIS_API
         
         Private userDiscountPercentField As Decimal
         
+        Private smartPart2Field As String
+        
+        Private smartDescription2Field As String
+        
         '''<remarks/>
         Public Property QuoteProductId() As Integer
             Get
@@ -4561,6 +4598,26 @@ Namespace CIS_API
                 Me.userDiscountPercentField = value
             End Set
         End Property
+        
+        '''<remarks/>
+        Public Property SmartPart2() As String
+            Get
+                Return Me.smartPart2Field
+            End Get
+            Set
+                Me.smartPart2Field = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property SmartDescription2() As String
+            Get
+                Return Me.smartDescription2Field
+            End Get
+            Set
+                Me.smartDescription2Field = value
+            End Set
+        End Property
     End Class
     
     '''<remarks/>
@@ -4709,6 +4766,14 @@ Namespace CIS_API
         Private expandedSubItemPathIdField As String
         
         Private productResponsibilityField As QuoteProductResponsibility
+        
+        Private parentItemNameField As String
+        
+        Private parentItemIdField As String
+        
+        Private isBOMField As String
+        
+        Private isPOField As String
         
         '''<remarks/>
         Public Property QuoteProductId() As Integer
@@ -5029,6 +5094,46 @@ Namespace CIS_API
                 Me.productResponsibilityField = value
             End Set
         End Property
+        
+        '''<remarks/>
+        Public Property ParentItemName() As String
+            Get
+                Return Me.parentItemNameField
+            End Get
+            Set
+                Me.parentItemNameField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property ParentItemId() As String
+            Get
+                Return Me.parentItemIdField
+            End Get
+            Set
+                Me.parentItemIdField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property IsBOM() As String
+            Get
+                Return Me.isBOMField
+            End Get
+            Set
+                Me.isBOMField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property IsPO() As String
+            Get
+                Return Me.isPOField
+            End Get
+            Set
+                Me.isPOField = value
+            End Set
+        End Property
     End Class
     
     '''<remarks/>
@@ -5220,7 +5325,8 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9032.0"),  _
+    <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsQuestionAnswerList)),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9032.0"),  _
      System.SerializableAttribute(),  _
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code"),  _
@@ -5301,6 +5407,16 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9032.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
+    Partial Public Class clsQuestionAnswerList
+        Inherits clsProductList
+    End Class
+    
+    '''<remarks/>
     <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsQuotePackageExt)),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9032.0"),  _
      System.SerializableAttribute(),  _
@@ -5324,6 +5440,8 @@ Namespace CIS_API
         Private loadErrorField As String
         
         Private extraDataField As String
+        
+        Private questionAnswerListField As clsQuestionAnswerList
         
         '''<remarks/>
         Public Property quote() As clsQuote
@@ -5402,6 +5520,16 @@ Namespace CIS_API
             End Get
             Set
                 Me.extraDataField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property questionAnswerList() As clsQuestionAnswerList
+            Get
+                Return Me.questionAnswerListField
+            End Get
+            Set
+                Me.questionAnswerListField = value
             End Set
         End Property
     End Class
@@ -7483,6 +7611,9 @@ Namespace CIS_API
         REVISE
         
         '''<remarks/>
+        PRESUBMIT
+        
+        '''<remarks/>
         REVIEW
         
         '''<remarks/>
@@ -7490,6 +7621,9 @@ Namespace CIS_API
         
         '''<remarks/>
         SUBMIT
+        
+        '''<remarks/>
+        PROCESSING
         
         '''<remarks/>
         ORDER
@@ -7700,6 +7834,9 @@ Namespace CIS_API
         
         '''<remarks/>
         LoadDeleted
+        
+        '''<remarks/>
+        LoadQuestionAnswerList
     End Enum
     
     '''<remarks/>
@@ -9711,7 +9848,8 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsCopyConfigurationResponse)),  _
+    <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetQuestionListResponse)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsCopyConfigurationResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsCreateConfigurationFromTemplateDataResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetConfigurationTemplateDataResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsContactQueryResponse)),  _
@@ -9780,6 +9918,28 @@ Namespace CIS_API
             End Get
             Set
                 Me.messageField = value
+            End Set
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9032.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
+    Partial Public Class clsGetQuestionListResponse
+        Inherits clsApiResponse
+        
+        Private questionListField As clsQuestionAnswerList
+        
+        '''<remarks/>
+        Public Property questionList() As clsQuestionAnswerList
+            Get
+                Return Me.questionListField
+            End Get
+            Set
+                Me.questionListField = value
             End Set
         End Property
     End Class
@@ -12344,6 +12504,33 @@ Namespace CIS_API
             Get
                 Me.RaiseExceptionIfNecessary
                 Return CType(Me.results(0),clsAccessTokenResponse)
+            End Get
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.8.9032.0")>  _
+    Public Delegate Sub GetQuoteQuestionListCompletedEventHandler(ByVal sender As Object, ByVal e As GetQuoteQuestionListCompletedEventArgs)
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.8.9032.0"),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code")>  _
+    Partial Public Class GetQuoteQuestionListCompletedEventArgs
+        Inherits System.ComponentModel.AsyncCompletedEventArgs
+        
+        Private results() As Object
+        
+        Friend Sub New(ByVal results() As Object, ByVal exception As System.Exception, ByVal cancelled As Boolean, ByVal userState As Object)
+            MyBase.New(exception, cancelled, userState)
+            Me.results = results
+        End Sub
+        
+        '''<remarks/>
+        Public ReadOnly Property Result() As clsGetQuestionListResponse
+            Get
+                Me.RaiseExceptionIfNecessary
+                Return CType(Me.results(0),clsGetQuestionListResponse)
             End Get
         End Property
     End Class

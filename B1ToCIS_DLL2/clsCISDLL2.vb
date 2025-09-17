@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "19.17"
+    Public sVersion As String = "19.19"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -171,6 +171,8 @@ Public Class clsCISDLL2
     Public bFirstLineConfig As Boolean
     Private bRAZChair As Boolean
     Private sRAZ_OrderType As String
+    Public oQuotePackage As CIS_API.clsQuotePackage
+    Public sQuestionsAnswers As String
 
     Public Enum CISAPIEncrType
         NONE
@@ -654,14 +656,12 @@ Public Class clsCISDLL2
             'oProductList = oConfigResponse.productList
             oProducListConfig = oProductList.Contents(0)
 
-
             bSingleItemBOM = CheckSingleItemBOM(oProducListConfig, oAggregate, sBOM, dQty, LinePrice, dTotPrice, DescriptionOverwrite, Nothing)
             If bSingleItemBOM Then
                 GoTo WriteOneLine
             End If
 
             'HandleVendorSmartPart(oProducListConfig, "SEG1")
-
 
             dictItemLabels = getDictLabels(oProducListConfig)
 
@@ -4630,7 +4630,7 @@ Curr_return:
         Dim sPaymentType, sCCName, sCC_CVV As String
         Dim sIsDeleted As String
         Dim arCEC(), InternalSerialNum, sStoreState As String
-        Dim oQuotePackage As CIS_API.clsQuotePackage
+
         Dim oQuoteHeader As CIS_API.clsQuote
         Dim oQuoteProductList As CIS_API.clsProductList
         Dim oQuoteResponse As CIS_API.clsGetQuoteResponse
@@ -6159,37 +6159,30 @@ return_success:
     End Function
 
     Public Function GetCIS_Quote_SL(iQuote As Integer, ByRef oQuoteResponse As CIS_API.clsGetQuoteResponse, ByRef oQuotePackage As CIS_API.clsQuotePackage, ByRef oQuoteHeader As CIS_API.clsQuote, ByRef oQuoteProductList As CIS_API.clsProductList) As CIS_API.CIS_API5
-        Dim sStr As String
+        Dim sStr As String, optionList() As String
         Dim Msg As String = ""
         'Dim oClientFieldValues() As CIS_API.DictionaryEntry
-
-
+        Dim options As New List(Of String)
+        If sCompanyCustomized = "PLASTPRO" Then
+            options.Add("LoadQuestionAnswerList")
+            optionList = options.ToArray
+        End If
 
         'Call the Web Service Here
         Try
 
-            Try
-                oQuoteResponse = oCIS_API.GetQuote(iQuote, Nothing)
-                If oQuoteResponse.success = True Then
-                    oQuotePackage = oQuoteResponse.quotePackage
-                    oQuoteHeader = oQuotePackage.quote
-                    oQuoteProductList = oQuotePackage.productList
-                    'oClientFieldValues = oQuoteHeader.ClientFieldValues()
-                    Return oCIS_API
-                Else
-                    sStr = oQuoteResponse.message
-                    Dim ex1 As New Exception(sStr)
-                    Throw ex1
-                End If
-
-
-
-            Catch ex As Exception
-                sStr = ex.Message
+            oQuoteResponse = oCIS_API.GetQuote(iQuote, optionList)
+            If oQuoteResponse.success = True Then
+                oQuotePackage = oQuoteResponse.quotePackage
+                oQuoteHeader = oQuotePackage.quote
+                oQuoteProductList = oQuotePackage.productList
+                'oClientFieldValues = oQuoteHeader.ClientFieldValues()
+                Return oCIS_API
+            Else
+                sStr = oQuoteResponse.message
                 Dim ex1 As New Exception(sStr)
                 Throw ex1
-            End Try
-
+            End If
 
             Return oCIS_API
 
@@ -9764,6 +9757,13 @@ WriteOneLine:
             sResList = ""
             bCISNotInBOM = False
             dTotPriceAlternate = 0
+            If sCompanyCustomized = "PLASTPRO" Then
+                sQuestionsAnswers = getQuestionsAnswers(oProducListConfig.QuoteProductId)
+            Else
+                sQuestionsAnswers = ""
+            End If
+
+
 
             For Each oProductListItem In oProducListConfigContents 'oProducListConfig.Contents 'oContents
                 QuestionIDTag = ""
@@ -10360,6 +10360,10 @@ Skip_no_Contents:
                 'USTC_PopulateJSUDFArray(oProducListConfig, jsUDFArray)
 
                 sLoc = "47"
+
+                If sCompanyCustomized = "PLASTPRO" Then
+                    sAnswerText = sQuestionsAnswers
+                End If
                 '
 
                 If bCreate = False Then
@@ -10465,6 +10469,8 @@ Skip_no_Contents:
                         sFirstItemGroup = sItemGroup
                     End If
                     CreateOrUpdateBOM_OITM(oCompany, sBOM, oProducListConfig.SmartPart, sDescription, sFirstItemGroup, sPlanningSystem, ManageSerial, ManageBatch, sJC1BOM, bIntegration, sIntegration, sBomType, sBomWhse, sAnswerText, jsUDFArray, False, UOMGroup, sUOM, sSmartpartDesc, oProducListConfig)
+
+
 
                     'Create the BOM
                     sLoc = "80"
@@ -11061,10 +11067,32 @@ Next_item1:
                     End If
                 End If
 
-                'If checking by for smartpart dupe then look up by smartpart and get the itemcode.
-                'Items?$select=ItemCode&$filter=startswith(U_JC1BOM,';ItemId:A00004;Quantity:1') and ItemCode eq 'CBM1000001'
+
+                If sCompanyCustomized = "PLASTPRO" Then
+                    'If a matching BOM exists then use it. 
+                    sCommand = "ProductTrees?$select=TreeCode&$filter=startswith(U_JC1Answr,'" & sQuestionsAnswers.Trim & "')"
+                    jsObj = Get_PostJson("GET", sCommand)
+                    Try
+                        jsItems = jsObj("value")
+                        If jsItems.Count > 0 Then
+                            jsItem = jsItems(0)
+                            sBOM = jsItem("TreeCode")
+                            Return True
+                        Else
+                            sBOM = ""
+                            Return False
+                        End If
+                    Catch ex As Exception
+                        sBOM = ""
+                        Return False
+
+                    End Try
+
+                End If
+
                 sCommand = "Items?$select=ItemCode&$filter=startswith(U_JC1BOM,'" & sJC1BOM.Trim & "')"
-                If sItemCode.Trim <> "" Then
+                If sItemCode.Trim <> "" Then '
+                    'If checking by for smartpart dupe then look up by smartpart and get the itemcode.
                     sCommand &= " and ItemCode eq '" & sItemCode.Trim & "'"
                 End If
 
@@ -11126,6 +11154,37 @@ Next_item1:
             Throw ex1
         End Try
     End Function
+    Private Function getQuestionsAnswers(quoteProductId As Integer) As String
+        Dim oProductListItem As CIS_API.clsProductListItem, sLineText As String, sAllText As String
+        Dim questionPart As CIS_API.clsProductListPartQuestion, sb As StringBuilder, bFirst As Boolean
+
+        Try
+            bFirst = True
+            sb = New StringBuilder
+
+            For Each oProductListItem In oQuotePackage.questionAnswerList.Contents
+                If oProductListItem.Type = CIS_API.ProductListItemType.QUESTIONPART_TYPE Then
+                    questionPart = oProductListItem
+                    If questionPart.QuoteProductId = quoteProductId Then
+                        If bFirst = True Then
+                            bFirst = False
+                        Else
+                            sb.Append(";")
+                        End If
+                        sLineText = questionPart.Text
+                        sb.Append(sLineText)
+                    End If
+                End If
+            Next
+
+            Return sb.ToString
+
+        Catch ex As Exception
+            Return ""
+            'no problem just skip
+        End Try
+
+    End Function
     Private Sub CheckSmartPartProductList(sItemCode As String, sJC1BOM As String, oCompany As SAPbobsCOM.Company, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), bIntegration As Boolean, sIntegration As String, sBOMType As String, dQtyDivide As Decimal, sDescription As String)
         Dim sSQL, sJC1BOMNew As String, rs As SAPbobsCOM.Recordset, sBOM
         Dim iRet, ierr As Integer, sErr As String, bFound As Boolean, i, c As Integer
@@ -11148,7 +11207,9 @@ Next_item1:
                 Exit Sub
             End If
 
-            If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "PROCAMED" Or sBOMSmtPt = "DUPECHECK" Then
+            If sCompanyCustomized = "PLASTPRO" Then
+                bBOM_OK = GetItemByJC1BOM(oCompany, sJC1BOM, sBOM, sItemCode, oProducListConfig)
+            ElseIf sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "PROCAMED" Or sBOMSmtPt = "DUPECHECK" Then
                 bBOM_OK = True
 
                 ar = oProducListConfig.SmartPart.Trim.Split("-")
@@ -11225,6 +11286,7 @@ Next_item1:
                     sMethod = "POST"
                     sBody = "ProductTrees"
                 End If
+                jsBOM("U_JC1Answr") = sQuestionsAnswers
                 oJson = Get_PostJson(sMethod, sBody, jsBOM.ToString)
             Else
 
@@ -12789,6 +12851,7 @@ Next_Bom_Item:
                     jsBom("PriceList") = sBomDfltPrc.ToString
                 End If
                 jsBom("U_JC1CfgID") = oProducListConfig.ConfigId
+                jsBom("U_JC1Answr") = sQuestionsAnswers
 
                 Select Case sBomType
                     Case "Sales"
@@ -14929,17 +14992,17 @@ Next_Bom_Item:
 
 
 
-                    'Set Flags Here?
-                    'oThisOrderBase("U_OT_Eng") = "N"
-                    'oThisOrderBase("U_OT_Seat") = "N"
-                    'oThisOrderBase("U_OT_Fab") = "N"
-                    'oThisOrderBase("U_OT_Sew") = "N"
-                    'oThisOrderBase("U_OT_Sub") = "N"
-                    'oThisOrderBase("U_OT_Workable") = "Y"
-                    'oThisOrderBase("U_OT_Unsch") = "N"
-                    'oThisOrderBase("U_OT_PrtShort") = "N"
+                'Set Flags Here?
+                'oThisOrderBase("U_OT_Eng") = "N"
+                'oThisOrderBase("U_OT_Seat") = "N"
+                'oThisOrderBase("U_OT_Fab") = "N"
+                'oThisOrderBase("U_OT_Sew") = "N"
+                'oThisOrderBase("U_OT_Sub") = "N"
+                'oThisOrderBase("U_OT_Workable") = "Y"
+                'oThisOrderBase("U_OT_Unsch") = "N"
+                'oThisOrderBase("U_OT_PrtShort") = "N"
 
-                    aJsonArray = oJsonObj("value")
+                aJsonArray = oJsonObj("value")
 
                 For i2 = 0 To sBulkDocentry.Count - 1
                     oJsonOrder = aJsonArray(i2)
