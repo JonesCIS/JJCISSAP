@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "19.19"
+    Public sVersion As String = "19.20"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -6051,7 +6051,7 @@ return_success:
         'Dim CISKey, CISUser, CISPwd, CIS_APIUrl As String
         Dim creds As New CIS_API.UserCredentials
         Dim AESCreds As New CIS_API.APICredentials
-        Dim CISUserEncrypted As String, CISPwdEncrypted As String, sTestUrl As String = "https://garyplattqb.cisuat2.com/webservices/cis_api5.asmx"
+        'Dim CISUserEncrypted As String, CISPwdEncrypted As String, sTestUrl As String = "https://garyplattqb.cisuat2.com/webservices/cis_api5.asmx"
         Dim oJ As JsonObject, bSkip As Boolean
         'Dim oCompanyService As SAPbobsCOM.CompanyService
         'Dim oPathAdmin As SAPbobsCOM.PathAdmin, sValue As String
@@ -6157,7 +6157,6 @@ return_success:
         Return oCIS_API
 
     End Function
-
     Public Function GetCIS_Quote_SL(iQuote As Integer, ByRef oQuoteResponse As CIS_API.clsGetQuoteResponse, ByRef oQuotePackage As CIS_API.clsQuotePackage, ByRef oQuoteHeader As CIS_API.clsQuote, ByRef oQuoteProductList As CIS_API.clsProductList) As CIS_API.CIS_API5
         Dim sStr As String, optionList() As String
         Dim Msg As String = ""
@@ -7914,10 +7913,16 @@ InvalidCustomer:
 
     End Function
     Public Function GetCIS_Configuration(oCompany As SAPbobsCOM.Company, sCID As String, ByRef oConfigResponse As CIS_API.clsGetProductListResponse) As CIS_API.CIS_API5
-        Dim sStr As String
+        Dim sStr, optionList() As String
         Dim Msg As String = ""
+        Dim options As New List(Of String)
+        Dim questionListResponse As CIS_API.clsGetQuestionListResponse
+
 
         Try
+
+
+
             If IsNothing(oCompany) Then
                 'Do Nothing - oCIS_API is already initialized
             Else
@@ -7929,6 +7934,8 @@ InvalidCustomer:
 
 
             If oConfigResponse.success = True Then
+
+
                 Return oCIS_API
             Else
                 sStr = oConfigResponse.message
@@ -9757,13 +9764,22 @@ WriteOneLine:
             sResList = ""
             bCISNotInBOM = False
             dTotPriceAlternate = 0
+            Dim options As List(Of String), optionList() As String
+            Dim questionListResponse As CIS_API.clsGetQuestionListResponse
             If sCompanyCustomized = "PLASTPRO" Then
-                sQuestionsAnswers = getQuestionsAnswers(oProducListConfig.QuoteProductId)
+                'get the config answerlist here
+                If IsNothing(oQuotePackage) Then
+                    options = New List(Of String)
+                    options.Add("LoadQuestionAnswerList")
+                    optionList = options.ToArray
+                    questionListResponse = oCIS_API.GetConfigQuestionList(oProducListConfig.ConfigId, optionList)
+                    sQuestionsAnswers = getQuestionsAnswers(0, questionListResponse.questionList)
+                Else
+                    sQuestionsAnswers = getQuestionsAnswers(oProducListConfig.QuoteProductId, oQuotePackage.questionAnswerList)
+                End If
             Else
                 sQuestionsAnswers = ""
             End If
-
-
 
             For Each oProductListItem In oProducListConfigContents 'oProducListConfig.Contents 'oContents
                 QuestionIDTag = ""
@@ -11154,18 +11170,19 @@ Next_item1:
             Throw ex1
         End Try
     End Function
-    Private Function getQuestionsAnswers(quoteProductId As Integer) As String
+    Private Function getQuestionsAnswers(quoteProductId As Integer, questionAnswerList As CIS_API.clsQuestionAnswerList) As String
         Dim oProductListItem As CIS_API.clsProductListItem, sLineText As String, sAllText As String
         Dim questionPart As CIS_API.clsProductListPartQuestion, sb As StringBuilder, bFirst As Boolean
-
+        '.oQuotePackage.questionAnswerList.
         Try
             bFirst = True
             sb = New StringBuilder
 
-            For Each oProductListItem In oQuotePackage.questionAnswerList.Contents
+            For Each oProductListItem In questionAnswerList.Contents
                 If oProductListItem.Type = CIS_API.ProductListItemType.QUESTIONPART_TYPE Then
                     questionPart = oProductListItem
-                    If questionPart.QuoteProductId = quoteProductId Then
+                    If questionPart.QuoteProductId = quoteProductId Or quoteProductId = 0 Then
+                        'if 0 then this list is coming from the configuration so no need to filter
                         If bFirst = True Then
                             bFirst = False
                         Else

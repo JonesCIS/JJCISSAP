@@ -142,6 +142,8 @@ Namespace CIS_API
         
         Private GetQuoteQuestionListOperationCompleted As System.Threading.SendOrPostCallback
         
+        Private GetConfigQuestionListOperationCompleted As System.Threading.SendOrPostCallback
+        
         Private useDefaultCredentialsSetExplicitly As Boolean
         
         '''<remarks/>
@@ -344,6 +346,9 @@ Namespace CIS_API
         
         '''<remarks/>
         Public Event GetQuoteQuestionListCompleted As GetQuoteQuestionListCompletedEventHandler
+        
+        '''<remarks/>
+        Public Event GetConfigQuestionListCompleted As GetConfigQuestionListCompletedEventHandler
         
         '''<remarks/>
         <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
@@ -1799,6 +1804,34 @@ Namespace CIS_API
             If (Not (Me.GetQuoteQuestionListCompletedEvent) Is Nothing) Then
                 Dim invokeArgs As System.Web.Services.Protocols.InvokeCompletedEventArgs = CType(arg,System.Web.Services.Protocols.InvokeCompletedEventArgs)
                 RaiseEvent GetQuoteQuestionListCompleted(Me, New GetQuoteQuestionListCompletedEventArgs(invokeArgs.Results, invokeArgs.Error, invokeArgs.Cancelled, invokeArgs.UserState))
+            End If
+        End Sub
+        
+        '''<remarks/>
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetConfigQuestionList", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        Public Function GetConfigQuestionList(ByVal sConfigId As String, ByVal optionList() As String) As clsGetQuestionListResponse
+            Dim results() As Object = Me.Invoke("GetConfigQuestionList", New Object() {sConfigId, optionList})
+            Return CType(results(0),clsGetQuestionListResponse)
+        End Function
+        
+        '''<remarks/>
+        Public Overloads Sub GetConfigQuestionListAsync(ByVal sConfigId As String, ByVal optionList() As String)
+            Me.GetConfigQuestionListAsync(sConfigId, optionList, Nothing)
+        End Sub
+        
+        '''<remarks/>
+        Public Overloads Sub GetConfigQuestionListAsync(ByVal sConfigId As String, ByVal optionList() As String, ByVal userState As Object)
+            If (Me.GetConfigQuestionListOperationCompleted Is Nothing) Then
+                Me.GetConfigQuestionListOperationCompleted = AddressOf Me.OnGetConfigQuestionListOperationCompleted
+            End If
+            Me.InvokeAsync("GetConfigQuestionList", New Object() {sConfigId, optionList}, Me.GetConfigQuestionListOperationCompleted, userState)
+        End Sub
+        
+        Private Sub OnGetConfigQuestionListOperationCompleted(ByVal arg As Object)
+            If (Not (Me.GetConfigQuestionListCompletedEvent) Is Nothing) Then
+                Dim invokeArgs As System.Web.Services.Protocols.InvokeCompletedEventArgs = CType(arg,System.Web.Services.Protocols.InvokeCompletedEventArgs)
+                RaiseEvent GetConfigQuestionListCompleted(Me, New GetConfigQuestionListCompletedEventArgs(invokeArgs.Results, invokeArgs.Error, invokeArgs.Cancelled, invokeArgs.UserState))
             End If
         End Sub
         
@@ -4775,6 +4808,10 @@ Namespace CIS_API
         
         Private isPOField As String
         
+        Private tagField As String
+        
+        Private tagItemNumberField As String
+        
         '''<remarks/>
         Public Property QuoteProductId() As Integer
             Get
@@ -5132,6 +5169,26 @@ Namespace CIS_API
             End Get
             Set
                 Me.isPOField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property Tag() As String
+            Get
+                Return Me.tagField
+            End Get
+            Set
+                Me.tagField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property TagItemNumber() As String
+            Get
+                Return Me.tagItemNumberField
+            End Get
+            Set
+                Me.tagItemNumberField = value
             End Set
         End Property
     End Class
@@ -12517,6 +12574,33 @@ Namespace CIS_API
      System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.ComponentModel.DesignerCategoryAttribute("code")>  _
     Partial Public Class GetQuoteQuestionListCompletedEventArgs
+        Inherits System.ComponentModel.AsyncCompletedEventArgs
+        
+        Private results() As Object
+        
+        Friend Sub New(ByVal results() As Object, ByVal exception As System.Exception, ByVal cancelled As Boolean, ByVal userState As Object)
+            MyBase.New(exception, cancelled, userState)
+            Me.results = results
+        End Sub
+        
+        '''<remarks/>
+        Public ReadOnly Property Result() As clsGetQuestionListResponse
+            Get
+                Me.RaiseExceptionIfNecessary
+                Return CType(Me.results(0),clsGetQuestionListResponse)
+            End Get
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.8.9032.0")>  _
+    Public Delegate Sub GetConfigQuestionListCompletedEventHandler(ByVal sender As Object, ByVal e As GetConfigQuestionListCompletedEventArgs)
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.8.9032.0"),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code")>  _
+    Partial Public Class GetConfigQuestionListCompletedEventArgs
         Inherits System.ComponentModel.AsyncCompletedEventArgs
         
         Private results() As Object

@@ -902,6 +902,8 @@
               <s:element minOccurs="0" maxOccurs="1" name="ParentItemId" type="s:string" />
               <s:element minOccurs="0" maxOccurs="1" name="IsBOM" type="s:string" />
               <s:element minOccurs="0" maxOccurs="1" name="IsPO" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="Tag" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="TagItemNumber" type="s:string" />
             </s:sequence>
           </s:extension>
         </s:complexContent>
@@ -2404,6 +2406,21 @@
           </s:extension>
         </s:complexContent>
       </s:complexType>
+      <s:element name="GetConfigQuestionList">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="sConfigId" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="optionList" type="tns:ArrayOfString" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetConfigQuestionListResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetConfigQuestionListResult" type="tns:clsGetQuestionListResponse" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
     </s:schema>
     <s:schema elementFormDefault="qualified" targetNamespace="http://CISBuilder/Reporting">
       <s:complexType name="clsReportPackage">
@@ -2935,6 +2952,15 @@
   <wsdl:message name="GetQuoteQuestionListAPICredentials">
     <wsdl:part name="APICredentials" element="tns:APICredentials" />
   </wsdl:message>
+  <wsdl:message name="GetConfigQuestionListSoapIn">
+    <wsdl:part name="parameters" element="tns:GetConfigQuestionList" />
+  </wsdl:message>
+  <wsdl:message name="GetConfigQuestionListSoapOut">
+    <wsdl:part name="parameters" element="tns:GetConfigQuestionListResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetConfigQuestionListAPICredentials">
+    <wsdl:part name="APICredentials" element="tns:APICredentials" />
+  </wsdl:message>
   <wsdl:portType name="CIS_API5">
     <wsdl:operation name="GetVersion">
       <wsdl:input message="tns:GetVersionSoapIn" />
@@ -3143,6 +3169,10 @@
     <wsdl:operation name="GetQuoteQuestionList">
       <wsdl:input message="tns:GetQuoteQuestionListSoapIn" />
       <wsdl:output message="tns:GetQuoteQuestionListSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetConfigQuestionList">
+      <wsdl:input message="tns:GetConfigQuestionListSoapIn" />
+      <wsdl:output message="tns:GetConfigQuestionListSoapOut" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="CIS_API5" type="tns:CIS_API5">
@@ -3667,6 +3697,16 @@
         <soap:body use="literal" />
       </wsdl:output>
     </wsdl:operation>
+    <wsdl:operation name="GetConfigQuestionList">
+      <soap:operation soapAction="http://CISBuilder/CIS_API5/GetConfigQuestionList" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+        <soap:header message="tns:GetConfigQuestionListAPICredentials" part="APICredentials" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
   </wsdl:binding>
   <wsdl:binding name="CIS_API51" type="tns:CIS_API5">
     <soap12:binding transport="http://schemas.xmlsoap.org/soap/http" />
@@ -4185,6 +4225,16 @@
       <wsdl:input>
         <soap12:body use="literal" />
         <soap12:header message="tns:GetQuoteQuestionListAPICredentials" part="APICredentials" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetConfigQuestionList">
+      <soap12:operation soapAction="http://CISBuilder/CIS_API5/GetConfigQuestionList" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+        <soap12:header message="tns:GetConfigQuestionListAPICredentials" part="APICredentials" use="literal" />
       </wsdl:input>
       <wsdl:output>
         <soap12:body use="literal" />
