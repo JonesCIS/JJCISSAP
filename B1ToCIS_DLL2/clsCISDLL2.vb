@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "19.20"
+    Public sVersion As String = "19.21"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -8768,6 +8768,9 @@ InvalidCustomer:
                                 sAltWH = ""
                             End If
 
+
+                            HandleProductNotes(oProducListConfig, i)
+
                             HandleOneLineAggregateSL(oOrderJS, oThisLine, oProducListItem, bFirstLine, "", sAltWH, 0, oQuoteHeader)
                             'Check for number of template lines 
                             checkTemplateLines(oOrderJS, oProducListItem)
@@ -8788,13 +8791,11 @@ InvalidCustomer:
                             bFirstLineConfig = True
                             sHeaderSmartPart = oProducListConfig.SmartPart
                         End If
-                        'Store all smartparts/configurations in an array for later'If i = 1 Then
-                        oOneSmartPart = New JsonObject
-                        oOneSmartPart("SmartPart") = oProducListConfig.SmartPart
-                        oOneSmartPart("LineNumber") = (i - 1).ToString
-                        oOneSmartPart("Notes") = ""
 
-                        allSmartParts.Add(oOneSmartPart)
+                        If sCompanyCustomized = "RAZ" Then
+                            HandleProductNotes(oProducListConfig, i)
+
+                        End If
 
                         sModelTag = oProducListConfig.ModelTag1
                         sModelTag2 = oProducListConfig.ModelTag2
@@ -9126,6 +9127,17 @@ Next_line:
         End Try
 
 
+
+    End Sub
+    Private Sub HandleProductNotes(oProducListConfig As CIS_API.clsProductListConfig, i As Integer)
+
+        'Store all smartparts/configurations in an array for later'If i = 1 Then
+        oOneSmartPart = New JsonObject
+        oOneSmartPart("Key") = oProducListConfig.QuoteProductId.ToString
+        oOneSmartPart("SmartPart") = oProducListConfig.SmartPart
+        oOneSmartPart("LineNumber") = (i - 1).ToString
+        oOneSmartPart("Notes") = ""
+        allSmartParts.Add(oOneSmartPart)
 
     End Sub
     Private Function GetProductSpecs(ConfigId As String) As String
@@ -15338,10 +15350,14 @@ Next_Bom_Item:
     End Function
     Private Function SetOrderTrackerFlags(ByRef oThisOrderBase As JsonObject, iBulkB1Qty As Integer, bEngineeringCustom As Boolean) As JsonArray
         Dim DocumentLines As JsonArray, DocumentLine As JsonObject, i As Integer
-        Dim sItemCode, sORstatement, sORstatement2, sRequest, sTreeType, sProdType, sMsg, sORStatementSubAssemblies As String
+        Dim sItemCode, sORstatement, sORstatement2, sRequest, sTreeType, sProdType, sMsg, sORStatementSubAssemblies, sQuoteProductId As String
         Dim oJsonReturn, oJsonWO, oJsBody, oJSSubAssembly, oJsItem, oneWO, oItem, oProducTree, oneSmartPart, oneProductTree, oneResult As JsonObject, iRecCount As Integer
         Dim oItemArray, oProducTreeArray, oJSAssemblyArray, jsResultsArray As JsonArray, j, k, iDraftDocEntry As Integer, bEngineeringDoc, bCustomSeating As Boolean
         Dim ThisSmartPart, TheseNotes As String, iNextLine, iNextSmartPart As Integer, oThisOrderLine, OneSmartPartItem, JsParams As JsonObject
+
+        'The smart part code is still messed up
+        'The for seats the smartpart must be populated and the notes
+        'For stand alone items only the notes need to be populated
 
 
         Try
@@ -15362,9 +15378,24 @@ Next_Bom_Item:
             JsParams("ParamList") = "docID=" & iDraftDocEntry.ToString '"ParamList": "docID=28"
             oJsonReturn = Get_PostJson("POST", "SQLQueries('JC1OrderTracker')/List", JsParams.ToString, "", 200, False)
             jsResultsArray = oJsonReturn("value")
+            ThisSmartPart = ""
             For Each oneResult In jsResultsArray
                 sItemCode = oneResult("ItemCode")
                 sTreeType = oneResult("TreeType")
+                sQuoteProductId = oneResult("U_JC1_CIS_Id")
+                'Find the correct document line
+                DocumentLine = Nothing
+                For k = iNextLine To DocumentLines.Count - 1
+                    DocumentLine = DocumentLines(k)
+                    If sQuoteProductId = DocumentLine("U_JC1_CIS_Id") Then
+                        DocumentLine = DocumentLines(k)
+                    End If
+                Next
+                If IsNothing(DocumentLine) Then
+                    Dim ex1 As New Exception(" No Document Line Found for CIS quoteproductid: " & sQuoteProductId)
+                    Throw ex1
+                End If
+                oneSmartPart = getSmartOnePart(sQuoteProductId)
                 If IsNothing(sTreeType) Then
                     sTreeType = ""
                 End If
@@ -15382,31 +15413,25 @@ Next_Bom_Item:
                     oThisOrderBase("U_OT_Sub") = "Y"
                 ElseIf sProdType.StartsWith("Custom Seat") Then
                     oThisOrderBase("U_OT_Seat") = "Y"
-                    'Handle this item - Get smart part and notes
-                    'get the next smartpart for this item from AllSmartParts
-                    oneSmartPart = allSmartParts(iNextSmartPart)
                     ThisSmartPart = oneSmartPart("SmartPart")
-                    TheseNotes = oneSmartPart("Notes")
+                    DocumentLine("U_JC1SMTPT") = ThisSmartPart
                     bEngineeringDoc = CheckEngineeringDoc(ThisSmartPart)
                     If bEngineeringDoc Then
                         'if no engineering doc then wo
                     Else
                         oThisOrderBase("U_OT_Eng") = "Y"
                     End If
-                    'Update the order line itself with smart part And notes
-                    'Find the first custom seating item after  - e.g. ZCSeatP  if it exists And update it
-                    For k = iNextLine To DocumentLines.Count - 1
-                        DocumentLine = DocumentLines(k)
-                        If sItemCode = DocumentLine("ItemCode") Then
-                            DocumentLine("U_JC1SMTPT") = ThisSmartPart
-                            DocumentLine("U_JC1Answr") = TheseNotes
-                            GoTo nextItem
-                        End If
-                    Next
+
 nextItem:
                     iNextSmartPart += 1
                     iNextLine = k + 1
 
+                End If
+
+                'Handle this item   notes
+                If Not IsNothing(oneSmartPart) Then
+                    TheseNotes = oneSmartPart("Notes")
+                    DocumentLine("U_JC1Answr") = TheseNotes
                 End If
             Next
 
@@ -15539,6 +15564,22 @@ nextItem:
             Dim ex1 As New Exception(sMsg)
             Throw ex1
         End Try
+
+    End Function
+    Private Function getSmartOnePart(sQuoteProductId As String) As JsonObject
+        Dim smartPartArray As JsonArray, oneSmartPart As JsonObject, i As Integer
+        i = 0
+
+        smartPartArray = allSmartParts("Value")
+        For Each oneSmartPart In smartPartArray
+            If oneSmartPart("Key") = sQuoteProductId Then
+                Return oneSmartPart
+            End If
+        Next
+
+        oneSmartPart = Nothing
+
+        Return oneSmartPart
 
     End Function
     Private Function CheckIfCustomSeating(jsCustomSeatingArray As JsonArray, DocumentLine As JsonObject, OneSmartPartItem As JsonObject, ByRef oThisOrderBase As JsonObject, ByRef WOList As JsonArray, ByRef iNextLine As Integer) As Boolean
