@@ -15,7 +15,7 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 
 Public Class clsCISDLL2
-    Public sVersion As String = "19.21"
+    Public sVersion As String = "19.22"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -5079,7 +5079,7 @@ Curr_return:
                             'skip attachment errors for now for OnRite
                         ElseIf sCompanyCustomized = "RAZ" Then
                             tMsg = " t0.3.1 " & sCompanyCustomized
-                            'skip attachment errors for now for OnRite
+                            'skip attachment errors for now for "RAZ"
                         Else
                             tMsg = " t0.3.2 - Attachment Error " & sCompanyCustomized & " "
                             'Throw ex
@@ -11065,7 +11065,7 @@ Next_item1:
         End Try
     End Function
     Public Function GetItemByJC1BOM(oCompany As SAPbobsCOM.Company, sJC1BOM As String, ByRef sBOM As String, sItemCode As String, oProducListConfig As CIS_API.clsProductListConfig) As Boolean
-        Dim sSQL As String, rs As SAPbobsCOM.Recordset, sSmartPart As String
+        Dim sSQL As String, rs As SAPbobsCOM.Recordset, sSmartPart, sEncoded As String
         Dim sCommand As String, jsObj, jsItem As JsonObject, jsItems As JsonArray
 
         Try
@@ -11098,7 +11098,9 @@ Next_item1:
 
                 If sCompanyCustomized = "PLASTPRO" Then
                     'If a matching BOM exists then use it. 
-                    sCommand = "ProductTrees?$select=TreeCode&$filter=startswith(U_JC1Answr,'" & sQuestionsAnswers.Trim & "')"
+                    'This section will return either true or false and following code will be skipped
+                    sEncoded = sQuestionsAnswers.Replace("'", "''")
+                    sCommand = "ProductTrees?$select=TreeCode&$filter=startswith(U_JC1Answr,'" & sEncoded & "')"
                     jsObj = Get_PostJson("GET", sCommand)
                     Try
                         jsItems = jsObj("value")
@@ -11198,9 +11200,11 @@ Next_item1:
                         If bFirst = True Then
                             bFirst = False
                         Else
-                            sb.Append(";")
+                            'sb.Append(";")
                         End If
                         sLineText = questionPart.Text
+                        sLineText = Replace(sLineText, vbLf, "")
+                        sLineText = sLineText & vbLf
                         sb.Append(sLineText)
                     End If
                 End If
