@@ -1,9 +1,15 @@
+C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\runtimes\linux\native\brolib_x64.so
+C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\runtimes\linux\native\brolib_x86.so
+C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\runtimes\osx\native\brolib_x64.dylib
+C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\runtimes\win\native\brolib_x64.dll
+C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\runtimes\win\native\brolib_x86.dll
 C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\CISAddon.exe.config
 C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\CISAddon.exe
 C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\CISAddon.pdb
 C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\CISAddon.xml
 C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\CISDLL2.dll
 C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\Jayrock.Json.dll
+C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\Brotli.Core.dll
 C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\CISDLL2.pdb
 C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\CISDLL2.xml
 C:\Users\mel\git\cis_source1\CIS_ADDON\CISAddon\bin\CISDLL2.dll.config

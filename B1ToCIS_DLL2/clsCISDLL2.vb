@@ -13,9 +13,13 @@ Imports Jayrock.Json
 Imports Jayrock.Json.Conversion
 Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
+Imports Brotli
+
+
+
 
 Public Class clsCISDLL2
-    Public sVersion As String = "19.22"
+    Public sVersion As String = "19.23"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -173,6 +177,9 @@ Public Class clsCISDLL2
     Private sRAZ_OrderType As String
     Public oQuotePackage As CIS_API.clsQuotePackage
     Public sQuestionsAnswers As String
+    Public sQuestionsHash As String
+    Public GenericAuthKey As String = "D05E9CCD32419D48F988F1E8987BB1F4A161CEF8E379B424FA60670058FC3652"
+    Public GenericCryptKey As String = "F722F7F03A8CDEC3DC5CA7662DA82F7214C79504D6ED0FAB207F31E8DA078FB0"
 
     Public Enum CISAPIEncrType
         NONE
@@ -9785,9 +9792,9 @@ WriteOneLine:
                     options.Add("LoadQuestionAnswerList")
                     optionList = options.ToArray
                     questionListResponse = oCIS_API.GetConfigQuestionList(oProducListConfig.ConfigId, optionList)
-                    sQuestionsAnswers = getQuestionsAnswers(0, questionListResponse.questionList)
+                    getQuestionsAnswers(0, questionListResponse.questionList)
                 Else
-                    sQuestionsAnswers = getQuestionsAnswers(oProducListConfig.QuoteProductId, oQuotePackage.questionAnswerList)
+                    getQuestionsAnswers(oProducListConfig.QuoteProductId, oQuotePackage.questionAnswerList)
                 End If
             Else
                 sQuestionsAnswers = ""
@@ -10390,6 +10397,8 @@ Skip_no_Contents:
                 sLoc = "47"
 
                 If sCompanyCustomized = "PLASTPRO" Then
+                    'sQuestionsAnswers = sQuestionsAnswers.Replace("''", "\'")
+                    'sQuestionsAnswers = sQuestionsAnswers.Replace("''", "'")
                     sAnswerText = sQuestionsAnswers
                 End If
                 '
@@ -11065,7 +11074,7 @@ Next_item1:
         End Try
     End Function
     Public Function GetItemByJC1BOM(oCompany As SAPbobsCOM.Company, sJC1BOM As String, ByRef sBOM As String, sItemCode As String, oProducListConfig As CIS_API.clsProductListConfig) As Boolean
-        Dim sSQL As String, rs As SAPbobsCOM.Recordset, sSmartPart, sEncoded As String
+        Dim sSQL As String, rs As SAPbobsCOM.Recordset, sSmartPart, sAnswr As String
         Dim sCommand As String, jsObj, jsItem As JsonObject, jsItems As JsonArray
 
         Try
@@ -11099,8 +11108,10 @@ Next_item1:
                 If sCompanyCustomized = "PLASTPRO" Then
                     'If a matching BOM exists then use it. 
                     'This section will return either true or false and following code will be skipped
-                    sEncoded = sQuestionsAnswers.Replace("'", "''")
-                    sCommand = "ProductTrees?$select=TreeCode&$filter=startswith(U_JC1Answr,'" & sEncoded & "')"
+                    'sEncoded = sQuestionsAnswers.Replace("'", "''")
+                    'sQuestionsAnswers = HttpUtility.UrlEncode(sQuestionsAnswers)
+                    sCommand = "ProductTrees?$select=TreeCode&$filter=startswith(U_JC1Hash,'" & sQuestionsHash.Substring(0, 253) & "')"
+                    'sCommand = "ProductTrees?$filter=TreeCode eq 'CBM1000293'"
                     jsObj = Get_PostJson("GET", sCommand)
                     Try
                         jsItems = jsObj("value")
@@ -11185,8 +11196,9 @@ Next_item1:
         End Try
     End Function
     Private Function getQuestionsAnswers(quoteProductId As Integer, questionAnswerList As CIS_API.clsQuestionAnswerList) As String
-        Dim oProductListItem As CIS_API.clsProductListItem, sLineText As String, sAllText As String
+        Dim oProductListItem As CIS_API.clsProductListItem, sLineText As String, sAllText, sReturn As String
         Dim questionPart As CIS_API.clsProductListPartQuestion, sb As StringBuilder, bFirst As Boolean
+        Dim sDblQt As String = Chr(34) & Chr(34), sQt As String = Chr(34)
         '.oQuotePackage.questionAnswerList.
         Try
             bFirst = True
@@ -11210,13 +11222,47 @@ Next_item1:
                 End If
             Next
 
-            Return sb.ToString
+            sQuestionsAnswers = sb.ToString.Trim
+            sQuestionsHash = CompressAndHashTo255(sQuestionsAnswers)
+
+            Return sQuestionsAnswers
 
         Catch ex As Exception
             Return ""
             'no problem just skip
         End Try
 
+    End Function
+    Function CompressAndHashTo255(input As String) As String
+        ' Step 1: Compress with Brotli
+        Dim inputBytes As Byte() = Encoding.UTF8.GetBytes(input)
+        Dim compressedBytes As Byte()
+        Dim MemoryStream As New MemoryStream()
+        Dim brotliStream As New BrotliStream(MemoryStream, CompressionMode.Compress, 11)
+
+
+        brotliStream.Write(inputBytes, 0, inputBytes.Length)
+        brotliStream.Flush() ' Explicitly flush to ensure data is written
+        compressedBytes = MemoryStream.ToArray()
+
+        ' Step 2: Convert to hex
+        Dim hexString As String = BitConverter.ToString(compressedBytes).Replace("-", "").ToLower()
+
+        ' Step 3: Create SHA256 hash (64 chars)
+        Dim sha256 As SHA256 = SHA256.Create()
+        Dim hashBytes As Byte() = sha256.ComputeHash(Encoding.UTF8.GetBytes(hexString))
+        Dim hashString As String = BitConverter.ToString(hashBytes).Replace("-", "").ToLower()
+
+        ' Step 4: Pad to 255 chars with first char of hash
+        Return hashString.PadRight(255, hashString(0))
+    End Function
+
+    Function StringToHex(input As String) As String
+        Dim hexString As New System.Text.StringBuilder
+        For Each c As Char In input
+            hexString.Append(Asc(c).ToString("X2"))
+        Next
+        Return hexString.ToString()
     End Function
     Private Sub CheckSmartPartProductList(sItemCode As String, sJC1BOM As String, oCompany As SAPbobsCOM.Company, oProducListConfig As CIS_API.clsProductListConfig, oContents As CIS_API.clsProductListQuestion(), bIntegration As Boolean, sIntegration As String, sBOMType As String, dQtyDivide As Decimal, sDescription As String)
         Dim sSQL, sJC1BOMNew As String, rs As SAPbobsCOM.Recordset, sBOM
@@ -11319,8 +11365,12 @@ Next_item1:
                     sMethod = "POST"
                     sBody = "ProductTrees"
                 End If
+                If sCompanyCustomized = "PLASTPRO" Then
+                    jsBOM("U_JC1Answr") = sQuestionsHash
+                End If
                 jsBOM("U_JC1Answr") = sQuestionsAnswers
-                oJson = Get_PostJson(sMethod, sBody, jsBOM.ToString)
+
+
             Else
 
                 ''''Copy the lines to the Bom
@@ -12885,51 +12935,54 @@ Next_Bom_Item:
                 End If
                 jsBom("U_JC1CfgID") = oProducListConfig.ConfigId
                 jsBom("U_JC1Answr") = sQuestionsAnswers
+                If sCompanyCustomized = "PLASTPRO" Then
+                    jsBom("U_JC1Hash") = sQuestionsHash.Substring(0, 254)
+                End If
 
                 Select Case sBomType
-                    Case "Sales"
-                        jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iSalesTree.ToString
-                    Case "Assembly"
-                        jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iAssemblyTree.ToString
-                    Case "Template"
-                        jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iTemplateTree.ToString
-                    Case Else 'Production
-                        jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iProductionTree.ToString
-                End Select
+                        Case "Sales"
+                            jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iSalesTree.ToString
+                        Case "Assembly"
+                            jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iAssemblyTree.ToString
+                        Case "Template"
+                            jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iTemplateTree.ToString
+                        Case Else 'Production
+                            jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iProductionTree.ToString
+                    End Select
 
-                If bIntegration = True Then
-                    If sIntegration = "ProductionOne" Then
-                        jsBom("U_NBS_Lot") = "N"
-                        jsBom("U_NBS_OutDays") = "0"
-                        jsBom("U_NBS_DwgFile") = ""
-                        jsBom("U_NBS_ECNRev") = ""
-                        jsBom("U_NBS_MaxLineNum") = ""
+                    If bIntegration = True Then
+                        If sIntegration = "ProductionOne" Then
+                            jsBom("U_NBS_Lot") = "N"
+                            jsBom("U_NBS_OutDays") = "0"
+                            jsBom("U_NBS_DwgFile") = ""
+                            jsBom("U_NBS_ECNRev") = ""
+                            jsBom("U_NBS_MaxLineNum") = ""
+                        End If
                     End If
-                End If
 
-                If bBOMDebug Then SetStatusBarMessage(oApplication, "HandleBOMItemsSL ")
-                HandleBOMItemsSL(jsBom, oProducListConfig, oContents, bIntegration, sIntegration, oCompany, dQtyDivide, False)
+                    If bBOMDebug Then SetStatusBarMessage(oApplication, "HandleBOMItemsSL ")
+                    HandleBOMItemsSL(jsBom, oProducListConfig, oContents, bIntegration, sIntegration, oCompany, dQtyDivide, False)
 
-                sErr = jsBom.ToString
-                sBody = jsBom.ToString
+                    sErr = jsBom.ToString
+                    sBody = jsBom.ToString
 
 
-                If sCompanyCustomized = "LUXWALL" Then
-                    'sBody = sBody.Replace("pit_Item", "itItems")
-                End If
+                    If sCompanyCustomized = "LUXWALL" Then
+                        'sBody = sBody.Replace("pit_Item", "itItems")
+                    End If
 
-                'IF BOM exists then patch else Post
+                    'IF BOM exists then patch else Post
 
-                Try
-                    jsresult = Get_PostJson("POST", "ProductTrees", sBody)
-                Catch ex As Exception
-                    'Probably already exists so PATCH
-                    jsresult = Get_PostJson("PATCH", "ProductTrees('" & sBom & "')", sBody)
-                End Try
+                    Try
+                        jsresult = Get_PostJson("POST", "ProductTrees", sBody)
+                    Catch ex As Exception
+                        'Probably already exists so PATCH
+                        jsresult = Get_PostJson("PATCH", "ProductTrees('" & sBom & "')", sBody)
+                    End Try
 
-            Else
+                Else
 
-                CreateBOMHeader(oBOM, sBom)
+                    CreateBOMHeader(oBOM, sBom)
                 oBOM = oCompany.GetBusinessObject(BoObjectTypes.oProductTrees)
                 oBOM.Quantity = 1
                 oBOM.TreeCode = sBom

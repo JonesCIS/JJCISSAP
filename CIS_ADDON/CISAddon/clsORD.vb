@@ -541,6 +541,7 @@ Public Class clsORD
                     addField("OITT", "JC1CfgXM", "Configuration XML", db_Memo, 100000000, st_None, "", "", "")
                     addField("OITT", "JC1CfgID", "Configuration ID", db_Alpha, 254, st_None, "", "", "")
                     addField("OITT", "JC1Answr", "Configuration Answers", db_Memo, 100000000, st_None, "", "", "")
+                    addField("OITT", "JC1Hash", "Configuration Answers", db_Alpha, 254, st_None, "", "", "")
                     addField("ITT1", "JC1_Comments", "CIS Comments", db_Memo, 100000000, st_None, "", "", "")
                     addField("ITT1", "JC1_CISPrice", "CIS Price", db_Alpha, 50, st_None, "", "", "")
                     addField("OCRN", "JC1_CIS_Curr", "CIS Currency Locale", db_Alpha, 30, st_None, "", "", "")

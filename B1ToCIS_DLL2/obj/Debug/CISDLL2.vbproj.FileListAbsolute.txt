@@ -66,10 +66,16 @@ E:\GitLocalRepo\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.vbproj.CopyComplete
 E:\GitLocalRepo\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.dll
 E:\GitLocalRepo\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.xml
 E:\GitLocalRepo\cis_source1\B1ToCIS_DLL2\obj\Debug\CISDLL2.pdb
+C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\bin\Debug\runtimes\linux\native\brolib_x64.so
+C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\bin\Debug\runtimes\linux\native\brolib_x86.so
+C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\bin\Debug\runtimes\osx\native\brolib_x64.dylib
+C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\bin\Debug\runtimes\win\native\brolib_x64.dll
+C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\bin\Debug\runtimes\win\native\brolib_x86.dll
 C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\bin\Debug\CISDLL2.dll.config
 C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\bin\Debug\CISDLL2.dll
 C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\bin\Debug\CISDLL2.pdb
 C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\bin\Debug\CISDLL2.xml
+C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\bin\Debug\Brotli.Core.dll
 C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\bin\Debug\Jayrock.Json.dll
 C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\obj\Debug\Interop.SAPbobsCOM.dll
 C:\Users\mel\git\cis_source1\B1ToCIS_DLL2\obj\Debug\Interop.SAPbouiCOM.dll
