@@ -19,7 +19,7 @@ Imports Brotli
 
 
 Public Class clsCISDLL2
-    Public sVersion As String = "19.23"
+    Public sVersion As String = "19.24"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
