@@ -144,6 +144,10 @@ Namespace CIS_API
         
         Private GetConfigQuestionListOperationCompleted As System.Threading.SendOrPostCallback
         
+        Private GetQuoteConfigCustomDataOperationCompleted As System.Threading.SendOrPostCallback
+        
+        Private GetConfigCustomDataOperationCompleted As System.Threading.SendOrPostCallback
+        
         Private useDefaultCredentialsSetExplicitly As Boolean
         
         '''<remarks/>
@@ -349,6 +353,12 @@ Namespace CIS_API
         
         '''<remarks/>
         Public Event GetConfigQuestionListCompleted As GetConfigQuestionListCompletedEventHandler
+        
+        '''<remarks/>
+        Public Event GetQuoteConfigCustomDataCompleted As GetQuoteConfigCustomDataCompletedEventHandler
+        
+        '''<remarks/>
+        Public Event GetConfigCustomDataCompleted As GetConfigCustomDataCompletedEventHandler
         
         '''<remarks/>
         <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
@@ -1832,6 +1842,62 @@ Namespace CIS_API
             If (Not (Me.GetConfigQuestionListCompletedEvent) Is Nothing) Then
                 Dim invokeArgs As System.Web.Services.Protocols.InvokeCompletedEventArgs = CType(arg,System.Web.Services.Protocols.InvokeCompletedEventArgs)
                 RaiseEvent GetConfigQuestionListCompleted(Me, New GetConfigQuestionListCompletedEventArgs(invokeArgs.Results, invokeArgs.Error, invokeArgs.Cancelled, invokeArgs.UserState))
+            End If
+        End Sub
+        
+        '''<remarks/>
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetQuoteConfigCustomData", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        Public Function GetQuoteConfigCustomData(ByVal iQuote As Integer, ByVal optionList() As String) As clsGetConfigCustomDataResponse
+            Dim results() As Object = Me.Invoke("GetQuoteConfigCustomData", New Object() {iQuote, optionList})
+            Return CType(results(0),clsGetConfigCustomDataResponse)
+        End Function
+        
+        '''<remarks/>
+        Public Overloads Sub GetQuoteConfigCustomDataAsync(ByVal iQuote As Integer, ByVal optionList() As String)
+            Me.GetQuoteConfigCustomDataAsync(iQuote, optionList, Nothing)
+        End Sub
+        
+        '''<remarks/>
+        Public Overloads Sub GetQuoteConfigCustomDataAsync(ByVal iQuote As Integer, ByVal optionList() As String, ByVal userState As Object)
+            If (Me.GetQuoteConfigCustomDataOperationCompleted Is Nothing) Then
+                Me.GetQuoteConfigCustomDataOperationCompleted = AddressOf Me.OnGetQuoteConfigCustomDataOperationCompleted
+            End If
+            Me.InvokeAsync("GetQuoteConfigCustomData", New Object() {iQuote, optionList}, Me.GetQuoteConfigCustomDataOperationCompleted, userState)
+        End Sub
+        
+        Private Sub OnGetQuoteConfigCustomDataOperationCompleted(ByVal arg As Object)
+            If (Not (Me.GetQuoteConfigCustomDataCompletedEvent) Is Nothing) Then
+                Dim invokeArgs As System.Web.Services.Protocols.InvokeCompletedEventArgs = CType(arg,System.Web.Services.Protocols.InvokeCompletedEventArgs)
+                RaiseEvent GetQuoteConfigCustomDataCompleted(Me, New GetQuoteConfigCustomDataCompletedEventArgs(invokeArgs.Results, invokeArgs.Error, invokeArgs.Cancelled, invokeArgs.UserState))
+            End If
+        End Sub
+        
+        '''<remarks/>
+        <System.Web.Services.Protocols.SoapHeaderAttribute("APICredentialsValue"),  _
+         System.Web.Services.Protocols.SoapDocumentMethodAttribute("http://CISBuilder/CIS_API5/GetConfigCustomData", RequestNamespace:="http://CISBuilder/CIS_API5", ResponseNamespace:="http://CISBuilder/CIS_API5", Use:=System.Web.Services.Description.SoapBindingUse.Literal, ParameterStyle:=System.Web.Services.Protocols.SoapParameterStyle.Wrapped)>  _
+        Public Function GetConfigCustomData(ByVal configId As String, ByVal optionList() As String) As clsGetConfigCustomDataResponse
+            Dim results() As Object = Me.Invoke("GetConfigCustomData", New Object() {configId, optionList})
+            Return CType(results(0),clsGetConfigCustomDataResponse)
+        End Function
+        
+        '''<remarks/>
+        Public Overloads Sub GetConfigCustomDataAsync(ByVal configId As String, ByVal optionList() As String)
+            Me.GetConfigCustomDataAsync(configId, optionList, Nothing)
+        End Sub
+        
+        '''<remarks/>
+        Public Overloads Sub GetConfigCustomDataAsync(ByVal configId As String, ByVal optionList() As String, ByVal userState As Object)
+            If (Me.GetConfigCustomDataOperationCompleted Is Nothing) Then
+                Me.GetConfigCustomDataOperationCompleted = AddressOf Me.OnGetConfigCustomDataOperationCompleted
+            End If
+            Me.InvokeAsync("GetConfigCustomData", New Object() {configId, optionList}, Me.GetConfigCustomDataOperationCompleted, userState)
+        End Sub
+        
+        Private Sub OnGetConfigCustomDataOperationCompleted(ByVal arg As Object)
+            If (Not (Me.GetConfigCustomDataCompletedEvent) Is Nothing) Then
+                Dim invokeArgs As System.Web.Services.Protocols.InvokeCompletedEventArgs = CType(arg,System.Web.Services.Protocols.InvokeCompletedEventArgs)
+                RaiseEvent GetConfigCustomDataCompleted(Me, New GetConfigCustomDataCompletedEventArgs(invokeArgs.Results, invokeArgs.Error, invokeArgs.Cancelled, invokeArgs.UserState))
             End If
         End Sub
         
@@ -5500,6 +5566,8 @@ Namespace CIS_API
         
         Private questionAnswerListField As clsQuestionAnswerList
         
+        Private configCustomDataField() As clsConfigCustomData
+        
         '''<remarks/>
         Public Property quote() As clsQuote
             Get
@@ -5587,6 +5655,16 @@ Namespace CIS_API
             End Get
             Set
                 Me.questionAnswerListField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property configCustomData() As clsConfigCustomData()
+            Get
+                Return Me.configCustomDataField
+            End Get
+            Set
+                Me.configCustomDataField = value
             End Set
         End Property
     End Class
@@ -7894,6 +7972,9 @@ Namespace CIS_API
         
         '''<remarks/>
         LoadQuestionAnswerList
+        
+        '''<remarks/>
+        LoadConfigCustomDataList
     End Enum
     
     '''<remarks/>
@@ -8274,6 +8355,123 @@ Namespace CIS_API
             End Get
             Set
                 Me.specificQuoteIdField = value
+            End Set
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9032.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
+    Partial Public Class clsConfigCustomData
+        
+        Private configurationIdField As String
+        
+        Private quoteIdField As Integer
+        
+        Private quoteProductIdField As Integer
+        
+        Private modelGUIDField As String
+        
+        Private componentField As String
+        
+        Private questionLabelField As String
+        
+        Private answerLabelField As String
+        
+        Private fieldField As String
+        
+        Private valueField As String
+        
+        '''<remarks/>
+        Public Property ConfigurationId() As String
+            Get
+                Return Me.configurationIdField
+            End Get
+            Set
+                Me.configurationIdField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property QuoteId() As Integer
+            Get
+                Return Me.quoteIdField
+            End Get
+            Set
+                Me.quoteIdField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property QuoteProductId() As Integer
+            Get
+                Return Me.quoteProductIdField
+            End Get
+            Set
+                Me.quoteProductIdField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property ModelGUID() As String
+            Get
+                Return Me.modelGUIDField
+            End Get
+            Set
+                Me.modelGUIDField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property Component() As String
+            Get
+                Return Me.componentField
+            End Get
+            Set
+                Me.componentField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property QuestionLabel() As String
+            Get
+                Return Me.questionLabelField
+            End Get
+            Set
+                Me.questionLabelField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property AnswerLabel() As String
+            Get
+                Return Me.answerLabelField
+            End Get
+            Set
+                Me.answerLabelField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property Field() As String
+            Get
+                Return Me.fieldField
+            End Get
+            Set
+                Me.fieldField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property Value() As String
+            Get
+                Return Me.valueField
+            End Get
+            Set
+                Me.valueField = value
             End Set
         End Property
     End Class
@@ -9905,7 +10103,53 @@ Namespace CIS_API
     End Class
     
     '''<remarks/>
-    <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetQuestionListResponse)),  _
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9032.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
+    Partial Public Class clsConfigCustomDataList
+        
+        Private customDataField() As clsConfigCustomData
+        
+        Private validField As Boolean
+        
+        Private loadErrorField As String
+        
+        '''<remarks/>
+        Public Property customData() As clsConfigCustomData()
+            Get
+                Return Me.customDataField
+            End Get
+            Set
+                Me.customDataField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property valid() As Boolean
+            Get
+                Return Me.validField
+            End Get
+            Set
+                Me.validField = value
+            End Set
+        End Property
+        
+        '''<remarks/>
+        Public Property loadError() As String
+            Get
+                Return Me.loadErrorField
+            End Get
+            Set
+                Me.loadErrorField = value
+            End Set
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetConfigCustomDataResponse)),  _
+     System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetQuestionListResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsCopyConfigurationResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsCreateConfigurationFromTemplateDataResponse)),  _
      System.Xml.Serialization.XmlIncludeAttribute(GetType(clsGetConfigurationTemplateDataResponse)),  _
@@ -9975,6 +10219,28 @@ Namespace CIS_API
             End Get
             Set
                 Me.messageField = value
+            End Set
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Xml", "4.8.9032.0"),  _
+     System.SerializableAttribute(),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code"),  _
+     System.Xml.Serialization.XmlTypeAttribute([Namespace]:="http://CISBuilder/CIS_API5")>  _
+    Partial Public Class clsGetConfigCustomDataResponse
+        Inherits clsApiResponse
+        
+        Private customDataField As clsConfigCustomDataList
+        
+        '''<remarks/>
+        Public Property customData() As clsConfigCustomDataList
+            Get
+                Return Me.customDataField
+            End Get
+            Set
+                Me.customDataField = value
             End Set
         End Property
     End Class
@@ -12615,6 +12881,60 @@ Namespace CIS_API
             Get
                 Me.RaiseExceptionIfNecessary
                 Return CType(Me.results(0),clsGetQuestionListResponse)
+            End Get
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.8.9032.0")>  _
+    Public Delegate Sub GetQuoteConfigCustomDataCompletedEventHandler(ByVal sender As Object, ByVal e As GetQuoteConfigCustomDataCompletedEventArgs)
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.8.9032.0"),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code")>  _
+    Partial Public Class GetQuoteConfigCustomDataCompletedEventArgs
+        Inherits System.ComponentModel.AsyncCompletedEventArgs
+        
+        Private results() As Object
+        
+        Friend Sub New(ByVal results() As Object, ByVal exception As System.Exception, ByVal cancelled As Boolean, ByVal userState As Object)
+            MyBase.New(exception, cancelled, userState)
+            Me.results = results
+        End Sub
+        
+        '''<remarks/>
+        Public ReadOnly Property Result() As clsGetConfigCustomDataResponse
+            Get
+                Me.RaiseExceptionIfNecessary
+                Return CType(Me.results(0),clsGetConfigCustomDataResponse)
+            End Get
+        End Property
+    End Class
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.8.9032.0")>  _
+    Public Delegate Sub GetConfigCustomDataCompletedEventHandler(ByVal sender As Object, ByVal e As GetConfigCustomDataCompletedEventArgs)
+    
+    '''<remarks/>
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Web.Services", "4.8.9032.0"),  _
+     System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.ComponentModel.DesignerCategoryAttribute("code")>  _
+    Partial Public Class GetConfigCustomDataCompletedEventArgs
+        Inherits System.ComponentModel.AsyncCompletedEventArgs
+        
+        Private results() As Object
+        
+        Friend Sub New(ByVal results() As Object, ByVal exception As System.Exception, ByVal cancelled As Boolean, ByVal userState As Object)
+            MyBase.New(exception, cancelled, userState)
+            Me.results = results
+        End Sub
+        
+        '''<remarks/>
+        Public ReadOnly Property Result() As clsGetConfigCustomDataResponse
+            Get
+                Me.RaiseExceptionIfNecessary
+                Return CType(Me.results(0),clsGetConfigCustomDataResponse)
             End Get
         End Property
     End Class

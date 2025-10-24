@@ -390,8 +390,34 @@
           <s:enumeration value="SuppressAnalysisUpdate" />
           <s:enumeration value="LoadDeleted" />
           <s:enumeration value="LoadQuestionAnswerList" />
+          <s:enumeration value="LoadConfigCustomDataList" />
         </s:restriction>
       </s:simpleType>
+      <s:complexType name="clsConfigCustomDataList">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="customData" type="tns:ArrayOfClsConfigCustomData" />
+          <s:element minOccurs="1" maxOccurs="1" name="valid" type="s:boolean" />
+          <s:element minOccurs="0" maxOccurs="1" name="loadError" type="s:string" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ArrayOfClsConfigCustomData">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="clsConfigCustomData" nillable="true" type="tns:clsConfigCustomData" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="clsConfigCustomData">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="ConfigurationId" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="QuoteId" type="s:int" />
+          <s:element minOccurs="1" maxOccurs="1" name="QuoteProductId" type="s:int" />
+          <s:element minOccurs="0" maxOccurs="1" name="ModelGUID" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Component" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="QuestionLabel" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="AnswerLabel" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Field" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Value" type="s:string" />
+        </s:sequence>
+      </s:complexType>
       <s:complexType name="clsAccessTokenResponse">
         <s:sequence>
           <s:element minOccurs="1" maxOccurs="1" name="success" type="s:boolean" />
@@ -819,6 +845,7 @@
           <s:element minOccurs="0" maxOccurs="1" name="loadError" type="s:string" />
           <s:element minOccurs="0" maxOccurs="1" name="extraData" type="s:string" />
           <s:element minOccurs="0" maxOccurs="1" name="questionAnswerList" type="tns:clsQuestionAnswerList" />
+          <s:element minOccurs="0" maxOccurs="1" name="configCustomData" type="tns:ArrayOfClsConfigCustomData" />
         </s:sequence>
       </s:complexType>
       <s:complexType name="clsProductList">
@@ -2421,6 +2448,45 @@
           </s:sequence>
         </s:complexType>
       </s:element>
+      <s:element name="GetQuoteConfigCustomData">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="iQuote" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="optionList" type="tns:ArrayOfString" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetQuoteConfigCustomDataResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetQuoteConfigCustomDataResult" type="tns:clsGetConfigCustomDataResponse" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="clsGetConfigCustomDataResponse">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:clsApiResponse">
+            <s:sequence>
+              <s:element minOccurs="0" maxOccurs="1" name="customData" type="tns:clsConfigCustomDataList" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:element name="GetConfigCustomData">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="configId" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="optionList" type="tns:ArrayOfString" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetConfigCustomDataResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetConfigCustomDataResult" type="tns:clsGetConfigCustomDataResponse" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
     </s:schema>
     <s:schema elementFormDefault="qualified" targetNamespace="http://CISBuilder/Reporting">
       <s:complexType name="clsReportPackage">
@@ -2961,6 +3027,24 @@
   <wsdl:message name="GetConfigQuestionListAPICredentials">
     <wsdl:part name="APICredentials" element="tns:APICredentials" />
   </wsdl:message>
+  <wsdl:message name="GetQuoteConfigCustomDataSoapIn">
+    <wsdl:part name="parameters" element="tns:GetQuoteConfigCustomData" />
+  </wsdl:message>
+  <wsdl:message name="GetQuoteConfigCustomDataSoapOut">
+    <wsdl:part name="parameters" element="tns:GetQuoteConfigCustomDataResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetQuoteConfigCustomDataAPICredentials">
+    <wsdl:part name="APICredentials" element="tns:APICredentials" />
+  </wsdl:message>
+  <wsdl:message name="GetConfigCustomDataSoapIn">
+    <wsdl:part name="parameters" element="tns:GetConfigCustomData" />
+  </wsdl:message>
+  <wsdl:message name="GetConfigCustomDataSoapOut">
+    <wsdl:part name="parameters" element="tns:GetConfigCustomDataResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetConfigCustomDataAPICredentials">
+    <wsdl:part name="APICredentials" element="tns:APICredentials" />
+  </wsdl:message>
   <wsdl:portType name="CIS_API5">
     <wsdl:operation name="GetVersion">
       <wsdl:input message="tns:GetVersionSoapIn" />
@@ -3173,6 +3257,14 @@
     <wsdl:operation name="GetConfigQuestionList">
       <wsdl:input message="tns:GetConfigQuestionListSoapIn" />
       <wsdl:output message="tns:GetConfigQuestionListSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetQuoteConfigCustomData">
+      <wsdl:input message="tns:GetQuoteConfigCustomDataSoapIn" />
+      <wsdl:output message="tns:GetQuoteConfigCustomDataSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetConfigCustomData">
+      <wsdl:input message="tns:GetConfigCustomDataSoapIn" />
+      <wsdl:output message="tns:GetConfigCustomDataSoapOut" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="CIS_API5" type="tns:CIS_API5">
@@ -3707,6 +3799,26 @@
         <soap:body use="literal" />
       </wsdl:output>
     </wsdl:operation>
+    <wsdl:operation name="GetQuoteConfigCustomData">
+      <soap:operation soapAction="http://CISBuilder/CIS_API5/GetQuoteConfigCustomData" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+        <soap:header message="tns:GetQuoteConfigCustomDataAPICredentials" part="APICredentials" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetConfigCustomData">
+      <soap:operation soapAction="http://CISBuilder/CIS_API5/GetConfigCustomData" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+        <soap:header message="tns:GetConfigCustomDataAPICredentials" part="APICredentials" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
   </wsdl:binding>
   <wsdl:binding name="CIS_API51" type="tns:CIS_API5">
     <soap12:binding transport="http://schemas.xmlsoap.org/soap/http" />
@@ -4235,6 +4347,26 @@
       <wsdl:input>
         <soap12:body use="literal" />
         <soap12:header message="tns:GetConfigQuestionListAPICredentials" part="APICredentials" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetQuoteConfigCustomData">
+      <soap12:operation soapAction="http://CISBuilder/CIS_API5/GetQuoteConfigCustomData" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+        <soap12:header message="tns:GetQuoteConfigCustomDataAPICredentials" part="APICredentials" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetConfigCustomData">
+      <soap12:operation soapAction="http://CISBuilder/CIS_API5/GetConfigCustomData" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+        <soap12:header message="tns:GetConfigCustomDataAPICredentials" part="APICredentials" use="literal" />
       </wsdl:input>
       <wsdl:output>
         <soap12:body use="literal" />

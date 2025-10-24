@@ -15,9 +15,6 @@ Imports SAPbobsCOM
 Imports System.Text.RegularExpressions
 Imports Brotli
 
-
-
-
 Public Class clsCISDLL2
     Public sVersion As String = "19.24"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
@@ -622,6 +619,7 @@ Public Class clsCISDLL2
         Dim bSingleItemBOM As Boolean, iCountryCode As Integer
         Dim smartpartArray As JsonArray
         Dim smartpartItem As JsonObject
+        Dim customDataResponse As CIS_API.clsGetConfigCustomDataResponse, arOptions() As String
         'Dim iDocEntry As Integer, sDocEntry As String, sLineId As String
         'Dim iLineId As Integer
 
@@ -658,6 +656,11 @@ Public Class clsCISDLL2
             InitConstantsSL()
 
             oCIS_API = GetCIS_Configuration(Nothing, sCID, oConfigResponse)
+            If sCompanyCustomized = "SDC" Then
+                customDataResponse = oCIS_API.GetConfigCustomData(sCID, arOptions)
+            End If
+
+
 
             oProductList = oConfigResponse.productList
             'oProductList = oConfigResponse.productList
@@ -735,7 +738,7 @@ WriteOneLine:
             Return w.ToString
 
         Catch ex As Exception
-            Dim ex1 As New Exception("GetConfiguredLine: " & ex.Message & " | " & ex.StackTrace)
+            Dim ex1 As New Exception("GetConfiguredLine: " & ex.Message & " | " & ex.StackTrace & " " & sCID)
             Throw ex1
         End Try
 
@@ -9722,7 +9725,6 @@ WriteOneLine:
         smartpartArray = New JsonArray
         arExtraFieldData = Nothing
 
-
         sLoc = "00"
         If IsNothing(sBOMTypeCIS) Then
             sBOMTypeCIS = ""
@@ -11075,13 +11077,15 @@ Next_item1:
     End Function
     Public Function GetItemByJC1BOM(oCompany As SAPbobsCOM.Company, sJC1BOM As String, ByRef sBOM As String, sItemCode As String, oProducListConfig As CIS_API.clsProductListConfig) As Boolean
         Dim sSQL As String, rs As SAPbobsCOM.Recordset, sSmartPart, sAnswr As String
-        Dim sCommand As String, jsObj, jsItem As JsonObject, jsItems As JsonArray
+        Dim sCommand As String, jsObj, jsItem As JsonObject, jsItems As JsonArray, sMsg
 
         Try
             sSmartPart = oProducListConfig.SmartPart
         Catch ex As Exception
             sSmartPart = ""
         End Try
+
+        sMsg = "00"
 
         Try
 
@@ -11094,6 +11098,8 @@ Next_item1:
 
             If bServiceLayer = True Then
 
+                sMsg = "01"
+
                 If sBOM <> "" Then
                     'This is coming from the validate function so the B1 BOM should exist
                     'If it does then return true to update it.
@@ -11104,16 +11110,21 @@ Next_item1:
                     End If
                 End If
 
+                sMsg = "02"
 
                 If sCompanyCustomized = "PLASTPRO" Then
+
+                    sMsg = "03"
                     'If a matching BOM exists then use it. 
                     'This section will return either true or false and following code will be skipped
                     'sEncoded = sQuestionsAnswers.Replace("'", "''")
                     'sQuestionsAnswers = HttpUtility.UrlEncode(sQuestionsAnswers)
-                    sCommand = "ProductTrees?$select=TreeCode&$filter=startswith(U_JC1Hash,'" & sQuestionsHash.Substring(0, 253) & "')"
-                    'sCommand = "ProductTrees?$filter=TreeCode eq 'CBM1000293'"
-                    jsObj = Get_PostJson("GET", sCommand)
+
                     Try
+                        sCommand = "ProductTrees?$select=TreeCode&$filter=startswith(U_JC1Hash,'" & sQuestionsHash.Substring(0, 253) & "')"
+                        'sCommand = "ProductTrees?$filter=TreeCode eq 'CBM1000293'"
+                        sMsg = "04"
+                        jsObj = Get_PostJson("GET", sCommand)
                         jsItems = jsObj("value")
                         If jsItems.Count > 0 Then
                             jsItem = jsItems(0)
@@ -11124,12 +11135,20 @@ Next_item1:
                             Return False
                         End If
                     Catch ex As Exception
+                        sMsg = "05"
                         sBOM = ""
                         Return False
 
                     End Try
 
+                    sMsg = "06"
+
+                    sBOM = ""
+                    Return False
+
                 End If
+
+                sMsg = "07"
 
                 sCommand = "Items?$select=ItemCode&$filter=startswith(U_JC1BOM,'" & sJC1BOM.Trim & "')"
                 If sItemCode.Trim <> "" Then '
@@ -11154,6 +11173,8 @@ Next_item1:
                 End Try
 
             Else
+
+                sMsg = "08"
                 rs = oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
 
                 'if checking for smartpart dupe then check here
@@ -11191,14 +11212,14 @@ Next_item1:
 
 
         Catch ex As Exception
-            Dim ex1 As New Exception("GetItemBYJC1BOM " & ex.Message)
+            Dim ex1 As New Exception("GetItemBYJC1BOM " & sMsg & ex.Message)
             Throw ex1
         End Try
     End Function
     Private Function getQuestionsAnswers(quoteProductId As Integer, questionAnswerList As CIS_API.clsQuestionAnswerList) As String
         Dim oProductListItem As CIS_API.clsProductListItem, sLineText As String, sAllText, sReturn As String
         Dim questionPart As CIS_API.clsProductListPartQuestion, sb As StringBuilder, bFirst As Boolean
-        Dim sDblQt As String = Chr(34) & Chr(34), sQt As String = Chr(34)
+        Dim sDblQt As String = Chr(34) & Chr(34), sQt As String = Chr(34), sMsg As String
         '.oQuotePackage.questionAnswerList.
         Try
             bFirst = True
@@ -11228,6 +11249,11 @@ Next_item1:
             Return sQuestionsAnswers
 
         Catch ex As Exception
+            sMsg = "getQuestionsAnswers: " & ex.Message & " Confirm bin/Brotli.Core.dll and bin/runtimes/win/native/brolib64.dll exist"
+            Dim ex1 As New Exception(sMsg)
+            If sCompanyCustomized = "PLASTPRO" Then
+                Throw ex1
+            End If
             Return ""
             'no problem just skip
         End Try
@@ -12901,14 +12927,14 @@ Next_Bom_Item:
         Dim oProducListQuestion As CIS_API.clsProductListQuestion
         Dim oProductListPartAggregate As CIS_API.clsProductListPartAggregate
         Dim sItemCode, sCategory, s As String, dQuantity As Double, FirstSegment As String
-        Dim jsBom As JsonObject, ar() As String
+        Dim jsBom As JsonObject, ar() As String, sErrMsg As String
         Dim jsresult As JsonObject
-
         If bBuy = True Then
             Exit Sub
         End If
 
         Try
+            sErrMsg = "10"
             ar = oProducListConfig.SmartPart.Split("-")
             FirstSegment = ""
             If ar.Length > 0 Then
@@ -12926,63 +12952,80 @@ Next_Bom_Item:
 
             If bServiceLayer Then
 
+                sErrMsg = "20" & sBom
+
                 jsBom = New JsonObject
                 jsBom("TreeCode") = sBom
+                sErrMsg = "20.1"
                 jsBom("Quantity") = 1
                 jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iProductionTree.ToString
                 If IsNumeric(sBomDfltPrc) Then
                     jsBom("PriceList") = sBomDfltPrc.ToString
                 End If
                 jsBom("U_JC1CfgID") = oProducListConfig.ConfigId
+                sErrMsg = "20.2"
                 jsBom("U_JC1Answr") = sQuestionsAnswers
+                sErrMsg = "20.3"
                 If sCompanyCustomized = "PLASTPRO" Then
                     jsBom("U_JC1Hash") = sQuestionsHash.Substring(0, 254)
+                    sErrMsg = "20.4"
                 End If
 
                 Select Case sBomType
-                        Case "Sales"
-                            jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iSalesTree.ToString
-                        Case "Assembly"
-                            jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iAssemblyTree.ToString
-                        Case "Template"
-                            jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iTemplateTree.ToString
-                        Case Else 'Production
-                            jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iProductionTree.ToString
-                    End Select
+                    Case "Sales"
+                        jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iSalesTree.ToString
+                    Case "Assembly"
+                        jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iAssemblyTree.ToString
+                    Case "Template"
+                        jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iTemplateTree.ToString
+                    Case Else 'Production
+                        jsBom("TreeType") = SAPbobsCOM.BoItemTreeTypes.iProductionTree.ToString
+                End Select
 
-                    If bIntegration = True Then
-                        If sIntegration = "ProductionOne" Then
-                            jsBom("U_NBS_Lot") = "N"
-                            jsBom("U_NBS_OutDays") = "0"
-                            jsBom("U_NBS_DwgFile") = ""
-                            jsBom("U_NBS_ECNRev") = ""
-                            jsBom("U_NBS_MaxLineNum") = ""
-                        End If
+                sErrMsg = "20.5"
+
+                If bIntegration = True Then
+                    If sIntegration = "ProductionOne" Then
+                        jsBom("U_NBS_Lot") = "N"
+                        jsBom("U_NBS_OutDays") = "0"
+                        jsBom("U_NBS_DwgFile") = ""
+                        jsBom("U_NBS_ECNRev") = ""
+                        jsBom("U_NBS_MaxLineNum") = ""
                     End If
+                End If
 
-                    If bBOMDebug Then SetStatusBarMessage(oApplication, "HandleBOMItemsSL ")
-                    HandleBOMItemsSL(jsBom, oProducListConfig, oContents, bIntegration, sIntegration, oCompany, dQtyDivide, False)
+                sErrMsg = "21"
 
-                    sErr = jsBom.ToString
-                    sBody = jsBom.ToString
+                If bBOMDebug Then SetStatusBarMessage(oApplication, "HandleBOMItemsSL ")
+                HandleBOMItemsSL(jsBom, oProducListConfig, oContents, bIntegration, sIntegration, oCompany, dQtyDivide, False)
 
 
-                    If sCompanyCustomized = "LUXWALL" Then
-                        'sBody = sBody.Replace("pit_Item", "itItems")
-                    End If
+                sErrMsg = "22"
+                sErr = jsBom.ToString
+                sBody = jsBom.ToString
 
-                    'IF BOM exists then patch else Post
 
-                    Try
-                        jsresult = Get_PostJson("POST", "ProductTrees", sBody)
-                    Catch ex As Exception
-                        'Probably already exists so PATCH
-                        jsresult = Get_PostJson("PATCH", "ProductTrees('" & sBom & "')", sBody)
-                    End Try
+                If sCompanyCustomized = "LUXWALL" Then
+                    'sBody = sBody.Replace("pit_Item", "itItems")
+                End If
 
-                Else
+                'IF BOM exists then patch else Post
+                sErrMsg = "23"
 
-                    CreateBOMHeader(oBOM, sBom)
+                Try
+                    sErrMsg = "24"
+                    jsresult = Get_PostJson("POST", "ProductTrees", sBody)
+
+                Catch ex As Exception
+                    sErrMsg = "25"
+                    'Probably already exists so PATCH
+                    jsresult = Get_PostJson("PATCH", "ProductTrees('" & sBom & "')", sBody)
+                End Try
+
+            Else
+
+                sErrMsg = "30"
+                CreateBOMHeader(oBOM, sBom)
                 oBOM = oCompany.GetBusinessObject(BoObjectTypes.oProductTrees)
                 oBOM.Quantity = 1
                 oBOM.TreeCode = sBom
@@ -13050,7 +13093,7 @@ Next_Bom_Item:
                 sBomDfltPrc = "00"
             End If
 
-            Dim ex1 As New Exception("Error in CreateBOM: " & sBomDfltPrc.ToString & " " & ex.Message & " " & ex.StackTrace)
+            Dim ex1 As New Exception("Error in CreateBOM: " & sErrMsg & " " & sBomDfltPrc.ToString & " " & ex.Message & " " & ex.StackTrace)
             Throw ex1
 
         End Try

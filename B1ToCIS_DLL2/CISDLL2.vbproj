@@ -176,6 +176,9 @@
     <None Include="Web References\CIS_API\clsGetAggregateResponse.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
+    <None Include="Web References\CIS_API\clsGetConfigCustomDataResponse.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
     <None Include="Web References\CIS_API\clsGetConfigurationTemplateDataResponse.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
