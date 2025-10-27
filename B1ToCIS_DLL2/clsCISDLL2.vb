@@ -16,7 +16,7 @@ Imports System.Text.RegularExpressions
 Imports Brotli
 
 Public Class clsCISDLL2
-    Public sVersion As String = "19.24"
+    Public sVersion As String = "19.25"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -7931,8 +7931,6 @@ InvalidCustomer:
 
         Try
 
-
-
             If IsNothing(oCompany) Then
                 'Do Nothing - oCIS_API is already initialized
             Else
@@ -9140,6 +9138,9 @@ Next_line:
 
     End Sub
     Private Sub HandleProductNotes(oProducListConfig As CIS_API.clsProductListConfig, i As Integer)
+        If IsNothing(oProducListConfig) Then
+            Return
+        End If
 
         'Store all smartparts/configurations in an array for later'If i = 1 Then
         oOneSmartPart = New JsonObject
