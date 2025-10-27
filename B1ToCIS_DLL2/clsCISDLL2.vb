@@ -173,7 +173,7 @@ Public Class clsCISDLL2
     Private bRAZChair As Boolean
     Private sRAZ_OrderType As String
     Public oQuotePackage As CIS_API.clsQuotePackage
-    Public sQuestionsAnswers As String
+    Public sQuestionsAnswers, sQuestionsAnswersEnc As String
     Public sQuestionsHash As String
     Public GenericAuthKey As String = "D05E9CCD32419D48F988F1E8987BB1F4A161CEF8E379B424FA60670058FC3652"
     Public GenericCryptKey As String = "F722F7F03A8CDEC3DC5CA7662DA82F7214C79504D6ED0FAB207F31E8DA078FB0"
@@ -10402,7 +10402,7 @@ Skip_no_Contents:
                 If sCompanyCustomized = "PLASTPRO" Then
                     'sQuestionsAnswers = sQuestionsAnswers.Replace("''", "\'")
                     'sQuestionsAnswers = sQuestionsAnswers.Replace("''", "'")
-                    sAnswerText = sQuestionsAnswers
+                    sAnswerText = sQuestionsAnswersEnc
                 End If
                 '
 
@@ -11245,7 +11245,8 @@ Next_item1:
             Next
 
             sQuestionsAnswers = sb.ToString.Trim
-            sQuestionsHash = CompressAndHashTo255(sQuestionsAnswers)
+            sQuestionsAnswersEnc = HttpUtility.HtmlEncode(sQuestionsAnswers)
+            sQuestionsHash = CompressAndHashTo255(sQuestionsAnswersEnc)
 
             Return sQuestionsAnswers
 
@@ -11393,9 +11394,12 @@ Next_item1:
                     sBody = "ProductTrees"
                 End If
                 If sCompanyCustomized = "PLASTPRO" Then
-                    jsBOM("U_JC1Answr") = sQuestionsHash
+                    jsBOM("U_JC1Answr") = sQuestionsAnswersEnc
+                    jsBOM("U_JC1Hash") = sQuestionsHash.Substring(0, 254)
+                Else
+                    jsBOM("U_JC1Answr") = sQuestionsAnswers
                 End If
-                jsBOM("U_JC1Answr") = sQuestionsAnswers
+
 
 
             Else
@@ -12969,6 +12973,7 @@ Next_Bom_Item:
                 sErrMsg = "20.3"
                 If sCompanyCustomized = "PLASTPRO" Then
                     jsBom("U_JC1Hash") = sQuestionsHash.Substring(0, 254)
+                    jsBom("U_JC1Answr") = sQuestionsAnswersEnc
                     sErrMsg = "20.4"
                 End If
 
@@ -17248,8 +17253,12 @@ nextItem:
 
                 sAnswerText = ""
             End If
-            If sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "LUXWALL" Or sCompanyCustomized = "PLASTPRO" Then
+
+            If sCompanyCustomized = "PLASTPRO" Then
+                oThisLine.Add("U_JC1Answr", LTrim(sQuestionsAnswersEnc))
+            ElseIf sCompanyCustomized = "ANDERSON" Or sCompanyCustomized = "LUXWALL" Or sCompanyCustomized = "PLASTPRO" Then
                 oThisLine.Add("U_JC1Answr", LTrim(sAnswerText2))
+
             Else
                 oThisLine.Add("U_JC1Answr", sAnswerText)
             End If
