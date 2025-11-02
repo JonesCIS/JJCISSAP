@@ -128,7 +128,7 @@ Public Class B1ToCIS_WS
 
         End If
 
-
+        '
 
         If UCase(handshake) = "DECRYPT" Then
             Dim sDataDecoded As String, objItems As JsonArray

@@ -113,6 +113,7 @@
     <Content Include="B1ToCIS_WS.asmx" />
     <Content Include="B1ToCIS_WS_url.sql" />
     <Content Include="json.json" />
+    <Content Include="XMLFile2.xml" />
     <None Include="packages.config" />
     <None Include="Service References\B1ToCISAPI_WCF\configuration91.svcinfo" />
     <None Include="Service References\B1ToCISAPI_WCF\configuration.svcinfo" />

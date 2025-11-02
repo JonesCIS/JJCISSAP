@@ -177,6 +177,9 @@ Public Class clsCISDLL2
     Public sQuestionsHash As String
     Public GenericAuthKey As String = "D05E9CCD32419D48F988F1E8987BB1F4A161CEF8E379B424FA60670058FC3652"
     Public GenericCryptKey As String = "F722F7F03A8CDEC3DC5CA7662DA82F7214C79504D6ED0FAB207F31E8DA078FB0"
+    Public customDataResponse As CIS_API.clsGetConfigCustomDataResponse
+    Public bCISUFields As Boolean
+    Public OITMFields As List(Of String)
 
     Public Enum CISAPIEncrType
         NONE
@@ -619,7 +622,7 @@ Public Class clsCISDLL2
         Dim bSingleItemBOM As Boolean, iCountryCode As Integer
         Dim smartpartArray As JsonArray
         Dim smartpartItem As JsonObject
-        Dim customDataResponse As CIS_API.clsGetConfigCustomDataResponse, arOptions() As String
+        Dim arOptions() As String
         'Dim iDocEntry As Integer, sDocEntry As String, sLineId As String
         'Dim iLineId As Integer
 
@@ -656,10 +659,9 @@ Public Class clsCISDLL2
             InitConstantsSL()
 
             oCIS_API = GetCIS_Configuration(Nothing, sCID, oConfigResponse)
-            If sCompanyCustomized = "SDC" Then
+            If bCISUFields = True Then
                 customDataResponse = oCIS_API.GetConfigCustomData(sCID, arOptions)
             End If
-
 
 
             oProductList = oConfigResponse.productList
@@ -3675,7 +3677,10 @@ Curr_return:
                     If dfltContenType = request.ContentType Or request.ContentType = "application/json" Then
                         If data_in.Trim <> "" Then
                             Try
-                                If data_in.StartsWith("[") Then
+                                If strCommandType = "$metadata" Then
+                                    oJsonReturn = New JsonObject
+                                    oJsonReturn.Add("xml", data_in)
+                                ElseIf data_in.StartsWith("[") Then
                                     oJsonArray = Jayrock.Json.Conversion.JsonConvert.Import(data_in)
                                     oJsonArray = CType(oJsonArray, Jayrock.Json.JsonArray)
                                     oJsonReturn = New JsonObject
@@ -4535,6 +4540,8 @@ Curr_return:
                     bUnapproved = SetTrueFalse(sYN)
                 Case "SlsRepRef"
                     bSlsRepRef = SetTrueFalse(sYN)
+                Case "CISUFields"
+                    bCISUFields = SetTrueFalse(sYN)
             End Select
 
 
@@ -12357,6 +12364,7 @@ Next_Bom_Item:
         Dim sBin, sBinWhs, sPath, ar(), arSmtPt() As String, iBin As Integer, jsBin As JsonObject, jsBinArray As JsonArray
         Dim sMethod, sCommand As String, oWhsArray As JsonArray, oWhsInfo, jsItemPatch, jsBinItem As JsonObject
         Dim sUOMName As String = "", FirstSegment, TranslatedDescription As String
+        Dim oneCustomDataItem As CIS_API.clsConfigCustomData
 
         msg = "1.2.7"
 
@@ -12544,7 +12552,12 @@ Next_Bom_Item:
                 End If
 
 
+
+                If bCISUFields = True Then
+                    getCustomDataItems(jsOITM)
+                End If
                 jsOITM("U_JC1ConfigID") = sJC1ConfigID
+
 
 
                 If IsNumeric(sFirstItemGroup) And sUOM = "" Then
@@ -12843,6 +12856,61 @@ Next_Bom_Item:
 
 
     End Sub
+    Private Sub getCustomDataItems(jsOITM)
+        Dim oneCustomDataItem As CIS_API.clsConfigCustomData
+        Dim sFieldName, sValue As String, oReturn, oneObject As JsonObject, itemList As JsonArray
+
+
+        oReturn = Get_PostJson("GET", "Items?$top=1")
+        itemList = oReturn("value")
+        oneObject = itemList(0)
+
+
+        For Each oneCustomDataItem In customDataResponse.customData.customData
+            sFieldName = oneCustomDataItem.Field
+            If DoesItemFieldExist(oneObject, sFieldName) = True Then
+                sValue = oneCustomDataItem.Value.ToString
+                If sFieldName = "GLMethod" Then
+                    sValue = "C"
+                End If
+
+                jsOITM(sFieldName) = sValue
+                End If
+
+        Next
+
+    End Sub
+    Private Function DoesItemFieldExist(oneObject As JsonObject, sFieldName As String) As Boolean
+        Dim oneMember As JsonMember
+
+        For Each oneMember In oneObject
+            If sFieldName = oneMember.Name Then
+
+                Return True
+
+            End If
+
+
+        Next
+
+
+        Return False
+
+    End Function
+
+    Private Function IsPrimitive(value As Object) As Boolean
+        If value Is Nothing Then Return True ' JSON null
+        If TypeOf value Is String Then Return True
+        If TypeOf value Is Integer Then Return True
+        If TypeOf value Is Long Then Return True
+        If TypeOf value Is Double Then Return True
+        If TypeOf value Is Single Then Return True
+        If TypeOf value Is Decimal Then Return True
+        If TypeOf value Is Boolean Then Return True
+        Return False
+    End Function
+
+
     Private Function GetTranslatedDescription(sItemCode As String) As String
         Dim TranslationsArray As JsonArray, sRequest, sMsg, sQueryOption, ThisItem, ThisTranslation As String
         Dim oJsonReturn, oOneItemTranslation, oBody, obj1 As JsonObject
@@ -15151,14 +15219,13 @@ Next_Bom_Item:
             Else 'Not RAZ 
                 'oThisOrderBase = New JsonObject(oOrderJS)
 
-
                 sBody = oOrderJS.ToString
                 'sBody = JsonConvert.SerializeoThisect(oOrderJS, Formatting.Indented)
 
                 If b1Draft Then
                     If bUpdate Then
                         'Probably won't happen or might not work right - updating a draft from CIS
-                        oJsonOrder = Get_PostJson("PUT", "Drafts(" & sDocEntry.Trim & ")", sBody)
+                        oJsonOrder = Get_PostJson("ThenPUT", "Drafts(" & sDocEntry.Trim & ")", sBody)
                     Else
                         oOrderJS("DocType") = "dDocument_Items"
                         oOrderJS("DocObjectCode") = "oOrders"
@@ -15676,12 +15743,18 @@ nextItem:
         Dim smartPartArray As JsonArray, oneSmartPart As JsonObject, i As Integer
         i = 0
 
+        If IsNothing(sQuoteProductId) Then
+            oneSmartPart = Nothing
+            Return oneSmartPart
+        End If
+
         smartPartArray = allSmartParts("Value")
         For Each oneSmartPart In smartPartArray
             If oneSmartPart("Key") = sQuoteProductId Then
                 Return oneSmartPart
             End If
         Next
+
 
         oneSmartPart = Nothing
 

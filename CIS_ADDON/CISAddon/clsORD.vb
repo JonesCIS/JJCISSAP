@@ -437,6 +437,7 @@ Public Class clsORD
                     AddOneConfigRecord("CreateSerNbrs", "Create Serial Numbers", "N", sTname, "")
                     AddOneConfigRecord("Unapproved", "Create Order Unapproved", "N", sTname, "")
                     AddOneConfigRecord("SlsRepRef", "CIS Sales Rep by Reference", "N", sTname, "")
+                    AddOneConfigRecord("CISUFields", "Transfer CIS Item User fields", "N", sTname, "")
 
                     Msg$ = "Class_New.0.5 User Field Data"
                     'oApplication.StatusBar.SetText("SC1 Addon Initializing ", SAPbouiCOM.BoMessageTime.bmt_Long, SAPbouiCOM.BoStatusBarMessageType.smt_None)
