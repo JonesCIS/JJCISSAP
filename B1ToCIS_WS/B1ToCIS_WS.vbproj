@@ -152,9 +152,7 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
-    <Compile Include="MyWebPage.vb">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
+    <Compile Include="MyWebPage.vb" />
     <Compile Include="Service References\B1ToCISAPI_WCF\Reference.vb">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
