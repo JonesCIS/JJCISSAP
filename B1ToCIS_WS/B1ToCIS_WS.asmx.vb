@@ -3461,6 +3461,9 @@ process:
         Return encoding.GetString(ms.ToArray())
     End Function
     Protected Sub EmitErrorBlock(ByRef w As JsonTextWriter, ByVal msgText As String, Optional bSuccess As Boolean = False)
+        Dim jsArray As JsonArray, jsObject As JsonObject, istart, iend As Integer, strObj As String
+
+
 
         w = New JsonTextWriter
         w.WriteStartObject()
@@ -3474,6 +3477,20 @@ process:
         Else
             w.WriteNumber(-100)
         End If
+
+        Try
+            istart = InStr(msgText, "{")
+            iend = InStr(msgText, "Method:")
+            strObj = msgText.Substring(istart - 1, iend - istart - 1)
+
+            jsObject = CType(JsonConvert.Import(strObj), JsonObject)
+
+            msgText = CStr(jsObject("error")("message")("value"))
+
+        Catch ex As Exception
+
+        End Try
+
 
         w.WriteMember("messages")
         w.WriteStartArray()

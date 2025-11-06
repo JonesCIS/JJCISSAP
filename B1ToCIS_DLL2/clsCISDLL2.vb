@@ -173,7 +173,7 @@ Public Class clsCISDLL2
     Private bRAZChair As Boolean
     Private sRAZ_OrderType As String
     Public oQuotePackage As CIS_API.clsQuotePackage
-    Public sQuestionsAnswers, sQuestionsAnswersEnc As String
+    Public sQuestionsAnswers, sQuestionsAnswersEnc, sQuestionsAnswers2 As String
     Public sQuestionsHash As String
     Public GenericAuthKey As String = "D05E9CCD32419D48F988F1E8987BB1F4A161CEF8E379B424FA60670058FC3652"
     Public GenericCryptKey As String = "F722F7F03A8CDEC3DC5CA7662DA82F7214C79504D6ED0FAB207F31E8DA078FB0"
@@ -10409,7 +10409,7 @@ Skip_no_Contents:
                 If sCompanyCustomized = "PLASTPRO" Then
                     'sQuestionsAnswers = sQuestionsAnswers.Replace("''", "\'")
                     'sQuestionsAnswers = sQuestionsAnswers.Replace("''", "'")
-                    sAnswerText = sQuestionsAnswersEnc
+                    sAnswerText = sQuestionsAnswers2
                 End If
                 '
 
@@ -11226,12 +11226,13 @@ Next_item1:
     End Function
     Private Function getQuestionsAnswers(quoteProductId As Integer, questionAnswerList As CIS_API.clsQuestionAnswerList) As String
         Dim oProductListItem As CIS_API.clsProductListItem, sLineText As String, sAllText, sReturn As String
-        Dim questionPart As CIS_API.clsProductListPartQuestion, sb As StringBuilder, bFirst As Boolean
+        Dim questionPart As CIS_API.clsProductListPartQuestion, sb, sb2 As StringBuilder, bFirst As Boolean
         Dim sDblQt As String = Chr(34) & Chr(34), sQt As String = Chr(34), sMsg As String
         '.oQuotePackage.questionAnswerList.
         Try
             bFirst = True
             sb = New StringBuilder
+            sb2 = New StringBuilder
 
             For Each oProductListItem In questionAnswerList.Contents
                 If oProductListItem.Type = CIS_API.ProductListItemType.QUESTIONPART_TYPE Then
@@ -11244,6 +11245,7 @@ Next_item1:
                             'sb.Append(";")
                         End If
                         sLineText = questionPart.Text
+                        sb2.AppendLine(sLineText)
                         sLineText = Replace(sLineText, vbLf, "")
                         sLineText = sLineText & vbLf
                         sb.Append(sLineText)
@@ -11252,6 +11254,7 @@ Next_item1:
             Next
 
             sQuestionsAnswers = sb.ToString.Trim
+            sQuestionsAnswers2 = sb2.ToString
             sQuestionsAnswersEnc = HttpUtility.HtmlEncode(sQuestionsAnswers)
             sQuestionsHash = CompressAndHashTo255(sQuestionsAnswersEnc)
 
@@ -15565,6 +15568,7 @@ Next_Bom_Item:
                     End If
                 Next
                 If IsNothing(DocumentLine) Then
+                    GoTo nextItem
                     Dim ex1 As New Exception(" No Document Line Found for CIS quoteproductid: " & sQuoteProductId)
                     Throw ex1
                 End If
@@ -15586,23 +15590,26 @@ Next_Bom_Item:
                     oThisOrderBase("U_OT_Sub") = "Y"
                 ElseIf sProdType.StartsWith("Custom Seat") Then
                     oThisOrderBase("U_OT_Seat") = "Y"
-                    ThisSmartPart = oneSmartPart("SmartPart")
-                    DocumentLine("U_JC1SMTPT") = ThisSmartPart
-                    bEngineeringDoc = CheckEngineeringDoc(ThisSmartPart)
-                    If bEngineeringDoc Then
-                        'if no engineering doc then wo
-                    Else
-                        oThisOrderBase("U_OT_Eng") = "Y"
+                    If Not IsNothing(oneSmartPart) Then
+                        ThisSmartPart = oneSmartPart("SmartPart")
+                        DocumentLine("U_JC1SMTPT") = ThisSmartPart
+                        bEngineeringDoc = CheckEngineeringDoc(ThisSmartPart)
+                        If bEngineeringDoc Then
+                            'if no engineering doc then wo
+                        Else
+                            oThisOrderBase("U_OT_Eng") = "Y"
+                        End If
                     End If
 
+
 nextItem:
-                    iNextSmartPart += 1
-                    iNextLine = k + 1
+                        iNextSmartPart += 1
+                        iNextLine = k + 1
 
-                End If
+                    End If
 
-                'Handle this item   notes
-                If Not IsNothing(oneSmartPart) Then
+                    'Handle this item   notes
+                    If Not IsNothing(oneSmartPart) Then
                     TheseNotes = oneSmartPart("Notes")
                     DocumentLine("U_JC1Answr") = TheseNotes
                 End If
@@ -16999,8 +17006,9 @@ nextItem:
                 'Just skip if smartpart does not exist
             End Try
 
-
-            If IsNothing(sAnswerText) Then
+            If bCompanyCustomized = "PLASTPRO" Then
+                sAnswerText = sQuestionsAnswersEnc
+            ElseIf IsNothing(sAnswerText) Then
                 sAnswerText = ""
             End If
             oOrdr.Lines.UserFields.Fields.Item("U_JC1Answr").Value = sAnswerText
