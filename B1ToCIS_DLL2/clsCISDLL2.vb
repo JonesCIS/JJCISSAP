@@ -180,6 +180,7 @@ Public Class clsCISDLL2
     Public customDataResponse As CIS_API.clsGetConfigCustomDataResponse
     Public bCISUFields As Boolean
     Public OITMFields As List(Of String)
+    Private dtstart, dtend, dtcheck1, dtcheck2, dtcheck3 As Date
 
     Public Enum CISAPIEncrType
         NONE
@@ -623,10 +624,13 @@ Public Class clsCISDLL2
         Dim smartpartArray As JsonArray
         Dim smartpartItem As JsonObject
         Dim arOptions() As String
+        Dim dDiff As Double, lDiff As Long
         'Dim iDocEntry As Integer, sDocEntry As String, sLineId As String
         'Dim iLineId As Integer
 
         Try
+
+            dtstart = Now
             'Format CIS Configuration Data for SANA/ProcessForce 
             'Called by SANA after Configuration has been completed or changed
             'Returns data formatted for Sana line - Quantity, Price, Answers, etc
@@ -652,11 +656,12 @@ Public Class clsCISDLL2
             'iDocEntry = CInt(sDocEntry)
             'iLineId = CInt(sLineId)
 
+            InitConstantsSL()
+
 
             'UTC_PILOT
             oCIS_API = Init_CIS_API_SL()
 
-            InitConstantsSL()
 
             oCIS_API = GetCIS_Configuration(Nothing, sCID, oConfigResponse)
             If bCISUFields = True Then
@@ -677,7 +682,9 @@ Public Class clsCISDLL2
 
             dictItemLabels = getDictLabels(oProducListConfig)
 
+            dtcheck1 = Now
             sBOM = GetOrCreateBOM_API(oProducListConfig, Nothing, dTotPrice, dCost, dQty, sAnswerText, oCompany, sItemGroup, sBomWhse, ManageSerial, ManageBatch, bIntegration, sIntegration, sBomType, bQuotebuilder, bIncludeQuestion, sAnswerSeparator, sPlanningSystem, lPrices, DealerId, DescriptionOverwrite, 1, sBOMTypeCIS, lFeet, lInches, lTotalFeet, lQty, jsNotInBOM, sUOM, smartpartArray, dictItemLabels, B1BOM)
+            dtcheck3 = Now
 
             If IsNothing(jsNotInBOM) Then
                 sJsNotInBOM = ""
@@ -734,8 +741,39 @@ WriteOneLine:
 
             w.WriteString(sJsNotInBOM)
 
-            w.WriteEndObject()
+            dtend = Now
+            lDiff = dtstart.Ticks - dtCallStart.Ticks
+            dDiff = lDiff / 10000000
+            dDiff = Math.Round(dDiff, 2)
+            w.WriteMember("@!@!_start_secs")
+            w.WriteNumber(dDiff) ' 
 
+            lDiff = dtcheck1.Ticks - dtstart.Ticks
+            dDiff = lDiff / 10000000
+            dDiff = Math.Round(dDiff, 2)
+            w.WriteMember("@!@!_Check1_secs")
+            w.WriteNumber(dDiff) ' 
+
+            lDiff = dtcheck2.Ticks - dtcheck1.Ticks
+            dDiff = lDiff / 10000000
+            dDiff = Math.Round(dDiff, 2)
+            w.WriteMember("@!@!_Check2_secs")
+            w.WriteNumber(dDiff)
+
+
+            lDiff = dtcheck3.Ticks - dtcheck2.Ticks
+            dDiff = lDiff / 10000000
+            dDiff = Math.Round(dDiff, 2)
+            w.WriteMember("@!@!_Check3_secs")
+            w.WriteNumber(dDiff)
+
+            lDiff = dtend.Ticks - dtCallStart.Ticks
+            dDiff = lDiff / 10000000
+            dDiff = Math.Round(dDiff, 2)
+            w.WriteMember("@!@!_tot_secs")
+            w.WriteNumber(dDiff) ' 
+
+            w.WriteEndObject() ' results
 
             Return w.ToString
 
@@ -10256,6 +10294,8 @@ Skip_no_Contents:
 
             Next
 
+
+
             sLoc = "20"
             'Unit of Measure
             'Currently only used by USTC
@@ -10412,6 +10452,9 @@ Skip_no_Contents:
                     sAnswerText = sQuestionsAnswers2
                 End If
                 '
+
+                dtcheck2 = Now
+
 
                 If bCreate = False Then
                     sLoc = "50"
@@ -12370,7 +12413,6 @@ Next_Bom_Item:
         Dim oneCustomDataItem As CIS_API.clsConfigCustomData
 
         msg = "1.2.7"
-
 
         If IsNothing(sAnswerText) Then
             sAnswerText = ""
