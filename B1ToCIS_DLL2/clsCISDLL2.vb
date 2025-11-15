@@ -181,6 +181,7 @@ Public Class clsCISDLL2
     Public bCISUFields As Boolean
     Public OITMFields As List(Of String)
     Private dtstart, dtend, dtcheck1, dtcheck2, dtcheck3 As Date
+    Private sMainSupplier
 
     Public Enum CISAPIEncrType
         NONE
@@ -9797,6 +9798,8 @@ WriteOneLine:
         'Loop through the "Contents" of the productlist to get the items in the BOM
         'If the item is a question get the Question contents.
 
+        sMainSupplier = ""
+
         dB1Qty = 1
 
         jsNotInBOM = New JsonArray
@@ -10229,6 +10232,11 @@ WriteOneLine:
                                     QuestionIDTag = oProductListPartQuestion.QuestionIDTag
                                     ItemIDTag = oProductListPartQuestion.Label
 
+                                    If QuestionIDTag = "MANUF" Then
+
+                                        sMainSupplier = oProductListPartQuestion.Answers(0).AnswerIDTag
+                                    End If
+
                                     If oProductListPartQuestion.QuestionIDTag = "SAPBOMCODE" Then
                                         QuestionIDTag = "SAPBOMCODE"
                                         'BomOverrideItem = the first item in list
@@ -10236,6 +10244,9 @@ WriteOneLine:
                                         QuestionIDTag = ""
 
                                     End If
+
+
+
 
                                     If oProductListPartQuestion.QuestionIDTag = "SAPB1UOM" Then
                                         Try
@@ -12539,12 +12550,14 @@ Next_Bom_Item:
                     'sPlanningSystem.Trim
                     jsOITM("ManageSerialNumbers") = ManageSerial
                     jsOITM("ManageBatchNumbers") = ManageBatch
+                    jsOITM("Mainsupplier") = sMainSupplier
                 End If
 
                 jsOITM("U_JC1BOM") = sJC1BOM
                 jsOITM("U_JC1Synch") = "N"
                 jsOITM("U_JC1SMTPT") = sSmartPart
                 jsOITM("U_JC1_ModelID") = oProducListConfig.ModelId
+
 
                 jsOITM("U_JC1MDLDSC") = oProducListConfig.ModelDescription
                 If sCompanyCustomized = "ANDERSON" Then
