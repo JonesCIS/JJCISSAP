@@ -16,7 +16,7 @@ Imports System.Text.RegularExpressions
 Imports Brotli
 
 Public Class clsCISDLL2
-    Public sVersion As String = "19.25"
+    Public sVersion As String = "19.26"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -8822,8 +8822,10 @@ InvalidCustomer:
                                 sAltWH = ""
                             End If
 
+                            If sCompanyCustomized = "RAZ" Then
+                                HandleProductNotes(oProducListConfig, i)
 
-                            'HandleProductNotes(oProducListConfig, i)
+                            End If
 
                             HandleOneLineAggregateSL(oOrderJS, oThisLine, oProducListItem, bFirstLine, "", sAltWH, 0, oQuoteHeader)
                             'Check for number of template lines 
@@ -15511,13 +15513,17 @@ Next_Bom_Item:
     End Function
     Private Function ProdWOJson(ProdWkOrder As JsonObject) As JsonObject
         Dim dBody As JsonObject, oJsonReturn, oText, oOrderLine, oProductionOrderLine As JsonObject, sMsg, sItemCode As String, oProductionOrderLines, oOrderLines, jsResultsArray As JsonArray
-        Dim Order, Line, Item, JsParams As JsonObject, sText, sText1, arrayText(), linebreak, itemCode, JC1Answr As String
+        Dim Order, Line, Item, JsParams As JsonObject, sText, sText1, arrayText(), linebreak, itemCode, JC1Answr, sItemComment As String
         linebreak = Chr(13)
 
         Try
             JC1Answr = ""
+            sItemComment = ""
             If Not IsNothing(ProdWkOrder("U_JC1Answr")) Then
                 JC1Answr = ProdWkOrder("U_JC1Answr")
+            End If
+            If Not IsNothing(ProdWkOrder("U_JC1_CISComment")) Then
+                sItemComment = ProdWkOrder("U_JC1_CISComment")
             End If
             dBody = New JsonObject
             itemCode = ProdWkOrder("ItemCode")
@@ -15534,6 +15540,7 @@ Next_Bom_Item:
             dBody("ProductionOrderOriginNumber") = ProdWkOrder("DocNum").ToString
             dBody("ProductionOrderOriginEntry") = ProdWkOrder("DocEntry").ToString
             dBody("Warehouse") = sBomWhse
+            dBody("Remarks") = sItemComment
             'U_JC1Answr
             If JC1Answr <> "" Then
                 oProductionOrderLines = New JsonArray
@@ -16873,7 +16880,7 @@ nextItem:
 
     End Sub
     Private Sub HandleOneLineAggregateSL(oOrderSL As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, oProductListPartAggregate As CIS_API.clsProductListPartAggregate, ByRef bFirstLine As Boolean, sTaxCode As String, sWarehouse As String, dHdrDiscPct As Double, oQuoteHeader As CIS_API.clsQuote, Optional bAlternate As Boolean = False)
-        Dim dAdjustment As Double, blinefound As Boolean, bSingleItem As Boolean, sDescription As String
+        Dim dAdjustment As Double, blinefound As Boolean, bSingleItem As Boolean, sDescription, sItemComment As String
 
         If oProductListPartAggregate.ExpandedSubItemParentId = 0 Then
             bSingleItem = True
@@ -16887,10 +16894,12 @@ nextItem:
 
         blinefound = SetCurrentLineSL(oOrderSL, oProductListPartAggregate.QuoteProductId, oThisLine)
 
+        sItemComment = CleanCISText(oProductListPartAggregate.ItemComment)
+
         If blinefound Then
-            UpdateLineFieldsSL(oOrderSL, oThisLine, oProductListPartAggregate.ItemName, sDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName, Nothing, bAlternate, bSingleItem)
+            UpdateLineFieldsSL(oOrderSL, oThisLine, oProductListPartAggregate.ItemName, sDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName, Nothing, bAlternate, bSingleItem, "", Nothing, sItemComment)
         Else
-            AddOneLineSL(oOrderSL, oThisLine, bFirstLine, oProductListPartAggregate.ItemName, sDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName, Nothing, bAlternate, Nothing, "", bSingleItem)
+            AddOneLineSL(oOrderSL, oThisLine, bFirstLine, oProductListPartAggregate.ItemName, sDescription, oProductListPartAggregate.Quantity, oProductListPartAggregate.BaseCost, oProductListPartAggregate.QuoteProductId, sTaxCode, sWarehouse, dAdjustment, "", oProductListPartAggregate.Taxable, dHdrDiscPct, "", "", "", oQuoteHeader, oProductListPartAggregate.ItemName, Nothing, bAlternate, Nothing, "", bSingleItem, "", Nothing, sItemComment)
         End If
 
     End Sub
@@ -17180,9 +17189,8 @@ nextItem:
         Return dLineDiscount
 
     End Function
-    Private Sub UpdateLineFieldsSL(oOrderJS As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dHdrDiscpct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, sSmartDesc As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, oProducListConfig As CIS_API.clsProductListConfig, Optional bAlternate As Boolean = False, Optional bSingleItem As Boolean = False, Optional sProductSpecs As String = "", Optional oContents As CIS_API.clsProductListItem() = Nothing)
+    Private Sub UpdateLineFieldsSL(oOrderJS As Jayrock.Json.JsonObject, ByRef oThisLine As Jayrock.Json.JsonObject, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dHdrDiscpct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, sSmartDesc As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, oProducListConfig As CIS_API.clsProductListConfig, Optional bAlternate As Boolean = False, Optional bSingleItem As Boolean = False, Optional sProductSpecs As String = "", Optional oContents As CIS_API.clsProductListItem() = Nothing, Optional sItemComment As String = "")
         Dim dDiscPct As Double, sEndCust, sPO As String, dtShip As Date, iShippingCode As Integer, dPreTaxAdjTotal, dPreTaxTotal, dMarginRatio, dCalcPrice As Double
-        Dim sItemComment As String
 
         Try
 
@@ -17352,14 +17360,20 @@ nextItem:
                     oThisLine.Add("U_JC1CfgID", oProducListConfig.ConfigId)
                 End If
 
-                If Not IsNothing(oProducListConfig.ItemComment) Then
-                    If sCompanyCustomized <> "RAZ" Then
-                        sItemComment = CleanCISText(oProducListConfig.ItemComment)
-                        'sItemComment = sItemCode
-                        oThisLine.Add("U_JC1_CISComment", sItemComment)
-                    End If
-                End If
+                '    If Not IsNothing(oProducListConfig.ItemComment) Then
+                '        If sCompanyCustomized <> "RAZ" Then
+                '            sItemComment = CleanCISText(oProducListConfig.ItemComment)
+                '            'sItemComment = sItemCode
+                '            oThisLine.Add("U_JC1_CISComment", sItemComment)
+                '        End If
+                '    End If
+                'Else
 
+
+            End If
+
+            If sCompanyCustomized = "RAZ" Then
+                oThisLine.Add("U_JC1_CISComment", sItemComment)
             End If
 
             oThisLine.Add("U_JC1_ProductSpecs", sProductSpecs)
@@ -17376,7 +17390,7 @@ nextItem:
         End Try
 
     End Sub
-    Private Sub AddOneLineSL(oOrderJS As Jayrock.Json.JsonObject, ByRef newLine As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dDiscountPct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, jsNotInBOM As JsonArray, bAlternate As Boolean, oProducListConfig As CIS_API.clsProductListConfig, Optional sSmartPartDesc As String = "", Optional bSingleItem As Boolean = False, Optional sProductSpecs As String = "", Optional oContents As CIS_API.clsProductListItem() = Nothing)
+    Private Sub AddOneLineSL(oOrderJS As Jayrock.Json.JsonObject, ByRef newLine As Jayrock.Json.JsonObject, ByRef bFirstLine As Boolean, sItemCode As String, sLineDescription As String, dQty As Double, dPrice As Double, iQuoteProductID As Integer, sTaxCode As String, sWarehouse As String, dAdjustment As Double, sAnswerText As String, bTaxable As Boolean, dDiscountPct As Double, sUniqueID As String, sCartonID As String, sSmartPart As String, oQuoteHeader As CIS_API.clsQuote, sJC1CISItm As String, jsNotInBOM As JsonArray, bAlternate As Boolean, oProducListConfig As CIS_API.clsProductListConfig, Optional sSmartPartDesc As String = "", Optional bSingleItem As Boolean = False, Optional sProductSpecs As String = "", Optional oContents As CIS_API.clsProductListItem() = Nothing, Optional sItemComment As String = "")
         Dim DocumentLines As Jayrock.Json.JsonArray, bUpdate As Boolean, sDocentry, sLineID As String
 
         Try
@@ -17398,7 +17412,7 @@ nextItem:
 
             'oOrdr.Lines.SetCurrentLine(oOrdr.Lines.Count - 1)
 
-            UpdateLineFieldsSL(oOrderJS, newLine, sItemCode, sLineDescription, dQty, dPrice, iQuoteProductID, sTaxCode, sWarehouse, dAdjustment, sAnswerText, bTaxable, dDiscountPct, sUniqueID, sCartonID, sSmartPart, sSmartPartDesc, oQuoteHeader, sJC1CISItm, oProducListConfig, bAlternate, bSingleItem, sProductSpecs)
+            UpdateLineFieldsSL(oOrderJS, newLine, sItemCode, sLineDescription, dQty, dPrice, iQuoteProductID, sTaxCode, sWarehouse, dAdjustment, sAnswerText, bTaxable, dDiscountPct, sUniqueID, sCartonID, sSmartPart, sSmartPartDesc, oQuoteHeader, sJC1CISItm, oProducListConfig, bAlternate, bSingleItem, sProductSpecs, Nothing, sItemComment)
 
             bUpdate = False
             If Not IsNothing(oOrderJS("DocEntry")) Then
