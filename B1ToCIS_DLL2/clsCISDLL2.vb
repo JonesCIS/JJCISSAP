@@ -15540,13 +15540,13 @@ Next_Bom_Item:
             dBody("ProductionOrderOriginNumber") = ProdWkOrder("DocNum").ToString
             dBody("ProductionOrderOriginEntry") = ProdWkOrder("DocEntry").ToString
             dBody("Warehouse") = sBomWhse
-            dBody("Remarks") = sItemComment
+            'dBody("Remarks") = sItemComment
             'U_JC1Answr
-            If JC1Answr <> "" Then
+            If sItemComment <> "" Then
                 oProductionOrderLines = New JsonArray
-                dBody("U_JC1Answr") = JC1Answr
+                dBody("U_JC1Answr") = sItemComment
                 'Break out answer and add as Text lines.
-                sText = JC1Answr.ToString
+                sText = sItemComment.ToString
                 arrayText = sText.Split(linebreak)
                 If arrayText.Count > 0 Then 'Create the BOM in detail
                     oProductionOrderLines = New JsonArray
@@ -15563,10 +15563,16 @@ Next_Bom_Item:
                     jsResultsArray = oJsonReturn("value")
                     For Each Item In jsResultsArray
                         oProductionOrderLine = New JsonObject
-                        oProductionOrderLine("ItemType") = "pit_Item"
-                        oProductionOrderLine("ItemNo") = Item("Code")
-                        oProductionOrderLine("BaseQuantity") = Item("Quantity")
-                        oProductionOrderLine("PlannedQuantity") = Item("Quantity")
+                        If Item("Type").ToString = "4" Then
+                            oProductionOrderLine("ItemNo") = Item("Code")
+                            oProductionOrderLine("ItemType") = "pit_Item"
+                            oProductionOrderLine("BaseQuantity") = Item("Quantity")
+                            oProductionOrderLine("PlannedQuantity") = Item("Quantity")
+                        Else
+                            oProductionOrderLine("ItemType") = "pit_Text"
+                            sText1 = Item("LineText").ToString
+                            oProductionOrderLine("LineText") = sText1
+                        End If
                         oProductionOrderLines.Add(oProductionOrderLine)
                     Next
                 End If
@@ -17091,10 +17097,13 @@ nextItem:
 
     End Sub
     Public Function CleanCISText(sTextIn As String) As String
-        Dim sText As String = ""
+        Dim sText As String = "", endpos As Integer
 
         If Not IsNothing(sTextIn) Then
-            sText = sTextIn
+
+            'trim off header tag. 
+            endpos = InStr(sTextIn, ">")
+            sText = sTextIn.Substring(endpos)
             sText = sText.Replace("<p>", "")
             sText = sText.Replace(";", "")
             sText = sText.Replace("&nbsp", "</p>")
