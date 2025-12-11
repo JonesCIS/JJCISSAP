@@ -15682,8 +15682,8 @@ Next_Bom_Item:
                         End If
                         DocumentLines(iThisLine) = DocumentLine
                     End If
-
-
+                ElseIf sProdType.StartsWith("ENG") Then
+                    oThisOrderBase("U_OT_Eng") = "Y"
 nextItem:
                     iNextSmartPart += 1
                     iNextLine = k + 1
