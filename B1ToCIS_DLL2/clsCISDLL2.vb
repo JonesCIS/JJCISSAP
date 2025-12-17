@@ -16,7 +16,7 @@ Imports System.Text.RegularExpressions
 Imports Brotli
 
 Public Class clsCISDLL2
-    Public sVersion As String = "19.26"
+    Public sVersion As String = "19.25"
     Public strCurrentServiceURL, strB1Session, strB1Node As String
     Public strPFServiceURL, strPFToken As String
     Public SetCookieStr As String
@@ -1645,8 +1645,7 @@ next_item:
             'RAZ: {"parameters":{"quoteid":10132,"customerid":3,"customernumber":"C00180","pricelist":"","date":"2024-06-26","customdata":"SBOTESTUS, 2","currencycode":"USD","IncludeQuantityPricingData":false},"items":[{"clientid":"0","itemid":"ZAB1820D","quantity":1}]}
 
             'Return data example
-            '{"success":true,"results":[{"clientid":"1","itemid":"Z300","description":"","replacement":false,"quantity":"1","taxable":"1","fields":{"Price":2291.77,"Item Cost":0,"DealerPrice":2291.77,"RubberPrice":2291.77}},{"clientid":"2","itemid":"Z405","description":"","replacement":false,"quantity":"1","taxable":"1","fields":{"Price":10,"Item Cost":0,"DealerPrice":10,"RubberPrice":10}}]}
-
+            '{"success":true,"results":[{"clientid":"1","itemid":"Z300","description":"","replacement":false,"quantity":"1","taxable":"1","fields":{"Price":2291.77,"Item Cost":0,"DealerPrice":2291.77,"RubberPrice":2291.77}},{"clientid":"2","itemid":"Z405","description":"","replacement":false,"quantity":"1","taxable":"1","fields":{"Price":10,"Item Cost":0,"DealerPrice":10,":10}}]}RubberPrice"
             sLoc = "0"
             sCustomPrice = "N"
 
@@ -1728,7 +1727,7 @@ next_item:
             sCustomerTaxable = "N"
             If cardcode.Trim <> "" Then
                 sCommand = "BusinessPartners('" & cardcode & "')?$select=VatLiable,PriceListNum"
-                jsBP = Get_PostJson("GET", sCommand)
+            jsBP = Get_PostJson("GET", sCommand)
                 If IsNothing(jsBP) Then
                     Dim ex As New Exception("Invalid Customer: " & cardcode)
                     Throw ex
@@ -15108,7 +15107,7 @@ Next_Bom_Item:
                 oThisOrderBase("U_OT_Sew") = "N"
                 oThisOrderBase("U_OT_Sub") = "N"
                 oThisOrderBase("U_OT_Workable") = "N"
-                oThisOrderBase("U_OT_Unsch") = "Y"
+                oThisOrderBase("U_OT_Unsch") = "N"
                 oThisOrderBase("U_OT_PrtShort") = "N"
                 oThisOrderBase("U_JC1SMTPT") = sHeaderSmartPart
                 If bRAZChair Then
@@ -15161,9 +15160,6 @@ Next_Bom_Item:
                 'Set Order Tracer Flags
                 SetOrderTrackerFlags(oThisOrderBase, iBulkB1QTY, bEngineeringCustom)
 
-                If Not bPartsOK Then
-                    oThisOrderBase("U_OT_Unsch") = "N"
-                End If
 
                 oNewDocumentLines = oThisOrderBase("DocumentLines")
                 oDocumentAdditionalExpenses = oThisOrderBase("DocumentAdditionalExpenses")
@@ -15258,16 +15254,6 @@ Next_Bom_Item:
                 oJsonObj = HandleRAZProductionOrders(oQuoteHeader.QuoteId, sHeaderSmartPart, iBulkB1QTY)
 
 
-
-                'Set Flags Here?
-                'oThisOrderBase("U_OT_Eng") = "N"
-                'oThisOrderBase("U_OT_Seat") = "N"
-                'oThisOrderBase("U_OT_Fab") = "N"
-                'oThisOrderBase("U_OT_Sew") = "N"
-                'oThisOrderBase("U_OT_Sub") = "N"
-                'oThisOrderBase("U_OT_Workable") = "Y"
-                'oThisOrderBase("U_OT_Unsch") = "N"
-                'oThisOrderBase("U_OT_PrtShort") = "N"
 
                 aJsonArray = oJsonObj("value")
 
@@ -15617,6 +15603,7 @@ Next_Bom_Item:
             'Post the order as a draft to do queries against
             oThisOrderBase("DocObjectCode") = "17"
             'oJsonReturn = Get_PostJson("POST", "Drafts", oThisOrderBase.ToString, 0, False, Nothing)
+
             oJsonReturn = Get_PostJson("POST", "Drafts", oThisOrderBase.ToString, "", 200)
             iDraftDocEntry = CInt(oJsonReturn("DocEntry").ToString)
             oThisOrderBase.Remove("DocObjectCode")
@@ -15692,13 +15679,12 @@ nextItem:
 
             Next
 
-
             If oThisOrderBase("U_OT_Eng") = "Y" Then
                 oThisOrderBase("U_OT_Seat") = "N"
                 oThisOrderBase("U_OT_Fab") = "N"
                 oThisOrderBase("U_OT_Sew") = "N"
                 oThisOrderBase("U_OT_Sub") = "N"
-                oThisOrderBase("U_OT_Unsch") = "N"
+
             ElseIf oThisOrderBase("U_OT_Seat") = "Y" Then
                 oThisOrderBase("U_OT_Unsch") = "N"
             ElseIf oThisOrderBase("U_OT_Fab") = "Y" Then
@@ -15707,6 +15693,8 @@ nextItem:
                 oThisOrderBase("U_OT_Unsch") = "N"
             ElseIf oThisOrderBase("U_OT_Sub") = "Y" Then
                 oThisOrderBase("U_OT_Unsch") = "N"
+            Else
+                oThisOrderBase("U_OT_Unsch") = "Y"
             End If
 
 
