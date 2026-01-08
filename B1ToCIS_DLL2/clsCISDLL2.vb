@@ -4716,6 +4716,9 @@ Curr_return:
         Dim arTempBytes As Byte(), sBody As String
         Dim sAttachmentFtr As String, iAttachmentEntry, i2 As Integer, oJsonObj As JsonObject
 
+        'example request:
+        '{"parameters":{"quoteid":36629,"customerid":7,"date":"2023-07-18","customdata":"JCS_SBOTESTUS"},"quoteid":"36629","prodmode":true,"debug":false}
+
 
         dtstart = Now
 
@@ -15100,6 +15103,8 @@ Next_Bom_Item:
 
             If sCompanyCustomized = "RAZ" Then
 
+
+
                 oThisOrderBase = New JsonObject(oOrderJS)
                 oThisOrderBase("U_OT_Eng") = "N"
                 oThisOrderBase("U_OT_Seat") = "N"
@@ -15110,6 +15115,8 @@ Next_Bom_Item:
                 oThisOrderBase("U_OT_Unsch") = "N"
                 oThisOrderBase("U_OT_PrtShort") = "N"
                 oThisOrderBase("U_JC1SMTPT") = sHeaderSmartPart
+
+
                 If bRAZChair Then
                     oThisOrderBase("U_OrderType") = "C"
                 Else
@@ -15154,7 +15161,6 @@ Next_Bom_Item:
                     'Engineering is always required for Custom Seating
                     oThisOrderBase("U_OT_Eng") = "Y"
                     oThisOrderBase("U_OT_Workable") = "N"
-                    oThisOrderBase("U_OT_Unsch") = "Y"
                 End If
 
                 'Set Order Tracer Flags
@@ -15684,7 +15690,7 @@ nextItem:
                 oThisOrderBase("U_OT_Fab") = "N"
                 oThisOrderBase("U_OT_Sew") = "N"
                 oThisOrderBase("U_OT_Sub") = "N"
-
+                oThisOrderBase("U_OT_Unsch") = "N"
             ElseIf oThisOrderBase("U_OT_Seat") = "Y" Then
                 oThisOrderBase("U_OT_Unsch") = "N"
             ElseIf oThisOrderBase("U_OT_Fab") = "Y" Then
